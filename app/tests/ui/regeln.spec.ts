@@ -115,7 +115,7 @@ test('keine unterstrichenen Texte, höchstens ein roter Hauptknopf je Seite', as
 });
 
 test('Platzhalterseiten sind ehrlich und zeigen keine Zahlen', async ({ page }) => {
-  for (const seite of ['eingang', 'plan', 'vertraege', 'besitz', 'steuern', 'ki']) {
+  for (const seite of ['plan', 'vertraege', 'besitz', 'steuern', 'ki']) {
     await oeffneSeite(page, seite);
     await expect(page.getByText('Dieser Bereich kommt in einem späteren Schritt.')).toBeVisible();
     await expect(page.locator('[data-kennzahl]')).toHaveCount(0);

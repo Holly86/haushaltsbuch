@@ -1,4 +1,84 @@
 {
+  "eingang": {
+    "dokumente": [
+      {
+        "art": "unbekannt",
+        "ergebnis": "",
+        "erneut_moeglich": false,
+        "id": 3,
+        "pille": {
+          "text": "Rückfrage",
+          "ton": "achtung"
+        },
+        "rueckfragen": [
+          {
+            "antworten": [
+              {
+                "kennung": "kontoauszug",
+                "text": "Kontoauszug"
+              },
+              {
+                "kennung": "kassenbon",
+                "text": "Kassenbon"
+              },
+              {
+                "kennung": "rechnung",
+                "text": "Rechnung"
+              },
+              {
+                "kennung": "garantieschein",
+                "text": "Garantieschein"
+              },
+              {
+                "kennung": "vertrag",
+                "text": "Vertrag oder Versicherung"
+              },
+              {
+                "kennung": "sonstiges",
+                "text": "Sonstiges"
+              }
+            ],
+            "aufgabe_id": 2,
+            "frage": "Was für ein Dokument ist das? Nach der Antwort wird es passend abgelegt.",
+            "wichtig": false
+          }
+        ],
+        "spalten_zuordnen": false,
+        "titel": "Rechnung Druckerei Nordlicht.pdf",
+        "unter": "Art noch offen · 29.11.2026 · PDF · 1 KB"
+      },
+      {
+        "art": "garantieschein",
+        "ergebnis": "Als Garantieschein abgelegt. Das Original bleibt hier abrufbar. Das Auswerten dieser Art kommt in einem späteren Schritt.",
+        "erneut_moeglich": false,
+        "id": 2,
+        "pille": {
+          "text": "abgelegt",
+          "ton": "neutral"
+        },
+        "rueckfragen": [],
+        "spalten_zuordnen": false,
+        "titel": "Garantieschein Wasserkocher.pdf",
+        "unter": "Garantieschein · 27.11.2026 · PDF · 1 KB"
+      },
+      {
+        "art": "kontoauszug",
+        "ergebnis": "Kreditkarte, 20.10.–20.11.2026: 5 neue Umsätze, 0 schon vorhanden. Saldenprobe stimmt. Kontostand zum 20.11.2026 als Nachweis festgehalten.",
+        "erneut_moeglich": false,
+        "id": 1,
+        "pille": {
+          "text": "gebucht",
+          "ton": "gut"
+        },
+        "rueckfragen": [],
+        "spalten_zuordnen": false,
+        "titel": "Kontoauszug Kreditkarte 11/2026",
+        "unter": "Kontoauszug · 21.11.2026 · PDF · 2 KB · Kreditkarte-2026-11.pdf"
+      }
+    ],
+    "nur_lesen": false,
+    "zusammenfassung": "3 Dokumente, 1 wartet auf eine Antwort"
+  },
   "konten": {
     "konten": [
       {

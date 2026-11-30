@@ -51,7 +51,8 @@ test.describe('Bildvergleich', () => {
   });
 
   test('platzhalter', async ({ page }) => {
-    await oeffneSeite(page, 'eingang');
+    // Der Eingang hat seit AP2 Inhalt (eigene Bilder in eingang.spec.ts); Verträge ist noch Platzhalter.
+    await oeffneSeite(page, 'vertraege');
     await expect(page).toHaveScreenshot('platzhalter.png');
   });
 });

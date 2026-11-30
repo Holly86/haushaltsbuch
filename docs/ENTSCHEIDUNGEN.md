@@ -2,6 +2,16 @@
 
 Getroffene Festlegungen mit Grund. Neue Einträge oben.
 
+## Schritt 1 · AP2 Eingang (30.11.2026)
+
+- **Kontoauszug-PDF: von selbst gebucht wird nur, wenn die Saldenprobe aufgeht.** Geht sie nicht auf (oder fehlen alter/neuer Kontostand), wurde das PDF vermutlich nicht vollständig gelesen. Dann wird nichts gebucht, sondern gefragt („Nicht buchen“ / „Trotzdem buchen“). „Trotzdem buchen“ bucht ohne Nachweis; die Abweichung bleibt als wichtige Aufgabe stehen. Grund: Anforderung C1 („gebucht, wenn die Saldenprobe aufgeht“) und kein Rückgängig in Schritt 1. Exporte (CSV, camt) werden weiter direkt gebucht.
+- **Dieselbe Datei** wird über SHA-256 erkannt und nicht noch einmal verarbeitet. Derselbe Auszug als andere Datei wird aufgenommen (zweites Original), bucht aber nichts doppelt.
+- **Konto von Hand gewählt:** Hat das gewählte Konto noch keine IBAN, wird die IBAN des Auszugs dort gemerkt, damit der nächste Auszug das Konto von selbst findet. Eine vorhandene IBAN wird nie überschrieben.
+- **Rückfrage ohne Antwort abgehakt** heißt: ablegen, nichts buchen (Dokumentart = Sonstiges).
+- **PDF-Text mit Lage der Wörter** (Crate `pdf-extract`, MIT): Soll und Haben stehen bei vielen Banken nur in verschiedenen Spalten; deshalb wird die Position jedes Worts ausgewertet statt nur der Textfluss. Keine Bankliste – erkannt werden übliche Schreibweisen (siehe `crates/kern/src/eingang/kontoauszug.rs`).
+- **„Original öffnen“** schreibt eine unverschlüsselte Kopie in den Temp-Ordner (`haushaltsbuch-originale`); ältere Kopien werden vor jedem Öffnen entfernt. Größte Datei im Eingang: 50 MB (Originale liegen in jeder Sicherung).
+- **Andere Dokumentarten** (Kassenbon, Rechnung, Garantieschein, Vertrag) werden in Schritt 1 nur abgelegt; das steht ehrlich im Ergebnissatz.
+
 ## Schritt 0 (30.11.2026)
 
 - **Technik:** Tauri 2 (Rust-Kern + Oberfläche in WebView2), SQLite mit SQLCipher-Verschlüsselung. Grund: eine kleine Windows-Installation ohne lokalen Webserver oder offenen Port, Rechnen in einer typstrengen Sprache, gut von KI-Assistenten pflegbar.

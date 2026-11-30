@@ -43,7 +43,12 @@ pub fn starten() {
             // ── AP1 Import ──
 
             // ── AP2 Eingang ──
-
+            befehle::eingang::eingang_ansicht,
+            befehle::eingang::eingang_pfade_aufnehmen,
+            befehle::eingang::eingang_dateien_waehlen,
+            befehle::eingang::eingang_antworten,
+            befehle::eingang::eingang_erneut_versuchen,
+            befehle::eingang::eingang_original_oeffnen,
             // ── AP3 Buchungen ──
 
             // ── AP4 Aufgaben und Erfassen ──
