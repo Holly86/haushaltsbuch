@@ -2,6 +2,16 @@
 
 Getroffene Festlegungen mit Grund. Neue Einträge oben.
 
+## Schritt 1 · AP1 Import und Dubletten (30.11.2026)
+
+- **Dieselbe Buchung aus mehreren Quellen:** gleiches Konto, gleicher Betrag (centgenau), Buchungstag oder Wertstellung höchstens `import.abgleich_tage` Tage auseinander (Standard 3, Einstellung) und ein gemeinsames Stichwort im Text (Gegenpartei + Verwendungszweck, ohne Zahlen und Füllwörter wie „Kartenzahlung“). Fehlt einer Seite jeder Text, nur bei gleichem Tag. Jeder vorhandene Umsatz wird je Einlesen höchstens einmal zugeordnet (beste Paare zuerst) – zwei echte gleiche Käufe bleiben zwei.
+- **Ergänzen statt doppelt buchen:** Fehlende Wertstellung, Mandatsreferenz, Gläubiger-ID und leere Texte werden nachgetragen, vorhandene Texte bleiben. Jede gelesene Zeile jeder Quelle steht zusätzlich in `umsatz_quelle`.
+- **Vormerkung → Buchung:** dieselbe Zeile wird aktualisiert (Tag, Texte, Stufe), die Kategorie bleibt. Meldet ein späterer Export **derselben Quelle** eine Vormerkung in seinem Zeitraum nicht mehr, ist sie entfallen und wird gelöscht.
+- **Kontoauszug ist maßgeblich:** Ein Kontoauszug (PDF oder camt.053) mit stimmender Saldenprobe setzt bei zugeordneten Umsätzen Tag und Wertstellung auf seine Angaben und macht sie „nachgewiesen“. camt.053 gilt als Kontoauszug, camt.052 und alle CSV-Exporte als Export.
+- **Konto unbekannt:** Der gelesene Auszug wartet (`import_wartend`), Rückfrage `import.konto_zuordnen` mit allen Konten und „Neues Konto … anlegen“. Die Antwort wird je IBAN bzw. Kontoname gemerkt (`import_konto`). Ohne jede Kontoangabe in der Datei wird jedes Mal gefragt. Ein neues Konto bekommt als Anfangsstand den Anfangssaldo des Exports bzw. Endsaldo minus Umsätze; fehlt beides, 0 € mit Rückfrage `import.anfangsstand`.
+- **Unbekanntes CSV:** Spaltenvorschlag nach Namen und Inhalt, bestätigen in `ImportZuordnung`; gemerkt je Kopfzeile (`import_spalten`). Bis zur Bestätigung wird nichts gebucht.
+- **Profile** (Finanzguru, finanzblick, DKB, Sparkasse CSV-CAMT, Commerzbank, N26, Revolut) folgen öffentlich beschriebenen bzw. üblichen Formaten und sind nur mit erfundenen Dateien getestet. Vor dem Einsatz mit echten, geschwärzten Exporten prüfen. Finanzguru-Exporte als Excel-Datei werden noch nicht gelesen (nur CSV).
+
 ## Schritt 0 (30.11.2026)
 
 - **Technik:** Tauri 2 (Rust-Kern + Oberfläche in WebView2), SQLite mit SQLCipher-Verschlüsselung. Grund: eine kleine Windows-Installation ohne lokalen Webserver oder offenen Port, Rechnen in einer typstrengen Sprache, gut von KI-Assistenten pflegbar.

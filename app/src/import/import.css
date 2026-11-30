@@ -1,0 +1,93 @@
+/* AP1 · Spalten zuordnen (teile/ImportZuordnung.tsx). Nur Variablen aus farben-und-masse.css. */
+
+.import-zuordnung__inhalt {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.import-zuordnung__erklaerung {
+  margin: 0;
+  color: var(--text-leise);
+}
+
+.import-zuordnung__felder {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px 18px;
+}
+
+.import-zuordnung__auswahl {
+  width: 100%;
+  min-width: 0;
+}
+
+.import-zuordnung__hinweis {
+  font-weight: 400;
+}
+
+.import-zuordnung__probe-titel {
+  margin: 6px 0 0;
+}
+
+.import-zuordnung__meldung {
+  margin: 0;
+}
+
+.import-zuordnung__knoepfe {
+  border-top: 1px solid var(--rand-innen);
+}
+
+.import-zuordnung > .knopf,
+.import-zuordnung__inhalt > .knopf {
+  align-self: flex-start;
+}
+
+.import-probe {
+  border: 1px solid var(--rand-innen);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.import-probe__zeile {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr) minmax(0, 1.4fr) 110px;
+  gap: 12px;
+  align-items: baseline;
+  padding: 8px 12px;
+  font-size: 13px;
+  border-top: 1px solid var(--rand-innen);
+}
+
+.import-probe__kopf {
+  border-top: 0;
+  font-size: 12px;
+  color: var(--text-leise);
+}
+
+.import-probe__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.import-probe__stand {
+  margin-left: 8px;
+}
+
+@media (max-width: 1000px) {
+  .import-probe__zeile {
+    grid-template-columns: 90px minmax(0, 1fr) 96px;
+  }
+  .import-probe__zeile > :nth-child(3) {
+    display: none;
+  }
+}
+
+.import-zuordnung__inhalt > .abschnitt-titel {
+  padding: 0;
+}
+
+.import-pruefseite {
+  max-width: 1100px;
+  margin: 0 auto;
+}

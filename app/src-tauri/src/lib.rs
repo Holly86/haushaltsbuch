@@ -41,7 +41,9 @@ pub fn starten() {
             befehle::einstellung_setzen,
             befehle::ordner_oeffnen,
             // ── AP1 Import ──
-
+            befehle::import::import_spalten_vorschlag,
+            befehle::import::import_spalten_probe,
+            befehle::import::import_spalten_bestaetigen,
             // ── AP2 Eingang ──
 
             // ── AP3 Buchungen ──

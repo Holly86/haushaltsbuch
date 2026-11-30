@@ -1,4 +1,336 @@
 {
+  "import_ergebnis": {
+    "berichte": [],
+    "format": "CSV-Export",
+    "hinweise": [],
+    "kennung": "csv",
+    "spalten_vorschlag": null,
+    "text": "Vorschau: Hier würden jetzt 5 Umsätze eingelesen. Es wurde nichts geschrieben.",
+    "wartend": []
+  },
+  "import_probe_ohne_beides": {
+    "bereit": false,
+    "fehlerhaft": 0,
+    "fehlt": [
+      "Bitte die Spalte für den Buchungstag wählen.",
+      "Bitte die Spalte für den Betrag wählen (oder Ausgang und Eingang)."
+    ],
+    "lesbar": 0,
+    "text": "Bitte die Spalte für den Buchungstag wählen. Bitte die Spalte für den Betrag wählen (oder Ausgang und Eingang).",
+    "zeilen": [
+      {
+        "betrag": null,
+        "datum": "",
+        "fehler": null,
+        "gegenpartei": "Lena",
+        "stand": "",
+        "verwendungszweck": "Kasse aufgefüllt"
+      },
+      {
+        "betrag": null,
+        "datum": "",
+        "fehler": null,
+        "gegenpartei": "Wochenmarkt",
+        "stand": "",
+        "verwendungszweck": "Obst und Gemüse"
+      },
+      {
+        "betrag": null,
+        "datum": "",
+        "fehler": null,
+        "gegenpartei": "Bäckerei Krume",
+        "stand": "",
+        "verwendungszweck": "Brötchen"
+      },
+      {
+        "betrag": null,
+        "datum": "",
+        "fehler": null,
+        "gegenpartei": "Wochenmarkt",
+        "stand": "",
+        "verwendungszweck": "Käse"
+      },
+      {
+        "betrag": null,
+        "datum": "",
+        "fehler": null,
+        "gegenpartei": "Eisdiele",
+        "stand": "",
+        "verwendungszweck": "Ausflug"
+      }
+    ]
+  },
+  "import_probe_ohne_betrag": {
+    "bereit": false,
+    "fehlerhaft": 0,
+    "fehlt": [
+      "Bitte die Spalte für den Betrag wählen (oder Ausgang und Eingang)."
+    ],
+    "lesbar": 0,
+    "text": "Bitte die Spalte für den Betrag wählen (oder Ausgang und Eingang).",
+    "zeilen": [
+      {
+        "betrag": null,
+        "datum": "02.11.2026",
+        "fehler": null,
+        "gegenpartei": "Lena",
+        "stand": "",
+        "verwendungszweck": "Kasse aufgefüllt"
+      },
+      {
+        "betrag": null,
+        "datum": "07.11.2026",
+        "fehler": null,
+        "gegenpartei": "Wochenmarkt",
+        "stand": "",
+        "verwendungszweck": "Obst und Gemüse"
+      },
+      {
+        "betrag": null,
+        "datum": "14.11.2026",
+        "fehler": null,
+        "gegenpartei": "Bäckerei Krume",
+        "stand": "",
+        "verwendungszweck": "Brötchen"
+      },
+      {
+        "betrag": null,
+        "datum": "21.11.2026",
+        "fehler": null,
+        "gegenpartei": "Wochenmarkt",
+        "stand": "",
+        "verwendungszweck": "Käse"
+      },
+      {
+        "betrag": null,
+        "datum": "30.11.2026",
+        "fehler": null,
+        "gegenpartei": "Eisdiele",
+        "stand": "",
+        "verwendungszweck": "Ausflug"
+      }
+    ]
+  },
+  "import_probe_ohne_datum": {
+    "bereit": false,
+    "fehlerhaft": 0,
+    "fehlt": [
+      "Bitte die Spalte für den Buchungstag wählen."
+    ],
+    "lesbar": 0,
+    "text": "Bitte die Spalte für den Buchungstag wählen.",
+    "zeilen": [
+      {
+        "betrag": null,
+        "datum": "",
+        "fehler": null,
+        "gegenpartei": "Lena",
+        "stand": "",
+        "verwendungszweck": "Kasse aufgefüllt"
+      },
+      {
+        "betrag": null,
+        "datum": "",
+        "fehler": null,
+        "gegenpartei": "Wochenmarkt",
+        "stand": "",
+        "verwendungszweck": "Obst und Gemüse"
+      },
+      {
+        "betrag": null,
+        "datum": "",
+        "fehler": null,
+        "gegenpartei": "Bäckerei Krume",
+        "stand": "",
+        "verwendungszweck": "Brötchen"
+      },
+      {
+        "betrag": null,
+        "datum": "",
+        "fehler": null,
+        "gegenpartei": "Wochenmarkt",
+        "stand": "",
+        "verwendungszweck": "Käse"
+      },
+      {
+        "betrag": null,
+        "datum": "",
+        "fehler": null,
+        "gegenpartei": "Eisdiele",
+        "stand": "",
+        "verwendungszweck": "Ausflug"
+      }
+    ]
+  },
+  "import_spaltenvorschlag": {
+    "dateiname": "kassenbuch.csv",
+    "probe": {
+      "bereit": true,
+      "fehlerhaft": 0,
+      "fehlt": [],
+      "lesbar": 5,
+      "text": "Alle 5 Zeilen lesbar.",
+      "zeilen": [
+        {
+          "betrag": {
+            "cent": 5000,
+            "negativ": false,
+            "text": "50,00 €"
+          },
+          "datum": "02.11.2026",
+          "fehler": null,
+          "gegenpartei": "Lena",
+          "stand": "",
+          "verwendungszweck": "Kasse aufgefüllt"
+        },
+        {
+          "betrag": {
+            "cent": -1260,
+            "negativ": true,
+            "text": "−12,60 €"
+          },
+          "datum": "07.11.2026",
+          "fehler": null,
+          "gegenpartei": "Wochenmarkt",
+          "stand": "",
+          "verwendungszweck": "Obst und Gemüse"
+        },
+        {
+          "betrag": {
+            "cent": -390,
+            "negativ": true,
+            "text": "−3,90 €"
+          },
+          "datum": "14.11.2026",
+          "fehler": null,
+          "gegenpartei": "Bäckerei Krume",
+          "stand": "",
+          "verwendungszweck": "Brötchen"
+        },
+        {
+          "betrag": {
+            "cent": -975,
+            "negativ": true,
+            "text": "−9,75 €"
+          },
+          "datum": "21.11.2026",
+          "fehler": null,
+          "gegenpartei": "Wochenmarkt",
+          "stand": "",
+          "verwendungszweck": "Käse"
+        },
+        {
+          "betrag": {
+            "cent": -640,
+            "negativ": true,
+            "text": "−6,40 €"
+          },
+          "datum": "30.11.2026",
+          "fehler": null,
+          "gegenpartei": "Eisdiele",
+          "stand": "",
+          "verwendungszweck": "Ausflug"
+        }
+      ]
+    },
+    "rollen": [
+      {
+        "hinweis": "Pflicht. Tag, an dem der Umsatz gebucht wurde.",
+        "kennung": "datum",
+        "titel": "Buchungstag"
+      },
+      {
+        "hinweis": "Mit Vorzeichen: minus heißt Geld geht ab. Alternativ Ausgang und Eingang getrennt.",
+        "kennung": "betrag",
+        "titel": "Betrag"
+      },
+      {
+        "hinweis": "Nur wenn Ausgänge in einer eigenen Spalte stehen.",
+        "kennung": "soll",
+        "titel": "Ausgang (Soll)"
+      },
+      {
+        "hinweis": "Nur wenn Eingänge in einer eigenen Spalte stehen.",
+        "kennung": "haben",
+        "titel": "Eingang (Haben)"
+      },
+      {
+        "hinweis": "Spalte mit „S“ oder „H“, falls der Betrag ohne Vorzeichen steht.",
+        "kennung": "vorzeichen",
+        "titel": "Kennzeichen Soll/Haben"
+      },
+      {
+        "hinweis": "",
+        "kennung": "gegenpartei",
+        "titel": "Empfänger oder Auftraggeber"
+      },
+      {
+        "hinweis": "",
+        "kennung": "verwendungszweck",
+        "titel": "Verwendungszweck"
+      },
+      {
+        "hinweis": "Zum Beispiel „Lastschrift“. Wird genommen, wenn der Verwendungszweck leer ist.",
+        "kennung": "buchungstext",
+        "titel": "Art der Buchung"
+      },
+      {
+        "hinweis": "",
+        "kennung": "wertstellung",
+        "titel": "Wertstellung"
+      },
+      {
+        "hinweis": "IBAN oder Name des eigenen Kontos, falls die Datei mehrere Konten enthält.",
+        "kennung": "konto",
+        "titel": "Eigenes Konto"
+      },
+      {
+        "hinweis": "",
+        "kennung": "waehrung",
+        "titel": "Währung"
+      },
+      {
+        "hinweis": "Spalte mit „gebucht“ oder „vorgemerkt“.",
+        "kennung": "status",
+        "titel": "Status"
+      },
+      {
+        "hinweis": "",
+        "kennung": "mandatsreferenz",
+        "titel": "Mandatsreferenz"
+      },
+      {
+        "hinweis": "",
+        "kennung": "glaeubiger_id",
+        "titel": "Gläubiger-ID"
+      }
+    ],
+    "signatur": "tag|vorgang|partner|ausgang|eingang|bemerkung",
+    "spalten": [
+      "Tag",
+      "Vorgang",
+      "Partner",
+      "Ausgang",
+      "Eingang",
+      "Bemerkung"
+    ],
+    "zuordnung": {
+      "betrag": null,
+      "buchungstext": 1,
+      "datum": 0,
+      "gegenpartei": 2,
+      "glaeubiger_id": null,
+      "haben": 4,
+      "konto": null,
+      "mandatsreferenz": null,
+      "soll": 3,
+      "status": null,
+      "verwendungszweck": 5,
+      "vorzeichen": null,
+      "waehrung": null,
+      "wertstellung": null
+    }
+  },
   "konten": {
     "konten": [
       {
@@ -352,6 +684,15 @@
         "standard": "NI",
         "titel": "Feiertage für Bankarbeitstage",
         "wert": "NI"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "So viele Tage dürfen Buchungstag oder Wertstellung abweichen, damit derselbe Betrag mit ähnlichem Text als dieselbe Buchung gilt.",
+        "schluessel": "import.abgleich_tage",
+        "standard": "3",
+        "titel": "Gleiche Buchung aus mehreren Quellen",
+        "wert": "3"
       }
     ],
     "letzte": "30.11.2026 um 03:00 · 96 KB",

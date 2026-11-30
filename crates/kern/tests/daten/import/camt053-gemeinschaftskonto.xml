@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.08">
+  <BkToCstmrStmt>
+    <GrpHdr><MsgId>ERFUNDEN-2026-11</MsgId><CreDtTm>2026-12-01T06:00:00</CreDtTm></GrpHdr>
+    <Stmt>
+      <Id>ERFUNDEN-2026-11-001</Id>
+      <ElctrncSeqNb>11</ElctrncSeqNb>
+      <CreDtTm>2026-12-01T06:00:00</CreDtTm>
+      <FrToDt><FrDtTm>2026-11-01T00:00:00</FrDtTm><ToDtTm>2026-11-30T23:59:59</ToDtTm></FrToDt>
+      <Acct>
+        <Id><IBAN>DE00250501800000111101</IBAN></Id>
+        <Ccy>EUR</Ccy>
+        <Ownr><Nm>Tom und Lena Beispiel</Nm></Ownr>
+        <Svcr><FinInstnId><BICFI>ERFUDEXXXXX</BICFI></FinInstnId></Svcr>
+      </Acct>
+      <Bal>
+        <Tp><CdOrPrtry><Cd>PRCD</Cd></CdOrPrtry></Tp>
+        <Amt Ccy="EUR">1000.00</Amt>
+        <CdtDbtInd>CRDT</CdtDbtInd>
+        <Dt><Dt>2026-10-31</Dt></Dt>
+      </Bal>
+      <Bal>
+        <Tp><CdOrPrtry><Cd>CLBD</Cd></CdOrPrtry></Tp>
+        <Amt Ccy="EUR">1623.92</Amt>
+        <CdtDbtInd>CRDT</CdtDbtInd>
+        <Dt><Dt>2026-11-30</Dt></Dt>
+      </Bal>
+      <Ntry>
+        <Amt Ccy="EUR">1800.00</Amt>
+        <CdtDbtInd>CRDT</CdtDbtInd>
+        <Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2026-11-02</Dt></BookgDt>
+        <ValDt><Dt>2026-11-01</Dt></ValDt>
+        <BkTxCd/>
+        <NtryDtls><TxDtls><RltdPties><Dbtr><Pty><Nm>Tom Beispiel</Nm></Pty></Dbtr></RltdPties><RmtInf><Ustrd>Umbuchung Haushaltsgeld</Ustrd></RmtInf></TxDtls></NtryDtls>
+      </Ntry>
+      <Ntry>
+        <Amt Ccy="EUR">1240.00</Amt>
+        <CdtDbtInd>DBIT</CdtDbtInd>
+        <Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2026-11-02</Dt></BookgDt>
+        <ValDt><Dt>2026-11-01</Dt></ValDt>
+        <BkTxCd/>
+        <NtryDtls><TxDtls><RltdPties><Cdtr><Pty><Nm>Hausverwaltung Beispiel</Nm></Pty></Cdtr></RltdPties><RmtInf><Ustrd>Miete 11/2026</Ustrd></RmtInf></TxDtls></NtryDtls>
+      </Ntry>
+      <Ntry>
+        <Amt Ccy="EUR">48.12</Amt>
+        <CdtDbtInd>DBIT</CdtDbtInd>
+        <Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2026-11-03</Dt></BookgDt>
+        <ValDt><Dt>2026-11-03</Dt></ValDt>
+        <BkTxCd/>
+        <NtryDtls><TxDtls><RltdPties><Cdtr><Pty><Nm>REWE Markt GmbH</Nm></Pty></Cdtr></RltdPties><RmtInf><Ustrd>REWE SAGT DANKE 12345678</Ustrd></RmtInf></TxDtls></NtryDtls>
+      </Ntry>
+      <Ntry>
+        <Amt Ccy="EUR">4.80</Amt>
+        <CdtDbtInd>DBIT</CdtDbtInd>
+        <Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2026-11-03</Dt></BookgDt>
+        <ValDt><Dt>2026-11-03</Dt></ValDt>
+        <BkTxCd/>
+        <NtryDtls><TxDtls><RltdPties><Cdtr><Pty><Nm>B&#228;ckerei Krume</Nm></Pty></Cdtr></RltdPties><RmtInf><Ustrd>Kartenzahlung girocard</Ustrd></RmtInf></TxDtls></NtryDtls>
+      </Ntry>
+      <Ntry>
+        <Amt Ccy="EUR">4.80</Amt>
+        <CdtDbtInd>DBIT</CdtDbtInd>
+        <Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2026-11-03</Dt></BookgDt>
+        <ValDt><Dt>2026-11-03</Dt></ValDt>
+        <BkTxCd/>
+        <NtryDtls><TxDtls><RltdPties><Cdtr><Pty><Nm>Bäckerei Krume</Nm></Pty></Cdtr></RltdPties><RmtInf><Ustrd>Kartenzahlung girocard</Ustrd></RmtInf></TxDtls></NtryDtls>
+      </Ntry>
+      <Ntry>
+        <Amt Ccy="EUR">29.90</Amt>
+        <CdtDbtInd>DBIT</CdtDbtInd>
+        <Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2026-11-16</Dt></BookgDt>
+        <ValDt><Dt>2026-11-16</Dt></ValDt>
+        <BkTxCd/>
+        <NtryDtls><TxDtls><Refs><MndtId>FIT-0815</MndtId></Refs><RltdPties><Cdtr><Pty><Nm>Fitnessstudio Hafenkante GmbH</Nm></Pty><Id><PrvtId><Othr><Id>DE00ZZZ00000012345</Id></Othr></PrvtId></Id></Cdtr></RltdPties><RmtInf><Ustrd>Mitgliedsbeitrag 11/2026</Ustrd></RmtInf></TxDtls></NtryDtls>
+      </Ntry>
+      <Ntry>
+        <Amt Ccy="EUR">518.00</Amt>
+        <CdtDbtInd>CRDT</CdtDbtInd>
+        <Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2026-11-23</Dt></BookgDt>
+        <ValDt><Dt>2026-11-22</Dt></ValDt>
+        <BkTxCd/>
+        <NtryDtls><TxDtls><RltdPties><Dbtr><Pty><Nm>Familienkasse</Nm></Pty></Dbtr></RltdPties><RmtInf><Ustrd>Kindergeld 11/2026</Ustrd></RmtInf></TxDtls></NtryDtls>
+      </Ntry>
+      <Ntry>
+        <Amt Ccy="EUR">300.00</Amt>
+        <CdtDbtInd>DBIT</CdtDbtInd>
+        <Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2026-11-27</Dt></BookgDt>
+        <ValDt><Dt>2026-11-27</Dt></ValDt>
+        <BkTxCd/>
+        <NtryDtls><TxDtls><RltdPties><Cdtr><Pty><Nm>Tagesgeld Tom und Lena</Nm></Pty></Cdtr></RltdPties><RmtInf><Ustrd>Dauerauftrag Sparen</Ustrd></RmtInf></TxDtls></NtryDtls>
+      </Ntry>
+      <Ntry>
+        <Amt Ccy="EUR">54.12</Amt>
+        <CdtDbtInd>DBIT</CdtDbtInd>
+        <Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2026-11-30</Dt></BookgDt>
+        <ValDt><Dt>2026-11-28</Dt></ValDt>
+        <BkTxCd/>
+        <NtryDtls><TxDtls><RltdPties><Cdtr><Pty><Nm>REWE Markt GmbH</Nm></Pty></Cdtr></RltdPties><RmtInf><Ustrd>REWE SAGT DANKE 87654321</Ustrd></RmtInf></TxDtls></NtryDtls>
+      </Ntry>
+      <Ntry>
+        <Amt Ccy="EUR">12.34</Amt>
+        <CdtDbtInd>DBIT</CdtDbtInd>
+        <Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2026-11-30</Dt></BookgDt>
+        <ValDt><Dt>2026-11-30</Dt></ValDt>
+        <BkTxCd/>
+        <NtryDtls><TxDtls><RltdPties><Cdtr><Pty><Nm>Apotheke am Markt</Nm></Pty></Cdtr></RltdPties><RmtInf><Ustrd>Kartenzahlung girocard</Ustrd></RmtInf></TxDtls></NtryDtls>
+      </Ntry>
+    </Stmt>
+  </BkToCstmrStmt>
+</Document>

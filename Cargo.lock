@@ -2153,6 +2153,7 @@ name = "kern"
 version = "0.1.0"
 dependencies = [
  "csv",
+ "quick-xml",
  "rusqlite",
  "serde",
  "serde_json",

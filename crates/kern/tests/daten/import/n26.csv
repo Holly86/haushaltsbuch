@@ -1,0 +1,6 @@
+"Booking Date","Value Date","Partner Name","Partner Iban",Type,"Payment Reference","Account Name","Amount (EUR)","Original Amount","Original Currency","Exchange Rate"
+2026-11-04,2026-11-04,"Café Hafen",,Presentment,"Kartenzahlung","Main Account",-7.5,,,
+2026-11-10,2026-11-10,"Lena Beispiel",DE00250400660000333303,Credit Transfer,"Taschengeld","Main Account",50.0,,,
+2026-11-30,2026-11-30,"Main Account",,Space Transfer,"Urlaub sparen","Urlaub",25.0,,,
+2026-11-30,2026-11-30,"Urlaub",,Space Transfer,"Urlaub sparen","Main Account",-25.0,,,
+2026-11-21,2026-11-21,"Onlinehandel Beispiel",,Presentment,"Bestellung 4711","Main Account",-1234.56,-1350.00,USD,1.0935
