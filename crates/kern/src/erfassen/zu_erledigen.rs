@@ -46,6 +46,8 @@ pub struct AufgabeAnzeige {
     pub faellig: Option<String>,
     pub ueberfaellig: bool,
     pub antworten: Vec<Antwort>,
+    /// Erledigt sich von selbst, sobald die Ursache behoben ist (kein Knopf „Erledigt“).
+    pub von_selbst: bool,
     pub sprung: Option<Sprung>,
 }
 
@@ -258,6 +260,9 @@ fn sprung(a: &Aufgabe) -> Option<Sprung> {
     let bezug = a.bezug.as_ref();
     match (a.art.as_str(), bezug) {
         (ART_AUSZUG_FEHLT, _) => Some(ziel("Zum Eingang", "eingang", None, None)),
+        ("kategorien.ohne_kategorie", _) => {
+            Some(ziel("Buchungen zuordnen", "geld", Some("buchungen"), None))
+        }
         (ART_IBAN_FEHLT, Some(b)) => Some(ziel(
             "IBAN eintragen",
             "einstellungen",
@@ -312,6 +317,8 @@ pub fn zu_erledigen(h: &Haushalt, heute: Tag) -> Ergebnis<ZuErledigenAnsicht> {
                 faellig,
                 ueberfaellig,
                 antworten: a.antworten.clone(),
+                // Sammelaufgaben verschwinden, wenn nichts mehr offen ist; „Erledigt“ würde nichts lösen.
+                von_selbst: a.art == "kategorien.ohne_kategorie",
                 sprung: sprung(a),
             }
         })

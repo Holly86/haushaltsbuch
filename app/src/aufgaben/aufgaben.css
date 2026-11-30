@@ -20,9 +20,10 @@
 
 .aufgabe {
   display: grid;
-  grid-template-columns: 112px minmax(0, 1fr) auto;
-  gap: 14px;
-  align-items: center;
+  /* Etikett | Text; die Knöpfe stehen darunter, damit der Text auch bei vielen Antworten breit bleibt. */
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 8px 14px;
+  align-items: start;
   padding: 14px 18px;
   border-bottom: 1px solid var(--rand-innen);
 }
@@ -75,10 +76,11 @@
 }
 
 .aufgabe__knoepfe {
+  grid-column: 2;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  justify-content: flex-end;
+  justify-content: flex-start;
 }
 
 .aufgaben__fuss {
@@ -99,6 +101,7 @@
   }
 
   .aufgabe__knoepfe {
+    grid-column: 1;
     justify-content: flex-start;
   }
 }

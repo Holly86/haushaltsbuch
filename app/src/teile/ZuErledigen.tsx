@@ -101,7 +101,7 @@ export function ZuErledigen() {
                     {antwort.text}
                   </button>
                 ))}
-                {aufgabe.antworten.length === 0 && (
+                {aufgabe.antworten.length === 0 && !aufgabe.von_selbst && (
                   <button
                     type="button"
                     className="knopf knopf--dunkel"

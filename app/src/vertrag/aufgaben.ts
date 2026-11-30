@@ -33,6 +33,8 @@ export interface AufgabeAnzeige {
   faellig: string | null;
   ueberfaellig: boolean;
   antworten: Antwort[];
+  /** Erledigt sich von selbst, sobald die Ursache behoben ist (kein Knopf „Erledigt“). */
+  von_selbst: boolean;
   sprung: Sprung | null;
 }
 

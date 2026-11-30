@@ -103,7 +103,7 @@ test.describe('Bildvergleich AP4', () => {
   test('neu-buchung', async ({ page }) => {
     await oeffneSeite(page, 'start');
     await page.getByRole('button', { name: '+ Neu' }).click();
-    await page.getByRole('button', { name: /^Buchung/ }).click();
+    await page.getByRole('dialog', { name: 'Neu anlegen' }).getByRole('button', { name: /^Buchung/ }).click();
     await page.getByLabel('Betrag').fill('12,50');
     await page.getByLabel('Gegenpartei').fill('Bäckerei Krume');
     await expect(page).toHaveScreenshot('neu-buchung.png');
@@ -122,22 +122,19 @@ test.describe('Bildvergleich AP4', () => {
 test('Zu erledigen: Ein-Klick-Antwort erledigt die Aufgabe, Zähler und Liste folgen', async ({ page }) => {
   await oeffneSeite(page, 'start');
   const karte = page.locator('[data-zu-erledigen]');
-  await expect(karte.getByRole('heading', { level: 2 })).toHaveText('1 Entscheidung');
-  await expect(karte.getByText('Kontoauszug für Girokonto Lena fehlt')).toBeVisible();
-  await expect(karte.locator('.aufgabe__etikett')).toHaveText('Nachweis fehlt');
-
   const leiste = page.getByRole('navigation', { name: 'Bereiche' });
-  await expect(leiste.getByRole('button', { name: 'Start – 1 offen' })).toBeVisible();
-  await expect(leiste.locator('[data-zaehler="start"]')).toHaveText('1');
-  await expect(leiste.locator('.leiste__zaehler--achtung')).toHaveCount(0);
+  // Der Beispielhaushalt hat mehrere offene Aufgaben (aus allen Bereichen); hier zählt nur der Unterschied.
+  const vorher = Number(await leiste.locator('[data-zaehler="start"]').innerText());
+  expect(vorher).toBeGreaterThan(0);
+  const zeile = karte.locator('[data-aufgabe]', { hasText: 'Kontoauszug für Girokonto Lena fehlt' });
+  await expect(zeile.locator('.aufgabe__etikett')).toHaveText('Nachweis fehlt');
 
-  await karte.getByRole('button', { name: 'Ist in Ordnung' }).click();
+  await zeile.getByRole('button', { name: 'Ist in Ordnung' }).click();
   await expect(karte.locator('[data-meldung="gut"]')).toHaveText('Erledigt: Kontoauszug für Girokonto Lena fehlt');
-  await expect(karte.getByText('Noch nichts zu entscheiden.')).toBeVisible();
-  await expect(karte.getByRole('heading', { level: 2 })).toHaveText('Zu erledigen');
-  await expect(leiste.locator('[data-zaehler]')).toHaveCount(0);
-  // Der Fokus geht nicht verloren.
-  await expect(karte.getByRole('heading', { level: 2 })).toBeFocused();
+  await expect(karte.getByText('Kontoauszug für Girokonto Lena fehlt', { exact: true })).toHaveCount(0);
+  await expect(leiste.locator('[data-zaehler="start"]')).toHaveText(String(vorher - 1));
+  // Der Fokus geht nicht verloren: er steht auf der nächsten Aufgabe (oder der Überschrift, wenn keine bleibt).
+  await expect.poll(() => karte.evaluate((el) => el.contains(document.activeElement))).toBe(true);
 });
 
 test('Zu erledigen: Sprung-Knopf „→“ meldet Seite, Reiter und Eintrag', async ({ page }) => {
@@ -145,6 +142,8 @@ test('Zu erledigen: Sprung-Knopf „→“ meldet Seite, Reiter und Eintrag', as
   await oeffneSeite(page, 'start');
   const spruenge = await spruengeMerken(page);
   await page.getByRole('button', { name: 'Konto ansehen' }).click();
+  // Der Sprung wechselt die Seite; für den zweiten Sprung zurück zum Start.
+  await page.getByRole('navigation', { name: 'Bereiche' }).getByRole('button', { name: /^Start/ }).click();
   await page.getByRole('button', { name: 'Dokument ansehen' }).click();
   expect(await spruenge()).toEqual([
     { seite: 'geld', reiter: 'konten', id: 2 },
@@ -184,9 +183,10 @@ test('Zu erledigen: wichtig rot, Fälligkeit, höchstens sechs, dann „Alle n z
 test('Zu erledigen: nur zum Ansehen geöffnet – Antwort wird abgelehnt', async ({ page }) => {
   await oeffne(page, 'zustand=offen&seite=start&nurlesen=1');
   const karte = page.locator('[data-zu-erledigen]');
+  const vorher = await karte.locator('[data-aufgabe]').count();
   await karte.getByRole('button', { name: 'Ist in Ordnung' }).click();
   await expect(karte.locator('[data-meldung="fehler"]')).toContainText('nur zum Ansehen');
-  await expect(karte.locator('[data-aufgabe]')).toHaveCount(1);
+  await expect(karte.locator('[data-aufgabe]')).toHaveCount(vorher);
 });
 
 test('+ Neu: Auswahl mit „folgt“, Buchung per Tastatur, Esc schließt', async ({ page }) => {
@@ -246,7 +246,7 @@ test('+ Neu: Umbuchung schlägt Bargeld als Ziel vor und prüft gleiche Konten',
 test('+ Neu › Konto legt ein Konto an, das in Konten und Banken erscheint', async ({ page }) => {
   await oeffneSeite(page, 'start');
   await page.getByRole('button', { name: '+ Neu' }).click();
-  await page.getByRole('button', { name: /^Konto/ }).click();
+  await page.getByRole('dialog', { name: 'Neu anlegen' }).getByRole('button', { name: /^Konto/ }).click();
   const formular = page.getByRole('dialog', { name: 'Neu: Konto' });
   await formular.getByRole('button', { name: 'Konto anlegen' }).click();
   await expect(formular.getByRole('alert')).toHaveText('Das Konto braucht einen Namen.');
@@ -361,7 +361,7 @@ test('AP4 bei 900 px Breite: nichts läuft seitlich über, Zähler bleibt sichtb
   await expect(page.locator('[data-zaehler="start"]')).toBeVisible();
   await ohneUeberlauf(page, 'start');
   await page.getByRole('button', { name: '+ Neu' }).click();
-  await page.getByRole('button', { name: /^Buchung/ }).click();
+  await page.getByRole('dialog', { name: 'Neu anlegen' }).getByRole('button', { name: /^Buchung/ }).click();
   await ohneUeberlauf(page, 'neu buchung');
   await page.keyboard.press('Escape');
 
