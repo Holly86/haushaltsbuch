@@ -7,7 +7,11 @@ import { Entsperren } from './seiten/Entsperren';
 import { Eingang } from './seiten/Eingang';
 import { Einstellungen } from './seiten/Einstellungen';
 import { Geld } from './seiten/Geld';
+import { Besitz } from './seiten/Besitz';
+import { Ki } from './seiten/Ki';
 import { Plan } from './seiten/Plan';
+import { Vertraege } from './seiten/Vertraege';
+import { Suche } from './teile/Suche';
 import { Platzhalter } from './seiten/Platzhalter';
 import { Start } from './seiten/Start';
 import { Ablage } from './teile/Ablage';
@@ -129,10 +133,8 @@ function Programm({ zustand, onSperren, onZustandNeu }: ProgrammEigenschaften) {
 
   useAutomatischSperren(zustand.sperren_nach_minuten, onSperren);
 
-  const sucheZeigen = useCallback(
-    () => setFenster({ titel: 'Suche folgt', text: 'Die Suche über alles kommt in einem späteren Schritt.' }),
-    [],
-  );
+  const [sucheOffen, setSucheOffen] = useState(false);
+  const sucheZeigen = useCallback(() => setSucheOffen(true), []);
   const [neuOffen, setNeuOffen] = useState(false);
   const neuZeigen = () => setNeuOffen(true);
 
@@ -236,14 +238,18 @@ function Programm({ zustand, onSperren, onZustandNeu }: ProgrammEigenschaften) {
           {seite === 'eingang' && <Eingang key={sprung} />}
           {seite === 'geld' && <Geld key={sprung} gewaehltesKonto={gewaehltesKonto} onKontoWahl={setGewaehltesKonto} />}
           {seite === 'plan' && <Plan key={sprung} />}
+          {seite === 'vertraege' && <Vertraege key={sprung} />}
+          {seite === 'besitz' && <Besitz key={sprung} />}
+          {seite === 'ki' && <Ki key={sprung} />}
           {seite === 'einstellungen' && <Einstellungen key={sprung} onGeaendert={onZustandNeu} />}
-          {!['start', 'eingang', 'geld', 'plan', 'einstellungen'].includes(seite) && (
+          {!['start', 'eingang', 'geld', 'plan', 'vertraege', 'besitz', 'ki', 'einstellungen'].includes(seite) && (
             <Platzhalter titel={titelVon(seite)} />
           )}
         </main>
       </Ablage>
 
       {neuOffen && <NeuDialog onSchliessen={() => setNeuOffen(false)} />}
+      {sucheOffen && <Suche onSchliessen={() => setSucheOffen(false)} />}
       {fenster && <Hinweisfenster titel={fenster.titel} text={fenster.text} onSchliessen={() => setFenster(null)} />}
     </div>
   );

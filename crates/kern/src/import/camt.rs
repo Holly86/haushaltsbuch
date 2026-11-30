@@ -298,6 +298,7 @@ fn auszug_bauen(b: Bericht) -> Option<Teil> {
             verwendungszweck: zweck,
             mandatsreferenz: e.mandat,
             glaeubiger_id: e.glaeubiger_id,
+            gegen_iban: None,
             vorgemerkt: status == "PDNG" || status == "PENDING",
         });
     }

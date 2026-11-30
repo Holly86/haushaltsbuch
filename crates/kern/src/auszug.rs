@@ -49,6 +49,9 @@ pub struct AuszugUmsatz {
     pub verwendungszweck: String,
     pub mandatsreferenz: Option<String>,
     pub glaeubiger_id: Option<String>,
+    /// IBAN der Gegenseite, falls die Quelle sie nennt (für Umbuchungen und Wächter).
+    #[serde(default)]
+    pub gegen_iban: Option<String>,
     /// Noch nicht gebucht (Vormerkung der Bank).
     pub vorgemerkt: bool,
 }
@@ -134,6 +137,17 @@ pub struct Einlesebericht {
     pub vormerkungen_gebucht: usize,
     /// Vormerkungen, die die Quelle nicht mehr meldet (entfernt).
     pub vormerkungen_entfallen: usize,
+}
+
+/// Merkt die IBAN der Gegenseite am Umsatz, wenn sie dort noch fehlt.
+fn gegen_iban_ergaenzen(h: &Haushalt, umsatz_id: i64, u: &AuszugUmsatz) -> Ergebnis<()> {
+    if let Some(iban) = &u.gegen_iban {
+        h.conn.execute(
+            "UPDATE umsatz SET gegen_iban = COALESCE(gegen_iban, ?2) WHERE id = ?1",
+            params![umsatz_id, iban_normal(iban)],
+        )?;
+    }
+    Ok(())
 }
 
 /// IBAN ohne Leerzeichen, in Großbuchstaben.
@@ -583,6 +597,7 @@ pub fn buchen(
                         fa
                     ],
                 )?;
+                gegen_iban_ergaenzen(h, v.id, u)?;
                 gebucht_jetzt += 1;
                 neue_ids.push(v.id);
             } else {
@@ -596,6 +611,7 @@ pub fn buchen(
                 }
                 // Ein Kontoauszug mit stimmender Saldenprobe ist maßgeblich für Tag und Stufe.
                 let nachweisen = belegt && !u.vorgemerkt;
+                gegen_iban_ergaenzen(h, v.id, u)?;
                 h.conn.execute(
                     "UPDATE umsatz SET
                             wertstellung = CASE WHEN ?8 THEN COALESCE(?2, wertstellung) ELSE COALESCE(wertstellung, ?2) END,
@@ -645,6 +661,7 @@ pub fn buchen(
                 ],
             )?;
             let id = h.conn.last_insert_rowid();
+            gegen_iban_ergaenzen(h, id, u)?;
             neue_ids.push(id);
             neu += 1;
             id
@@ -819,6 +836,7 @@ mod tests {
             verwendungszweck: "Einkauf".into(),
             mandatsreferenz: None,
             glaeubiger_id: None,
+            gegen_iban: None,
             vorgemerkt: false,
         }
     }

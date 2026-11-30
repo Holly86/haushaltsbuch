@@ -28,6 +28,17 @@ pub mod kategorien; // AP3
 pub mod plan; // AP5
 pub mod prognose; // AP5
 
+// Schritt 2 (docs/PLAN-SCHRITT-2.md). Jedes Paket ändert nur seine Module.
+pub mod abschluss; // P2
+pub mod besitz; // P4
+pub mod dokumente; // AP0: Dokumente an Bereiche verteilen
+pub mod energie; // P4
+pub mod ki; // P5
+pub mod schreiben; // AP0: Schreiben entwerfen (gemeinsam)
+pub mod suche; // P4
+pub mod vertraege; // P3
+pub mod waechter; // P3
+
 pub use datei::Haushalt;
 pub use fehler::{Ergebnis, Fehler};
 pub use geld::Cent;

@@ -1,0 +1,2 @@
+-- Stand 10: reserviert für P3 (Vertraege-und-Waechter), siehe docs/PLAN-SCHRITT-2.md.
+-- Nur dieses Arbeitspaket ändert diese Datei. Leer lassen, wenn nichts nötig ist.

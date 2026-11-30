@@ -1,0 +1,2 @@
+-- Stand 12: reserviert für P5 (KI-und-Automatik), siehe docs/PLAN-SCHRITT-2.md.
+-- Nur dieses Arbeitspaket ändert diese Datei. Leer lassen, wenn nichts nötig ist.

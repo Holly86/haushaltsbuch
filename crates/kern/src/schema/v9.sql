@@ -1,0 +1,2 @@
+-- Stand 9: reserviert für P2 (Monatsabschluss), siehe docs/PLAN-SCHRITT-2.md.
+-- Nur dieses Arbeitspaket ändert diese Datei. Leer lassen, wenn nichts nötig ist.

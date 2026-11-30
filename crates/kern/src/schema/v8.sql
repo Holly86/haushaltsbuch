@@ -1,0 +1,2 @@
+-- Stand 8: reserviert für P1 (Planen), siehe docs/PLAN-SCHRITT-2.md.
+-- Nur dieses Arbeitspaket ändert diese Datei. Leer lassen, wenn nichts nötig ist.

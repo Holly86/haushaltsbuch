@@ -147,7 +147,24 @@ import type { BuchungenBefehle } from './vertrag/buchungen';
 import type { EingangBefehle } from './vertrag/eingang';
 import type { ImportBefehle } from './vertrag/import';
 import type { PlanBefehle } from './vertrag/plan';
+// Schritt 2 (docs/PLAN-SCHRITT-2.md)
+import type { AbschlussBefehle } from './vertrag/abschluss';
+import type { BesitzBefehle } from './vertrag/besitz';
+import type { KiBefehle } from './vertrag/ki';
+import type { SchreibenBefehle } from './vertrag/schreiben';
+import type { VertraegeBefehle } from './vertrag/vertraege';
 
 /** Alle Befehle mit Argumenten und Rückgabe. */
 export interface Befehle
-  extends BasisBefehle, ImportBefehle, EingangBefehle, BuchungenBefehle, AufgabenBefehle, PlanBefehle {}
+  extends
+    BasisBefehle,
+    ImportBefehle,
+    EingangBefehle,
+    BuchungenBefehle,
+    AufgabenBefehle,
+    PlanBefehle,
+    SchreibenBefehle,
+    AbschlussBefehle,
+    VertraegeBefehle,
+    BesitzBefehle,
+    KiBefehle {}

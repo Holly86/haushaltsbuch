@@ -12,5 +12,11 @@ export default defineConfig({
     strictPort: true,
     watch: { ignored: ['**/src-tauri/**'] },
   },
-  build: { outDir: 'dist', target: 'es2022' },
+  build: {
+    outDir: 'dist',
+    target: 'es2022',
+    // Die Beispieldaten in public/ braucht nur die Browser-Vorschau. Baut die Tauri-CLI das
+    // Programm (TAURI_ENV_PLATFORM ist gesetzt), kommen sie nicht ins fertige Programm.
+    copyPublicDir: !process.env.TAURI_ENV_PLATFORM,
+  },
 });

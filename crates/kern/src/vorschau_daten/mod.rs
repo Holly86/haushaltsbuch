@@ -7,11 +7,15 @@ use crate::datum::Tag;
 use crate::{Ergebnis, Haushalt};
 use serde_json::{Map, Value};
 
+mod abschluss;
 mod aufgaben;
+mod besitz;
 mod eingang;
 mod import;
 mod kategorien;
+mod ki;
 mod plan;
+mod vertraege;
 
 /// Alle Einträge zusammen. Ein Schlüssel darf nur einmal vorkommen.
 pub fn alle(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>> {
@@ -22,6 +26,10 @@ pub fn alle(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>> {
         kategorien::eintraege(h, heute)?,
         aufgaben::eintraege(h, heute)?,
         plan::eintraege(h, heute)?,
+        abschluss::eintraege(h, heute)?,
+        vertraege::eintraege(h, heute)?,
+        besitz::eintraege(h, heute)?,
+        ki::eintraege(h, heute)?,
     ] {
         for (schluessel, wert) in teil {
             assert!(

@@ -113,6 +113,15 @@ pub const DEFINITIONEN: &[Definition] = &[
         standard: "0",
         geheim: false,
     },
+    // ── P1 Planen ──
+
+    // ── P2 Monatsabschluss ──
+
+    // ── P3 Verträge und Wächter ──
+
+    // ── P4 Besitz und Energie ──
+
+    // ── P5 KI und Automatik ──
 ];
 
 pub fn definition(schluessel: &str) -> Ergebnis<&'static Definition> {

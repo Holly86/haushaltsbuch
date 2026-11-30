@@ -185,6 +185,8 @@ pub fn nach_dem_buchen(h: &Haushalt, neue_umsaetze: &[i64]) -> Ergebnis<()> {
     }
     crate::kategorien::nach_dem_buchen(h, neue_umsaetze)?;
     crate::plan::nach_dem_buchen(h, neue_umsaetze)?;
+    crate::vertraege::nach_dem_buchen(h, neue_umsaetze)?; // P3: Wächter, Vertrag ↔ Abbuchung
+    crate::besitz::nach_dem_buchen(h, neue_umsaetze)?; // P4: Kauf ↔ Zahlung
     Ok(())
 }
 

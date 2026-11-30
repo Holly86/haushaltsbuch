@@ -203,7 +203,7 @@ pub enum Zeile {
         kontoname: String,
         waehrung: String,
         saldo: Option<Cent>,
-        umsatz: AuszugUmsatz,
+        umsatz: Box<AuszugUmsatz>,
     },
     Weglassen,
     Fehler(String),
@@ -325,7 +325,7 @@ impl Regeln {
         let kontoname = zelle(z, self.kontoname).to_string();
         Zeile::Umsatz {
             saldo: text::betrag_lesen(zelle(z, self.saldo), stil),
-            umsatz: AuszugUmsatz {
+            umsatz: Box::new(AuszugUmsatz {
                 datum,
                 wertstellung: wert,
                 betrag,
@@ -333,8 +333,9 @@ impl Regeln {
                 verwendungszweck: zweck,
                 mandatsreferenz: leer_ist_none(zelle(z, zo.mandatsreferenz)).or(mref),
                 glaeubiger_id: leer_ist_none(zelle(z, zo.glaeubiger_id)).or(cred),
+                gegen_iban: None,
                 vorgemerkt: zustand == Zustand::Vorgemerkt,
-            },
+            }),
             konto,
             kontoname,
             waehrung,
@@ -401,7 +402,7 @@ impl Regeln {
                     {
                         g.saldi.push((umsatz.datum, nr, saldo));
                     }
-                    g.umsaetze.push(umsatz);
+                    g.umsaetze.push(*umsatz);
                 }
             }
         }

@@ -96,6 +96,7 @@ fn kreditkarten_auszug(h: &Haushalt) -> Ergebnis<()> {
                 verwendungszweck,
                 mandatsreferenz: None,
                 glaeubiger_id: None,
+                gegen_iban: None,
                 vorgemerkt: false,
             })
         })

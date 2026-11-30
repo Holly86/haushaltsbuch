@@ -1,0 +1,2 @@
+-- Stand 11: reserviert für P4 (Besitz-und-Energie), siehe docs/PLAN-SCHRITT-2.md.
+-- Nur dieses Arbeitspaket ändert diese Datei. Leer lassen, wenn nichts nötig ist.

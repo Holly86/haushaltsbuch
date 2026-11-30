@@ -700,6 +700,7 @@ pub fn lesen(seiten: &[Seite]) -> Option<Gelesen> {
             verwendungszweck,
             mandatsreferenz: nach_schluesselwort(&woerter, &["mandat"]),
             glaeubiger_id: nach_schluesselwort(&woerter, &["gläubiger", "glaeubiger"]),
+            gegen_iban: None,
             vorgemerkt: false,
         });
     }

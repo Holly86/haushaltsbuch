@@ -164,6 +164,10 @@ pub fn beantworten(h: &Haushalt, id: i64, antwort: Option<&str>, quelle: Quelle)
         "kategorien" => crate::kategorien::aufgabe_beantwortet(h, &aufgabe, antwort)?,
         "erfassen" => crate::erfassen::aufgabe_beantwortet(h, &aufgabe, antwort)?,
         "plan" | "prognose" => crate::plan::aufgabe_beantwortet(h, &aufgabe, antwort)?,
+        "abschluss" => crate::abschluss::aufgabe_beantwortet(h, &aufgabe, antwort)?,
+        "vertraege" | "waechter" => crate::vertraege::aufgabe_beantwortet(h, &aufgabe, antwort)?,
+        "besitz" | "energie" => crate::besitz::aufgabe_beantwortet(h, &aufgabe, antwort)?,
+        "ki" => crate::ki::aufgabe_beantwortet(h, &aufgabe, antwort)?,
         _ => {}
     }
     erledigen(h, id, antwort, quelle)?;

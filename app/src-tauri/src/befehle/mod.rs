@@ -18,7 +18,14 @@ pub mod aufgaben; // AP4
 pub mod buchungen; // AP3
 pub mod eingang; // AP2
 pub mod import; // AP1
-pub mod plan; // AP5
+pub mod plan; // AP5 (Schritt 2: P1 Planen)
+
+// Schritt 2 (docs/PLAN-SCHRITT-2.md)
+pub mod abschluss; // P2
+pub mod besitz; // P4
+pub mod ki; // P5
+pub mod schreiben; // AP0
+pub mod vertraege; // P3
 
 /// So sieht ein Fehler für die Oberfläche aus. `text` ist immer verständlich formuliert.
 #[derive(Serialize)]

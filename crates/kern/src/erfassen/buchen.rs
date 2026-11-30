@@ -209,6 +209,7 @@ fn umsatz_schreiben(h: &Haushalt, z: &Zeile) -> Ergebnis<i64> {
         verwendungszweck: z.zweck.into(),
         mandatsreferenz: None,
         glaeubiger_id: None,
+        gegen_iban: None,
         vorgemerkt: false,
     });
     h.conn.execute(
@@ -626,6 +627,7 @@ mod tests {
                     verwendungszweck: "Einkauf".into(),
                     mandatsreferenz: None,
                     glaeubiger_id: None,
+                    gegen_iban: None,
                     vorgemerkt: false,
                 }],
             },

@@ -27,11 +27,15 @@ const TG: usize = 3;
 const KK: usize = 4;
 const BAR: usize = 5;
 
+mod abschluss;
 mod aufgaben;
+mod besitz;
 mod eingang;
 mod import;
 mod kategorien;
+mod ki;
 mod plan;
+mod vertraege;
 
 use Stufe::{Gebucht as G, Nachgewiesen as N, Vorgemerkt as V};
 
@@ -949,6 +953,11 @@ pub fn anlegen(pfad: &Path) -> Ergebnis<Haushalt> {
     import::ergaenzen(&h)?;
     eingang::ergaenzen(&h)?;
     plan::ergaenzen(&h)?;
+    // Schritt 2 (docs/PLAN-SCHRITT-2.md)
+    vertraege::ergaenzen(&h)?;
+    besitz::ergaenzen(&h)?;
+    abschluss::ergaenzen(&h)?;
+    ki::ergaenzen(&h)?;
     aufgaben::ergaenzen(&h)?;
     Ok(h)
 }

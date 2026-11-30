@@ -94,6 +94,17 @@ pub fn starten() {
             befehle::plan::plan_loesen,
             befehle::plan::vorschau_ansicht,
             befehle::plan::plan_engpass_beantworten,
+            // ── Schritt 2 · AP0 ──
+            befehle::schreiben::schreiben_speichern,
+            // ── P1 Planen ──
+
+            // ── P2 Monatsabschluss ──
+
+            // ── P3 Verträge und Wächter ──
+
+            // ── P4 Besitz und Energie ──
+
+            // ── P5 KI und Automatik ──
         ])
         .build(tauri::generate_context!())
         .expect("Das Programmfenster konnte nicht gestartet werden.");

@@ -13,6 +13,11 @@ import { antworten as buchungenAntworten } from './vorschau/buchungen';
 import { antworten as eingangAntworten } from './vorschau/eingang';
 import { antworten as importAntworten } from './vorschau/import';
 import { antworten as planAntworten } from './vorschau/plan';
+import { antworten as abschlussAntworten } from './vorschau/abschluss';
+import { antworten as besitzAntworten } from './vorschau/besitz';
+import { antworten as kiAntworten } from './vorschau/ki';
+import { antworten as schreibenAntworten } from './vorschau/schreiben';
+import { antworten as vertraegeAntworten } from './vorschau/vertraege';
 import type {
   BasisBefehle,
   Befehle,
@@ -257,6 +262,11 @@ const antworten = {
   ...buchungenAntworten,
   ...aufgabenAntworten,
   ...planAntworten,
+  ...schreibenAntworten,
+  ...abschlussAntworten,
+  ...vertraegeAntworten,
+  ...besitzAntworten,
+  ...kiAntworten,
 } satisfies TeilAntworten<Befehle>;
 
 export async function vorschauAufrufen<K extends keyof Befehle>(

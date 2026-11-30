@@ -546,6 +546,20 @@ fn verarbeiten(h: &Haushalt, id: i64, beantwortet: Option<&str>) -> Ergebnis<()>
         Ok(())
     };
 
+    // Erkennt der Eingang die Art nicht selbst, darf die KI sie einschätzen (P5). Ist sie sicher
+    // genug, gilt die Art wie von Hand gewählt und das Dokument wird gleich passend verarbeitet.
+    if matches!(gelesen, Gelesen::Unklar(_))
+        && stand.art_gewaehlt.is_none()
+        && let Some(art_ki) = crate::ki::dokumentart_einschaetzen(h, id)?
+    {
+        stand.art_gewaehlt = Some(art_ki);
+        h.conn.execute(
+            "UPDATE dokument SET ergebnis = ?2 WHERE id = ?1",
+            params![id, serde_json::to_string(&stand)?],
+        )?;
+        return verarbeiten(h, id, beantwortet);
+    }
+
     let status = match gelesen {
         Gelesen::Unklar(hinweis) => {
             stand.text = if hinweis.is_empty() {
@@ -576,7 +590,12 @@ fn verarbeiten(h: &Haushalt, id: i64, beantwortet: Option<&str>) -> Ergebnis<()>
             "rueckfrage"
         }
         Gelesen::Abgelegt(text) => {
-            stand.text = text;
+            // Besitz, Verträge … machen aus dem Dokument, was zu ihnen gehört (Schritt 2).
+            let saetze = crate::dokumente::abgelegt(h, id, &art)?;
+            stand.text = std::iter::once(text)
+                .chain(saetze)
+                .collect::<Vec<_>>()
+                .join(" ");
             aufraeumen(schluessel_art(id))?;
             "erledigt"
         }

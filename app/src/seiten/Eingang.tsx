@@ -1,5 +1,6 @@
 // AP2 · Eingang (docs/PLAN-SCHRITT-1.md). Nur dieses Arbeitspaket ändert diese Datei.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { idAusAdresse } from '../springen';
 import { datenGeaendert, useAnsicht } from '../ansicht';
 import { aufrufen, fehlertext } from '../api';
 import { dateienWaehlen } from '../eingang/meldungen';
@@ -15,6 +16,17 @@ export function Eingang() {
   const { daten, fehler } = useAnsicht('eingang_ansicht');
   const [beschaeftigt, setBeschaeftigt] = useState(false);
   const [meldung, setMeldung] = useState<string | null>(null);
+
+  // Sprung „→“ auf ein bestimmtes Dokument (?seite=eingang&id=…): hinscrollen und Fokus setzen.
+  const [sprungId] = useState(idAusAdresse);
+  useEffect(() => {
+    if (sprungId === null || !daten) return;
+    const zeile = document.querySelector<HTMLElement>(`[data-dokument="${sprungId}"]`);
+    if (!zeile) return;
+    zeile.setAttribute('tabindex', '-1');
+    zeile.scrollIntoView({ block: 'center' });
+    zeile.focus({ preventScroll: true });
+  }, [sprungId, daten]);
 
   /** Führt einen Befehl aus, zeigt einen Fehler als Text und lädt danach alle Ansichten neu. */
   const ausfuehren = async (befehl: () => Promise<unknown>, neuLaden = true) => {
@@ -61,9 +73,7 @@ export function Eingang() {
             <span className="leise klein">{daten.zusammenfassung}</span>
           </div>
           {daten.dokumente.length === 0 ? (
-            <p className="karte__leer">
-              Noch nichts im Eingang. Der erste Kontoauszug als PDF ist ein guter Anfang.
-            </p>
+            <p className="karte__leer">Noch nichts im Eingang. Der erste Kontoauszug als PDF ist ein guter Anfang.</p>
           ) : (
             <ul className="dokumente">
               {daten.dokumente.map((zeile) => (
@@ -72,13 +82,9 @@ export function Eingang() {
                   zeile={zeile}
                   gesperrt={gesperrt}
                   onAntwort={(frage, antwort) =>
-                    void ausfuehren(() =>
-                      aufrufen('eingang_antworten', { aufgabeId: frage.aufgabe_id, antwort }),
-                    )
+                    void ausfuehren(() => aufrufen('eingang_antworten', { aufgabeId: frage.aufgabe_id, antwort }))
                   }
-                  onErneut={() =>
-                    void ausfuehren(() => aufrufen('eingang_erneut_versuchen', { dokumentId: zeile.id }))
-                  }
+                  onErneut={() => void ausfuehren(() => aufrufen('eingang_erneut_versuchen', { dokumentId: zeile.id }))}
                   onOriginal={() =>
                     void ausfuehren(() => aufrufen('eingang_original_oeffnen', { dokumentId: zeile.id }), false)
                   }

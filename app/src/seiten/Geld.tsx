@@ -4,6 +4,7 @@ import { startReiter } from '../bereiche';
 import { Reiter } from '../teile/Reiter';
 import { Buchungen, VERFUEGBAR as BUCHUNGEN_DA } from './Buchungen';
 import { Konten } from './Konten';
+import { Monatsabschluss, VERFUEGBAR as ABSCHLUSS_DA } from './Monatsabschluss';
 import { Vorschau, VERFUEGBAR as VORSCHAU_DA } from './Vorschau';
 
 const NAMEN = ['Konten', 'Buchungen', 'Vorschau', 'Monatsabschluss'];
@@ -14,7 +15,12 @@ interface Eigenschaften {
 }
 
 export function Geld({ gewaehltesKonto, onKontoWahl }: Eigenschaften) {
-  const verfuegbar = ['Konten', ...(BUCHUNGEN_DA ? ['Buchungen'] : []), ...(VORSCHAU_DA ? ['Vorschau'] : [])];
+  const verfuegbar = [
+    'Konten',
+    ...(BUCHUNGEN_DA ? ['Buchungen'] : []),
+    ...(VORSCHAU_DA ? ['Vorschau'] : []),
+    ...(ABSCHLUSS_DA ? ['Monatsabschluss'] : []),
+  ];
   const [reiter, setReiter] = useState(() => (gewaehltesKonto !== null ? 'Konten' : startReiter(NAMEN, verfuegbar)));
 
   return (
@@ -23,6 +29,7 @@ export function Geld({ gewaehltesKonto, onKontoWahl }: Eigenschaften) {
       {reiter === 'Konten' && <Konten gewaehlt={gewaehltesKonto} onWahl={onKontoWahl} />}
       {reiter === 'Buchungen' && <Buchungen />}
       {reiter === 'Vorschau' && <Vorschau />}
+      {reiter === 'Monatsabschluss' && <Monatsabschluss />}
     </>
   );
 }

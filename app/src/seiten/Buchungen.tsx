@@ -1,5 +1,7 @@
 // AP3 · Geld › Buchungen (docs/PLAN-SCHRITT-1.md). Nur dieses Arbeitspaket ändert diese Datei.
 import { useCallback, useEffect, useState } from 'react';
+import { reiterAusAdresse } from '../bereiche';
+import { idAusAdresse } from '../springen';
 import '../buchungen/buchungen.css';
 import { BuchungPanel } from '../buchungen/BuchungPanel';
 import { Buchungsliste } from '../buchungen/Buchungsliste';
@@ -21,7 +23,11 @@ type Panel = { art: 'buchung'; id: number } | { art: 'rechenweg'; kennzahl: Kenn
 export function Buchungen() {
   const [anfrage, setAnfrage] = useState<BuchungsAnfrage>(LEER);
   const [textEingabe, setTextEingabe] = useState('');
-  const [panel, setPanel] = useState<Panel>(null);
+  // Sprung „→“ auf eine bestimmte Buchung (?reiter=buchungen&id=…) öffnet sie gleich im Seitenpanel.
+  const [panel, setPanel] = useState<Panel>(() => {
+    const id = idAusAdresse();
+    return id !== null && reiterAusAdresse() === 'buchungen' ? { art: 'buchung', id } : null;
+  });
   const { daten, fehler } = useLaden('buchungen_ansicht', { anfrage });
 
   // Die Textsuche wartet kurz, bis nicht mehr getippt wird.
