@@ -40,6 +40,15 @@ pub fn starten() {
             befehle::sicherung_pruefen,
             befehle::einstellung_setzen,
             befehle::ordner_oeffnen,
+            // ── AP1 Import ──
+
+            // ── AP2 Eingang ──
+
+            // ── AP3 Buchungen ──
+
+            // ── AP4 Aufgaben und Erfassen ──
+
+            // ── AP5 Plan und Liquidität ──
         ])
         .build(tauri::generate_context!())
         .expect("Das Programmfenster konnte nicht gestartet werden.");

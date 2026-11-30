@@ -7,7 +7,8 @@ export default defineConfig({
   clearScreen: false,
   envPrefix: ['VITE_', 'TAURI_'],
   server: {
-    port: 1420,
+    // Mehrere Arbeitskopien testen gleichzeitig: dann je eine eigene VORSCHAU_PORT setzen.
+    port: Number(process.env.VORSCHAU_PORT ?? 1420),
     strictPort: true,
     watch: { ignored: ['**/src-tauri/**'] },
   },

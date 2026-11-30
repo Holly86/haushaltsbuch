@@ -8,7 +8,13 @@
 //   &nurlesen=1    nur zum Ansehen geöffnet (zusammen mit zustand=offen)
 //   &veraltet=1    die fremde Sperre ist vermutlich übrig geblieben (zusammen mit zustand=fremd)
 
+import { antworten as aufgabenAntworten } from './vorschau/aufgaben';
+import { antworten as buchungenAntworten } from './vorschau/buchungen';
+import { antworten as eingangAntworten } from './vorschau/eingang';
+import { antworten as importAntworten } from './vorschau/import';
+import { antworten as planAntworten } from './vorschau/plan';
 import type {
+  BasisBefehle,
   Befehle,
   Fehlermeldung,
   KontenAnsicht,
@@ -22,6 +28,8 @@ interface VorschauDaten {
   start: StartAnsicht;
   konten: KontenAnsicht;
   sicherung: SicherungsAnsicht;
+  /** Weitere Ansichten der Arbeitspakete (Schlüssel aus crates/kern/src/vorschau_daten/). */
+  [schluessel: string]: unknown;
 }
 
 /** Diese Passphrase öffnet den Haushalt in der Vorschau. */
@@ -40,7 +48,7 @@ function datenLaden(): Promise<VorschauDaten> {
   return geladen;
 }
 
-function fehler(art: Fehlermeldung['art'], text: string, sperre: SperrAnzeige | null = null): Fehlermeldung {
+export function fehler(art: Fehlermeldung['art'], text: string, sperre: SperrAnzeige | null = null): Fehlermeldung {
   return { art, text, sperre };
 }
 
@@ -85,22 +93,36 @@ function passphrasePruefen(passphrase: string): void {
   }
 }
 
-function mussOffenSein(z: Zustand): void {
+export function mussOffenSein(z: Zustand): void {
   if (!z.offen) {
     throw fehler('sonstiges', 'Der Haushalt ist gesperrt. Bitte zuerst öffnen.');
   }
 }
 
-function mussAendernDuerfen(z: Zustand): void {
+export function mussAendernDuerfen(z: Zustand): void {
   mussOffenSein(z);
   if (z.nur_lesen) {
     throw fehler('nur_lesen', 'Der Haushalt ist nur zum Ansehen geöffnet. Ändern geht hier nicht.');
   }
 }
 
-type Antworten = { [K in keyof Befehle]: (args: Befehle[K]['args']) => Promise<Befehle[K]['antwort']> };
+/** Antworten für eine Gruppe von Befehlen (z. B. die eines Arbeitspakets). */
+export type TeilAntworten<B extends { [K in keyof B]: { args: unknown; antwort: unknown } }> = {
+  [K in keyof B]: (args: B[K]['args']) => Promise<B[K]['antwort']>;
+};
 
-const antworten: Antworten = {
+/**
+ * Für die Vorschau-Antworten der Arbeitspakete: geladene Beispieldaten und der nachgespielte Zustand.
+ * Wirft wie der Kern, wenn der Haushalt gesperrt ist.
+ */
+export async function vorschauOffen(aendern = false): Promise<{ daten: VorschauDaten; zustand: Zustand }> {
+  const { daten, z } = await vorbereiten();
+  if (aendern) mussAendernDuerfen(z);
+  else mussOffenSein(z);
+  return { daten, zustand: z };
+}
+
+const basisAntworten: TeilAntworten<BasisBefehle> = {
   async zustand() {
     const { z } = await vorbereiten();
     return { ...z };
@@ -228,9 +250,19 @@ const antworten: Antworten = {
   },
 };
 
+const antworten = {
+  ...basisAntworten,
+  ...importAntworten,
+  ...eingangAntworten,
+  ...buchungenAntworten,
+  ...aufgabenAntworten,
+  ...planAntworten,
+} satisfies TeilAntworten<Befehle>;
+
 export async function vorschauAufrufen<K extends keyof Befehle>(
   befehl: K,
   args?: Befehle[K]['args'],
 ): Promise<Befehle[K]['antwort']> {
-  return antworten[befehl](args as Befehle[K]['args']);
+  const antwort = antworten[befehl] as (a: Befehle[K]['args']) => Promise<Befehle[K]['antwort']>;
+  return antwort(args as Befehle[K]['args']);
 }

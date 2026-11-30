@@ -13,6 +13,13 @@ use tauri_plugin_opener::OpenerExt;
 
 use crate::sitzung::{Programm, SperrAnzeige, Zustand};
 
+// Arbeitspakete Schritt 1: je eine Datei, eigene Befehle dort.
+pub mod aufgaben; // AP4
+pub mod buchungen; // AP3
+pub mod eingang; // AP2
+pub mod import; // AP1
+pub mod plan; // AP5
+
 /// So sieht ein Fehler für die Oberfläche aus. `text` ist immer verständlich formuliert.
 #[derive(Serialize)]
 pub struct Fehlermeldung {
@@ -52,7 +59,7 @@ impl From<Fehler> for Fehlermeldung {
     }
 }
 
-type Antwort<T> = Result<T, Fehlermeldung>;
+pub type Antwort<T> = Result<T, Fehlermeldung>;
 
 #[tauri::command]
 pub async fn zustand(programm: State<'_, Programm>) -> Antwort<Zustand> {

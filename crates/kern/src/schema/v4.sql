@@ -1,0 +1,2 @@
+-- Stand 4: reserviert für AP2 (Eingang), siehe docs/PLAN-SCHRITT-1.md.
+-- Nur dieses Arbeitspaket ändert diese Datei. Leer lassen, wenn nichts nötig ist.

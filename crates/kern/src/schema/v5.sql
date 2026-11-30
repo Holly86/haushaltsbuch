@@ -1,0 +1,2 @@
+-- Stand 5: reserviert für AP3 (Kategorien), siehe docs/PLAN-SCHRITT-1.md.
+-- Nur dieses Arbeitspaket ändert diese Datei. Leer lassen, wenn nichts nötig ist.

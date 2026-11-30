@@ -1,17 +1,27 @@
 interface Eigenschaften {
   /** Namen aller Reiter in Reihenfolge. */
   namen: string[];
-  /** Der eine Reiter, der in diesem Schritt Inhalt hat. */
+  /** Der gerade gewählte Reiter. */
   aktiv: string;
+  /** Reiter, die schon Inhalt haben. Alle anderen sind ausgegraut („folgt“). Standard: nur `aktiv`. */
+  verfuegbar?: string[];
+  onWahl?: (name: string) => void;
 }
 
 /** Reiter-Zeile. Reiter ohne Inhalt sind sichtbar, aber ausgegraut („folgt“). */
-export function Reiter({ namen, aktiv }: Eigenschaften) {
+export function Reiter({ namen, aktiv, verfuegbar = [aktiv], onWahl }: Eigenschaften) {
   return (
     <div className="reiter" role="tablist" aria-label="Reiter">
       {namen.map((name) =>
-        name === aktiv ? (
-          <button key={name} type="button" role="tab" className="reiter__knopf" aria-selected="true">
+        verfuegbar.includes(name) ? (
+          <button
+            key={name}
+            type="button"
+            role="tab"
+            className="reiter__knopf"
+            aria-selected={name === aktiv}
+            onClick={() => onWahl?.(name)}
+          >
             {name}
           </button>
         ) : (

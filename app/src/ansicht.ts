@@ -3,7 +3,19 @@ import { aufrufen, fehlertext } from './api';
 import type { Befehle } from './vertrag';
 
 /** Befehle, die ohne Angaben eine fertige Ansicht liefern. */
-type AnsichtBefehl = 'start_ansicht' | 'konten_ansicht' | 'sicherung_ansicht';
+export type AnsichtBefehl = {
+  [K in keyof Befehle]: Befehle[K]['args'] extends undefined ? K : never;
+}[keyof Befehle];
+
+const GEAENDERT = 'hhb-daten-geaendert';
+
+/**
+ * Nach jeder Änderung an Daten aufrufen (Import, Buchung, Kategorie …).
+ * Alle offenen Ansichten holen sich dann ihre Daten neu, damit überall dieselbe Zahl steht.
+ */
+export function datenGeaendert(): void {
+  window.dispatchEvent(new Event(GEAENDERT));
+}
 
 export interface Geladen<T> {
   daten: T | null;
@@ -19,20 +31,25 @@ export function useAnsicht<K extends AnsichtBefehl>(befehl: K): Geladen<Befehle[
 
   useEffect(() => {
     let aktuell = true;
-    aufrufen(befehl)
-      .then((antwort) => {
-        if (aktuell) {
-          setDaten(antwort);
-          setFehler(null);
-        }
-      })
-      .catch((grund: unknown) => {
-        if (aktuell) {
-          setFehler(fehlertext(grund));
-        }
-      });
+    const laden = () => {
+      aufrufen(befehl)
+        .then((antwort) => {
+          if (aktuell) {
+            setDaten(antwort);
+            setFehler(null);
+          }
+        })
+        .catch((grund: unknown) => {
+          if (aktuell) {
+            setFehler(fehlertext(grund));
+          }
+        });
+    };
+    laden();
+    window.addEventListener(GEAENDERT, laden);
     return () => {
       aktuell = false;
+      window.removeEventListener(GEAENDERT, laden);
     };
   }, [befehl]);
 

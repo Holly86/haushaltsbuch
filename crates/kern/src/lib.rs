@@ -6,6 +6,8 @@
 //! - Die Oberfläche bekommt fertige Ansichten aus [`ansicht`] und rechnet nichts selbst.
 
 pub mod ansicht;
+pub mod aufgaben;
+pub mod auszug;
 pub mod beispiel;
 pub mod buchungen;
 pub mod datei;
@@ -16,6 +18,15 @@ pub mod geld;
 pub mod rechnen;
 pub mod sicherung;
 pub mod sperre;
+pub mod vorschau_daten;
+
+// Arbeitspakete Schritt 1 (docs/PLAN-SCHRITT-1.md). Jedes Paket ändert nur seine Module.
+pub mod eingang; // AP2
+pub mod erfassen; // AP4
+pub mod import; // AP1
+pub mod kategorien; // AP3
+pub mod plan; // AP5
+pub mod prognose; // AP5
 
 pub use datei::Haushalt;
 pub use fehler::{Ergebnis, Fehler};

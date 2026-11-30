@@ -1,0 +1,2 @@
+-- Stand 3: reserviert für AP1 (Import), siehe docs/PLAN-SCHRITT-1.md.
+-- Nur dieses Arbeitspaket ändert diese Datei. Leer lassen, wenn nichts nötig ist.

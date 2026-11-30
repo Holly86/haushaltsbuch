@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Rechenweg } from '../teile/Rechenweg';
 import { Seitenpanel } from '../teile/Seitenpanel';
+import { ZuErledigen } from '../teile/ZuErledigen';
 import type { StartAnsicht } from '../vertrag';
 
 interface Eigenschaften {
@@ -49,12 +50,7 @@ export function Start({ ansicht, onKonto }: Eigenschaften) {
 
       <div className="spalten">
         <div className="spalten__breit">
-          <section className="karte" aria-label="Zu erledigen">
-            <div className="karte__kopf">
-              <h2 className="karte__titel">Zu erledigen</h2>
-            </div>
-            <p className="karte__leer">Noch nichts zu entscheiden.</p>
-          </section>
+          <ZuErledigen />
         </div>
 
         <div className="spalten__schmal">

@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { aufrufen, fehlertext } from '../api';
 import { useAnsicht } from '../ansicht';
 import { Pfad } from '../teile/Pfad';
-import { Reiter } from '../teile/Reiter';
 
 const SCHLUESSEL_SPERREN = 'sicherheit.sperren_nach_minuten';
 const MINUTEN_AUSWAHL = ['5', '15', '30', '60'];
@@ -82,11 +81,6 @@ export function Sicherung({ onGeaendert }: Eigenschaften) {
 
   return (
     <>
-      <Reiter
-        namen={['Haushalt', 'Konten und Banken', 'Berechnung', 'Daten und Sicherung', 'Darstellung']}
-        aktiv="Daten und Sicherung"
-      />
-
       {fehler && (
         <div className="hinweis hinweis--fehler" role="alert">
           {fehler}

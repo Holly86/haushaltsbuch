@@ -1,0 +1,2 @@
+-- Stand 7: reserviert für AP5 (Plan), siehe docs/PLAN-SCHRITT-1.md.
+-- Nur dieses Arbeitspaket ändert diese Datei. Leer lassen, wenn nichts nötig ist.

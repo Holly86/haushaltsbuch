@@ -1,7 +1,6 @@
 import { useCallback } from 'react';
 import { useAnsicht } from '../ansicht';
 import { Rechenweg } from '../teile/Rechenweg';
-import { Reiter } from '../teile/Reiter';
 import { Seitenpanel } from '../teile/Seitenpanel';
 
 interface Eigenschaften {
@@ -26,8 +25,6 @@ export function Konten({ gewaehlt, onWahl }: Eigenschaften) {
 
   return (
     <>
-      <Reiter namen={['Konten', 'Buchungen', 'Vorschau', 'Monatsabschluss']} aktiv="Konten" />
-
       {fehler && (
         <div className="hinweis hinweis--fehler" role="alert">
           {fehler}

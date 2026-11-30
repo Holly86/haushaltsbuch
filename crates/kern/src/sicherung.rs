@@ -24,16 +24,17 @@ use zip::{AesMode, CompressionMethod, ZipArchive, ZipWriter};
 
 const PRAEFIX: &str = "Haushaltsbuch-Sicherung-";
 const DB_EINTRAG: &str = "haushalt.sqlite";
-/// Tabellen, die als CSV mitgesichert werden. Geheime Einstellungen werden ausgelassen.
-const TABELLEN: &[&str] = &[
-    "meta",
-    "person",
-    "konto",
-    "umsatz",
-    "nachweis",
-    "einstellung",
-    "protokoll",
-];
+/// Geheimnisse liegen nur in `einstellung` (mit `geheim = 1`) und werden nie als CSV geschrieben.
+/// Alle anderen Tabellen kommen automatisch mit – auch solche, die spätere Schritte anlegen.
+fn tabellen(h: &Haushalt) -> Ergebnis<Vec<String>> {
+    let mut stmt = h.conn.prepare(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
+    )?;
+    let namen = stmt
+        .query_map([], |r| r.get::<_, String>(0))?
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(namen)
+}
 
 const LIESMICH: &str = "Haushaltsbuch – Sicherung\r\n\
 =========================\r\n\r\n\
@@ -42,7 +43,8 @@ Dieses Archiv ist mit der Haushalts-Passphrase verschlüsselt (AES-256).\r\n\
 Inhalt\r\n\
 - haushalt.sqlite: die vollständige Datenbank. Lesbar z. B. mit „DB Browser for SQLite“.\r\n\
 - tabellen/*.csv: alle Tabellen zum Ansehen in einer Tabellenkalkulation.\r\n\
-  Beträge stehen in ganzen Cent (12345 = 123,45 €). Geheime Einstellungen fehlen dort.\r\n\r\n\
+  Beträge stehen in ganzen Cent (12345 = 123,45 €). Geheime Einstellungen fehlen dort.\r\n\
+- originale/: alle eingegangenen Dokumente (Kontoauszüge, Belege) im Original.\r\n\r\n\
 Wiederherstellen: im Programm „Aus Sicherung wiederherstellen“ wählen.\r\n";
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
@@ -96,9 +98,20 @@ pub fn erstellen_zum(
             .with_aes_encryption(AesMode::Aes256, passphrase);
         zip.start_file(DB_EINTRAG, opt)?;
         zip.write_all(&klartext)?;
-        for tabelle in TABELLEN {
+        for tabelle in tabellen(h)? {
             zip.start_file(format!("tabellen/{tabelle}.csv"), opt)?;
-            zip.write_all(&tabelle_als_csv(h, tabelle)?)?;
+            zip.write_all(&tabelle_als_csv(h, &tabelle)?)?;
+        }
+        let mut stmt = h
+            .conn
+            .prepare("SELECT id, dateiname, inhalt FROM dokument ORDER BY id")?;
+        let mut zeilen = stmt.query([])?;
+        while let Some(z) = zeilen.next()? {
+            let id: i64 = z.get(0)?;
+            let name: String = z.get(1)?;
+            let inhalt: Vec<u8> = z.get(2)?;
+            zip.start_file(format!("originale/{id}-{}", sicherer_dateiname(&name)), opt)?;
+            zip.write_all(&inhalt)?;
         }
         zip.start_file("LIESMICH.txt", opt)?;
         zip.write_all(LIESMICH.as_bytes())?;
@@ -343,6 +356,25 @@ fn csv_zeilen(archiv: &mut ZipArchive<File>, name: &str, passphrase: &str) -> Er
         .delimiter(b';')
         .from_reader(text.as_slice());
     Ok(leser.records().count() as i64)
+}
+
+/// Nur Zeichen, die in Windows-Dateinamen erlaubt sind.
+fn sicherer_dateiname(name: &str) -> String {
+    let sauber: String = name
+        .chars()
+        .map(|c| {
+            if "<>:\"/\\|?*".contains(c) || c.is_control() {
+                '_'
+            } else {
+                c
+            }
+        })
+        .collect();
+    if sauber.trim().is_empty() {
+        "dokument".into()
+    } else {
+        sauber
+    }
 }
 
 fn tabelle_als_csv(h: &Haushalt, tabelle: &str) -> Ergebnis<Vec<u8>> {

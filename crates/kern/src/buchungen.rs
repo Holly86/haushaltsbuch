@@ -176,3 +176,14 @@ pub fn nachweis_erfassen(
     )?;
     Ok(h.conn.last_insert_rowid())
 }
+
+/// Nach jedem Buchen neuer Umsätze aufrufen – egal ob aus Auszug, Export oder von Hand.
+/// Ordnet Kategorien und Umbuchungen zu (AP3) und erfüllt Planposten (AP5).
+pub fn nach_dem_buchen(h: &Haushalt, neue_umsaetze: &[i64]) -> Ergebnis<()> {
+    if neue_umsaetze.is_empty() {
+        return Ok(());
+    }
+    crate::kategorien::nach_dem_buchen(h, neue_umsaetze)?;
+    crate::plan::nach_dem_buchen(h, neue_umsaetze)?;
+    Ok(())
+}

@@ -72,6 +72,15 @@ pub const DEFINITIONEN: &[Definition] = &[
         standard: "NI",
         geheim: false,
     },
+    // ── AP1 Import ──
+
+    // ── AP2 Eingang ──
+
+    // ── AP3 Kategorien und Regeln ──
+
+    // ── AP4 Aufgaben und Erfassen ──
+
+    // ── AP5 Plan und Liquidität ──
 ];
 
 pub fn definition(schluessel: &str) -> Ergebnis<&'static Definition> {

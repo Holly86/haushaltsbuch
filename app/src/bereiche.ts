@@ -1,15 +1,6 @@
 // Die Bereiche des Programms (Seitenleiste) mit Titel und Symbol.
 
-export type Seite =
-  | 'start'
-  | 'eingang'
-  | 'geld'
-  | 'plan'
-  | 'vertraege'
-  | 'besitz'
-  | 'steuern'
-  | 'ki'
-  | 'einstellungen';
+export type Seite = 'start' | 'eingang' | 'geld' | 'plan' | 'vertraege' | 'besitz' | 'steuern' | 'ki' | 'einstellungen';
 
 export interface Bereich {
   seite: Seite;
@@ -58,4 +49,16 @@ export function seiteAusAdresse(): Seite {
   if (wunsch === 'konten') return 'geld';
   if (wunsch === 'sicherung') return 'einstellungen';
   return ALLE.find((b) => b.seite === wunsch)?.seite ?? 'start';
+}
+
+/** Gewünschter Reiter aus der Adresse (?reiter=…), klein geschrieben. */
+export function reiterAusAdresse(): string | null {
+  return new URLSearchParams(window.location.search).get('reiter');
+}
+
+/** Wählt den Reiter, dessen Name (klein, ohne Leerzeichen) zur Adresse passt; sonst den ersten verfügbaren. */
+export function startReiter(namen: string[], verfuegbar: string[]): string {
+  const wunsch = reiterAusAdresse();
+  const passend = namen.find((n) => n.toLowerCase().replace(/\s+/g, '-') === wunsch && verfuegbar.includes(n));
+  return passend ?? verfuegbar[0] ?? namen[0] ?? '';
 }

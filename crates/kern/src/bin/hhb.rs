@@ -38,11 +38,20 @@ fn vorschau_json(ziel: &str) -> kern::Ergebnis<()> {
     sicherung.letzte = Some("30.11.2026 um 03:00 · 96 KB".into());
     sicherung.letzte_pruefung = Some("28.11.2026".into());
     sicherung.ziel = r"\\nas\backup\haushaltsbuch".into();
-    let daten = json!({
+    let mut daten = json!({
         "start": ansicht::start(&h, heute)?,
         "konten": ansicht::konten(&h, heute)?,
         "sicherung": sicherung,
     });
+    // Ansichten der Arbeitspakete (crates/kern/src/vorschau_daten/).
+    let ergaenzung = kern::vorschau_daten::alle(&h, heute)?;
+    let ziel_objekt = daten.as_object_mut().expect("JSON-Objekt");
+    for (schluessel, wert) in ergaenzung {
+        assert!(
+            ziel_objekt.insert(schluessel.clone(), wert).is_none(),
+            "Vorschau-Schlüssel {schluessel} doppelt"
+        );
+    }
     drop(h);
     let _ = std::fs::remove_dir_all(&ordner);
     std::fs::write(ziel, serde_json::to_string_pretty(&daten)?)?;

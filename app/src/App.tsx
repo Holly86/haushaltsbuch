@@ -3,11 +3,15 @@ import { aufrufen, fehlertext, imProgramm } from './api';
 import { useAnsicht } from './ansicht';
 import { seiteAusAdresse, titelVon, type Seite } from './bereiche';
 import { Entsperren } from './seiten/Entsperren';
-import { Konten } from './seiten/Konten';
+import { Eingang } from './seiten/Eingang';
+import { Einstellungen } from './seiten/Einstellungen';
+import { Geld } from './seiten/Geld';
+import { Plan } from './seiten/Plan';
 import { Platzhalter } from './seiten/Platzhalter';
-import { Sicherung } from './seiten/Sicherung';
 import { Start } from './seiten/Start';
+import { Ablage } from './teile/Ablage';
 import { Hinweisfenster } from './teile/Hinweisfenster';
+import { NeuDialog } from './teile/NeuDialog';
 import { Seitenleiste } from './teile/Seitenleiste';
 import type { Zustand } from './vertrag';
 
@@ -128,8 +132,8 @@ function Programm({ zustand, onSperren, onZustandNeu }: ProgrammEigenschaften) {
     () => setFenster({ titel: 'Suche folgt', text: 'Die Suche über alles kommt in einem späteren Schritt.' }),
     [],
   );
-  const neuZeigen = () =>
-    setFenster({ titel: 'Neu anlegen folgt', text: 'Neues anlegen kommt in einem späteren Schritt.' });
+  const [neuOffen, setNeuOffen] = useState(false);
+  const neuZeigen = () => setNeuOffen(true);
 
   // Strg K öffnet die Suche von überall.
   useEffect(() => {
@@ -157,54 +161,61 @@ function Programm({ zustand, onSperren, onZustandNeu }: ProgrammEigenschaften) {
     <div className="rahmen">
       <Seitenleiste zustand={zustand} seite={seite} onSeite={wechseln} onSperren={onSperren} />
 
-      <main className="inhalt">
-        {zustand.beispiel && (
-          <div className="banner hinweis--info" role="status">
-            <strong>Beispielhaushalt – erfundene Daten</strong>
-            <span>Ihre echten Daten bleiben davon getrennt.</span>
-          </div>
-        )}
-        {zustand.nur_lesen && (
-          <div className="banner hinweis--achtung" role="status">
-            <strong>Nur zum Ansehen geöffnet</strong>
-            <span>Ändern geht erst, wenn die Datei woanders geschlossen ist.</span>
-          </div>
-        )}
-
-        <header className="kopf">
-          <div className="kopf__titel">
-            <h1>{titelVon(seite)}</h1>
-            {seite === 'start' && start.daten && <div className="kopf__unter">{start.daten.datum}</div>}
-          </div>
-          {start.daten && (
-            <span className="datenstand" title="Datenstand">
-              <span className="nur-vorlesen">Datenstand: </span>
-              {start.daten.datenstand}
-            </span>
+      <Ablage>
+        <main className="inhalt">
+          {zustand.beispiel && (
+            <div className="banner hinweis--info" role="status">
+              <strong>Beispielhaushalt – erfundene Daten</strong>
+              <span>Ihre echten Daten bleiben davon getrennt.</span>
+            </div>
           )}
-          <button type="button" className="knopf" onClick={sucheZeigen}>
-            Suchen · Strg K
-          </button>
-          <button type="button" className="knopf knopf--dunkel" onClick={neuZeigen}>
-            + Neu
-          </button>
-        </header>
+          {zustand.nur_lesen && (
+            <div className="banner hinweis--achtung" role="status">
+              <strong>Nur zum Ansehen geöffnet</strong>
+              <span>Ändern geht erst, wenn die Datei woanders geschlossen ist.</span>
+            </div>
+          )}
 
-        {seite === 'start' &&
-          (start.daten ? (
-            <Start ansicht={start.daten} onKonto={zuKonto} />
-          ) : (
-            start.fehler && (
-              <div className="hinweis hinweis--fehler" role="alert">
-                {start.fehler}
-              </div>
-            )
-          ))}
-        {seite === 'geld' && <Konten gewaehlt={gewaehltesKonto} onWahl={setGewaehltesKonto} />}
-        {seite === 'einstellungen' && <Sicherung onGeaendert={onZustandNeu} />}
-        {seite !== 'start' && seite !== 'geld' && seite !== 'einstellungen' && <Platzhalter titel={titelVon(seite)} />}
-      </main>
+          <header className="kopf">
+            <div className="kopf__titel">
+              <h1>{titelVon(seite)}</h1>
+              {seite === 'start' && start.daten && <div className="kopf__unter">{start.daten.datum}</div>}
+            </div>
+            {start.daten && (
+              <span className="datenstand" title="Datenstand">
+                <span className="nur-vorlesen">Datenstand: </span>
+                {start.daten.datenstand}
+              </span>
+            )}
+            <button type="button" className="knopf" onClick={sucheZeigen}>
+              Suchen · Strg K
+            </button>
+            <button type="button" className="knopf knopf--dunkel" onClick={neuZeigen}>
+              + Neu
+            </button>
+          </header>
 
+          {seite === 'start' &&
+            (start.daten ? (
+              <Start ansicht={start.daten} onKonto={zuKonto} />
+            ) : (
+              start.fehler && (
+                <div className="hinweis hinweis--fehler" role="alert">
+                  {start.fehler}
+                </div>
+              )
+            ))}
+          {seite === 'eingang' && <Eingang />}
+          {seite === 'geld' && <Geld gewaehltesKonto={gewaehltesKonto} onKontoWahl={setGewaehltesKonto} />}
+          {seite === 'plan' && <Plan />}
+          {seite === 'einstellungen' && <Einstellungen onGeaendert={onZustandNeu} />}
+          {!['start', 'eingang', 'geld', 'plan', 'einstellungen'].includes(seite) && (
+            <Platzhalter titel={titelVon(seite)} />
+          )}
+        </main>
+      </Ablage>
+
+      {neuOffen && <NeuDialog onSchliessen={() => setNeuOffen(false)} />}
       {fenster && <Hinweisfenster titel={fenster.titel} text={fenster.text} onSchliessen={() => setFenster(null)} />}
     </div>
   );

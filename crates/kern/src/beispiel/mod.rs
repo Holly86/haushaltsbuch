@@ -27,6 +27,12 @@ const TG: usize = 3;
 const KK: usize = 4;
 const BAR: usize = 5;
 
+mod aufgaben;
+mod eingang;
+mod import;
+mod kategorien;
+mod plan;
+
 use Stufe::{Gebucht as G, Nachgewiesen as N, Vorgemerkt as V};
 
 /// (Konto, Datum, Cent, Gegenpartei, Verwendungszweck, Stufe, Kategorie)
@@ -924,5 +930,25 @@ pub fn anlegen(pfad: &Path) -> Ergebnis<Haushalt> {
             "beispiel",
         )?;
     }
+    // Erfundene IBANs mit absichtlich falscher Prüfziffer „00“ (Geheimnis-Prüfung, keine echten Konten).
+    let ibans: [(usize, &str); 5] = [
+        (GEM, "DE00 2505 0180 0000 1111 01"),
+        (TOM, "DE00 1203 0000 0000 2222 02"),
+        (LENA, "DE00 2504 0066 0000 3333 03"),
+        (TG, "ES00 0073 0100 5000 4444 0404"),
+        (KK, "DE00 7603 0080 0000 5555 05"),
+    ];
+    for (konto, iban) in ibans {
+        h.conn.execute(
+            "UPDATE konto SET iban = ?1 WHERE id = ?2",
+            rusqlite::params![iban, ids[konto]],
+        )?;
+    }
+    // Ergänzungen der Arbeitspakete, in fester Reihenfolge (Kategorien zuerst, Aufgaben zuletzt).
+    kategorien::ergaenzen(&h)?;
+    import::ergaenzen(&h)?;
+    eingang::ergaenzen(&h)?;
+    plan::ergaenzen(&h)?;
+    aufgaben::ergaenzen(&h)?;
     Ok(h)
 }

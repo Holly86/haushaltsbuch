@@ -1,6 +1,6 @@
 // Vertrag zwischen Oberfläche und Programmkern (Tauri-Befehle in app/src-tauri/src/befehle.rs).
-// Diese Datei ist die einzige Beschreibung der Schnittstelle. Ändert sich ein Befehl,
-// werden beide Seiten im selben Schritt angepasst.
+// Diese Datei und die Dateien in vertrag/ (je Arbeitspaket eine) beschreiben die Schnittstelle.
+// Ändert sich ein Befehl, werden beide Seiten im selben Schritt angepasst.
 //
 // Grundsatz: Die Oberfläche rechnet nichts und formatiert keine Beträge oder Daten.
 // Alle Texte („8.111,20 €“, „Nachweis bis 27.11.“) kommen fertig aus dem Kern.
@@ -117,8 +117,8 @@ export interface Fehlermeldung {
   sperre: SperrAnzeige | null;
 }
 
-/** Alle Befehle mit Argumenten und Rückgabe. */
-export interface Befehle {
+/** Befehle aus Schritt 0. */
+export interface BasisBefehle {
   zustand: { args: undefined; antwort: Zustand };
   entsperren: { args: { passphrase: string; nurLesen: boolean }; antwort: Zustand };
   sperre_uebernehmen: { args: { passphrase: string }; antwort: Zustand };
@@ -138,3 +138,14 @@ export interface Befehle {
   /** Öffnet den Datenordner im Windows-Explorer. */
   ordner_oeffnen: { args: undefined; antwort: null };
 }
+
+// ── Arbeitspakete Schritt 1 (docs/PLAN-SCHRITT-1.md): je Paket eine Datei in vertrag/ ──
+import type { AufgabenBefehle } from './vertrag/aufgaben';
+import type { BuchungenBefehle } from './vertrag/buchungen';
+import type { EingangBefehle } from './vertrag/eingang';
+import type { ImportBefehle } from './vertrag/import';
+import type { PlanBefehle } from './vertrag/plan';
+
+/** Alle Befehle mit Argumenten und Rückgabe. */
+export interface Befehle
+  extends BasisBefehle, ImportBefehle, EingangBefehle, BuchungenBefehle, AufgabenBefehle, PlanBefehle {}
