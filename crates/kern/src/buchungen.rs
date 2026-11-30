@@ -187,3 +187,34 @@ pub fn nach_dem_buchen(h: &Haushalt, neue_umsaetze: &[i64]) -> Ergebnis<()> {
     crate::plan::nach_dem_buchen(h, neue_umsaetze)?;
     Ok(())
 }
+
+/// Entfernt einen Umsatz samt allem, was an ihm hängt (Quellenzeilen, Aufteilung,
+/// Gegenbuchung, Planerfüllung). Nur für Fälle, in denen die Bank ihn nicht mehr meldet
+/// (entfallene Vormerkung) – Gebuchtes wird nie still gelöscht.
+pub fn umsatz_entfernen(h: &Haushalt, umsatz_id: i64) -> Ergebnis<()> {
+    h.schreibbar()?;
+    let schritt = h.schritt()?;
+    h.conn.execute(
+        "UPDATE umsatz SET gegenbuchung_id = NULL WHERE gegenbuchung_id = ?1",
+        params![umsatz_id],
+    )?;
+    for tabelle in crate::buchungen::ANHAENGENDE_TABELLEN {
+        let vorhanden: bool = h.conn.query_row(
+            "SELECT count(*) > 0 FROM sqlite_master WHERE type = 'table' AND name = ?1",
+            params![tabelle],
+            |r| r.get(0),
+        )?;
+        if vorhanden {
+            h.conn.execute(
+                &format!("DELETE FROM {tabelle} WHERE umsatz_id = ?1"),
+                params![umsatz_id],
+            )?;
+        }
+    }
+    h.conn
+        .execute("DELETE FROM umsatz WHERE id = ?1", params![umsatz_id])?;
+    schritt.commit()
+}
+
+/// Tabellen mit einer Spalte `umsatz_id`, deren Zeilen mit dem Umsatz verschwinden.
+const ANHAENGENDE_TABELLEN: &[&str] = &["umsatz_quelle", "umsatz_teil"];

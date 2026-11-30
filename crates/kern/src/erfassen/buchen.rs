@@ -530,13 +530,21 @@ mod tests {
         let h = Haushalt::anlegen(&tmp.path().join("t.hhb"), "erfunden-123", "T").unwrap();
         let giro = konto(&h, "Giro", "giro");
         let bar = konto(&h, "Kasse", "bargeld");
+        // Die Standardkategorie „Umbuchung“ legt das Schema an (AP3); sonst hier nachholen.
         h.conn
             .execute(
-                "INSERT INTO kategorie(name, richtung, kennung) VALUES ('Umbuchung', 'neutral', 'umbuchung')",
+                "INSERT OR IGNORE INTO kategorie(name, richtung, kennung) VALUES ('Umbuchung', 'neutral', 'umbuchung')",
                 [],
             )
             .unwrap();
-        let kat = h.conn.last_insert_rowid();
+        let kat: i64 = h
+            .conn
+            .query_row(
+                "SELECT id FROM kategorie WHERE kennung = 'umbuchung'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
         let e = umbuchung_erfassen(
             &h,
             &UmbuchungEingabe {

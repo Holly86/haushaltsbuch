@@ -599,18 +599,20 @@ fn spaltenzuordnung_fuer_ein_dokument_im_eingang() {
     z.verwendungszweck = Some(1);
     let p = import::spalten_probe(&t.h, dok, &z).unwrap();
     assert_eq!(p.zeilen[0].verwendungszweck, "Einzahlung");
+    // Ein Original im Eingang wird nach dem Bestätigen vom Eingang weiterverarbeitet:
+    // Das Konto ist unbekannt, also fragt der Eingang nach (eine Rückfrage, am Dokument).
     let e = import::spalten_bestaetigen(&t.h, dok, &z).unwrap();
-    assert_eq!(e.wartend.len(), 1);
+    assert!(e.wartend.is_empty());
     // Die bestätigte Zuordnung wird beim nächsten Mal vorgeschlagen.
     assert_eq!(import::spalten_vorschlag(&t.h, dok).unwrap().zuordnung, z);
-    let herkunft: Option<i64> = c
-        .query_row(
-            "SELECT dokument_id FROM import_wartend WHERE aufgabe_id = ?1",
-            params![e.wartend[0].aufgabe_id],
-            |r| r.get(0),
-        )
-        .unwrap();
-    assert_eq!(herkunft, Some(dok));
+    let fragen: Vec<_> = aufgaben::offene(&t.h)
+        .unwrap()
+        .into_iter()
+        .filter(|a| a.art.ends_with("konto_zuordnen"))
+        .collect();
+    assert_eq!(fragen.len(), 1, "genau eine Rückfrage zum Konto");
+    assert_eq!(fragen[0].art, "eingang.konto_zuordnen");
+    assert_eq!(fragen[0].bezug.as_ref().map(|b| b.id), Some(dok));
 }
 
 #[test]

@@ -681,12 +681,7 @@ pub fn buchen(
                 && v.datum >= von
                 && v.datum <= auszug.bis
             {
-                h.conn.execute(
-                    "DELETE FROM umsatz_quelle WHERE umsatz_id = ?1",
-                    params![v.id],
-                )?;
-                h.conn
-                    .execute("DELETE FROM umsatz WHERE id = ?1", params![v.id])?;
+                crate::buchungen::umsatz_entfernen(h, v.id)?;
                 entfallen += 1;
             }
         }

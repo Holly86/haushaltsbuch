@@ -341,19 +341,10 @@ pub(crate) fn enthaelt_woerter(text: &str, muster: &str) -> bool {
 /// Führt `f` ganz oder gar nicht aus. Nutzt einen Sicherungspunkt, damit es auch innerhalb
 /// einer laufenden Transaktion (z. B. aus `aufgaben::beantworten`) funktioniert.
 pub(crate) fn sicher<T>(h: &Haushalt, f: impl FnOnce() -> Ergebnis<T>) -> Ergebnis<T> {
-    h.conn.execute_batch("SAVEPOINT kategorien")?;
-    match f() {
-        Ok(wert) => {
-            h.conn.execute_batch("RELEASE kategorien")?;
-            Ok(wert)
-        }
-        Err(e) => {
-            let _ = h
-                .conn
-                .execute_batch("ROLLBACK TO kategorien; RELEASE kategorien");
-            Err(e)
-        }
-    }
+    let schritt = h.schritt()?;
+    let wert = f()?;
+    schritt.commit()?;
+    Ok(wert)
 }
 
 // ── Umsätze lesen ───────────────────────────────────────────────────────────
