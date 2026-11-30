@@ -353,6 +353,22 @@ enum Gelesen {
     NichtLesbar(String),
 }
 
+/// JPEG oder PNG?
+fn ist_bild(inhalt: &[u8]) -> bool {
+    inhalt.starts_with(&[0xFF, 0xD8, 0xFF]) || inhalt.starts_with(&[0x89, b'P', b'N', b'G'])
+}
+
+/// Lokale Texterkennung (nur unter Windows verfügbar). Seiten getrennt durch Seitenvorschub.
+/// Fehler (z. B. Sprachpaket fehlt) gelten hier als „kein Text“ – dann fragt der Eingang nach.
+fn texterkennung(d: &Dokument) -> Option<Vec<pdf::Seite>> {
+    let text = crate::ki::text_erkennen(&d.inhalt).ok().flatten()?;
+    if text.trim().is_empty() {
+        return None;
+    }
+    let teile: Vec<&str> = text.split('\u{000C}').collect();
+    Some(pdf::seiten_aus_text(&teile))
+}
+
 fn lesen(h: &Haushalt, d: &Dokument) -> Ergebnis<(String, Gelesen)> {
     let gewaehlt = d.stand.art_gewaehlt.as_deref();
     if let Some(art) = gewaehlt
@@ -378,6 +394,15 @@ fn lesen(h: &Haushalt, d: &Dokument) -> Ergebnis<(String, Gelesen)> {
             }
             Err(e) => return Ok(("unbekannt".into(), Gelesen::Unklar(e.to_string()))),
         };
+        // Scan ohne Textebene: lokale Texterkennung (Windows) versuchen. Die Saldenprobe bleibt die Sicherung.
+        let (seiten, erkannt) = if pdf::als_text(&seiten).trim().is_empty() {
+            match texterkennung(d) {
+                Some(s) => (s, true),
+                None => (seiten, false),
+            }
+        } else {
+            (seiten, false)
+        };
         let text = pdf::als_text(&seiten);
         h.conn.execute(
             "UPDATE dokument SET text = ?2 WHERE id = ?1",
@@ -389,8 +414,13 @@ fn lesen(h: &Haushalt, d: &Dokument) -> Ergebnis<(String, Gelesen)> {
                 "kontoauszug".into(),
                 Gelesen::Auszuege {
                     art: HerkunftArt::Auszug,
-                    format: "Kontoauszug".into(),
-                    kennung: "pdf".into(),
+                    format: if erkannt {
+                        "Kontoauszug (Texterkennung)"
+                    } else {
+                        "Kontoauszug"
+                    }
+                    .into(),
+                    kennung: if erkannt { "pdf-ocr" } else { "pdf" }.into(),
                     auszuege: vec![(g.auszug, g.ibans)],
                     hinweise: vec![],
                 },
@@ -398,7 +428,7 @@ fn lesen(h: &Haushalt, d: &Dokument) -> Ergebnis<(String, Gelesen)> {
             _ if als_auszug => (
                 "kontoauszug".into(),
                 Gelesen::NichtLesbar(if ohne_text {
-                    "Als Kontoauszug abgelegt. Das PDF enthält keinen lesbaren Text (Scan oder Foto); das Lesen solcher Auszüge kommt in einem späteren Schritt. Es wurde nichts gebucht.".into()
+                    "Als Kontoauszug abgelegt. Das PDF enthält keinen lesbaren Text (Scan oder Foto), und die Texterkennung von Windows hat keinen Auszug darin gefunden. Es wurde nichts gebucht.".into()
                 } else {
                     "Als Kontoauszug abgelegt. Darin wurden keine Umsätze gefunden. Es wurde nichts gebucht.".into()
                 }),
@@ -410,11 +440,38 @@ fn lesen(h: &Haushalt, d: &Dokument) -> Ergebnis<(String, Gelesen)> {
             _ => ("unbekannt".into(), Gelesen::Unklar(String::new())),
         });
     }
+    // Foto (JPEG/PNG): mit lokaler Texterkennung wie ein Kontoauszug lesen, wenn möglich.
+    if ist_bild(&d.inhalt)
+        && let Some(seiten) = texterkennung(d)
+    {
+        let text = pdf::als_text(&seiten);
+        h.conn.execute(
+            "UPDATE dokument SET text = ?2 WHERE id = ?1",
+            params![d.id, text],
+        )?;
+        if let Some(g) = kontoauszug::lesen(&seiten)
+            && (g.sicher || als_auszug)
+        {
+            return Ok((
+                "kontoauszug".into(),
+                Gelesen::Auszuege {
+                    art: HerkunftArt::Auszug,
+                    format: "Kontoauszug (Foto, Texterkennung)".into(),
+                    kennung: "bild-ocr".into(),
+                    auszuege: vec![(g.auszug, g.ibans)],
+                    hinweise: vec![],
+                },
+            ));
+        }
+        if !als_auszug {
+            return Ok(("unbekannt".into(), Gelesen::Unklar(String::new())));
+        }
+    }
     if als_auszug {
         return Ok((
             "kontoauszug".into(),
             Gelesen::NichtLesbar(
-                "Als Kontoauszug abgelegt. Gelesen werden bisher nur PDF-Auszüge mit Text und Exporte der Bank; Fotos und Scans kommen in einem späteren Schritt. Es wurde nichts gebucht.".into(),
+                "Als Kontoauszug abgelegt. Die Texterkennung von Windows hat darin keinen Auszug gefunden (oder ist auf diesem PC nicht verfügbar). Es wurde nichts gebucht.".into(),
             ),
         ));
     }
