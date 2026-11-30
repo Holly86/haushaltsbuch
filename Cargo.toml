@@ -12,3 +12,12 @@ authors = ["Haushaltsbuch-Mitwirkende"]
 codegen-units = 1
 lto = true
 strip = true
+
+# Beim Entwickeln und Testen: eigener Code schnell übersetzt, Abhängigkeiten optimiert.
+# Ohne Optimierung braucht die Verschlüsselung (SQLCipher/OpenSSL) je geöffneter Datei
+# viele Sekunden – die Tests liefen unter Windows über eine Stunde.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 2
