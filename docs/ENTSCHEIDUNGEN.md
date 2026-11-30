@@ -2,6 +2,16 @@
 
 Getroffene Festlegungen mit Grund. Neue Einträge oben.
 
+## Schritt 1 · AP4 Zu erledigen, + Neu, Konten (30.11.2026)
+
+- **„Kontoauszug fehlt“** gilt für Konten mit Zugang Auszug, Import, FinTS oder PSD2, wenn der letzte Nachweis (ohne Nachweis: das Anfangsdatum) älter als `aufgaben.auszug_fehlt_nach_tagen` ist (Standard 35). Der Schlüssel enthält den Nachweisstand: „Ist in Ordnung“ blendet aus, bis ein neuer Auszug kommt und danach wieder zu lange keiner. Der Beispielhaushalt stellt 28 Tage ein, damit der fehlende Novemberauszug von Girokonto Lena wie im Mockup erscheint.
+- **„IBAN fehlt“** nur bei Zugang Auszug oder Import. Antworten: „Hat keine IBAN“ (blendet dauerhaft aus, z. B. Kreditkarte) oder „Nur von Hand führen“ (stellt den Zugang um).
+- **Buchung von Hand:** Datum nicht vor dem Anfangsdatum (der Anfangstag selbst geht) und nicht in der Zukunft (Geplantes gehört in den Plan). Betrag ohne Vorzeichen, Ein-/Ausgabe wird gewählt; „12.50“ gilt als 12,50 €, „1.250“ als 1.250,00 €. Gegenpartei oder Zweck ist Pflicht. Stufe „gebucht“, eigene Herkunft „hand“, Fingerabdruck wie beim Einlesen (derselbe Umsatz kommt aus einem Auszug mit gleichem Text nicht doppelt).
+- **Umbuchung von Hand:** zwei Umsätze mit gegenseitiger `gegenbuchung_id`, Kategorie mit Kennung `umbuchung`, falls vorhanden; Zweck leer → „Bargeld abgehoben“ bzw. „Umbuchung“.
+- **Konto auflösen** nur bei Stand 0,00 € (sonst verschwände Geld aus den Listen); löschen nur ohne Buchungen und Nachweise. Ändert sich der Anfangssaldo, fragt das Programm mit altem und neuem Stand (beide aus `rechnen::kontostand`) vor dem Speichern.
+- **IBAN** wird gruppiert gespeichert und mit Prüfziffer geprüft; die Prüfziffer „00“ (kommt bei echten IBANs nie vor) gilt als erfundene Beispiel-IBAN und wird angenommen.
+- **Datumsfelder** sind Textfelder mit deutschem Datum aus dem Kern („30.11.2026“), weil das Datumsfeld des Browsers je nach Systemsprache „11/30/2026“ zeigt.
+
 ## Schritt 1 · AP2 Eingang (30.11.2026)
 
 - **Kontoauszug-PDF: von selbst gebucht wird nur, wenn die Saldenprobe aufgeht.** Geht sie nicht auf (oder fehlen alter/neuer Kontostand), wurde das PDF vermutlich nicht vollständig gelesen. Dann wird nichts gebucht, sondern gefragt („Nicht buchen“ / „Trotzdem buchen“). „Trotzdem buchen“ bucht ohne Nachweis; die Abweichung bleibt als wichtige Aufgabe stehen. Grund: Anforderung C1 („gebucht, wenn die Saldenprobe aufgeht“) und kein Rückgängig in Schritt 1. Exporte (CSV, camt) werden weiter direkt gebucht.

@@ -52,7 +52,17 @@ pub fn starten() {
             // ── AP3 Buchungen ──
 
             // ── AP4 Aufgaben und Erfassen ──
-
+            befehle::aufgaben::zu_erledigen_ansicht,
+            befehle::aufgaben::aufgabe_beantworten,
+            befehle::aufgaben::neu_ansicht,
+            befehle::aufgaben::buchung_erfassen,
+            befehle::aufgaben::umbuchung_erfassen,
+            befehle::aufgaben::konten_verwaltung,
+            befehle::aufgaben::konto_speichern,
+            befehle::aufgaben::konto_aufloesen,
+            befehle::aufgaben::konto_wieder_oeffnen,
+            befehle::aufgaben::konto_loeschen,
+            befehle::aufgaben::konto_verschieben,
             // ── AP5 Plan und Liquidität ──
         ])
         .build(tauri::generate_context!())

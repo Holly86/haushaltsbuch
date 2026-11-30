@@ -31,6 +31,7 @@ test('woanders geöffnet: „Nur ansehen“ öffnet zum Ansehen, Ändern ist aus
   await expect(page.getByText('Nur zum Ansehen geöffnet').first()).toBeVisible();
 
   await page.getByRole('navigation').getByRole('button', { name: 'Einstellungen' }).click();
+  await page.getByRole('tab', { name: 'Daten und Sicherung' }).click();
   await expect(page.getByRole('button', { name: 'Jetzt sichern' })).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Ziel wählen' })).toBeDisabled();
   await expect(page.getByLabel('Automatisch sperren nach')).toBeDisabled();
@@ -109,9 +110,9 @@ test('Start: Kontozeile springt zu Geld › Konten mit diesem Konto im Seitenpan
   await expect(panel.locator('[data-kennzahl]').first()).toHaveText(stand);
 });
 
-test('Start: „Wie gerechnet?“ zeigt den Rechenweg, „Zu erledigen“ ist leer', async ({ page }) => {
+test('Start: „Wie gerechnet?“ zeigt den Rechenweg, daneben steht „Zu erledigen“', async ({ page }) => {
   await oeffneSeite(page, 'start');
-  await expect(page.getByText('Noch nichts zu entscheiden.')).toBeVisible();
+  await expect(page.locator('[data-zu-erledigen]')).toBeVisible();
   await page.getByRole('button', { name: 'Wie gerechnet?' }).first().click();
   const panel = page.locator('[data-seitenpanel]');
   await expect(panel.locator('.rechenweg li')).not.toHaveCount(0);
@@ -132,7 +133,7 @@ test('Suchen und Strg K öffnen den Hinweis „Suche folgt“', async ({ page })
   await oeffneSeite(page, 'start');
   await page.getByRole('button', { name: /Suchen/ }).click();
   await expect(page.getByRole('dialog')).toContainText('Suche folgt');
-  await page.getByRole('button', { name: 'In Ordnung' }).click();
+  await page.getByRole('button', { name: 'In Ordnung', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.keyboard.press('Control+k');
   await expect(page.getByRole('dialog')).toContainText('Suche folgt');

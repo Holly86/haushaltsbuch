@@ -1,0 +1,468 @@
+/* AP4 · Zu erledigen, „+ Neu“, Konten und Banken. Nur Namen aus farben-und-masse.css. */
+
+/* ---------- Zu erledigen ---------- */
+
+.aufgaben {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  container-type: inline-size;
+}
+
+.aufgaben__sortierung {
+  font-size: 12px;
+  color: var(--text-leise);
+}
+
+.aufgaben__meldung {
+  margin: 12px 18px 0;
+}
+
+.aufgabe {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--rand-innen);
+}
+
+.aufgabe:last-child {
+  border-bottom: 0;
+}
+
+.aufgabe__etikett {
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 4px 8px;
+  text-align: center;
+  color: var(--neutral);
+  background: var(--neutral-flaeche);
+}
+
+.aufgabe__etikett--info {
+  color: var(--info);
+  background: var(--info-flaeche);
+}
+
+/* Wichtig = Achtung: rot. */
+.aufgabe__etikett--wichtig {
+  color: var(--fehler);
+  background: var(--fehler-flaeche);
+}
+
+.aufgabe__titel {
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.aufgabe__erklaerung {
+  font-size: 13px;
+  color: var(--text-leise);
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}
+
+.aufgabe__faellig {
+  font-weight: 600;
+  color: var(--text-mittel);
+}
+
+.aufgabe__faellig--vorbei {
+  color: var(--fehler);
+}
+
+.aufgabe__knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.aufgaben__fuss {
+  display: flex;
+  justify-content: center;
+  padding: 10px 18px 14px;
+  border-top: 1px solid var(--rand-innen);
+}
+
+@container (max-width: 620px) {
+  .aufgabe {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .aufgabe__etikett {
+    justify-self: start;
+  }
+
+  .aufgabe__knoepfe {
+    justify-content: flex-start;
+  }
+}
+
+/* ---------- Zähler in der Seitenleiste ---------- */
+
+.leiste__knopf:has(.leiste__zaehler) {
+  position: relative;
+}
+
+.leiste__knopf .leiste__zaehler {
+  margin-left: auto;
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  color: #ffffff;
+  background: var(--leiste-aktiv);
+}
+
+.leiste__knopf[aria-current='page'] .leiste__zaehler {
+  background: var(--leiste);
+}
+
+.leiste__knopf .leiste__zaehler--achtung,
+.leiste__knopf[aria-current='page'] .leiste__zaehler--achtung {
+  background: var(--rot);
+}
+
+@media (max-width: 999px) {
+  .leiste__knopf .leiste__zaehler {
+    display: block;
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    min-width: 18px;
+    padding: 0 5px;
+    font-size: 11px;
+    line-height: 16px;
+  }
+}
+
+/* ---------- Dialog „+ Neu“ ---------- */
+
+.neu-fenster {
+  width: min(600px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: 0;
+}
+
+.neu-fenster__kopf {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--rand-innen);
+}
+
+.neu-fenster__kopf h2 {
+  flex: 1;
+}
+
+.neu-fenster__inhalt {
+  padding: 18px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.neu-auswahl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+.neu-auswahl__knopf {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-height: 74px;
+  padding: 12px 14px;
+  border: 1px solid var(--rand-feld);
+  border-radius: 10px;
+  background: var(--flaeche-feld);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.neu-auswahl__knopf:hover:not(:disabled) {
+  background: var(--flaeche-zeile-drueber);
+}
+
+.neu-auswahl__knopf:disabled {
+  cursor: not-allowed;
+  background: var(--flaeche-leise);
+  border-color: var(--rand);
+  color: var(--text-leise);
+}
+
+.neu-auswahl__name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.neu-auswahl__erklaerung {
+  font-size: 12px;
+  color: var(--text-leise);
+}
+
+/* ---------- Formulare ---------- */
+
+.formular {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.formular__reihe {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+}
+
+.formular .eingabe,
+.formular .auswahl {
+  height: 38px;
+  font-size: 14px;
+  width: 100%;
+}
+
+.formular textarea.eingabe {
+  height: auto;
+  min-height: 64px;
+  padding: 8px 10px;
+  resize: vertical;
+}
+
+.feld__hilfe {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-leise);
+  line-height: 1.45;
+}
+
+.betragsfeld {
+  position: relative;
+}
+
+.betragsfeld .eingabe {
+  padding-right: 28px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.betragsfeld__einheit {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-leise);
+  pointer-events: none;
+}
+
+/* Ausgabe / Einnahme: zwei deutlich wählbare Hälften (Radioknöpfe). */
+.umschalter {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.umschalter legend {
+  padding: 0;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.umschalter__flaeche {
+  display: flex;
+  border: 1px solid var(--rand-feld);
+  border-radius: var(--radius-knopf);
+  overflow: hidden;
+}
+
+.umschalter__wahl {
+  flex: 1;
+  position: relative;
+}
+
+.umschalter__wahl input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.umschalter__wahl span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  font-size: 14px;
+  font-weight: 500;
+  background: var(--flaeche-feld);
+  color: var(--text);
+}
+
+.umschalter__wahl + .umschalter__wahl span {
+  border-left: 1px solid var(--rand-feld);
+}
+
+.umschalter__wahl input:checked + span {
+  background: var(--knopf-dunkel);
+  color: var(--knopf-dunkel-text);
+  font-weight: 600;
+}
+
+.umschalter__wahl input:focus-visible + span {
+  outline: 2px solid var(--fokus);
+  outline-offset: -3px;
+}
+
+.haken {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.haken input {
+  margin: 2px 0 0;
+  width: 16px;
+  height: 16px;
+}
+
+.haken__hilfe {
+  display: block;
+}
+
+.formular__knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+
+.formular__knoepfe--links {
+  justify-content: flex-start;
+}
+
+/* ---------- Konten und Banken ---------- */
+
+.kontoliste {
+  min-width: 640px;
+}
+
+.kontoliste__kopf,
+.kontoliste__zeile {
+  display: grid;
+  grid-template-columns: minmax(170px, 1.5fr) minmax(110px, 0.9fr) minmax(120px, 1fr) minmax(150px, 1.1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 12px 18px;
+}
+
+.kontoliste__kopf {
+  padding-top: 10px;
+  padding-bottom: 10px;
+  font-size: 12px;
+  color: var(--text-leise);
+  border-bottom: 1px solid var(--rand-innen);
+}
+
+.kontoliste__zeile {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--rand-innen);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kontoliste__zeile:hover {
+  background: var(--flaeche-zeile-drueber);
+}
+
+.kontoliste__zeile:focus-visible {
+  outline-offset: -2px;
+}
+
+.kontoliste__zeile[aria-expanded='true'] {
+  background: var(--flaeche-gewaehlt);
+}
+
+.kontoliste__zeile--aufgeloest {
+  color: var(--text-leise);
+}
+
+.kontoliste__abschnitt {
+  padding: 14px 18px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-leise);
+  border-bottom: 1px solid var(--rand-innen);
+}
+
+.kontoliste__name {
+  display: block;
+  font-weight: 600;
+}
+
+.kontoliste__unter {
+  display: block;
+  font-size: 12px;
+  color: var(--text-leise);
+  overflow-wrap: anywhere;
+}
+
+.kontoliste__fuss {
+  padding-top: 12px;
+}
+
+.konto-panel__inhalt {
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.konto-panel__verwalten {
+  border-top: 1px solid var(--rand-innen);
+  padding: 14px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.konto-panel__verwalten h3 {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-leise);
+}
+
+/* Echte Rückfrage mittig */
+.rueckfrage {
+  width: min(440px, calc(100vw - 32px));
+}
+
+.rueckfrage .fenster__knoepfe {
+  gap: 8px;
+  flex-wrap: wrap;
+}
