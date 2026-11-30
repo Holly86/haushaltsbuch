@@ -1,0 +1,3 @@
+#!/bin/sh
+# Wird vor jedem Commit ausgeführt. Einschalten (einmal je Kopie):  git config core.hooksPath .githooks
+exec node werkzeuge/geheimnis-pruefung.mjs

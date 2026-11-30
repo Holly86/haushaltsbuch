@@ -1,0 +1,140 @@
+// Vertrag zwischen Oberfläche und Programmkern (Tauri-Befehle in app/src-tauri/src/befehle.rs).
+// Diese Datei ist die einzige Beschreibung der Schnittstelle. Ändert sich ein Befehl,
+// werden beide Seiten im selben Schritt angepasst.
+//
+// Grundsatz: Die Oberfläche rechnet nichts und formatiert keine Beträge oder Daten.
+// Alle Texte („8.111,20 €“, „Nachweis bis 27.11.“) kommen fertig aus dem Kern.
+
+export interface BetragAnzeige {
+  cent: number;
+  /** Fertiger Text, z. B. „−318,22 €“. Immer diesen anzeigen. */
+  text: string;
+  negativ: boolean;
+}
+
+export interface RechenZeile {
+  text: string;
+  betrag: BetragAnzeige;
+}
+
+/** Eine Zahl mit Namen und Rechenweg („Wie gerechnet?“). */
+export interface Kennzahl {
+  /** Eindeutiger Name, z. B. „auf_allen_konten“ oder „kontostand:3“. Als data-kennzahl ins HTML schreiben. */
+  schluessel: string;
+  titel: string;
+  betrag: BetragAnzeige;
+  rechenweg: RechenZeile[];
+}
+
+export interface KontoZeile {
+  id: number;
+  name: string;
+  bank: string;
+  art: string;
+  zugang: string;
+  stand: BetragAnzeige;
+  /** Kennzahl-Name des Stands, z. B. „kontostand:3“. */
+  stand_schluessel: string;
+  rechenweg: RechenZeile[];
+  aktualitaet: string;
+  /** Nur für die Farbe: „gut“ (grün), „achtung“ (orange), „neutral“ (grau). */
+  zustand: 'gut' | 'achtung' | 'neutral';
+}
+
+export interface StartAnsicht {
+  haushalt: string;
+  /** z. B. „Montag, 30.11.2026“ */
+  datum: string;
+  /** z. B. „1 Konto vorläufig“ */
+  datenstand: string;
+  kennzahlen: Kennzahl[];
+  konten: KontoZeile[];
+}
+
+export interface KontenAnsicht {
+  konten: KontoZeile[];
+  summe: Kennzahl;
+}
+
+export interface EinstellungAnzeige {
+  schluessel: string;
+  titel: string;
+  hinweis: string;
+  /** Bei Geheimnissen nur „eingetragen“ oder leer. */
+  wert: string;
+  standard: string;
+  geaendert: boolean;
+  geheim: boolean;
+}
+
+export interface SicherungsAnsicht {
+  speicherort: string;
+  ordner: string;
+  dateigroesse: string;
+  nur_lesen: boolean;
+  ziel: string;
+  automatisch: string;
+  letzte: string | null;
+  letzte_pruefung: string | null;
+  aufbewahrung: string;
+  einstellungen: EinstellungAnzeige[];
+}
+
+export interface Pruefbericht {
+  in_ordnung: boolean;
+  text: string;
+  konten: number;
+  umsaetze: number;
+}
+
+export interface SperrAnzeige {
+  pc: string;
+  benutzer: string;
+  /** Uhrzeit, z. B. „08:12“ */
+  seit: string;
+  vermutlich_veraltet: boolean;
+}
+
+/** Zustand des Programms: Ist ein Haushalt offen, welche Datei, gesperrt? */
+export interface Zustand {
+  offen: boolean;
+  beispiel: boolean;
+  nur_lesen: boolean;
+  haushalt: string | null;
+  /** Pfad der Haushaltsdatei, die beim Entsperren geöffnet wird. */
+  speicherort: string;
+  /** Gibt es die Datei schon? Wenn nein: „Haushalt anlegen“ anbieten. */
+  datei_vorhanden: boolean;
+  /** Ist die Datei woanders geöffnet? Dann Hinweis wie im Mockup „Entsperren“. */
+  sperre: SperrAnzeige | null;
+  sperren_nach_minuten: number;
+}
+
+/** So kommen Fehler aus dem Kern. `text` ist immer für Menschen lesbar und wird so angezeigt. */
+export interface Fehlermeldung {
+  art: 'falsche_passphrase' | 'gesperrt' | 'nur_lesen' | 'ungueltig' | 'sonstiges';
+  text: string;
+  sperre: SperrAnzeige | null;
+}
+
+/** Alle Befehle mit Argumenten und Rückgabe. */
+export interface Befehle {
+  zustand: { args: undefined; antwort: Zustand };
+  entsperren: { args: { passphrase: string; nurLesen: boolean }; antwort: Zustand };
+  sperre_uebernehmen: { args: { passphrase: string }; antwort: Zustand };
+  haushalt_anlegen: { args: { name: string; passphrase: string }; antwort: Zustand };
+  beispiel_oeffnen: { args: undefined; antwort: Zustand };
+  sperren: { args: undefined; antwort: Zustand };
+  start_ansicht: { args: undefined; antwort: StartAnsicht };
+  konten_ansicht: { args: undefined; antwort: KontenAnsicht };
+  sicherung_ansicht: { args: undefined; antwort: SicherungsAnsicht };
+  /** Öffnet den Ordnerdialog von Windows und speichert das Ziel. null = abgebrochen. */
+  sicherungsziel_waehlen: { args: undefined; antwort: SicherungsAnsicht | null };
+  /** Sichert sofort ins eingestellte Ziel. Antwort: fertiger Meldungstext. */
+  sicherung_erstellen: { args: undefined; antwort: string };
+  /** Prüft die neueste Sicherung im Ziel. */
+  sicherung_pruefen: { args: undefined; antwort: Pruefbericht };
+  einstellung_setzen: { args: { schluessel: string; wert: string }; antwort: SicherungsAnsicht };
+  /** Öffnet den Datenordner im Windows-Explorer. */
+  ordner_oeffnen: { args: undefined; antwort: null };
+}

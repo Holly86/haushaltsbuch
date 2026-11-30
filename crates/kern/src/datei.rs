@@ -1,0 +1,287 @@
+//! Die Haushaltsdatei: eine mit SQLCipher verschlüsselte SQLite-Datenbank.
+
+use crate::fehler::{Ergebnis, Fehler};
+use crate::sperre::zeit_schreiben;
+use rusqlite::{Connection, ErrorCode, OpenFlags, params};
+use std::path::{Path, PathBuf};
+use time::OffsetDateTime;
+
+pub const MINDESTLAENGE_PASSPHRASE: usize = 8;
+
+/// Aktueller Stand des Datenbankaufbaus. Jede Änderung bekommt eine neue Migration.
+pub const SCHEMA_STAND: i64 = 1;
+
+/// Migrationen in Reihenfolge; Eintrag `i` hebt die Datei von Stand `i` auf `i + 1`.
+const MIGRATIONEN: &[&str] = &[include_str!("schema/v1.sql")];
+
+/// Woher eine Änderung kommt. Steht im Protokoll und entscheidet später,
+/// ob die Automatik etwas überschreiben darf.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Quelle {
+    Hand,
+    Automatik,
+    Ki,
+    System,
+}
+
+impl Quelle {
+    pub fn als_text(self) -> &'static str {
+        match self {
+            Quelle::Hand => "hand",
+            Quelle::Automatik => "automatik",
+            Quelle::Ki => "ki",
+            Quelle::System => "system",
+        }
+    }
+}
+
+/// Eine geöffnete Haushaltsdatei.
+pub struct Haushalt {
+    pub(crate) conn: Connection,
+    pfad: PathBuf,
+    nur_lesen: bool,
+}
+
+impl Haushalt {
+    /// Neue, leere Haushaltsdatei anlegen.
+    pub fn anlegen(pfad: &Path, passphrase: &str, name: &str) -> Ergebnis<Haushalt> {
+        if passphrase.chars().count() < MINDESTLAENGE_PASSPHRASE {
+            return Err(Fehler::PassphraseZuKurz(MINDESTLAENGE_PASSPHRASE));
+        }
+        if pfad.exists() {
+            return Err(Fehler::DateiExistiertSchon(pfad.display().to_string()));
+        }
+        if let Some(ordner) = pfad.parent()
+            && !ordner.as_os_str().is_empty()
+        {
+            std::fs::create_dir_all(ordner)?;
+        }
+        let conn = Connection::open_with_flags(
+            pfad,
+            OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_CREATE,
+        )?;
+        schluessel_setzen(&conn, passphrase)?;
+        let h = Haushalt {
+            conn,
+            pfad: pfad.to_path_buf(),
+            nur_lesen: false,
+        };
+        h.migrieren()?;
+        let jetzt = zeit_schreiben(OffsetDateTime::now_utc());
+        h.conn.execute(
+            "INSERT INTO meta(schluessel, wert) VALUES ('name', ?1), ('angelegt', ?2)",
+            params![name, jetzt],
+        )?;
+        h.protokollieren(
+            Quelle::System,
+            "angelegt",
+            &format!("Haushalt „{name}“ angelegt"),
+        )?;
+        Ok(h)
+    }
+
+    /// Vorhandene Haushaltsdatei öffnen. `nur_lesen` öffnet ohne Schreibrecht.
+    pub fn oeffnen(pfad: &Path, passphrase: &str, nur_lesen: bool) -> Ergebnis<Haushalt> {
+        if !pfad.exists() {
+            return Err(Fehler::DateiFehlt(pfad.display().to_string()));
+        }
+        let flags = if nur_lesen {
+            OpenFlags::SQLITE_OPEN_READ_ONLY
+        } else {
+            OpenFlags::SQLITE_OPEN_READ_WRITE
+        };
+        let conn = Connection::open_with_flags(pfad, flags)?;
+        schluessel_setzen(&conn, passphrase)?;
+        pruefe_schluessel(&conn)?;
+        let h = Haushalt {
+            conn,
+            pfad: pfad.to_path_buf(),
+            nur_lesen,
+        };
+        let stand = h.schema_stand()?;
+        if stand > SCHEMA_STAND {
+            return Err(Fehler::ZuNeu(stand));
+        }
+        if stand < SCHEMA_STAND && !nur_lesen {
+            h.migrieren()?;
+        }
+        Ok(h)
+    }
+
+    pub fn speicherort(&self) -> &Path {
+        &self.pfad
+    }
+
+    pub fn ist_nur_lesend(&self) -> bool {
+        self.nur_lesen
+    }
+
+    pub fn name(&self) -> Ergebnis<String> {
+        Ok(self.meta("name")?.unwrap_or_else(|| "Haushalt".into()))
+    }
+
+    pub fn schema_stand(&self) -> Ergebnis<i64> {
+        Ok(self
+            .conn
+            .query_row("PRAGMA user_version", [], |r| r.get(0))?)
+    }
+
+    /// Passphrase ändern. Die Datei wird dabei neu verschlüsselt.
+    pub fn passphrase_aendern(&self, neu: &str) -> Ergebnis<()> {
+        self.schreibbar()?;
+        if neu.chars().count() < MINDESTLAENGE_PASSPHRASE {
+            return Err(Fehler::PassphraseZuKurz(MINDESTLAENGE_PASSPHRASE));
+        }
+        self.conn.pragma_update(None, "rekey", neu)?;
+        self.protokollieren(Quelle::Hand, "passphrase", "Passphrase geändert")?;
+        Ok(())
+    }
+
+    /// Fehler `NurLesen`, wenn die Datei nur zum Ansehen geöffnet ist.
+    pub fn schreibbar(&self) -> Ergebnis<()> {
+        if self.nur_lesen {
+            Err(Fehler::NurLesen)
+        } else {
+            Ok(())
+        }
+    }
+
+    pub(crate) fn meta(&self, schluessel: &str) -> Ergebnis<Option<String>> {
+        let mut stmt = self
+            .conn
+            .prepare_cached("SELECT wert FROM meta WHERE schluessel = ?1")?;
+        let mut rows = stmt.query(params![schluessel])?;
+        Ok(match rows.next()? {
+            Some(r) => Some(r.get(0)?),
+            None => None,
+        })
+    }
+
+    pub(crate) fn meta_setzen(&self, schluessel: &str, wert: &str) -> Ergebnis<()> {
+        self.schreibbar()?;
+        self.conn.execute(
+            "INSERT INTO meta(schluessel, wert) VALUES (?1, ?2)
+             ON CONFLICT(schluessel) DO UPDATE SET wert = excluded.wert",
+            params![schluessel, wert],
+        )?;
+        Ok(())
+    }
+
+    /// Eintrag ins Änderungsprotokoll.
+    pub fn protokollieren(&self, quelle: Quelle, art: &str, inhalt: &str) -> Ergebnis<()> {
+        self.schreibbar()?;
+        self.conn.execute(
+            "INSERT INTO protokoll(zeit, quelle, art, inhalt) VALUES (?1, ?2, ?3, ?4)",
+            params![
+                zeit_schreiben(OffsetDateTime::now_utc()),
+                quelle.als_text(),
+                art,
+                inhalt
+            ],
+        )?;
+        Ok(())
+    }
+
+    fn migrieren(&self) -> Ergebnis<()> {
+        let mut stand = self.schema_stand()?;
+        while stand < SCHEMA_STAND {
+            let sql = MIGRATIONEN[stand as usize];
+            let tx = self.conn.unchecked_transaction()?;
+            tx.execute_batch(sql)?;
+            tx.pragma_update(None, "user_version", stand + 1)?;
+            tx.commit()?;
+            stand += 1;
+        }
+        Ok(())
+    }
+}
+
+pub(crate) fn schluessel_setzen(conn: &Connection, passphrase: &str) -> Ergebnis<()> {
+    conn.pragma_update(None, "key", passphrase)?;
+    Ok(())
+}
+
+/// Mit falschem Schlüssel lässt sich die Datei nicht lesen; SQLite meldet dann „keine Datenbank“.
+pub(crate) fn pruefe_schluessel(conn: &Connection) -> Ergebnis<()> {
+    match conn.query_row("SELECT count(*) FROM sqlite_master", [], |r| {
+        r.get::<_, i64>(0)
+    }) {
+        Ok(_) => Ok(()),
+        Err(rusqlite::Error::SqliteFailure(e, _)) if e.code == ErrorCode::NotADatabase => {
+            Err(Fehler::FalschePassphrase)
+        }
+        Err(e) => Err(e.into()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn anlegen_oeffnen_falsche_passphrase() {
+        let dir = tempfile::tempdir().unwrap();
+        let pfad = dir.path().join("unter/ordner/haushalt.hhb");
+        {
+            let h = Haushalt::anlegen(&pfad, "geheim-1234", "Test").unwrap();
+            assert_eq!(h.name().unwrap(), "Test");
+            assert_eq!(h.schema_stand().unwrap(), SCHEMA_STAND);
+        }
+        assert!(matches!(
+            Haushalt::oeffnen(&pfad, "falsch-1234", false),
+            Err(Fehler::FalschePassphrase)
+        ));
+        let h = Haushalt::oeffnen(&pfad, "geheim-1234", false).unwrap();
+        assert_eq!(h.name().unwrap(), "Test");
+        assert!(matches!(
+            Haushalt::anlegen(&pfad, "geheim-1234", "Nochmal"),
+            Err(Fehler::DateiExistiertSchon(_))
+        ));
+    }
+
+    #[test]
+    fn datei_ist_verschluesselt() {
+        let dir = tempfile::tempdir().unwrap();
+        let pfad = dir.path().join("haushalt.hhb");
+        Haushalt::anlegen(&pfad, "geheim-1234", "Unverwechselbarer Name").unwrap();
+        let roh = std::fs::read(&pfad).unwrap();
+        assert!(!roh.starts_with(b"SQLite format 3"));
+        let text = String::from_utf8_lossy(&roh);
+        assert!(!text.contains("Unverwechselbarer Name"));
+    }
+
+    #[test]
+    fn kurze_passphrase_abgelehnt() {
+        let dir = tempfile::tempdir().unwrap();
+        let r = Haushalt::anlegen(&dir.path().join("h.hhb"), "kurz", "X");
+        assert!(matches!(r, Err(Fehler::PassphraseZuKurz(_))));
+    }
+
+    #[test]
+    fn nur_lesen_verhindert_aenderungen() {
+        let dir = tempfile::tempdir().unwrap();
+        let pfad = dir.path().join("haushalt.hhb");
+        Haushalt::anlegen(&pfad, "geheim-1234", "Test").unwrap();
+        let h = Haushalt::oeffnen(&pfad, "geheim-1234", true).unwrap();
+        assert!(h.ist_nur_lesend());
+        assert!(matches!(
+            h.protokollieren(Quelle::Hand, "x", "y"),
+            Err(Fehler::NurLesen)
+        ));
+    }
+
+    #[test]
+    fn passphrase_aendern() {
+        let dir = tempfile::tempdir().unwrap();
+        let pfad = dir.path().join("haushalt.hhb");
+        Haushalt::anlegen(&pfad, "geheim-1234", "Test")
+            .unwrap()
+            .passphrase_aendern("neu-geheim-99")
+            .unwrap();
+        assert!(matches!(
+            Haushalt::oeffnen(&pfad, "geheim-1234", true),
+            Err(Fehler::FalschePassphrase)
+        ));
+        Haushalt::oeffnen(&pfad, "neu-geheim-99", true).unwrap();
+    }
+}

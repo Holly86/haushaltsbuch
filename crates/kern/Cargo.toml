@@ -1,0 +1,22 @@
+[package]
+name = "kern"
+description = "Rechenkern des Haushaltsbuchs: Daten, Rechenstellen, Sicherung"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "hhb"
+path = "src/bin/hhb.rs"
+
+[dependencies]
+csv = "1.4.0"
+rusqlite = { version = "0.43.0", features = ["bundled-sqlcipher-vendored-openssl", "serialize"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+thiserror = "2.0.21"
+time = { version = "0.3.55", features = ["macros", "serde", "formatting", "parsing", "local-offset"] }
+zip = { version = "9.9.0", default-features = false, features = ["aes-crypto", "deflate"] }
+
+[dev-dependencies]
+tempfile = "3.27.0"

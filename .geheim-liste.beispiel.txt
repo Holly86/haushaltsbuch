@@ -1,0 +1,5 @@
+# Vorlage für die lokale Sperrliste. Kopieren nach .geheim-liste.txt (wird nie eingecheckt)
+# und echte Namen, Straßen, Kontonummern-Teile usw. eintragen – je Zeile ein Eintrag.
+# Die Geheimnis-Prüfung lehnt dann jeden Commit ab, der einen davon enthält.
+Max Mustermann
+Musterstraße 1

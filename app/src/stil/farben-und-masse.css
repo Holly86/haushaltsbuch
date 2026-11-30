@@ -1,0 +1,113 @@
+/* Farben, Abstände und Schrift an EINER Stelle.
+   Alle anderen Stil-Regeln benutzen nur diese Namen. */
+
+:root {
+  color-scheme: light dark;
+
+  /* Schrift */
+  --schrift: 'Inter', Arial, sans-serif;
+  --schrift-fest: 'Cascadia Mono', Consolas, 'Courier New', monospace;
+
+  /* Flächen */
+  --flaeche-seite: #f5f5f3;
+  --flaeche-karte: #ffffff;
+  --flaeche-feld: #ffffff;
+  --flaeche-leise: #f6f6f3;
+  --flaeche-gewaehlt: #eef0f4;
+  --flaeche-zeile-drueber: #f7f7f5;
+
+  /* Text */
+  --text: #1d2026;
+  --text-leise: #5f6470;
+  --text-mittel: #3f4450;
+
+  /* Linien */
+  --rand: #e3e3df;
+  --rand-innen: #ecece8;
+  --rand-feld: #cfd1cc;
+
+  /* Knöpfe */
+  --knopf-dunkel: #1d2026;
+  --knopf-dunkel-text: #ffffff;
+  --rot: #c4122f;
+  --rot-drueber: #a80f28;
+  --rot-text: #ffffff;
+  --fokus: #1f4aa8;
+
+  /* Zustandsfarben: Text / Hintergrund */
+  --gut: #2f6b45;
+  --gut-flaeche: #e6f2ea;
+  --achtung: #8a4b08;
+  --achtung-flaeche: #fdf1e2;
+  --info: #1f4aa8;
+  --info-flaeche: #e8eefb;
+  --neutral: #3f4450;
+  --neutral-flaeche: #eeeeeb;
+  --fehler: #a80f28;
+  --fehler-flaeche: #fbe9ec;
+  --punkt-gut: #2f8f55;
+  --punkt-achtung: #d97706;
+  --punkt-neutral: #8b909b;
+
+  /* Seitenleiste und Entsperren (immer dunkel) */
+  --leiste: #1d2026;
+  --leiste-text: #c9ccd3;
+  --leiste-text-leise: #9aa0ab;
+  --leiste-aktiv: #30343e;
+  --leiste-rand: #343842;
+  --buehne: #1d2026;
+
+  /* Maße */
+  --radius-karte: 12px;
+  --radius-knopf: 8px;
+  --leiste-breite: 232px;
+  --leiste-breite-schmal: 64px;
+  --schatten-panel: 0 10px 40px rgba(0, 0, 0, 0.18);
+  --schatten-buehne: 0 10px 40px rgba(0, 0, 0, 0.35);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --flaeche-seite: #16181c;
+    --flaeche-karte: #1f2228;
+    --flaeche-feld: #262a31;
+    --flaeche-leise: #272b32;
+    --flaeche-gewaehlt: #2b3039;
+    --flaeche-zeile-drueber: #24282e;
+
+    --text: #eceef1;
+    --text-leise: #a9afba;
+    --text-mittel: #c9ccd3;
+
+    --rand: #33373f;
+    --rand-innen: #2c3037;
+    --rand-feld: #4a4f59;
+
+    --knopf-dunkel: #eceef1;
+    --knopf-dunkel-text: #1d2026;
+    --rot: #c4122f;
+    --rot-drueber: #d81b3a;
+    --fokus: #9db8f5;
+
+    --gut: #9ad6ae;
+    --gut-flaeche: #1d3326;
+    --achtung: #f2bd7c;
+    --achtung-flaeche: #3b2a13;
+    --info: #a9c1f7;
+    --info-flaeche: #1d2b4b;
+    --neutral: #c9ccd3;
+    --neutral-flaeche: #2e323a;
+    --fehler: #f5a3b0;
+    --fehler-flaeche: #3d1a21;
+    --punkt-gut: #4fb878;
+    --punkt-achtung: #f0a341;
+    --punkt-neutral: #8b909b;
+
+    --leiste: #101215;
+    --leiste-aktiv: #262a32;
+    --leiste-rand: #2a2e36;
+    --buehne: #0d0f12;
+
+    --schatten-panel: 0 10px 40px rgba(0, 0, 0, 0.5);
+  }
+}

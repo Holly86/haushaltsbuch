@@ -1,0 +1,211 @@
+import { useCallback, useEffect, useState } from 'react';
+import { aufrufen, fehlertext, imProgramm } from './api';
+import { useAnsicht } from './ansicht';
+import { seiteAusAdresse, titelVon, type Seite } from './bereiche';
+import { Entsperren } from './seiten/Entsperren';
+import { Konten } from './seiten/Konten';
+import { Platzhalter } from './seiten/Platzhalter';
+import { Sicherung } from './seiten/Sicherung';
+import { Start } from './seiten/Start';
+import { Hinweisfenster } from './teile/Hinweisfenster';
+import { Seitenleiste } from './teile/Seitenleiste';
+import type { Zustand } from './vertrag';
+
+/** Oberste Ebene: fragt den Kern nach dem Zustand und zeigt Entsperren oder das Programm. */
+export function App() {
+  const [zustand, setZustand] = useState<Zustand | null>(null);
+  const [fehler, setFehler] = useState<string | null>(null);
+
+  const zustandHolen = useCallback(() => {
+    aufrufen('zustand')
+      .then((antwort) => {
+        setZustand(antwort);
+        setFehler(null);
+      })
+      .catch((grund: unknown) => setFehler(fehlertext(grund)));
+  }, []);
+
+  useEffect(zustandHolen, [zustandHolen]);
+
+  // Hat ein anderer PC die Sperre übernommen, schließt der Kern den Haushalt und meldet das hier.
+  const [meldung, setMeldung] = useState<string | null>(null);
+  useEffect(() => {
+    if (!imProgramm) return;
+    let abmelden: (() => void) | undefined;
+    let beendet = false;
+    void import('@tauri-apps/api/event').then(({ listen }) =>
+      listen<string>('haushalt-geschlossen', (ereignis) => {
+        setMeldung(ereignis.payload);
+        zustandHolen();
+      }).then((weg) => {
+        if (beendet) weg();
+        else abmelden = weg;
+      }),
+    );
+    return () => {
+      beendet = true;
+      abmelden?.();
+    };
+  }, [zustandHolen]);
+
+  const sperren = useCallback(() => {
+    aufrufen('sperren')
+      .then(setZustand)
+      .catch((grund: unknown) => setFehler(fehlertext(grund)));
+  }, []);
+
+  if (fehler && !zustand) {
+    return (
+      <main className="buehne">
+        <section className="karte tuer">
+          <div className="hinweis hinweis--fehler" role="alert">
+            {fehler}
+          </div>
+          <button type="button" className="knopf" onClick={zustandHolen}>
+            Noch einmal versuchen
+          </button>
+        </section>
+      </main>
+    );
+  }
+
+  if (!zustand) {
+    return <main className="buehne" aria-busy="true" />;
+  }
+
+  if (!zustand.offen) {
+    // Der Schlüssel sorgt dafür, dass nach dem Sperren alle Felder leer sind.
+    return (
+      <Entsperren
+        key={String(zustand.datei_vorhanden)}
+        zustand={zustand}
+        schliessgrund={meldung}
+        onZustand={(neu) => {
+          setMeldung(null);
+          setZustand(neu);
+        }}
+      />
+    );
+  }
+
+  return <Programm zustand={zustand} onSperren={sperren} onZustandNeu={zustandHolen} />;
+}
+
+interface ProgrammEigenschaften {
+  zustand: Zustand;
+  onSperren: () => void;
+  onZustandNeu: () => void;
+}
+
+/** Sperrt von selbst, wenn so viele Minuten lang weder Maus noch Tastatur benutzt wurden. */
+function useAutomatischSperren(minuten: number, onSperren: () => void) {
+  useEffect(() => {
+    if (!(minuten > 0)) return;
+    let uhr = window.setTimeout(onSperren, minuten * 60_000);
+    const neuStarten = () => {
+      window.clearTimeout(uhr);
+      uhr = window.setTimeout(onSperren, minuten * 60_000);
+    };
+    const ereignisse = ['mousemove', 'mousedown', 'keydown', 'wheel', 'touchstart'] as const;
+    ereignisse.forEach((name) => window.addEventListener(name, neuStarten, { passive: true }));
+    return () => {
+      window.clearTimeout(uhr);
+      ereignisse.forEach((name) => window.removeEventListener(name, neuStarten));
+    };
+  }, [minuten, onSperren]);
+}
+
+/** Programmrahmen: Seitenleiste, Kopfzeile und die gewählte Seite. */
+function Programm({ zustand, onSperren, onZustandNeu }: ProgrammEigenschaften) {
+  const [seite, setSeite] = useState<Seite>(seiteAusAdresse);
+  const [gewaehltesKonto, setGewaehltesKonto] = useState<number | null>(null);
+  const [fenster, setFenster] = useState<{ titel: string; text: string } | null>(null);
+  const start = useAnsicht('start_ansicht');
+
+  useAutomatischSperren(zustand.sperren_nach_minuten, onSperren);
+
+  const sucheZeigen = useCallback(
+    () => setFenster({ titel: 'Suche folgt', text: 'Die Suche über alles kommt in einem späteren Schritt.' }),
+    [],
+  );
+  const neuZeigen = () =>
+    setFenster({ titel: 'Neu anlegen folgt', text: 'Neues anlegen kommt in einem späteren Schritt.' });
+
+  // Strg K öffnet die Suche von überall.
+  useEffect(() => {
+    const beiTaste = (ereignis: KeyboardEvent) => {
+      if ((ereignis.ctrlKey || ereignis.metaKey) && ereignis.key.toLowerCase() === 'k') {
+        ereignis.preventDefault();
+        sucheZeigen();
+      }
+    };
+    window.addEventListener('keydown', beiTaste);
+    return () => window.removeEventListener('keydown', beiTaste);
+  }, [sucheZeigen]);
+
+  const wechseln = (ziel: Seite) => {
+    setGewaehltesKonto(null);
+    setSeite(ziel);
+  };
+
+  const zuKonto = (kontoId: number) => {
+    setGewaehltesKonto(kontoId);
+    setSeite('geld');
+  };
+
+  return (
+    <div className="rahmen">
+      <Seitenleiste zustand={zustand} seite={seite} onSeite={wechseln} onSperren={onSperren} />
+
+      <main className="inhalt">
+        {zustand.beispiel && (
+          <div className="banner hinweis--info" role="status">
+            <strong>Beispielhaushalt – erfundene Daten</strong>
+            <span>Ihre echten Daten bleiben davon getrennt.</span>
+          </div>
+        )}
+        {zustand.nur_lesen && (
+          <div className="banner hinweis--achtung" role="status">
+            <strong>Nur zum Ansehen geöffnet</strong>
+            <span>Ändern geht erst, wenn die Datei woanders geschlossen ist.</span>
+          </div>
+        )}
+
+        <header className="kopf">
+          <div className="kopf__titel">
+            <h1>{titelVon(seite)}</h1>
+            {seite === 'start' && start.daten && <div className="kopf__unter">{start.daten.datum}</div>}
+          </div>
+          {start.daten && (
+            <span className="datenstand" title="Datenstand">
+              <span className="nur-vorlesen">Datenstand: </span>
+              {start.daten.datenstand}
+            </span>
+          )}
+          <button type="button" className="knopf" onClick={sucheZeigen}>
+            Suchen · Strg K
+          </button>
+          <button type="button" className="knopf knopf--dunkel" onClick={neuZeigen}>
+            + Neu
+          </button>
+        </header>
+
+        {seite === 'start' &&
+          (start.daten ? (
+            <Start ansicht={start.daten} onKonto={zuKonto} />
+          ) : (
+            start.fehler && (
+              <div className="hinweis hinweis--fehler" role="alert">
+                {start.fehler}
+              </div>
+            )
+          ))}
+        {seite === 'geld' && <Konten gewaehlt={gewaehltesKonto} onWahl={setGewaehltesKonto} />}
+        {seite === 'einstellungen' && <Sicherung onGeaendert={onZustandNeu} />}
+        {seite !== 'start' && seite !== 'geld' && seite !== 'einstellungen' && <Platzhalter titel={titelVon(seite)} />}
+      </main>
+
+      {fenster && <Hinweisfenster titel={fenster.titel} text={fenster.text} onSchliessen={() => setFenster(null)} />}
+    </div>
+  );
+}

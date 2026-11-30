@@ -1,0 +1,236 @@
+// Vorschau-Modus: Die Oberfläche läuft ohne Programmkern im Browser.
+// Antworten kommen aus /vorschau-daten.json (vom Kern erzeugte Beispieldaten).
+// Der Zustand (gesperrt, offen, woanders geöffnet …) wird hier nur nachgespielt.
+//
+// Steuerung über die Adresse:
+//   ?zustand=gesperrt | fremd | neu | offen      (Standard: gesperrt)
+//   &seite=start | konten | sicherung | eingang | …
+//   &nurlesen=1    nur zum Ansehen geöffnet (zusammen mit zustand=offen)
+//   &veraltet=1    die fremde Sperre ist vermutlich übrig geblieben (zusammen mit zustand=fremd)
+
+import type {
+  Befehle,
+  Fehlermeldung,
+  KontenAnsicht,
+  SicherungsAnsicht,
+  SperrAnzeige,
+  StartAnsicht,
+  Zustand,
+} from './vertrag';
+
+interface VorschauDaten {
+  start: StartAnsicht;
+  konten: KontenAnsicht;
+  sicherung: SicherungsAnsicht;
+}
+
+/** Diese Passphrase öffnet den Haushalt in der Vorschau. */
+const VORSCHAU_PASSPHRASE = 'beispielhaushalt';
+const SCHLUESSEL_SPERREN = 'sicherheit.sperren_nach_minuten';
+
+let geladen: Promise<VorschauDaten> | null = null;
+
+function datenLaden(): Promise<VorschauDaten> {
+  geladen ??= fetch(`${import.meta.env.BASE_URL}vorschau-daten.json`).then((antwort) => {
+    if (!antwort.ok) {
+      throw fehler('sonstiges', 'Die Beispieldaten für die Vorschau fehlen.');
+    }
+    return antwort.json() as Promise<VorschauDaten>;
+  });
+  return geladen;
+}
+
+function fehler(art: Fehlermeldung['art'], text: string, sperre: SperrAnzeige | null = null): Fehlermeldung {
+  return { art, text, sperre };
+}
+
+let zustand: Zustand | null = null;
+let sicherung: SicherungsAnsicht | null = null;
+
+async function vorbereiten(): Promise<{ daten: VorschauDaten; z: Zustand; s: SicherungsAnsicht }> {
+  const daten = await datenLaden();
+  if (!zustand || !sicherung) {
+    const adresse = new URLSearchParams(window.location.search);
+    const gewuenscht = adresse.get('zustand') ?? 'gesperrt';
+    const minuten = Number(
+      daten.sicherung.einstellungen.find((e) => e.schluessel === SCHLUESSEL_SPERREN)?.wert ?? '15',
+    );
+    const nurLesen = gewuenscht === 'offen' && adresse.get('nurlesen') === '1';
+    zustand = {
+      offen: gewuenscht === 'offen',
+      beispiel: gewuenscht === 'offen',
+      nur_lesen: nurLesen,
+      haushalt: gewuenscht === 'neu' ? null : daten.start.haushalt,
+      speicherort: daten.sicherung.speicherort,
+      datei_vorhanden: gewuenscht !== 'neu',
+      sperre:
+        gewuenscht === 'fremd'
+          ? {
+              pc: 'PC-ARBEITSZIMMER',
+              benutzer: 'Lena',
+              seit: '08:12',
+              vermutlich_veraltet: adresse.get('veraltet') === '1',
+            }
+          : null,
+      sperren_nach_minuten: Number.isFinite(minuten) && minuten > 0 ? minuten : 15,
+    };
+    sicherung = { ...daten.sicherung, nur_lesen: nurLesen };
+  }
+  return { daten, z: zustand, s: sicherung };
+}
+
+function passphrasePruefen(passphrase: string): void {
+  if (passphrase !== VORSCHAU_PASSPHRASE) {
+    throw fehler('falsche_passphrase', 'Die Passphrase stimmt nicht.');
+  }
+}
+
+function mussOffenSein(z: Zustand): void {
+  if (!z.offen) {
+    throw fehler('sonstiges', 'Der Haushalt ist gesperrt. Bitte zuerst öffnen.');
+  }
+}
+
+function mussAendernDuerfen(z: Zustand): void {
+  mussOffenSein(z);
+  if (z.nur_lesen) {
+    throw fehler('nur_lesen', 'Der Haushalt ist nur zum Ansehen geöffnet. Ändern geht hier nicht.');
+  }
+}
+
+type Antworten = { [K in keyof Befehle]: (args: Befehle[K]['args']) => Promise<Befehle[K]['antwort']> };
+
+const antworten: Antworten = {
+  async zustand() {
+    const { z } = await vorbereiten();
+    return { ...z };
+  },
+
+  async entsperren(args) {
+    const { z, s } = await vorbereiten();
+    passphrasePruefen(args.passphrase);
+    if (z.sperre && !args.nurLesen) {
+      throw fehler('gesperrt', 'Die Datei ist gerade woanders geöffnet.', z.sperre);
+    }
+    z.offen = true;
+    z.beispiel = true;
+    z.nur_lesen = args.nurLesen;
+    s.nur_lesen = args.nurLesen;
+    return { ...z };
+  },
+
+  async sperre_uebernehmen(args) {
+    const { z, s } = await vorbereiten();
+    passphrasePruefen(args.passphrase);
+    z.sperre = null;
+    z.offen = true;
+    z.beispiel = true;
+    z.nur_lesen = false;
+    s.nur_lesen = false;
+    return { ...z };
+  },
+
+  async haushalt_anlegen(args) {
+    const { z, s } = await vorbereiten();
+    if (args.name.trim() === '') {
+      throw fehler('ungueltig', 'Bitte einen Namen für den Haushalt eingeben.');
+    }
+    if (args.passphrase.length < 8) {
+      throw fehler('ungueltig', 'Die Passphrase braucht mindestens 8 Zeichen.');
+    }
+    z.offen = true;
+    z.beispiel = true;
+    z.nur_lesen = false;
+    z.datei_vorhanden = true;
+    z.haushalt = args.name.trim();
+    z.sperre = null;
+    s.nur_lesen = false;
+    return { ...z };
+  },
+
+  async beispiel_oeffnen() {
+    const { daten, z, s } = await vorbereiten();
+    z.offen = true;
+    z.beispiel = true;
+    z.nur_lesen = false;
+    z.haushalt = daten.start.haushalt;
+    s.nur_lesen = false;
+    return { ...z };
+  },
+
+  async sperren() {
+    const { z } = await vorbereiten();
+    z.offen = false;
+    z.nur_lesen = false;
+    return { ...z };
+  },
+
+  async start_ansicht() {
+    const { daten, z } = await vorbereiten();
+    mussOffenSein(z);
+    return daten.start;
+  },
+
+  async konten_ansicht() {
+    const { daten, z } = await vorbereiten();
+    mussOffenSein(z);
+    return daten.konten;
+  },
+
+  async sicherung_ansicht() {
+    const { z, s } = await vorbereiten();
+    mussOffenSein(z);
+    return { ...s };
+  },
+
+  async sicherungsziel_waehlen() {
+    // Die Vorschau kann keinen Ordnerdialog öffnen: Das Ziel bleibt, wie es ist.
+    const { z, s } = await vorbereiten();
+    mussAendernDuerfen(z);
+    return { ...s };
+  },
+
+  async sicherung_erstellen() {
+    const { z } = await vorbereiten();
+    mussAendernDuerfen(z);
+    return 'Vorschau: Hier würde jetzt gesichert. Es wurde nichts geschrieben.';
+  },
+
+  async sicherung_pruefen() {
+    const { daten, z } = await vorbereiten();
+    mussOffenSein(z);
+    return {
+      in_ordnung: true,
+      text: 'Vorschau: Hier würde die neueste Sicherung geöffnet und geprüft.',
+      konten: daten.konten.konten.length,
+      umsaetze: 0,
+    };
+  },
+
+  async einstellung_setzen(args) {
+    const { z, s } = await vorbereiten();
+    mussAendernDuerfen(z);
+    s.einstellungen = s.einstellungen.map((e) =>
+      e.schluessel === args.schluessel ? { ...e, wert: args.wert, geaendert: args.wert !== e.standard } : e,
+    );
+    if (args.schluessel === SCHLUESSEL_SPERREN) {
+      const minuten = Number(args.wert);
+      if (Number.isFinite(minuten) && minuten > 0) {
+        z.sperren_nach_minuten = minuten;
+      }
+    }
+    return { ...s };
+  },
+
+  async ordner_oeffnen() {
+    // Im Browser gibt es keinen Windows-Explorer – es passiert nichts.
+    return null;
+  },
+};
+
+export async function vorschauAufrufen<K extends keyof Befehle>(
+  befehl: K,
+  args?: Befehle[K]['args'],
+): Promise<Befehle[K]['antwort']> {
+  return antworten[befehl](args as Befehle[K]['args']);
+}

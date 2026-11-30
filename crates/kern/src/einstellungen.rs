@@ -1,0 +1,207 @@
+//! Einstellungen des Haushalts. Jede Einstellung hat einen Standardwert.
+//! Geheimnisse (FinTS-Nummer, Schlüssel) liegen nur in der verschlüsselten Datei
+//! und werden nirgends im Klartext angezeigt oder exportiert.
+
+use crate::datei::{Haushalt, Quelle};
+use crate::fehler::{Ergebnis, Fehler};
+use rusqlite::params;
+use serde::Serialize;
+
+pub struct Definition {
+    pub schluessel: &'static str,
+    pub titel: &'static str,
+    pub hinweis: &'static str,
+    pub standard: &'static str,
+    pub geheim: bool,
+}
+
+pub const DEFINITIONEN: &[Definition] = &[
+    Definition {
+        schluessel: "sicherheit.sperren_nach_minuten",
+        titel: "Automatisch sperren nach",
+        hinweis: "Minuten ohne Eingabe, bis das Programm sperrt.",
+        standard: "15",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "sicherung.ziel",
+        titel: "Sicherungsziel",
+        hinweis: "Ordner auf USB-Stick oder NAS. Leer heißt: noch kein Ziel.",
+        standard: "",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "sicherung.automatisch",
+        titel: "Automatisch sichern",
+        hinweis: "Täglich, beim ersten Öffnen nach 03:00.",
+        standard: "taeglich",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "fints.produktnummer",
+        titel: "FinTS-Produktregistrierungsnummer",
+        hinweis: "Jeder Haushalt beantragt seine eigene Nummer bei der Deutschen Kreditwirtschaft.",
+        standard: "",
+        geheim: true,
+    },
+    Definition {
+        schluessel: "ki.schluessel",
+        titel: "KI-Schlüssel",
+        hinweis: "Eigener Schlüssel beim KI-Anbieter. Ohne Schlüssel bleibt die KI aus.",
+        standard: "",
+        geheim: true,
+    },
+    Definition {
+        schluessel: "rechnen.gehaelter_prozent",
+        titel: "Erwartete Gehälter zählen mit",
+        hinweis: "Prozent für die Prognose „mit Sicherheit“.",
+        standard: "90",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "rechnen.mindestreserve_cent",
+        titel: "Mindestreserve",
+        hinweis: "Wird vom freien Betrag immer abgezogen.",
+        standard: "100000",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "kalender.bundesland",
+        titel: "Feiertage für Bankarbeitstage",
+        hinweis: "Bundesland, dessen Feiertage gelten.",
+        standard: "NI",
+        geheim: false,
+    },
+];
+
+pub fn definition(schluessel: &str) -> Ergebnis<&'static Definition> {
+    DEFINITIONEN
+        .iter()
+        .find(|d| d.schluessel == schluessel)
+        .ok_or_else(|| Fehler::Ungueltig(format!("Unbekannte Einstellung: {schluessel}")))
+}
+
+/// Wert lesen; ist nichts gesetzt, gilt der Standard.
+pub fn lesen(h: &Haushalt, schluessel: &str) -> Ergebnis<String> {
+    let d = definition(schluessel)?;
+    let mut stmt = h
+        .conn
+        .prepare_cached("SELECT wert FROM einstellung WHERE schluessel = ?1")?;
+    let mut rows = stmt.query(params![schluessel])?;
+    Ok(match rows.next()? {
+        Some(r) => r.get(0)?,
+        None => d.standard.to_string(),
+    })
+}
+
+pub fn setzen(h: &Haushalt, schluessel: &str, wert: &str) -> Ergebnis<()> {
+    h.schreibbar()?;
+    let d = definition(schluessel)?;
+    h.conn.execute(
+        "INSERT INTO einstellung(schluessel, wert, geheim) VALUES (?1, ?2, ?3)
+         ON CONFLICT(schluessel) DO UPDATE SET wert = excluded.wert, geheim = excluded.geheim",
+        params![schluessel, wert, d.geheim],
+    )?;
+    let angezeigt = if d.geheim {
+        "••••".to_string()
+    } else {
+        format!("„{wert}“")
+    };
+    h.protokollieren(
+        Quelle::Hand,
+        "einstellung",
+        &format!("{} auf {angezeigt} gesetzt", d.titel),
+    )
+}
+
+pub fn zuruecksetzen(h: &Haushalt, schluessel: &str) -> Ergebnis<()> {
+    h.schreibbar()?;
+    let d = definition(schluessel)?;
+    h.conn.execute(
+        "DELETE FROM einstellung WHERE schluessel = ?1",
+        params![schluessel],
+    )?;
+    h.protokollieren(
+        Quelle::Hand,
+        "einstellung",
+        &format!("{} auf Standard zurückgesetzt", d.titel),
+    )
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct EinstellungAnzeige {
+    pub schluessel: String,
+    pub titel: String,
+    pub hinweis: String,
+    /// Bei Geheimnissen nur „eingetragen“ oder leer, nie der Wert.
+    pub wert: String,
+    pub standard: String,
+    pub geaendert: bool,
+    pub geheim: bool,
+}
+
+pub fn uebersicht(h: &Haushalt) -> Ergebnis<Vec<EinstellungAnzeige>> {
+    let mut liste = Vec::new();
+    for d in DEFINITIONEN {
+        let gesetzt: Option<String> = h
+            .conn
+            .query_row(
+                "SELECT wert FROM einstellung WHERE schluessel = ?1",
+                params![d.schluessel],
+                |r| r.get(0),
+            )
+            .ok();
+        let wert = gesetzt.clone().unwrap_or_else(|| d.standard.to_string());
+        liste.push(EinstellungAnzeige {
+            schluessel: d.schluessel.into(),
+            titel: d.titel.into(),
+            hinweis: d.hinweis.into(),
+            wert: if d.geheim {
+                if wert.is_empty() {
+                    String::new()
+                } else {
+                    "eingetragen".into()
+                }
+            } else {
+                wert
+            },
+            standard: d.standard.into(),
+            geaendert: gesetzt.is_some(),
+            geheim: d.geheim,
+        });
+    }
+    Ok(liste)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn standard_setzen_zuruecksetzen_und_geheimnisse() {
+        let dir = tempfile::tempdir().unwrap();
+        let h = Haushalt::anlegen(&dir.path().join("h.hhb"), "geheim-1234", "T").unwrap();
+        assert_eq!(lesen(&h, "rechnen.gehaelter_prozent").unwrap(), "90");
+        setzen(&h, "rechnen.gehaelter_prozent", "85").unwrap();
+        assert_eq!(lesen(&h, "rechnen.gehaelter_prozent").unwrap(), "85");
+        zuruecksetzen(&h, "rechnen.gehaelter_prozent").unwrap();
+        assert_eq!(lesen(&h, "rechnen.gehaelter_prozent").unwrap(), "90");
+
+        setzen(&h, "fints.produktnummer", "ERFUNDEN-1234").unwrap();
+        assert_eq!(lesen(&h, "fints.produktnummer").unwrap(), "ERFUNDEN-1234");
+        let liste = uebersicht(&h).unwrap();
+        let fints = liste
+            .iter()
+            .find(|e| e.schluessel == "fints.produktnummer")
+            .unwrap();
+        assert_eq!(fints.wert, "eingetragen");
+        let protokoll: String = h
+            .conn
+            .query_row("SELECT group_concat(inhalt, '|') FROM protokoll", [], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        assert!(!protokoll.contains("ERFUNDEN-1234"));
+        assert!(lesen(&h, "gibt.es.nicht").is_err());
+    }
+}

@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "standard",
+  "description": "Die Oberfläche darf nur die eigenen Befehle aufrufen und auf Ereignisse hören. Dateidialog und Explorer laufen ausschließlich über den Programmkern.",
+  "windows": ["haupt"],
+  "permissions": ["core:default"]
+}

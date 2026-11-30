@@ -1,0 +1,25 @@
+# Bauergebnisse
+target/
+app/src-tauri/gen/
+app/dist/
+app/node_modules/
+app/test-results/
+app/playwright-report/
+
+# Haushaltsdaten und Sicherungen gehören nie ins Repository
+*.hhb
+*.lock
+!Cargo.lock
+*.zip
+*.zip.teil
+
+# Lokale Sperrliste mit echten Namen/Wörtern für die Geheimnis-Prüfung
+.geheim-liste.txt
+
+# Lokale Einstellungen von Werkzeugen
+.env
+.env.*
+.claude/settings.local.json
+.vscode/
+.idea/
+*.log
