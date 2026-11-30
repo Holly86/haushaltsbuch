@@ -824,8 +824,17 @@ const UMSAETZE: &[Zeile] = &[
 /// Legt den Beispielhaushalt an. Die Datei darf noch nicht existieren.
 pub fn anlegen(pfad: &Path) -> Ergebnis<Haushalt> {
     let h = Haushalt::anlegen(pfad, PASSPHRASE, NAME)?;
-    buchungen::person_anlegen(&h, "Tom")?;
-    buchungen::person_anlegen(&h, "Lena")?;
+    // Alles in einem Schritt: Unter Windows kostet jeder einzelne Schreibvorgang ein Warten
+    // auf die Festplatte – Hunderte davon machten das Anlegen minutenlang.
+    let schritt = h.schritt()?;
+    fuellen(&h)?;
+    schritt.commit()?;
+    Ok(h)
+}
+
+fn fuellen(h: &Haushalt) -> Ergebnis<()> {
+    buchungen::person_anlegen(h, "Tom")?;
+    buchungen::person_anlegen(h, "Lena")?;
     let start = date!(2026 - 09 - 30);
     let konten: [(&str, &str, KontoArt, &str, Zugang, i64); 6] = [
         (
@@ -880,7 +889,7 @@ pub fn anlegen(pfad: &Path) -> Ergebnis<Haushalt> {
     let mut ids = Vec::new();
     for (name, bank, art, besitzer, zugang, saldo) in konten {
         ids.push(buchungen::konto_anlegen(
-            &h,
+            h,
             &NeuesKonto {
                 name,
                 bank,
@@ -895,7 +904,7 @@ pub fn anlegen(pfad: &Path) -> Ergebnis<Haushalt> {
     }
     for (konto, tag, cent, gegenpartei, zweck, stufe, kategorie) in UMSAETZE {
         buchungen::umsatz_erfassen(
-            &h,
+            h,
             &NeuerUmsatz {
                 konto_id: ids[*konto],
                 datum: datum::lesen(tag).expect("Beispieldaten haben gültige Daten"),
@@ -925,14 +934,8 @@ pub fn anlegen(pfad: &Path) -> Ergebnis<Haushalt> {
         (KK, date!(2026 - 11 - 20)),
     ];
     for (konto, bis) in auszuege {
-        let stand = crate::rechnen::kontostand(&h, ids[konto], bis)?;
-        buchungen::nachweis_erfassen(
-            &h,
-            ids[konto],
-            bis,
-            Cent::new(stand.betrag.cent),
-            "beispiel",
-        )?;
+        let stand = crate::rechnen::kontostand(h, ids[konto], bis)?;
+        buchungen::nachweis_erfassen(h, ids[konto], bis, Cent::new(stand.betrag.cent), "beispiel")?;
     }
     // Erfundene IBANs mit absichtlich falscher Prüfziffer „00“ (Geheimnis-Prüfung, keine echten Konten).
     let ibans: [(usize, &str); 5] = [
@@ -949,15 +952,15 @@ pub fn anlegen(pfad: &Path) -> Ergebnis<Haushalt> {
         )?;
     }
     // Ergänzungen der Arbeitspakete, in fester Reihenfolge (Kategorien zuerst, Aufgaben zuletzt).
-    kategorien::ergaenzen(&h)?;
-    import::ergaenzen(&h)?;
-    eingang::ergaenzen(&h)?;
-    plan::ergaenzen(&h)?;
+    kategorien::ergaenzen(h)?;
+    import::ergaenzen(h)?;
+    eingang::ergaenzen(h)?;
+    plan::ergaenzen(h)?;
     // Schritt 2 (docs/PLAN-SCHRITT-2.md)
-    vertraege::ergaenzen(&h)?;
-    besitz::ergaenzen(&h)?;
-    abschluss::ergaenzen(&h)?;
-    ki::ergaenzen(&h)?;
-    aufgaben::ergaenzen(&h)?;
-    Ok(h)
+    vertraege::ergaenzen(h)?;
+    besitz::ergaenzen(h)?;
+    abschluss::ergaenzen(h)?;
+    ki::ergaenzen(h)?;
+    aufgaben::ergaenzen(h)?;
+    Ok(())
 }

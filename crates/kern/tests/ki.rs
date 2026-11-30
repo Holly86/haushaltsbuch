@@ -76,6 +76,8 @@ fn mit<T>(attrappe: &Rc<Attrappe>, f: impl FnOnce() -> T) -> T {
 fn leerer_haushalt() -> (tempfile::TempDir, Haushalt) {
     let ordner = tempfile::tempdir().unwrap();
     let h = Haushalt::anlegen(&ordner.path().join("t.hhb"), "erfunden-123", "Test").unwrap();
+    // Tests dürfen nicht vom Datum des Rechners abhängen (Monatsbudget, Kosten des Monats).
+    kern::plan::festen_tag_setzen(&h, HEUTE).unwrap();
     (ordner, h)
 }
 

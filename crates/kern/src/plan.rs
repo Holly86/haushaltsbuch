@@ -214,8 +214,8 @@ pub fn heute(h: &Haushalt) -> Tag {
         })
 }
 
-/// Nur für den Beispielhaushalt: Dort ist „heute“ immer derselbe Tag.
-pub(crate) fn festen_tag_setzen(h: &Haushalt, tag: Tag) -> Ergebnis<()> {
+/// Für den Beispielhaushalt und für Tests: Dort ist „heute“ immer derselbe Tag.
+pub fn festen_tag_setzen(h: &Haushalt, tag: Tag) -> Ergebnis<()> {
     h.meta_setzen(FESTER_TAG, &datum::iso(tag))
 }
 

@@ -14,6 +14,8 @@ pub struct Test {
 pub fn haushalt() -> Test {
     let ordner = tempfile::tempdir().unwrap();
     let h = Haushalt::anlegen(&ordner.path().join("t.hhb"), "erfunden-123", "Test").unwrap();
+    // Tests dürfen nicht vom Datum des Rechners abhängen: „heute“ ist hier immer der 30.11.2026.
+    kern::plan::festen_tag_setzen(&h, time::macros::date!(2026 - 11 - 30)).unwrap();
     Test { _ordner: ordner, h }
 }
 
