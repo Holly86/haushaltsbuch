@@ -82,6 +82,8 @@ pub fn aufgaben_aktualisieren(h: &Haushalt, heute: Tag) -> Ergebnis<()> {
         }
     }
     tx.commit()?;
+    // Aufgaben anderer Bereiche, die vom Datum abhängen.
+    crate::abschluss::aufgaben_aktualisieren(h, heute)?;
     Ok(())
 }
 
@@ -244,6 +246,8 @@ fn etikett(a: &Aufgabe) -> (&'static str, &'static str) {
         "plan.engpass" | "prognose.engpass" => ("Engpass", "neutral"),
         "kategorien.regelvorschlag" => ("Regelvorschlag", "neutral"),
         "kategorien.ohne_kategorie" => ("Ohne Kategorie", "neutral"),
+        "abschluss.monat" => ("Abschluss", "neutral"),
+        "abschluss.nachtrag" => ("Nachtrag", "neutral"),
         _ if !a.antworten.is_empty() => ("Rückfrage", "info"),
         _ => ("Hinweis", "neutral"),
     };
@@ -279,6 +283,12 @@ fn sprung(a: &Aufgabe) -> Option<Sprung> {
             )),
             "dokument" => Some(ziel("Dokument ansehen", "eingang", None, Some(b.id))),
             "herkunft" => Some(ziel("Zum Eingang", "eingang", None, None)),
+            "monat" => Some(ziel(
+                "Zum Monatsabschluss",
+                "geld",
+                Some("monatsabschluss"),
+                Some(b.id),
+            )),
             _ => None,
         },
         _ => None,

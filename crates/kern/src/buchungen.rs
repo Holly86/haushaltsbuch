@@ -187,6 +187,7 @@ pub fn nach_dem_buchen(h: &Haushalt, neue_umsaetze: &[i64]) -> Ergebnis<()> {
     crate::plan::nach_dem_buchen(h, neue_umsaetze)?;
     crate::vertraege::nach_dem_buchen(h, neue_umsaetze)?; // P3: Wächter, Vertrag ↔ Abbuchung
     crate::besitz::nach_dem_buchen(h, neue_umsaetze)?; // P4: Kauf ↔ Zahlung
+    crate::abschluss::nach_dem_buchen(h, neue_umsaetze)?; // P2: Nachträge in abgeschlossenen Monaten
     Ok(())
 }
 
@@ -219,4 +220,4 @@ pub fn umsatz_entfernen(h: &Haushalt, umsatz_id: i64) -> Ergebnis<()> {
 }
 
 /// Tabellen mit einer Spalte `umsatz_id`, deren Zeilen mit dem Umsatz verschwinden.
-const ANHAENGENDE_TABELLEN: &[&str] = &["umsatz_quelle", "umsatz_teil"];
+const ANHAENGENDE_TABELLEN: &[&str] = &["umsatz_quelle", "umsatz_teil", "umsatz_beleg"];

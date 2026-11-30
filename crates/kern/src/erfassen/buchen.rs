@@ -157,6 +157,8 @@ fn konto_zum_buchen(h: &Haushalt, id: i64, tag: Tag) -> Ergebnis<Konto> {
             datum::anzeigen(a)
         )));
     }
+    // Abgeschlossene Monate nehmen nur Nachträge über den Monatsabschluss an (P2).
+    crate::abschluss::buchen_pruefen(h, id, tag)?;
     Ok(Konto { name, waehrung })
 }
 

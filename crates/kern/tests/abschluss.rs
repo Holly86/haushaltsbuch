@@ -471,7 +471,7 @@ fn spaeter_auszug_wird_nachtrag_mit_aufgabe() {
     abschluss::abschliessen(&t.h, OKTOBER, HEUTE, false).unwrap();
 
     // Eine Buchung kommt aus einem Export in den abgeschlossenen Oktober (ohne Haken).
-    let id = buchen(
+    let id = buchen_ohne_haken(
         &t.h,
         g,
         date!(2026 - 10 - 28),
@@ -509,7 +509,7 @@ fn unbegruendete_differenz_begruenden() {
     oktober_gebucht(&t.h, g);
     auszug(&t.h, g, date!(2026 - 10 - 31), 0);
     abschluss::abschliessen(&t.h, OKTOBER, HEUTE, false).unwrap();
-    buchen(&t.h, g, date!(2026 - 10 - 28), 500, "Erstattung", None);
+    buchen_ohne_haken(&t.h, g, date!(2026 - 10 - 28), 500, "Erstattung", None);
     assert!(abschluss::begruenden(&t.h, OKTOBER, g, "", HEUTE).is_err());
     abschluss::begruenden(&t.h, OKTOBER, g, "Erstattung nachträglich gebucht", HEUTE).unwrap();
     let a = abschluss::ansicht(&t.h, Some(OKTOBER), HEUTE).unwrap();
@@ -778,4 +778,30 @@ fn beispielhaushalt_oktober_abgeschlossen_november_erklaerbar() {
         nov.noch_offen,
         "Noch offen: 1 Differenz, 1 Auszug, 2 Zuordnungen, 5 Belege"
     );
+}
+
+/// Bucht wie ein Export, aber ohne `buchungen::nach_dem_buchen` – so wie ein Programmteil,
+/// das den Haken vergisst. Der Abschluss muss das trotzdem als Differenz zeigen.
+fn buchen_ohne_haken(
+    h: &kern::Haushalt,
+    konto_id: i64,
+    tag: kern::datum::Tag,
+    cent: i64,
+    gegenpartei: &str,
+    kategorie: Option<&str>,
+) -> i64 {
+    kern::buchungen::umsatz_erfassen(
+        h,
+        &kern::buchungen::NeuerUmsatz {
+            konto_id,
+            datum: tag,
+            betrag: kern::Cent::new(cent),
+            gegenpartei,
+            verwendungszweck: "",
+            stufe: kern::buchungen::Stufe::Gebucht,
+            quelle: "test",
+            kategorie,
+        },
+    )
+    .unwrap()
 }
