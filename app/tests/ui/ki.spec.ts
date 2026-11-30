@@ -77,7 +77,7 @@ test('Schwärzen: Probe zeigt Platzhalter, Nachprüfung warnt bei anderer Schrei
   await page.keyboard.press('Escape');
   await expect(page.locator('[data-seitenpanel]')).toHaveCount(0);
   await expect(page.getByRole('radio', { name: /Anhalten/ })).toBeChecked();
-  await page.getByRole('radio', { name: /Nicht verarbeiten/ }).check();
+  await page.getByRole('radio', { name: /Nicht verarbeiten/ }).click(); // gesetzt wird erst nach der Antwort des Kerns – darum click statt check
   await expect(page.getByRole('radio', { name: /Nicht verarbeiten/ })).toBeChecked();
 });
 
