@@ -106,6 +106,13 @@ pub const DEFINITIONEN: &[Definition] = &[
         geheim: false,
     },
     // ── AP5 Plan und Liquidität ──
+    Definition {
+        schluessel: "plan.untergrenze_je_konto_cent",
+        titel: "Untergrenze je Konto",
+        hinweis: "Fällt ein Konto in der Vorschau unter diesen Betrag (in Cent), meldet das Programm einen Engpass. 0 heißt: erst im Minus.",
+        standard: "0",
+        geheim: false,
+    },
 ];
 
 pub fn definition(schluessel: &str) -> Ergebnis<&'static Definition> {

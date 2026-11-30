@@ -131,11 +131,14 @@ pub fn start(h: &Haushalt, heute: Tag) -> Ergebnis<StartAnsicht> {
         1 => "1 Konto vorläufig".to_string(),
         n => format!("{n} Konten vorläufig"),
     };
+    let mut kennzahlen = vec![k.summe];
+    // AP5: „Frei bis zum nächsten Eingang“ – nur wenn es einen Plan gibt.
+    kennzahlen.extend(crate::prognose::start_kennzahl(h, heute)?);
     Ok(StartAnsicht {
         haushalt: h.name()?,
         datum: format!("{}, {}", wochentag(heute), datum::anzeigen(heute)),
         datenstand,
-        kennzahlen: vec![k.summe],
+        kennzahlen,
         konten: k.konten,
     })
 }

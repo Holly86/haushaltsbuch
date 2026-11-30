@@ -35,6 +35,7 @@ export function Start({ ansicht, onKonto }: Eigenschaften) {
             <span className="kennzahl__wert zahl" data-kennzahl={kennzahl.schluessel}>
               {kennzahl.betrag.text}
             </span>
+            {kennzahl.untertitel && <span className="kennzahl__titel">{kennzahl.untertitel}</span>}
             <button
               type="button"
               className="knopf knopf--klein"
