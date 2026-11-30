@@ -13,7 +13,9 @@ export default defineConfig({
   reporter: [['list']],
   snapshotPathTemplate: '{testDir}/bilder/{arg}{ext}',
   expect: {
-    toHaveScreenshot: { animations: 'disabled', maxDiffPixels: 150 },
+    // Kleine Abweichungen der Kantenglättung zwischen Chrome-Versionen (gemessen: bis 0,13 % der Pixel)
+    // sind erlaubt. Verrutschte Karten, fehlende Blöcke oder falsche Farben liegen weit darüber.
+    toHaveScreenshot: { animations: 'disabled', maxDiffPixelRatio: 0.004, threshold: 0.25 },
   },
   use: {
     baseURL: 'http://localhost:1420',
