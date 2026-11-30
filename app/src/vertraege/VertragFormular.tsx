@@ -1,0 +1,306 @@
+// P3 · Formular zum Anlegen und Ändern eines Vertrags (Seitenpanel, die Liste bleibt sichtbar).
+// Beträge, Zins und Daten liest der Kern; hier wird nichts gerechnet.
+import { useState, type FormEvent } from 'react';
+import { imProgramm } from '../api';
+import { Seitenpanel } from '../teile/Seitenpanel';
+import type { Rhythmus } from '../vertrag/plan';
+import type { Einheit, VertraegeAnsicht, VertragArt, VertragEingabe } from '../vertrag/vertraege';
+import { Feld, Meldung, ausfuehren, type Rueckmeldung } from './teile';
+
+interface Eigenschaften {
+  ansicht: VertraegeAnsicht;
+  start: VertragEingabe;
+  onSchliessen: () => void;
+  onGespeichert: (id: number) => void;
+}
+
+const ARTEN: { wert: VertragArt; text: string }[] = [
+  { wert: 'kredit', text: 'Kredit' },
+  { wert: 'ratenkauf', text: 'Ratenkauf (auch 0 %)' },
+  { wert: 'versicherung', text: 'Versicherung' },
+  { wert: 'abo', text: 'Abo' },
+  { wert: 'sonstiges', text: 'Sonstiger Vertrag' },
+];
+
+const RHYTHMEN: { wert: Rhythmus; text: string }[] = [
+  { wert: 'monatlich', text: 'jeden Monat' },
+  { wert: 'vierteljaehrlich', text: 'alle 3 Monate' },
+  { wert: 'halbjaehrlich', text: 'alle 6 Monate' },
+  { wert: 'jaehrlich', text: 'einmal im Jahr' },
+  { wert: 'einmalig', text: 'nur einmal' },
+];
+
+const EINHEITEN: { wert: Einheit; text: string }[] = [
+  { wert: 'tage', text: 'Tage' },
+  { wert: 'wochen', text: 'Wochen' },
+  { wert: 'monate', text: 'Monate' },
+];
+
+export function VertragFormular({ ansicht, start, onSchliessen, onGespeichert }: Eigenschaften) {
+  const [e, setE] = useState<VertragEingabe>(start);
+  const [meldung, setMeldung] = useState<Rueckmeldung | null>(null);
+  const [loeschen, setLoeschen] = useState(false);
+  const setze = (teil: Partial<VertragEingabe>) => setE({ ...e, ...teil });
+  const mitTilgung = e.art === 'kredit' || e.art === 'ratenkauf';
+  const neu = e.id === null;
+
+  const speichern = (ereignis: FormEvent) => {
+    ereignis.preventDefault();
+    ausfuehren('vertrag_speichern', { vertrag: e }, setMeldung, (id) => {
+      if (imProgramm) onGespeichert(id);
+    });
+  };
+
+  const text = (feld: keyof VertragEingabe, titel: string, platz = '', hilfe?: string, pflicht = false) => (
+    <Feld titel={titel} hilfe={hilfe}>
+      {(id) => (
+        <input
+          id={id}
+          className="eingabe"
+          value={e[feld] as string}
+          placeholder={platz}
+          required={pflicht}
+          data-vertrag-feld={feld}
+          onChange={(x) => setze({ [feld]: x.target.value } as Partial<VertragEingabe>)}
+        />
+      )}
+    </Feld>
+  );
+
+  const planWert = e.plan === 'vorhanden' ? String(e.planposten_id ?? '') : e.plan;
+
+  return (
+    <Seitenpanel titel={neu ? 'Neuer Vertrag' : e.name || 'Vertrag'} onSchliessen={onSchliessen} schwebend>
+      <form className="vt-formular" onSubmit={speichern}>
+        <Meldung meldung={meldung} />
+        <div className="vt-formular__paar">
+          <Feld titel="Art">
+            {(id) => (
+              <select
+                id={id}
+                className="auswahl"
+                value={e.art}
+                onChange={(x) => setze({ art: x.target.value as VertragArt })}
+              >
+                {ARTEN.map((a) => (
+                  <option key={a.wert} value={a.wert}>
+                    {a.text}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Feld>
+          <Feld titel="Belastungskonto">
+            {(id) => (
+              <select
+                id={id}
+                className="auswahl"
+                value={e.konto_id}
+                onChange={(x) => setze({ konto_id: Number(x.target.value) })}
+              >
+                {ansicht.konten.map((k) => (
+                  <option key={k.id} value={k.id}>
+                    {k.name}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Feld>
+        </div>
+        {text('name', 'Name', 'z. B. Autokredit', undefined, true)}
+        <div className="vt-formular__paar">
+          {text('anbieter', 'Anbieter', 'z. B. Autobank Muster')}
+          {text('referenz', 'Vertrags- oder Kundennummer')}
+        </div>
+
+        <h3 className="vt-formular__gruppe">Zahlung</h3>
+        <div className="vt-formular__paar">
+          {text('rate', mitTilgung ? 'Rate in €' : 'Betrag je Zahlung in €', '0,00', undefined, true)}
+          <Feld titel="Wie oft">
+            {(id) => (
+              <select
+                id={id}
+                className="auswahl"
+                value={e.rhythmus}
+                onChange={(x) => setze({ rhythmus: x.target.value as Rhythmus })}
+              >
+                {RHYTHMEN.map((r) => (
+                  <option key={r.wert} value={r.wert}>
+                    {r.text}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Feld>
+        </div>
+        <div className="vt-formular__paar">
+          {text('erste_faelligkeit', 'Erste Fälligkeit', 'TT.MM.JJJJ', undefined, true)}
+          {text('letzte_faelligkeit', 'Letzte Fälligkeit', 'leer = ohne Ende')}
+        </div>
+        {!neu &&
+          text(
+            'kondition_ab',
+            'Rate, Zins und Gebühr gelten ab',
+            'leer = bisherige Angaben ändern',
+            'Mit Datum entsteht eine neue Kondition ab diesem Tag; die Zeit davor bleibt, wie sie war.',
+          )}
+
+        {mitTilgung && (
+          <>
+            <h3 className="vt-formular__gruppe">Kredit und Tilgung</h3>
+            <div className="vt-formular__paar">
+              {text('darlehen', e.art === 'ratenkauf' ? 'Kaufpreis in €' : 'Darlehensbetrag in €', '0,00')}
+              {text('zins', 'Sollzins im Jahr in %', '0 bei 0-%-Finanzierung')}
+            </div>
+            <div className="vt-formular__paar">
+              {text('schlussrate', 'Schlussrate laut Vertrag in €', 'zum Prüfen')}
+              {text('gebuehr', 'Gebühr je Rate in €', 'falls vereinbart')}
+            </div>
+            <div className="vt-formular__paar">
+              {text('bindung_bis', e.zins.trim() === '' || /^0([.,]0+)?$/.test(e.zins.trim()) ? '0 % gilt bis' : 'Zinsbindung bis', 'TT.MM.JJJJ')}
+              {text('bindung_fundstelle', 'Fundstelle im Vertrag', 'z. B. § 3, Seite 1')}
+            </div>
+          </>
+        )}
+
+        <h3 className="vt-formular__gruppe">Laufzeit und Kündigung</h3>
+        <div className="vt-formular__paar">
+          {text('laufzeit_bis', 'Läuft mindestens bis', 'TT.MM.JJJJ')}
+          {text('verlaengerung_monate', 'Verlängert sich um (Monate)', 'z. B. 12')}
+        </div>
+        <div className="vt-formular__paar">
+          {text('kuendigungsfrist_zahl', 'Kündigungsfrist', 'z. B. 3')}
+          <Feld titel="Einheit">
+            {(id) => (
+              <select
+                id={id}
+                className="auswahl"
+                value={e.kuendigungsfrist_einheit}
+                onChange={(x) => setze({ kuendigungsfrist_einheit: x.target.value as Einheit })}
+              >
+                {EINHEITEN.map((a) => (
+                  <option key={a.wert} value={a.wert}>
+                    {a.text}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Feld>
+        </div>
+        {text('kuendigung_fundstelle', 'Fundstelle zur Kündigung', 'z. B. § 8, Seite 3')}
+
+        <h3 className="vt-formular__gruppe">Monatsplan</h3>
+        <Feld
+          titel="Planposten"
+          hilfe="Jeder Vertrag hat genau einen Planposten, damit Vorschau und Monatsblatt ihn kennen."
+        >
+          {(id) => (
+            <select
+              id={id}
+              className="auswahl"
+              value={planWert}
+              onChange={(x) => {
+                const wert = x.target.value;
+                if (wert === 'neu' || wert === 'keiner') setze({ plan: wert, planposten_id: null });
+                else setze({ plan: 'vorhanden', planposten_id: Number(wert) });
+              }}
+            >
+              <option value="neu">Eigenen Planposten anlegen und mitführen</option>
+              {ansicht.planposten.map((p) => (
+                <option key={p.id} value={p.id}>
+                  Gehört zu: {p.name}
+                </option>
+              ))}
+              <option value="keiner">Nicht im Monatsplan führen</option>
+            </select>
+          )}
+        </Feld>
+
+        <h3 className="vt-formular__gruppe">Abbuchung erkennen</h3>
+        {text(
+          'suchtext',
+          'Erkennungstext',
+          'Teil von Empfänger oder Verwendungszweck',
+          'Leer genügt meist: Der Name des Anbieters, Mandat und Gläubiger-ID werden von selbst erkannt und gemerkt.',
+        )}
+        <div className="vt-formular__paar">
+          {text('glaeubiger_id', 'Gläubiger-ID')}
+          {text('mandatsreferenz', 'Mandatsreferenz')}
+        </div>
+        {text('gegen_iban', 'IBAN des Anbieters')}
+
+        <h3 className="vt-formular__gruppe">Für Schreiben und Unterlagen</h3>
+        <Feld titel="Anschrift des Anbieters">
+          {(id) => (
+            <textarea
+              id={id}
+              className="eingabe"
+              rows={3}
+              value={e.anbieter_anschrift}
+              onChange={(x) => setze({ anbieter_anschrift: x.target.value })}
+            />
+          )}
+        </Feld>
+        {ansicht.dokumente.length > 0 && (
+          <Feld titel="Dokument" hilfe="Vertrag oder Police aus dem Eingang – Fundstelle für Fristen.">
+            {(id) => (
+              <select
+                id={id}
+                className="auswahl"
+                value={e.dokumente[0] ?? ''}
+                onChange={(x) => setze({ dokumente: x.target.value === '' ? [] : [Number(x.target.value)] })}
+              >
+                <option value="">keines</option>
+                {ansicht.dokumente.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Feld>
+        )}
+        {text('notiz', 'Notiz')}
+
+        <div className="vt-knoepfe">
+          <button type="submit" className="knopf knopf--dunkel">
+            Speichern
+          </button>
+          <button type="button" className="knopf" onClick={onSchliessen}>
+            Abbrechen
+          </button>
+          {!neu && !loeschen && (
+            <button type="button" className="knopf" onClick={() => setLoeschen(true)}>
+              Vertrag löschen …
+            </button>
+          )}
+        </div>
+        {!neu && loeschen && (
+          <div className="hinweis hinweis--achtung" role="alertdialog" aria-label="Vertrag löschen">
+            <div className="hinweis__titel">„{e.name}“ wirklich löschen?</div>
+            <p>
+              Tilgungsplan, Fristen und Zuordnungen gehen verloren, die Buchungen bleiben. Ist der Vertrag nur zu Ende,
+              lieber „beendet“ setzen – dann bleibt er mit Historie stehen.
+            </p>
+            <div className="vt-knoepfe">
+              <button
+                type="button"
+                className="knopf knopf--haupt"
+                onClick={() =>
+                  ausfuehren('vertrag_loeschen', { id: e.id ?? 0 }, setMeldung, () => {
+                    if (imProgramm) onSchliessen();
+                  })
+                }
+              >
+                Löschen
+              </button>
+              <button type="button" className="knopf" onClick={() => setLoeschen(false)}>
+                Behalten
+              </button>
+            </div>
+          </div>
+        )}
+      </form>
+    </Seitenpanel>
+  );
+}

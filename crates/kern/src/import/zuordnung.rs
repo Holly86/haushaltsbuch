@@ -25,6 +25,8 @@ pub struct Zuordnung {
     pub status: Option<usize>,
     pub mandatsreferenz: Option<usize>,
     pub glaeubiger_id: Option<usize>,
+    /// IBAN (oder Kontonummer als IBAN) der Gegenseite – P3, für Wächter und Verträge.
+    pub gegen_iban: Option<usize>,
 }
 
 /// Eine Bedeutung, wie die Oberfläche sie zum Zuordnen anbietet.
@@ -106,6 +108,11 @@ pub const ROLLEN: &[Rolle] = &[
         kennung: "glaeubiger_id",
         titel: "Gläubiger-ID",
         hinweis: "",
+    },
+    Rolle {
+        kennung: "gegen_iban",
+        titel: "IBAN der Gegenseite",
+        hinweis: "Konto des Empfängers oder Auftraggebers – nicht das eigene Konto.",
     },
 ];
 
@@ -333,7 +340,9 @@ impl Regeln {
                 verwendungszweck: zweck,
                 mandatsreferenz: leer_ist_none(zelle(z, zo.mandatsreferenz)).or(mref),
                 glaeubiger_id: leer_ist_none(zelle(z, zo.glaeubiger_id)).or(cred),
-                gegen_iban: None,
+                gegen_iban: Some(zelle(z, zo.gegen_iban))
+                    .filter(|i| text::ist_iban(i))
+                    .map(crate::auszug::iban_normal),
                 vorgemerkt: zustand == Zustand::Vorgemerkt,
             }),
             konto,
@@ -669,6 +678,23 @@ const NAMEN: &[(&str, &[&str])] = &[
             "glaeubigeridentifikation",
         ],
     ),
+    (
+        "gegen_iban",
+        &[
+            "ibanbeguenstigterauftraggeber",
+            "kontonummeriban",
+            "partneriban",
+            "gegeniban",
+            "ibangegenkonto",
+            "gegenkontoiban",
+            "ibangegenseite",
+            "empfaengeriban",
+            "ibanempfaenger",
+            "ibandesempfaengers",
+            "ibanzahlungsbeteiligter",
+            "counterpartyiban",
+        ],
+    ),
 ];
 
 /// Zu allgemeine Wörter: nur als ganzer Spaltenname, nicht als Teil eines längeren.
@@ -693,6 +719,7 @@ fn setzen(z: &mut Zuordnung, rolle: &str, spalte: usize) {
         "status" => &mut z.status,
         "mandatsreferenz" => &mut z.mandatsreferenz,
         "glaeubiger_id" => &mut z.glaeubiger_id,
+        "gegen_iban" => &mut z.gegen_iban,
         _ => return,
     };
     if feld.is_none() {
@@ -716,6 +743,7 @@ fn belegt(z: &Zuordnung) -> Vec<usize> {
         z.status,
         z.mandatsreferenz,
         z.glaeubiger_id,
+        z.gegen_iban,
     ]
     .into_iter()
     .flatten()
@@ -738,6 +766,7 @@ fn ist_gesetzt(z: &Zuordnung, rolle: &str) -> bool {
         "status" => z.status.is_some(),
         "mandatsreferenz" => z.mandatsreferenz.is_some(),
         "glaeubiger_id" => z.glaeubiger_id.is_some(),
+        "gegen_iban" => z.gegen_iban.is_some(),
         _ => true,
     }
 }
@@ -767,6 +796,7 @@ pub fn vorschlagen(kopf: &[String], daten: &[Vec<String>]) -> Zuordnung {
                                 .iter()
                                 .any(|x| n.contains(x))
                             && (*rolle == "konto"
+                                || *rolle == "gegen_iban"
                                 || !["iban", "bic", "blz", "kontonummer"]
                                     .iter()
                                     .any(|x| n.contains(x)))

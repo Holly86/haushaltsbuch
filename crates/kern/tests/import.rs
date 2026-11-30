@@ -634,3 +634,91 @@ fn umsatz_am_monatsende_und_auszug_bis_zum_stichtag() {
     assert_eq!(stand(&t, t.gem, date!(2026 - 11 - 30)), 162_392);
     assert_eq!(stand(&t, t.gem, date!(2026 - 12 - 01)), 162_392 - 124_000);
 }
+
+/// P3: Die IBAN der Gegenseite wird gelesen – je nach Richtung das Konto des Empfängers oder des
+/// Zahlers, nie das eigene Konto.
+#[test]
+fn iban_der_gegenseite_aus_camt_je_nach_richtung() {
+    let g = import::lesen(&datei("camt053-gemeinschaftskonto.xml"), "a.xml").unwrap();
+    let a = &g.auszuege[0];
+    let fit = a
+        .umsaetze
+        .iter()
+        .find(|u| u.betrag == Cent::new(-2_990))
+        .unwrap();
+    assert_eq!(
+        fit.gegen_iban.as_deref(),
+        Some("DE00200505500000666606"),
+        "Ausgang: Konto des Empfängers, ohne Leerzeichen"
+    );
+    let kindergeld = a
+        .umsaetze
+        .iter()
+        .find(|u| u.betrag == Cent::new(51_800))
+        .unwrap();
+    assert_eq!(
+        kindergeld.gegen_iban.as_deref(),
+        Some("DE00760000000000777707"),
+        "Eingang: Konto des Zahlers"
+    );
+    let miete = a
+        .umsaetze
+        .iter()
+        .find(|u| u.betrag == Cent::new(-124_000))
+        .unwrap();
+    assert_eq!(miete.gegen_iban, None, "ohne Angabe bleibt das Feld leer");
+}
+
+#[test]
+fn iban_der_gegenseite_aus_csv_profilen_und_gespeichert() {
+    let g = import::lesen(&datei("dkb.csv"), "dkb.csv").unwrap();
+    let mobilfunk = g.auszuege[0]
+        .umsaetze
+        .iter()
+        .find(|u| u.betrag == Cent::new(-4_499))
+        .unwrap();
+    assert_eq!(
+        mobilfunk.gegen_iban.as_deref(),
+        Some("DE00300000000000131313")
+    );
+    let g = import::lesen(&datei("n26.csv"), "n26.csv").unwrap();
+    assert!(
+        g.auszuege
+            .iter()
+            .flat_map(|a| &a.umsaetze)
+            .any(|u| u.gegen_iban.as_deref() == Some("DE00250400660000333303"))
+    );
+    let g = import::lesen(&datei("finanzblick.csv"), "fb.csv").unwrap();
+    assert_eq!(
+        g.auszuege[0].umsaetze[1].gegen_iban.as_deref(),
+        Some("DE00250500000000101010")
+    );
+
+    // Beim Buchen landet sie am Umsatz.
+    let t = haushalt();
+    einlesen(&t, "sparkasse-csv-camt.csv");
+    let iban: Option<String> = db(&t.pfad)
+        .query_row(
+            "SELECT gegen_iban FROM umsatz WHERE konto_id = ?1 AND betrag_cent = -30000",
+            [t.gem],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(iban.as_deref(), Some("ES0000730100500044440404"));
+}
+
+#[test]
+fn spaltenvorschlag_kennt_die_iban_der_gegenseite() {
+    let t = haushalt();
+    let csv = "Datum;Betrag;Name;IBAN Gegenkonto;Eigenes Konto\n\
+               30.11.2026;-12,00;Verein Beispiel;DE00 1001 0010 0000 8888 08;Hauskasse\n";
+    let v = import::spalten_vorschlag_aus(&t.h, csv.as_bytes(), "kasse.csv").unwrap();
+    assert_eq!(v.zuordnung.gegen_iban, Some(3));
+    assert_eq!(v.zuordnung.konto, Some(4));
+    assert!(v.rollen.iter().any(|r| r.kennung == "gegen_iban"));
+    let g = import::lesen_mit_zuordnung(csv.as_bytes(), &v.zuordnung).unwrap();
+    assert_eq!(
+        g.auszuege[0].umsaetze[0].gegen_iban.as_deref(),
+        Some("DE00100100100000888808")
+    );
+}

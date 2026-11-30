@@ -18795,6 +18795,11 @@
         "hinweis": "",
         "kennung": "glaeubiger_id",
         "titel": "Gläubiger-ID"
+      },
+      {
+        "hinweis": "Konto des Empfängers oder Auftraggebers – nicht das eigene Konto.",
+        "kennung": "gegen_iban",
+        "titel": "IBAN der Gegenseite"
       }
     ],
     "signatur": "tag|vorgang|partner|ausgang|eingang|bemerkung",
@@ -18810,6 +18815,7 @@
       "betrag": null,
       "buchungstext": 1,
       "datum": 0,
+      "gegen_iban": null,
       "gegenpartei": 2,
       "glaeubiger_id": null,
       "haben": 4,
@@ -30929,6 +30935,42 @@
         "standard": "0",
         "titel": "Untergrenze je Konto",
         "wert": "0"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "So viele Tage vor Ablauf erscheint eine Frist (Kündigung, Zinsbindung, 0-%-Phase, Angebot) in „Zu erledigen“.",
+        "schluessel": "vertraege.frist_vorlauf_tage",
+        "standard": "30",
+        "titel": "Fristen melden ab",
+        "wert": "30"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Tage, in denen zwei gleiche Lastschriften desselben Gläubigers als doppelt gemeldet werden.",
+        "schluessel": "waechter.doppelt_tage",
+        "standard": "5",
+        "titel": "Doppelte Abbuchung: Abstand bis",
+        "wert": "5"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Abbuchungen, die älter sind als so viele Tage, meldet der Wächter nicht mehr (z. B. beim Einlesen alter Auszüge).",
+        "schluessel": "waechter.rueckblick_tage",
+        "standard": "60",
+        "titel": "Wächter: Rückblick",
+        "wert": "60"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Erst wenn das Programm ein Konto so viele Tage kennt, meldet es eine Lastschrift als „erstmals“.",
+        "schluessel": "waechter.beobachtung_tage",
+        "standard": "45",
+        "titel": "Neue Lastschrift: Konto bekannt seit",
+        "wert": "45"
       }
     ],
     "letzte": "30.11.2026 um 03:00 · 96 KB",
@@ -31255,6 +31297,6045 @@
         "zustand": "neutral"
       }
     ]
+  },
+  "vertraege": {
+    "ansicht": {
+      "dokumente": [
+        {
+          "id": 3,
+          "name": "Rechnung Druckerei Nordlicht.pdf"
+        },
+        {
+          "id": 2,
+          "name": "Garantieschein Wasserkocher.pdf"
+        },
+        {
+          "id": 1,
+          "name": "Kreditkarte-2026-11.pdf"
+        }
+      ],
+      "dokumente_warten": [],
+      "forderungen": [
+        {
+          "anspruch": {
+            "cent": 3995,
+            "negativ": false,
+            "text": "39,95 €"
+          },
+          "eingabe": {
+            "betrag": "39,95",
+            "entstanden": "24.11.2026",
+            "faellig": "08.12.2026",
+            "gegenpartei": "Onlineshop",
+            "id": 1,
+            "konto_id": 5,
+            "name": "Rücksendung Wasserkocher",
+            "notiz": "Paket am 24.11. abgegeben.",
+            "suchtext": "",
+            "vertrag_id": null
+          },
+          "eingaenge": [],
+          "eingegangen": {
+            "cent": 0,
+            "negativ": false,
+            "text": "0,00 €"
+          },
+          "id": 1,
+          "moegliche": [],
+          "name": "Rücksendung Wasserkocher",
+          "offen": {
+            "betrag": {
+              "cent": 3995,
+              "negativ": false,
+              "text": "39,95 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 3995,
+                  "negativ": false,
+                  "text": "39,95 €"
+                },
+                "text": "Anspruch vom 24.11.2026"
+              }
+            ],
+            "schluessel": "forderung_offen:1",
+            "titel": "Noch offen: Rücksendung Wasserkocher"
+          },
+          "offen_noch": true,
+          "status": {
+            "text": "39,95 € offen",
+            "ton": "achtung"
+          },
+          "unter": "Onlineshop · seit 24.11.2026 · erwartet bis 08.12.2026"
+        }
+      ],
+      "gruppen": [
+        {
+          "kennung": "kredite",
+          "summe": {
+            "betrag": {
+              "cent": 346800,
+              "negativ": false,
+              "text": "3.468,00 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 346800,
+                  "negativ": false,
+                  "text": "3.468,00 €"
+                },
+                "text": "Autokredit: 289,00 € × 12"
+              }
+            ],
+            "schluessel": "vertraege_jahresbelastung:kredite",
+            "titel": "Kredite und Ratenkäufe im Jahr"
+          },
+          "titel": "Kredite und Ratenkäufe",
+          "zeilen": [
+            {
+              "betrag": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "id": 1,
+              "name": "Autokredit",
+              "pille": null,
+              "unter": "monatlich · letzte Rate 12/2028"
+            }
+          ]
+        },
+        {
+          "kennung": "versicherungen",
+          "summe": {
+            "betrag": {
+              "cent": 264960,
+              "negativ": false,
+              "text": "2.649,60 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 41280,
+                  "negativ": false,
+                  "text": "412,80 €"
+                },
+                "text": "Kfz-Versicherung: 412,80 € × 1"
+              },
+              {
+                "betrag": {
+                  "cent": 223680,
+                  "negativ": false,
+                  "text": "2.236,80 €"
+                },
+                "text": "Hausrat und Haftpflicht: 186,40 € × 12"
+              }
+            ],
+            "schluessel": "vertraege_jahresbelastung:versicherungen",
+            "titel": "Versicherungen im Jahr"
+          },
+          "titel": "Versicherungen",
+          "zeilen": [
+            {
+              "betrag": {
+                "cent": 41280,
+                "negativ": false,
+                "text": "412,80 €"
+              },
+              "id": 3,
+              "name": "Kfz-Versicherung",
+              "pille": null,
+              "unter": "jährlich · Kündigung bis 30.11.2026"
+            },
+            {
+              "betrag": {
+                "cent": 18640,
+                "negativ": false,
+                "text": "186,40 €"
+              },
+              "id": 4,
+              "name": "Hausrat und Haftpflicht",
+              "pille": null,
+              "unter": "monatlich · Kündigung bis 30.06.2027"
+            }
+          ]
+        },
+        {
+          "kennung": "abos",
+          "summe": {
+            "betrag": {
+              "cent": 104376,
+              "negativ": false,
+              "text": "1.043,76 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 47988,
+                  "negativ": false,
+                  "text": "479,88 €"
+                },
+                "text": "Mobilfunk: 39,99 € × 12"
+              },
+              {
+                "betrag": {
+                  "cent": 56388,
+                  "negativ": false,
+                  "text": "563,88 €"
+                },
+                "text": "Zeitung digital: 46,99 € × 12"
+              }
+            ],
+            "schluessel": "vertraege_jahresbelastung:abos",
+            "titel": "Abos und Verträge im Jahr"
+          },
+          "titel": "Abos und Verträge",
+          "zeilen": [
+            {
+              "betrag": {
+                "cent": 3999,
+                "negativ": false,
+                "text": "39,99 €"
+              },
+              "id": 5,
+              "name": "Mobilfunk",
+              "pille": {
+                "text": "+60,00 € im Jahr",
+                "ton": "achtung"
+              },
+              "unter": "monatlich · Kündigung bis 24.06.2027"
+            },
+            {
+              "betrag": {
+                "cent": 4699,
+                "negativ": false,
+                "text": "46,99 €"
+              },
+              "id": 6,
+              "name": "Zeitung digital",
+              "pille": null,
+              "unter": "monatlich"
+            }
+          ]
+        },
+        {
+          "kennung": "beendet",
+          "summe": null,
+          "titel": "Beendet",
+          "zeilen": [
+            {
+              "betrag": {
+                "cent": 4990,
+                "negativ": false,
+                "text": "49,90 €"
+              },
+              "id": 2,
+              "name": "Ratenkauf Waschtrockner 0 %",
+              "pille": null,
+              "unter": "abgezahlt am 01.08.2026"
+            }
+          ]
+        }
+      ],
+      "hinweise": [
+        {
+          "art": "neue_lastschrift",
+          "etikett": "Neue Lastschrift",
+          "frist": "Rückgabe bis 21.01.2027",
+          "id": 2,
+          "status": "offen",
+          "text": "Am 26.11.2026 erstmals von Gemeinschaftskonto abgebucht (Mandat FIT-0815, Gläubiger-ID DE00ZZZ00000012345). Eine Lastschrift lässt sich acht Wochen lang bei der Bank zurückgeben – hier bis 21.01.2027.",
+          "titel": "Neue Lastschrift: Fitnessstudio Hafenkante 29,90 €",
+          "ton": "achtung",
+          "umsatz_id": 57,
+          "vertrag_id": null,
+          "vorlage": {
+            "anbieter": "Fitnessstudio Hafenkante",
+            "anbieter_anschrift": "",
+            "art": "abo",
+            "bindung_bis": "",
+            "bindung_fundstelle": "",
+            "darlehen": "",
+            "dokumente": [],
+            "erste_faelligkeit": "26.11.2026",
+            "gebuehr": "",
+            "gegen_iban": "",
+            "glaeubiger_id": "",
+            "id": null,
+            "kondition_ab": "",
+            "konto_id": 1,
+            "kuendigung_fundstelle": "",
+            "kuendigungsfrist_einheit": "monate",
+            "kuendigungsfrist_zahl": "",
+            "laufzeit_bis": "",
+            "letzte_faelligkeit": "",
+            "mandatsreferenz": "",
+            "name": "Fitnessstudio Hafenkante",
+            "notiz": "",
+            "plan": "neu",
+            "planposten_id": null,
+            "rate": "29,90",
+            "referenz": "",
+            "rhythmus": "monatlich",
+            "schlussrate": "",
+            "suchtext": "",
+            "verlaengerung_monate": "",
+            "zins": ""
+          }
+        },
+        {
+          "art": "preis",
+          "etikett": "Preiserhöhung",
+          "frist": null,
+          "id": 1,
+          "status": "offen",
+          "text": "44,99 € statt 39,99 € seit 25.11.2026: +5,00 € je Monat, +60,00 € im Jahr. Bei einer Preiserhöhung gibt es oft ein Sonderkündigungsrecht – bitte prüfen.",
+          "titel": "Preiserhöhung: Mobilfunk Anbieter",
+          "ton": "achtung",
+          "umsatz_id": 68,
+          "vertrag_id": 5,
+          "vorlage": null
+        }
+      ],
+      "kennzahlen": [
+        {
+          "betrag": {
+            "cent": 59678,
+            "negativ": false,
+            "text": "596,78 €"
+          },
+          "rechenweg": [
+            {
+              "betrag": {
+                "cent": 59678,
+                "negativ": false,
+                "text": "596,78 €"
+              },
+              "text": "Belastung im Jahr ÷ 12 (auf den Cent gerundet)"
+            }
+          ],
+          "schluessel": "vertraege_monatsbelastung",
+          "titel": "Verträge im Monat",
+          "untertitel": "im Schnitt, bei gleichbleibenden Raten"
+        },
+        {
+          "betrag": {
+            "cent": 716136,
+            "negativ": false,
+            "text": "7.161,36 €"
+          },
+          "rechenweg": [
+            {
+              "betrag": {
+                "cent": 346800,
+                "negativ": false,
+                "text": "3.468,00 €"
+              },
+              "text": "Autokredit: 289,00 € × 12"
+            },
+            {
+              "betrag": {
+                "cent": 41280,
+                "negativ": false,
+                "text": "412,80 €"
+              },
+              "text": "Kfz-Versicherung: 412,80 € × 1"
+            },
+            {
+              "betrag": {
+                "cent": 223680,
+                "negativ": false,
+                "text": "2.236,80 €"
+              },
+              "text": "Hausrat und Haftpflicht: 186,40 € × 12"
+            },
+            {
+              "betrag": {
+                "cent": 47988,
+                "negativ": false,
+                "text": "479,88 €"
+              },
+              "text": "Mobilfunk: 39,99 € × 12"
+            },
+            {
+              "betrag": {
+                "cent": 56388,
+                "negativ": false,
+                "text": "563,88 €"
+              },
+              "text": "Zeitung digital: 46,99 € × 12"
+            }
+          ],
+          "schluessel": "vertraege_jahresbelastung",
+          "titel": "Verträge im Jahr",
+          "untertitel": "Rate × Zahlungen im Jahr"
+        },
+        {
+          "betrag": {
+            "cent": 3995,
+            "negativ": false,
+            "text": "39,95 €"
+          },
+          "rechenweg": [
+            {
+              "betrag": {
+                "cent": 3995,
+                "negativ": false,
+                "text": "39,95 €"
+              },
+              "text": "Rücksendung Wasserkocher"
+            }
+          ],
+          "schluessel": "forderungen_offen",
+          "titel": "Offene Erstattungen"
+        }
+      ],
+      "konten": [
+        {
+          "id": 1,
+          "name": "Gemeinschaftskonto"
+        },
+        {
+          "id": 2,
+          "name": "Girokonto Tom"
+        },
+        {
+          "id": 3,
+          "name": "Girokonto Lena"
+        },
+        {
+          "id": 4,
+          "name": "Tagesgeld"
+        },
+        {
+          "id": 5,
+          "name": "Kreditkarte"
+        },
+        {
+          "id": 6,
+          "name": "Bargeld"
+        }
+      ],
+      "leer": "Noch keine Verträge. Mit „Vertrag anlegen“ kommen Kredit, Versicherung oder Abo dazu – das Programm prüft dann jede Abbuchung dagegen.",
+      "neu": {
+        "anbieter": "",
+        "anbieter_anschrift": "",
+        "art": "abo",
+        "bindung_bis": "",
+        "bindung_fundstelle": "",
+        "darlehen": "",
+        "dokumente": [],
+        "erste_faelligkeit": "30.11.2026",
+        "gebuehr": "",
+        "gegen_iban": "",
+        "glaeubiger_id": "",
+        "id": null,
+        "kondition_ab": "",
+        "konto_id": 1,
+        "kuendigung_fundstelle": "",
+        "kuendigungsfrist_einheit": "monate",
+        "kuendigungsfrist_zahl": "",
+        "laufzeit_bis": "",
+        "letzte_faelligkeit": "",
+        "mandatsreferenz": "",
+        "name": "",
+        "notiz": "",
+        "plan": "neu",
+        "planposten_id": null,
+        "rate": "",
+        "referenz": "",
+        "rhythmus": "monatlich",
+        "schlussrate": "",
+        "suchtext": "",
+        "verlaengerung_monate": "",
+        "zins": ""
+      },
+      "neue_forderung": {
+        "betrag": "",
+        "entstanden": "30.11.2026",
+        "faellig": "",
+        "gegenpartei": "",
+        "id": null,
+        "konto_id": null,
+        "name": "",
+        "notiz": "",
+        "suchtext": "",
+        "vertrag_id": null
+      },
+      "planposten": [
+        {
+          "id": 12,
+          "name": "Kfz-Versicherung (jährlich) (Gemeinschaftskonto)"
+        },
+        {
+          "id": 9,
+          "name": "Kita (Girokonto Tom)"
+        },
+        {
+          "id": 8,
+          "name": "Kreditrate Auto (Girokonto Tom)"
+        },
+        {
+          "id": 4,
+          "name": "Miete (Gemeinschaftskonto)"
+        },
+        {
+          "id": 10,
+          "name": "Mobilfunk (Girokonto Tom)"
+        },
+        {
+          "id": 11,
+          "name": "Sportverein (jährlich) (Girokonto Tom)"
+        },
+        {
+          "id": 6,
+          "name": "Strom Abschlag (Gemeinschaftskonto)"
+        },
+        {
+          "id": 5,
+          "name": "Versicherungen (monatlich) (Gemeinschaftskonto)"
+        },
+        {
+          "id": 7,
+          "name": "Zeitung digital (Gemeinschaftskonto)"
+        }
+      ]
+    },
+    "details": {
+      "1": {
+        "abgleich": {
+          "text": "Abgleich 2026: 2 Abbuchungen genau wie im Vertrag.",
+          "ton": "gut"
+        },
+        "angaben": [
+          {
+            "name": "Art",
+            "wert": "Kredit"
+          },
+          {
+            "name": "Belastungskonto",
+            "wert": "Girokonto Tom"
+          },
+          {
+            "name": "Erste Fälligkeit",
+            "wert": "01.02.2024"
+          },
+          {
+            "name": "Letzte Fälligkeit",
+            "wert": "01.12.2028"
+          },
+          {
+            "name": "Darlehensbetrag",
+            "wert": "15.100,00 €"
+          },
+          {
+            "name": "Gläubiger-ID",
+            "wert": "DE00ZZZ00000000218"
+          },
+          {
+            "name": "Mandat",
+            "wert": "AK-2024-218"
+          },
+          {
+            "name": "IBAN des Anbieters",
+            "wert": "DE00300000000000141414"
+          }
+        ],
+        "dokumente": [],
+        "eingabe": {
+          "anbieter": "Autobank Muster",
+          "anbieter_anschrift": "Autobank Muster\nBeispielallee 1\n30159 Hannover",
+          "art": "kredit",
+          "bindung_bis": "",
+          "bindung_fundstelle": "",
+          "darlehen": "15.100,00",
+          "dokumente": [],
+          "erste_faelligkeit": "01.02.2024",
+          "gebuehr": "",
+          "gegen_iban": "DE00300000000000141414",
+          "glaeubiger_id": "DE00ZZZ00000000218",
+          "id": 1,
+          "kondition_ab": "",
+          "konto_id": 2,
+          "kuendigung_fundstelle": "",
+          "kuendigungsfrist_einheit": "monate",
+          "kuendigungsfrist_zahl": "",
+          "laufzeit_bis": "",
+          "letzte_faelligkeit": "01.12.2028",
+          "mandatsreferenz": "AK-2024-218",
+          "name": "Autokredit",
+          "notiz": "",
+          "plan": "vorhanden",
+          "planposten_id": 8,
+          "rate": "289,00",
+          "referenz": "AK-2024-218",
+          "rhythmus": "monatlich",
+          "schlussrate": "206,64",
+          "suchtext": "",
+          "verlaengerung_monate": "",
+          "zins": "4,79"
+        },
+        "frei": {
+          "antworten": [],
+          "text": "Nach der letzten Rate am 01.12.2028. Sobald sie gebucht ist, fragt das Programm, wohin das Geld gehen soll: Reserve, nächster Kredit oder frei.",
+          "titel": "Ab Januar 2029 werden 289,00 € im Monat frei"
+        },
+        "fristen": [],
+        "historie": [
+          "30.11.2026 · Vertrag angelegt"
+        ],
+        "id": 1,
+        "kacheln": [
+          {
+            "kennzahl": {
+              "betrag": {
+                "cent": 678862,
+                "negativ": false,
+                "text": "6.788,62 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 1510000,
+                    "negativ": false,
+                    "text": "15.100,00 €"
+                  },
+                  "text": "Darlehensbetrag"
+                },
+                {
+                  "betrag": {
+                    "cent": -831138,
+                    "negativ": true,
+                    "text": "−8.311,38 €"
+                  },
+                  "text": "Tilgung in 34 fälligen Raten bis 30.11.2026"
+                }
+              ],
+              "schluessel": "vertrag_restschuld:1",
+              "titel": "Restschuld Autokredit"
+            },
+            "titel": "Restschuld",
+            "unter": "nach Tilgungsplan, Stand 30.11.2026",
+            "wert": "6.788,62 €"
+          },
+          {
+            "kennzahl": null,
+            "titel": "Sollzins",
+            "unter": "fest bis Laufzeitende",
+            "wert": "4,79 %"
+          },
+          {
+            "kennzahl": null,
+            "titel": "Rate",
+            "unter": "am 1. jedes Monats",
+            "wert": "289,00 €"
+          },
+          {
+            "kennzahl": null,
+            "titel": "Offene Raten",
+            "unter": "Schlussrate 206,64 € am 01.12.2028",
+            "wert": "25"
+          },
+          {
+            "kennzahl": {
+              "betrag": {
+                "cent": 35402,
+                "negativ": false,
+                "text": "354,02 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 35402,
+                    "negativ": false,
+                    "text": "354,02 €"
+                  },
+                  "text": "Zinsen in 25 offenen Raten"
+                },
+                {
+                  "betrag": {
+                    "cent": 0,
+                    "negativ": false,
+                    "text": "0,00 €"
+                  },
+                  "text": "Gebühren"
+                }
+              ],
+              "schluessel": "vertrag_zinsen_bis_ende:1",
+              "titel": "Zinsen bis Ende Autokredit"
+            },
+            "titel": "Zinsen bis Ende",
+            "unter": "wenn alles bleibt",
+            "wert": "354,02 €"
+          }
+        ],
+        "konditionen": [
+          {
+            "id": 1,
+            "loeschbar": false,
+            "text": "ab 01.02.2024: 289,00 € monatlich, Sollzins 4,79 %"
+          }
+        ],
+        "laeuft": true,
+        "neue_frist": {
+          "art": "angebot",
+          "datum": "",
+          "dokument_id": null,
+          "fundstelle": "",
+          "id": null,
+          "titel": "",
+          "vertrag_id": 1
+        },
+        "plan": "Im Monatsplan als „Kreditrate Auto“ (289,00 € monatlich).",
+        "status": {
+          "text": "läuft",
+          "ton": "gut"
+        },
+        "tilgung_fehlt": null,
+        "tilgungsplan": {
+          "mit_gebuehr": false,
+          "pruefung": {
+            "text": "Geprüft gegen den Vertrag: 59 Raten, die letzte am 01.12.2028 über 206,64 € – stimmt.",
+            "ton": "gut"
+          },
+          "summe_gebuehr": {
+            "cent": 0,
+            "negativ": false,
+            "text": "0,00 €"
+          },
+          "summe_rate": {
+            "cent": 1696864,
+            "negativ": false,
+            "text": "16.968,64 €"
+          },
+          "summe_tilgung": {
+            "cent": 1510000,
+            "negativ": false,
+            "text": "15.100,00 €"
+          },
+          "summe_zins": {
+            "cent": 186864,
+            "negativ": false,
+            "text": "1.868,64 €"
+          },
+          "zeilen": [
+            {
+              "datum": "01.02.2024",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 1,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 1487127,
+                "negativ": false,
+                "text": "14.871,27 €"
+              },
+              "tilgung": {
+                "cent": 22873,
+                "negativ": false,
+                "text": "228,73 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 6027,
+                "negativ": false,
+                "text": "60,27 €"
+              }
+            },
+            {
+              "datum": "01.03.2024",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 2,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 1464163,
+                "negativ": false,
+                "text": "14.641,63 €"
+              },
+              "tilgung": {
+                "cent": 22964,
+                "negativ": false,
+                "text": "229,64 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 5936,
+                "negativ": false,
+                "text": "59,36 €"
+              }
+            },
+            {
+              "datum": "01.04.2024",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 3,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 1441107,
+                "negativ": false,
+                "text": "14.411,07 €"
+              },
+              "tilgung": {
+                "cent": 23056,
+                "negativ": false,
+                "text": "230,56 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 5844,
+                "negativ": false,
+                "text": "58,44 €"
+              }
+            },
+            {
+              "datum": "01.05.2024",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 4,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 1417959,
+                "negativ": false,
+                "text": "14.179,59 €"
+              },
+              "tilgung": {
+                "cent": 23148,
+                "negativ": false,
+                "text": "231,48 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 5752,
+                "negativ": false,
+                "text": "57,52 €"
+              }
+            },
+            {
+              "datum": "01.06.2024",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 5,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 1394719,
+                "negativ": false,
+                "text": "13.947,19 €"
+              },
+              "tilgung": {
+                "cent": 23240,
+                "negativ": false,
+                "text": "232,40 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 5660,
+                "negativ": false,
+                "text": "56,60 €"
+              }
+            },
+            {
+              "datum": "01.07.2024",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 6,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 1371386,
+                "negativ": false,
+                "text": "13.713,86 €"
+              },
+              "tilgung": {
+                "cent": 23333,
+                "negativ": false,
+                "text": "233,33 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 5567,
+                "negativ": false,
+                "text": "55,67 €"
+              }
+            },
+            {
+              "datum": "01.08.2024",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 7,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 1347960,
+                "negativ": false,
+                "text": "13.479,60 €"
+              },
+              "tilgung": {
+                "cent": 23426,
+                "negativ": false,
+                "text": "234,26 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 5474,
+                "negativ": false,
+                "text": "54,74 €"
+              }
+            },
+            {
+              "datum": "01.09.2024",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 8,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 1324441,
+                "negativ": false,
+                "text": "13.244,41 €"
+              },
+              "tilgung": {
+                "cent": 23519,
+                "negativ": false,
+                "text": "235,19 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 5381,
+                "negativ": false,
+                "text": "53,81 €"
+              }
+            },
+            {
+              "datum": "01.10.2024",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 9,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 1300828,
+                "negativ": false,
+                "text": "13.008,28 €"
+              },
+              "tilgung": {
+                "cent": 23613,
+                "negativ": false,
+                "text": "236,13 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 5287,
+                "negativ": false,
+                "text": "52,87 €"
+              }
+            },
+            {
+              "datum": "01.11.2024",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 10,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 1277120,
+                "negativ": false,
+                "text": "12.771,20 €"
+              },
+              "tilgung": {
+                "cent": 23708,
+                "negativ": false,
+                "text": "237,08 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 5192,
+                "negativ": false,
+                "text": "51,92 €"
+              }
+            },
+            {
+              "datum": "01.12.2024",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 11,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 1253318,
+                "negativ": false,
+                "text": "12.533,18 €"
+              },
+              "tilgung": {
+                "cent": 23802,
+                "negativ": false,
+                "text": "238,02 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 5098,
+                "negativ": false,
+                "text": "50,98 €"
+              }
+            },
+            {
+              "datum": "01.01.2025",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 12,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 1229421,
+                "negativ": false,
+                "text": "12.294,21 €"
+              },
+              "tilgung": {
+                "cent": 23897,
+                "negativ": false,
+                "text": "238,97 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 5003,
+                "negativ": false,
+                "text": "50,03 €"
+              }
+            },
+            {
+              "datum": "01.02.2025",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 13,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 1205428,
+                "negativ": false,
+                "text": "12.054,28 €"
+              },
+              "tilgung": {
+                "cent": 23993,
+                "negativ": false,
+                "text": "239,93 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 4907,
+                "negativ": false,
+                "text": "49,07 €"
+              }
+            },
+            {
+              "datum": "01.03.2025",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 14,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 1181340,
+                "negativ": false,
+                "text": "11.813,40 €"
+              },
+              "tilgung": {
+                "cent": 24088,
+                "negativ": false,
+                "text": "240,88 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 4812,
+                "negativ": false,
+                "text": "48,12 €"
+              }
+            },
+            {
+              "datum": "01.04.2025",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 15,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 1157156,
+                "negativ": false,
+                "text": "11.571,56 €"
+              },
+              "tilgung": {
+                "cent": 24184,
+                "negativ": false,
+                "text": "241,84 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 4716,
+                "negativ": false,
+                "text": "47,16 €"
+              }
+            },
+            {
+              "datum": "01.05.2025",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 16,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 1132875,
+                "negativ": false,
+                "text": "11.328,75 €"
+              },
+              "tilgung": {
+                "cent": 24281,
+                "negativ": false,
+                "text": "242,81 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 4619,
+                "negativ": false,
+                "text": "46,19 €"
+              }
+            },
+            {
+              "datum": "01.06.2025",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 17,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 1108497,
+                "negativ": false,
+                "text": "11.084,97 €"
+              },
+              "tilgung": {
+                "cent": 24378,
+                "negativ": false,
+                "text": "243,78 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 4522,
+                "negativ": false,
+                "text": "45,22 €"
+              }
+            },
+            {
+              "datum": "01.07.2025",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 18,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 1084022,
+                "negativ": false,
+                "text": "10.840,22 €"
+              },
+              "tilgung": {
+                "cent": 24475,
+                "negativ": false,
+                "text": "244,75 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 4425,
+                "negativ": false,
+                "text": "44,25 €"
+              }
+            },
+            {
+              "datum": "01.08.2025",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 19,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 1059449,
+                "negativ": false,
+                "text": "10.594,49 €"
+              },
+              "tilgung": {
+                "cent": 24573,
+                "negativ": false,
+                "text": "245,73 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 4327,
+                "negativ": false,
+                "text": "43,27 €"
+              }
+            },
+            {
+              "datum": "01.09.2025",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 20,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 1034778,
+                "negativ": false,
+                "text": "10.347,78 €"
+              },
+              "tilgung": {
+                "cent": 24671,
+                "negativ": false,
+                "text": "246,71 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 4229,
+                "negativ": false,
+                "text": "42,29 €"
+              }
+            },
+            {
+              "datum": "01.10.2025",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 21,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 1010008,
+                "negativ": false,
+                "text": "10.100,08 €"
+              },
+              "tilgung": {
+                "cent": 24770,
+                "negativ": false,
+                "text": "247,70 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 4130,
+                "negativ": false,
+                "text": "41,30 €"
+              }
+            },
+            {
+              "datum": "01.11.2025",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 22,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 985140,
+                "negativ": false,
+                "text": "9.851,40 €"
+              },
+              "tilgung": {
+                "cent": 24868,
+                "negativ": false,
+                "text": "248,68 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 4032,
+                "negativ": false,
+                "text": "40,32 €"
+              }
+            },
+            {
+              "datum": "01.12.2025",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 23,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 960172,
+                "negativ": false,
+                "text": "9.601,72 €"
+              },
+              "tilgung": {
+                "cent": 24968,
+                "negativ": false,
+                "text": "249,68 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 3932,
+                "negativ": false,
+                "text": "39,32 €"
+              }
+            },
+            {
+              "datum": "01.01.2026",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 24,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 935105,
+                "negativ": false,
+                "text": "9.351,05 €"
+              },
+              "tilgung": {
+                "cent": 25067,
+                "negativ": false,
+                "text": "250,67 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 3833,
+                "negativ": false,
+                "text": "38,33 €"
+              }
+            },
+            {
+              "datum": "01.02.2026",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 25,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 909938,
+                "negativ": false,
+                "text": "9.099,38 €"
+              },
+              "tilgung": {
+                "cent": 25167,
+                "negativ": false,
+                "text": "251,67 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 3733,
+                "negativ": false,
+                "text": "37,33 €"
+              }
+            },
+            {
+              "datum": "01.03.2026",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 26,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 884670,
+                "negativ": false,
+                "text": "8.846,70 €"
+              },
+              "tilgung": {
+                "cent": 25268,
+                "negativ": false,
+                "text": "252,68 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 3632,
+                "negativ": false,
+                "text": "36,32 €"
+              }
+            },
+            {
+              "datum": "01.04.2026",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 27,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 859301,
+                "negativ": false,
+                "text": "8.593,01 €"
+              },
+              "tilgung": {
+                "cent": 25369,
+                "negativ": false,
+                "text": "253,69 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 3531,
+                "negativ": false,
+                "text": "35,31 €"
+              }
+            },
+            {
+              "datum": "01.05.2026",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 28,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 833831,
+                "negativ": false,
+                "text": "8.338,31 €"
+              },
+              "tilgung": {
+                "cent": 25470,
+                "negativ": false,
+                "text": "254,70 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 3430,
+                "negativ": false,
+                "text": "34,30 €"
+              }
+            },
+            {
+              "datum": "01.06.2026",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 29,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 808259,
+                "negativ": false,
+                "text": "8.082,59 €"
+              },
+              "tilgung": {
+                "cent": 25572,
+                "negativ": false,
+                "text": "255,72 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 3328,
+                "negativ": false,
+                "text": "33,28 €"
+              }
+            },
+            {
+              "datum": "01.07.2026",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 30,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 782585,
+                "negativ": false,
+                "text": "7.825,85 €"
+              },
+              "tilgung": {
+                "cent": 25674,
+                "negativ": false,
+                "text": "256,74 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 3226,
+                "negativ": false,
+                "text": "32,26 €"
+              }
+            },
+            {
+              "datum": "01.08.2026",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 31,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 756809,
+                "negativ": false,
+                "text": "7.568,09 €"
+              },
+              "tilgung": {
+                "cent": 25776,
+                "negativ": false,
+                "text": "257,76 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 3124,
+                "negativ": false,
+                "text": "31,24 €"
+              }
+            },
+            {
+              "datum": "01.09.2026",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 32,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 730930,
+                "negativ": false,
+                "text": "7.309,30 €"
+              },
+              "tilgung": {
+                "cent": 25879,
+                "negativ": false,
+                "text": "258,79 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 3021,
+                "negativ": false,
+                "text": "30,21 €"
+              }
+            },
+            {
+              "datum": "01.10.2026",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 33,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 704948,
+                "negativ": false,
+                "text": "7.049,48 €"
+              },
+              "tilgung": {
+                "cent": 25982,
+                "negativ": false,
+                "text": "259,82 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 2918,
+                "negativ": false,
+                "text": "29,18 €"
+              }
+            },
+            {
+              "datum": "01.11.2026",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 34,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 678862,
+                "negativ": false,
+                "text": "6.788,62 €"
+              },
+              "tilgung": {
+                "cent": 26086,
+                "negativ": false,
+                "text": "260,86 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 2814,
+                "negativ": false,
+                "text": "28,14 €"
+              }
+            },
+            {
+              "datum": "01.12.2026",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": true,
+              "nr": 35,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 652672,
+                "negativ": false,
+                "text": "6.526,72 €"
+              },
+              "tilgung": {
+                "cent": 26190,
+                "negativ": false,
+                "text": "261,90 €"
+              },
+              "vorbei": false,
+              "zins": {
+                "cent": 2710,
+                "negativ": false,
+                "text": "27,10 €"
+              }
+            },
+            {
+              "datum": "01.01.2027",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 36,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 626377,
+                "negativ": false,
+                "text": "6.263,77 €"
+              },
+              "tilgung": {
+                "cent": 26295,
+                "negativ": false,
+                "text": "262,95 €"
+              },
+              "vorbei": false,
+              "zins": {
+                "cent": 2605,
+                "negativ": false,
+                "text": "26,05 €"
+              }
+            },
+            {
+              "datum": "01.02.2027",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 37,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 599977,
+                "negativ": false,
+                "text": "5.999,77 €"
+              },
+              "tilgung": {
+                "cent": 26400,
+                "negativ": false,
+                "text": "264,00 €"
+              },
+              "vorbei": false,
+              "zins": {
+                "cent": 2500,
+                "negativ": false,
+                "text": "25,00 €"
+              }
+            },
+            {
+              "datum": "01.03.2027",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 38,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 573472,
+                "negativ": false,
+                "text": "5.734,72 €"
+              },
+              "tilgung": {
+                "cent": 26505,
+                "negativ": false,
+                "text": "265,05 €"
+              },
+              "vorbei": false,
+              "zins": {
+                "cent": 2395,
+                "negativ": false,
+                "text": "23,95 €"
+              }
+            },
+            {
+              "datum": "01.04.2027",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 39,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 546861,
+                "negativ": false,
+                "text": "5.468,61 €"
+              },
+              "tilgung": {
+                "cent": 26611,
+                "negativ": false,
+                "text": "266,11 €"
+              },
+              "vorbei": false,
+              "zins": {
+                "cent": 2289,
+                "negativ": false,
+                "text": "22,89 €"
+              }
+            },
+            {
+              "datum": "01.05.2027",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 40,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 520144,
+                "negativ": false,
+                "text": "5.201,44 €"
+              },
+              "tilgung": {
+                "cent": 26717,
+                "negativ": false,
+                "text": "267,17 €"
+              },
+              "vorbei": false,
+              "zins": {
+                "cent": 2183,
+                "negativ": false,
+                "text": "21,83 €"
+              }
+            },
+            {
+              "datum": "01.06.2027",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 41,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 493320,
+                "negativ": false,
+                "text": "4.933,20 €"
+              },
+              "tilgung": {
+                "cent": 26824,
+                "negativ": false,
+                "text": "268,24 €"
+              },
+              "vorbei": false,
+              "zins": {
+                "cent": 2076,
+                "negativ": false,
+                "text": "20,76 €"
+              }
+            },
+            {
+              "datum": "01.07.2027",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 42,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 466389,
+                "negativ": false,
+                "text": "4.663,89 €"
+              },
+              "tilgung": {
+                "cent": 26931,
+                "negativ": false,
+                "text": "269,31 €"
+              },
+              "vorbei": false,
+              "zins": {
+                "cent": 1969,
+                "negativ": false,
+                "text": "19,69 €"
+              }
+            },
+            {
+              "datum": "01.08.2027",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 43,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 439351,
+                "negativ": false,
+                "text": "4.393,51 €"
+              },
+              "tilgung": {
+                "cent": 27038,
+                "negativ": false,
+                "text": "270,38 €"
+              },
+              "vorbei": false,
+              "zins": {
+                "cent": 1862,
+                "negativ": false,
+                "text": "18,62 €"
+              }
+            },
+            {
+              "datum": "01.09.2027",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 44,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 412205,
+                "negativ": false,
+                "text": "4.122,05 €"
+              },
+              "tilgung": {
+                "cent": 27146,
+                "negativ": false,
+                "text": "271,46 €"
+              },
+              "vorbei": false,
+              "zins": {
+                "cent": 1754,
+                "negativ": false,
+                "text": "17,54 €"
+              }
+            },
+            {
+              "datum": "01.10.2027",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 45,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 384950,
+                "negativ": false,
+                "text": "3.849,50 €"
+              },
+              "tilgung": {
+                "cent": 27255,
+                "negativ": false,
+                "text": "272,55 €"
+              },
+              "vorbei": false,
+              "zins": {
+                "cent": 1645,
+                "negativ": false,
+                "text": "16,45 €"
+              }
+            },
+            {
+              "datum": "01.11.2027",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 46,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 357587,
+                "negativ": false,
+                "text": "3.575,87 €"
+              },
+              "tilgung": {
+                "cent": 27363,
+                "negativ": false,
+                "text": "273,63 €"
+              },
+              "vorbei": false,
+              "zins": {
+                "cent": 1537,
+                "negativ": false,
+                "text": "15,37 €"
+              }
+            },
+            {
+              "datum": "01.12.2027",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 47,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 330114,
+                "negativ": false,
+                "text": "3.301,14 €"
+              },
+              "tilgung": {
+                "cent": 27473,
+                "negativ": false,
+                "text": "274,73 €"
+              },
+              "vorbei": false,
+              "zins": {
+                "cent": 1427,
+                "negativ": false,
+                "text": "14,27 €"
+              }
+            },
+            {
+              "datum": "01.01.2028",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 48,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 302532,
+                "negativ": false,
+                "text": "3.025,32 €"
+              },
+              "tilgung": {
+                "cent": 27582,
+                "negativ": false,
+                "text": "275,82 €"
+              },
+              "vorbei": false,
+              "zins": {
+                "cent": 1318,
+                "negativ": false,
+                "text": "13,18 €"
+              }
+            },
+            {
+              "datum": "01.02.2028",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 49,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 274840,
+                "negativ": false,
+                "text": "2.748,40 €"
+              },
+              "tilgung": {
+                "cent": 27692,
+                "negativ": false,
+                "text": "276,92 €"
+              },
+              "vorbei": false,
+              "zins": {
+                "cent": 1208,
+                "negativ": false,
+                "text": "12,08 €"
+              }
+            },
+            {
+              "datum": "01.03.2028",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 50,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 247037,
+                "negativ": false,
+                "text": "2.470,37 €"
+              },
+              "tilgung": {
+                "cent": 27803,
+                "negativ": false,
+                "text": "278,03 €"
+              },
+              "vorbei": false,
+              "zins": {
+                "cent": 1097,
+                "negativ": false,
+                "text": "10,97 €"
+              }
+            },
+            {
+              "datum": "01.04.2028",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 51,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 219123,
+                "negativ": false,
+                "text": "2.191,23 €"
+              },
+              "tilgung": {
+                "cent": 27914,
+                "negativ": false,
+                "text": "279,14 €"
+              },
+              "vorbei": false,
+              "zins": {
+                "cent": 986,
+                "negativ": false,
+                "text": "9,86 €"
+              }
+            },
+            {
+              "datum": "01.05.2028",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 52,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 191098,
+                "negativ": false,
+                "text": "1.910,98 €"
+              },
+              "tilgung": {
+                "cent": 28025,
+                "negativ": false,
+                "text": "280,25 €"
+              },
+              "vorbei": false,
+              "zins": {
+                "cent": 875,
+                "negativ": false,
+                "text": "8,75 €"
+              }
+            },
+            {
+              "datum": "01.06.2028",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 53,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 162961,
+                "negativ": false,
+                "text": "1.629,61 €"
+              },
+              "tilgung": {
+                "cent": 28137,
+                "negativ": false,
+                "text": "281,37 €"
+              },
+              "vorbei": false,
+              "zins": {
+                "cent": 763,
+                "negativ": false,
+                "text": "7,63 €"
+              }
+            },
+            {
+              "datum": "01.07.2028",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 54,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 134711,
+                "negativ": false,
+                "text": "1.347,11 €"
+              },
+              "tilgung": {
+                "cent": 28250,
+                "negativ": false,
+                "text": "282,50 €"
+              },
+              "vorbei": false,
+              "zins": {
+                "cent": 650,
+                "negativ": false,
+                "text": "6,50 €"
+              }
+            },
+            {
+              "datum": "01.08.2028",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 55,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 106349,
+                "negativ": false,
+                "text": "1.063,49 €"
+              },
+              "tilgung": {
+                "cent": 28362,
+                "negativ": false,
+                "text": "283,62 €"
+              },
+              "vorbei": false,
+              "zins": {
+                "cent": 538,
+                "negativ": false,
+                "text": "5,38 €"
+              }
+            },
+            {
+              "datum": "01.09.2028",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 56,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 77874,
+                "negativ": false,
+                "text": "778,74 €"
+              },
+              "tilgung": {
+                "cent": 28475,
+                "negativ": false,
+                "text": "284,75 €"
+              },
+              "vorbei": false,
+              "zins": {
+                "cent": 425,
+                "negativ": false,
+                "text": "4,25 €"
+              }
+            },
+            {
+              "datum": "01.10.2028",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 57,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 49285,
+                "negativ": false,
+                "text": "492,85 €"
+              },
+              "tilgung": {
+                "cent": 28589,
+                "negativ": false,
+                "text": "285,89 €"
+              },
+              "vorbei": false,
+              "zins": {
+                "cent": 311,
+                "negativ": false,
+                "text": "3,11 €"
+              }
+            },
+            {
+              "datum": "01.11.2028",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 58,
+              "rate": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "rest": {
+                "cent": 20582,
+                "negativ": false,
+                "text": "205,82 €"
+              },
+              "tilgung": {
+                "cent": 28703,
+                "negativ": false,
+                "text": "287,03 €"
+              },
+              "vorbei": false,
+              "zins": {
+                "cent": 197,
+                "negativ": false,
+                "text": "1,97 €"
+              }
+            },
+            {
+              "datum": "01.12.2028",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 59,
+              "rate": {
+                "cent": 20664,
+                "negativ": false,
+                "text": "206,64 €"
+              },
+              "rest": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "tilgung": {
+                "cent": 20582,
+                "negativ": false,
+                "text": "205,82 €"
+              },
+              "vorbei": false,
+              "zins": {
+                "cent": 82,
+                "negativ": false,
+                "text": "0,82 €"
+              }
+            }
+          ]
+        },
+        "titel": "Autokredit · Autobank Muster",
+        "unter": "Vertrag Nr. AK-2024-218 · Belastung Girokonto Tom",
+        "varianten": {
+          "eingabe": {
+            "kosten": "",
+            "neuer_zins": "",
+            "sondertilgung": "1.000,00"
+          },
+          "restschuld": {
+            "cent": 652672,
+            "negativ": false,
+            "text": "6.526,72 €"
+          },
+          "saetze": [
+            "Die Sondertilgung lohnt sich, solange die Wechselkosten unter 93,09 € bleiben.",
+            "Ablösen lohnt sich, solange die Wechselkosten unter 326,92 € bleiben.",
+            "Vom Konto Girokonto Tom ist die Sondertilgung derzeit nicht tragbar: Der niedrigste Stand der nächsten 90 Tage (−186,79 € am 25.12.2026) fiele auf −1.186,79 €.",
+            "Die Entschädigung der Bank für vorzeitige Rückzahlung ist bei Verbraucherkrediten gesetzlich begrenzt: höchstens 1 % des vorzeitig gezahlten Betrags (0,5 % bei höchstens einem Jahr Restlaufzeit) und nie mehr als die entgangenen Zinsen. Maßgeblich ist der Vertrag. Das ist keine Rechtsberatung."
+          ],
+          "stichtag": "01.12.2026",
+          "zeilen": [
+            {
+              "bewertung": {
+                "text": "Ausgangslage",
+                "ton": "neutral"
+              },
+              "ersparnis": null,
+              "kennung": "weiterzahlen",
+              "kosten": null,
+              "raten": "24",
+              "titel": "Weiterzahlen",
+              "unter": "wie vereinbart",
+              "zinsen": {
+                "betrag": {
+                  "cent": 32692,
+                  "negativ": false,
+                  "text": "326,92 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 32692,
+                      "negativ": false,
+                      "text": "326,92 €"
+                    },
+                    "text": "Zinsen und Gebühren von 24 Raten nach dem 01.12.2026"
+                  }
+                ],
+                "schluessel": "vertrag_variante:1:weiterzahlen:zinsen",
+                "titel": "Weiterzahlen: Zinsen bis Ende"
+              }
+            },
+            {
+              "bewertung": {
+                "text": "lohnt sich",
+                "ton": "gut"
+              },
+              "ersparnis": {
+                "betrag": {
+                  "cent": 8309,
+                  "negativ": false,
+                  "text": "83,09 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 32692,
+                      "negativ": false,
+                      "text": "326,92 €"
+                    },
+                    "text": "Zinsen, wenn alles bleibt"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -23383,
+                      "negativ": true,
+                      "text": "−233,83 €"
+                    },
+                    "text": "Zinsen mit dieser Variante"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -1000,
+                      "negativ": true,
+                      "text": "−10,00 €"
+                    },
+                    "text": "Wechselkosten (gesetzliche Obergrenze angenommen)"
+                  }
+                ],
+                "schluessel": "vertrag_variante:1:sondertilgen:ersparnis",
+                "titel": "Sondertilgung 1.000,00 €: Ersparnis"
+              },
+              "kennung": "sondertilgen",
+              "kosten": {
+                "cent": 1000,
+                "negativ": false,
+                "text": "10,00 €"
+              },
+              "raten": "20",
+              "titel": "Sondertilgung 1.000,00 €",
+              "unter": "am 01.12.2026 zusätzlich · letzte Rate dann 08/2028",
+              "zinsen": {
+                "betrag": {
+                  "cent": 23383,
+                  "negativ": false,
+                  "text": "233,83 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 23383,
+                      "negativ": false,
+                      "text": "233,83 €"
+                    },
+                    "text": "Zinsen und Gebühren von 20 Raten nach dem 01.12.2026"
+                  }
+                ],
+                "schluessel": "vertrag_variante:1:sondertilgen:zinsen",
+                "titel": "Sondertilgung 1.000,00 €: Zinsen bis Ende"
+              }
+            },
+            {
+              "bewertung": {
+                "text": "lohnt sich",
+                "ton": "gut"
+              },
+              "ersparnis": {
+                "betrag": {
+                  "cent": 26165,
+                  "negativ": false,
+                  "text": "261,65 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 32692,
+                      "negativ": false,
+                      "text": "326,92 €"
+                    },
+                    "text": "Zinsen, wenn alles bleibt"
+                  },
+                  {
+                    "betrag": {
+                      "cent": 0,
+                      "negativ": false,
+                      "text": "0,00 €"
+                    },
+                    "text": "Zinsen mit dieser Variante"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -6527,
+                      "negativ": true,
+                      "text": "−65,27 €"
+                    },
+                    "text": "Wechselkosten (gesetzliche Obergrenze angenommen)"
+                  }
+                ],
+                "schluessel": "vertrag_variante:1:abloesen:ersparnis",
+                "titel": "Ablösen: Ersparnis"
+              },
+              "kennung": "abloesen",
+              "kosten": {
+                "cent": 6527,
+                "negativ": false,
+                "text": "65,27 €"
+              },
+              "raten": "0",
+              "titel": "Ablösen",
+              "unter": "6.526,72 € am 01.12.2026 auf einmal",
+              "zinsen": {
+                "betrag": {
+                  "cent": 0,
+                  "negativ": false,
+                  "text": "0,00 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 0,
+                      "negativ": false,
+                      "text": "0,00 €"
+                    },
+                    "text": "Zinsen und Gebühren von 0 Raten nach dem 01.12.2026"
+                  }
+                ],
+                "schluessel": "vertrag_variante:1:abloesen:zinsen",
+                "titel": "Ablösen: Zinsen bis Ende"
+              }
+            }
+          ]
+        },
+        "zahlungen": {
+          "hinweis": "Das Programm kennt das Konto ab dem 01.10.2026. Frühere Termine lassen sich nicht prüfen.",
+          "ist": {
+            "cent": 57800,
+            "negativ": false,
+            "text": "578,00 €"
+          },
+          "jahr": 2026,
+          "jahre": [
+            2026
+          ],
+          "moegliche": [
+            {
+              "betrag": {
+                "cent": -33000,
+                "negativ": true,
+                "text": "−330,00 €"
+              },
+              "datum": "20.11.2026",
+              "text": "Spielwaren Beispiel · Geschenk",
+              "umsatz_id": 66,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -16000,
+                "negativ": true,
+                "text": "−160,00 €"
+              },
+              "datum": "30.10.2026",
+              "text": "Sportverein Beispiel · Jahresbeitrag",
+              "umsatz_id": 25,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -12000,
+                "negativ": true,
+                "text": "−120,00 €"
+              },
+              "datum": "19.10.2026",
+              "text": "Kino und Essen · Kartenzahlung",
+              "umsatz_id": 21,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -47020,
+                "negativ": true,
+                "text": "−470,20 €"
+              },
+              "datum": "02.11.2026",
+              "text": "Kita Sonnenschein · Beitrag 11/2026",
+              "umsatz_id": 63,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -47020,
+                "negativ": true,
+                "text": "−470,20 €"
+              },
+              "datum": "02.10.2026",
+              "text": "Kita Sonnenschein · Beitrag 10/2026",
+              "umsatz_id": 19,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -8496,
+                "negativ": true,
+                "text": "−84,96 €"
+              },
+              "datum": "12.10.2026",
+              "text": "Tankstelle Nord · Kartenzahlung",
+              "umsatz_id": 20,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -8130,
+                "negativ": true,
+                "text": "−81,30 €"
+              },
+              "datum": "09.11.2026",
+              "text": "Tankstelle Nord · Kartenzahlung",
+              "umsatz_id": 64,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -7600,
+                "negativ": true,
+                "text": "−76,00 €"
+              },
+              "datum": "26.10.2026",
+              "text": "Tankstelle Nord · Kartenzahlung",
+              "umsatz_id": 23,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -7491,
+                "negativ": true,
+                "text": "−74,91 €"
+              },
+              "datum": "23.11.2026",
+              "text": "Tankstelle Nord · Kartenzahlung",
+              "umsatz_id": 67,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -4600,
+                "negativ": true,
+                "text": "−46,00 €"
+              },
+              "datum": "14.11.2026",
+              "text": "Kino und Essen · Kartenzahlung",
+              "umsatz_id": 65,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": 315000,
+                "negativ": false,
+                "text": "3.150,00 €"
+              },
+              "datum": "27.11.2026",
+              "text": "Muster GmbH · Gehalt 11/2026",
+              "umsatz_id": 69,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": 315000,
+                "negativ": false,
+                "text": "3.150,00 €"
+              },
+              "datum": "27.10.2026",
+              "text": "Muster GmbH · Gehalt 10/2026",
+              "umsatz_id": 24,
+              "zusatz": ""
+            }
+          ],
+          "ohne_termin": [],
+          "soll": {
+            "cent": 57800,
+            "negativ": false,
+            "text": "578,00 €"
+          },
+          "unterschied": {
+            "betrag": {
+              "cent": 0,
+              "negativ": false,
+              "text": "0,00 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 57800,
+                  "negativ": false,
+                  "text": "578,00 €"
+                },
+                "text": "Belastet 2026 (2 Abbuchungen)"
+              },
+              {
+                "betrag": {
+                  "cent": -57800,
+                  "negativ": true,
+                  "text": "−578,00 €"
+                },
+                "text": "Laut Vertrag (2 fällige Termine)"
+              }
+            ],
+            "schluessel": "vertrag_unterschied:1:2026",
+            "titel": "Unterschied 2026",
+            "untertitel": "wie im Vertrag"
+          },
+          "zeilen": [
+            {
+              "buchungen": [],
+              "faellig": "01.01.2026",
+              "ist": null,
+              "soll": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "01.02.2026",
+              "ist": null,
+              "soll": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "01.03.2026",
+              "ist": null,
+              "soll": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "01.04.2026",
+              "ist": null,
+              "soll": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "01.05.2026",
+              "ist": null,
+              "soll": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "01.06.2026",
+              "ist": null,
+              "soll": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "01.07.2026",
+              "ist": null,
+              "soll": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "01.08.2026",
+              "ist": null,
+              "soll": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "01.09.2026",
+              "ist": null,
+              "soll": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [
+                {
+                  "betrag": {
+                    "cent": -28900,
+                    "negativ": true,
+                    "text": "−289,00 €"
+                  },
+                  "datum": "01.10.2026",
+                  "text": "Autobank Muster · Kreditrate 10/2026",
+                  "umsatz_id": 18,
+                  "zusatz": ""
+                }
+              ],
+              "faellig": "01.10.2026",
+              "ist": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "soll": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "zustand": {
+                "text": "wie im Vertrag",
+                "ton": "gut"
+              }
+            },
+            {
+              "buchungen": [
+                {
+                  "betrag": {
+                    "cent": -28900,
+                    "negativ": true,
+                    "text": "−289,00 €"
+                  },
+                  "datum": "01.11.2026",
+                  "text": "Autobank Muster · Kreditrate 11/2026",
+                  "umsatz_id": 62,
+                  "zusatz": ""
+                }
+              ],
+              "faellig": "01.11.2026",
+              "ist": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "soll": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "zustand": {
+                "text": "wie im Vertrag",
+                "ton": "gut"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "01.12.2026",
+              "ist": null,
+              "soll": {
+                "cent": 28900,
+                "negativ": false,
+                "text": "289,00 €"
+              },
+              "zustand": {
+                "text": "kommt",
+                "ton": "neutral"
+              }
+            }
+          ]
+        }
+      },
+      "2": {
+        "abgleich": {
+          "text": "Abgleich 2026: Noch keine Abbuchung zugeordnet.",
+          "ton": "neutral"
+        },
+        "angaben": [
+          {
+            "name": "Art",
+            "wert": "Ratenkauf"
+          },
+          {
+            "name": "Belastungskonto",
+            "wert": "Girokonto Tom"
+          },
+          {
+            "name": "Erste Fälligkeit",
+            "wert": "01.09.2025"
+          },
+          {
+            "name": "Letzte Fälligkeit",
+            "wert": "01.08.2026"
+          },
+          {
+            "name": "Kaufpreis",
+            "wert": "598,80 €"
+          }
+        ],
+        "dokumente": [],
+        "eingabe": {
+          "anbieter": "Elektrohaus Beispiel",
+          "anbieter_anschrift": "",
+          "art": "ratenkauf",
+          "bindung_bis": "",
+          "bindung_fundstelle": "",
+          "darlehen": "598,80",
+          "dokumente": [],
+          "erste_faelligkeit": "01.09.2025",
+          "gebuehr": "",
+          "gegen_iban": "",
+          "glaeubiger_id": "",
+          "id": 2,
+          "kondition_ab": "",
+          "konto_id": 2,
+          "kuendigung_fundstelle": "",
+          "kuendigungsfrist_einheit": "monate",
+          "kuendigungsfrist_zahl": "",
+          "laufzeit_bis": "",
+          "letzte_faelligkeit": "01.08.2026",
+          "mandatsreferenz": "",
+          "name": "Ratenkauf Waschtrockner 0 %",
+          "notiz": "",
+          "plan": "keiner",
+          "planposten_id": null,
+          "rate": "49,90",
+          "referenz": "RK-77120",
+          "rhythmus": "monatlich",
+          "schlussrate": "",
+          "suchtext": "",
+          "verlaengerung_monate": "",
+          "zins": "0,00"
+        },
+        "frei": {
+          "antworten": [
+            {
+              "kennung": "reserve",
+              "text": "Auf Tagesgeld (Reserve)"
+            },
+            {
+              "kennung": "kredit",
+              "text": "In Autokredit tilgen"
+            },
+            {
+              "kennung": "frei",
+              "text": "Frei lassen"
+            }
+          ],
+          "text": "Die letzte Rate wurde am 01.08.2026 bezahlt. Vorgemerkt wird nur im Monatsplan – überweisen müssen Sie selbst.",
+          "titel": "Ab September 2026 sind 49,90 € im Monat frei"
+        },
+        "fristen": [],
+        "historie": [
+          "30.11.2026 · Vertrag angelegt",
+          "30.11.2026 · Abgezahlt am 01.08.2026"
+        ],
+        "id": 2,
+        "kacheln": [
+          {
+            "kennzahl": {
+              "betrag": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 59880,
+                    "negativ": false,
+                    "text": "598,80 €"
+                  },
+                  "text": "Darlehensbetrag"
+                },
+                {
+                  "betrag": {
+                    "cent": -59880,
+                    "negativ": true,
+                    "text": "−598,80 €"
+                  },
+                  "text": "Tilgung in 12 fälligen Raten bis 30.11.2026"
+                }
+              ],
+              "schluessel": "vertrag_restschuld:2",
+              "titel": "Restschuld Ratenkauf Waschtrockner 0 %"
+            },
+            "titel": "Restschuld",
+            "unter": "nach Tilgungsplan, Stand 30.11.2026",
+            "wert": "0,00 €"
+          },
+          {
+            "kennzahl": null,
+            "titel": "Sollzins",
+            "unter": "fest bis Laufzeitende",
+            "wert": "0,00 %"
+          },
+          {
+            "kennzahl": null,
+            "titel": "Rate",
+            "unter": "am 1. jedes Monats",
+            "wert": "49,90 €"
+          },
+          {
+            "kennzahl": null,
+            "titel": "Offene Raten",
+            "unter": "alle Raten fällig gewesen",
+            "wert": "0"
+          },
+          {
+            "kennzahl": {
+              "betrag": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 0,
+                    "negativ": false,
+                    "text": "0,00 €"
+                  },
+                  "text": "Zinsen in 0 offenen Raten"
+                },
+                {
+                  "betrag": {
+                    "cent": 0,
+                    "negativ": false,
+                    "text": "0,00 €"
+                  },
+                  "text": "Gebühren"
+                }
+              ],
+              "schluessel": "vertrag_zinsen_bis_ende:2",
+              "titel": "Zinsen bis Ende Ratenkauf Waschtrockner 0 %"
+            },
+            "titel": "Zinsen bis Ende",
+            "unter": "wenn alles bleibt",
+            "wert": "0,00 €"
+          }
+        ],
+        "konditionen": [
+          {
+            "id": 2,
+            "loeschbar": false,
+            "text": "ab 01.09.2025: 49,90 € monatlich, Sollzins 0,00 %"
+          }
+        ],
+        "laeuft": false,
+        "neue_frist": {
+          "art": "angebot",
+          "datum": "",
+          "dokument_id": null,
+          "fundstelle": "",
+          "id": null,
+          "titel": "",
+          "vertrag_id": 2
+        },
+        "plan": "Nicht im Monatsplan geführt.",
+        "status": {
+          "text": "abgezahlt am 01.08.2026",
+          "ton": "gut"
+        },
+        "tilgung_fehlt": null,
+        "tilgungsplan": {
+          "mit_gebuehr": false,
+          "pruefung": {
+            "text": "Gerechnet: 12 Raten, die letzte am 01.08.2026 über 49,90 €. Zum Prüfen die Schlussrate aus dem Vertrag eintragen.",
+            "ton": "neutral"
+          },
+          "summe_gebuehr": {
+            "cent": 0,
+            "negativ": false,
+            "text": "0,00 €"
+          },
+          "summe_rate": {
+            "cent": 59880,
+            "negativ": false,
+            "text": "598,80 €"
+          },
+          "summe_tilgung": {
+            "cent": 59880,
+            "negativ": false,
+            "text": "598,80 €"
+          },
+          "summe_zins": {
+            "cent": 0,
+            "negativ": false,
+            "text": "0,00 €"
+          },
+          "zeilen": [
+            {
+              "datum": "01.09.2025",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 1,
+              "rate": {
+                "cent": 4990,
+                "negativ": false,
+                "text": "49,90 €"
+              },
+              "rest": {
+                "cent": 54890,
+                "negativ": false,
+                "text": "548,90 €"
+              },
+              "tilgung": {
+                "cent": 4990,
+                "negativ": false,
+                "text": "49,90 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              }
+            },
+            {
+              "datum": "01.10.2025",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 2,
+              "rate": {
+                "cent": 4990,
+                "negativ": false,
+                "text": "49,90 €"
+              },
+              "rest": {
+                "cent": 49900,
+                "negativ": false,
+                "text": "499,00 €"
+              },
+              "tilgung": {
+                "cent": 4990,
+                "negativ": false,
+                "text": "49,90 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              }
+            },
+            {
+              "datum": "01.11.2025",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 3,
+              "rate": {
+                "cent": 4990,
+                "negativ": false,
+                "text": "49,90 €"
+              },
+              "rest": {
+                "cent": 44910,
+                "negativ": false,
+                "text": "449,10 €"
+              },
+              "tilgung": {
+                "cent": 4990,
+                "negativ": false,
+                "text": "49,90 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              }
+            },
+            {
+              "datum": "01.12.2025",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 4,
+              "rate": {
+                "cent": 4990,
+                "negativ": false,
+                "text": "49,90 €"
+              },
+              "rest": {
+                "cent": 39920,
+                "negativ": false,
+                "text": "399,20 €"
+              },
+              "tilgung": {
+                "cent": 4990,
+                "negativ": false,
+                "text": "49,90 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              }
+            },
+            {
+              "datum": "01.01.2026",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 5,
+              "rate": {
+                "cent": 4990,
+                "negativ": false,
+                "text": "49,90 €"
+              },
+              "rest": {
+                "cent": 34930,
+                "negativ": false,
+                "text": "349,30 €"
+              },
+              "tilgung": {
+                "cent": 4990,
+                "negativ": false,
+                "text": "49,90 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              }
+            },
+            {
+              "datum": "01.02.2026",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 6,
+              "rate": {
+                "cent": 4990,
+                "negativ": false,
+                "text": "49,90 €"
+              },
+              "rest": {
+                "cent": 29940,
+                "negativ": false,
+                "text": "299,40 €"
+              },
+              "tilgung": {
+                "cent": 4990,
+                "negativ": false,
+                "text": "49,90 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              }
+            },
+            {
+              "datum": "01.03.2026",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 7,
+              "rate": {
+                "cent": 4990,
+                "negativ": false,
+                "text": "49,90 €"
+              },
+              "rest": {
+                "cent": 24950,
+                "negativ": false,
+                "text": "249,50 €"
+              },
+              "tilgung": {
+                "cent": 4990,
+                "negativ": false,
+                "text": "49,90 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              }
+            },
+            {
+              "datum": "01.04.2026",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 8,
+              "rate": {
+                "cent": 4990,
+                "negativ": false,
+                "text": "49,90 €"
+              },
+              "rest": {
+                "cent": 19960,
+                "negativ": false,
+                "text": "199,60 €"
+              },
+              "tilgung": {
+                "cent": 4990,
+                "negativ": false,
+                "text": "49,90 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              }
+            },
+            {
+              "datum": "01.05.2026",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 9,
+              "rate": {
+                "cent": 4990,
+                "negativ": false,
+                "text": "49,90 €"
+              },
+              "rest": {
+                "cent": 14970,
+                "negativ": false,
+                "text": "149,70 €"
+              },
+              "tilgung": {
+                "cent": 4990,
+                "negativ": false,
+                "text": "49,90 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              }
+            },
+            {
+              "datum": "01.06.2026",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 10,
+              "rate": {
+                "cent": 4990,
+                "negativ": false,
+                "text": "49,90 €"
+              },
+              "rest": {
+                "cent": 9980,
+                "negativ": false,
+                "text": "99,80 €"
+              },
+              "tilgung": {
+                "cent": 4990,
+                "negativ": false,
+                "text": "49,90 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              }
+            },
+            {
+              "datum": "01.07.2026",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 11,
+              "rate": {
+                "cent": 4990,
+                "negativ": false,
+                "text": "49,90 €"
+              },
+              "rest": {
+                "cent": 4990,
+                "negativ": false,
+                "text": "49,90 €"
+              },
+              "tilgung": {
+                "cent": 4990,
+                "negativ": false,
+                "text": "49,90 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              }
+            },
+            {
+              "datum": "01.08.2026",
+              "gebuehr": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "naechste": false,
+              "nr": 12,
+              "rate": {
+                "cent": 4990,
+                "negativ": false,
+                "text": "49,90 €"
+              },
+              "rest": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "tilgung": {
+                "cent": 4990,
+                "negativ": false,
+                "text": "49,90 €"
+              },
+              "vorbei": true,
+              "zins": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              }
+            }
+          ]
+        },
+        "titel": "Ratenkauf Waschtrockner 0 % · Elektrohaus Beispiel",
+        "unter": "Vertrag Nr. RK-77120 · Belastung Girokonto Tom",
+        "varianten": null,
+        "zahlungen": {
+          "hinweis": "Das Programm kennt das Konto ab dem 01.10.2026. Frühere Termine lassen sich nicht prüfen.",
+          "ist": {
+            "cent": 0,
+            "negativ": false,
+            "text": "0,00 €"
+          },
+          "jahr": 2026,
+          "jahre": [
+            2026
+          ],
+          "moegliche": [
+            {
+              "betrag": {
+                "cent": -4600,
+                "negativ": true,
+                "text": "−46,00 €"
+              },
+              "datum": "14.11.2026",
+              "text": "Kino und Essen · Kartenzahlung",
+              "umsatz_id": 65,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -7491,
+                "negativ": true,
+                "text": "−74,91 €"
+              },
+              "datum": "23.11.2026",
+              "text": "Tankstelle Nord · Kartenzahlung",
+              "umsatz_id": 67,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -7600,
+                "negativ": true,
+                "text": "−76,00 €"
+              },
+              "datum": "26.10.2026",
+              "text": "Tankstelle Nord · Kartenzahlung",
+              "umsatz_id": 23,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -8130,
+                "negativ": true,
+                "text": "−81,30 €"
+              },
+              "datum": "09.11.2026",
+              "text": "Tankstelle Nord · Kartenzahlung",
+              "umsatz_id": 64,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -8496,
+                "negativ": true,
+                "text": "−84,96 €"
+              },
+              "datum": "12.10.2026",
+              "text": "Tankstelle Nord · Kartenzahlung",
+              "umsatz_id": 20,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -12000,
+                "negativ": true,
+                "text": "−120,00 €"
+              },
+              "datum": "19.10.2026",
+              "text": "Kino und Essen · Kartenzahlung",
+              "umsatz_id": 21,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -16000,
+                "negativ": true,
+                "text": "−160,00 €"
+              },
+              "datum": "30.10.2026",
+              "text": "Sportverein Beispiel · Jahresbeitrag",
+              "umsatz_id": 25,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -33000,
+                "negativ": true,
+                "text": "−330,00 €"
+              },
+              "datum": "20.11.2026",
+              "text": "Spielwaren Beispiel · Geschenk",
+              "umsatz_id": 66,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -47020,
+                "negativ": true,
+                "text": "−470,20 €"
+              },
+              "datum": "02.11.2026",
+              "text": "Kita Sonnenschein · Beitrag 11/2026",
+              "umsatz_id": 63,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -47020,
+                "negativ": true,
+                "text": "−470,20 €"
+              },
+              "datum": "02.10.2026",
+              "text": "Kita Sonnenschein · Beitrag 10/2026",
+              "umsatz_id": 19,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": 315000,
+                "negativ": false,
+                "text": "3.150,00 €"
+              },
+              "datum": "27.11.2026",
+              "text": "Muster GmbH · Gehalt 11/2026",
+              "umsatz_id": 69,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": 315000,
+                "negativ": false,
+                "text": "3.150,00 €"
+              },
+              "datum": "27.10.2026",
+              "text": "Muster GmbH · Gehalt 10/2026",
+              "umsatz_id": 24,
+              "zusatz": ""
+            }
+          ],
+          "ohne_termin": [],
+          "soll": {
+            "cent": 0,
+            "negativ": false,
+            "text": "0,00 €"
+          },
+          "unterschied": {
+            "betrag": {
+              "cent": 0,
+              "negativ": false,
+              "text": "0,00 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 0,
+                  "negativ": false,
+                  "text": "0,00 €"
+                },
+                "text": "Belastet 2026 (0 Abbuchungen)"
+              },
+              {
+                "betrag": {
+                  "cent": 0,
+                  "negativ": false,
+                  "text": "0,00 €"
+                },
+                "text": "Laut Vertrag (0 fällige Termine)"
+              }
+            ],
+            "schluessel": "vertrag_unterschied:2:2026",
+            "titel": "Unterschied 2026",
+            "untertitel": "wie im Vertrag"
+          },
+          "zeilen": [
+            {
+              "buchungen": [],
+              "faellig": "01.01.2026",
+              "ist": null,
+              "soll": {
+                "cent": 4990,
+                "negativ": false,
+                "text": "49,90 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "01.02.2026",
+              "ist": null,
+              "soll": {
+                "cent": 4990,
+                "negativ": false,
+                "text": "49,90 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "01.03.2026",
+              "ist": null,
+              "soll": {
+                "cent": 4990,
+                "negativ": false,
+                "text": "49,90 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "01.04.2026",
+              "ist": null,
+              "soll": {
+                "cent": 4990,
+                "negativ": false,
+                "text": "49,90 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "01.05.2026",
+              "ist": null,
+              "soll": {
+                "cent": 4990,
+                "negativ": false,
+                "text": "49,90 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "01.06.2026",
+              "ist": null,
+              "soll": {
+                "cent": 4990,
+                "negativ": false,
+                "text": "49,90 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "01.07.2026",
+              "ist": null,
+              "soll": {
+                "cent": 4990,
+                "negativ": false,
+                "text": "49,90 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "01.08.2026",
+              "ist": null,
+              "soll": {
+                "cent": 4990,
+                "negativ": false,
+                "text": "49,90 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            }
+          ]
+        }
+      },
+      "3": {
+        "abgleich": {
+          "text": "Abgleich 2026: Noch keine Abbuchung zugeordnet.",
+          "ton": "neutral"
+        },
+        "angaben": [
+          {
+            "name": "Art",
+            "wert": "Versicherung"
+          },
+          {
+            "name": "Belastungskonto",
+            "wert": "Gemeinschaftskonto"
+          },
+          {
+            "name": "Erste Fälligkeit",
+            "wert": "15.12.2025"
+          },
+          {
+            "name": "Laufzeit",
+            "wert": "bis 31.12.2026, verlängert sich um 12 Monate"
+          },
+          {
+            "name": "Kündigungsfrist",
+            "wert": "1 Monat zum Ablauf"
+          },
+          {
+            "name": "Erkennungstext",
+            "wert": "Kfz-Versicherung"
+          }
+        ],
+        "dokumente": [],
+        "eingabe": {
+          "anbieter": "Kfz-Versicherung Beispiel",
+          "anbieter_anschrift": "",
+          "art": "versicherung",
+          "bindung_bis": "",
+          "bindung_fundstelle": "",
+          "darlehen": "",
+          "dokumente": [],
+          "erste_faelligkeit": "15.12.2025",
+          "gebuehr": "",
+          "gegen_iban": "",
+          "glaeubiger_id": "",
+          "id": 3,
+          "kondition_ab": "",
+          "konto_id": 1,
+          "kuendigung_fundstelle": "Versicherungsschein, Abschnitt „Vertragsdauer“",
+          "kuendigungsfrist_einheit": "monate",
+          "kuendigungsfrist_zahl": "1",
+          "laufzeit_bis": "31.12.2026",
+          "letzte_faelligkeit": "",
+          "mandatsreferenz": "",
+          "name": "Kfz-Versicherung",
+          "notiz": "",
+          "plan": "vorhanden",
+          "planposten_id": 12,
+          "rate": "412,80",
+          "referenz": "KFZ-55-2031",
+          "rhythmus": "jaehrlich",
+          "schlussrate": "",
+          "suchtext": "Kfz-Versicherung",
+          "verlaengerung_monate": "12",
+          "zins": "0,00"
+        },
+        "frei": null,
+        "fristen": [
+          {
+            "datum": "30.11.2026",
+            "dokument": null,
+            "dokument_id": null,
+            "eingabe": null,
+            "etikett": "Kündigung",
+            "fundstelle": "Versicherungsschein, Abschnitt „Vertragsdauer“",
+            "text": "Kündigung zum 31.12.2026 bis 30.11.2026 möglich, sonst läuft der Vertrag bis 31.12.2027 weiter.",
+            "ton": "wichtig"
+          }
+        ],
+        "historie": [
+          "30.11.2026 · Vertrag angelegt"
+        ],
+        "id": 3,
+        "kacheln": [
+          {
+            "kennzahl": null,
+            "titel": "Beitrag",
+            "unter": "jährlich, nächste am 15.12.2026",
+            "wert": "412,80 €"
+          },
+          {
+            "kennzahl": {
+              "betrag": {
+                "cent": 41280,
+                "negativ": false,
+                "text": "412,80 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 41280,
+                    "negativ": false,
+                    "text": "412,80 €"
+                  },
+                  "text": "412,80 € × 1"
+                }
+              ],
+              "schluessel": "vertrag_im_jahr:3",
+              "titel": "Kfz-Versicherung im Jahr"
+            },
+            "titel": "Im Jahr",
+            "unter": "bei gleichbleibender Rate",
+            "wert": "412,80 €"
+          },
+          {
+            "kennzahl": null,
+            "titel": "Nächste Fälligkeit",
+            "unter": "412,80 €",
+            "wert": "15.12.2026"
+          },
+          {
+            "kennzahl": null,
+            "titel": "Kündigung bis",
+            "unter": "zum 31.12.2026",
+            "wert": "30.11.2026"
+          }
+        ],
+        "konditionen": [
+          {
+            "id": 3,
+            "loeschbar": false,
+            "text": "ab 15.12.2025: 412,80 € jährlich"
+          }
+        ],
+        "laeuft": true,
+        "neue_frist": {
+          "art": "angebot",
+          "datum": "",
+          "dokument_id": null,
+          "fundstelle": "",
+          "id": null,
+          "titel": "",
+          "vertrag_id": 3
+        },
+        "plan": "Im Monatsplan als „Kfz-Versicherung (jährlich)“ (412,80 € jährlich).",
+        "status": {
+          "text": "läuft",
+          "ton": "gut"
+        },
+        "tilgung_fehlt": null,
+        "tilgungsplan": null,
+        "titel": "Kfz-Versicherung · Kfz-Versicherung Beispiel",
+        "unter": "Vertrag Nr. KFZ-55-2031 · Belastung Gemeinschaftskonto",
+        "varianten": null,
+        "zahlungen": {
+          "hinweis": "Das Programm kennt das Konto ab dem 01.10.2026. Frühere Termine lassen sich nicht prüfen.",
+          "ist": {
+            "cent": 0,
+            "negativ": false,
+            "text": "0,00 €"
+          },
+          "jahr": 2026,
+          "jahre": [
+            2026
+          ],
+          "moegliche": [
+            {
+              "betrag": {
+                "cent": -48000,
+                "negativ": true,
+                "text": "−480,00 €"
+              },
+              "datum": "24.11.2026",
+              "text": "Elektro Brandt GmbH · RE 2026-1142 KD 5531",
+              "umsatz_id": 56,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -31277,
+                "negativ": true,
+                "text": "−312,77 €"
+              },
+              "datum": "18.10.2026",
+              "text": "REWE Markt · Kartenzahlung",
+              "umsatz_id": 11,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": 51800,
+                "negativ": false,
+                "text": "518,00 €"
+              },
+              "datum": "22.11.2026",
+              "text": "Familienkasse · Kindergeld 11/2026",
+              "umsatz_id": 55,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": 51800,
+                "negativ": false,
+                "text": "518,00 €"
+              },
+              "datum": "22.10.2026",
+              "text": "Familienkasse · Kindergeld 10/2026",
+              "umsatz_id": 13,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -28145,
+                "negativ": true,
+                "text": "−281,45 €"
+              },
+              "datum": "11.10.2026",
+              "text": "REWE Markt · Kartenzahlung",
+              "umsatz_id": 9,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -26140,
+                "negativ": true,
+                "text": "−261,40 €"
+              },
+              "datum": "18.11.2026",
+              "text": "REWE Markt · Kartenzahlung",
+              "umsatz_id": 53,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -24855,
+                "negativ": true,
+                "text": "−248,55 €"
+              },
+              "datum": "04.11.2026",
+              "text": "REWE Markt · Kartenzahlung",
+              "umsatz_id": 48,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -24612,
+                "negativ": true,
+                "text": "−246,12 €"
+              },
+              "datum": "25.10.2026",
+              "text": "REWE Markt · Kartenzahlung",
+              "umsatz_id": 14,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -23488,
+                "negativ": true,
+                "text": "−234,88 €"
+              },
+              "datum": "04.10.2026",
+              "text": "REWE Markt · Kartenzahlung",
+              "umsatz_id": 5,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -21310,
+                "negativ": true,
+                "text": "−213,10 €"
+              },
+              "datum": "11.11.2026",
+              "text": "REWE Markt · Kartenzahlung",
+              "umsatz_id": 51,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -12700,
+                "negativ": true,
+                "text": "−127,00 €"
+              },
+              "datum": "13.11.2026",
+              "text": "Drogerie Beispiel · Kartenzahlung",
+              "umsatz_id": 52,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -9600,
+                "negativ": true,
+                "text": "−96,00 €"
+              },
+              "datum": "21.11.2026",
+              "text": "Stadtwerke · Abschlag Strom 11/2026",
+              "umsatz_id": 54,
+              "zusatz": ""
+            }
+          ],
+          "ohne_termin": [],
+          "soll": {
+            "cent": 0,
+            "negativ": false,
+            "text": "0,00 €"
+          },
+          "unterschied": {
+            "betrag": {
+              "cent": 0,
+              "negativ": false,
+              "text": "0,00 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 0,
+                  "negativ": false,
+                  "text": "0,00 €"
+                },
+                "text": "Belastet 2026 (0 Abbuchungen)"
+              },
+              {
+                "betrag": {
+                  "cent": 0,
+                  "negativ": false,
+                  "text": "0,00 €"
+                },
+                "text": "Laut Vertrag (0 fällige Termine)"
+              }
+            ],
+            "schluessel": "vertrag_unterschied:3:2026",
+            "titel": "Unterschied 2026",
+            "untertitel": "wie im Vertrag"
+          },
+          "zeilen": [
+            {
+              "buchungen": [],
+              "faellig": "15.12.2026",
+              "ist": null,
+              "soll": {
+                "cent": 41280,
+                "negativ": false,
+                "text": "412,80 €"
+              },
+              "zustand": {
+                "text": "kommt",
+                "ton": "neutral"
+              }
+            }
+          ]
+        }
+      },
+      "4": {
+        "abgleich": {
+          "text": "Abgleich 2026: 2 Abbuchungen genau wie im Vertrag.",
+          "ton": "gut"
+        },
+        "angaben": [
+          {
+            "name": "Art",
+            "wert": "Versicherung"
+          },
+          {
+            "name": "Belastungskonto",
+            "wert": "Gemeinschaftskonto"
+          },
+          {
+            "name": "Erste Fälligkeit",
+            "wert": "01.10.2025"
+          },
+          {
+            "name": "Laufzeit",
+            "wert": "bis 30.09.2027, verlängert sich um 12 Monate"
+          },
+          {
+            "name": "Kündigungsfrist",
+            "wert": "3 Monate zum Ablauf"
+          },
+          {
+            "name": "Gläubiger-ID",
+            "wert": "DE00ZZZ00000000042"
+          },
+          {
+            "name": "Mandat",
+            "wert": "VS-1001"
+          },
+          {
+            "name": "IBAN des Anbieters",
+            "wert": "DE00250500000000151515"
+          }
+        ],
+        "dokumente": [],
+        "eingabe": {
+          "anbieter": "Versicherung Muster AG",
+          "anbieter_anschrift": "",
+          "art": "versicherung",
+          "bindung_bis": "",
+          "bindung_fundstelle": "",
+          "darlehen": "",
+          "dokumente": [],
+          "erste_faelligkeit": "01.10.2025",
+          "gebuehr": "",
+          "gegen_iban": "DE00250500000000151515",
+          "glaeubiger_id": "DE00ZZZ00000000042",
+          "id": 4,
+          "kondition_ab": "",
+          "konto_id": 1,
+          "kuendigung_fundstelle": "",
+          "kuendigungsfrist_einheit": "monate",
+          "kuendigungsfrist_zahl": "3",
+          "laufzeit_bis": "30.09.2027",
+          "letzte_faelligkeit": "",
+          "mandatsreferenz": "VS-1001",
+          "name": "Hausrat und Haftpflicht",
+          "notiz": "",
+          "plan": "vorhanden",
+          "planposten_id": 5,
+          "rate": "186,40",
+          "referenz": "VS-1001",
+          "rhythmus": "monatlich",
+          "schlussrate": "",
+          "suchtext": "",
+          "verlaengerung_monate": "12",
+          "zins": "0,00"
+        },
+        "frei": null,
+        "fristen": [
+          {
+            "datum": "30.06.2027",
+            "dokument": null,
+            "dokument_id": null,
+            "eingabe": null,
+            "etikett": "Kündigung",
+            "fundstelle": "",
+            "text": "Kündigung zum 30.09.2027 bis 30.06.2027 möglich, sonst läuft der Vertrag bis 30.09.2028 weiter.",
+            "ton": "neutral"
+          }
+        ],
+        "historie": [
+          "30.11.2026 · Vertrag angelegt"
+        ],
+        "id": 4,
+        "kacheln": [
+          {
+            "kennzahl": null,
+            "titel": "Beitrag",
+            "unter": "am 1. jedes Monats",
+            "wert": "186,40 €"
+          },
+          {
+            "kennzahl": {
+              "betrag": {
+                "cent": 223680,
+                "negativ": false,
+                "text": "2.236,80 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 223680,
+                    "negativ": false,
+                    "text": "2.236,80 €"
+                  },
+                  "text": "186,40 € × 12"
+                }
+              ],
+              "schluessel": "vertrag_im_jahr:4",
+              "titel": "Hausrat und Haftpflicht im Jahr"
+            },
+            "titel": "Im Jahr",
+            "unter": "bei gleichbleibender Rate",
+            "wert": "2.236,80 €"
+          },
+          {
+            "kennzahl": null,
+            "titel": "Nächste Fälligkeit",
+            "unter": "186,40 €",
+            "wert": "01.12.2026"
+          },
+          {
+            "kennzahl": null,
+            "titel": "Kündigung bis",
+            "unter": "zum 30.09.2027",
+            "wert": "30.06.2027"
+          }
+        ],
+        "konditionen": [
+          {
+            "id": 4,
+            "loeschbar": false,
+            "text": "ab 01.10.2025: 186,40 € monatlich"
+          }
+        ],
+        "laeuft": true,
+        "neue_frist": {
+          "art": "angebot",
+          "datum": "",
+          "dokument_id": null,
+          "fundstelle": "",
+          "id": null,
+          "titel": "",
+          "vertrag_id": 4
+        },
+        "plan": "Im Monatsplan als „Versicherungen (monatlich)“ (186,40 € monatlich).",
+        "status": {
+          "text": "läuft",
+          "ton": "gut"
+        },
+        "tilgung_fehlt": null,
+        "tilgungsplan": null,
+        "titel": "Hausrat und Haftpflicht · Versicherung Muster AG",
+        "unter": "Vertrag Nr. VS-1001 · Belastung Gemeinschaftskonto",
+        "varianten": null,
+        "zahlungen": {
+          "hinweis": "Das Programm kennt das Konto ab dem 01.10.2026. Frühere Termine lassen sich nicht prüfen.",
+          "ist": {
+            "cent": 37280,
+            "negativ": false,
+            "text": "372,80 €"
+          },
+          "jahr": 2026,
+          "jahre": [
+            2026
+          ],
+          "moegliche": [
+            {
+              "betrag": {
+                "cent": -21310,
+                "negativ": true,
+                "text": "−213,10 €"
+              },
+              "datum": "11.11.2026",
+              "text": "REWE Markt · Kartenzahlung",
+              "umsatz_id": 51,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -23488,
+                "negativ": true,
+                "text": "−234,88 €"
+              },
+              "datum": "04.10.2026",
+              "text": "REWE Markt · Kartenzahlung",
+              "umsatz_id": 5,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -12700,
+                "negativ": true,
+                "text": "−127,00 €"
+              },
+              "datum": "13.11.2026",
+              "text": "Drogerie Beispiel · Kartenzahlung",
+              "umsatz_id": 52,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -24612,
+                "negativ": true,
+                "text": "−246,12 €"
+              },
+              "datum": "25.10.2026",
+              "text": "REWE Markt · Kartenzahlung",
+              "umsatz_id": 14,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -24855,
+                "negativ": true,
+                "text": "−248,55 €"
+              },
+              "datum": "04.11.2026",
+              "text": "REWE Markt · Kartenzahlung",
+              "umsatz_id": 48,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -26140,
+                "negativ": true,
+                "text": "−261,40 €"
+              },
+              "datum": "18.11.2026",
+              "text": "REWE Markt · Kartenzahlung",
+              "umsatz_id": 53,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -9600,
+                "negativ": true,
+                "text": "−96,00 €"
+              },
+              "datum": "21.11.2026",
+              "text": "Stadtwerke · Abschlag Strom 11/2026",
+              "umsatz_id": 54,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -9600,
+                "negativ": true,
+                "text": "−96,00 €"
+              },
+              "datum": "21.10.2026",
+              "text": "Stadtwerke · Abschlag Strom 10/2026",
+              "umsatz_id": 12,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -28145,
+                "negativ": true,
+                "text": "−281,45 €"
+              },
+              "datum": "11.10.2026",
+              "text": "REWE Markt · Kartenzahlung",
+              "umsatz_id": 9,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -9130,
+                "negativ": true,
+                "text": "−91,30 €"
+              },
+              "datum": "14.10.2026",
+              "text": "Drogerie Beispiel · Kartenzahlung",
+              "umsatz_id": 10,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -31277,
+                "negativ": true,
+                "text": "−312,77 €"
+              },
+              "datum": "18.10.2026",
+              "text": "REWE Markt · Kartenzahlung",
+              "umsatz_id": 11,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -5412,
+                "negativ": true,
+                "text": "−54,12 €"
+              },
+              "datum": "28.11.2026",
+              "text": "REWE Markt · Kartenzahlung",
+              "umsatz_id": 59,
+              "zusatz": ""
+            }
+          ],
+          "ohne_termin": [],
+          "soll": {
+            "cent": 37280,
+            "negativ": false,
+            "text": "372,80 €"
+          },
+          "unterschied": {
+            "betrag": {
+              "cent": 0,
+              "negativ": false,
+              "text": "0,00 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 37280,
+                  "negativ": false,
+                  "text": "372,80 €"
+                },
+                "text": "Belastet 2026 (2 Abbuchungen)"
+              },
+              {
+                "betrag": {
+                  "cent": -37280,
+                  "negativ": true,
+                  "text": "−372,80 €"
+                },
+                "text": "Laut Vertrag (2 fällige Termine)"
+              }
+            ],
+            "schluessel": "vertrag_unterschied:4:2026",
+            "titel": "Unterschied 2026",
+            "untertitel": "wie im Vertrag"
+          },
+          "zeilen": [
+            {
+              "buchungen": [],
+              "faellig": "01.01.2026",
+              "ist": null,
+              "soll": {
+                "cent": 18640,
+                "negativ": false,
+                "text": "186,40 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "01.02.2026",
+              "ist": null,
+              "soll": {
+                "cent": 18640,
+                "negativ": false,
+                "text": "186,40 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "01.03.2026",
+              "ist": null,
+              "soll": {
+                "cent": 18640,
+                "negativ": false,
+                "text": "186,40 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "01.04.2026",
+              "ist": null,
+              "soll": {
+                "cent": 18640,
+                "negativ": false,
+                "text": "186,40 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "01.05.2026",
+              "ist": null,
+              "soll": {
+                "cent": 18640,
+                "negativ": false,
+                "text": "186,40 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "01.06.2026",
+              "ist": null,
+              "soll": {
+                "cent": 18640,
+                "negativ": false,
+                "text": "186,40 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "01.07.2026",
+              "ist": null,
+              "soll": {
+                "cent": 18640,
+                "negativ": false,
+                "text": "186,40 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "01.08.2026",
+              "ist": null,
+              "soll": {
+                "cent": 18640,
+                "negativ": false,
+                "text": "186,40 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "01.09.2026",
+              "ist": null,
+              "soll": {
+                "cent": 18640,
+                "negativ": false,
+                "text": "186,40 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [
+                {
+                  "betrag": {
+                    "cent": -18640,
+                    "negativ": true,
+                    "text": "−186,40 €"
+                  },
+                  "datum": "01.10.2026",
+                  "text": "Versicherung Muster AG · Beiträge 10/2026",
+                  "umsatz_id": 4,
+                  "zusatz": ""
+                }
+              ],
+              "faellig": "01.10.2026",
+              "ist": {
+                "cent": 18640,
+                "negativ": false,
+                "text": "186,40 €"
+              },
+              "soll": {
+                "cent": 18640,
+                "negativ": false,
+                "text": "186,40 €"
+              },
+              "zustand": {
+                "text": "wie im Vertrag",
+                "ton": "gut"
+              }
+            },
+            {
+              "buchungen": [
+                {
+                  "betrag": {
+                    "cent": -18640,
+                    "negativ": true,
+                    "text": "−186,40 €"
+                  },
+                  "datum": "01.11.2026",
+                  "text": "Versicherung Muster AG · Beiträge 11/2026",
+                  "umsatz_id": 47,
+                  "zusatz": ""
+                }
+              ],
+              "faellig": "01.11.2026",
+              "ist": {
+                "cent": 18640,
+                "negativ": false,
+                "text": "186,40 €"
+              },
+              "soll": {
+                "cent": 18640,
+                "negativ": false,
+                "text": "186,40 €"
+              },
+              "zustand": {
+                "text": "wie im Vertrag",
+                "ton": "gut"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "01.12.2026",
+              "ist": null,
+              "soll": {
+                "cent": 18640,
+                "negativ": false,
+                "text": "186,40 €"
+              },
+              "zustand": {
+                "text": "kommt",
+                "ton": "neutral"
+              }
+            }
+          ]
+        }
+      },
+      "5": {
+        "abgleich": {
+          "text": "Abgleich 2026: 5,00 € zu viel abgebucht – 79,98 € laut Vertrag, 84,98 € belastet.",
+          "ton": "wichtig"
+        },
+        "angaben": [
+          {
+            "name": "Art",
+            "wert": "Abo"
+          },
+          {
+            "name": "Belastungskonto",
+            "wert": "Girokonto Tom"
+          },
+          {
+            "name": "Erste Fälligkeit",
+            "wert": "25.07.2025"
+          },
+          {
+            "name": "Laufzeit",
+            "wert": "bis 24.07.2027, verlängert sich um 1 Monat"
+          },
+          {
+            "name": "Kündigungsfrist",
+            "wert": "1 Monat zum Ablauf"
+          },
+          {
+            "name": "Gläubiger-ID",
+            "wert": "DE00ZZZ00000099999"
+          },
+          {
+            "name": "Mandat",
+            "wert": "MOB-4711"
+          },
+          {
+            "name": "IBAN des Anbieters",
+            "wert": "DE00300000000000131313"
+          }
+        ],
+        "dokumente": [],
+        "eingabe": {
+          "anbieter": "Mobilfunk Anbieter",
+          "anbieter_anschrift": "",
+          "art": "abo",
+          "bindung_bis": "",
+          "bindung_fundstelle": "",
+          "darlehen": "",
+          "dokumente": [],
+          "erste_faelligkeit": "25.07.2025",
+          "gebuehr": "",
+          "gegen_iban": "DE00300000000000131313",
+          "glaeubiger_id": "DE00ZZZ00000099999",
+          "id": 5,
+          "kondition_ab": "",
+          "konto_id": 2,
+          "kuendigung_fundstelle": "",
+          "kuendigungsfrist_einheit": "monate",
+          "kuendigungsfrist_zahl": "1",
+          "laufzeit_bis": "24.07.2027",
+          "letzte_faelligkeit": "",
+          "mandatsreferenz": "MOB-4711",
+          "name": "Mobilfunk",
+          "notiz": "",
+          "plan": "vorhanden",
+          "planposten_id": 10,
+          "rate": "39,99",
+          "referenz": "MOB-4711",
+          "rhythmus": "monatlich",
+          "schlussrate": "",
+          "suchtext": "",
+          "verlaengerung_monate": "1",
+          "zins": "0,00"
+        },
+        "frei": null,
+        "fristen": [
+          {
+            "datum": "24.06.2027",
+            "dokument": null,
+            "dokument_id": null,
+            "eingabe": null,
+            "etikett": "Kündigung",
+            "fundstelle": "",
+            "text": "Kündigung zum 24.07.2027 bis 24.06.2027 möglich, sonst läuft der Vertrag bis 24.08.2027 weiter.",
+            "ton": "neutral"
+          }
+        ],
+        "historie": [
+          "30.11.2026 · Vertrag angelegt"
+        ],
+        "id": 5,
+        "kacheln": [
+          {
+            "kennzahl": null,
+            "titel": "Rate",
+            "unter": "am 25. jedes Monats",
+            "wert": "39,99 €"
+          },
+          {
+            "kennzahl": {
+              "betrag": {
+                "cent": 47988,
+                "negativ": false,
+                "text": "479,88 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 47988,
+                    "negativ": false,
+                    "text": "479,88 €"
+                  },
+                  "text": "39,99 € × 12"
+                }
+              ],
+              "schluessel": "vertrag_im_jahr:5",
+              "titel": "Mobilfunk im Jahr"
+            },
+            "titel": "Im Jahr",
+            "unter": "bei gleichbleibender Rate",
+            "wert": "479,88 €"
+          },
+          {
+            "kennzahl": null,
+            "titel": "Nächste Fälligkeit",
+            "unter": "39,99 €",
+            "wert": "25.12.2026"
+          },
+          {
+            "kennzahl": null,
+            "titel": "Kündigung bis",
+            "unter": "zum 24.07.2027",
+            "wert": "24.06.2027"
+          }
+        ],
+        "konditionen": [
+          {
+            "id": 5,
+            "loeschbar": false,
+            "text": "ab 25.07.2025: 39,99 € monatlich"
+          }
+        ],
+        "laeuft": true,
+        "neue_frist": {
+          "art": "angebot",
+          "datum": "",
+          "dokument_id": null,
+          "fundstelle": "",
+          "id": null,
+          "titel": "",
+          "vertrag_id": 5
+        },
+        "plan": "Im Monatsplan als „Mobilfunk“ (39,99 € monatlich).",
+        "status": {
+          "text": "läuft",
+          "ton": "gut"
+        },
+        "tilgung_fehlt": null,
+        "tilgungsplan": null,
+        "titel": "Mobilfunk · Mobilfunk Anbieter",
+        "unter": "Vertrag Nr. MOB-4711 · Belastung Girokonto Tom",
+        "varianten": null,
+        "zahlungen": {
+          "hinweis": "Das Programm kennt das Konto ab dem 01.10.2026. Frühere Termine lassen sich nicht prüfen.",
+          "ist": {
+            "cent": 8498,
+            "negativ": false,
+            "text": "84,98 €"
+          },
+          "jahr": 2026,
+          "jahre": [
+            2026
+          ],
+          "moegliche": [
+            {
+              "betrag": {
+                "cent": -4600,
+                "negativ": true,
+                "text": "−46,00 €"
+              },
+              "datum": "14.11.2026",
+              "text": "Kino und Essen · Kartenzahlung",
+              "umsatz_id": 65,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -7491,
+                "negativ": true,
+                "text": "−74,91 €"
+              },
+              "datum": "23.11.2026",
+              "text": "Tankstelle Nord · Kartenzahlung",
+              "umsatz_id": 67,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -7600,
+                "negativ": true,
+                "text": "−76,00 €"
+              },
+              "datum": "26.10.2026",
+              "text": "Tankstelle Nord · Kartenzahlung",
+              "umsatz_id": 23,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -8130,
+                "negativ": true,
+                "text": "−81,30 €"
+              },
+              "datum": "09.11.2026",
+              "text": "Tankstelle Nord · Kartenzahlung",
+              "umsatz_id": 64,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -8496,
+                "negativ": true,
+                "text": "−84,96 €"
+              },
+              "datum": "12.10.2026",
+              "text": "Tankstelle Nord · Kartenzahlung",
+              "umsatz_id": 20,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -12000,
+                "negativ": true,
+                "text": "−120,00 €"
+              },
+              "datum": "19.10.2026",
+              "text": "Kino und Essen · Kartenzahlung",
+              "umsatz_id": 21,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -16000,
+                "negativ": true,
+                "text": "−160,00 €"
+              },
+              "datum": "30.10.2026",
+              "text": "Sportverein Beispiel · Jahresbeitrag",
+              "umsatz_id": 25,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -33000,
+                "negativ": true,
+                "text": "−330,00 €"
+              },
+              "datum": "20.11.2026",
+              "text": "Spielwaren Beispiel · Geschenk",
+              "umsatz_id": 66,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -47020,
+                "negativ": true,
+                "text": "−470,20 €"
+              },
+              "datum": "02.11.2026",
+              "text": "Kita Sonnenschein · Beitrag 11/2026",
+              "umsatz_id": 63,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -47020,
+                "negativ": true,
+                "text": "−470,20 €"
+              },
+              "datum": "02.10.2026",
+              "text": "Kita Sonnenschein · Beitrag 10/2026",
+              "umsatz_id": 19,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": 315000,
+                "negativ": false,
+                "text": "3.150,00 €"
+              },
+              "datum": "27.11.2026",
+              "text": "Muster GmbH · Gehalt 11/2026",
+              "umsatz_id": 69,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": 315000,
+                "negativ": false,
+                "text": "3.150,00 €"
+              },
+              "datum": "27.10.2026",
+              "text": "Muster GmbH · Gehalt 10/2026",
+              "umsatz_id": 24,
+              "zusatz": ""
+            }
+          ],
+          "ohne_termin": [],
+          "soll": {
+            "cent": 7998,
+            "negativ": false,
+            "text": "79,98 €"
+          },
+          "unterschied": {
+            "betrag": {
+              "cent": 500,
+              "negativ": false,
+              "text": "5,00 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 8498,
+                  "negativ": false,
+                  "text": "84,98 €"
+                },
+                "text": "Belastet 2026 (2 Abbuchungen)"
+              },
+              {
+                "betrag": {
+                  "cent": -7998,
+                  "negativ": true,
+                  "text": "−79,98 €"
+                },
+                "text": "Laut Vertrag (2 fällige Termine)"
+              }
+            ],
+            "schluessel": "vertrag_unterschied:5:2026",
+            "titel": "Unterschied 2026",
+            "untertitel": "5,00 € zu viel abgebucht"
+          },
+          "zeilen": [
+            {
+              "buchungen": [],
+              "faellig": "25.01.2026",
+              "ist": null,
+              "soll": {
+                "cent": 3999,
+                "negativ": false,
+                "text": "39,99 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "25.02.2026",
+              "ist": null,
+              "soll": {
+                "cent": 3999,
+                "negativ": false,
+                "text": "39,99 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "25.03.2026",
+              "ist": null,
+              "soll": {
+                "cent": 3999,
+                "negativ": false,
+                "text": "39,99 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "25.04.2026",
+              "ist": null,
+              "soll": {
+                "cent": 3999,
+                "negativ": false,
+                "text": "39,99 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "25.05.2026",
+              "ist": null,
+              "soll": {
+                "cent": 3999,
+                "negativ": false,
+                "text": "39,99 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "25.06.2026",
+              "ist": null,
+              "soll": {
+                "cent": 3999,
+                "negativ": false,
+                "text": "39,99 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "25.07.2026",
+              "ist": null,
+              "soll": {
+                "cent": 3999,
+                "negativ": false,
+                "text": "39,99 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "25.08.2026",
+              "ist": null,
+              "soll": {
+                "cent": 3999,
+                "negativ": false,
+                "text": "39,99 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "25.09.2026",
+              "ist": null,
+              "soll": {
+                "cent": 3999,
+                "negativ": false,
+                "text": "39,99 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [
+                {
+                  "betrag": {
+                    "cent": -3999,
+                    "negativ": true,
+                    "text": "−39,99 €"
+                  },
+                  "datum": "25.10.2026",
+                  "text": "Mobilfunk Anbieter · Rechnung 10/2026",
+                  "umsatz_id": 22,
+                  "zusatz": ""
+                }
+              ],
+              "faellig": "25.10.2026",
+              "ist": {
+                "cent": 3999,
+                "negativ": false,
+                "text": "39,99 €"
+              },
+              "soll": {
+                "cent": 3999,
+                "negativ": false,
+                "text": "39,99 €"
+              },
+              "zustand": {
+                "text": "wie im Vertrag",
+                "ton": "gut"
+              }
+            },
+            {
+              "buchungen": [
+                {
+                  "betrag": {
+                    "cent": -4499,
+                    "negativ": true,
+                    "text": "−44,99 €"
+                  },
+                  "datum": "25.11.2026",
+                  "text": "Mobilfunk Anbieter · Rechnung 11/2026",
+                  "umsatz_id": 68,
+                  "zusatz": ""
+                }
+              ],
+              "faellig": "25.11.2026",
+              "ist": {
+                "cent": 4499,
+                "negativ": false,
+                "text": "44,99 €"
+              },
+              "soll": {
+                "cent": 3999,
+                "negativ": false,
+                "text": "39,99 €"
+              },
+              "zustand": {
+                "text": "5,00 € zu viel",
+                "ton": "wichtig"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "25.12.2026",
+              "ist": null,
+              "soll": {
+                "cent": 3999,
+                "negativ": false,
+                "text": "39,99 €"
+              },
+              "zustand": {
+                "text": "kommt",
+                "ton": "neutral"
+              }
+            }
+          ]
+        }
+      },
+      "6": {
+        "abgleich": {
+          "text": "Abgleich 2026: 1 Abbuchung genau wie im Vertrag.",
+          "ton": "gut"
+        },
+        "angaben": [
+          {
+            "name": "Art",
+            "wert": "Abo"
+          },
+          {
+            "name": "Belastungskonto",
+            "wert": "Gemeinschaftskonto"
+          },
+          {
+            "name": "Erste Fälligkeit",
+            "wert": "30.01.2026"
+          },
+          {
+            "name": "Gläubiger-ID",
+            "wert": "DE00ZZZ00000000077"
+          },
+          {
+            "name": "Mandat",
+            "wert": "ZD-55"
+          },
+          {
+            "name": "IBAN des Anbieters",
+            "wert": "DE00200500000000161616"
+          }
+        ],
+        "dokumente": [],
+        "eingabe": {
+          "anbieter": "Zeitung digital",
+          "anbieter_anschrift": "",
+          "art": "abo",
+          "bindung_bis": "",
+          "bindung_fundstelle": "",
+          "darlehen": "",
+          "dokumente": [],
+          "erste_faelligkeit": "30.01.2026",
+          "gebuehr": "",
+          "gegen_iban": "DE00200500000000161616",
+          "glaeubiger_id": "DE00ZZZ00000000077",
+          "id": 6,
+          "kondition_ab": "",
+          "konto_id": 1,
+          "kuendigung_fundstelle": "",
+          "kuendigungsfrist_einheit": "monate",
+          "kuendigungsfrist_zahl": "",
+          "laufzeit_bis": "",
+          "letzte_faelligkeit": "",
+          "mandatsreferenz": "ZD-55",
+          "name": "Zeitung digital",
+          "notiz": "",
+          "plan": "vorhanden",
+          "planposten_id": 7,
+          "rate": "46,99",
+          "referenz": "",
+          "rhythmus": "monatlich",
+          "schlussrate": "",
+          "suchtext": "",
+          "verlaengerung_monate": "",
+          "zins": "0,00"
+        },
+        "frei": null,
+        "fristen": [],
+        "historie": [
+          "30.11.2026 · Vertrag angelegt"
+        ],
+        "id": 6,
+        "kacheln": [
+          {
+            "kennzahl": null,
+            "titel": "Rate",
+            "unter": "am 30. jedes Monats",
+            "wert": "46,99 €"
+          },
+          {
+            "kennzahl": {
+              "betrag": {
+                "cent": 56388,
+                "negativ": false,
+                "text": "563,88 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 56388,
+                    "negativ": false,
+                    "text": "563,88 €"
+                  },
+                  "text": "46,99 € × 12"
+                }
+              ],
+              "schluessel": "vertrag_im_jahr:6",
+              "titel": "Zeitung digital im Jahr"
+            },
+            "titel": "Im Jahr",
+            "unter": "bei gleichbleibender Rate",
+            "wert": "563,88 €"
+          },
+          {
+            "kennzahl": null,
+            "titel": "Nächste Fälligkeit",
+            "unter": "46,99 €",
+            "wert": "30.11.2026"
+          }
+        ],
+        "konditionen": [
+          {
+            "id": 6,
+            "loeschbar": false,
+            "text": "ab 30.01.2026: 46,99 € monatlich"
+          }
+        ],
+        "laeuft": true,
+        "neue_frist": {
+          "art": "angebot",
+          "datum": "",
+          "dokument_id": null,
+          "fundstelle": "",
+          "id": null,
+          "titel": "",
+          "vertrag_id": 6
+        },
+        "plan": "Im Monatsplan als „Zeitung digital“ (46,99 € monatlich).",
+        "status": {
+          "text": "läuft",
+          "ton": "gut"
+        },
+        "tilgung_fehlt": null,
+        "tilgungsplan": null,
+        "titel": "Zeitung digital · Zeitung digital",
+        "unter": "Belastung Gemeinschaftskonto",
+        "varianten": null,
+        "zahlungen": {
+          "hinweis": "Das Programm kennt das Konto ab dem 01.10.2026. Frühere Termine lassen sich nicht prüfen.",
+          "ist": {
+            "cent": 4699,
+            "negativ": false,
+            "text": "46,99 €"
+          },
+          "jahr": 2026,
+          "jahre": [
+            2026
+          ],
+          "moegliche": [
+            {
+              "betrag": {
+                "cent": -5412,
+                "negativ": true,
+                "text": "−54,12 €"
+              },
+              "datum": "28.11.2026",
+              "text": "REWE Markt · Kartenzahlung",
+              "umsatz_id": 59,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -2990,
+                "negativ": true,
+                "text": "−29,90 €"
+              },
+              "datum": "26.11.2026",
+              "text": "Fitnessstudio Hafenkante · Lastschrift Mitgliedsbeitrag",
+              "umsatz_id": 57,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -480,
+                "negativ": true,
+                "text": "−4,80 €"
+              },
+              "datum": "30.11.2026",
+              "text": "Bäckerei Krume · Kartenzahlung",
+              "umsatz_id": 60,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -9130,
+                "negativ": true,
+                "text": "−91,30 €"
+              },
+              "datum": "14.10.2026",
+              "text": "Drogerie Beispiel · Kartenzahlung",
+              "umsatz_id": 10,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -9600,
+                "negativ": true,
+                "text": "−96,00 €"
+              },
+              "datum": "21.11.2026",
+              "text": "Stadtwerke · Abschlag Strom 11/2026",
+              "umsatz_id": 54,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -9600,
+                "negativ": true,
+                "text": "−96,00 €"
+              },
+              "datum": "21.10.2026",
+              "text": "Stadtwerke · Abschlag Strom 10/2026",
+              "umsatz_id": 12,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -12700,
+                "negativ": true,
+                "text": "−127,00 €"
+              },
+              "datum": "13.11.2026",
+              "text": "Drogerie Beispiel · Kartenzahlung",
+              "umsatz_id": 52,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -21310,
+                "negativ": true,
+                "text": "−213,10 €"
+              },
+              "datum": "11.11.2026",
+              "text": "REWE Markt · Kartenzahlung",
+              "umsatz_id": 51,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -23488,
+                "negativ": true,
+                "text": "−234,88 €"
+              },
+              "datum": "04.10.2026",
+              "text": "REWE Markt · Kartenzahlung",
+              "umsatz_id": 5,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -24612,
+                "negativ": true,
+                "text": "−246,12 €"
+              },
+              "datum": "25.10.2026",
+              "text": "REWE Markt · Kartenzahlung",
+              "umsatz_id": 14,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -24855,
+                "negativ": true,
+                "text": "−248,55 €"
+              },
+              "datum": "04.11.2026",
+              "text": "REWE Markt · Kartenzahlung",
+              "umsatz_id": 48,
+              "zusatz": ""
+            },
+            {
+              "betrag": {
+                "cent": -26140,
+                "negativ": true,
+                "text": "−261,40 €"
+              },
+              "datum": "18.11.2026",
+              "text": "REWE Markt · Kartenzahlung",
+              "umsatz_id": 53,
+              "zusatz": ""
+            }
+          ],
+          "ohne_termin": [],
+          "soll": {
+            "cent": 4699,
+            "negativ": false,
+            "text": "46,99 €"
+          },
+          "unterschied": {
+            "betrag": {
+              "cent": 0,
+              "negativ": false,
+              "text": "0,00 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 4699,
+                  "negativ": false,
+                  "text": "46,99 €"
+                },
+                "text": "Belastet 2026 (1 Abbuchung)"
+              },
+              {
+                "betrag": {
+                  "cent": -4699,
+                  "negativ": true,
+                  "text": "−46,99 €"
+                },
+                "text": "Laut Vertrag (1 fälliger Termin)"
+              }
+            ],
+            "schluessel": "vertrag_unterschied:6:2026",
+            "titel": "Unterschied 2026",
+            "untertitel": "wie im Vertrag"
+          },
+          "zeilen": [
+            {
+              "buchungen": [],
+              "faellig": "30.01.2026",
+              "ist": null,
+              "soll": {
+                "cent": 4699,
+                "negativ": false,
+                "text": "46,99 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "28.02.2026",
+              "ist": null,
+              "soll": {
+                "cent": 4699,
+                "negativ": false,
+                "text": "46,99 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "30.03.2026",
+              "ist": null,
+              "soll": {
+                "cent": 4699,
+                "negativ": false,
+                "text": "46,99 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "30.04.2026",
+              "ist": null,
+              "soll": {
+                "cent": 4699,
+                "negativ": false,
+                "text": "46,99 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "30.05.2026",
+              "ist": null,
+              "soll": {
+                "cent": 4699,
+                "negativ": false,
+                "text": "46,99 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "30.06.2026",
+              "ist": null,
+              "soll": {
+                "cent": 4699,
+                "negativ": false,
+                "text": "46,99 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "30.07.2026",
+              "ist": null,
+              "soll": {
+                "cent": 4699,
+                "negativ": false,
+                "text": "46,99 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "30.08.2026",
+              "ist": null,
+              "soll": {
+                "cent": 4699,
+                "negativ": false,
+                "text": "46,99 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "30.09.2026",
+              "ist": null,
+              "soll": {
+                "cent": 4699,
+                "negativ": false,
+                "text": "46,99 €"
+              },
+              "zustand": {
+                "text": "vor Beginn der Aufzeichnung",
+                "ton": "neutral"
+              }
+            },
+            {
+              "buchungen": [
+                {
+                  "betrag": {
+                    "cent": -4699,
+                    "negativ": true,
+                    "text": "−46,99 €"
+                  },
+                  "datum": "30.10.2026",
+                  "text": "Zeitung digital · Abo 10/2026",
+                  "umsatz_id": 16,
+                  "zusatz": ""
+                }
+              ],
+              "faellig": "30.10.2026",
+              "ist": {
+                "cent": 4699,
+                "negativ": false,
+                "text": "46,99 €"
+              },
+              "soll": {
+                "cent": 4699,
+                "negativ": false,
+                "text": "46,99 €"
+              },
+              "zustand": {
+                "text": "wie im Vertrag",
+                "ton": "gut"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "30.11.2026",
+              "ist": null,
+              "soll": {
+                "cent": 4699,
+                "negativ": false,
+                "text": "46,99 €"
+              },
+              "zustand": {
+                "text": "noch nicht abgebucht",
+                "ton": "info"
+              }
+            },
+            {
+              "buchungen": [],
+              "faellig": "30.12.2026",
+              "ist": null,
+              "soll": {
+                "cent": 4699,
+                "negativ": false,
+                "text": "46,99 €"
+              },
+              "zustand": {
+                "text": "kommt",
+                "ton": "neutral"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "kuendigungen": {
+      "1": {
+        "betreff": "Kündigung – Autokredit",
+        "brief": "[Ihr Name]\n[Ihre Anschrift]\n\nAutobank Muster\nBeispielallee 1\n30159 Hannover\n\n30.11.2026\n\nKündigung – Autokredit\n\nSehr geehrte Damen und Herren,\n\nhiermit kündige ich den folgenden Vertrag zum nächstmöglichen Termin:\n\nVertrag: Autokredit\nVertrags- oder Kundennummer: AK-2024-218\nMandatsreferenz: AK-2024-218\n\nZugleich widerrufe ich das Lastschriftmandat zum Vertragsende (Konto DE00 1203 0000 0000 2222 02). Bitte bestätigen Sie mir die Kündigung und das Datum des Vertragsendes schriftlich.\n\nMit freundlichen Grüßen\n\n[Ihr Name]\n",
+        "dateiname": "Kündigung Autokredit 2026-11-30.txt",
+        "empfaenger": "Autobank Muster\nBeispielallee 1\n30159 Hannover",
+        "hinweis": "Kündigungsfrist und Laufzeit sind beim Vertrag nicht eingetragen – bitte im Vertrag nachsehen. Platzhalter in [eckigen Klammern] ausfüllen und selbst versenden. Das Programm verschickt nichts.",
+        "text": "hiermit kündige ich den folgenden Vertrag zum nächstmöglichen Termin:\n\nVertrag: Autokredit\nVertrags- oder Kundennummer: AK-2024-218\nMandatsreferenz: AK-2024-218\n\nZugleich widerrufe ich das Lastschriftmandat zum Vertragsende (Konto DE00 1203 0000 0000 2222 02). Bitte bestätigen Sie mir die Kündigung und das Datum des Vertragsendes schriftlich.",
+        "titel": "Kündigung Autokredit"
+      },
+      "2": {
+        "betreff": "Kündigung – Ratenkauf Waschtrockner 0 %",
+        "brief": "[Ihr Name]\n[Ihre Anschrift]\n\nElektrohaus Beispiel\n[Anschrift des Empfängers]\n\n30.11.2026\n\nKündigung – Ratenkauf Waschtrockner 0 %\n\nSehr geehrte Damen und Herren,\n\nhiermit kündige ich den folgenden Vertrag zum nächstmöglichen Termin:\n\nVertrag: Ratenkauf Waschtrockner 0 %\nVertrags- oder Kundennummer: RK-77120\n\nZugleich widerrufe ich das Lastschriftmandat zum Vertragsende (Konto DE00 1203 0000 0000 2222 02). Bitte bestätigen Sie mir die Kündigung und das Datum des Vertragsendes schriftlich.\n\nMit freundlichen Grüßen\n\n[Ihr Name]\n",
+        "dateiname": "Kündigung Ratenkauf Waschtrockner 0 % 2026-11-30.txt",
+        "empfaenger": "Elektrohaus Beispiel\n[Anschrift des Empfängers]",
+        "hinweis": "Kündigungsfrist und Laufzeit sind beim Vertrag nicht eingetragen – bitte im Vertrag nachsehen. Platzhalter in [eckigen Klammern] ausfüllen und selbst versenden. Das Programm verschickt nichts.",
+        "text": "hiermit kündige ich den folgenden Vertrag zum nächstmöglichen Termin:\n\nVertrag: Ratenkauf Waschtrockner 0 %\nVertrags- oder Kundennummer: RK-77120\n\nZugleich widerrufe ich das Lastschriftmandat zum Vertragsende (Konto DE00 1203 0000 0000 2222 02). Bitte bestätigen Sie mir die Kündigung und das Datum des Vertragsendes schriftlich.",
+        "titel": "Kündigung Ratenkauf Waschtrockner 0 %"
+      },
+      "3": {
+        "betreff": "Kündigung – Kfz-Versicherung",
+        "brief": "[Ihr Name]\n[Ihre Anschrift]\n\nKfz-Versicherung Beispiel\n[Anschrift des Empfängers]\n\n30.11.2026\n\nKündigung – Kfz-Versicherung\n\nSehr geehrte Damen und Herren,\n\nhiermit kündige ich den folgenden Vertrag zum 31.12.2026, hilfsweise zum nächstmöglichen Termin:\n\nVertrag: Kfz-Versicherung\nVertrags- oder Kundennummer: KFZ-55-2031\n\nZugleich widerrufe ich das Lastschriftmandat zum Vertragsende (Konto DE00 2505 0180 0000 1111 01). Bitte bestätigen Sie mir die Kündigung und das Datum des Vertragsendes schriftlich.\n\nMit freundlichen Grüßen\n\n[Ihr Name]\n",
+        "dateiname": "Kündigung Kfz-Versicherung 2026-11-30.txt",
+        "empfaenger": "Kfz-Versicherung Beispiel\n[Anschrift des Empfängers]",
+        "hinweis": "Die Kündigung muss bis 30.11.2026 beim Anbieter sein. Bitte prüfen, Platzhalter in [eckigen Klammern] ausfüllen und selbst versenden – am besten so, dass der Zugang belegbar ist. Das Programm verschickt nichts.",
+        "text": "hiermit kündige ich den folgenden Vertrag zum 31.12.2026, hilfsweise zum nächstmöglichen Termin:\n\nVertrag: Kfz-Versicherung\nVertrags- oder Kundennummer: KFZ-55-2031\n\nZugleich widerrufe ich das Lastschriftmandat zum Vertragsende (Konto DE00 2505 0180 0000 1111 01). Bitte bestätigen Sie mir die Kündigung und das Datum des Vertragsendes schriftlich.",
+        "titel": "Kündigung Kfz-Versicherung"
+      },
+      "4": {
+        "betreff": "Kündigung – Hausrat und Haftpflicht",
+        "brief": "[Ihr Name]\n[Ihre Anschrift]\n\nVersicherung Muster AG\n[Anschrift des Empfängers]\n\n30.11.2026\n\nKündigung – Hausrat und Haftpflicht\n\nSehr geehrte Damen und Herren,\n\nhiermit kündige ich den folgenden Vertrag zum 30.09.2027, hilfsweise zum nächstmöglichen Termin:\n\nVertrag: Hausrat und Haftpflicht\nVertrags- oder Kundennummer: VS-1001\nMandatsreferenz: VS-1001\n\nZugleich widerrufe ich das Lastschriftmandat zum Vertragsende (Konto DE00 2505 0180 0000 1111 01). Bitte bestätigen Sie mir die Kündigung und das Datum des Vertragsendes schriftlich.\n\nMit freundlichen Grüßen\n\n[Ihr Name]\n",
+        "dateiname": "Kündigung Hausrat und Haftpflicht 2026-11-30.txt",
+        "empfaenger": "Versicherung Muster AG\n[Anschrift des Empfängers]",
+        "hinweis": "Die Kündigung muss bis 30.06.2027 beim Anbieter sein. Bitte prüfen, Platzhalter in [eckigen Klammern] ausfüllen und selbst versenden – am besten so, dass der Zugang belegbar ist. Das Programm verschickt nichts.",
+        "text": "hiermit kündige ich den folgenden Vertrag zum 30.09.2027, hilfsweise zum nächstmöglichen Termin:\n\nVertrag: Hausrat und Haftpflicht\nVertrags- oder Kundennummer: VS-1001\nMandatsreferenz: VS-1001\n\nZugleich widerrufe ich das Lastschriftmandat zum Vertragsende (Konto DE00 2505 0180 0000 1111 01). Bitte bestätigen Sie mir die Kündigung und das Datum des Vertragsendes schriftlich.",
+        "titel": "Kündigung Hausrat und Haftpflicht"
+      },
+      "5": {
+        "betreff": "Kündigung – Mobilfunk",
+        "brief": "[Ihr Name]\n[Ihre Anschrift]\n\nMobilfunk Anbieter\n[Anschrift des Empfängers]\n\n30.11.2026\n\nKündigung – Mobilfunk\n\nSehr geehrte Damen und Herren,\n\nhiermit kündige ich den folgenden Vertrag zum 24.07.2027, hilfsweise zum nächstmöglichen Termin:\n\nVertrag: Mobilfunk\nVertrags- oder Kundennummer: MOB-4711\nMandatsreferenz: MOB-4711\n\nZugleich widerrufe ich das Lastschriftmandat zum Vertragsende (Konto DE00 1203 0000 0000 2222 02). Bitte bestätigen Sie mir die Kündigung und das Datum des Vertragsendes schriftlich.\n\nMit freundlichen Grüßen\n\n[Ihr Name]\n",
+        "dateiname": "Kündigung Mobilfunk 2026-11-30.txt",
+        "empfaenger": "Mobilfunk Anbieter\n[Anschrift des Empfängers]",
+        "hinweis": "Die Kündigung muss bis 24.06.2027 beim Anbieter sein. Bitte prüfen, Platzhalter in [eckigen Klammern] ausfüllen und selbst versenden – am besten so, dass der Zugang belegbar ist. Das Programm verschickt nichts.",
+        "text": "hiermit kündige ich den folgenden Vertrag zum 24.07.2027, hilfsweise zum nächstmöglichen Termin:\n\nVertrag: Mobilfunk\nVertrags- oder Kundennummer: MOB-4711\nMandatsreferenz: MOB-4711\n\nZugleich widerrufe ich das Lastschriftmandat zum Vertragsende (Konto DE00 1203 0000 0000 2222 02). Bitte bestätigen Sie mir die Kündigung und das Datum des Vertragsendes schriftlich.",
+        "titel": "Kündigung Mobilfunk"
+      },
+      "6": {
+        "betreff": "Kündigung – Zeitung digital",
+        "brief": "[Ihr Name]\n[Ihre Anschrift]\n\nZeitung digital\n[Anschrift des Empfängers]\n\n30.11.2026\n\nKündigung – Zeitung digital\n\nSehr geehrte Damen und Herren,\n\nhiermit kündige ich den folgenden Vertrag zum nächstmöglichen Termin:\n\nVertrag: Zeitung digital\nMandatsreferenz: ZD-55\n\nZugleich widerrufe ich das Lastschriftmandat zum Vertragsende (Konto DE00 2505 0180 0000 1111 01). Bitte bestätigen Sie mir die Kündigung und das Datum des Vertragsendes schriftlich.\n\nMit freundlichen Grüßen\n\n[Ihr Name]\n",
+        "dateiname": "Kündigung Zeitung digital 2026-11-30.txt",
+        "empfaenger": "Zeitung digital\n[Anschrift des Empfängers]",
+        "hinweis": "Kündigungsfrist und Laufzeit sind beim Vertrag nicht eingetragen – bitte im Vertrag nachsehen. Platzhalter in [eckigen Klammern] ausfüllen und selbst versenden. Das Programm verschickt nichts.",
+        "text": "hiermit kündige ich den folgenden Vertrag zum nächstmöglichen Termin:\n\nVertrag: Zeitung digital\nMandatsreferenz: ZD-55\n\nZugleich widerrufe ich das Lastschriftmandat zum Vertragsende (Konto DE00 2505 0180 0000 1111 01). Bitte bestätigen Sie mir die Kündigung und das Datum des Vertragsendes schriftlich.",
+        "titel": "Kündigung Zeitung digital"
+      }
+    },
+    "schreiben": {
+      "1": {
+        "betreff": "Widerspruch gegen die Preiserhöhung ab 25.11.2026",
+        "brief": "[Ihr Name]\n[Ihre Anschrift]\n\nMobilfunk Anbieter\n[Anschrift des Empfängers]\n\n30.11.2026\n\nWiderspruch gegen die Preiserhöhung ab 25.11.2026\n\nSehr geehrte Damen und Herren,\n\nseit dem 25.11.2026 buchen Sie 44,99 € statt bisher 39,99 € ab (+5,00 € je Monat, +60,00 € im Jahr).\n\nVertrags- oder Kundennummer: MOB-4711\nMandatsreferenz: MOB-4711\nGläubiger-ID: DE00ZZZ00000099999\nVerwendungszweck: Rechnung 11/2026\nMein Konto: DE00 1203 0000 0000 2222 02\n\nEiner Preiserhöhung habe ich nicht zugestimmt; eine Mitteilung darüber liegt mir nicht vor. Ich widerspreche der Erhöhung und bitte Sie, weiter den vereinbarten Betrag von 39,99 € abzubuchen und mir den zu viel eingezogenen Betrag zu erstatten.\n\nSollten Sie an der Erhöhung festhalten, kündige ich den Vertrag hilfsweise außerordentlich zum Zeitpunkt, an dem die Erhöhung wirksam wird, ersatzweise zum nächstmöglichen Termin. Bitte bestätigen Sie mir das schriftlich.\n\nMit freundlichen Grüßen\n\n[Ihr Name]\n",
+        "dateiname": "Widerspruch Preiserhöhung 2026-11-30.txt",
+        "empfaenger": "Mobilfunk Anbieter\n[Anschrift des Empfängers]",
+        "hinweis": "Bitte prüfen, ob eine Preiserhöhung angekündigt wurde und ob ein Sonderkündigungsrecht besteht. Platzhalter in [eckigen Klammern] ausfüllen und selbst versenden. Das ist keine Rechtsberatung. Das Programm verschickt nichts.",
+        "text": "seit dem 25.11.2026 buchen Sie 44,99 € statt bisher 39,99 € ab (+5,00 € je Monat, +60,00 € im Jahr).\n\nVertrags- oder Kundennummer: MOB-4711\nMandatsreferenz: MOB-4711\nGläubiger-ID: DE00ZZZ00000099999\nVerwendungszweck: Rechnung 11/2026\nMein Konto: DE00 1203 0000 0000 2222 02\n\nEiner Preiserhöhung habe ich nicht zugestimmt; eine Mitteilung darüber liegt mir nicht vor. Ich widerspreche der Erhöhung und bitte Sie, weiter den vereinbarten Betrag von 39,99 € abzubuchen und mir den zu viel eingezogenen Betrag zu erstatten.\n\nSollten Sie an der Erhöhung festhalten, kündige ich den Vertrag hilfsweise außerordentlich zum Zeitpunkt, an dem die Erhöhung wirksam wird, ersatzweise zum nächstmöglichen Termin. Bitte bestätigen Sie mir das schriftlich.",
+        "titel": "Widerspruch Preiserhöhung"
+      },
+      "2": {
+        "betreff": "Widerspruch gegen die Lastschrift vom 26.11.2026 über 29,90 €",
+        "brief": "[Ihr Name]\n[Ihre Anschrift]\n\nFitnessstudio Hafenkante\n[Anschrift des Empfängers]\n\n30.11.2026\n\nWiderspruch gegen die Lastschrift vom 26.11.2026 über 29,90 €\n\nSehr geehrte Damen und Herren,\n\nam 26.11.2026 haben Sie 29,90 € von meinem Konto eingezogen.\n\nMandatsreferenz: FIT-0815\nGläubiger-ID: DE00ZZZ00000012345\nVerwendungszweck: Lastschrift Mitgliedsbeitrag\nMein Konto: DE00 2505 0180 0000 1111 01\n\nMir ist kein Vertrag und kein Lastschriftmandat bekannt, auf das sich dieser Einzug stützt. Ich widerspreche der Lastschrift. Bitte teilen Sie mir innerhalb von 14 Tagen mit, auf welcher Grundlage Sie abgebucht haben, und senden Sie mir eine Kopie des Mandats. Andernfalls erstatten Sie mir bitte den Betrag auf das genannte Konto.\n\nBis zur Klärung widerrufe ich vorsorglich ein etwa erteiltes Lastschriftmandat.\n\nMit freundlichen Grüßen\n\n[Ihr Name]\n",
+        "dateiname": "Widerspruch Lastschrift 2026-11-30.txt",
+        "empfaenger": "Fitnessstudio Hafenkante\n[Anschrift des Empfängers]",
+        "hinweis": "Bitte prüfen, Platzhalter in [eckigen Klammern] ausfüllen und selbst versenden. Die Lastschrift lässt sich unabhängig von diesem Schreiben bis 21.01.2027 bei der eigenen Bank zurückgeben (acht Wochen ab Belastung). Das Programm verschickt nichts.",
+        "text": "am 26.11.2026 haben Sie 29,90 € von meinem Konto eingezogen.\n\nMandatsreferenz: FIT-0815\nGläubiger-ID: DE00ZZZ00000012345\nVerwendungszweck: Lastschrift Mitgliedsbeitrag\nMein Konto: DE00 2505 0180 0000 1111 01\n\nMir ist kein Vertrag und kein Lastschriftmandat bekannt, auf das sich dieser Einzug stützt. Ich widerspreche der Lastschrift. Bitte teilen Sie mir innerhalb von 14 Tagen mit, auf welcher Grundlage Sie abgebucht haben, und senden Sie mir eine Kopie des Mandats. Andernfalls erstatten Sie mir bitte den Betrag auf das genannte Konto.\n\nBis zur Klärung widerrufe ich vorsorglich ein etwa erteiltes Lastschriftmandat.",
+        "titel": "Widerspruch Lastschrift"
+      }
+    }
   },
   "vorschau_ansicht": {
     "bereiche": [
@@ -42550,8 +48631,8 @@
     "sicher_titel": "Mit Sicherheit (Gehälter zu 90 %)"
   },
   "zu_erledigen": {
-    "alle_zeigen": null,
-    "anzahl": 4,
+    "alle_zeigen": "Alle 7 zeigen",
+    "anzahl": 7,
     "aufgaben": [
       {
         "antworten": [
@@ -42580,6 +48661,57 @@
         "ueberfaellig": false,
         "von_selbst": false,
         "wichtig": true
+      },
+      {
+        "antworten": [
+          {
+            "kennung": "ok",
+            "text": "Vertrag behalten"
+          },
+          {
+            "kennung": "schreiben",
+            "text": "Kündigung entwerfen"
+          }
+        ],
+        "art": "vertraege.frist",
+        "etikett": "Rückfrage",
+        "faellig": "bis heute",
+        "id": 5,
+        "sprung": null,
+        "text": "Kündigung zum 31.12.2026 bis 30.11.2026 möglich, sonst läuft der Vertrag bis 31.12.2027 weiter. Den Entwurf einer Kündigung gibt es beim Vertrag im Bereich Verträge. Fundstelle: Versicherungsschein, Abschnitt „Vertragsdauer“.",
+        "titel": "Kündigung: Kfz-Versicherung",
+        "ton": "info",
+        "ueberfaellig": false,
+        "von_selbst": false,
+        "wichtig": false
+      },
+      {
+        "antworten": [
+          {
+            "kennung": "ok",
+            "text": "Ist in Ordnung"
+          },
+          {
+            "kennung": "schreiben",
+            "text": "Schreiben entwerfen"
+          }
+        ],
+        "art": "waechter.neue_lastschrift",
+        "etikett": "Rückfrage",
+        "faellig": "bis 21.01.2027",
+        "id": 7,
+        "sprung": {
+          "id": 57,
+          "reiter": "buchungen",
+          "seite": "geld",
+          "text": "Buchung ansehen"
+        },
+        "text": "Am 26.11.2026 erstmals von Gemeinschaftskonto abgebucht (Mandat FIT-0815, Gläubiger-ID DE00ZZZ00000012345). Eine Lastschrift lässt sich acht Wochen lang bei der Bank zurückgeben – hier bis 21.01.2027.",
+        "titel": "Neue Lastschrift: Fitnessstudio Hafenkante 29,90 €",
+        "ton": "info",
+        "ueberfaellig": false,
+        "von_selbst": false,
+        "wichtig": false
       },
       {
         "antworten": [],
@@ -42649,12 +48781,40 @@
           {
             "kennung": "ok",
             "text": "Ist in Ordnung"
+          },
+          {
+            "kennung": "schreiben",
+            "text": "Schreiben entwerfen"
+          }
+        ],
+        "art": "waechter.preis",
+        "etikett": "Rückfrage",
+        "faellig": null,
+        "id": 6,
+        "sprung": {
+          "id": 68,
+          "reiter": "buchungen",
+          "seite": "geld",
+          "text": "Buchung ansehen"
+        },
+        "text": "44,99 € statt 39,99 € seit 25.11.2026: +5,00 € je Monat, +60,00 € im Jahr. Bei einer Preiserhöhung gibt es oft ein Sonderkündigungsrecht – bitte prüfen.",
+        "titel": "Preiserhöhung: Mobilfunk Anbieter",
+        "ton": "info",
+        "ueberfaellig": false,
+        "von_selbst": false,
+        "wichtig": false
+      },
+      {
+        "antworten": [
+          {
+            "kennung": "ok",
+            "text": "Ist in Ordnung"
           }
         ],
         "art": "erfassen.auszug_fehlt",
         "etikett": "Nachweis fehlt",
         "faellig": null,
-        "id": 5,
+        "id": 8,
         "sprung": {
           "id": null,
           "reiter": null,
@@ -42671,7 +48831,7 @@
     ],
     "leer": "Noch nichts zu entscheiden.",
     "sofort_sichtbar": 6,
-    "titel": "4 Entscheidungen",
+    "titel": "7 Entscheidungen",
     "wichtige": 1
   }
 }

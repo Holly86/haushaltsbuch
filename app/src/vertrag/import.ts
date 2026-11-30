@@ -19,7 +19,8 @@ export type Rollenname =
   | 'waehrung'
   | 'status'
   | 'mandatsreferenz'
-  | 'glaeubiger_id';
+  | 'glaeubiger_id'
+  | 'gegen_iban';
 
 /** Spalte (ab 0) je Bedeutung; null = gibt es in der Datei nicht. */
 export type Zuordnung = Record<Rollenname, number | null>;

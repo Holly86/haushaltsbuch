@@ -101,7 +101,26 @@ pub fn starten() {
             // ── P2 Monatsabschluss ──
 
             // ── P3 Verträge und Wächter ──
-
+            befehle::vertraege::vertraege_ansicht,
+            befehle::vertraege::vertrag_detail,
+            befehle::vertraege::vertrag_speichern,
+            befehle::vertraege::vertrag_loeschen,
+            befehle::vertraege::vertrag_status_setzen,
+            befehle::vertraege::vertrag_kondition_loeschen,
+            befehle::vertraege::vertrag_varianten,
+            befehle::vertraege::vertrag_zahlung_zuordnen,
+            befehle::vertraege::vertrag_zahlung_loesen,
+            befehle::vertraege::vertrag_frist_speichern,
+            befehle::vertraege::vertrag_frist_loeschen,
+            befehle::vertraege::vertrag_kuendigung_entwerfen,
+            befehle::vertraege::vertrag_frei_entscheiden,
+            befehle::vertraege::waechter_in_ordnung,
+            befehle::vertraege::waechter_schreiben,
+            befehle::vertraege::forderung_speichern,
+            befehle::vertraege::forderung_loeschen,
+            befehle::vertraege::forderung_aufgeben,
+            befehle::vertraege::forderung_eingang_zuordnen,
+            befehle::vertraege::forderung_eingang_loesen,
             // ── P4 Besitz und Energie ──
 
             // ── P5 KI und Automatik ──

@@ -1,2 +1,265 @@
 //! Befehle von P3 (siehe docs/PLAN-SCHRITT-2.md). Vertrag: app/src/vertrag/vertraege.ts.
 //! Muster: siehe befehle/mod.rs (async, `Antwort<T>`, Fehler als `Fehlermeldung`).
+//!
+//! Hier wird nichts berechnet: Listen, Tilgungsplan, Varianten und Entwürfe kommen fertig aus
+//! `kern::vertraege` und `kern::waechter`. Kein Befehl zahlt, kündigt oder verschickt etwas.
+
+use kern::schreiben::Schreiben;
+use kern::vertraege::ansicht::{
+    self, ForderungEingabe, FristEingabe, VariantenAnsicht, VariantenEingabe, VertraegeAnsicht,
+    VertragDetail, VertragEingabe,
+};
+use kern::vertraege::{self, Status, briefe, forderungen, fristen, zahlungen};
+use kern::{Fehler, waechter};
+use tauri::State;
+
+use super::Antwort;
+use crate::sitzung::Programm;
+
+#[tauri::command]
+pub async fn vertraege_ansicht(programm: State<'_, Programm>) -> Antwort<VertraegeAnsicht> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(ansicht::uebersicht(&offen.haushalt, offen.heute())?)
+}
+
+/// Einzelheiten eines Vertrags; `jahr` wählt die Jahressicht Soll/Ist.
+#[tauri::command]
+pub async fn vertrag_detail(
+    programm: State<'_, Programm>,
+    id: i64,
+    jahr: Option<i32>,
+) -> Antwort<VertragDetail> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(ansicht::detail(
+        &offen.haushalt,
+        id,
+        jahr,
+        None,
+        offen.heute(),
+    )?)
+}
+
+#[tauri::command]
+pub async fn vertrag_speichern(
+    programm: State<'_, Programm>,
+    vertrag: VertragEingabe,
+) -> Antwort<i64> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(ansicht::speichern(
+        &offen.haushalt,
+        &vertrag,
+        offen.heute(),
+    )?)
+}
+
+#[tauri::command]
+pub async fn vertrag_loeschen(programm: State<'_, Programm>, id: i64) -> Antwort<()> {
+    let stand = programm.stand();
+    Ok(vertraege::loeschen(&stand.offen()?.haushalt, id)?)
+}
+
+/// Status von Hand: `laeuft`, `gekuendigt` oder `abgezahlt`; `zum` als „31.12.2027“.
+#[tauri::command]
+pub async fn vertrag_status_setzen(
+    programm: State<'_, Programm>,
+    id: i64,
+    status: Status,
+    zum: String,
+) -> Antwort<()> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    let zum = if zum.trim().is_empty() {
+        None
+    } else {
+        Some(kern::plan::blatt::tag_lesen(&zum, "endet zum")?)
+    };
+    Ok(vertraege::status_setzen(
+        &offen.haushalt,
+        id,
+        status,
+        zum,
+        offen.heute(),
+    )?)
+}
+
+#[tauri::command]
+pub async fn vertrag_kondition_loeschen(programm: State<'_, Programm>, id: i64) -> Antwort<()> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(vertraege::kondition_loeschen(
+        &offen.haushalt,
+        id,
+        offen.heute(),
+    )?)
+}
+
+/// Varianten zum Stichtag mit eigenen Angaben neu rechnen.
+#[tauri::command]
+pub async fn vertrag_varianten(
+    programm: State<'_, Programm>,
+    id: i64,
+    eingabe: VariantenEingabe,
+) -> Antwort<VariantenAnsicht> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    let vertrag = vertraege::laden(&offen.haushalt, id)?;
+    ansicht::varianten(&offen.haushalt, &vertrag, Some(&eingabe), offen.heute())?.ok_or_else(|| {
+        Fehler::Ungueltig("Für diesen Vertrag gibt es keine Varianten mehr.".into()).into()
+    })
+}
+
+#[tauri::command]
+pub async fn vertrag_zahlung_zuordnen(
+    programm: State<'_, Programm>,
+    id: i64,
+    umsatz_id: i64,
+) -> Antwort<()> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(zahlungen::zuordnen(
+        &offen.haushalt,
+        id,
+        umsatz_id,
+        offen.heute(),
+    )?)
+}
+
+#[tauri::command]
+pub async fn vertrag_zahlung_loesen(programm: State<'_, Programm>, umsatz_id: i64) -> Antwort<()> {
+    let stand = programm.stand();
+    Ok(zahlungen::loesen(&stand.offen()?.haushalt, umsatz_id)?)
+}
+
+#[tauri::command]
+pub async fn vertrag_frist_speichern(
+    programm: State<'_, Programm>,
+    frist: FristEingabe,
+) -> Antwort<i64> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(ansicht::frist_speichern(
+        &offen.haushalt,
+        &frist,
+        offen.heute(),
+    )?)
+}
+
+#[tauri::command]
+pub async fn vertrag_frist_loeschen(programm: State<'_, Programm>, id: i64) -> Antwort<()> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(fristen::loeschen(&offen.haushalt, id, offen.heute())?)
+}
+
+/// Entwurf einer Kündigung. Verschickt wird nichts.
+#[tauri::command]
+pub async fn vertrag_kuendigung_entwerfen(
+    programm: State<'_, Programm>,
+    id: i64,
+) -> Antwort<Schreiben> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    let vertrag = vertraege::laden(&offen.haushalt, id)?;
+    Ok(briefe::kuendigung(
+        &offen.haushalt,
+        &vertrag,
+        offen.heute(),
+    )?)
+}
+
+/// Frei werdende Rate: `reserve`, `kredit` oder `frei`. Legt nur einen Planposten an.
+#[tauri::command]
+pub async fn vertrag_frei_entscheiden(
+    programm: State<'_, Programm>,
+    id: i64,
+    entscheidung: String,
+) -> Antwort<()> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(zahlungen::frei_beantworten(
+        &offen.haushalt,
+        id,
+        &entscheidung,
+        offen.heute(),
+    )?)
+}
+
+#[tauri::command]
+pub async fn waechter_in_ordnung(programm: State<'_, Programm>, id: i64) -> Antwort<()> {
+    let stand = programm.stand();
+    Ok(waechter::in_ordnung(&stand.offen()?.haushalt, id)?)
+}
+
+/// Entwurf zum Hinweis (Widerspruch, Rückforderung). Verschickt wird nichts.
+#[tauri::command]
+pub async fn waechter_schreiben(programm: State<'_, Programm>, id: i64) -> Antwort<Schreiben> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(waechter::schreiben_entwerfen(
+        &offen.haushalt,
+        id,
+        offen.heute(),
+    )?)
+}
+
+#[tauri::command]
+pub async fn forderung_speichern(
+    programm: State<'_, Programm>,
+    forderung: ForderungEingabe,
+) -> Antwort<i64> {
+    let stand = programm.stand();
+    Ok(ansicht::forderung_speichern(
+        &stand.offen()?.haushalt,
+        &forderung,
+    )?)
+}
+
+#[tauri::command]
+pub async fn forderung_loeschen(programm: State<'_, Programm>, id: i64) -> Antwort<()> {
+    let stand = programm.stand();
+    Ok(forderungen::loeschen(&stand.offen()?.haushalt, id)?)
+}
+
+/// „Kommt nicht mehr“ bzw. wieder öffnen.
+#[tauri::command]
+pub async fn forderung_aufgeben(
+    programm: State<'_, Programm>,
+    id: i64,
+    aufgegeben: bool,
+) -> Antwort<()> {
+    let stand = programm.stand();
+    Ok(forderungen::aufgeben(
+        &stand.offen()?.haushalt,
+        id,
+        aufgegeben,
+    )?)
+}
+
+#[tauri::command]
+pub async fn forderung_eingang_zuordnen(
+    programm: State<'_, Programm>,
+    id: i64,
+    umsatz_id: i64,
+) -> Antwort<()> {
+    let stand = programm.stand();
+    Ok(forderungen::eingang_zuordnen(
+        &stand.offen()?.haushalt,
+        id,
+        umsatz_id,
+    )?)
+}
+
+#[tauri::command]
+pub async fn forderung_eingang_loesen(
+    programm: State<'_, Programm>,
+    umsatz_id: i64,
+) -> Antwort<()> {
+    let stand = programm.stand();
+    Ok(forderungen::eingang_loesen(
+        &stand.offen()?.haushalt,
+        umsatz_id,
+    )?)
+}
