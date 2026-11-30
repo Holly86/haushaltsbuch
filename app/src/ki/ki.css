@@ -1,0 +1,228 @@
+/* P5 · KI und Automatik. Nur Klassen dieser Seite; alles Allgemeine steht in stil/oberflaeche.css. */
+
+.ki-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.ki-kopf__text {
+  flex: 1 1 320px;
+  font-size: 13px;
+  color: var(--text-leise);
+}
+
+.ki-kopf__kosten {
+  font-size: 12px;
+  color: var(--text-leise);
+  background: var(--flaeche-karte);
+  border: 1px solid var(--rand);
+  border-radius: 16px;
+  padding: 6px 12px;
+}
+
+.ki-reiter {
+  margin-bottom: 16px;
+}
+
+/* Umschalter vorsichtig / ausgewogen / mutig */
+.ki-wahl {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--neutral-flaeche);
+}
+
+.ki-wahl__knopf {
+  font: 500 13px var(--schrift);
+  border: 0;
+  border-radius: 8px;
+  padding: 5px 12px;
+  background: none;
+  color: var(--text-leise);
+  cursor: pointer;
+}
+
+.ki-wahl__knopf[aria-pressed='true'] {
+  font-weight: 600;
+  background: var(--flaeche-karte);
+  color: var(--text);
+}
+
+.ki-wahl__knopf:disabled {
+  cursor: not-allowed;
+}
+
+/* Tabelle der Aktionen */
+.ki-tabelle {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.ki-tabelle th {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-leise);
+  text-align: left;
+  padding: 10px 18px;
+  border-top: 1px solid var(--rand-innen);
+  border-bottom: 1px solid var(--rand-innen);
+  white-space: nowrap;
+}
+
+.ki-tabelle td {
+  padding: 9px 18px;
+  border-bottom: 1px solid var(--rand-innen);
+  vertical-align: middle;
+}
+
+.ki-tabelle th.rechts,
+.ki-tabelle td.rechts {
+  text-align: right;
+  padding-left: 8px;
+}
+
+.ki-tabelle__name {
+  font-weight: 500;
+}
+
+.ki-tabelle__notiz {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-leise);
+}
+
+.ki-auffaellig {
+  font-weight: 600;
+  color: var(--achtung);
+}
+
+.ki-tabelle .auswahl {
+  width: 100%;
+  min-width: 170px;
+}
+
+/* Was geschwärzt wird */
+.ki-marken {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 12px;
+}
+
+.ki-optionen {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ki-optionen legend {
+  padding: 0;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ki-option {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 13px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.ki-option input {
+  margin-top: 3px;
+  accent-color: var(--text);
+}
+
+.ki-abschnitt {
+  padding: 14px 18px;
+  border-top: 1px solid var(--rand-innen);
+}
+
+/* Formulare */
+.ki-felder {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ki-felder .feld small {
+  font-weight: 400;
+  color: var(--text-leise);
+  line-height: 1.45;
+}
+
+.ki-zeile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.ki-zeile .eingabe {
+  flex: 1 1 180px;
+  width: auto;
+}
+
+.ki-paar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.ki-text {
+  height: auto;
+  min-height: 96px;
+  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.ki-probe {
+  font-family: var(--schrift-fest);
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--flaeche-leise);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 0;
+}
+
+.ki-kosten {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.ki-kosten__wert {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+/* Protokoll */
+.ki-protokoll td:nth-child(5) {
+  white-space: normal;
+  min-width: 220px;
+}
+
+.ki-protokoll td {
+  white-space: nowrap;
+}
