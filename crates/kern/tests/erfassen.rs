@@ -259,13 +259,25 @@ fn kontoauszug_fehlt_nach_einstellbaren_tagen_und_erledigt_sich_mit_nachweis() {
         "test",
     )
     .unwrap();
-    assert_eq!(zu_erledigen(&h, date!(2026 - 12 - 06)).unwrap().anzahl, 0);
+    // (Danach darf „November abschließen“ erscheinen – das ist eine andere Aufgabe.)
+    assert!(
+        !zu_erledigen(&h, date!(2026 - 12 - 06))
+            .unwrap()
+            .aufgaben
+            .iter()
+            .any(|a| a.etikett == "Nachweis fehlt")
+    );
 
     // Die Grenze ist eine Einstellung des Haushalts.
     einstellungen::setzen(&h, "aufgaben.auszug_fehlt_nach_tagen", "5").unwrap();
     let v = zu_erledigen(&h, date!(2026 - 12 - 06)).unwrap();
-    assert_eq!(v.anzahl, 1);
-    assert!(v.aufgaben[0].text.contains("Nachweis bis 30.11.2026"));
+    let fehlt: Vec<_> = v
+        .aufgaben
+        .iter()
+        .filter(|a| a.etikett == "Nachweis fehlt")
+        .collect();
+    assert_eq!(fehlt.len(), 1);
+    assert!(fehlt[0].text.contains("Nachweis bis 30.11.2026"));
 }
 
 #[test]
