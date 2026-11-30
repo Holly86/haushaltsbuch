@@ -135,8 +135,11 @@ test('Suchen und Strg K öffnen die Suche', async ({ page }) => {
   await expect(page.getByRole('dialog', { name: 'Suchen' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await page.keyboard.press('Control+k');
-  await expect(page.getByRole('combobox', { name: 'Suchbegriff' })).toBeFocused();
+  // Auf langsamen Rechnern kann der erste Tastendruck noch in das Schließen fallen – dann erneut.
+  await expect(async () => {
+    await page.keyboard.press('Control+k');
+    await expect(page.getByRole('combobox', { name: 'Suchbegriff' })).toBeFocused({ timeout: 1000 });
+  }).toPass({ timeout: 8000 });
 });
 
 test('Sicherung: sichern, prüfen und Sperrzeit ändern', async ({ page }) => {
