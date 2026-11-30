@@ -237,3 +237,275 @@ test('nur zum Ansehen: Ändern wird mit klarem Text abgelehnt', async ({ page })
   await page.keyboard.press('Enter');
   await expect(page.getByRole('alert')).toContainText('nur zum Ansehen');
 });
+
+// ── Schritt 2 · P1 Planen: Rücklagen, Was wäre wenn, Ziele ──
+
+async function oeffneReiter(page: Page, reiter: string, warteAuf: string) {
+  await oeffneSeite(page, `plan&reiter=${encodeURIComponent(reiter)}`);
+  await page.locator(warteAuf).first().waitFor();
+}
+
+const oeffneRuecklagen = (page: Page) => oeffneReiter(page, 'rücklagen', '.topf-tabelle');
+const oeffneWasWaere = (page: Page) => oeffneReiter(page, 'was-wäre-wenn', '.szenario-zeile');
+const oeffneZiele = (page: Page) => oeffneReiter(page, 'ziele', '[data-ziel]');
+
+test.describe('Bildvergleich Planen', () => {
+  test('ruecklagen', async ({ page }) => {
+    await oeffneRuecklagen(page);
+    await page.mouse.move(700, 895);
+    await expect(page).toHaveScreenshot('ruecklagen.png', { fullPage: true });
+  });
+
+  test('ruecklagen-panel', async ({ page }) => {
+    await oeffneRuecklagen(page);
+    await page.getByRole('button', { name: 'Urlaub Sommer 2027' }).click();
+    await page.locator('[data-seitenpanel]').getByLabel('Name', { exact: true }).waitFor();
+    await page.mouse.move(400, 895);
+    await expect(page).toHaveScreenshot('ruecklagen-panel.png');
+  });
+
+  test('was-waere-wenn', async ({ page }) => {
+    await oeffneWasWaere(page);
+    await page.getByRole('button', { name: 'Prüfen' }).click();
+    await page.locator('.leisten-variante').first().waitFor();
+    await page.mouse.move(700, 5);
+    await expect(page).toHaveScreenshot('was-waere-wenn.png', { fullPage: true });
+  });
+
+  test('was-waere-wenn-szenario-dunkel', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await oeffneWasWaere(page);
+    await page.locator('.szenario-zeile').click();
+    await page.locator('[data-szenario-wirkung]').waitFor();
+    await page.mouse.move(400, 895);
+    await expect(page).toHaveScreenshot('was-waere-wenn-szenario-dunkel.png');
+  });
+
+  test('ziele', async ({ page }) => {
+    await oeffneZiele(page);
+    await page.mouse.move(700, 5);
+    await expect(page).toHaveScreenshot('ziele.png', { fullPage: true });
+  });
+});
+
+test('Plan: vier Reiter, Adresse wählt den Reiter, Wechsel mit der Tastatur', async ({ page }) => {
+  await oeffnePlan(page);
+  const reiter = page.getByRole('tab');
+  await expect(reiter).toHaveText(['Monatsblatt', 'Rücklagen', 'Was wäre wenn', 'Ziele']);
+  await expect(page.getByRole('tab', { name: 'Monatsblatt' })).toHaveAttribute('aria-selected', 'true');
+  await page.getByRole('tab', { name: 'Rücklagen' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.topf-tabelle')).toBeVisible();
+  await page.getByRole('tab', { name: 'Ziele' }).click();
+  await expect(page.getByRole('region', { name: 'Sparziele' })).toBeVisible();
+  // Sprung-Knopf „Rücklagen →“ führt zum Reiter Rücklagen.
+  await page.getByRole('region', { name: 'Sparziele' }).getByRole('button', { name: 'Rücklagen →' }).click();
+  await expect(page.locator('.topf-tabelle')).toBeVisible();
+  await oeffneWasWaere(page);
+  await expect(page.getByRole('tab', { name: 'Was wäre wenn' })).toHaveAttribute('aria-selected', 'true');
+});
+
+test('gleiche Zahl = gleicher Wert: Rücklagen, Ziele, Vorschau und Start', async ({ page }) => {
+  const alle: Record<string, Set<string>> = {};
+  const merken = (gefunden: Record<string, string[]>) => {
+    for (const [name, texte] of Object.entries(gefunden)) {
+      const menge = (alle[name] ??= new Set());
+      texte.forEach((text) => menge.add(text));
+    }
+  };
+  await oeffneSeite(page, 'start');
+  const start = await kennzahlen(page);
+  merken(start);
+  await oeffneRuecklagen(page);
+  const ruecklagen = await kennzahlen(page);
+  merken(ruecklagen);
+  // Frei bis zum nächsten Eingang: dieselbe Kennzahl wie auf dem Start.
+  expect(ruecklagen['frei_bis_eingang']?.[0]).toBeTruthy();
+  expect(ruecklagen['frei_bis_eingang']?.[0]).toBe(start['frei_bis_eingang']?.[0]);
+  expect(ruecklagen['ruecklagen_gebunden']?.[0]).toBe('3.328,40 €');
+  // Im Seitenpanel jedes Topfs stehen dieselben Zahlen wie in der Tabelle.
+  for (const name of ['Kfz-Versicherung', 'Urlaub Sommer 2027', 'Notgroschen', 'Neue Waschmaschine']) {
+    await page.getByRole('button', { name, exact: true }).click();
+    await page.locator('[data-seitenpanel] .rechenweg').first().waitFor();
+    merken(await kennzahlen(page));
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name, exact: true })).toBeFocused();
+  }
+  // „Wie gerechnet?“ der Summe: die vier Töpfe.
+  await page.getByRole('button', { name: 'Wie gerechnet?' }).first().click();
+  const panel = page.locator('[data-seitenpanel]');
+  await expect(panel.locator('.rechenweg li')).toHaveCount(5);
+  merken(await kennzahlen(page));
+  await page.keyboard.press('Escape');
+
+  await oeffneZiele(page);
+  const ziele = await kennzahlen(page);
+  merken(ziele);
+  expect(ziele['ruecklage:2:reserviert']?.[0]).toBe(ruecklagen['ruecklage:2:reserviert']?.[0]);
+  await page.getByRole('button', { name: 'November 2026' }).click();
+  await expect(page.locator('[data-seitenpanel] .rechenweg')).toHaveCount(3);
+  merken(await kennzahlen(page));
+  await page.keyboard.press('Escape');
+
+  // Geld › Vorschau zeigt, was zweckgebunden ist – dieselbe Zahl.
+  await oeffneVorschau(page);
+  const vorschau = await kennzahlen(page);
+  merken(vorschau);
+  expect(vorschau['ruecklagen_gebunden']?.[0]).toBe(ruecklagen['ruecklagen_gebunden']?.[0]);
+  const frei = page.getByRole('region', { name: 'Kennzahlen' });
+  await expect(frei).toContainText('zweckgebunden: Notgroschen');
+  await page.getByLabel('Konto', { exact: true }).selectOption({ label: 'Tagesgeld' });
+  merken(await kennzahlen(page));
+  await page.getByRole('button', { name: 'Rücklagen →' }).click();
+  await expect(page.locator('.topf-tabelle')).toBeVisible();
+
+  // Was wäre wenn: „heute geplant“ sind die echten Kennzahlen, „im Szenario“ eigene.
+  await oeffneWasWaere(page);
+  await page.locator('.szenario-zeile').click();
+  await page.locator('[data-szenario-wirkung]').waitFor();
+  const szenario = await kennzahlen(page);
+  merken(szenario);
+  expect(szenario['frei_bis_eingang']?.[0]).toBe(start['frei_bis_eingang']?.[0]);
+  expect(szenario['szenario:1:frei_bis_eingang']?.[0]).toBe('300,71 €');
+
+  for (const [name, texte] of Object.entries(alle)) {
+    expect([...texte], `Kennzahl „${name}“ hat überall denselben Text`).toHaveLength(1);
+  }
+});
+
+test('Rücklagen: Stand je Topf, Seitenpanel mit weißen Feldern, neu anlegen', async ({ page }) => {
+  await oeffneRuecklagen(page);
+  const tabelle = page.locator('.topf-tabelle');
+  await expect(tabelle.getByRole('row', { name: /Urlaub Sommer 2027/ })).toContainText('Zuführung reicht nicht');
+  await expect(tabelle.getByRole('row', { name: /Urlaub Sommer 2027/ })).toContainText('225,00 €');
+  await expect(tabelle.getByRole('row', { name: /Kfz-Versicherung/ })).toContainText('15.12.2026');
+  await expect(tabelle.getByRole('row', { name: /Notgroschen/ })).toContainText('ohne Termin');
+  // Kein roter Hauptknopf nötig; Rot bleibt für „Achtung“.
+  expect(await page.locator('.knopf--haupt:visible').count()).toBe(0);
+
+  await page.getByRole('button', { name: 'Neue Waschmaschine' }).click();
+  const panel = page.locator('[data-seitenpanel]');
+  const ziel = panel.getByLabel('Ziel in € (leer = ohne Ziel)');
+  await expect(ziel).toHaveValue('700,00');
+  expect(await ziel.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(255, 255, 255)');
+  await expect(panel.getByLabel('Fällig am (leer = ohne Termin)')).toHaveValue('31.03.2027');
+  await expect(panel.getByLabel('Schon reserviert in € (Stand heute)')).toHaveValue('350,00');
+  await expect(panel.getByText('Nötig je Einzahltermin')).toBeVisible();
+  await expect(tabelle).toBeVisible();
+  // Zahlung aus der Rücklage zuordnen (in der Vorschau nur nachgespielt).
+  await panel.getByRole('button', { name: 'Aus Rücklage bezahlt' }).first().click();
+  await expect(panel.getByRole('status')).toContainText('Vorschau');
+  // Löschen fragt in der Mitte nach.
+  await panel.getByRole('button', { name: 'Löschen' }).click();
+  const frage = page.getByRole('dialog');
+  await expect(frage).toContainText('gilt wieder als frei');
+  await frage.getByRole('button', { name: 'Abbrechen' }).click();
+  await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+
+  await page.getByRole('button', { name: '+ Rücklage' }).click();
+  await expect(panel.getByRole('heading', { name: 'Neue Rücklage' })).toBeVisible();
+  await panel.getByRole('button', { name: 'Rücklage anlegen' }).click();
+  // Ohne Namen wird nicht gespeichert (Pflichtfeld).
+  await expect(panel.getByRole('status')).toHaveCount(0);
+  await panel.getByLabel('Name', { exact: true }).fill('Fahrrad');
+  await panel.getByLabel('Wofür').selectOption({ label: 'Anschaffung' });
+  await panel.getByRole('button', { name: 'Rücklage anlegen' }).click();
+  await expect(panel.getByRole('status')).toContainText('Vorschau');
+});
+
+test('Was wäre wenn: Leisten mit Ampel und Rechenweg, Szenario mit Wirkung in Sätzen', async ({ page }) => {
+  await oeffneWasWaere(page);
+  // Leisten wir uns das? – drei Varianten wie im Entwurf.
+  await page.getByRole('button', { name: 'Prüfen' }).click();
+  const varianten = page.locator('.leisten-variante');
+  await expect(varianten).toHaveCount(3);
+  await expect(varianten.nth(0)).toContainText('Einmalig am 05.12.');
+  await expect(varianten.nth(0)).toContainText('nicht tragbar');
+  await expect(varianten.nth(0).getByRole('button', { name: 'Als Plan übernehmen' })).toHaveCount(0);
+  await expect(varianten.nth(1)).toContainText('Einmalig ab 15.12.');
+  await expect(varianten.nth(1)).toContainText('tragbar, aber knapp');
+  await expect(varianten.nth(2)).toContainText('12 Raten ohne Zinsen');
+  await varianten.nth(0).getByRole('button', { name: 'Wie gerechnet?' }).click();
+  await expect(varianten.nth(0).locator('.rechenweg')).toContainText('zweckgebunden: Notgroschen');
+  await expect(varianten.nth(0).locator('.rechenweg')).toContainText('Mindestreserve');
+  // Übernehmen nur nach Rückfrage in der Mitte.
+  await varianten.nth(2).getByRole('button', { name: 'Als Plan übernehmen' }).click();
+  await expect(page.getByRole('dialog')).toContainText('Bezahlt wird dadurch nichts');
+  await page.getByRole('dialog').getByRole('button', { name: 'Abbrechen' }).click();
+
+  // Gespeichertes Szenario: Wirkung in Sätzen, Herkunft „simuliert“.
+  const zeile = page.locator('.szenario-zeile');
+  await expect(zeile).toContainText('Gehalt später, mehr sparen');
+  await expect(zeile).toContainText('„Frei bis zum nächsten Eingang“ sinkt von 656,41 € auf 300,71 €.');
+  await expect(zeile).toContainText('Engpass entsteht');
+  await expect(zeile).toContainText('simuliert');
+  await zeile.click();
+  const panel = page.locator('[data-seitenpanel]');
+  await expect(panel.getByLabel('Name des Szenarios')).toHaveValue('Gehalt später, mehr sparen');
+  await expect(panel).toContainText('Gehalt Lena: Der nächste Termin kommt 10 Tage später');
+  const gemeinschaft = panel.locator('[data-wirkung="1"]');
+  await expect(gemeinschaft).toContainText('Gemeinschaftskonto');
+  await expect(gemeinschaft).toContainText('−138,15 €');
+  await gemeinschaft.getByRole('button', { name: 'Wie gerechnet?' }).click();
+  await expect(gemeinschaft.locator('.rechenweg')).toHaveCount(3);
+  await expect(panel).toContainText('25.12. · Girokonto Lena · simuliert');
+  // Übernehmen fragt ausdrücklich nach.
+  await panel.getByRole('button', { name: 'In den Plan übernehmen' }).click();
+  await expect(page.getByRole('dialog')).toContainText('in den echten Plan eingetragen');
+  await page.getByRole('dialog').getByRole('button', { name: 'Abbrechen' }).click();
+  // Änderung hinzufügen: Formular je Art; gerechnet wird nur im Programm.
+  await panel.getByRole('button', { name: '+ Änderung' }).click();
+  await panel.getByLabel('Art der Änderung').selectOption({ label: 'Einmalige Ausgabe oder Einnahme' });
+  await expect(panel.getByLabel('Wofür')).toBeVisible();
+  await expect(panel.getByLabel('Am', { exact: true })).toHaveValue('30.11.2026');
+  await panel.getByLabel('Art der Änderung').selectOption({ label: 'Jeden Monat zusätzlich sparen' });
+  await expect(panel.getByLabel('Auf Konto')).toBeVisible();
+  await panel.getByLabel('Art der Änderung').selectOption({ label: 'Ein Posten fällt weg' });
+  await panel.getByLabel('nur in diesem einen Monat').check();
+  await expect(panel.getByLabel('In diesem Monat')).toBeVisible();
+  await panel.getByRole('button', { name: 'Hinzufügen und rechnen' }).click();
+  await expect(panel.getByRole('alert')).toContainText('Neu gerechnet wird nur im Programm');
+  await page.keyboard.press('Escape');
+  await expect(zeile).toBeFocused();
+
+  // Neues Szenario: beginnt mit dem Formular für die erste Änderung.
+  await page.getByRole('button', { name: '+ Szenario' }).click();
+  await expect(panel.getByRole('heading', { name: 'Neues Szenario' })).toBeVisible();
+  await expect(panel.getByLabel('Tage später (mit Minus: früher)')).toHaveValue('30');
+  await expect(panel.getByRole('button', { name: 'Szenario speichern' })).toBeDisabled();
+});
+
+test('Ziele: Sparziele mit Zieldatum, Notfallreserve in Monaten, Verlauf mit Herkunft', async ({ page }) => {
+  await oeffneZiele(page);
+  const notfall = page.locator('[data-notfall]');
+  await expect(notfall).toContainText('0,5 Monate');
+  await expect(notfall).toContainText('Ziel: 3 Monate');
+  await notfall.getByRole('button', { name: 'Wie gerechnet?' }).click();
+  const panel = page.locator('[data-seitenpanel]');
+  await expect(panel).toContainText('Kfz-Versicherung (jährlich) (412,80 € jährlich, Monatsanteil)');
+  await page.keyboard.press('Escape');
+  const urlaub = page.locator('[data-ziel="2"]');
+  await expect(urlaub).toContainText('Mit 150,00 € im Monat erreicht am 01.11.2027.');
+  const verlauf = page.getByRole('region', { name: 'Vermögen und Schulden je Monatsende' });
+  await expect(verlauf.getByRole('row', { name: /Oktober 2026/ })).toContainText('gebucht');
+  await expect(verlauf.getByRole('row', { name: /Dezember 2026/ })).toContainText('erwartet');
+});
+
+test('Planen läuft bei 900 px nicht seitlich über, auch mit Panel', async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 800 });
+  await oeffneRuecklagen(page);
+  await ohneUeberlauf(page, 'rücklagen');
+  await page.getByRole('button', { name: 'Notgroschen' }).click();
+  await page.locator('[data-seitenpanel]').waitFor();
+  await ohneUeberlauf(page, 'rücklagen mit Panel');
+  await oeffneWasWaere(page);
+  await page.getByRole('button', { name: 'Prüfen' }).click();
+  await page.locator('.leisten-variante').first().waitFor();
+  await ohneUeberlauf(page, 'was wäre wenn');
+  await page.locator('.szenario-zeile').click();
+  await page.locator('[data-szenario-wirkung]').waitFor();
+  await ohneUeberlauf(page, 'szenario');
+  await oeffneZiele(page);
+  await ohneUeberlauf(page, 'ziele');
+});

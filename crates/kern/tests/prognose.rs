@@ -118,10 +118,11 @@ fn fall_20_startwert_der_vorschau_ist_der_kontostand() {
     let direkt = prognose::frei_bis_eingang(&p, None).kennzahl;
     assert_eq!(*auf_start, direkt);
     assert_eq!(ansicht.bereiche[0].frei, direkt);
-    assert_eq!(auf_start.betrag.text, "4.359,21 €");
+    // Schritt 2 (P1): 4.359,21 € abzüglich 3.702,80 € in Rücklagen (Stand 14.12.) = 656,41 €.
+    assert_eq!(auf_start.betrag.text, "656,41 €");
     assert_eq!(
         auf_start.untertitel.as_deref(),
-        Some("bis Gehalt Lena am 15.12. · tiefster Stand am 14.12.")
+        Some("bis Gehalt Lena am 15.12. · am wenigsten frei am 14.12.")
     );
     // Der Rechenweg geht auf.
     for b in &ansicht.bereiche {
@@ -804,7 +805,7 @@ fn engpass_im_beispielhaushalt_mit_umbuchungsvorschlag_und_aufgabe() {
     // Die Summe „frei“ ändert sich durch die Umbuchung nicht.
     assert_eq!(
         prognose::frei_bis_eingang(&p, None).kennzahl.betrag.text,
-        "4.359,21 €"
+        "656,41 €"
     );
 }
 

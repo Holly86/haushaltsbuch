@@ -1,4 +1,4 @@
-// Vertrag von AP5 (docs/PLAN-SCHRITT-1.md). Gegenstück: app/src-tauri/src/befehle/plan.rs.
+// Vertrag von AP5 (docs/PLAN-SCHRITT-1.md) und P1 Planen (docs/PLAN-SCHRITT-2.md). Gegenstück: app/src-tauri/src/befehle/plan.rs.
 // Muster je Befehl:  befehl_name: { args: { feld: Typ } | undefined; antwort: Typ };
 // Beträge immer als BetragAnzeige (aus '../vertrag'), nie als Kommazahl.
 // Eingaben (Betrag, Datum) gehen als Text in deutscher Schreibweise an den Kern; gelesen wird dort.
@@ -194,6 +194,8 @@ export interface VorschauBereich {
   heute: Kennzahl;
   frei: Kennzahl;
   niedrigster: Kennzahl;
+  /** Heute in Rücklagen gebunden (dieselbe Kennzahl wie in Plan › Rücklagen); null, wenn nichts gebunden ist. */
+  zweckgebunden: Kennzahl | null;
   diagramm: Diagramm;
   tage: TagPunkt[];
   monate: MonatPunkt[];
@@ -234,7 +236,276 @@ export interface LiquiditaetAnsicht {
   konten: KontoUeberblick[];
 }
 
+// ── Schritt 2 · P1 Planen (docs/PLAN-SCHRITT-2.md) ──
+
+export type Ampelfarbe = 'gut' | 'achtung' | 'neutral';
+
+// Plan › Rücklagen
+
+export interface TopfZeile {
+  id: number;
+  name: string;
+  /** „Jahreszahlung“, „Urlaub“ … */
+  art: string;
+  konto: string;
+  ziel: BetragAnzeige | null;
+  /** „15.12.2026“ oder „ohne Termin“ */
+  faellig: string;
+  reserviert: Kennzahl;
+  /** null bei Töpfen ohne Ziel. */
+  fehlt: Kennzahl | null;
+  /** Nötiger Betrag je verbleibendem Einzahltermin. */
+  je_termin: Kennzahl | null;
+  /** „34,40 € am 1.“ oder „keine“ */
+  zufuehrung: string;
+  /** „im Plan“, „Ziel erreicht“, „Zuführung reicht nicht“ … */
+  stand: string;
+  zustand: Ampelfarbe;
+  /** Anteil des Ziels in Tausendsteln (für den Balken). */
+  fortschritt_promille: number;
+}
+
+export interface KontoDeckung {
+  konto_id: number;
+  konto: string;
+  gebunden: Kennzahl;
+  kontostand: BetragAnzeige;
+  kontostand_schluessel: string;
+  gedeckt: boolean;
+  hinweis: string;
+}
+
+export interface TopfAuswahl {
+  konten: Wahl[];
+  /** Feste geplante Ausgaben, die aus einem Topf bezahlt werden können. */
+  posten: Wahl[];
+  arten: { wert: string; text: string }[];
+}
+
+export interface RuecklagenAnsicht {
+  leer: boolean;
+  gebunden: Kennzahl;
+  /** „Frei bis zum nächsten Eingang“ – dieselbe Kennzahl wie auf dem Start; null ohne Plan. */
+  frei: Kennzahl | null;
+  toepfe: TopfZeile[];
+  konten: KontoDeckung[];
+  auswahl: TopfAuswahl;
+  heute: string;
+  hinweis: string;
+}
+
+/** Eine Rücklage, wie das Formular sie zeigt und zurückgibt. Beträge und Datum als Text. */
+export interface TopfEingabe {
+  /** null = neue Rücklage */
+  id: number | null;
+  name: string;
+  art: string;
+  konto_id: number;
+  /** leer = ohne Ziel */
+  ziel: string;
+  /** leer = ohne Termin */
+  faellig: string;
+  /** leer = keine Zuführung */
+  zufuehrung: string;
+  zufuehrung_tag: number;
+  planposten_id: number | null;
+  /** Was heute reserviert ist. */
+  reserviert: string;
+}
+
+export interface ZahlungZeile {
+  umsatz_id: number;
+  datum: string;
+  konto: string;
+  text: string;
+  betrag: BetragAnzeige;
+  /** Von selbst zugeordnet, weil die Buchung die verknüpfte geplante Ausgabe erfüllt. */
+  automatisch: boolean;
+}
+
+export interface TopfAngaben {
+  eingabe: TopfEingabe;
+  zeile: TopfZeile;
+  zahlungen: ZahlungZeile[];
+  moeglich: ZahlungZeile[];
+}
+
+// Plan › Was wäre wenn
+
+export type AenderungArt = 'verschieben' | 'ausblenden' | 'betrag' | 'sparrate' | 'einmalig';
+
+/** Eine Änderung eines Szenarios. Je nach `art` zählen andere Felder; gelesen wird im Kern. */
+export interface AenderungEingabe {
+  art: AenderungArt;
+  posten_id: number | null;
+  konto_id: number | null;
+  /** Nur Sparrate: Zielkonto (null = das Geld bleibt auf dem Konto). */
+  gegenkonto_id: number | null;
+  /** Nur Verschieben: so viele Tage später (negativ: früher). */
+  tage: number | null;
+  /** „2027-03“ – ab diesem Monat. */
+  monat: string;
+  /** Nur Ausblenden: nur in diesem Monat. */
+  nur_monat: boolean;
+  betrag: string;
+  /** Nur Einmalig: „05.12.2026“ */
+  datum: string;
+  name: string;
+  /** Nur Einmalig: Es kommt Geld. */
+  einnahme: boolean;
+}
+
+export interface SzenarioEingabe {
+  /** null = noch nicht gespeichert */
+  id: number | null;
+  name: string;
+  aenderungen: AenderungEingabe[];
+}
+
+export interface KontoWirkung {
+  /** null = Haushaltskonten zusammen */
+  konto_id: number | null;
+  name: string;
+  niedrigster_vorher: Kennzahl;
+  niedrigster_nachher: Kennzahl;
+  frei_vorher: Kennzahl;
+  frei_nachher: Kennzahl;
+  /** leer ohne Engpass */
+  engpass_vorher: string;
+  engpass_nachher: string;
+  geaendert: boolean;
+}
+
+export interface SimulierteZahlung {
+  datum: string;
+  text: string;
+  konto: string;
+  betrag: BetragAnzeige;
+  /** „simuliert“ */
+  herkunft: string;
+}
+
+export interface SzenarioErgebnis {
+  /** Je Änderung ein Satz, in der Reihenfolge der Eingabe. */
+  aenderungen: string[];
+  saetze: string[];
+  bewertung: string;
+  zustand: 'engpass' | 'achtung' | 'gut' | 'neutral';
+  wirkung: KontoWirkung[];
+  zahlungen: SimulierteZahlung[];
+}
+
+export interface GespeichertesSzenario {
+  eingabe: SzenarioEingabe;
+  ergebnis: SzenarioErgebnis;
+}
+
+export interface LeistenEingabe {
+  was: string;
+  betrag: string;
+  termin: string;
+  konto_id: number;
+  /** 0 oder 1 = einmalig; ab 2 wird auch der Kauf auf Raten geprüft. */
+  raten: number;
+}
+
+export interface LeistenVariante {
+  kennung: 'einmalig' | 'spaeter' | 'raten';
+  titel: string;
+  ampel: 'gut' | 'achtung' | 'nein';
+  pille: string;
+  text: string;
+  spielraum: Kennzahl | null;
+  uebernehmbar: boolean;
+}
+
+export interface LeistenErgebnis {
+  titel: string;
+  varianten: LeistenVariante[];
+  hinweis: string;
+}
+
+export interface SzenarienAnsicht {
+  /** Ohne Planposten gibt es nichts durchzuspielen. */
+  leer: boolean;
+  gespeichert: GespeichertesSzenario[];
+  auswahl: { konten: Wahl[]; posten: Wahl[]; monate: { wert: string; text: string }[] };
+  /** Vorbelegung für „Leisten wir uns das?“. */
+  leisten: LeistenEingabe;
+  heute: string;
+  hinweis: string;
+}
+
+// Plan › Ziele
+
+export interface Sparziel {
+  topf_id: number;
+  name: string;
+  ziel: BetragAnzeige;
+  reserviert: Kennzahl;
+  fortschritt_promille: number;
+  mit_zufuehrung: string;
+  /** leer, wenn es nichts zu sagen gibt */
+  mit_tragbarer_rate: string;
+  zustand: Ampelfarbe;
+}
+
+export interface Notfall {
+  reserve: Kennzahl;
+  notwendig: Kennzahl;
+  /** „4,3 Monate“ – leer ohne notwendige Ausgaben im Plan. */
+  reichweite: string;
+  ziel: string;
+  zustand: Ampelfarbe;
+  hinweis: string;
+}
+
+export interface VerlaufZeile {
+  monat: string;
+  stichtag: string;
+  guthaben: Kennzahl;
+  schulden: Kennzahl;
+  vermoegen: Kennzahl;
+  /** „gebucht“ oder „erwartet“ */
+  herkunft: string;
+  guthaben_promille: number;
+  schulden_promille: number;
+}
+
+export interface ZieleAnsicht {
+  tragbare_rate: Kennzahl | null;
+  ziele: Sparziel[];
+  notfall: Notfall;
+  verlauf: VerlaufZeile[];
+  verlauf_hinweis: string;
+}
+
 export interface PlanBefehle {
+  // P1 · Rücklagen
+  plan_ruecklagen: { args: undefined; antwort: RuecklagenAnsicht };
+  plan_topf: { args: { id: number }; antwort: TopfAngaben };
+  /** Antwort: Nummer der Rücklage. */
+  plan_topf_speichern: { args: { topf: TopfEingabe }; antwort: number };
+  plan_topf_loeschen: { args: { id: number }; antwort: null };
+  /** Von Hand hineinlegen oder herausnehmen – ohne Buchung. */
+  plan_topf_von_hand: { args: { id: number; betrag: string; entnehmen: boolean }; antwort: null };
+  /** Die Buchung wurde aus der Rücklage bezahlt: löst die Bindung genau einmal. */
+  plan_topf_zahlung_zuordnen: { args: { id: number; umsatzId: number }; antwort: null };
+  plan_topf_zahlung_loesen: { args: { umsatzId: number }; antwort: null };
+  // P1 · Was wäre wenn
+  plan_szenarien: { args: undefined; antwort: SzenarienAnsicht };
+  /** Rechnet durch, ändert nichts. */
+  plan_szenario_rechnen: { args: { szenario: SzenarioEingabe }; antwort: SzenarioErgebnis };
+  /** Speichert das Szenario; der Plan bleibt unverändert. Antwort: seine Nummer. */
+  plan_szenario_speichern: { args: { szenario: SzenarioEingabe }; antwort: number };
+  plan_szenario_loeschen: { args: { id: number }; antwort: null };
+  /** Ausdrückliche Übernahme in den Plan. */
+  plan_szenario_uebernehmen: { args: { id: number }; antwort: null };
+  plan_leisten: { args: { eingabe: LeistenEingabe }; antwort: LeistenErgebnis };
+  plan_leisten_uebernehmen: { args: { eingabe: LeistenEingabe; variante: string }; antwort: null };
+  // P1 · Ziele
+  plan_ziele: { args: undefined; antwort: ZieleAnsicht };
+  // Schritt 1 · AP5
   /** Monatsblatt; monat „2026-11“ oder null für den laufenden Monat. */
   plan_monatsblatt: { args: { monat: string | null }; antwort: Monatsblatt };
   plan_posten: { args: { id: number; monat: string }; antwort: PostenAngaben };

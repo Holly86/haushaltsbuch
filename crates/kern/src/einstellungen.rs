@@ -114,7 +114,41 @@ pub const DEFINITIONEN: &[Definition] = &[
         geheim: false,
     },
     // ── P1 Planen ──
-
+    Definition {
+        schluessel: "plan.knapp_unter_cent",
+        titel: "Anschaffung gilt als knapp unter",
+        hinweis: "Bleibt nach einer Anschaffung am knappsten Tag weniger als dieser Betrag (in Cent) frei, zeigt „Leisten wir uns das?“ Gelb statt Grün.",
+        standard: "50000",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "plan.ruecklage_warnen_tage",
+        titel: "Rücklage: erinnern vor Fälligkeit",
+        hinweis: "So viele Tage vor der Fälligkeit erinnert „Zu erledigen“, wenn eine Rücklage mit ihrer Zuführung das Ziel nicht erreicht.",
+        standard: "60",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "plan.schaetzung_monate",
+        titel: "Ausgaben ohne Budget schätzen aus",
+        hinweis: "Durchschnitt der letzten vollen Monate (mindestens zwei müssen vorliegen) für wechselnde Ausgaben ohne Budget. 0 heißt: nicht schätzen.",
+        standard: "3",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "plan.notwendige_budgets",
+        titel: "Notwendige Budgets",
+        hinweis: "Kennungen der Kategorien, deren Budgets zu den notwendigen Ausgaben zählen (für die Reichweite der Notfallreserve), mit Komma getrennt. Feste Ausgaben zählen immer.",
+        standard: "lebensmittel,wohnen,energie,mobilitaet,gesundheit,kinder",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "plan.notfall_ziel_monate",
+        titel: "Notfallreserve: Ziel",
+        hinweis: "So viele Monate soll die Notfallreserve die notwendigen Ausgaben decken.",
+        standard: "3",
+        geheim: false,
+    },
     // ── P2 Monatsabschluss ──
     Definition {
         schluessel: "abschluss.beleg_ab_cent",

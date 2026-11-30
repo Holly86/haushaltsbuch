@@ -97,7 +97,21 @@ pub fn starten() {
             // ── Schritt 2 · AP0 ──
             befehle::schreiben::schreiben_speichern,
             // ── P1 Planen ──
-
+            befehle::plan::plan_ruecklagen,
+            befehle::plan::plan_topf,
+            befehle::plan::plan_topf_speichern,
+            befehle::plan::plan_topf_loeschen,
+            befehle::plan::plan_topf_von_hand,
+            befehle::plan::plan_topf_zahlung_zuordnen,
+            befehle::plan::plan_topf_zahlung_loesen,
+            befehle::plan::plan_szenarien,
+            befehle::plan::plan_szenario_rechnen,
+            befehle::plan::plan_szenario_speichern,
+            befehle::plan::plan_szenario_loeschen,
+            befehle::plan::plan_szenario_uebernehmen,
+            befehle::plan::plan_leisten,
+            befehle::plan::plan_leisten_uebernehmen,
+            befehle::plan::plan_ziele,
             // ── P2 Monatsabschluss ──
             befehle::abschluss::abschluss_ansicht,
             befehle::abschluss::abschluss_abschliessen,

@@ -1,0 +1,253 @@
+/* Stile von P1 Planen (Schritt 2): Rücklagen, „Was wäre wenn“, „Leisten wir uns das?“, Ziele.
+   Benutzt nur die Namen aus farben-und-masse.css und die zwei Linienfarben aus plan.css. */
+
+/* ---------- Rücklagen ---------- */
+
+.topf-tabelle tbody tr[data-gewaehlt='true'] td,
+.topf-tabelle tbody tr[data-gewaehlt='true'] th {
+  background: var(--flaeche-gewaehlt);
+}
+
+.topf-art {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-leise);
+}
+
+/* Fortschritt zum Ziel: schmaler Balken unter der Zahl. */
+.topf-balken {
+  display: block;
+  height: 4px;
+  margin-top: 5px;
+  margin-left: auto;
+  width: 96px;
+  max-width: 100%;
+  border-radius: 2px;
+  background: var(--neutral-flaeche);
+  overflow: hidden;
+}
+
+.topf-balken i {
+  display: block;
+  height: 100%;
+  background: var(--punkt-gut);
+}
+
+.topf-balken--breit {
+  width: 100%;
+  height: 6px;
+  margin: 2px 0;
+  border-radius: 3px;
+}
+
+.topf-von-hand {
+  width: 110px;
+  height: 36px;
+  font-size: 13px;
+}
+
+/* ---------- Leisten wir uns das? ---------- */
+
+.leisten-formular {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  padding: 14px 18px 16px;
+  align-items: end;
+}
+
+.leisten-formular__breit {
+  grid-column: span 2;
+}
+
+.leisten-formular .auswahl,
+.leisten-formular .eingabe {
+  width: 100%;
+  height: 36px;
+  font-size: 13px;
+}
+
+.leisten-formular__knopf {
+  display: flex;
+}
+
+.leisten-titel {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-leise);
+  padding: 0 2px;
+}
+
+.leisten-variante {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 14px;
+  align-items: flex-start;
+  padding: 16px 18px;
+}
+
+.leisten-variante__text {
+  flex: 1 1 280px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.leisten-variante__text h3 {
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+}
+
+.leisten-variante__text p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-mittel);
+}
+
+.leisten-variante__text .rechenweg {
+  padding: 4px 0 0;
+}
+
+.leisten-variante__knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.leisten-ampel {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--punkt-neutral);
+}
+
+.leisten-ampel--gut {
+  background: var(--punkt-gut);
+}
+
+.leisten-ampel--achtung {
+  background: var(--punkt-achtung);
+}
+
+/* Rot nur für „Achtung“: Diese Variante ist nicht tragbar. */
+.leisten-ampel--nein {
+  background: var(--rot);
+}
+
+/* ---------- Szenarien ---------- */
+
+.szenario-zeile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 14px 18px;
+  border: 0;
+  border-bottom: 1px solid var(--rand-innen);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+}
+
+.szenario-zeile:hover {
+  background: var(--flaeche-zeile-drueber);
+}
+
+.szenario-zeile strong {
+  font-size: 14px;
+}
+
+.szenario-zeile ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-leise);
+}
+
+.szenario-formular {
+  padding: 0;
+}
+
+/* ---------- Ziele ---------- */
+
+.ziel-zeile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--rand-innen);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ziel-zeile:first-of-type {
+  border-top: 0;
+}
+
+.ziel-zeile__kopf {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-size: 14px;
+}
+
+.ziel-zeile__achtung {
+  color: var(--achtung);
+}
+
+.kennzahl[data-notfall] .pille {
+  white-space: normal;
+}
+
+.verlauf-spalte {
+  width: 26%;
+  min-width: 120px;
+}
+
+.verlauf-balken {
+  display: block;
+  height: 5px;
+  margin: 2px 0;
+}
+
+.verlauf-balken i {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: 2px;
+}
+
+.verlauf-farbe--guthaben {
+  background: var(--plan-linie-sicher);
+}
+
+.verlauf-farbe--schulden {
+  background: var(--plan-linie-real);
+}
+
+.legende i.verlauf-farbe--guthaben,
+.legende i.verlauf-farbe--schulden {
+  height: 6px;
+  border: 0;
+  border-radius: 2px;
+}
+
+.legende i.verlauf-farbe--guthaben {
+  background: var(--plan-linie-sicher);
+}
+
+.legende i.verlauf-farbe--schulden {
+  background: var(--plan-linie-real);
+}
