@@ -1,0 +1,481 @@
+/* AP3 · Geld › Buchungen und Einstellungen › Kategorien und Regeln.
+   Nur Variablen aus farben-und-masse.css; allgemeine Bausteine kommen aus oberflaeche.css. */
+
+/* ---------- Filter ---------- */
+
+.bu-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.bu-filter__feld {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-leise);
+  min-width: 0;
+}
+
+.bu-filter__text {
+  flex: 1 1 200px;
+}
+
+.bu-filter__text .auswahl {
+  width: 100%;
+}
+
+.bu-monat {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.bu-monat .knopf {
+  min-height: 34px;
+  width: 34px;
+  padding: 0;
+  font-size: 16px;
+}
+
+.bu-filter .auswahl {
+  max-width: 100%;
+}
+
+.bu-filter select.auswahl {
+  max-width: 240px;
+}
+
+.bu-summen__fuss {
+  padding-top: 12px;
+  border-top: 1px solid var(--rand-innen);
+}
+
+/* ---------- Liste ---------- */
+
+.bu-tabelle {
+  min-width: 640px;
+}
+
+.bu-tabelle .tabelle__kopf,
+.bu-tabelle .tabellenzeile {
+  grid-template-columns: 52px minmax(170px, 2fr) minmax(120px, 1.1fr) minmax(110px, 1fr) 108px;
+  gap: 10px;
+  padding: 10px 16px;
+}
+
+.bu-datum {
+  color: var(--text-leise);
+}
+
+.bu-zweck {
+  display: block;
+  font-size: 12px;
+  color: var(--text-leise);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bu-pille {
+  justify-self: start;
+  white-space: normal;
+  max-width: 100%;
+}
+
+.bu-pille--normal,
+.bu-pille--aufgeteilt {
+  color: var(--neutral);
+  background: var(--neutral-flaeche);
+}
+
+.bu-pille--umbuchung {
+  color: var(--text-leise);
+  background: var(--flaeche-leise);
+}
+
+.bu-pille--ohne {
+  color: var(--achtung);
+  background: var(--achtung-flaeche);
+}
+
+.bu-pille--vorschlag {
+  color: var(--info);
+  background: var(--info-flaeche);
+}
+
+.bu-pille--aufgeteilt {
+  box-shadow: inset 0 0 0 1px var(--rand-feld);
+}
+
+.bu-konto {
+  color: var(--text-mittel);
+}
+
+.bu-eingang {
+  color: var(--gut);
+}
+
+.bu-fuss {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+  padding: 12px 16px;
+  font-size: 12px;
+  color: var(--text-leise);
+}
+
+.bu-summe-knopf {
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--flaeche-feld);
+  border: 1px solid var(--rand-feld);
+  border-radius: 6px;
+  padding: 2px 8px;
+  cursor: pointer;
+}
+
+.bu-summe-knopf:hover {
+  background: var(--flaeche-zeile-drueber);
+}
+
+.bu-seiten {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 0 16px 14px;
+  font-size: 12px;
+  color: var(--text-leise);
+}
+
+/* ---------- Summen je Kategorie ---------- */
+
+.bu-summen__zeile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 18px;
+  border: 0;
+  border-bottom: 1px solid var(--rand-innen);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bu-summen__zeile:last-child {
+  border-bottom: 0;
+  border-radius: 0 0 var(--radius-karte) var(--radius-karte);
+}
+
+.bu-summen__zeile:hover {
+  background: var(--flaeche-zeile-drueber);
+}
+
+.bu-summen__zeile:focus-visible {
+  outline-offset: -2px;
+}
+
+.bu-summen__zeile[aria-pressed='true'] {
+  background: var(--flaeche-gewaehlt);
+}
+
+.bu-summen__name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+}
+
+.bu-summen__anzahl {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-leise);
+}
+
+/* ---------- Seitenpanel ---------- */
+
+.bu-abschnitt {
+  padding: 4px 18px 14px;
+}
+
+.bu-abschnitt .pfad {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.bu-abschnitt__notiz {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-leise);
+}
+
+.bu-angabe-knopf {
+  flex: none;
+}
+
+.bu-teile {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  font-size: 12px;
+}
+
+.bu-teile li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--rand-innen);
+}
+
+.bu-teile li:last-child {
+  border-bottom: 0;
+}
+
+.bu-formular {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--rand-innen);
+}
+
+.bu-formular .auswahl,
+.bu-formular .eingabe {
+  width: 100%;
+}
+
+.bu-formular .eingabe {
+  height: 36px;
+  font-size: 13px;
+}
+
+.bu-formular textarea.eingabe {
+  height: auto;
+  min-height: 80px;
+  padding: 8px 10px;
+  resize: vertical;
+}
+
+.bu-haken {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.bu-haken input {
+  margin: 2px 0 0;
+}
+
+.bu-art {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+}
+
+.bu-art legend {
+  padding: 0;
+  margin-bottom: 4px;
+  font-size: 12px;
+  color: var(--text-leise);
+}
+
+.bu-teil {
+  display: grid;
+  grid-template-columns: minmax(70px, 0.8fr) minmax(110px, 1.6fr) minmax(90px, 1fr);
+  gap: 6px;
+  align-items: end;
+}
+
+.bu-teil .bu-filter__feld {
+  min-width: 0;
+}
+
+.bu-kandidat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid var(--rand-feld);
+  border-radius: var(--radius-knopf);
+  background: var(--flaeche-feld);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bu-kandidat:hover {
+  background: var(--flaeche-zeile-drueber);
+}
+
+.bu-kandidat span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.bu-meldung {
+  margin: 0 18px 12px;
+}
+
+/* ---------- Kategorien und Regeln ---------- */
+
+.bu-einleitung {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--text-leise);
+}
+
+.bu-einleitung p {
+  flex: 1 1 320px;
+  line-height: 1.5;
+}
+
+.bu-kat-zeile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: center;
+  width: 100%;
+  padding: 11px 18px;
+  border: 0;
+  border-bottom: 1px solid var(--rand-innen);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bu-kat-zeile:last-child {
+  border-bottom: 0;
+  border-radius: 0 0 var(--radius-karte) var(--radius-karte);
+}
+
+.bu-kat-zeile:hover {
+  background: var(--flaeche-zeile-drueber);
+}
+
+.bu-kat-zeile:focus-visible {
+  outline-offset: -2px;
+}
+
+.bu-kat-zeile[aria-expanded='true'] {
+  background: var(--flaeche-gewaehlt);
+}
+
+.bu-kat-zeile__name {
+  font-weight: 600;
+}
+
+.bu-kat-zeile__unter {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  color: var(--text-leise);
+  line-height: 1.5;
+}
+
+.bu-ausgeblendet {
+  opacity: 0.6;
+}
+
+.bu-regel-zeile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 11px 18px;
+  border: 0;
+  border-bottom: 1px solid var(--rand-innen);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bu-regel-zeile:hover {
+  background: var(--flaeche-zeile-drueber);
+}
+
+.bu-regel-zeile:focus-visible {
+  outline-offset: -2px;
+}
+
+.bu-regel-zeile[aria-expanded='true'] {
+  background: var(--flaeche-gewaehlt);
+}
+
+.bu-regel-zeile__wenn {
+  font-weight: 600;
+}
+
+.bu-regel-zeile__dann {
+  font-size: 12px;
+  color: var(--text-leise);
+}
+
+.bu-unter-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bu-unter {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.bu-unter .eingabe {
+  flex: 1;
+  min-width: 0;
+}
+
+.bu-einstellung-zeile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  padding: 12px 18px;
+  border-top: 1px solid var(--rand-innen);
+  font-size: 13px;
+}
+
+.bu-einstellung-zeile:first-of-type {
+  border-top: 0;
+}
+
+.bu-einstellung-zeile > span {
+  flex: 1 1 180px;
+}
+
+.bu-einstellung-zeile .eingabe {
+  width: 72px;
+  height: 34px;
+  font-size: 13px;
+  text-align: right;
+}

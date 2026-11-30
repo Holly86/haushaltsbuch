@@ -883,7 +883,12 @@ mod tests {
         let b = buchen(&h, konto, &a, &herkunft()).unwrap();
         assert!(matches!(b.saldenprobe, Saldenprobe::Abweichung { .. }));
         assert_eq!(b.nachweis_bis, None);
-        let offen = aufgaben::offene(&h).unwrap();
+        // Die Sammelaufgabe „ohne Kategorie“ (AP3) zählt hier nicht mit.
+        let offen: Vec<_> = aufgaben::offene(&h)
+            .unwrap()
+            .into_iter()
+            .filter(|a| a.art != "kategorien.ohne_kategorie")
+            .collect();
         assert_eq!(offen.len(), 1);
         assert!(offen[0].wichtig);
     }

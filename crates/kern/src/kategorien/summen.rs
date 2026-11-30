@@ -1,0 +1,446 @@
+//! Rechenstelle für Summen je Kategorie und Zeitraum, für Einnahmen und Ausgaben.
+//!
+//! Grundregeln (eine Wahrheit je Zahl):
+//! - Zeitraum `von` bis `bis`, beide Tage eingeschlossen, nach Buchungstag.
+//! - Ein aufgeteilter Umsatz zählt nur über seine Teile.
+//! - Umbuchungen (Paare und alles in der Kategorie „Umbuchung“) zählen in keiner Summe.
+//! - Einnahmen = alle Posten über null, Ausgaben = alle Posten unter null (mit Minus).
+//! - Je Kategorie wird netto gerechnet: eine Erstattung im Lebensmittelladen senkt „Lebensmittel“.
+//!
+//! Die Buchungsliste nutzt dieselbe Auswahl, damit Liste und Summen immer zusammenpassen.
+
+use super::{Kategorie, UMBUCHUNG, Umsatz, normal};
+use crate::datum::{self, Tag};
+use crate::geld::{BetragAnzeige, Cent};
+use crate::rechnen::{Kennzahl, RechenZeile};
+use crate::{Ergebnis, Haushalt};
+use std::collections::{HashMap, HashSet};
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub enum KategorieFilter {
+    #[default]
+    Alle,
+    /// Nur Posten ohne Kategorie.
+    Ohne,
+    /// Diese Kategorie samt Unterkategorien.
+    Kategorie(i64),
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub enum PersonFilter {
+    #[default]
+    Alle,
+    /// Gemeinsame Konten (Besitzer „gemeinsam“) und Teile ohne Person.
+    Gemeinsam,
+    Person(i64),
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Filter {
+    pub von: Tag,
+    pub bis: Tag,
+    pub konto_id: Option<i64>,
+    pub kategorie: KategorieFilter,
+    pub person: PersonFilter,
+    /// Sucht in Gegenpartei, Verwendungszweck und Notiz (Groß/klein egal).
+    pub text: String,
+}
+
+impl Filter {
+    /// Nur ein Zeitraum, sonst alles.
+    pub fn zeitraum(von: Tag, bis: Tag) -> Filter {
+        Filter {
+            von,
+            bis,
+            konto_id: None,
+            kategorie: KategorieFilter::Alle,
+            person: PersonFilter::Alle,
+            text: String::new(),
+        }
+    }
+
+    /// Derselbe Filter ohne Kategorie (für die Summen je Kategorie).
+    pub fn ohne_kategorie_wahl(&self) -> Filter {
+        Filter {
+            kategorie: KategorieFilter::Alle,
+            ..self.clone()
+        }
+    }
+
+    /// Anhang an Kennzahl-Namen, damit verschiedene Filter verschiedene Namen haben.
+    fn zusatz(&self) -> String {
+        let mut z = String::new();
+        if let Some(k) = self.konto_id {
+            z.push_str(&format!("|konto={k}"));
+        }
+        match self.kategorie {
+            KategorieFilter::Alle => {}
+            KategorieFilter::Ohne => z.push_str("|kategorie=ohne"),
+            KategorieFilter::Kategorie(k) => z.push_str(&format!("|kategorie={k}")),
+        }
+        match self.person {
+            PersonFilter::Alle => {}
+            PersonFilter::Gemeinsam => z.push_str("|person=gemeinsam"),
+            PersonFilter::Person(p) => z.push_str(&format!("|person={p}")),
+        }
+        let text = normal(&self.text);
+        if !text.is_empty() {
+            z.push_str(&format!("|text={text}"));
+        }
+        z
+    }
+
+    fn zeitraum_name(&self) -> String {
+        format!("{}:{}", datum::iso(self.von), datum::iso(self.bis))
+    }
+}
+
+/// Ein Posten: ein ganzer Umsatz oder ein Teil eines aufgeteilten Umsatzes.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Posten {
+    pub umsatz_id: i64,
+    pub datum: Tag,
+    pub betrag: Cent,
+    pub kategorie_id: Option<i64>,
+    /// Hauptkategorie (bei Unterkategorien deren Eltern).
+    pub haupt_id: Option<i64>,
+    /// Name der Person; `None` = gemeinsam.
+    pub person: Option<String>,
+    pub umbuchung: bool,
+    pub vorgemerkt: bool,
+}
+
+/// Was ein Filter auswählt: die passenden Umsätze (neueste zuerst) und ihre passenden Posten.
+pub(crate) struct Auswahl {
+    pub umsaetze: Vec<Umsatz>,
+    pub posten: Vec<Posten>,
+    pub kategorien: Vec<Kategorie>,
+}
+
+fn personen(h: &Haushalt) -> Ergebnis<HashMap<i64, String>> {
+    let mut stmt = h.conn.prepare("SELECT id, name FROM person")?;
+    let karte = stmt
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+        .collect::<Result<_, _>>()?;
+    Ok(karte)
+}
+
+fn besitzer(h: &Haushalt) -> Ergebnis<HashMap<i64, String>> {
+    let mut stmt = h.conn.prepare("SELECT id, besitzer FROM konto")?;
+    let karte = stmt
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+        .collect::<Result<_, _>>()?;
+    Ok(karte)
+}
+
+pub(crate) fn auswaehlen(h: &Haushalt, f: &Filter) -> Ergebnis<Auswahl> {
+    let kategorien = super::alle(h)?;
+    let eltern: HashMap<i64, Option<i64>> =
+        kategorien.iter().map(|k| (k.id, k.eltern_id)).collect();
+    let umbuchung_ids: HashSet<i64> = kategorien
+        .iter()
+        .filter(|k| {
+            k.kennung.as_deref() == Some(UMBUCHUNG)
+                || k.eltern_id.is_some_and(|e| {
+                    kategorien
+                        .iter()
+                        .any(|x| x.id == e && x.kennung.as_deref() == Some(UMBUCHUNG))
+                })
+        })
+        .map(|k| k.id)
+        .collect();
+    let gewaehlte_kategorien: Option<HashSet<i64>> = match f.kategorie {
+        KategorieFilter::Kategorie(k) => {
+            Some(super::mit_unterkategorien(h, k)?.into_iter().collect())
+        }
+        _ => None,
+    };
+    let personen = personen(h)?;
+    let besitzer = besitzer(h)?;
+    let person_name = |p: &PersonFilter| match p {
+        PersonFilter::Person(id) => personen.get(id).map(|n| n.to_lowercase()),
+        _ => None,
+    };
+    let gesuchte_person = person_name(&f.person);
+    let personen_namen: HashSet<String> = personen.values().map(|n| n.to_lowercase()).collect();
+
+    let mut bedingung = String::from("u.datum BETWEEN ?1 AND ?2");
+    let mut werte: Vec<rusqlite::types::Value> =
+        vec![datum::iso(f.von).into(), datum::iso(f.bis).into()];
+    if let Some(k) = f.konto_id {
+        bedingung.push_str(" AND u.konto_id = ?3");
+        werte.push(k.into());
+    }
+    let mut kandidaten = super::umsaetze(h, &bedingung, &werte)?;
+    let text = normal(&f.text);
+    if !text.is_empty() {
+        kandidaten.retain(|u| {
+            normal(&format!("{} {} {}", u.gegenpartei, u.zweck, u.notiz)).contains(&text)
+        });
+    }
+    let alle_teile = teile_je_umsatz(h, &kandidaten)?;
+
+    let mut umsaetze = Vec::new();
+    let mut posten = Vec::new();
+    for u in kandidaten {
+        let konto_person = besitzer
+            .get(&u.konto_id)
+            .map(|b| b.to_lowercase())
+            .filter(|b| personen_namen.contains(b));
+        let roh: Vec<(Cent, Option<i64>, Option<String>)> = match alle_teile.get(&u.id) {
+            Some(teile) => teile
+                .iter()
+                .map(|t| {
+                    let person = t
+                        .person_id
+                        .and_then(|p| personen.get(&p))
+                        .map(|n| n.to_lowercase())
+                        .or_else(|| konto_person.clone());
+                    (t.betrag, t.kategorie_id, person)
+                })
+                .collect(),
+            None => vec![(u.betrag, u.kategorie_id, konto_person.clone())],
+        };
+        let mut passend = Vec::new();
+        for (betrag, kategorie_id, person) in roh {
+            let umbuchung = u.gegenbuchung_id.is_some()
+                || kategorie_id.is_some_and(|k| umbuchung_ids.contains(&k));
+            let kategorie_passt = match &f.kategorie {
+                KategorieFilter::Alle => true,
+                KategorieFilter::Ohne => kategorie_id.is_none() && !umbuchung,
+                KategorieFilter::Kategorie(_) => kategorie_id.is_some_and(|k| {
+                    gewaehlte_kategorien
+                        .as_ref()
+                        .is_some_and(|g| g.contains(&k))
+                }),
+            };
+            let person_passt = match &f.person {
+                PersonFilter::Alle => true,
+                PersonFilter::Gemeinsam => person.is_none(),
+                PersonFilter::Person(_) => person.is_some() && person == gesuchte_person,
+            };
+            if kategorie_passt && person_passt {
+                passend.push(Posten {
+                    umsatz_id: u.id,
+                    datum: u.datum,
+                    betrag,
+                    kategorie_id,
+                    haupt_id: kategorie_id.map(|k| eltern.get(&k).copied().flatten().unwrap_or(k)),
+                    person,
+                    umbuchung,
+                    vorgemerkt: u.stufe == "vorgemerkt",
+                });
+            }
+        }
+        if !passend.is_empty() {
+            posten.extend(passend);
+            umsaetze.push(u);
+        }
+    }
+    umsaetze.sort_by(|a, b| b.datum.cmp(&a.datum).then(b.id.cmp(&a.id)));
+    Ok(Auswahl {
+        umsaetze,
+        posten,
+        kategorien,
+    })
+}
+
+fn teile_je_umsatz(
+    h: &Haushalt,
+    umsaetze: &[Umsatz],
+) -> Ergebnis<HashMap<i64, Vec<super::aufteilen::Teil>>> {
+    let mut karte = HashMap::new();
+    for u in umsaetze.iter().filter(|u| u.aufgeteilt) {
+        karte.insert(u.id, super::aufteilen::teile(h, u.id)?);
+    }
+    Ok(karte)
+}
+
+fn zeile(text: impl Into<String>, betrag: Cent) -> RechenZeile {
+    RechenZeile {
+        text: text.into(),
+        betrag: betrag.into(),
+    }
+}
+
+fn kategorie_name(kategorien: &[Kategorie], id: Option<i64>) -> String {
+    id.and_then(|i| kategorien.iter().find(|k| k.id == i))
+        .map(|k| k.pfad.clone())
+        .unwrap_or_else(|| "ohne Kategorie".into())
+}
+
+fn reihenfolge(kategorien: &[Kategorie], id: Option<i64>) -> usize {
+    id.and_then(|i| kategorien.iter().position(|k| k.id == i))
+        .unwrap_or(usize::MAX)
+}
+
+/// Einnahmen oder Ausgaben einer Auswahl mit Rechenweg je Hauptkategorie.
+fn richtungssumme(a: &Auswahl, f: &Filter, einnahmen: bool) -> Kennzahl {
+    let passt = |p: &&Posten| {
+        if einnahmen {
+            p.betrag > Cent::NULL
+        } else {
+            p.betrag.ist_negativ()
+        }
+    };
+    let gezaehlt: Vec<&Posten> = a
+        .posten
+        .iter()
+        .filter(|p| !p.umbuchung)
+        .filter(passt)
+        .collect();
+    let mut je_haupt: Vec<(Option<i64>, Cent)> = Vec::new();
+    for p in &gezaehlt {
+        match je_haupt.iter_mut().find(|(k, _)| *k == p.haupt_id) {
+            Some((_, s)) => *s += p.betrag,
+            None => je_haupt.push((p.haupt_id, p.betrag)),
+        }
+    }
+    je_haupt.sort_by_key(|(k, _)| reihenfolge(&a.kategorien, *k));
+    let summe: Cent = gezaehlt.iter().map(|p| p.betrag).sum();
+    let anzahl: HashSet<i64> = gezaehlt.iter().map(|p| p.umsatz_id).collect();
+    let mut rechenweg: Vec<RechenZeile> = je_haupt
+        .into_iter()
+        .map(|(k, s)| zeile(kategorie_name(&a.kategorien, k), s))
+        .collect();
+    let vorgemerkt: Cent = gezaehlt
+        .iter()
+        .filter(|p| p.vorgemerkt)
+        .map(|p| p.betrag)
+        .sum();
+    if vorgemerkt != Cent::NULL {
+        rechenweg.push(zeile("davon vorgemerkt (schon enthalten)", vorgemerkt));
+    }
+    let umbuchungen: Vec<&Posten> = a
+        .posten
+        .iter()
+        .filter(|p| p.umbuchung)
+        .filter(passt)
+        .collect();
+    if !umbuchungen.is_empty() {
+        rechenweg.push(zeile(
+            format!("nicht mitgezählt: {} Umbuchungen", umbuchungen.len()),
+            umbuchungen.iter().map(|p| p.betrag).sum(),
+        ));
+    }
+    let titel = if einnahmen { "Einnahmen" } else { "Ausgaben" };
+    Kennzahl {
+        schluessel: format!(
+            "{}:{}{}",
+            if einnahmen { "einnahmen" } else { "ausgaben" },
+            f.zeitraum_name(),
+            f.zusatz()
+        ),
+        titel: format!(
+            "{titel} vom {} bis {} · {} Buchungen",
+            datum::anzeigen(f.von),
+            datum::anzeigen(f.bis),
+            anzahl.len()
+        ),
+        betrag: summe.into(),
+        rechenweg,
+    }
+}
+
+pub(crate) fn einnahmen_ausgaben_aus(a: &Auswahl, f: &Filter) -> (Kennzahl, Kennzahl) {
+    (richtungssumme(a, f, true), richtungssumme(a, f, false))
+}
+
+/// Einnahmen und Ausgaben im Zeitraum (ohne Umbuchungen), je mit Rechenweg.
+pub fn einnahmen_ausgaben(h: &Haushalt, f: &Filter) -> Ergebnis<(Kennzahl, Kennzahl)> {
+    let a = auswaehlen(h, f)?;
+    Ok(einnahmen_ausgaben_aus(&a, f))
+}
+
+/// Summe einer Hauptkategorie (oder „ohne Kategorie“) mit Angaben für die Oberfläche.
+#[derive(Clone, Debug, PartialEq)]
+pub struct KategorieSumme {
+    /// `None` = ohne Kategorie.
+    pub kategorie_id: Option<i64>,
+    pub richtung: String,
+    pub anzahl: usize,
+    pub kennzahl: Kennzahl,
+}
+
+pub(crate) fn je_kategorie_aus(a: &Auswahl, f: &Filter) -> Vec<KategorieSumme> {
+    let gezaehlt: Vec<&Posten> = a.posten.iter().filter(|p| !p.umbuchung).collect();
+    let mut haupt: Vec<Option<i64>> = Vec::new();
+    for p in &gezaehlt {
+        if !haupt.contains(&p.haupt_id) {
+            haupt.push(p.haupt_id);
+        }
+    }
+    haupt.sort_by_key(|k| reihenfolge(&a.kategorien, *k));
+    haupt
+        .into_iter()
+        .map(|hk| {
+            let eigene: Vec<&&Posten> = gezaehlt.iter().filter(|p| p.haupt_id == hk).collect();
+            let summe: Cent = eigene.iter().map(|p| p.betrag).sum();
+            let mut je_kat: Vec<(Option<i64>, Cent)> = Vec::new();
+            for p in &eigene {
+                match je_kat.iter_mut().find(|(k, _)| *k == p.kategorie_id) {
+                    Some((_, s)) => *s += p.betrag,
+                    None => je_kat.push((p.kategorie_id, p.betrag)),
+                }
+            }
+            je_kat.sort_by_key(|(k, _)| reihenfolge(&a.kategorien, *k));
+            let mut rechenweg: Vec<RechenZeile> = je_kat
+                .into_iter()
+                .map(|(k, s)| {
+                    let text = if k == hk && k.is_some() {
+                        format!("{} (ohne Unterkategorie)", kategorie_name(&a.kategorien, k))
+                    } else {
+                        kategorie_name(&a.kategorien, k)
+                    };
+                    zeile(text, s)
+                })
+                .collect();
+            let vorgemerkt: Cent = eigene
+                .iter()
+                .filter(|p| p.vorgemerkt)
+                .map(|p| p.betrag)
+                .sum();
+            if vorgemerkt != Cent::NULL {
+                rechenweg.push(zeile("davon vorgemerkt (schon enthalten)", vorgemerkt));
+            }
+            let kategorie = hk.and_then(|i| a.kategorien.iter().find(|k| k.id == i));
+            let name_im_schluessel = match kategorie {
+                Some(k) => k.kennung.clone().unwrap_or_else(|| k.id.to_string()),
+                None => "ohne".into(),
+            };
+            let anzahl: HashSet<i64> = eigene.iter().map(|p| p.umsatz_id).collect();
+            KategorieSumme {
+                kategorie_id: hk,
+                richtung: kategorie
+                    .map(|k| k.richtung.clone())
+                    .unwrap_or_else(|| "ausgabe".into()),
+                anzahl: anzahl.len(),
+                kennzahl: Kennzahl {
+                    schluessel: format!(
+                        "kategorie:{name_im_schluessel}:{}{}",
+                        f.zeitraum_name(),
+                        f.zusatz()
+                    ),
+                    titel: kategorie_name(&a.kategorien, hk),
+                    betrag: BetragAnzeige::from(summe),
+                    rechenweg,
+                },
+            }
+        })
+        .collect()
+}
+
+/// Summen je Hauptkategorie im Zeitraum (ohne Umbuchungen), Einnahme-Kategorien zuerst.
+/// Posten ohne Kategorie erscheinen als eigene Summe „ohne Kategorie“.
+pub fn je_kategorie(h: &Haushalt, f: &Filter) -> Ergebnis<Vec<KategorieSumme>> {
+    let a = auswaehlen(h, f)?;
+    Ok(je_kategorie_aus(&a, f))
+}
+
+/// Kurzform für andere Programmteile (z. B. Monatsplan): nur die Kennzahlen.
+pub fn summen(h: &Haushalt, f: &Filter) -> Ergebnis<Vec<Kennzahl>> {
+    Ok(je_kategorie(h, f)?
+        .into_iter()
+        .map(|s| s.kennzahl)
+        .collect())
+}

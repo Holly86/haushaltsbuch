@@ -52,7 +52,21 @@ pub fn starten() {
             befehle::eingang::eingang_erneut_versuchen,
             befehle::eingang::eingang_original_oeffnen,
             // ── AP3 Buchungen ──
-
+            befehle::buchungen::buchungen_ansicht,
+            befehle::buchungen::buchung_detail,
+            befehle::buchungen::buchung_kategorie_setzen,
+            befehle::buchungen::buchung_vorschlag_bestaetigen,
+            befehle::buchungen::buchung_notiz_setzen,
+            befehle::buchungen::buchung_aufteilen,
+            befehle::buchungen::buchung_aufteilung_aufheben,
+            befehle::buchungen::umbuchung_verbinden,
+            befehle::buchungen::umbuchung_loesen,
+            befehle::buchungen::kategorien_ansicht,
+            befehle::buchungen::kategorie_anlegen,
+            befehle::buchungen::kategorie_umbenennen,
+            befehle::buchungen::kategorie_ausblenden,
+            befehle::buchungen::regel_speichern,
+            befehle::buchungen::regel_loeschen,
             // ── AP4 Aufgaben und Erfassen ──
             befehle::aufgaben::zu_erledigen_ansicht,
             befehle::aufgaben::aufgabe_beantworten,

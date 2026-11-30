@@ -123,7 +123,7 @@ test('Start: „Wie gerechnet?“ zeigt den Rechenweg, daneben steht „Zu erled
 
 test('Reiter ohne Inhalt sind ausgegraut mit Hinweis „folgt“', async ({ page }) => {
   await oeffneSeite(page, 'konten');
-  const reiter = page.getByRole('tab', { name: /Buchungen/ });
+  const reiter = page.getByRole('tab', { name: /Monatsabschluss/ });
   await expect(reiter).toHaveAttribute('aria-disabled', 'true');
   await expect(reiter).toHaveAttribute('title', 'folgt');
   await expect(page.getByRole('tab', { name: 'Konten' })).toHaveAttribute('aria-selected', 'true');

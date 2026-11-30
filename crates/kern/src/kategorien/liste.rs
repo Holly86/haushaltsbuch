@@ -1,0 +1,771 @@
+//! Fertige Ansichten für Geld › Buchungen: Liste mit Filtern, Summen, Seitenpanel.
+//! Alle Texte sind fertig formatiert; die Oberfläche rechnet nichts.
+
+use super::aufteilen::{self, ProzentEingabe, TeilEingabe};
+use super::summen::{self, Filter, KategorieFilter, PersonFilter};
+use super::{Herkunft, UMBUCHUNG, Umsatz};
+use crate::datum::{self, Tag};
+use crate::geld::{BetragAnzeige, Cent};
+use crate::rechnen::Kennzahl;
+use crate::{Ergebnis, Fehler, Haushalt};
+use rusqlite::{OptionalExtension, params};
+use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
+use time::{Date, Month};
+
+/// So viele Buchungen zeigt eine Seite der Liste.
+pub const SEITENGROESSE: usize = 50;
+
+/// Was die Oberfläche als Filter schickt. Leere Texte heißen „alle“.
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
+pub struct Anfrage {
+    /// Monat als „2026-11“. Fehlt er, gilt der Monat von heute.
+    #[serde(default)]
+    pub monat: Option<String>,
+    #[serde(default)]
+    pub konto: Option<i64>,
+    /// „“ = alle, „ohne“ = ohne Kategorie, sonst die Id der Kategorie.
+    #[serde(default)]
+    pub kategorie: String,
+    /// „“ = alle, „gemeinsam“, sonst „person:<id>“.
+    #[serde(default)]
+    pub person: String,
+    #[serde(default)]
+    pub text: String,
+    /// Seite, ab 1.
+    #[serde(default)]
+    pub seite: Option<usize>,
+}
+
+#[derive(Clone, Debug, Serialize, PartialEq, Eq)]
+pub struct Auswahlpunkt {
+    pub wert: String,
+    pub text: String,
+}
+
+fn punkt(wert: impl Into<String>, text: impl Into<String>) -> Auswahlpunkt {
+    Auswahlpunkt {
+        wert: wert.into(),
+        text: text.into(),
+    }
+}
+
+/// Kategorie als Pille. `art` bestimmt nur die Farbe:
+/// „normal“, „umbuchung“, „ohne“ (orange), „vorschlag“ (blau), „aufgeteilt“.
+#[derive(Clone, Debug, Serialize, PartialEq, Eq)]
+pub struct KategoriePille {
+    pub text: String,
+    pub art: String,
+}
+
+#[derive(Clone, Debug, Serialize, PartialEq, Eq)]
+pub struct BuchungZeile {
+    pub id: i64,
+    /// „30.11.“
+    pub datum: String,
+    pub name: String,
+    pub zweck: String,
+    pub kategorie: KategoriePille,
+    pub konto: String,
+    /// „vorgemerkt“, „gebucht“ oder „nachgewiesen“.
+    pub stufe: String,
+    /// Betrag mit Plus bei Eingängen, z. B. „+3.150,00 €“.
+    pub betrag: BetragAnzeige,
+    pub eingang: bool,
+}
+
+#[derive(Clone, Debug, Serialize, PartialEq)]
+pub struct KategorieSummeZeile {
+    /// Wert für den Kategorie-Filter („7“ oder „ohne“).
+    pub wert: String,
+    pub name: String,
+    pub anzahl_text: String,
+    pub kennzahl: Kennzahl,
+    pub gewaehlt: bool,
+}
+
+#[derive(Clone, Debug, Serialize, PartialEq)]
+pub struct BuchungenAnsicht {
+    pub monat: String,
+    pub monat_text: String,
+    pub vorheriger: Option<String>,
+    pub naechster: Option<String>,
+    pub monate: Vec<Auswahlpunkt>,
+    pub konten: Vec<Auswahlpunkt>,
+    pub kategorien: Vec<Auswahlpunkt>,
+    pub personen: Vec<Auswahlpunkt>,
+    pub zeilen: Vec<BuchungZeile>,
+    pub seite: usize,
+    pub seiten: usize,
+    pub seiten_text: String,
+    /// „43 von 89 Buchungen, davon 2 vorgemerkt“
+    pub anzahl_text: String,
+    pub einnahmen: Kennzahl,
+    pub ausgaben: Kennzahl,
+    pub hinweis_umbuchungen: String,
+    pub summen_titel: String,
+    pub kategorie_summen: Vec<KategorieSummeZeile>,
+    pub leer_text: String,
+    /// Zusätzlicher Hinweis (z. B. in der Vorschau, wenn ein Filter dort nicht wirkt).
+    pub hinweis: Option<String>,
+}
+
+const MONATE: [&str; 12] = [
+    "Januar",
+    "Februar",
+    "März",
+    "April",
+    "Mai",
+    "Juni",
+    "Juli",
+    "August",
+    "September",
+    "Oktober",
+    "November",
+    "Dezember",
+];
+
+fn monat_lesen(text: &str) -> Option<(i32, Month)> {
+    let (j, m) = text.trim().split_once('-')?;
+    let jahr: i32 = j.parse().ok()?;
+    let monat = Month::try_from(m.parse::<u8>().ok()?).ok()?;
+    Some((jahr, monat))
+}
+
+fn monat_wert(jahr: i32, monat: Month) -> String {
+    format!("{jahr:04}-{:02}", monat as u8)
+}
+
+fn monat_text(jahr: i32, monat: Month) -> String {
+    format!("{} {jahr}", MONATE[monat as usize - 1])
+}
+
+fn monatsgrenzen(jahr: i32, monat: Month) -> (Tag, Tag) {
+    let von = Date::from_calendar_date(jahr, monat, 1).expect("erster Tag gibt es immer");
+    let bis = Date::from_calendar_date(jahr, monat, monat.length(jahr))
+        .expect("letzter Tag gibt es immer");
+    (von, bis)
+}
+
+fn naechster_monat(jahr: i32, monat: Month) -> (i32, Month) {
+    if monat == Month::December {
+        (jahr + 1, Month::January)
+    } else {
+        (jahr, monat.next())
+    }
+}
+
+fn vorheriger_monat(jahr: i32, monat: Month) -> (i32, Month) {
+    if monat == Month::January {
+        (jahr - 1, Month::December)
+    } else {
+        (jahr, monat.previous())
+    }
+}
+
+/// Filter aus der Anfrage der Oberfläche.
+pub fn filter(h: &Haushalt, heute: Tag, a: &Anfrage) -> Ergebnis<Filter> {
+    let (jahr, monat) = a
+        .monat
+        .as_deref()
+        .and_then(monat_lesen)
+        .unwrap_or((heute.year(), heute.month()));
+    let (von, bis) = monatsgrenzen(jahr, monat);
+    let kategorie = match a.kategorie.trim() {
+        "" => KategorieFilter::Alle,
+        "ohne" => KategorieFilter::Ohne,
+        t => KategorieFilter::Kategorie(
+            t.parse()
+                .map_err(|_| Fehler::Ungueltig("Unbekannte Kategorie im Filter.".into()))?,
+        ),
+    };
+    let person = match a.person.trim() {
+        "" => PersonFilter::Alle,
+        "gemeinsam" => PersonFilter::Gemeinsam,
+        t => PersonFilter::Person(
+            t.strip_prefix("person:")
+                .and_then(|p| p.parse().ok())
+                .ok_or_else(|| Fehler::Ungueltig("Unbekannte Person im Filter.".into()))?,
+        ),
+    };
+    let _ = h;
+    Ok(Filter {
+        von,
+        bis,
+        konto_id: a.konto,
+        kategorie,
+        person,
+        text: a.text.trim().to_string(),
+    })
+}
+
+/// Betrag mit Plus bei Eingängen („+3.150,00 €“), sonst wie gewohnt.
+pub fn betrag_mit_vorzeichen(c: Cent) -> BetragAnzeige {
+    let mut b = BetragAnzeige::from(c);
+    if c > Cent::NULL {
+        b.text = format!("+{}", b.text);
+    }
+    b
+}
+
+fn konten_namen(h: &Haushalt) -> Ergebnis<Vec<(i64, String, bool)>> {
+    let mut stmt = h
+        .conn
+        .prepare("SELECT id, name, aktiv FROM konto ORDER BY sortierung, id")?;
+    let liste = stmt
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?
+        .collect::<Result<_, _>>()?;
+    Ok(liste)
+}
+
+fn personen_auswahl(h: &Haushalt) -> Ergebnis<Vec<(i64, String)>> {
+    let mut stmt = h.conn.prepare("SELECT id, name FROM person ORDER BY id")?;
+    let liste = stmt
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+        .collect::<Result<_, _>>()?;
+    Ok(liste)
+}
+
+/// Kategorien zur Auswahl (aktive; ausgeblendete nur, wenn `auch` sie nennt).
+pub(crate) fn kategorie_auswahl(h: &Haushalt, auch: Option<i64>) -> Ergebnis<Vec<Auswahlpunkt>> {
+    Ok(super::alle(h)?
+        .into_iter()
+        .filter(|k| k.aktiv || Some(k.id) == auch)
+        .map(|k| punkt(k.id.to_string(), k.pfad))
+        .collect())
+}
+
+fn pille(u: &Umsatz, kategorien: &HashMap<i64, super::Kategorie>) -> KategoriePille {
+    let k = u.kategorie_id.and_then(|i| kategorien.get(&i));
+    let (text, art) = if u.aufgeteilt {
+        ("aufgeteilt".to_string(), "aufgeteilt")
+    } else if let Some(k) = k {
+        if k.kennung.as_deref() == Some(UMBUCHUNG) {
+            (k.pfad.clone(), "umbuchung")
+        } else if u.herkunft == Some(Herkunft::Vorschlag) {
+            (format!("{} (Vorschlag)", k.pfad), "vorschlag")
+        } else {
+            (k.pfad.clone(), "normal")
+        }
+    } else if u.gegenbuchung_id.is_some() {
+        ("Umbuchung".to_string(), "umbuchung")
+    } else {
+        ("ohne Kategorie".to_string(), "ohne")
+    };
+    KategoriePille {
+        text,
+        art: art.into(),
+    }
+}
+
+fn kontoname(konten: &[(i64, String, bool)], id: i64) -> String {
+    konten
+        .iter()
+        .find(|k| k.0 == id)
+        .map(|k| k.1.clone())
+        .unwrap_or_default()
+}
+
+/// Anzeigename: Umbuchungspaare zeigen das andere Konto, sonst die Gegenpartei.
+fn anzeigename(h: &Haushalt, u: &Umsatz, konten: &[(i64, String, bool)]) -> Ergebnis<String> {
+    if let Some(g) = u.gegenbuchung_id {
+        let gegen_konto: Option<i64> = h
+            .conn
+            .query_row(
+                "SELECT konto_id FROM umsatz WHERE id = ?1",
+                params![g],
+                |r| r.get(0),
+            )
+            .optional()?;
+        if let Some(k) = gegen_konto {
+            let name = kontoname(konten, k);
+            return Ok(if u.betrag.ist_negativ() {
+                format!("Umbuchung an {name}")
+            } else {
+                format!("Umbuchung von {name}")
+            });
+        }
+    }
+    Ok(if u.gegenpartei.trim().is_empty() {
+        "ohne Gegenpartei".into()
+    } else {
+        u.gegenpartei.trim().to_string()
+    })
+}
+
+pub fn ansicht(h: &Haushalt, heute: Tag, a: &Anfrage) -> Ergebnis<BuchungenAnsicht> {
+    ansicht_mit_seitengroesse(h, heute, a, SEITENGROESSE)
+}
+
+pub fn ansicht_mit_seitengroesse(
+    h: &Haushalt,
+    heute: Tag,
+    a: &Anfrage,
+    groesse: usize,
+) -> Ergebnis<BuchungenAnsicht> {
+    let f = filter(h, heute, a)?;
+    let (jahr, monat) = (f.von.year(), f.von.month());
+    let auswahl = summen::auswaehlen(h, &f)?;
+    let (einnahmen, ausgaben) = summen::einnahmen_ausgaben_aus(&auswahl, &f);
+    let ohne_kat = f.ohne_kategorie_wahl();
+    let summen_auswahl = if ohne_kat == f {
+        None
+    } else {
+        Some(summen::auswaehlen(h, &ohne_kat)?)
+    };
+    let je_kategorie =
+        summen::je_kategorie_aus(summen_auswahl.as_ref().unwrap_or(&auswahl), &ohne_kat);
+    let gewaehlt = match f.kategorie {
+        KategorieFilter::Alle => None,
+        KategorieFilter::Ohne => Some("ohne".to_string()),
+        KategorieFilter::Kategorie(k) => Some(k.to_string()),
+    };
+    let kategorie_summen = je_kategorie
+        .into_iter()
+        .map(|s| {
+            let wert = s
+                .kategorie_id
+                .map(|k| k.to_string())
+                .unwrap_or_else(|| "ohne".into());
+            KategorieSummeZeile {
+                gewaehlt: gewaehlt.as_deref() == Some(wert.as_str()),
+                wert,
+                name: s.kennzahl.titel.clone(),
+                anzahl_text: if s.anzahl == 1 {
+                    "1 Buchung".into()
+                } else {
+                    format!("{} Buchungen", s.anzahl)
+                },
+                kennzahl: s.kennzahl,
+            }
+        })
+        .collect();
+
+    let konten = konten_namen(h)?;
+    let kategorien: HashMap<i64, super::Kategorie> = auswahl
+        .kategorien
+        .iter()
+        .map(|k| (k.id, k.clone()))
+        .collect();
+    let gesamt: i64 = h
+        .conn
+        .query_row("SELECT COUNT(*) FROM umsatz", [], |r| r.get(0))?;
+    let anzahl = auswahl.umsaetze.len();
+    let vorgemerkt = auswahl
+        .umsaetze
+        .iter()
+        .filter(|u| u.stufe == "vorgemerkt")
+        .count();
+    let groesse = groesse.max(1);
+    let seiten = anzahl.div_ceil(groesse).max(1);
+    let seite = a.seite.unwrap_or(1).clamp(1, seiten);
+    let mut zeilen = Vec::new();
+    for u in auswahl
+        .umsaetze
+        .iter()
+        .skip((seite - 1) * groesse)
+        .take(groesse)
+    {
+        zeilen.push(BuchungZeile {
+            id: u.id,
+            datum: datum::anzeigen_kurz(u.datum),
+            name: anzeigename(h, u, &konten)?,
+            zweck: u.zweck.trim().to_string(),
+            kategorie: pille(u, &kategorien),
+            konto: kontoname(&konten, u.konto_id),
+            stufe: u.stufe.clone(),
+            betrag: betrag_mit_vorzeichen(u.betrag),
+            eingang: u.betrag > Cent::NULL,
+        });
+    }
+
+    // Monate zur Auswahl: vom ersten Umsatz bis heute (oder zum letzten Umsatz), neueste zuerst.
+    let grenzen: (Option<String>, Option<String>) =
+        h.conn
+            .query_row("SELECT MIN(datum), MAX(datum) FROM umsatz", [], |r| {
+                Ok((r.get(0)?, r.get(1)?))
+            })?;
+    let erster = grenzen
+        .0
+        .as_deref()
+        .and_then(datum::lesen)
+        .map(|d| d.min(heute))
+        .unwrap_or(heute);
+    let letzter = grenzen
+        .1
+        .as_deref()
+        .and_then(datum::lesen)
+        .map(|d| d.max(heute))
+        .unwrap_or(heute);
+    let mut monate = Vec::new();
+    let mut m = (letzter.year(), letzter.month());
+    let anfang = (erster.year(), erster.month());
+    let gewaehlt_m = (jahr, monat);
+    let mut gewaehlt_dabei = false;
+    loop {
+        if m == gewaehlt_m {
+            gewaehlt_dabei = true;
+        }
+        monate.push(punkt(monat_wert(m.0, m.1), monat_text(m.0, m.1)));
+        if (m.0, m.1 as u8) <= (anfang.0, anfang.1 as u8) || monate.len() >= 240 {
+            break;
+        }
+        m = vorheriger_monat(m.0, m.1);
+    }
+    if !gewaehlt_dabei {
+        monate.push(punkt(monat_wert(jahr, monat), monat_text(jahr, monat)));
+    }
+    let (vj, vm) = vorheriger_monat(jahr, monat);
+    let (nj, nm) = naechster_monat(jahr, monat);
+
+    let mut kategorie_punkte = vec![punkt("", "Alle"), punkt("ohne", "ohne Kategorie")];
+    let gewaehlte_kategorie = match f.kategorie {
+        KategorieFilter::Kategorie(k) => Some(k),
+        _ => None,
+    };
+    kategorie_punkte.extend(kategorie_auswahl(h, gewaehlte_kategorie)?);
+    let mut personen = vec![punkt("", "Alle")];
+    for (id, name) in personen_auswahl(h)? {
+        personen.push(punkt(format!("person:{id}"), name));
+    }
+    personen.push(punkt("gemeinsam", "gemeinsam"));
+    let mut konto_punkte = vec![punkt("", "Alle Konten")];
+    for (id, name, aktiv) in &konten {
+        if *aktiv || f.konto_id == Some(*id) {
+            konto_punkte.push(punkt(id.to_string(), name.clone()));
+        }
+    }
+
+    let gefiltert = f.konto_id.is_some()
+        || f.kategorie != KategorieFilter::Alle
+        || f.person != PersonFilter::Alle
+        || !f.text.is_empty();
+    Ok(BuchungenAnsicht {
+        monat: monat_wert(jahr, monat),
+        monat_text: monat_text(jahr, monat),
+        vorheriger: Some(monat_wert(vj, vm)),
+        naechster: Some(monat_wert(nj, nm)),
+        monate,
+        konten: konto_punkte,
+        kategorien: kategorie_punkte,
+        personen,
+        zeilen,
+        seite,
+        seiten,
+        seiten_text: format!("Seite {seite} von {seiten}"),
+        anzahl_text: match (anzahl, vorgemerkt) {
+            (n, 0) => format!("{n} von {gesamt} Buchungen"),
+            (n, v) => format!("{n} von {gesamt} Buchungen, davon {v} vorgemerkt"),
+        },
+        einnahmen,
+        ausgaben,
+        hinweis_umbuchungen: "Umbuchungen zwischen eigenen Konten zählen nicht mit.".into(),
+        summen_titel: format!("Je Kategorie · {}", monat_text(jahr, monat)),
+        kategorie_summen,
+        leer_text: if gefiltert {
+            "Keine Buchungen für diese Filter.".into()
+        } else {
+            format!("Keine Buchungen im {}.", monat_text(jahr, monat))
+        },
+        hinweis: None,
+    })
+}
+
+// ── Seitenpanel ─────────────────────────────────────────────────────────────
+
+#[derive(Clone, Debug, Serialize, PartialEq, Eq)]
+pub struct Angabe {
+    pub wert: String,
+    pub notiz: String,
+}
+
+#[derive(Clone, Debug, Serialize, PartialEq, Eq)]
+pub struct TeilZeile {
+    pub betrag: BetragAnzeige,
+    pub kategorie: String,
+    pub person: String,
+    pub notiz: String,
+}
+
+#[derive(Clone, Debug, Serialize, PartialEq, Eq)]
+pub struct Kandidat {
+    pub id: i64,
+    pub text: String,
+    pub betrag: BetragAnzeige,
+}
+
+#[derive(Clone, Debug, Serialize, PartialEq, Eq)]
+pub struct BuchungDetail {
+    pub id: i64,
+    pub titel: String,
+    pub betrag: BetragAnzeige,
+    /// „24.11.2026 · Wertstellung 24.11. · Gemeinschaftskonto“
+    pub unterzeile: String,
+    pub stufe: String,
+    pub stufe_text: String,
+    /// Gegenpartei und Verwendungszweck, wie sie gekommen sind.
+    pub originaltext: String,
+    pub herkunft: String,
+    pub kategorie: Angabe,
+    /// Wert für die Kategorie-Auswahl („“ = ohne).
+    pub kategorie_wahl: String,
+    pub vorschlag: bool,
+    /// Beschriftung für „künftig immer so“, falls eine Gegenpartei da ist.
+    pub kuenftig_text: Option<String>,
+    pub aufgeteilt: bool,
+    pub teile: Vec<TeilZeile>,
+    pub teile_text: String,
+    pub umbuchung: Option<Angabe>,
+    pub umbuchung_moeglich: bool,
+    pub kandidaten: Vec<Kandidat>,
+    pub notiz: String,
+    pub kategorien: Vec<Auswahlpunkt>,
+    pub personen: Vec<Auswahlpunkt>,
+}
+
+fn stufe_text(stufe: &str) -> &'static str {
+    match stufe {
+        "vorgemerkt" => "vorgemerkt – noch nicht gebucht",
+        "nachgewiesen" => "nachgewiesen durch Kontoauszug",
+        _ => "gebucht, noch ohne Kontoauszug",
+    }
+}
+
+fn herkunft_text(h: &Haushalt, u: &Umsatz) -> Ergebnis<String> {
+    if let Some(id) = u.herkunft_id {
+        let bez: Option<(String, String)> = h
+            .conn
+            .query_row(
+                "SELECT bezeichnung, eingelesen FROM herkunft WHERE id = ?1",
+                params![id],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()?;
+        if let Some((b, eingelesen)) = bez {
+            let tag = datum::lesen(eingelesen.get(..10).unwrap_or_default())
+                .map(|d| format!(" · eingelesen am {}", datum::anzeigen(d)))
+                .unwrap_or_default();
+            return Ok(format!("Herkunft: {b}{tag}"));
+        }
+    }
+    Ok(match u.quelle.as_str() {
+        "beispiel" => "Herkunft: erfundene Beispieldaten".into(),
+        "hand" | "von_hand" => "Herkunft: von Hand erfasst".into(),
+        q => format!("Herkunft: {q}"),
+    })
+}
+
+pub fn detail(h: &Haushalt, id: i64) -> Ergebnis<BuchungDetail> {
+    let u = super::umsatz(h, id)?;
+    let konten = konten_namen(h)?;
+    let kategorien = super::alle(h)?;
+    let pfad = |k: Option<i64>| {
+        k.and_then(|i| kategorien.iter().find(|x| x.id == i))
+            .map(|x| x.pfad.clone())
+    };
+    let personen = personen_auswahl(h)?;
+
+    let regel_text = match u.regel_id {
+        Some(r) => super::regeln::finden(h, r)
+            .ok()
+            .map(|r| format!("automatisch per Regel „{}“", r.muster)),
+        None => None,
+    };
+    let kategorie = if u.aufgeteilt {
+        Angabe {
+            wert: "aufgeteilt".into(),
+            notiz: "Die Kategorien stehen an den Teilen.".into(),
+        }
+    } else {
+        Angabe {
+            wert: pfad(u.kategorie_id).unwrap_or_else(|| "ohne Kategorie".into()),
+            notiz: match u.herkunft {
+                Some(Herkunft::Hand) => "von Hand zugeordnet".into(),
+                Some(Herkunft::Regel) => {
+                    regel_text.unwrap_or_else(|| "per Regel (Regel inzwischen gelöscht)".into())
+                }
+                Some(Herkunft::Automatik) if u.gegenbuchung_id.is_some() => {
+                    "automatisch: Umbuchung zwischen eigenen Konten".into()
+                }
+                Some(Herkunft::Automatik) => "automatisch erkannt".into(),
+                Some(Herkunft::Uebernommen) => match &u.kategorie_text {
+                    Some(t) => format!("übernommen aus der Quelle („{t}“)"),
+                    None => "übernommen aus der Quelle".into(),
+                },
+                Some(Herkunft::Vorschlag) => {
+                    "Vorschlag aus früheren Buchungen derselben Gegenpartei – bitte bestätigen"
+                        .into()
+                }
+                None => "Noch keine Kategorie. Bitte zuordnen.".into(),
+            },
+        }
+    };
+
+    let teile = aufteilen::teile(h, id)?;
+    let person_name = |p: Option<i64>| {
+        p.and_then(|p| personen.iter().find(|(i, _)| *i == p))
+            .map(|(_, n)| n.clone())
+            .unwrap_or_else(|| "gemeinsam".into())
+    };
+    let teile_zeilen: Vec<TeilZeile> = teile
+        .iter()
+        .map(|t| TeilZeile {
+            betrag: BetragAnzeige::from(t.betrag),
+            kategorie: pfad(t.kategorie_id).unwrap_or_else(|| "ohne Kategorie".into()),
+            person: person_name(t.person_id),
+            notiz: t.notiz.clone(),
+        })
+        .collect();
+
+    let umbuchung = match u.gegenbuchung_id {
+        Some(g) => {
+            let v = super::umsatz(h, g)?;
+            Some(Angabe {
+                wert: format!(
+                    "Gegenstück: {} · {} · {}",
+                    kontoname(&konten, v.konto_id),
+                    datum::anzeigen(v.datum),
+                    betrag_mit_vorzeichen(v.betrag).text
+                ),
+                notiz: match u.umbuchung_herkunft.as_deref() {
+                    Some("hand") => "von Hand verbunden · zählt nicht als Einnahme oder Ausgabe",
+                    _ => "automatisch erkannt · zählt nicht als Einnahme oder Ausgabe",
+                }
+                .into(),
+            })
+        }
+        None => None,
+    };
+    let kandidaten = super::umbuchungen::kandidaten(h, id)?
+        .into_iter()
+        .map(|v| Kandidat {
+            id: v.id,
+            text: format!(
+                "{} · {} · {}",
+                kontoname(&konten, v.konto_id),
+                datum::anzeigen(v.datum),
+                v.gegenpartei.trim()
+            ),
+            betrag: betrag_mit_vorzeichen(v.betrag),
+        })
+        .collect();
+
+    let mut unterzeile = vec![datum::anzeigen(u.datum)];
+    if let Some(w) = u.wertstellung
+        && w != u.datum
+    {
+        unterzeile.push(format!("Wertstellung {}", datum::anzeigen_kurz(w)));
+    }
+    unterzeile.push(kontoname(&konten, u.konto_id));
+    let mut original = u.gegenpartei.trim().to_string();
+    if !u.zweck.trim().is_empty() {
+        if !original.is_empty() {
+            original.push_str(" · ");
+        }
+        original.push_str(u.zweck.trim());
+    }
+    let mut personen_punkte = vec![punkt("", "gemeinsam")];
+    for (pid, name) in &personen {
+        personen_punkte.push(punkt(pid.to_string(), name.clone()));
+    }
+    let summe_teile: Cent = teile.iter().map(|t| t.betrag).sum();
+    Ok(BuchungDetail {
+        id,
+        titel: anzeigename(h, &u, &konten)?,
+        betrag: betrag_mit_vorzeichen(u.betrag),
+        unterzeile: unterzeile.join(" · "),
+        stufe: u.stufe.clone(),
+        stufe_text: stufe_text(&u.stufe).into(),
+        originaltext: if original.is_empty() {
+            "(ohne Text)".into()
+        } else {
+            original
+        },
+        herkunft: herkunft_text(h, &u)?,
+        kategorie,
+        kategorie_wahl: u.kategorie_id.map(|k| k.to_string()).unwrap_or_default(),
+        vorschlag: u.herkunft == Some(Herkunft::Vorschlag),
+        kuenftig_text: if super::normal(&u.gegenpartei).is_empty() {
+            None
+        } else {
+            Some(format!("Künftig immer so für „{}“", u.gegenpartei.trim()))
+        },
+        aufgeteilt: u.aufgeteilt,
+        teile_text: if u.aufgeteilt {
+            format!("{} Teile, zusammen {}", teile.len(), summe_teile)
+        } else {
+            String::new()
+        },
+        teile: teile_zeilen,
+        umbuchung,
+        umbuchung_moeglich: u.gegenbuchung_id.is_none() && !u.aufgeteilt,
+        kandidaten,
+        notiz: u.notiz.clone(),
+        kategorien: kategorie_auswahl(h, u.kategorie_id)?,
+        personen: personen_punkte,
+    })
+}
+
+// ── Aufteilen aus der Eingabe der Oberfläche ────────────────────────────────
+
+/// Ein Teil, wie er im Formular steht. `wert` ist ein Betrag („60,00“) oder Prozent („60“).
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
+pub struct TeilWunsch {
+    pub wert: String,
+    #[serde(default)]
+    pub kategorie: Option<i64>,
+    #[serde(default)]
+    pub person: Option<i64>,
+    #[serde(default)]
+    pub notiz: String,
+}
+
+/// Aufteilen nach Eingabe: `art` = „betrag“ oder „prozent“.
+pub fn aufteilen_aus_eingabe(
+    h: &Haushalt,
+    umsatz_id: i64,
+    art: &str,
+    teile: &[TeilWunsch],
+) -> Ergebnis<()> {
+    let teile: Vec<&TeilWunsch> = teile
+        .iter()
+        .filter(|t| !t.wert.trim().is_empty() || t.kategorie.is_some())
+        .collect();
+    match art {
+        "prozent" => {
+            let mut eingaben = Vec::new();
+            for (i, t) in teile.iter().enumerate() {
+                let text = t.wert.trim().trim_end_matches('%').trim();
+                let prozent: u64 = text.parse().map_err(|_| {
+                    Fehler::Ungueltig(format!(
+                        "Teil {}: „{}“ ist keine ganze Prozentzahl.",
+                        i + 1,
+                        t.wert.trim()
+                    ))
+                })?;
+                eingaben.push(ProzentEingabe {
+                    prozent,
+                    kategorie_id: t.kategorie,
+                    person_id: t.person,
+                    notiz: t.notiz.clone(),
+                });
+            }
+            aufteilen::aufteilen_prozent(h, umsatz_id, &eingaben)
+        }
+        _ => {
+            let mut eingaben = Vec::new();
+            for (i, t) in teile.iter().enumerate() {
+                let betrag: Cent = t.wert.parse().map_err(|e: crate::geld::KeinBetrag| {
+                    Fehler::Ungueltig(format!("Teil {}: {e}", i + 1))
+                })?;
+                eingaben.push(TeilEingabe {
+                    betrag: betrag.betrag(),
+                    kategorie_id: t.kategorie,
+                    person_id: t.person,
+                    notiz: t.notiz.clone(),
+                });
+            }
+            aufteilen::aufteilen(h, umsatz_id, &eingaben)
+        }
+    }
+}
