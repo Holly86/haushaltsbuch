@@ -479,6 +479,18 @@ pub fn dokument_text(h: &Haushalt, dokument_id: i64) -> Ergebnis<String> {
     {
         return Ok(t.to_string());
     }
+    // Foto oder Scan: lokale Texterkennung (nur unter Windows), Ergebnis am Dokument merken.
+    if let Ok(Some(t)) = crate::ki::text_erkennen(&inhalt)
+        && !t.trim().is_empty()
+    {
+        if !h.ist_nur_lesend() {
+            h.conn.execute(
+                "UPDATE dokument SET text = ?2 WHERE id = ?1",
+                params![dokument_id, t],
+            )?;
+        }
+        return Ok(t);
+    }
     Ok(String::new())
 }
 

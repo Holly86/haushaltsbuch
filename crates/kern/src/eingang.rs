@@ -377,7 +377,7 @@ fn lesen(h: &Haushalt, d: &Dokument) -> Ergebnis<(String, Gelesen)> {
         return Ok((
             art.to_string(),
             Gelesen::Abgelegt(format!(
-                "Als {} abgelegt. Das Original bleibt hier abrufbar. Das Auswerten dieser Art kommt in einem späteren Schritt.",
+                "Als {} abgelegt. Das Original bleibt hier abrufbar.",
                 art_klartext(art)
             )),
         ));

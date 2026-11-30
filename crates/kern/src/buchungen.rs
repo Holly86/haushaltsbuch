@@ -201,6 +201,11 @@ pub fn umsatz_entfernen(h: &Haushalt, umsatz_id: i64) -> Ergebnis<()> {
         "UPDATE umsatz SET gegenbuchung_id = NULL WHERE gegenbuchung_id = ?1",
         params![umsatz_id],
     )?;
+    // Ein Kauf, dessen Zahlung verschwindet, wartet wieder auf seine Zahlung (P4).
+    h.conn.execute(
+        "UPDATE kauf SET zahlung = 'wartet', umsatz_id = NULL WHERE umsatz_id = ?1",
+        params![umsatz_id],
+    )?;
     for tabelle in crate::buchungen::ANHAENGENDE_TABELLEN {
         let vorhanden: bool = h.conn.query_row(
             "SELECT count(*) > 0 FROM sqlite_master WHERE type = 'table' AND name = ?1",
