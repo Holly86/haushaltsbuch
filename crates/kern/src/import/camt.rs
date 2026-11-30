@@ -83,6 +83,10 @@ struct Eintrag {
     info: String,
     mandat: Option<String>,
     glaeubiger_id: Option<String>,
+    /// Konto des Zahlungsempfängers (bei Ausgängen die Gegenseite).
+    glaeubiger_iban: Option<String>,
+    /// Konto des Zahlers (bei Eingängen die Gegenseite).
+    schuldner_iban: Option<String>,
 }
 
 #[derive(Default)]
@@ -214,6 +218,12 @@ fn aufnehmen(b: &mut Bericht, pfad: &[String], wert: &str) {
             || endet(pfad, &["UltmtDbtr", "Pty", "Nm"])
         {
             e.schuldner.get_or_insert_with(|| wert.to_string());
+        } else if endet(pfad, &["RltdPties", "CdtrAcct", "Id", "IBAN"]) {
+            e.glaeubiger_iban
+                .get_or_insert_with(|| crate::auszug::iban_normal(wert));
+        } else if endet(pfad, &["RltdPties", "DbtrAcct", "Id", "IBAN"]) {
+            e.schuldner_iban
+                .get_or_insert_with(|| crate::auszug::iban_normal(wert));
         } else if endet(pfad, &["RmtInf", "Ustrd"]) {
             if !wert.is_empty() {
                 e.zweck.push(wert.to_string());
@@ -298,7 +308,12 @@ fn auszug_bauen(b: Bericht) -> Option<Teil> {
             verwendungszweck: zweck,
             mandatsreferenz: e.mandat,
             glaeubiger_id: e.glaeubiger_id,
-            gegen_iban: None,
+            // Je nach Richtung: Bei einem Eingang ist der Zahler die Gegenseite, sonst der Empfänger.
+            gegen_iban: if e.haben {
+                e.schuldner_iban
+            } else {
+                e.glaeubiger_iban
+            },
             vorgemerkt: status == "PDNG" || status == "PENDING",
         });
     }

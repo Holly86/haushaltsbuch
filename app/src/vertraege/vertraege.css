@@ -1,0 +1,486 @@
+/* P3 · Verträge und Wächter. Nur Namen aus farben-und-masse.css. */
+
+/* „wichtig“ = Achtung: rot. Die übrigen Töne kommen aus oberflaeche.css (.pille--…). */
+.vt-pille--wichtig {
+  color: var(--fehler);
+  background: var(--fehler-flaeche);
+}
+
+.vt-hilfe {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--text-leise);
+}
+
+.vt-meldung {
+  margin: 0 0 12px;
+}
+
+.vt-kopfzeile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
+.vt-kopfzeile__text {
+  flex: 1;
+  min-width: 200px;
+  font-size: 13px;
+  color: var(--text-leise);
+}
+
+.vt-kennzahlen {
+  margin-bottom: 16px;
+}
+
+/* Liste links, Einzelheiten rechts; im schmalen Fenster untereinander. */
+.vt-spalten {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.vt-liste {
+  flex: 1 1 340px;
+  max-width: 420px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.vt-einzel {
+  flex: 3 1 520px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.vt-einzel:focus {
+  outline: none;
+}
+
+@media (max-width: 1100px) {
+  .vt-liste {
+    max-width: none;
+  }
+}
+
+.vt-gruppe {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 10px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-mittel);
+  background: var(--flaeche-leise);
+  border-bottom: 1px solid var(--rand-innen);
+}
+
+.vt-gruppe__summe {
+  font-weight: 500;
+  color: var(--text-leise);
+}
+
+.vt-gruppe__summe .knopf {
+  margin-left: 6px;
+}
+
+.vt-zeile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--rand-innen);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.vt-zeile:last-child {
+  border-bottom: 0;
+}
+
+.vt-zeile:hover {
+  background: var(--flaeche-zeile-drueber);
+}
+
+.vt-zeile[aria-current='true'] {
+  background: var(--flaeche-gewaehlt);
+}
+
+.vt-zeile__name {
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.vt-zeile__betrag {
+  font-size: 14px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.vt-zeile__unter {
+  font-size: 12px;
+  color: var(--text-leise);
+}
+
+.vt-zeile__pille {
+  text-align: right;
+}
+
+/* Kopf der Einzelheiten */
+.vt-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 16px 18px;
+}
+
+.vt-kopf__text {
+  flex: 1;
+  min-width: 200px;
+}
+
+.vt-kopf__titel {
+  font-size: 17px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.vt-kopf__unter {
+  font-size: 13px;
+  color: var(--text-leise);
+  margin-top: 3px;
+}
+
+.vt-knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.vt-kacheln {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  border-top: 1px solid var(--rand-innen);
+}
+
+.vt-kachel {
+  padding: 14px 18px;
+  border-right: 1px solid var(--rand-innen);
+  border-bottom: 1px solid var(--rand-innen);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.vt-kachel__titel,
+.vt-kachel__unter {
+  font-size: 12px;
+  color: var(--text-leise);
+  line-height: 1.4;
+}
+
+.vt-kachel__wert {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.vt-kachel .knopf {
+  align-self: flex-start;
+  margin-top: 2px;
+}
+
+.vt-satz {
+  padding: 12px 18px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.vt-satz--gut {
+  color: var(--gut);
+}
+
+.vt-satz--achtung {
+  color: var(--achtung);
+}
+
+.vt-satz--wichtig {
+  color: var(--fehler);
+}
+
+.vt-satz--neutral,
+.vt-satz--info {
+  color: var(--text-leise);
+}
+
+.vt-satz + .vt-satz {
+  padding-top: 0;
+}
+
+.vt-unter {
+  font-size: 12px;
+  color: var(--text-leise);
+  font-weight: 400;
+}
+
+/* Tabellen in den Karten */
+.vt-tabelle {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.vt-tabelle th {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-leise);
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--rand-innen);
+  white-space: nowrap;
+}
+
+.vt-tabelle td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--rand-innen);
+  vertical-align: top;
+}
+
+.vt-tabelle th:first-child,
+.vt-tabelle td:first-child {
+  padding-left: 18px;
+}
+
+.vt-tabelle th:last-child,
+.vt-tabelle td:last-child {
+  padding-right: 18px;
+}
+
+.vt-tabelle tr:last-child td {
+  border-bottom: 0;
+}
+
+.vt-tabelle .rechts {
+  text-align: right;
+}
+
+.vt-tabelle tfoot td {
+  font-weight: 600;
+  border-top: 1px solid var(--rand);
+}
+
+.vt-tabelle__vorbei td {
+  color: var(--text-leise);
+}
+
+.vt-tabelle__naechste td {
+  background: var(--flaeche-gewaehlt);
+  font-weight: 600;
+}
+
+.vt-tabelle__stark {
+  font-weight: 600;
+}
+
+.vt-buchung {
+  display: block;
+  font-size: 12px;
+  color: var(--text-leise);
+  margin-top: 2px;
+}
+
+.vt-karte__fuss {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 12px 18px;
+  border-top: 1px solid var(--rand-innen);
+  font-size: 12px;
+  color: var(--text-leise);
+}
+
+.vt-eingabezeile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--rand-innen);
+}
+
+.vt-eingabezeile .feld {
+  flex: 1 1 130px;
+  min-width: 0;
+}
+
+.vt-saetze {
+  margin: 0;
+  padding: 12px 18px 14px 34px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-leise);
+}
+
+.vt-saetze li + li {
+  margin-top: 4px;
+}
+
+/* Fristen und Hinweise */
+.vt-eintraege {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.vt-eintrag {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: 8px 14px;
+  align-items: start;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--rand-innen);
+}
+
+.vt-eintrag:last-child {
+  border-bottom: 0;
+}
+
+.vt-eintrag__etikett {
+  text-align: center;
+  white-space: normal;
+  padding: 4px 8px;
+  font-weight: 600;
+}
+
+.vt-eintrag__titel {
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.vt-eintrag__text {
+  font-size: 13px;
+  color: var(--text-leise);
+  margin-top: 3px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.vt-eintrag__knoepfe {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  .vt-eintrag {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vt-eintrag__etikett {
+    justify-self: start;
+  }
+
+  .vt-eintrag__knoepfe {
+    grid-column: 1;
+  }
+}
+
+.vt-liste-schlicht {
+  list-style: none;
+  margin: 0;
+  padding: 4px 18px 12px;
+  font-size: 13px;
+}
+
+.vt-liste-schlicht li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--rand-innen);
+}
+
+.vt-liste-schlicht li:last-child {
+  border-bottom: 0;
+}
+
+/* Formular im Seitenpanel */
+.vt-formular {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 18px 20px;
+}
+
+.vt-formular__paar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.vt-formular__gruppe {
+  margin: 6px 0 -4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rand-innen);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-leise);
+}
+
+.vt-formular textarea.eingabe {
+  height: auto;
+  padding: 8px 10px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.vt-formular .auswahl {
+  height: 40px;
+  width: 100%;
+}
+
+.vt-formular__haken {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.vt-panel-inhalt {
+  padding: 14px 18px 20px;
+}
+
+.vt-breit.seitenpanel--schwebend {
+  width: min(560px, 100vw);
+}
+
+/* Entwurf eines Schreibens: Das Textfeld zeigt den ganzen Brief (die Höhe von .eingabe gilt für einzeilige Felder). */
+[data-schreiben] textarea.eingabe {
+  height: auto;
+  min-height: 420px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}

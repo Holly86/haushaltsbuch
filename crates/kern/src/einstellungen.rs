@@ -165,7 +165,34 @@ pub const DEFINITIONEN: &[Definition] = &[
         geheim: false,
     },
     // ── P3 Verträge und Wächter ──
-
+    Definition {
+        schluessel: "vertraege.frist_vorlauf_tage",
+        titel: "Fristen melden ab",
+        hinweis: "So viele Tage vor Ablauf erscheint eine Frist (Kündigung, Zinsbindung, 0-%-Phase, Angebot) in „Zu erledigen“.",
+        standard: "30",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "waechter.doppelt_tage",
+        titel: "Doppelte Abbuchung: Abstand bis",
+        hinweis: "Tage, in denen zwei gleiche Lastschriften desselben Gläubigers als doppelt gemeldet werden.",
+        standard: "5",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "waechter.rueckblick_tage",
+        titel: "Wächter: Rückblick",
+        hinweis: "Abbuchungen, die älter sind als so viele Tage, meldet der Wächter nicht mehr (z. B. beim Einlesen alter Auszüge).",
+        standard: "60",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "waechter.beobachtung_tage",
+        titel: "Neue Lastschrift: Konto bekannt seit",
+        hinweis: "Erst wenn das Programm ein Konto so viele Tage kennt, meldet es eine Lastschrift als „erstmals“.",
+        standard: "45",
+        geheim: false,
+    },
     // ── P4 Besitz und Energie ──
     Definition {
         schluessel: "besitz.frist_vorlauf_tage",

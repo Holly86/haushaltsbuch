@@ -126,6 +126,9 @@ test('Zu erledigen: Ein-Klick-Antwort erledigt die Aufgabe, Zähler und Liste fo
   // Der Beispielhaushalt hat mehrere offene Aufgaben (aus allen Bereichen); hier zählt nur der Unterschied.
   const vorher = Number(await leiste.locator('[data-zaehler="start"]').innerText());
   expect(vorher).toBeGreaterThan(0);
+  // Seit Schritt 2 (P3: Wächter, Fristen) sind es mehr als sechs; die gesuchte kann hinter „Alle n zeigen“ stehen.
+  const alle = karte.getByRole('button', { name: /^Alle \d+ zeigen$/ });
+  if ((await alle.count()) > 0) await alle.click();
   const zeile = karte.locator('[data-aufgabe]', { hasText: 'Kontoauszug für Girokonto Lena fehlt' });
   await expect(zeile.locator('.aufgabe__etikett')).toHaveText('Nachweis fehlt');
 
@@ -184,7 +187,7 @@ test('Zu erledigen: nur zum Ansehen geöffnet – Antwort wird abgelehnt', async
   await oeffne(page, 'zustand=offen&seite=start&nurlesen=1');
   const karte = page.locator('[data-zu-erledigen]');
   const vorher = await karte.locator('[data-aufgabe]').count();
-  await karte.getByRole('button', { name: 'Ist in Ordnung' }).click();
+  await karte.getByRole('button', { name: 'Ist in Ordnung' }).first().click();
   await expect(karte.locator('[data-meldung="fehler"]')).toContainText('nur zum Ansehen');
   await expect(karte.locator('[data-aufgabe]')).toHaveCount(vorher);
 });

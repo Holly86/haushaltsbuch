@@ -88,6 +88,7 @@ fn finanzguru(k: &[String], _v: &[Vec<String>]) -> Regeln {
             waehrung: sp(k, &["waehrung"]),
             mandatsreferenz: sp(k, &["mandatsreferenz"]),
             glaeubiger_id: sp(k, &["glaeubigerid"]),
+            gegen_iban: sp(k, &["ibanbeguenstigterauftraggeber"]),
             ..Zuordnung::default()
         },
         kontoname: sp(k, &["namereferenzkonto"]),
@@ -117,6 +118,7 @@ fn finanzblick(k: &[String], _v: &[Vec<String>]) -> Regeln {
             ),
             mandatsreferenz: sp(k, &["mandatsreferenz"]),
             glaeubiger_id: sp(k, &["glaeubigerid"]),
+            gegen_iban: sp(k, &["iban"]),
             ..Zuordnung::default()
         },
         dezimal: Some(Dezimal::Komma),
@@ -136,6 +138,7 @@ fn dkb(k: &[String], v: &[Vec<String>]) -> Regeln {
             betrag: sp(k, &["betrag", "betrageur"]),
             glaeubiger_id: sp(k, &["glaeubigerid"]),
             mandatsreferenz: sp(k, &["mandatsreferenz"]),
+            gegen_iban: sp(k, &["iban"]),
             ..Zuordnung::default()
         },
         gegenpartei_eingang: sp(k, &["zahlungspflichtiger"]),
@@ -180,6 +183,7 @@ fn sparkasse(k: &[String], _v: &[Vec<String>]) -> Regeln {
             betrag: sp(k, &["betrag"]),
             waehrung: sp(k, &["waehrung"]),
             status: sp(k, &["info"]),
+            gegen_iban: sp(k, &["kontonummeriban"]),
             ..Zuordnung::default()
         },
         bank: "Sparkasse",
@@ -221,6 +225,7 @@ fn n26(k: &[String], _v: &[Vec<String>]) -> Regeln {
             buchungstext: sp(k, &["type", "transaktionstyp"]),
             konto,
             betrag: sp(k, &["amounteur", "betrageur"]),
+            gegen_iban: sp(k, &["partneriban"]),
             ..Zuordnung::default()
         },
         // Alte Exporte ohne Kontoname: ein Konto „N26“.

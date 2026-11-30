@@ -77,7 +77,7 @@
         <BookgDt><Dt>2026-11-16</Dt></BookgDt>
         <ValDt><Dt>2026-11-16</Dt></ValDt>
         <BkTxCd/>
-        <NtryDtls><TxDtls><Refs><MndtId>FIT-0815</MndtId></Refs><RltdPties><Cdtr><Pty><Nm>Fitnessstudio Hafenkante GmbH</Nm></Pty><Id><PrvtId><Othr><Id>DE00ZZZ00000012345</Id></Othr></PrvtId></Id></Cdtr></RltdPties><RmtInf><Ustrd>Mitgliedsbeitrag 11/2026</Ustrd></RmtInf></TxDtls></NtryDtls>
+        <NtryDtls><TxDtls><Refs><MndtId>FIT-0815</MndtId></Refs><RltdPties><Cdtr><Pty><Nm>Fitnessstudio Hafenkante GmbH</Nm></Pty><Id><PrvtId><Othr><Id>DE00ZZZ00000012345</Id></Othr></PrvtId></Id></Cdtr><CdtrAcct><Id><IBAN>DE00 2005 0550 0000 6666 06</IBAN></Id></CdtrAcct><DbtrAcct><Id><IBAN>DE00250501800000111101</IBAN></Id></DbtrAcct></RltdPties><RmtInf><Ustrd>Mitgliedsbeitrag 11/2026</Ustrd></RmtInf></TxDtls></NtryDtls>
       </Ntry>
       <Ntry>
         <Amt Ccy="EUR">518.00</Amt>
@@ -86,7 +86,7 @@
         <BookgDt><Dt>2026-11-23</Dt></BookgDt>
         <ValDt><Dt>2026-11-22</Dt></ValDt>
         <BkTxCd/>
-        <NtryDtls><TxDtls><RltdPties><Dbtr><Pty><Nm>Familienkasse</Nm></Pty></Dbtr></RltdPties><RmtInf><Ustrd>Kindergeld 11/2026</Ustrd></RmtInf></TxDtls></NtryDtls>
+        <NtryDtls><TxDtls><RltdPties><Dbtr><Pty><Nm>Familienkasse</Nm></Pty></Dbtr><DbtrAcct><Id><IBAN>DE00760000000000777707</IBAN></Id></DbtrAcct><CdtrAcct><Id><IBAN>DE00250501800000111101</IBAN></Id></CdtrAcct></RltdPties><RmtInf><Ustrd>Kindergeld 11/2026</Ustrd></RmtInf></TxDtls></NtryDtls>
       </Ntry>
       <Ntry>
         <Amt Ccy="EUR">300.00</Amt>
