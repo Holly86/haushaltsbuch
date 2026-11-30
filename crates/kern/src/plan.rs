@@ -7,7 +7,11 @@
 pub mod abgleich;
 pub mod blatt;
 pub mod kalender;
+pub mod leisten;
+pub mod ruecklagen;
+pub mod szenario;
 pub mod termine;
+pub mod ziele;
 
 use crate::datei::Quelle;
 use crate::datum::{self, Tag};
@@ -309,6 +313,7 @@ fn einfuegen(h: &Haushalt, p: &NeuerPlanposten, herkunft: &str) -> Ergebnis<i64>
 /// Nach jeder Änderung am Plan: automatische Zuordnungen neu bilden und Engpässe neu prüfen.
 fn nach_aenderung(h: &Haushalt) -> Ergebnis<()> {
     abgleich::neu_abgleichen(h)?;
+    ruecklagen::nach_dem_buchen(h)?;
     crate::prognose::engpaesse_melden(h, heute(h))
 }
 
@@ -388,6 +393,10 @@ pub fn posten_loeschen(h: &Haushalt, id: i64) -> Ergebnis<()> {
             params![id],
         )?;
     }
+    h.conn.execute(
+        "UPDATE ruecklage SET planposten_id = NULL WHERE planposten_id = ?1",
+        params![id],
+    )?;
     h.conn
         .execute("DELETE FROM planposten WHERE id = ?1", params![id])?;
     h.protokollieren(
@@ -654,10 +663,14 @@ pub fn kategorie_finden_oder_anlegen(
 /// Wird nach jedem Buchen neuer Umsätze aufgerufen: Gebuchte Zahlungen erfüllen Planposten,
 /// danach wird neu geprüft, ob ein Konto knapp wird.
 pub fn nach_dem_buchen(h: &Haushalt, neue_umsaetze: &[i64]) -> Ergebnis<()> {
-    if neue_umsaetze.is_empty() || !hat_plan(h)? {
+    if neue_umsaetze.is_empty() {
         return Ok(());
     }
+    if !hat_plan(h)? {
+        return ruecklagen::nach_dem_buchen(h);
+    }
     abgleich::abgleichen(h, Some(neue_umsaetze))?;
+    ruecklagen::nach_dem_buchen(h)?;
     crate::prognose::engpaesse_melden(h, heute(h))
 }
 
@@ -674,6 +687,9 @@ pub fn aufgabe_beantwortet(
     aufgabe: &crate::aufgaben::Aufgabe,
     antwort: Option<&str>,
 ) -> Ergebnis<()> {
+    if aufgabe.art == ruecklagen::AUFGABE_KNAPP {
+        return ruecklagen::aufgabe_beantwortet(h, aufgabe, antwort);
+    }
     if aufgabe.art != crate::prognose::AUFGABE_ENGPASS
         || antwort != Some(ANTWORT_UMBUCHUNG_VORMERKEN)
     {

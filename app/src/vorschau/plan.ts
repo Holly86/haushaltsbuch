@@ -3,7 +3,20 @@
 // Die Vorschau zeigt den Beispielhaushalt. Ändern wird nur nachgespielt: Gespeichert und neu
 // gerechnet wird nichts, weil nur der Kern rechnet.
 
-import type { LiquiditaetAnsicht, Monatsblatt, PlanBefehle, PlanBuchungen, PostenAngaben } from '../vertrag/plan';
+import type {
+  LeistenEingabe,
+  LeistenErgebnis,
+  LiquiditaetAnsicht,
+  Monatsblatt,
+  PlanBefehle,
+  PlanBuchungen,
+  PostenAngaben,
+  RuecklagenAnsicht,
+  SzenarienAnsicht,
+  SzenarioErgebnis,
+  TopfAngaben,
+  ZieleAnsicht,
+} from '../vertrag/plan';
 import { fehler, vorschauOffen, type TeilAntworten } from '../vorschau';
 
 interface PlanDaten {
@@ -18,10 +31,31 @@ async function plan(aendern = false): Promise<PlanDaten> {
   return daten['plan'] as PlanDaten;
 }
 
+/** Vorschau-Daten von P1 (Schlüssel „planen“ aus crates/kern/src/vorschau_daten/plan.rs). */
+interface PlanenDaten {
+  ruecklagen: RuecklagenAnsicht;
+  toepfe: Record<string, TopfAngaben>;
+  szenarien: SzenarienAnsicht;
+  szenario_entwurf: SzenarioErgebnis;
+  leisten_eingabe: LeistenEingabe;
+  leisten_ergebnis: LeistenErgebnis;
+  ziele: ZieleAnsicht;
+}
+
+async function planen(aendern = false): Promise<PlanenDaten> {
+  const { daten } = await vorschauOffen(aendern);
+  return daten['planen'] as PlanenDaten;
+}
+
 function gefunden<T>(wert: T | undefined, was: string): T {
   if (wert === undefined) {
     throw fehler('ungueltig', `Die Vorschau hat ${was} nur für die Monate rund um heute.`);
   }
+  return wert;
+}
+
+function gefundenIn<T>(wert: T | undefined, text: string): T {
+  if (wert === undefined) throw fehler('ungueltig', text);
   return wert;
 }
 
@@ -31,6 +65,77 @@ async function nurNachgespielt(): Promise<null> {
 }
 
 export const antworten: TeilAntworten<PlanBefehle> = {
+  // ── P1 Planen: Die Vorschau zeigt die im Kern gerechneten Beispiele. Neu gerechnet wird hier nichts. ──
+  async plan_ruecklagen() {
+    return (await planen()).ruecklagen;
+  },
+
+  async plan_topf(args) {
+    return gefundenIn((await planen()).toepfe[String(args.id)], 'Diese Rücklage gibt es nicht mehr.');
+  },
+
+  async plan_topf_speichern(args) {
+    await vorschauOffen(true);
+    if (args.topf.name.trim() === '') {
+      throw fehler('ungueltig', 'Die Rücklage braucht einen Namen.');
+    }
+    return args.topf.id ?? 0;
+  },
+
+  plan_topf_loeschen: nurNachgespielt,
+  plan_topf_von_hand: nurNachgespielt,
+  plan_topf_zahlung_zuordnen: nurNachgespielt,
+  plan_topf_zahlung_loesen: nurNachgespielt,
+
+  async plan_szenarien() {
+    const daten = await planen();
+    // „Leisten wir uns das?“ ist in der Vorschau mit dem gerechneten Beispiel vorbelegt.
+    return { ...daten.szenarien, leisten: daten.leisten_eingabe };
+  },
+
+  async plan_szenario_rechnen(args) {
+    const daten = await planen();
+    // Ein gespeichertes Szenario zeigt seine gerechnete Wirkung; alles andere rechnet nur das Programm.
+    const gespeichert = daten.szenarien.gespeichert.find(
+      (s) =>
+        s.eingabe.id === args.szenario.id &&
+        JSON.stringify(s.eingabe.aenderungen) === JSON.stringify(args.szenario.aenderungen),
+    );
+    if (gespeichert) return gespeichert.ergebnis;
+    if (args.szenario.aenderungen.length === 0) return daten.szenario_entwurf;
+    throw fehler(
+      'sonstiges',
+      'Vorschau: Neu gerechnet wird nur im Programm. Hier sehen Sie das gespeicherte Beispiel-Szenario.',
+    );
+  },
+
+  async plan_szenario_speichern(args) {
+    await vorschauOffen(true);
+    if (args.szenario.name.trim() === '') {
+      throw fehler('ungueltig', 'Das Szenario braucht einen Namen.');
+    }
+    return args.szenario.id ?? 0;
+  },
+
+  plan_szenario_loeschen: nurNachgespielt,
+  plan_szenario_uebernehmen: nurNachgespielt,
+
+  async plan_leisten(args) {
+    const daten = await planen();
+    if (args.eingabe.betrag.trim() === '') {
+      throw fehler('ungueltig', 'Bitte den Preis eingeben.');
+    }
+    // Die Vorschau kennt nur das im Kern gerechnete Beispiel.
+    return daten.leisten_ergebnis;
+  },
+
+  plan_leisten_uebernehmen: nurNachgespielt,
+
+  async plan_ziele() {
+    return (await planen()).ziele;
+  },
+
+  // ── Schritt 1 · AP5 ──
   async plan_monatsblatt(args) {
     const daten = await plan();
     return gefunden(daten.blaetter[args.monat ?? daten.aktuell], 'das Monatsblatt');

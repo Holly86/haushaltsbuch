@@ -12,19 +12,22 @@
 //!   wird für heute erwartet. Ältere offene Termine zählen nicht mehr.
 
 pub mod ansicht;
+pub mod schaetzung;
 
 use crate::aufgaben::{self, Antwort, Bezug, NeueAufgabe};
 use crate::datei::Quelle;
 use crate::datum::{self, Tag};
 use crate::einstellungen;
 use crate::geld::Cent;
-use crate::plan::abgleich::{self, Erfuellungen, Seite};
+use crate::plan::abgleich::{self, Erfuellungen, IstStand, Seite};
 use crate::plan::kalender::{self, Monat};
+use crate::plan::ruecklagen::{self, TopfDaten};
 use crate::plan::termine;
 use crate::plan::{self, Art, Planposten, Richtung};
 use crate::rechnen::{self, Kennzahl, RechenZeile};
 use crate::{Ergebnis, Haushalt};
 use rusqlite::params;
+use std::collections::HashMap;
 use time::Duration;
 
 /// Die Vorschau zeigt so viele Tage tageweise.
@@ -103,6 +106,10 @@ pub struct Ereignis {
     pub umbuchung: bool,
     /// Bei Umbuchungen das jeweils andere Konto.
     pub gegenkonto_id: Option<i64>,
+    /// Von einem Szenario „Was wäre wenn“ geändert oder hinzugefügt.
+    pub simuliert: bool,
+    /// Variable Ausgabe ohne Budget, aus den letzten Monaten geschätzt.
+    pub aus_historie: bool,
 }
 
 /// Verlauf eines Kontos. Stelle 0 der Linien ist das Ende von heute, Stelle n das Ende von heute + n Tagen.
@@ -136,10 +143,16 @@ pub struct Prognose {
     pub reserve: Cent,
     /// Untergrenze je Konto; darunter ist es ein Engpass.
     pub untergrenze: Cent,
+    /// Bleibt nach einer Anschaffung weniger als das frei, gilt sie als „tragbar, aber knapp“.
+    pub knapp: Cent,
     pub bundesland: String,
     pub konten: Vec<KontoVerlauf>,
     /// Alle erwarteten Zahlungen, nach Tag sortiert.
     pub ereignisse: Vec<Ereignis>,
+    /// Zweckgebundenes Geld (Rücklagentöpfe, im Szenario auch eine zusätzliche Sparrate).
+    pub bindungen: Vec<Bindung>,
+    /// Gesetzt bei einem Szenario: Seine Kennzahlen heißen „szenario:<kennung>:…“.
+    pub kennung: Option<String>,
 }
 
 fn cent_einstellung(h: &Haushalt, schluessel: &str) -> Ergebnis<Cent> {
@@ -152,120 +165,503 @@ fn cent_einstellung(h: &Haushalt, schluessel: &str) -> Ergebnis<Cent> {
     ))
 }
 
+/// Eine Änderung „Was wäre wenn“. Sie wirkt nur auf die gerechnete Vorschau, nie auf den Plan.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Aenderung {
+    /// Der nächste offene Termin des Postens kommt so viele Tage später (negativ: früher).
+    Verschieben { posten_id: i64, tage: i64 },
+    /// Der Posten fällt weg: nur in diesem Monat oder ab diesem Monat für immer.
+    Ausblenden {
+        posten_id: i64,
+        ab: Monat,
+        nur_monat: bool,
+    },
+    /// Ab diesem Monat gilt ein anderer Betrag.
+    Betrag {
+        posten_id: i64,
+        ab: Monat,
+        betrag: Cent,
+    },
+    /// Ab diesem Monat wird jeden Monat zusätzlich etwas zurückgelegt. Mit Zielkonto wird es am
+    /// Monatsersten dorthin umgebucht. Das Zurückgelegte gilt als gebunden, nicht als frei.
+    Sparrate {
+        name: String,
+        konto_id: i64,
+        gegenkonto_id: Option<i64>,
+        ab: Monat,
+        betrag: Cent,
+    },
+    /// Eine einmalige Ausgabe (oder Einnahme) an einem Tag.
+    Einmalig {
+        name: String,
+        konto_id: i64,
+        datum: Tag,
+        betrag: Cent,
+        einnahme: bool,
+    },
+    /// Ein Kauf auf Raten: eine Rate je Monat, die erste am Tag `erste`.
+    Raten {
+        name: String,
+        konto_id: i64,
+        erste: Tag,
+        raten: Vec<Cent>,
+    },
+}
+
+/// Erfundene Posten eines Szenarios haben Nummern ab hier abwärts, geschätzte Posten −1, −2, …
+const SIMULIERT_AB: i64 = -1_000_000;
+/// Für eine Schätzung aus der Historie braucht es mindestens so viele volle Monate – ein Monat ist kein Muster.
+pub const SCHAETZUNG_MINDESTENS_MONATE: usize = 2;
+
+/// Geld, das auf einem Konto liegt, aber einen Zweck hat – Tag für Tag über die ganze Vorschau.
+#[derive(Clone, Debug)]
+pub struct Bindung {
+    /// Rücklagentopf; fehlt bei der Sparrate eines Szenarios.
+    pub topf_id: Option<i64>,
+    pub name: String,
+    pub konto_id: i64,
+    /// Gebundener Betrag am Ende jedes Tages (Stelle 0 = heute).
+    pub werte: Vec<Cent>,
+    pub simuliert: bool,
+}
+
+#[derive(Clone, Debug)]
+struct KontoStart {
+    id: i64,
+    name: String,
+    art: String,
+    zaehlt: bool,
+    start: Kennzahl,
+}
+
+/// Alles, was die Vorschau aus der Datei braucht. Einmal laden, dann beliebig oft rechnen –
+/// der echte Plan und jedes Szenario laufen durch dieselbe Rechnung ([`Grundlage::prognose`]).
+pub struct Grundlage {
+    pub heute: Tag,
+    pub ende: Tag,
+    prozent: i64,
+    reserve: Cent,
+    untergrenze: Cent,
+    knapp: Cent,
+    bundesland: String,
+    konten: Vec<KontoStart>,
+    vorgemerkt: Vec<Ereignis>,
+    pub posten: Vec<Planposten>,
+    erfuellt: Erfuellungen,
+    /// Verbrauch der Budgets (und geschätzten Posten) im laufenden Monat.
+    budget_ist: HashMap<i64, IstStand>,
+    /// Aus der Historie geschätzte variable Ausgaben ohne Budget.
+    geschaetzt: Vec<Planposten>,
+    pub toepfe: Vec<TopfDaten>,
+}
+
+impl Grundlage {
+    pub fn laden(h: &Haushalt, heute: Tag) -> Ergebnis<Grundlage> {
+        let prozent = einstellungen::lesen(h, "rechnen.gehaelter_prozent")?
+            .trim()
+            .parse::<i64>()
+            .unwrap_or(90)
+            .clamp(0, 100);
+        let ende = Monat::von(heute).plus(MONATE as i32 - 1).letzter();
+        let mut stmt = h.conn.prepare(
+            "SELECT id, name, art, haushaltskonto FROM konto WHERE aktiv = 1 ORDER BY sortierung, id",
+        )?;
+        let roh: Vec<(i64, String, String, bool)> = stmt
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))?
+            .collect::<Result<_, _>>()?;
+        let mut konten = Vec::new();
+        for (id, name, art, haushaltskonto) in roh {
+            konten.push(KontoStart {
+                id,
+                zaehlt: haushaltskonto && art != "kredit",
+                name,
+                art,
+                start: rechnen::kontostand(h, id, heute)?,
+            });
+        }
+
+        // Buchungen mit späterem Datum (vorgemerkt): stehen noch nicht im Kontostand von heute.
+        let mut vorgemerkt = Vec::new();
+        let mut stmt = h.conn.prepare(
+            "SELECT u.konto_id, u.datum, u.betrag_cent, u.gegenpartei, u.verwendungszweck
+             FROM umsatz u JOIN konto k ON k.id = u.konto_id
+             WHERE k.aktiv = 1 AND u.datum > ?1 AND u.datum <= ?2 ORDER BY u.datum, u.id",
+        )?;
+        let spaeter = stmt.query_map(params![datum::iso(heute), datum::iso(ende)], |r| {
+            Ok((
+                r.get::<_, i64>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, i64>(2)?,
+                r.get::<_, String>(3)?,
+                r.get::<_, String>(4)?,
+            ))
+        })?;
+        for z in spaeter {
+            let (konto_id, tag, betrag, gegenpartei, zweck) = z?;
+            let Some(tag) = datum::lesen(&tag) else {
+                continue;
+            };
+            vorgemerkt.push(Ereignis {
+                datum: tag,
+                faellig: tag,
+                konto_id,
+                real: Cent::new(betrag),
+                sicher: Cent::new(betrag),
+                text: if gegenpartei.trim().is_empty() {
+                    zweck
+                } else {
+                    gegenpartei
+                },
+                herkunft: Herkunft::Vorgemerkt,
+                posten_id: None,
+                eingang: false,
+                umbuchung: false,
+                gegenkonto_id: None,
+                simuliert: false,
+                aus_historie: false,
+            });
+        }
+
+        let posten = plan::alle_posten(h)?;
+        let laufend = Monat::von(heute);
+        let mut budget_ist = HashMap::new();
+        for p in posten.iter().filter(|p| p.art == Art::Budget) {
+            budget_ist.insert(p.id, abgleich::budget_ist(h, p, laufend)?);
+        }
+        let geschaetzt = schaetzung::aus_historie(h, heute, &posten)?;
+        for p in &geschaetzt {
+            budget_ist.insert(p.id, abgleich::budget_ist(h, p, laufend)?);
+        }
+        Ok(Grundlage {
+            heute,
+            ende,
+            prozent,
+            reserve: cent_einstellung(h, "rechnen.mindestreserve_cent")?,
+            untergrenze: cent_einstellung(h, "plan.untergrenze_je_konto_cent")?,
+            knapp: cent_einstellung(h, "plan.knapp_unter_cent")?,
+            bundesland: einstellungen::lesen(h, "kalender.bundesland")?,
+            konten,
+            vorgemerkt,
+            posten,
+            erfuellt: Erfuellungen::laden(h)?,
+            budget_ist,
+            geschaetzt,
+            toepfe: ruecklagen::alle(h)?,
+        })
+    }
+
+    pub fn konto_name(&self, id: i64) -> Option<&str> {
+        self.konten
+            .iter()
+            .find(|k| k.id == id)
+            .map(|k| k.name.as_str())
+    }
+
+    /// Rechnet die Vorschau: den echten Plan (ohne Änderungen) oder ein Szenario.
+    /// `kennung` unterscheidet die Kennzahlen eines Szenarios von den echten (z. B. „entwurf“ oder „3“).
+    pub fn prognose(&self, aenderungen: &[Aenderung], kennung: Option<&str>) -> Prognose {
+        let heute = self.heute;
+        let ende = self.ende;
+        let tage = (ende - heute).whole_days() as usize;
+        let mut posten = self.posten.clone();
+        let mut verschoben: HashMap<i64, i64> = HashMap::new();
+        // Posten → ab welchem Tag seine Termine als simuliert gelten.
+        let mut simuliert_ab: HashMap<i64, Tag> = HashMap::new();
+        let mut sparraten: Vec<(String, i64, Monat, Cent)> = Vec::new();
+        for (nummer, a) in aenderungen.iter().enumerate() {
+            let neue_id = SIMULIERT_AB - nummer as i64;
+            match a {
+                Aenderung::Verschieben { posten_id, tage } => {
+                    *verschoben.entry(*posten_id).or_default() += *tage;
+                }
+                Aenderung::Ausblenden {
+                    posten_id,
+                    ab,
+                    nur_monat,
+                } => {
+                    let Some(p) = posten.iter_mut().find(|p| p.id == *posten_id) else {
+                        continue;
+                    };
+                    if *nur_monat {
+                        p.ausnahmen.retain(|x| x.monat != *ab);
+                        p.ausnahmen.push(plan::Ausnahme {
+                            monat: *ab,
+                            entfaellt: true,
+                            betrag: None,
+                            datum: None,
+                        });
+                    } else {
+                        let letzter = ab.erster() - Duration::days(1);
+                        p.angaben.bis = Some(p.bis.map_or(letzter, |b| b.min(letzter)));
+                    }
+                }
+                Aenderung::Betrag {
+                    posten_id,
+                    ab,
+                    betrag,
+                } => {
+                    let Some(p) = posten.iter_mut().find(|p| p.id == *posten_id) else {
+                        continue;
+                    };
+                    p.aenderungen.retain(|(tag, _)| *tag != ab.erster());
+                    p.aenderungen.push((ab.erster(), *betrag));
+                    p.aenderungen.sort_by_key(|x| x.0);
+                    let ab_tag = simuliert_ab.entry(p.id).or_insert(ab.erster());
+                    *ab_tag = (*ab_tag).min(ab.erster());
+                }
+                Aenderung::Sparrate {
+                    name,
+                    konto_id,
+                    gegenkonto_id,
+                    ab,
+                    betrag,
+                } => {
+                    if let Some(ziel) = gegenkonto_id {
+                        posten.push(Planposten {
+                            id: neue_id,
+                            angaben: plan::NeuerPlanposten {
+                                gegenkonto_id: Some(*ziel),
+                                ..plan::NeuerPlanposten::monatlich(
+                                    name,
+                                    *konto_id,
+                                    Richtung::Umbuchung,
+                                    *betrag,
+                                    1,
+                                    ab.erster(),
+                                )
+                            },
+                            herkunft: "simuliert".into(),
+                            aenderungen: Vec::new(),
+                            ausnahmen: Vec::new(),
+                        });
+                        simuliert_ab.insert(neue_id, Tag::MIN);
+                    }
+                    sparraten.push((
+                        name.clone(),
+                        gegenkonto_id.unwrap_or(*konto_id),
+                        *ab,
+                        *betrag,
+                    ));
+                }
+                Aenderung::Einmalig {
+                    name,
+                    konto_id,
+                    datum,
+                    betrag,
+                    einnahme,
+                } => {
+                    posten.push(Planposten {
+                        id: neue_id,
+                        angaben: plan::NeuerPlanposten {
+                            rhythmus: plan::Rhythmus::Einmalig,
+                            ..plan::NeuerPlanposten::monatlich(
+                                name,
+                                *konto_id,
+                                if *einnahme {
+                                    Richtung::Einnahme
+                                } else {
+                                    Richtung::Ausgabe
+                                },
+                                *betrag,
+                                datum.day(),
+                                *datum,
+                            )
+                        },
+                        herkunft: "simuliert".into(),
+                        aenderungen: Vec::new(),
+                        ausnahmen: Vec::new(),
+                    });
+                    simuliert_ab.insert(neue_id, Tag::MIN);
+                }
+                Aenderung::Raten {
+                    name,
+                    konto_id,
+                    erste,
+                    raten,
+                } => {
+                    let Some(rate) = raten.first() else {
+                        continue;
+                    };
+                    let erster_monat = Monat::von(*erste);
+                    let letzter_monat = erster_monat.plus(raten.len() as i32 - 1);
+                    posten.push(Planposten {
+                        id: neue_id,
+                        angaben: plan::NeuerPlanposten {
+                            bis: Some(letzter_monat.letzter()),
+                            ..plan::NeuerPlanposten::monatlich(
+                                name,
+                                *konto_id,
+                                Richtung::Ausgabe,
+                                *rate,
+                                erste.day(),
+                                *erste,
+                            )
+                        },
+                        herkunft: "simuliert".into(),
+                        aenderungen: Vec::new(),
+                        ausnahmen: raten
+                            .iter()
+                            .enumerate()
+                            .filter(|(_, r)| *r != rate)
+                            .map(|(n, r)| plan::Ausnahme {
+                                monat: erster_monat.plus(n as i32),
+                                entfaellt: false,
+                                betrag: Some(*r),
+                                datum: None,
+                            })
+                            .collect(),
+                    });
+                    simuliert_ab.insert(neue_id, Tag::MIN);
+                }
+            }
+        }
+
+        let mut ereignisse = self.vorgemerkt.clone();
+        for p in posten.iter().chain(self.geschaetzt.iter()) {
+            let beginn = ereignisse.len();
+            match p.art {
+                Art::Fest => feste_termine(
+                    p,
+                    &self.erfuellt,
+                    heute,
+                    ende,
+                    self.prozent,
+                    &mut ereignisse,
+                ),
+                Art::Budget => budget_tage(
+                    p,
+                    self.budget_ist.get(&p.id).copied().unwrap_or_default(),
+                    heute,
+                    ende,
+                    &mut ereignisse,
+                ),
+            }
+            if let Some(ab) = simuliert_ab.get(&p.id) {
+                for e in ereignisse[beginn..].iter_mut().filter(|e| e.faellig >= *ab) {
+                    e.simuliert = true;
+                }
+            }
+            // Verschieben: nur der nächste offene Termin (bei Umbuchungen beide Seiten).
+            if let Some(um) = verschoben.get(&p.id).copied()
+                && let Some(naechster) = ereignisse[beginn..].iter().map(|e| e.faellig).min()
+            {
+                for e in ereignisse[beginn..]
+                    .iter_mut()
+                    .filter(|e| e.faellig == naechster)
+                {
+                    e.datum = (e.datum + Duration::days(um)).max(heute);
+                    e.faellig = e.datum;
+                    e.simuliert = true;
+                }
+                let behalten: Vec<Ereignis> = ereignisse
+                    .drain(beginn..)
+                    .filter(|e| e.datum <= ende)
+                    .collect();
+                ereignisse.extend(behalten);
+            }
+        }
+        // Nur Konten, die es (aktiv) gibt.
+        ereignisse.retain(|e| self.konten.iter().any(|k| k.id == e.konto_id));
+        ereignisse.sort_by(|a, b| {
+            (a.datum, a.herkunft == Herkunft::Geschaetzt, a.konto_id).cmp(&(
+                b.datum,
+                b.herkunft == Herkunft::Geschaetzt,
+                b.konto_id,
+            ))
+        });
+
+        let mut konten = Vec::new();
+        for k in &self.konten {
+            let mut real = vec![Cent::NULL; tage + 1];
+            let mut sicher = vec![Cent::NULL; tage + 1];
+            for e in ereignisse.iter().filter(|e| e.konto_id == k.id) {
+                let stelle = (e.datum - heute).whole_days() as usize;
+                real[stelle] += e.real;
+                sicher[stelle] += e.sicher;
+            }
+            let mut laufend = (
+                Cent::new(k.start.betrag.cent),
+                Cent::new(k.start.betrag.cent),
+            );
+            for stelle in 0..=tage {
+                laufend.0 += real[stelle];
+                laufend.1 += sicher[stelle];
+                real[stelle] = laufend.0;
+                sicher[stelle] = laufend.1;
+            }
+            konten.push(KontoVerlauf {
+                konto_id: k.id,
+                name: k.name.clone(),
+                art: k.art.clone(),
+                zaehlt: k.zaehlt,
+                start: k.start.clone(),
+                real,
+                sicher,
+            });
+        }
+
+        // Zweckgebundenes Geld: Bestand jedes Topfs Tag für Tag. Die erwartete Zahlung der verknüpften
+        // geplanten Ausgabe löst die Bindung an ihrem Tag – so zählt dieselbe Verpflichtung nicht doppelt.
+        let mut bindungen = Vec::new();
+        for t in self
+            .toepfe
+            .iter()
+            .filter(|t| self.konten.iter().any(|k| k.id == t.topf.konto_id))
+        {
+            let geplant: Vec<(Tag, Cent)> = match t.topf.planposten_id {
+                Some(id) => ereignisse
+                    .iter()
+                    .filter(|e| e.posten_id == Some(id) && !e.eingang)
+                    .map(|e| (e.datum, -e.sicher))
+                    .collect(),
+                None => Vec::new(),
+            };
+            bindungen.push(Bindung {
+                topf_id: Some(t.topf.id),
+                name: t.topf.name.clone(),
+                konto_id: t.topf.konto_id,
+                werte: t.verlauf(heute, ende, &geplant),
+                simuliert: false,
+            });
+        }
+        for (name, konto_id, ab, betrag) in sparraten {
+            let mut werte = vec![Cent::NULL; tage + 1];
+            let mut summe = Cent::NULL;
+            for (stelle, wert) in werte.iter_mut().enumerate() {
+                let tag = heute + Duration::days(stelle as i64);
+                if stelle > 0 && tag.day() == 1 && Monat::von(tag) >= ab {
+                    summe += betrag;
+                }
+                *wert = summe;
+            }
+            bindungen.push(Bindung {
+                topf_id: None,
+                name,
+                konto_id,
+                werte,
+                simuliert: true,
+            });
+        }
+
+        Prognose {
+            heute,
+            ende,
+            prozent: self.prozent,
+            reserve: self.reserve,
+            untergrenze: self.untergrenze,
+            knapp: self.knapp,
+            bundesland: self.bundesland.clone(),
+            konten,
+            ereignisse,
+            bindungen,
+            kennung: kennung.map(str::to_string),
+        }
+    }
+}
+
 /// Rechnet die Vorschau ab `heute` bis zum Ende des zwölften Monats.
 pub fn erstellen(h: &Haushalt, heute: Tag) -> Ergebnis<Prognose> {
-    let prozent = einstellungen::lesen(h, "rechnen.gehaelter_prozent")?
-        .trim()
-        .parse::<i64>()
-        .unwrap_or(90)
-        .clamp(0, 100);
-    let erster_monat = Monat::von(heute);
-    let ende = erster_monat.plus(MONATE as i32 - 1).letzter();
-    let tage = (ende - heute).whole_days() as usize;
-
-    let mut stmt = h.conn.prepare(
-        "SELECT id, name, art, haushaltskonto FROM konto WHERE aktiv = 1 ORDER BY sortierung, id",
-    )?;
-    let roh: Vec<(i64, String, String, bool)> = stmt
-        .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))?
-        .collect::<Result<_, _>>()?;
-    let zaehlt = |id: i64| roh.iter().any(|k| k.0 == id && k.3 && k.2 != "kredit");
-    let mut ereignisse: Vec<Ereignis> = Vec::new();
-
-    // 1. Buchungen mit späterem Datum (vorgemerkt): stehen noch nicht im Kontostand von heute.
-    let mut stmt = h.conn.prepare(
-        "SELECT u.konto_id, u.datum, u.betrag_cent, u.gegenpartei, u.verwendungszweck
-         FROM umsatz u JOIN konto k ON k.id = u.konto_id
-         WHERE k.aktiv = 1 AND u.datum > ?1 AND u.datum <= ?2 ORDER BY u.datum, u.id",
-    )?;
-    let spaeter = stmt.query_map(params![datum::iso(heute), datum::iso(ende)], |r| {
-        Ok((
-            r.get::<_, i64>(0)?,
-            r.get::<_, String>(1)?,
-            r.get::<_, i64>(2)?,
-            r.get::<_, String>(3)?,
-            r.get::<_, String>(4)?,
-        ))
-    })?;
-    for z in spaeter {
-        let (konto_id, tag, betrag, gegenpartei, zweck) = z?;
-        let Some(tag) = datum::lesen(&tag) else {
-            continue;
-        };
-        ereignisse.push(Ereignis {
-            datum: tag,
-            faellig: tag,
-            konto_id,
-            real: Cent::new(betrag),
-            sicher: Cent::new(betrag),
-            text: if gegenpartei.trim().is_empty() {
-                zweck
-            } else {
-                gegenpartei
-            },
-            herkunft: Herkunft::Vorgemerkt,
-            posten_id: None,
-            eingang: false,
-            umbuchung: false,
-            gegenkonto_id: None,
-        });
-    }
-
-    // 2. Planposten
-    let erfuellt = Erfuellungen::laden(h)?;
-    for p in plan::alle_posten(h)? {
-        match p.art {
-            Art::Fest => feste_termine(&p, &erfuellt, heute, ende, prozent, &mut ereignisse),
-            Art::Budget => budget_tage(h, &p, heute, ende, &mut ereignisse)?,
-        }
-    }
-    // Nur Konten, die es (aktiv) gibt.
-    ereignisse.retain(|e| roh.iter().any(|k| k.0 == e.konto_id));
-    ereignisse.sort_by(|a, b| {
-        (a.datum, a.herkunft == Herkunft::Geschaetzt, a.konto_id).cmp(&(
-            b.datum,
-            b.herkunft == Herkunft::Geschaetzt,
-            b.konto_id,
-        ))
-    });
-
-    let mut konten = Vec::new();
-    for (id, name, art, _) in &roh {
-        let start = rechnen::kontostand(h, *id, heute)?;
-        let mut real = vec![Cent::NULL; tage + 1];
-        let mut sicher = vec![Cent::NULL; tage + 1];
-        for e in ereignisse.iter().filter(|e| e.konto_id == *id) {
-            let stelle = (e.datum - heute).whole_days() as usize;
-            real[stelle] += e.real;
-            sicher[stelle] += e.sicher;
-        }
-        let mut laufend = (Cent::new(start.betrag.cent), Cent::new(start.betrag.cent));
-        for stelle in 0..=tage {
-            laufend.0 += real[stelle];
-            laufend.1 += sicher[stelle];
-            real[stelle] = laufend.0;
-            sicher[stelle] = laufend.1;
-        }
-        konten.push(KontoVerlauf {
-            konto_id: *id,
-            name: name.clone(),
-            art: art.clone(),
-            zaehlt: zaehlt(*id),
-            start,
-            real,
-            sicher,
-        });
-    }
-    Ok(Prognose {
-        heute,
-        ende,
-        prozent,
-        reserve: cent_einstellung(h, "rechnen.mindestreserve_cent")?,
-        untergrenze: cent_einstellung(h, "plan.untergrenze_je_konto_cent")?,
-        bundesland: einstellungen::lesen(h, "kalender.bundesland")?,
-        konten,
-        ereignisse,
-    })
+    Ok(Grundlage::laden(h, heute)?.prognose(&[], None))
 }
 
 /// Offene Termine eines festen Postens als erwartete Zahlungen. Nach einer Teilzahlung nur der Rest.
@@ -325,6 +721,8 @@ fn feste_termine(
                 eingang,
                 umbuchung: p.richtung == Richtung::Umbuchung,
                 gegenkonto_id,
+                simuliert: false,
+                aus_historie: false,
             });
         }
     }
@@ -332,13 +730,14 @@ fn feste_termine(
 
 /// Budget: Im laufenden Monat der noch nicht verbrauchte Rest über die verbleibenden Tage,
 /// in späteren Monaten der Monatsbetrag über alle Tage – centgenau verteilt.
+/// Genauso laufen die aus der Historie geschätzten Ausgaben (Posten mit negativer Nummer).
 fn budget_tage(
-    h: &Haushalt,
     p: &Planposten,
+    verbraucht: IstStand,
     heute: Tag,
     ende: Tag,
     ereignisse: &mut Vec<Ereignis>,
-) -> Ergebnis<()> {
+) {
     let laufend = Monat::von(heute);
     let mut monat = laufend;
     while monat <= Monat::von(ende) {
@@ -351,7 +750,6 @@ fn budget_tage(
             continue;
         }
         let (rest, erster) = if dieser == laufend {
-            let verbraucht = abgleich::budget_ist(h, p, dieser)?;
             (verbraucht.offen(t.betrag), heute + Duration::days(1))
         } else {
             (t.betrag, dieser.erster())
@@ -379,15 +777,67 @@ fn budget_tage(
                 eingang: false,
                 umbuchung: false,
                 gegenkonto_id: None,
+                simuliert: false,
+                aus_historie: p.herkunft == "geschaetzt",
             });
         }
     }
-    Ok(())
 }
 
 impl Prognose {
     pub fn konto(&self, konto_id: i64) -> Option<&KontoVerlauf> {
         self.konten.iter().find(|k| k.konto_id == konto_id)
+    }
+
+    /// Name einer Kennzahl: im echten Plan unverändert, im Szenario mit „szenario:<kennung>:“ davor –
+    /// damit eine simulierte Zahl nie denselben Namen trägt wie die echte.
+    pub fn kennzahl_name(&self, name: String) -> String {
+        match &self.kennung {
+            Some(k) => format!("szenario:{k}:{name}"),
+            None => name,
+        }
+    }
+
+    /// Die Bindungen im Bereich: ein Konto oder alle Haushaltskonten.
+    pub fn bindungen_in(&self, konto: Option<i64>) -> impl Iterator<Item = &Bindung> {
+        self.bindungen.iter().filter(move |b| match konto {
+            Some(id) => b.konto_id == id,
+            None => self.konto(b.konto_id).is_some_and(|k| k.zaehlt),
+        })
+    }
+
+    /// Zweckgebundenes Geld im Bereich am Ende des Tages `stelle`.
+    pub fn gebunden(&self, konto: Option<i64>, stelle: usize) -> Cent {
+        self.bindungen_in(konto)
+            .map(|b| b.werte.get(stelle).copied().unwrap_or_default())
+            .sum()
+    }
+
+    /// Mindestreserve (Summe) oder Untergrenze (einzelnes Konto).
+    pub fn grenze(&self, konto: Option<i64>) -> Cent {
+        if konto.is_some() {
+            self.untergrenze
+        } else {
+            self.reserve
+        }
+    }
+
+    /// **Spielraum**: was im Bereich zwischen zwei Tagen mindestens frei bleibt – Stand „mit Sicherheit“
+    /// minus zweckgebundenes Geld minus Reserve bzw. Untergrenze – und die Stelle des knappsten Tags
+    /// (bei Gleichstand der früheste).
+    pub fn spielraum(&self, konto: Option<i64>, von: usize, bis: usize) -> (Cent, usize) {
+        let sicher = self.verlauf(konto, Linie::Sicher);
+        let bis = bis.min(sicher.len() - 1);
+        let von = von.min(bis);
+        let grenze = self.grenze(konto);
+        (von..=bis)
+            .map(|s| (sicher[s] - self.gebunden(konto, s) - grenze, s))
+            .min()
+            .unwrap_or((Cent::NULL, von))
+    }
+
+    pub fn stelle(&self, tag: Tag) -> usize {
+        (tag - self.heute).whole_days().max(0) as usize
     }
 
     /// Gehört das Ereignis zum Bereich? `None` = Summe der Haushaltskonten.
@@ -438,7 +888,7 @@ impl Prognose {
         self.verlauf(konto, linie).get(stelle as usize).copied()
     }
 
-    fn tag(&self, stelle: usize) -> Tag {
+    pub fn tag(&self, stelle: usize) -> Tag {
         self.heute + Duration::days(stelle as i64)
     }
 
@@ -558,21 +1008,32 @@ pub fn frei_bis_eingang(p: &Prognose, konto: Option<i64>) -> FreiBisEingang {
             sicher[stelle]
         }
     };
+    // Gebundenes Geld (Rücklagen) ist nicht frei: Gesucht ist der Tag, an dem am wenigsten frei ist.
     let stelle = (0..=letzte_stelle)
-        .min_by_key(|s| (wert(*s), *s))
+        .min_by_key(|s| (wert(*s) - p.gebunden(konto, *s), *s))
         .unwrap_or(0);
     let tiefster = wert(stelle);
-    let grenze = if konto.is_some() {
-        p.untergrenze
-    } else {
-        p.reserve
-    };
+    let gebunden = p.gebunden(konto, stelle);
+    let grenze = p.grenze(konto);
     let mut rechenweg = p.weg_bis(konto, stelle);
     if stelle == 0 && eingang_heute != Cent::NULL {
         rechenweg.push(RechenZeile {
             text: "Der heute erwartete Eingang ist noch nicht da und zählt nicht mit".into(),
             betrag: (-eingang_heute).into(),
         });
+    }
+    for b in p.bindungen_in(konto) {
+        let wert = b.werte.get(stelle).copied().unwrap_or_default();
+        if wert != Cent::NULL {
+            rechenweg.push(RechenZeile {
+                text: format!(
+                    "zweckgebunden: {}{}",
+                    b.name,
+                    if b.simuliert { " (simuliert)" } else { "" }
+                ),
+                betrag: (-wert).into(),
+            });
+        }
     }
     if grenze != Cent::NULL {
         rechenweg.push(RechenZeile {
@@ -584,13 +1045,18 @@ pub fn frei_bis_eingang(p: &Prognose, konto: Option<i64>) -> FreiBisEingang {
             betrag: (-grenze).into(),
         });
     }
+    let knappster = if gebunden == Cent::NULL {
+        "tiefster Stand"
+    } else {
+        "am wenigsten frei"
+    };
     let untertitel = match eingang {
         Some(e) if e.datum == p.heute => format!(
-            "{} wird heute erwartet und zählt noch nicht · tiefster Stand heute",
+            "{} wird heute erwartet und zählt noch nicht · {knappster} heute",
             e.text
         ),
         Some(e) => format!(
-            "bis {} am {} · tiefster Stand am {}",
+            "bis {} am {} · {knappster} am {}",
             e.text,
             datum::anzeigen_kurz(e.datum),
             datum::anzeigen_kurz(p.tag(stelle))
@@ -599,9 +1065,9 @@ pub fn frei_bis_eingang(p: &Prognose, konto: Option<i64>) -> FreiBisEingang {
     };
     FreiBisEingang {
         kennzahl: Kennzahl {
-            schluessel: schluessel::frei_bis_eingang(konto),
+            schluessel: p.kennzahl_name(schluessel::frei_bis_eingang(konto)),
             titel: "Frei bis zum nächsten Eingang".into(),
-            betrag: (tiefster - grenze).into(),
+            betrag: (tiefster - gebunden - grenze).into(),
             rechenweg,
             untertitel: Some(untertitel),
         },
@@ -627,7 +1093,7 @@ pub fn niedrigster_stand(p: &Prognose, konto: Option<i64>) -> NiedrigsterStand {
     let am = p.tag(stelle);
     NiedrigsterStand {
         kennzahl: Kennzahl {
-            schluessel: schluessel::niedrigster_stand(konto),
+            schluessel: p.kennzahl_name(schluessel::niedrigster_stand(konto)),
             titel: format!("Niedrigster Stand in {TAGE} Tagen"),
             betrag: sicher[stelle].into(),
             rechenweg: p.weg_bis(konto, stelle),
@@ -765,8 +1231,55 @@ impl Engpass {
     }
 }
 
+/// **Spielraum** als Kennzahl mit Rechenweg: was im Bereich zwischen den Stellen `von` und `bis`
+/// am knappsten Tag frei bleibt (siehe [`Prognose::spielraum`]). Dazu der Betrag und der knappste Tag.
+pub fn spielraum_kennzahl(
+    p: &Prognose,
+    konto: Option<i64>,
+    von: usize,
+    bis: usize,
+) -> (Kennzahl, Cent, Tag) {
+    let (betrag, stelle) = p.spielraum(konto, von, bis);
+    let mut rechenweg = p.weg_bis(konto, stelle);
+    for b in p.bindungen_in(konto) {
+        let wert = b.werte.get(stelle).copied().unwrap_or_default();
+        if wert != Cent::NULL {
+            rechenweg.push(RechenZeile {
+                text: format!("zweckgebunden: {}", b.name),
+                betrag: (-wert).into(),
+            });
+        }
+    }
+    let grenze = p.grenze(konto);
+    if grenze != Cent::NULL {
+        rechenweg.push(RechenZeile {
+            text: if konto.is_some() {
+                "Untergrenze je Konto".to_string()
+            } else {
+                "Mindestreserve".to_string()
+            },
+            betrag: (-grenze).into(),
+        });
+    }
+    let tag = p.tag(stelle);
+    (
+        Kennzahl {
+            schluessel: p.kennzahl_name(match konto {
+                Some(id) => format!("spielraum:{id}"),
+                None => "spielraum".into(),
+            }),
+            titel: "Frei am knappsten Tag".into(),
+            betrag: betrag.into(),
+            rechenweg,
+            untertitel: Some(format!("am {}", datum::anzeigen(tag))),
+        },
+        betrag,
+        tag,
+    )
+}
+
 /// Kann dieses Konto ins Minus rutschen, sodass eine Umbuchung hilft? (Nicht: Kreditkarte, Bargeld, Kredit.)
-fn engpass_moeglich(art: &str) -> bool {
+pub fn engpass_moeglich(art: &str) -> bool {
     matches!(art, "giro" | "tagesgeld" | "betrieb")
 }
 
@@ -804,14 +1317,8 @@ pub fn engpaesse(p: &Prognose) -> Vec<Engpass> {
                     && q.zaehlt
                     && matches!(q.art.as_str(), "giro" | "tagesgeld")
             })
-            .map(|q| {
-                let tief = q.sicher[..=TAGE.min(q.sicher.len() - 1)]
-                    .iter()
-                    .copied()
-                    .min()
-                    .unwrap_or(Cent::NULL);
-                (q, tief - p.untergrenze)
-            })
+            // Zweckgebundenes Geld (Rücklagen) steht für eine Umbuchung nicht zur Verfügung.
+            .map(|q| (q, p.spielraum(Some(q.konto_id), 0, TAGE).0))
             .collect();
         quellen.sort_by(|a, b| {
             (a.0.art != "giro", std::cmp::Reverse(a.1))
@@ -940,7 +1447,8 @@ pub fn engpaesse_melden(h: &Haushalt, heute: Tag) -> Ergebnis<()> {
     for alt in bisher.iter().filter(|s| !aktuell.contains(s)) {
         aufgaben::erledigen_per_schluessel(h, alt, Quelle::Automatik)?;
     }
-    Ok(())
+    // P1: Rücklagen, die bis zur Fälligkeit nicht reichen.
+    ruecklagen::melden(h, heute)
 }
 
 /// Kennzahl „Frei bis zum nächsten Eingang“ für den Start. Ohne Plan gibt es keine – lieber eine

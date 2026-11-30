@@ -1,9 +1,10 @@
-// AP5 · Geld › Vorschau (Liquidität) (docs/PLAN-SCHRITT-1.md). Nur dieses Arbeitspaket ändert diese Datei.
+// AP5 · Geld › Vorschau (Liquidität) (docs/PLAN-SCHRITT-1.md); Schritt 2 (P1): zweckgebundenes Geld. Nur dieses Arbeitspaket ändert diese Datei.
 import { useState } from 'react';
 import { datenGeaendert, useAnsicht } from '../ansicht';
 import { aufrufen, fehlertext, imProgramm } from '../api';
 import { Diagramm } from '../plan/Diagramm';
 import '../plan/plan.css';
+import { springen } from '../springen';
 import { Rechenweg } from '../teile/Rechenweg';
 import type { Kennzahl } from '../vertrag';
 import type { EngpassAnzeige } from '../vertrag/plan';
@@ -110,7 +111,26 @@ export function Vorschau() {
           <strong className="zahl" data-kennzahl={bereich.heute.schluessel}>
             {bereich.heute.betrag.text}
           </strong>
+          {bereich.zweckgebunden && (
+            <>
+              {' '}
+              · davon zweckgebunden:{' '}
+              <strong className="zahl" data-kennzahl={bereich.zweckgebunden.schluessel}>
+                {bereich.zweckgebunden.betrag.text}
+              </strong>
+            </>
+          )}
         </span>
+        {bereich.zweckgebunden && (
+          <button
+            type="button"
+            className="knopf knopf--klein"
+            title="Zu den Rücklagen im Bereich Plan"
+            onClick={() => springen({ seite: 'plan', reiter: 'rücklagen', id: null })}
+          >
+            Rücklagen →
+          </button>
+        )}
       </div>
 
       {fehler && (

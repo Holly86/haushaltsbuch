@@ -2,7 +2,7 @@
 //! Gerechnet wird in `prognose`; hier wird nur zusammengestellt und beschriftet.
 
 use super::{
-    Engpass, Ereignis, Herkunft, Linie, Prognose, TAGE, engpaesse, erstellen, frei_bis_eingang,
+    Engpass, Ereignis, Grundlage, Herkunft, Linie, Prognose, TAGE, engpaesse, frei_bis_eingang,
     niedrigster_stand, schluessel,
 };
 use crate::aufgaben::{self, Antwort};
@@ -10,6 +10,7 @@ use crate::datum::{self, Tag};
 use crate::geld::{BetragAnzeige, Cent};
 use crate::plan;
 use crate::plan::kalender::Monat;
+use crate::plan::ruecklagen::{self, TopfDaten};
 use crate::rechnen::{Kennzahl, RechenZeile};
 use crate::{Ergebnis, Haushalt};
 use serde::Serialize;
@@ -91,6 +92,9 @@ pub struct Bereich {
     pub heute: Kennzahl,
     pub frei: Kennzahl,
     pub niedrigster: Kennzahl,
+    /// Heute in Rücklagen gebundenes Geld im Bereich (dieselbe Kennzahl wie in Plan › Rücklagen).
+    /// Fehlt, wenn dort nichts gebunden ist.
+    pub zweckgebunden: Option<Kennzahl>,
     pub diagramm: Diagramm,
     /// Heute und die nächsten 90 Tage.
     pub tage: Vec<TagPunkt>,
@@ -178,6 +182,9 @@ fn achse(werte: impl Iterator<Item = Cent>) -> (i64, i64, Vec<Achsenwert>) {
 }
 
 fn herkunft_text(e: &Ereignis, p: &Prognose) -> (String, &'static str) {
+    if e.simuliert {
+        return ("simuliert".into(), "info");
+    }
     if e.faellig < e.datum {
         return (
             format!("überfällig seit {}", datum::anzeigen_kurz(e.faellig)),
@@ -189,6 +196,9 @@ fn herkunft_text(e: &Ereignis, p: &Prognose) -> (String, &'static str) {
         Herkunft::Geplant if e.umbuchung => ("geplant · Umbuchung".into(), "neutral"),
         Herkunft::Geplant => ("geplant".into(), "neutral"),
         Herkunft::Erwartet => (format!("erwartet · mit Sicherheit {} %", p.prozent), "gut"),
+        Herkunft::Geschaetzt if e.aus_historie => {
+            ("geschätzt (bisherige Ausgaben)".into(), "neutral")
+        }
         Herkunft::Geschaetzt => ("geschätzt (Budget)".into(), "neutral"),
     }
 }
@@ -275,7 +285,12 @@ fn termine(p: &Prognose, konto: Option<i64>) -> Vec<TerminZeile> {
     zeilen.into_iter().map(|z| z.1).collect()
 }
 
-fn bereich(p: &Prognose, konto: Option<i64>, engpass: Option<&Engpass>) -> Bereich {
+fn bereich(
+    p: &Prognose,
+    toepfe: &[TopfDaten],
+    konto: Option<i64>,
+    engpass: Option<&Engpass>,
+) -> Bereich {
     let real = p.verlauf(konto, Linie::Real);
     let sicher = p.verlauf(konto, Linie::Sicher);
     let letzte = TAGE.min(real.len() - 1);
@@ -348,6 +363,8 @@ fn bereich(p: &Prognose, konto: Option<i64>, engpass: Option<&Engpass>) -> Berei
         titel,
         heute,
         frei: frei_bis_eingang(p, konto).kennzahl,
+        zweckgebunden: Some(ruecklagen::gebunden(toepfe, konto, p.heute))
+            .filter(|k| !k.rechenweg.is_empty()),
         diagramm: Diagramm {
             unten,
             oben,
@@ -394,14 +411,30 @@ pub fn liquiditaet(h: &Haushalt, heute: Tag) -> Ergebnis<LiquiditaetAnsicht> {
             konten: Vec::new(),
         });
     }
-    let p = erstellen(h, heute)?;
+    let g = Grundlage::laden(h, heute)?;
+    let p = g.prognose(&[], None);
+    // Für die Summe zählen nur Töpfe auf Haushaltskonten – wie in „Frei bis zum nächsten Eingang“.
+    let toepfe_summe: Vec<TopfDaten> = g
+        .toepfe
+        .iter()
+        .filter(|t| p.konto(t.topf.konto_id).is_some_and(|k| k.zaehlt))
+        .cloned()
+        .collect();
     let alle_engpaesse = engpaesse(&p);
     let offene = aufgaben::offene(h)?;
-    let mut bereiche = vec![bereich(&p, None, None)];
+    let mut gesamt = bereich(&p, &toepfe_summe, None, None);
+    if toepfe_summe.len() != g.toepfe.len()
+        && let Some(k) = gesamt.zweckgebunden.as_mut()
+    {
+        // Nicht alle Töpfe liegen auf Haushaltskonten: Diese Summe ist eine andere Zahl als in Plan › Rücklagen.
+        k.schluessel = format!("{}:haushaltskonten", k.schluessel);
+        k.titel = "Zweckgebunden (Haushaltskonten)".into();
+    }
+    let mut bereiche = vec![gesamt];
     let mut konten = Vec::new();
     for k in &p.konten {
         let engpass = alle_engpaesse.iter().find(|e| e.konto_id == k.konto_id);
-        bereiche.push(bereich(&p, Some(k.konto_id), engpass));
+        bereiche.push(bereich(&p, &g.toepfe, Some(k.konto_id), engpass));
         let tief = niedrigster_stand(&p, Some(k.konto_id));
         let (bewertung, zustand) = match engpass {
             Some(_) => ("Engpass".to_string(), "engpass"),

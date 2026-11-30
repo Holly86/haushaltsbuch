@@ -6,6 +6,13 @@
 use kern::datei::Quelle;
 use kern::plan::blatt::{BetragFrage, Monatsblatt, PlanBuchungen, PostenAngaben, PostenEingabe};
 use kern::plan::kalender::Monat;
+use kern::plan::leisten::{self, LeistenEingabe, LeistenErgebnis};
+use kern::plan::ruecklagen::{
+    self,
+    ansicht::{RuecklagenAnsicht, TopfAngaben, TopfEingabe},
+};
+use kern::plan::szenario::{self, SzenarienAnsicht, SzenarioEingabe, SzenarioErgebnis};
+use kern::plan::ziele::{self, ZieleAnsicht};
 use kern::plan::{self, Ausnahme, abgleich, blatt};
 use kern::prognose::{self, ansicht::LiquiditaetAnsicht};
 use kern::{Fehler, aufgaben};
@@ -228,4 +235,178 @@ pub async fn plan_engpass_beantworten(
     let offen = stand.offen()?;
     aufgaben::beantworten(&offen.haushalt, aufgabe_id, Some(&antwort), Quelle::Hand)?;
     Ok(prognose::engpaesse_melden(&offen.haushalt, offen.heute())?)
+}
+
+// ── Schritt 2 · P1 Planen: Rücklagen, „Was wäre wenn“, „Leisten wir uns das?“, Ziele ──
+// (docs/PLAN-SCHRITT-2.md). Auch hier wird nichts berechnet; alles kommt fertig aus `kern::plan`.
+
+#[tauri::command]
+pub async fn plan_ruecklagen(programm: State<'_, Programm>) -> Antwort<RuecklagenAnsicht> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(ruecklagen::ansicht::ansicht(
+        &offen.haushalt,
+        offen.heute(),
+    )?)
+}
+
+#[tauri::command]
+pub async fn plan_topf(programm: State<'_, Programm>, id: i64) -> Antwort<TopfAngaben> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(ruecklagen::ansicht::topf_angaben(
+        &offen.haushalt,
+        id,
+        offen.heute(),
+    )?)
+}
+
+/// Legt eine Rücklage an oder ändert sie. Antwort: ihre Nummer.
+#[tauri::command]
+pub async fn plan_topf_speichern(programm: State<'_, Programm>, topf: TopfEingabe) -> Antwort<i64> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(ruecklagen::ansicht::topf_speichern(
+        &offen.haushalt,
+        &topf,
+        offen.heute(),
+    )?)
+}
+
+#[tauri::command]
+pub async fn plan_topf_loeschen(programm: State<'_, Programm>, id: i64) -> Antwort<()> {
+    let stand = programm.stand();
+    Ok(ruecklagen::topf_loeschen(&stand.offen()?.haushalt, id)?)
+}
+
+/// Von Hand in die Rücklage legen oder herausnehmen – ohne Buchung.
+#[tauri::command]
+pub async fn plan_topf_von_hand(
+    programm: State<'_, Programm>,
+    id: i64,
+    betrag: String,
+    entnehmen: bool,
+) -> Antwort<()> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(ruecklagen::von_hand(
+        &offen.haushalt,
+        id,
+        blatt::betrag_lesen(&betrag)?,
+        entnehmen,
+        offen.heute(),
+    )?)
+}
+
+/// Eine Buchung wurde aus der Rücklage bezahlt: löst die Bindung genau einmal.
+#[tauri::command]
+pub async fn plan_topf_zahlung_zuordnen(
+    programm: State<'_, Programm>,
+    id: i64,
+    umsatz_id: i64,
+) -> Antwort<()> {
+    let stand = programm.stand();
+    Ok(ruecklagen::zahlung_zuordnen(
+        &stand.offen()?.haushalt,
+        id,
+        umsatz_id,
+    )?)
+}
+
+#[tauri::command]
+pub async fn plan_topf_zahlung_loesen(
+    programm: State<'_, Programm>,
+    umsatz_id: i64,
+) -> Antwort<()> {
+    let stand = programm.stand();
+    Ok(ruecklagen::zahlung_loesen(
+        &stand.offen()?.haushalt,
+        umsatz_id,
+    )?)
+}
+
+#[tauri::command]
+pub async fn plan_szenarien(programm: State<'_, Programm>) -> Antwort<SzenarienAnsicht> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(szenario::ansicht(&offen.haushalt, offen.heute())?)
+}
+
+/// Rechnet ein Szenario durch. Geändert wird nichts.
+#[tauri::command]
+pub async fn plan_szenario_rechnen(
+    programm: State<'_, Programm>,
+    szenario: SzenarioEingabe,
+) -> Antwort<SzenarioErgebnis> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(szenario::rechnen(
+        &offen.haushalt,
+        &szenario,
+        offen.heute(),
+    )?)
+}
+
+/// Speichert ein Szenario; der Plan bleibt unverändert. Antwort: seine Nummer.
+#[tauri::command]
+pub async fn plan_szenario_speichern(
+    programm: State<'_, Programm>,
+    szenario: SzenarioEingabe,
+) -> Antwort<i64> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(szenario::speichern(
+        &offen.haushalt,
+        &szenario,
+        offen.heute(),
+    )?)
+}
+
+#[tauri::command]
+pub async fn plan_szenario_loeschen(programm: State<'_, Programm>, id: i64) -> Antwort<()> {
+    let stand = programm.stand();
+    Ok(szenario::loeschen(&stand.offen()?.haushalt, id)?)
+}
+
+/// Ausdrückliche Übernahme: Die Änderungen des Szenarios stehen danach im Plan.
+#[tauri::command]
+pub async fn plan_szenario_uebernehmen(programm: State<'_, Programm>, id: i64) -> Antwort<()> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(szenario::uebernehmen(&offen.haushalt, id, offen.heute())?)
+}
+
+/// „Leisten wir uns das?“ – prüft eine Anschaffung. Geändert wird nichts.
+#[tauri::command]
+pub async fn plan_leisten(
+    programm: State<'_, Programm>,
+    eingabe: LeistenEingabe,
+) -> Antwort<LeistenErgebnis> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(leisten::pruefen(&offen.haushalt, &eingabe, offen.heute())?)
+}
+
+/// Übernimmt eine tragbare Variante als Planposten. Bezahlt wird dadurch nichts.
+#[tauri::command]
+pub async fn plan_leisten_uebernehmen(
+    programm: State<'_, Programm>,
+    eingabe: LeistenEingabe,
+    variante: String,
+) -> Antwort<()> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(leisten::uebernehmen(
+        &offen.haushalt,
+        &eingabe,
+        &variante,
+        offen.heute(),
+    )?)
+}
+
+#[tauri::command]
+pub async fn plan_ziele(programm: State<'_, Programm>) -> Antwort<ZieleAnsicht> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(ziele::ansicht(&offen.haushalt, offen.heute())?)
 }

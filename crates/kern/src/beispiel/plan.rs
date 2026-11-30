@@ -8,6 +8,8 @@
 
 use super::HEUTE;
 use crate::geld::Cent;
+use crate::plan::ruecklagen::{self, NeuerTopf, TopfArt};
+use crate::plan::szenario::{self, AenderungEingabe, SzenarioEingabe};
 use crate::plan::{self, Art, NeuerPlanposten, Rhythmus, Richtung};
 use crate::{Ergebnis, Haushalt, prognose};
 use rusqlite::params;
@@ -218,10 +220,15 @@ pub(super) fn ergaenzen(h: &Haushalt) -> Ergebnis<()> {
         um("Sparen", gem, tagesgeld, 30000, 27, "Sparen"),
     ];
     let mut haushaltsgeld_lena = 0;
+    let mut kfz_versicherung = 0;
+    let mut gehalt_lena = 0;
     for p in &liste {
         let id = plan::posten_anlegen_still(h, p, "beispiel")?;
-        if p.name == "Haushaltsgeld Lena" {
-            haushaltsgeld_lena = id;
+        match p.name.as_str() {
+            "Haushaltsgeld Lena" => haushaltsgeld_lena = id,
+            "Kfz-Versicherung (jährlich)" => kfz_versicherung = id,
+            "Gehalt Lena" => gehalt_lena = id,
+            _ => {}
         }
     }
     // Betragsänderung ab Datum: Lena überweist ab Dezember 1.000 €.
@@ -230,6 +237,66 @@ pub(super) fn ergaenzen(h: &Haushalt) -> Ergebnis<()> {
         params![haushaltsgeld_lena],
     )?;
     plan::abgleich::neu_abgleichen(h)?;
+
+    // P1 · Rücklagen: Das Tagesgeld (4.500,00 €) ist zum größten Teil schon verplant.
+    let topf = |name: &str, art: TopfArt, ziel: i64, zufuehrung: i64| NeuerTopf {
+        zufuehrung: Cent::new(zufuehrung),
+        ..NeuerTopf::einfach(name, art, tagesgeld, Cent::new(ziel))
+    };
+    let toepfe = [
+        (
+            // Wird aus der geplanten Jahreszahlung am 15.12. bezahlt: zählt in der Vorschau nicht doppelt.
+            NeuerTopf {
+                planposten_id: Some(kfz_versicherung),
+                ..topf("Kfz-Versicherung", TopfArt::Jahresversicherung, 41280, 3440)
+            },
+            37840,
+        ),
+        (
+            // Die Zuführung reicht bis zum Sommer nicht – das Beispiel für „Zuführung reicht nicht“.
+            NeuerTopf {
+                faellig: Some(date!(2027 - 07 - 01)),
+                ..topf("Urlaub Sommer 2027", TopfArt::Urlaub, 240000, 15000)
+            },
+            60000,
+        ),
+        (topf("Notgroschen", TopfArt::Notfall, 600000, 10000), 200000),
+        (
+            NeuerTopf {
+                faellig: Some(date!(2027 - 03 - 31)),
+                ..topf("Neue Waschmaschine", TopfArt::Anschaffung, 70000, 9000)
+            },
+            35000,
+        ),
+    ];
+    for (angaben, reserviert) in &toepfe {
+        ruecklagen::topf_anlegen_still(h, angaben, Cent::new(*reserviert), HEUTE, "beispiel")?;
+    }
+    // P1 · Ein gespeichertes Szenario. Es ändert den Plan nicht.
+    szenario::speichern(
+        h,
+        &SzenarioEingabe {
+            id: None,
+            name: "Gehalt später, mehr sparen".into(),
+            aenderungen: vec![
+                AenderungEingabe {
+                    art: "verschieben".into(),
+                    posten_id: Some(gehalt_lena),
+                    tage: Some(10),
+                    ..AenderungEingabe::default()
+                },
+                AenderungEingabe {
+                    art: "sparrate".into(),
+                    konto_id: Some(gem),
+                    gegenkonto_id: Some(tagesgeld),
+                    monat: "2027-01".into(),
+                    betrag: "200,00".into(),
+                    ..AenderungEingabe::default()
+                },
+            ],
+        },
+        HEUTE,
+    )?;
     prognose::engpaesse_melden(h, HEUTE)?;
     Ok(())
 }

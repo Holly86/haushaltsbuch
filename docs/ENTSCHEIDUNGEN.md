@@ -2,6 +2,22 @@
 
 Getroffene Festlegungen mit Grund. Neue Einträge oben.
 
+## Schritt 2 · P1 Planen (30.11.2026)
+
+Annahmen, die die Anforderungen offen lassen – bitte widersprechen, wenn falsch:
+
+- **Eine Rücklage bucht nichts.** Sie merkt vor, wofür Geld auf einem Konto gedacht ist. Bestand = Bestand am Stichtag + monatliche Zuführungen danach (höchstens bis zum Ziel) + von Hand eingezahlt − entnommen − Zahlungen aus dem Topf (höchstens, was drin ist). Die Zuführung ist eine Vormerkung am Einzahltag, keine Überweisung. Ändert jemand Zuführung, Ziel oder Bestand, wird der Bestand von heute festgeschrieben – die Änderung gilt nie rückwirkend.
+- **Zweckgebunden ≠ frei:** „Frei bis zum nächsten Eingang“ sucht den Tag, an dem am wenigsten frei ist (Stand mit Sicherheit − Rücklagen), und zieht dann die Reserve ab; der Rechenweg nennt jeden Topf („zweckgebunden: …“). Der **niedrigste Stand** bleibt der Kontostand (das Geld liegt ja auf dem Konto). Beim **Engpass** gilt gebundenes Geld nicht als Quelle für eine Umbuchung; ein Engpass selbst entsteht weiter erst, wenn das Konto unter seine Untergrenze fällt. Liegt auf einem Konto weniger, als dort reserviert ist, steht das als Achtung in Plan › Rücklagen.
+- **Nicht doppelt:** Ein Topf kann zu einer festen geplanten Ausgabe gehören. Dann kommt die Fälligkeit aus dem Plan, die erwartete Zahlung löst die Bindung in der Vorschau an ihrem Tag, und die Buchung, die den Planposten erfüllt, löst sie von selbst.
+- **Genau einmal (Abnahmefall 16):** Jede Buchung steht höchstens einmal bei den Rücklagen. Erneut zuordnen, erneut einlesen oder neu abgleichen ändert nichts; von Hand Gelöstes ordnet die Automatik nicht wieder zu.
+- **Aufgabe „Rücklage reicht nicht“** erst `plan.ruecklage_warnen_tage` (Standard 60) vor der Fälligkeit; Ein-Klick-Antwort setzt die Zuführung auf den nötigen Betrag.
+- **Szenario:** Liste von Änderungen, gerechnet mit derselben Vorschau-Rechnung wie der echte Plan (`prognose::Grundlage::prognose`). „Verschieben“ betrifft den **nächsten offenen Termin**. Eine zusätzliche Sparrate wird am Monatsersten umgebucht (mit Zielkonto) und gilt als gebunden. Kennzahlen eines Szenarios heißen `szenario:<nummer|entwurf>:…`, damit eine simulierte Zahl nie unter dem Namen der echten steht. **Übernehmen** trägt die Änderungen als Ausnahme, Betragsänderung, „bis“-Datum, neuen Planposten bzw. neue Rücklage ein und löscht das Szenario.
+- **Leisten wir uns das?** Maßstab ist der Spielraum: was ab dem Kauf bis zum Ende der Vorschau (12 Monate) am knappsten Tag frei bleibt (Haushaltskonten mit Sicherheit − Rücklagen − Mindestreserve). Rot: Spielraum negativ. Gelb: unter `plan.knapp_unter_cent` (Standard 500 €) oder das Konto selbst rutscht unter seine Untergrenze (dann vorher umbuchen). Frühester tragbarer Tag = erster späterer Tag, der nicht rot ist. Raten ohne Zinsen, eine je Monat, centgenau aufgeteilt.
+- **Tragbare Sparrate:** Durchschnitt von „übrig laut Plan“ (Monatsblatt, Gehälter voll) der nächsten zwölf Monate minus die Zuführungen noch nicht voller Töpfe. **Sparziel** = Topf mit Zielbetrag.
+- **Notfallreserve:** Töpfe der Art „Notfall“ ÷ notwendige Monatsausgaben (alle festen Ausgaben mit Monatsanteil, dazu Budgets der Kategorien aus `plan.notwendige_budgets`); Reichweite auf Zehntelmonate abgerundet.
+- **Vermögen und Schulden:** nach Vorzeichen des Kontostands (Konten im Plus = Guthaben, im Minus = Schulden). Vergangene Monatsenden aus `rechnen::kontostand`, ab dem laufenden Monat aus der Vorschau „mit Sicherheit“; frühestens ab dem Monat, in dem alle heutigen Konten geführt wurden.
+- **Schätzung aus der Historie:** je Konto und Hauptkategorie ohne Budget der Durchschnitt der letzten `plan.schaetzung_monate` vollen Monate (Standard 3, mindestens 2 müssen vorliegen, 0 = aus), gezählt wie ein Budget. Im Beispielhaushalt (ein voller Monat) wird deshalb nichts geschätzt.
+
 ## Schritt 1 · AP4 Zu erledigen, + Neu, Konten (30.11.2026)
 
 - **„Kontoauszug fehlt“** gilt für Konten mit Zugang Auszug, Import, FinTS oder PSD2, wenn der letzte Nachweis (ohne Nachweis: das Anfangsdatum) älter als `aufgaben.auszug_fehlt_nach_tagen` ist (Standard 35). Der Schlüssel enthält den Nachweisstand: „Ist in Ordnung“ blendet aus, bis ein neuer Auszug kommt und danach wieder zu lange keiner. Der Beispielhaushalt stellt 28 Tage ein, damit der fehlende Novemberauszug von Girokonto Lena wie im Mockup erscheint.
