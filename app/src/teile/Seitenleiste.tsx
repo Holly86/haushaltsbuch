@@ -1,3 +1,5 @@
+import { useAnsicht } from '../ansicht';
+import '../aufgaben/aufgaben.css';
 import { HAUPTBEREICHE, NEBENBEREICHE, SCHLOSS_SYMBOL, type Bereich, type Seite } from '../bereiche';
 import type { Zustand } from '../vertrag';
 import { Pfad } from './Pfad';
@@ -12,20 +14,37 @@ interface Eigenschaften {
 
 /** Feste dunkle Leiste links. Im schmalen Fenster bleiben nur die Symbole. */
 export function Seitenleiste({ zustand, seite, onSeite, onSperren }: Eigenschaften) {
-  const knopf = (bereich: Bereich) => (
-    <button
-      key={bereich.seite}
-      type="button"
-      className="leiste__knopf"
-      aria-label={bereich.titel}
-      title={bereich.titel}
-      aria-current={bereich.seite === seite ? 'page' : undefined}
-      onClick={() => onSeite(bereich.seite)}
-    >
-      <Symbol weg={bereich.symbol} />
-      <span>{bereich.titel}</span>
-    </button>
-  );
+  // AP4: Zähler offener Aufgaben bei „Start“; rot nur, wenn wichtige dabei sind.
+  const aufgaben = useAnsicht('zu_erledigen_ansicht').daten;
+  const offen = aufgaben?.anzahl ?? 0;
+
+  const knopf = (bereich: Bereich) => {
+    const zaehler = bereich.seite === 'start' && offen > 0;
+    const name = zaehler ? `${bereich.titel} – ${offen} offen` : bereich.titel;
+    return (
+      <button
+        key={bereich.seite}
+        type="button"
+        className="leiste__knopf"
+        aria-label={name}
+        title={name}
+        aria-current={bereich.seite === seite ? 'page' : undefined}
+        onClick={() => onSeite(bereich.seite)}
+      >
+        <Symbol weg={bereich.symbol} />
+        <span>{bereich.titel}</span>
+        {zaehler && (
+          <span
+            className={`leiste__zaehler${aufgaben && aufgaben.wichtige > 0 ? ' leiste__zaehler--achtung' : ''}`}
+            aria-hidden="true"
+            data-zaehler="start"
+          >
+            {offen}
+          </span>
+        )}
+      </button>
+    );
+  };
 
   return (
     <nav className="leiste" aria-label="Bereiche">

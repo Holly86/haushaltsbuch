@@ -79,7 +79,13 @@ pub const DEFINITIONEN: &[Definition] = &[
     // ── AP3 Kategorien und Regeln ──
 
     // ── AP4 Aufgaben und Erfassen ──
-
+    Definition {
+        schluessel: "aufgaben.auszug_fehlt_nach_tagen",
+        titel: "Kontoauszug fehlt nach",
+        hinweis: "Tage ohne neuen Kontoauszug, bis „Zu erledigen“ an den Auszug erinnert.",
+        standard: "35",
+        geheim: false,
+    },
     // ── AP5 Plan und Liquidität ──
 ];
 

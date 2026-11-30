@@ -1,7 +1,215 @@
 // Vorschau-Antworten von AP4 für den Browser (ohne Programmkern).
-// Daten: vorschauDaten()['<schlüssel>'] – erzeugt in crates/kern/src/vorschau_daten/aufgaben.rs.
+// Daten: vorschauDaten()['zu_erledigen' | 'neu' | 'konten_verwaltung'] – erzeugt in
+// crates/kern/src/vorschau_daten/aufgaben.rs. Antworten und Konten werden nur im Speicher
+// nachgespielt; Beträge rechnet die Vorschau nicht (das kann nur der Kern).
 
-import type { AufgabenBefehle } from '../vertrag/aufgaben';
-import type { TeilAntworten } from '../vorschau';
+import type {
+  AufgabenBefehle,
+  KontenVerwaltung,
+  KontoEingabe,
+  KontoEintrag,
+  NeuAnsicht,
+  ZuErledigenAnsicht,
+} from '../vertrag/aufgaben';
+import { fehler, vorschauOffen, type TeilAntworten } from '../vorschau';
 
-export const antworten: TeilAntworten<AufgabenBefehle> = {};
+interface Speicher {
+  aufgaben: ZuErledigenAnsicht;
+  neu: NeuAnsicht;
+  konten: KontenVerwaltung;
+  naechsteId: number;
+}
+
+let speicher: Speicher | null = null;
+
+async function holen(aendern = false): Promise<Speicher> {
+  const { daten } = await vorschauOffen(aendern);
+  if (!speicher) {
+    const kopie = <T,>(wert: unknown): T => structuredClone(wert) as T;
+    const konten = kopie<KontenVerwaltung>(daten['konten_verwaltung']);
+    speicher = {
+      aufgaben: kopie<ZuErledigenAnsicht>(daten['zu_erledigen']),
+      neu: kopie<NeuAnsicht>(daten['neu']),
+      konten,
+      naechsteId: Math.max(0, ...konten.konten.map((k) => k.id)) + 1,
+    };
+  }
+  return speicher;
+}
+
+/** Spielt die Kopfzeile nach, die der Kern nach einer Antwort liefern würde. */
+function zaehlen(a: ZuErledigenAnsicht): ZuErledigenAnsicht {
+  const n = a.aufgaben.length;
+  a.anzahl = n;
+  a.wichtige = a.aufgaben.filter((x) => x.wichtig).length;
+  a.titel = n === 0 ? 'Zu erledigen' : n === 1 ? '1 Entscheidung' : `${n} Entscheidungen`;
+  a.alle_zeigen = n > a.sofort_sichtbar ? `Alle ${n} zeigen` : null;
+  return structuredClone(a);
+}
+
+function reihenfolge(k: KontenVerwaltung): KontenVerwaltung {
+  const aktive = k.konten.filter((x) => x.aktiv);
+  k.konten = [...aktive, ...k.konten.filter((x) => !x.aktiv)];
+  k.konten.forEach((x, i) => {
+    x.nach_oben = x.aktiv && i > 0;
+    x.nach_unten = x.aktiv && i + 1 < aktive.length;
+  });
+  return structuredClone(k);
+}
+
+function eintragAus(k: KontenVerwaltung, alt: KontoEintrag | null, id: number, e: KontoEingabe): KontoEintrag {
+  return {
+    id,
+    name: e.name.trim(),
+    bank: e.bank.trim(),
+    iban: e.iban.trim().toUpperCase(),
+    art_text: k.arten.find((a) => a.wert === e.art)?.text ?? e.art,
+    besitzer_text: e.besitzer,
+    zugang_text: k.zugaenge.find((z) => z.wert === e.zugang)?.text.replace(' (Abruf folgt)', '') ?? e.zugang,
+    waehrung: e.waehrung.trim().toUpperCase(),
+    anfangssaldo_text: `${e.anfangssaldo.trim() || '0,00'} €`,
+    anfangsdatum_text: `ab ${e.anfangsdatum.trim()}`,
+    haushaltskonto: e.haushaltskonto,
+    aktiv: alt?.aktiv ?? true,
+    zustand_text: alt?.zustand_text ?? '',
+    buchungen_text: alt?.buchungen_text ?? 'noch keine Buchungen',
+    loeschbar: alt?.loeschbar ?? true,
+    nach_oben: false,
+    nach_unten: false,
+    eingabe: { ...e, name: e.name.trim() },
+  };
+}
+
+function kontoFinden(s: Speicher, id: number): KontoEintrag {
+  const k = s.konten.konten.find((x) => x.id === id);
+  if (!k) throw fehler('ungueltig', 'Dieses Konto gibt es nicht mehr.');
+  return k;
+}
+
+export const antworten: TeilAntworten<AufgabenBefehle> = {
+  async zu_erledigen_ansicht() {
+    return structuredClone((await holen()).aufgaben);
+  },
+
+  async aufgabe_beantworten({ id, antwort }) {
+    const s = await holen(true);
+    const aufgabe = s.aufgaben.aufgaben.find((a) => a.id === id);
+    if (!aufgabe) throw fehler('ungueltig', 'Diese Aufgabe ist schon erledigt.');
+    if (antwort !== null && !aufgabe.antworten.some((a) => a.kennung === antwort)) {
+      throw fehler('ungueltig', 'Diese Antwort passt nicht zur Frage.');
+    }
+    s.aufgaben.aufgaben = s.aufgaben.aufgaben.filter((a) => a.id !== id);
+    return zaehlen(s.aufgaben);
+  },
+
+  async neu_ansicht() {
+    return structuredClone((await holen()).neu);
+  },
+
+  async buchung_erfassen({ buchung }) {
+    const s = await holen(true);
+    const konto = s.neu.konten.find((k) => k.id === buchung.konto_id);
+    if (!konto) throw fehler('ungueltig', 'Bitte ein Konto wählen.');
+    if (buchung.betrag.trim() === '') throw fehler('ungueltig', 'Bitte einen Betrag eingeben.');
+    if (buchung.gegenpartei.trim() === '' && buchung.zweck.trim() === '') {
+      throw fehler('ungueltig', 'Bitte Gegenpartei oder Zweck angeben, damit die Buchung wiederzufinden ist.');
+    }
+    return {
+      umsatz_ids: [],
+      text: 'Vorschau: Die Buchung wurde geprüft, aber nicht gespeichert. Im Programm ändert sie sofort den Kontostand.',
+    };
+  },
+
+  async umbuchung_erfassen({ umbuchung }) {
+    await holen(true);
+    if (umbuchung.von_konto_id === umbuchung.nach_konto_id) {
+      throw fehler('ungueltig', 'Quelle und Ziel sind dasselbe Konto. Bitte zwei verschiedene Konten wählen.');
+    }
+    if (umbuchung.betrag.trim() === '') throw fehler('ungueltig', 'Bitte einen Betrag eingeben.');
+    return {
+      umsatz_ids: [],
+      text: 'Vorschau: Die Umbuchung wurde geprüft, aber nicht gespeichert. Im Programm entstehen zwei Buchungen, die zusammen null ergeben.',
+    };
+  },
+
+  async konten_verwaltung() {
+    return reihenfolge((await holen()).konten);
+  },
+
+  async konto_speichern({ id, konto, bestaetigt }) {
+    const s = await holen(true);
+    const name = konto.name.trim();
+    if (name === '') throw fehler('ungueltig', 'Das Konto braucht einen Namen.');
+    if (s.konten.konten.some((k) => k.id !== id && k.name.toLowerCase() === name.toLowerCase())) {
+      throw fehler('ungueltig', 'Es gibt schon ein Konto mit diesem Namen. Bitte einen anderen wählen.');
+    }
+    if (id === null) {
+      const neu = eintragAus(s.konten, null, s.naechsteId++, konto);
+      s.konten.konten.push(neu);
+      s.neu.konten.push({ id: neu.id, text: neu.bank ? `${neu.name} · ${neu.bank}` : neu.name, bargeld: konto.art === 'bargeld' });
+      reihenfolge(s.konten);
+      return { gespeichert: true, id: neu.id, rueckfrage: null, text: `Konto „${name}“ angelegt.` };
+    }
+    const alt = kontoFinden(s, id);
+    if (konto.anfangssaldo.trim() !== alt.eingabe.anfangssaldo && !bestaetigt) {
+      return {
+        gespeichert: false,
+        id,
+        rueckfrage: `Der Anfangssaldo ändert sich von ${alt.eingabe.anfangssaldo} € auf ${konto.anfangssaldo.trim()} €. Dadurch ändert sich jeder Stand von „${name}“. (Vorschau: Die neuen Stände rechnet nur das Programm.)`,
+        text: '',
+      };
+    }
+    Object.assign(alt, eintragAus(s.konten, alt, id, konto));
+    reihenfolge(s.konten);
+    return { gespeichert: true, id, rueckfrage: null, text: `Konto „${name}“ geändert.` };
+  },
+
+  async konto_aufloesen({ id }) {
+    const s = await holen(true);
+    const k = kontoFinden(s, id);
+    if (k.buchungen_text !== 'noch keine Buchungen') {
+      throw fehler('ungueltig', `Auf „${k.name}“ steht noch Geld. Erst den Rest umbuchen, dann auflösen.`);
+    }
+    k.aktiv = false;
+    k.zustand_text = 'aufgelöst';
+    s.neu.konten = s.neu.konten.filter((x) => x.id !== id);
+    reihenfolge(s.konten);
+    return `Konto „${k.name}“ aufgelöst. Die alten Buchungen bleiben erhalten.`;
+  },
+
+  async konto_wieder_oeffnen({ id }) {
+    const s = await holen(true);
+    const k = kontoFinden(s, id);
+    k.aktiv = true;
+    k.zustand_text = '';
+    s.konten.konten = [...s.konten.konten.filter((x) => x.id !== id), k];
+    reihenfolge(s.konten);
+    return `Konto „${k.name}“ wieder in Gebrauch.`;
+  },
+
+  async konto_loeschen({ id }) {
+    const s = await holen(true);
+    const k = kontoFinden(s, id);
+    if (!k.loeschbar) {
+      throw fehler('ungueltig', `„${k.name}“ hat schon Buchungen oder Nachweise und lässt sich nur auflösen, nicht löschen.`);
+    }
+    s.konten.konten = s.konten.konten.filter((x) => x.id !== id);
+    s.neu.konten = s.neu.konten.filter((x) => x.id !== id);
+    reihenfolge(s.konten);
+    return `Konto „${k.name}“ gelöscht.`;
+  },
+
+  async konto_verschieben({ id, richtung }) {
+    const s = await holen(true);
+    const liste = s.konten.konten;
+    const i = liste.findIndex((x) => x.id === id);
+    const j = richtung === 'oben' ? i - 1 : i + 1;
+    const a = liste[i];
+    const b = liste[j];
+    if (a && b && a.aktiv && b.aktiv) {
+      liste[i] = b;
+      liste[j] = a;
+    }
+    return reihenfolge(s.konten);
+  },
+};
