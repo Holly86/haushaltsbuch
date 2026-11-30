@@ -1,5 +1,215 @@
 // Vertrag von AP3 (docs/PLAN-SCHRITT-1.md). Gegenstück: app/src-tauri/src/befehle/buchungen.rs.
 // Muster je Befehl:  befehl_name: { args: { feld: Typ } | undefined; antwort: Typ };
 // Beträge immer als BetragAnzeige (aus '../vertrag'), nie als Kommazahl.
+// Felder in verschachtelten Objekten heißen wie im Kern (snake_case); nur die obersten
+// Argumente eines Befehls schreibt Tauri in camelCase (z. B. gegenId).
 
-export interface BuchungenBefehle {}
+import type { BetragAnzeige, EinstellungAnzeige, Kennzahl } from '../vertrag';
+
+export interface Auswahlpunkt {
+  wert: string;
+  text: string;
+}
+
+/** Filter der Buchungsliste. Leere Texte heißen „alle“. */
+export interface BuchungsAnfrage {
+  /** „2026-11“; null = Monat von heute. */
+  monat: string | null;
+  konto: number | null;
+  /** „“ = alle, „ohne“ = ohne Kategorie, sonst Id der Kategorie als Text. */
+  kategorie: string;
+  /** „“ = alle, „gemeinsam“ oder „person:<id>“. */
+  person: string;
+  text: string;
+  /** Ab 1. */
+  seite: number | null;
+}
+
+export interface KategoriePille {
+  text: string;
+  /** Nur für die Farbe. */
+  art: 'normal' | 'umbuchung' | 'ohne' | 'vorschlag' | 'aufgeteilt';
+}
+
+export interface BuchungZeile {
+  id: number;
+  /** „30.11.“ */
+  datum: string;
+  name: string;
+  zweck: string;
+  kategorie: KategoriePille;
+  konto: string;
+  stufe: 'vorgemerkt' | 'gebucht' | 'nachgewiesen';
+  /** Mit Plus bei Eingängen, z. B. „+3.150,00 €“. */
+  betrag: BetragAnzeige;
+  eingang: boolean;
+}
+
+export interface KategorieSummeZeile {
+  /** Wert für den Kategorie-Filter. */
+  wert: string;
+  name: string;
+  anzahl_text: string;
+  kennzahl: Kennzahl;
+  gewaehlt: boolean;
+}
+
+export interface BuchungenAnsicht {
+  monat: string;
+  monat_text: string;
+  vorheriger: string | null;
+  naechster: string | null;
+  monate: Auswahlpunkt[];
+  konten: Auswahlpunkt[];
+  kategorien: Auswahlpunkt[];
+  personen: Auswahlpunkt[];
+  zeilen: BuchungZeile[];
+  seite: number;
+  seiten: number;
+  seiten_text: string;
+  anzahl_text: string;
+  einnahmen: Kennzahl;
+  ausgaben: Kennzahl;
+  hinweis_umbuchungen: string;
+  summen_titel: string;
+  kategorie_summen: KategorieSummeZeile[];
+  leer_text: string;
+  hinweis: string | null;
+}
+
+export interface Angabe {
+  wert: string;
+  notiz: string;
+}
+
+export interface TeilZeile {
+  betrag: BetragAnzeige;
+  kategorie: string;
+  person: string;
+  notiz: string;
+}
+
+export interface Kandidat {
+  id: number;
+  text: string;
+  betrag: BetragAnzeige;
+}
+
+export interface BuchungDetail {
+  id: number;
+  titel: string;
+  betrag: BetragAnzeige;
+  unterzeile: string;
+  stufe: string;
+  stufe_text: string;
+  originaltext: string;
+  herkunft: string;
+  kategorie: Angabe;
+  /** Wert für die Kategorie-Auswahl („“ = ohne). */
+  kategorie_wahl: string;
+  vorschlag: boolean;
+  /** Beschriftung für „künftig immer so“; null, wenn die Buchung keine Gegenpartei hat. */
+  kuenftig_text: string | null;
+  aufgeteilt: boolean;
+  teile: TeilZeile[];
+  teile_text: string;
+  umbuchung: Angabe | null;
+  umbuchung_moeglich: boolean;
+  kandidaten: Kandidat[];
+  notiz: string;
+  kategorien: Auswahlpunkt[];
+  personen: Auswahlpunkt[];
+}
+
+/** Ein Teil im Formular „Aufteilen“: Betrag („60,00“) oder Prozent („60“) als Text. Der Kern prüft und rechnet. */
+export interface TeilWunsch {
+  wert: string;
+  kategorie: number | null;
+  person: number | null;
+  notiz: string;
+}
+
+export interface UnterZeile {
+  id: number;
+  name: string;
+  aktiv: boolean;
+  buchungen_text: string;
+}
+
+export interface HauptZeile {
+  id: number;
+  name: string;
+  richtung_text: string;
+  fest: boolean;
+  aktiv: boolean;
+  ausblendbar: boolean;
+  buchungen_text: string;
+  unter: UnterZeile[];
+}
+
+export interface RegelZeile {
+  id: number;
+  art: 'stichwort' | 'gegenpartei' | 'iban';
+  art_text: string;
+  muster: string;
+  kategorie_id: number;
+  kategorie: string;
+  vorrang: number;
+  treffer: number;
+  treffer_text: string;
+  herkunft_text: string;
+}
+
+export interface KategorienAnsicht {
+  kategorien: HauptZeile[];
+  regeln: RegelZeile[];
+  regel_arten: Auswahlpunkt[];
+  kategorie_auswahl: Auswahlpunkt[];
+  einstellungen: EinstellungAnzeige[];
+  erklaerung: string;
+}
+
+export interface RegelWunsch {
+  /** null = neue Regel */
+  id: number | null;
+  art: string;
+  muster: string;
+  kategorie: number | null;
+  /** Ganze Zahl als Text, leer = 0. */
+  vorrang: string;
+}
+
+/** Antwort auf eine Änderung: fertige Meldung und die neuen Daten. */
+export interface Aenderung<T> {
+  meldung: string;
+  daten: T;
+}
+
+export interface BuchungenBefehle {
+  buchungen_ansicht: { args: { anfrage: BuchungsAnfrage }; antwort: BuchungenAnsicht };
+  buchung_detail: { args: { id: number }; antwort: BuchungDetail };
+  /** kuenftig = „künftig immer so“: legt eine Regel für die Gegenpartei an. */
+  buchung_kategorie_setzen: {
+    args: { id: number; kategorie: number | null; kuenftig: boolean };
+    antwort: Aenderung<BuchungDetail>;
+  };
+  buchung_vorschlag_bestaetigen: { args: { id: number }; antwort: Aenderung<BuchungDetail> };
+  buchung_notiz_setzen: { args: { id: number; notiz: string }; antwort: Aenderung<BuchungDetail> };
+  buchung_aufteilen: {
+    args: { id: number; art: 'betrag' | 'prozent'; teile: TeilWunsch[] };
+    antwort: Aenderung<BuchungDetail>;
+  };
+  buchung_aufteilung_aufheben: { args: { id: number }; antwort: Aenderung<BuchungDetail> };
+  umbuchung_verbinden: { args: { id: number; gegenId: number }; antwort: Aenderung<BuchungDetail> };
+  umbuchung_loesen: { args: { id: number }; antwort: Aenderung<BuchungDetail> };
+  kategorien_ansicht: { args: undefined; antwort: KategorienAnsicht };
+  /** Mit elternId eine Unterkategorie (Richtung wie die Hauptkategorie), sonst eine Hauptkategorie. */
+  kategorie_anlegen: {
+    args: { elternId: number | null; name: string; richtung: 'einnahme' | 'ausgabe' | 'neutral' | null };
+    antwort: Aenderung<KategorienAnsicht>;
+  };
+  kategorie_umbenennen: { args: { id: number; name: string }; antwort: Aenderung<KategorienAnsicht> };
+  kategorie_ausblenden: { args: { id: number; ausblenden: boolean }; antwort: Aenderung<KategorienAnsicht> };
+  regel_speichern: { args: { regel: RegelWunsch }; antwort: Aenderung<KategorienAnsicht> };
+  regel_loeschen: { args: { id: number }; antwort: Aenderung<KategorienAnsicht> };
+}

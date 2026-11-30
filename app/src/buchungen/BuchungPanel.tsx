@@ -1,0 +1,421 @@
+import { useState, type FormEvent } from 'react';
+import { datenGeaendert } from '../ansicht';
+import { aufrufen, fehlertext } from '../api';
+import { Seitenpanel } from '../teile/Seitenpanel';
+import type { Aenderung, BuchungDetail, TeilWunsch } from '../vertrag/buchungen';
+import { useLaden } from './laden';
+
+type Modus = 'ansehen' | 'kategorie' | 'aufteilen' | 'notiz' | 'umbuchung';
+
+interface Eigenschaften {
+  id: number;
+  onSchliessen: () => void;
+}
+
+interface TeilFeld {
+  wert: string;
+  kategorie: string;
+  person: string;
+}
+
+const LEERER_TEIL: TeilFeld = { wert: '', kategorie: '', person: '' };
+
+/** Seitenpanel einer Buchung: ansehen und ändern (Kategorie, Aufteilen, Notiz, Umbuchung). Die Liste bleibt sichtbar. */
+export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
+  const { daten: geladen, fehler: ladefehler, setzen } = useLaden('buchung_detail', { id });
+  const [modus, setModus] = useState<Modus>('ansehen');
+  const [meldung, setMeldung] = useState<string | null>(null);
+  const [fehler, setFehler] = useState<string | null>(null);
+  const [beschaeftigt, setBeschaeftigt] = useState(false);
+
+  const [kategorie, setKategorie] = useState('');
+  const [kuenftig, setKuenftig] = useState(false);
+  const [notiz, setNotiz] = useState('');
+  const [art, setArt] = useState<'betrag' | 'prozent'>('betrag');
+  const [teile, setTeile] = useState<TeilFeld[]>([LEERER_TEIL, LEERER_TEIL]);
+
+  const d = geladen;
+
+  function oeffnen(neu: Modus) {
+    if (!d) return;
+    setFehler(null);
+    setMeldung(null);
+    if (neu === 'kategorie') {
+      setKategorie(d.kategorie_wahl);
+      setKuenftig(false);
+    }
+    if (neu === 'notiz') setNotiz(d.notiz);
+    if (neu === 'aufteilen') {
+      setArt('betrag');
+      setTeile([LEERER_TEIL, LEERER_TEIL]);
+    }
+    setModus(neu);
+  }
+
+  async function ausfuehren(arbeit: () => Promise<Aenderung<BuchungDetail>>) {
+    setBeschaeftigt(true);
+    setFehler(null);
+    try {
+      const antwort = await arbeit();
+      setzen(antwort.daten);
+      setMeldung(antwort.meldung);
+      setModus('ansehen');
+      datenGeaendert();
+    } catch (grund) {
+      setFehler(fehlertext(grund));
+    } finally {
+      setBeschaeftigt(false);
+    }
+  }
+
+  const kategorieSpeichern = (e: FormEvent) => {
+    e.preventDefault();
+    void ausfuehren(() =>
+      aufrufen('buchung_kategorie_setzen', {
+        id,
+        kategorie: kategorie === '' ? null : Number(kategorie),
+        kuenftig,
+      }),
+    );
+  };
+
+  const notizSpeichern = (e: FormEvent) => {
+    e.preventDefault();
+    void ausfuehren(() => aufrufen('buchung_notiz_setzen', { id, notiz }));
+  };
+
+  const aufteilenSpeichern = (e: FormEvent) => {
+    e.preventDefault();
+    const wunsch: TeilWunsch[] = teile.map((t) => ({
+      wert: t.wert,
+      kategorie: t.kategorie === '' ? null : Number(t.kategorie),
+      person: t.person === '' ? null : Number(t.person),
+      notiz: '',
+    }));
+    void ausfuehren(() => aufrufen('buchung_aufteilen', { id, art, teile: wunsch }));
+  };
+
+  const teilAendern = (nummer: number, teil: Partial<TeilFeld>) =>
+    setTeile((alt) => alt.map((t, i) => (i === nummer ? { ...t, ...teil } : t)));
+
+  return (
+    <Seitenpanel titel={d?.titel ?? 'Buchung'} onSchliessen={onSchliessen}>
+      {ladefehler && (
+        <div className="hinweis hinweis--fehler bu-meldung" role="alert">
+          {ladefehler}
+        </div>
+      )}
+      {d && (
+        <>
+          <div className="seitenpanel__gross">
+            <span className={`kennzahl__wert zahl${d.betrag.cent > 0 ? ' bu-eingang' : ''}`}>{d.betrag.text}</span>
+            <span className="tabellenzeile__unter">{d.unterzeile}</span>
+          </div>
+
+          <h3 className="abschnitt-titel">Originaltext</h3>
+          <div className="bu-abschnitt">
+            <div className="pfad">{d.originaltext}</div>
+            <p className="bu-abschnitt__notiz">
+              {d.herkunft} · {d.stufe_text}
+            </p>
+          </div>
+
+          {meldung && (
+            <div className="hinweis hinweis--gut bu-meldung" role="status" data-meldung="gut">
+              {meldung}
+            </div>
+          )}
+
+          {modus === 'ansehen' && (
+            <>
+              <div className="angabe">
+                <span className="angabe__name">Kategorie</span>
+                <span className="angabe__wert">
+                  <strong>{d.kategorie.wert}</strong>
+                  <span className="angabe__notiz">{d.kategorie.notiz}</span>
+                </span>
+                {d.vorschlag && (
+                  <button
+                    type="button"
+                    className="knopf knopf--klein bu-angabe-knopf"
+                    disabled={beschaeftigt}
+                    onClick={() => void ausfuehren(() => aufrufen('buchung_vorschlag_bestaetigen', { id }))}
+                  >
+                    Übernehmen
+                  </button>
+                )}
+                {!d.aufgeteilt && (
+                  <button
+                    type="button"
+                    className="knopf knopf--klein bu-angabe-knopf"
+                    onClick={() => oeffnen('kategorie')}
+                  >
+                    Ändern →
+                  </button>
+                )}
+              </div>
+
+              {d.aufgeteilt && (
+                <div className="angabe">
+                  <span className="angabe__name">Aufgeteilt</span>
+                  <span className="angabe__wert">
+                    <strong>{d.teile_text}</strong>
+                    <ul className="bu-teile">
+                      {d.teile.map((t, i) => (
+                        <li key={i}>
+                          <span>
+                            {t.kategorie} · {t.person}
+                          </span>
+                          <span className="zahl">{t.betrag.text}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </span>
+                  <button
+                    type="button"
+                    className="knopf knopf--klein bu-angabe-knopf"
+                    disabled={beschaeftigt}
+                    onClick={() => void ausfuehren(() => aufrufen('buchung_aufteilung_aufheben', { id }))}
+                  >
+                    Aufheben
+                  </button>
+                </div>
+              )}
+
+              {(d.umbuchung || d.kandidaten.length > 0) && (
+                <div className="angabe">
+                  <span className="angabe__name">Umbuchung</span>
+                  <span className="angabe__wert">
+                    {d.umbuchung ? (
+                      <>
+                        <strong>{d.umbuchung.wert}</strong>
+                        <span className="angabe__notiz">{d.umbuchung.notiz}</span>
+                      </>
+                    ) : (
+                      <span className="angabe__notiz">
+                        Nicht verbunden. Auf anderen eigenen Konten gibt es passende Gegenbeträge.
+                      </span>
+                    )}
+                  </span>
+                  {d.umbuchung && (
+                    <button
+                      type="button"
+                      className="knopf knopf--klein bu-angabe-knopf"
+                      disabled={beschaeftigt}
+                      onClick={() => void ausfuehren(() => aufrufen('umbuchung_loesen', { id }))}
+                    >
+                      Lösen
+                    </button>
+                  )}
+                  {!d.umbuchung && d.kandidaten.length > 0 && (
+                    <button
+                      type="button"
+                      className="knopf knopf--klein bu-angabe-knopf"
+                      onClick={() => oeffnen('umbuchung')}
+                    >
+                      Verbinden →
+                    </button>
+                  )}
+                </div>
+              )}
+
+              <div className="angabe">
+                <span className="angabe__name">Notiz</span>
+                <span className="angabe__wert">
+                  {d.notiz ? <strong>{d.notiz}</strong> : <span className="angabe__notiz">keine</span>}
+                </span>
+                <button type="button" className="knopf knopf--klein bu-angabe-knopf" onClick={() => oeffnen('notiz')}>
+                  Ändern →
+                </button>
+              </div>
+
+              <div className="knopfreihe">
+                {!d.aufgeteilt && (
+                  <button type="button" className="knopf knopf--dunkel" onClick={() => oeffnen('kategorie')}>
+                    Kategorie ändern
+                  </button>
+                )}
+                {d.umbuchung === null && (
+                  <button type="button" className="knopf" onClick={() => oeffnen('aufteilen')}>
+                    {d.aufgeteilt ? 'Neu aufteilen' : 'Aufteilen'}
+                  </button>
+                )}
+              </div>
+            </>
+          )}
+
+          {modus === 'kategorie' && (
+            <form className="bu-formular" onSubmit={kategorieSpeichern} aria-label="Kategorie ändern">
+              <label className="bu-filter__feld">
+                Kategorie
+                <select className="auswahl" value={kategorie} onChange={(e) => setKategorie(e.target.value)} autoFocus>
+                  <option value="">ohne Kategorie</option>
+                  {d.kategorien.map((k) => (
+                    <option key={k.wert} value={k.wert}>
+                      {k.text}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {d.kuenftig_text && (
+                <label className="bu-haken">
+                  <input type="checkbox" checked={kuenftig} onChange={(e) => setKuenftig(e.target.checked)} />
+                  <span>
+                    {d.kuenftig_text}
+                    <span className="angabe__notiz">Legt eine Regel an. Von Hand Zugeordnetes bleibt, wie es ist.</span>
+                  </span>
+                </label>
+              )}
+              <Formularfehler text={fehler} />
+              <Knoepfe beschaeftigt={beschaeftigt} onAbbrechen={() => setModus('ansehen')} />
+            </form>
+          )}
+
+          {modus === 'notiz' && (
+            <form className="bu-formular" onSubmit={notizSpeichern} aria-label="Notiz ändern">
+              <label className="bu-filter__feld">
+                Notiz
+                <textarea className="eingabe" value={notiz} onChange={(e) => setNotiz(e.target.value)} autoFocus />
+              </label>
+              <Formularfehler text={fehler} />
+              <Knoepfe beschaeftigt={beschaeftigt} onAbbrechen={() => setModus('ansehen')} />
+            </form>
+          )}
+
+          {modus === 'aufteilen' && (
+            <form className="bu-formular" onSubmit={aufteilenSpeichern} aria-label="Aufteilen">
+              <fieldset className="bu-art">
+                <legend>Aufteilen nach</legend>
+                <label className="bu-haken">
+                  <input type="radio" name="bu-art" checked={art === 'betrag'} onChange={() => setArt('betrag')} />
+                  Beträgen
+                </label>
+                <label className="bu-haken">
+                  <input type="radio" name="bu-art" checked={art === 'prozent'} onChange={() => setArt('prozent')} />
+                  Prozent
+                </label>
+              </fieldset>
+              {teile.map((t, i) => (
+                <div className="bu-teil" key={i}>
+                  <label className="bu-filter__feld">
+                    {art === 'betrag' ? `Teil ${i + 1} · Betrag` : `Teil ${i + 1} · Prozent`}
+                    <input
+                      className="eingabe zahl"
+                      inputMode="decimal"
+                      placeholder={art === 'betrag' ? '0,00' : '0'}
+                      value={t.wert}
+                      onChange={(e) => teilAendern(i, { wert: e.target.value })}
+                    />
+                  </label>
+                  <label className="bu-filter__feld">
+                    Kategorie
+                    <select
+                      className="auswahl"
+                      value={t.kategorie}
+                      onChange={(e) => teilAendern(i, { kategorie: e.target.value })}
+                    >
+                      <option value="">ohne Kategorie</option>
+                      {d.kategorien.map((k) => (
+                        <option key={k.wert} value={k.wert}>
+                          {k.text}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="bu-filter__feld">
+                    Person
+                    <select
+                      className="auswahl"
+                      value={t.person}
+                      onChange={(e) => teilAendern(i, { person: e.target.value })}
+                    >
+                      {d.personen.map((p) => (
+                        <option key={p.wert} value={p.wert}>
+                          {p.text}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+              ))}
+              <div className="reihe">
+                <button
+                  type="button"
+                  className="knopf knopf--klein"
+                  onClick={() => setTeile((alt) => [...alt, LEERER_TEIL])}
+                >
+                  + Weiterer Teil
+                </button>
+                {teile.length > 2 && (
+                  <button
+                    type="button"
+                    className="knopf knopf--klein"
+                    onClick={() => setTeile((alt) => alt.slice(0, -1))}
+                  >
+                    Letzten Teil entfernen
+                  </button>
+                )}
+              </div>
+              <p className="klein leise">
+                {art === 'betrag'
+                  ? 'Beträge ohne Vorzeichen eingeben. Zusammen müssen sie die Buchung centgenau ergeben.'
+                  : 'Die Prozente müssen zusammen 100 ergeben. Rest-Cent verteilt das Programm.'}
+              </p>
+              <Formularfehler text={fehler} />
+              <Knoepfe beschaeftigt={beschaeftigt} onAbbrechen={() => setModus('ansehen')} />
+            </form>
+          )}
+
+          {modus === 'umbuchung' && (
+            <div className="bu-formular" role="group" aria-label="Gegenstück wählen">
+              <p className="klein leise">
+                Gegenstück auf einem anderen eigenen Konto wählen. Beide Seiten zählen danach nicht mehr als Einnahme
+                oder Ausgabe.
+              </p>
+              {d.kandidaten.map((k) => (
+                <button
+                  key={k.id}
+                  type="button"
+                  className="bu-kandidat"
+                  disabled={beschaeftigt}
+                  onClick={() => void ausfuehren(() => aufrufen('umbuchung_verbinden', { id, gegenId: k.id }))}
+                >
+                  <span>{k.text}</span>
+                  <span className="zahl fett">{k.betrag.text}</span>
+                </button>
+              ))}
+              <Formularfehler text={fehler} />
+              <div className="reihe">
+                <button type="button" className="knopf" onClick={() => setModus('ansehen')}>
+                  Abbrechen
+                </button>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+    </Seitenpanel>
+  );
+}
+
+function Formularfehler({ text }: { text: string | null }) {
+  if (!text) return null;
+  return (
+    <div className="hinweis hinweis--fehler" role="alert">
+      {text}
+    </div>
+  );
+}
+
+function Knoepfe({ beschaeftigt, onAbbrechen }: { beschaeftigt: boolean; onAbbrechen: () => void }) {
+  return (
+    <div className="reihe">
+      <button type="submit" className="knopf knopf--dunkel" disabled={beschaeftigt}>
+        Speichern
+      </button>
+      <button type="button" className="knopf" onClick={onAbbrechen}>
+        Abbrechen
+      </button>
+    </div>
+  );
+}

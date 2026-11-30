@@ -77,7 +77,20 @@ pub const DEFINITIONEN: &[Definition] = &[
     // ── AP2 Eingang ──
 
     // ── AP3 Kategorien und Regeln ──
-
+    Definition {
+        schluessel: "kategorien.regelvorschlag_ab",
+        titel: "Regel vorschlagen ab",
+        hinweis: "So oft gleich von Hand zugeordnet, dann schlägt das Programm eine Regel vor.",
+        standard: "3",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "kategorien.umbuchung_tage",
+        titel: "Umbuchung: Gegenstück bis",
+        hinweis: "Tage Abstand, in denen das Gegenstück einer Umbuchung gesucht wird.",
+        standard: "3",
+        geheim: false,
+    },
     // ── AP4 Aufgaben und Erfassen ──
 
     // ── AP5 Plan und Liquidität ──

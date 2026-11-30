@@ -31,6 +31,7 @@ test('woanders geöffnet: „Nur ansehen“ öffnet zum Ansehen, Ändern ist aus
   await expect(page.getByText('Nur zum Ansehen geöffnet').first()).toBeVisible();
 
   await page.getByRole('navigation').getByRole('button', { name: 'Einstellungen' }).click();
+  await page.getByRole('tab', { name: 'Daten und Sicherung' }).click();
   await expect(page.getByRole('button', { name: 'Jetzt sichern' })).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Ziel wählen' })).toBeDisabled();
   await expect(page.getByLabel('Automatisch sperren nach')).toBeDisabled();
@@ -122,7 +123,7 @@ test('Start: „Wie gerechnet?“ zeigt den Rechenweg, „Zu erledigen“ ist le
 
 test('Reiter ohne Inhalt sind ausgegraut mit Hinweis „folgt“', async ({ page }) => {
   await oeffneSeite(page, 'konten');
-  const reiter = page.getByRole('tab', { name: /Buchungen/ });
+  const reiter = page.getByRole('tab', { name: /Monatsabschluss/ });
   await expect(reiter).toHaveAttribute('aria-disabled', 'true');
   await expect(reiter).toHaveAttribute('title', 'folgt');
   await expect(page.getByRole('tab', { name: 'Konten' })).toHaveAttribute('aria-selected', 'true');
