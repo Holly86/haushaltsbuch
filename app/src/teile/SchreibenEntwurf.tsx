@@ -38,7 +38,7 @@ export function SchreibenEntwurf({ schreiben }: { schreiben: Schreiben }) {
           readOnly
           rows={16}
           value={schreiben.brief}
-          style={{ width: '100%', fontFamily: 'inherit', resize: 'vertical' }}
+          style={{ width: '100%', height: 'auto', minHeight: 360, fontFamily: 'inherit', resize: 'vertical' }}
         />
       </label>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>

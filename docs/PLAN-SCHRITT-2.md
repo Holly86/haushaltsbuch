@@ -101,3 +101,21 @@ Grundlage: `docs/PLAN-SCHRITT-1.md` (Arbeitsweise, Dateizuständigkeit, gemeinsa
 
 ## Danach (Schritt 3, Vorschlag)
 Steuermappe je Person und Jahr, zwei EÜR-Bereiche mit Umsatzsteuerstatus, Forderungen und Anlagen, gemischte Belege steuerlich einmal, Steuerrücklage, WISO-Paket (Abnahmefälle 5, 7, 14, 16); Bankabruf FinTS/PSD2; Paperless; Nebenkostenabrechnung prüfen; Marktdaten mit Quellen.
+
+## Ergebnis (30.11.2026)
+
+Alle fünf Pakete sind zusammengeführt. Rust-Tests, Clippy, 126 Oberflächentests mit Bildvergleich grün; alle 130 Befehle zwischen Oberfläche und Kern gegengeprüft (Namen, Argumente, Registrierung).
+
+Beim Zusammenführen eingehängt:
+- Abgeschlossene Monate: Erfassen prüft `abschluss::buchen_pruefen`; späte Auszüge werden über `abschluss::nach_dem_buchen` zu Nachträgen.
+- „Zu erledigen“ aktualisiert auch Aufgaben von Abschluss, Besitz, Energie und Vertragsfristen; Etiketten und „→“-Sprünge für Monat, Kauf, Zähler, Vertrag.
+- Lokale Texterkennung (Windows) im Eingang (Scans, Fotos von Kontoauszügen) und im Besitz (Kassenbon-Fotos).
+- `buchungen::umsatz_entfernen` räumt auch Belegvermerke auf und setzt Käufe wieder auf „wartet“.
+
+Offen für Schritt 3 (zusätzlich zur Liste oben):
+- Die Windows-Texterkennung ist nur im Windows-Bau übersetzt, noch nicht an echten Scans geprüft.
+- Kategorie-Herkunft „ki“ fehlt in der Werteliste (KI schreibt „automatik“/„vorschlag“, Nachweis in `ki_entscheidung`); Werteliste beim nächsten Schema-Stand erweitern.
+- Sieben der neun KI-Aktionen sind noch nicht angeschlossen (Kauf anlegen, Zahlung verknüpfen …).
+- Abnahmefall 12 gemeinsam mit einer Sondertilgung (Verträge × Vorschau) und „Entnahmen“ aus Fall 15 (Betrieb).
+- Suche: Gruppe „Verträge“ ergänzen.
+- Fremdwährungskonten zeigen in Konten/Start noch „€“.

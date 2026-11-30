@@ -86,6 +86,7 @@ pub fn aufgaben_aktualisieren(h: &Haushalt, heute: Tag) -> Ergebnis<()> {
     crate::abschluss::aufgaben_aktualisieren(h, heute)?;
     crate::besitz::aufgaben_aktualisieren(h, heute)?;
     crate::energie::aufgaben_aktualisieren(h, heute)?;
+    crate::vertraege::fristen::aufgaben_aktualisieren(h, heute)?;
     Ok(())
 }
 
@@ -254,6 +255,12 @@ fn etikett(a: &Aufgabe) -> (&'static str, &'static str) {
         "besitz.rueckgabe" => ("Rückgabe", "neutral"),
         "besitz.kauf" | "besitz.garantie" => ("Beleg", "info"),
         "energie.abweichung" => ("Energie", "neutral"),
+        "vertraege.frist" => ("Frist", "neutral"),
+        "vertraege.rate_frei" => ("Rate frei", "info"),
+        "vertraege.dokument" => ("Vertrag", "info"),
+        "waechter.neue_lastschrift" => ("Neue Lastschrift", "neutral"),
+        "waechter.doppelt" => ("Doppelt abgebucht", "neutral"),
+        "waechter.preis" => ("Preiserhöhung", "neutral"),
         _ if !a.antworten.is_empty() => ("Rückfrage", "info"),
         _ => ("Hinweis", "neutral"),
     };
@@ -289,6 +296,7 @@ fn sprung(a: &Aufgabe) -> Option<Sprung> {
             )),
             "dokument" => Some(ziel("Dokument ansehen", "eingang", None, Some(b.id))),
             "herkunft" => Some(ziel("Zum Eingang", "eingang", None, None)),
+            "vertrag" => Some(ziel("Vertrag ansehen", "vertraege", None, Some(b.id))),
             "kauf" => Some(ziel(
                 "Gegenstand ansehen",
                 "besitz",
