@@ -119,3 +119,21 @@ Feste Kennungen der Standardkategorien (legt AP3 an, andere dürfen sich darauf 
 ## Danach (Schritt 2, Vorschlag)
 
 Rücklagen und Budgets, Monatsabschluss, Verträge und Wächter (Abnahmefälle 10, 13, 16, 17), Besitz mit Kassenbon (3), Betrieb/EÜR (5, 14), Szenarien (15), Erstattungen (11), Texterkennung für Scans und Fotos, Paperless.
+
+## Ergebnis (30.11.2026)
+
+Alle fünf Pakete sind zusammengeführt (Zweig `integration` → `main`). Rust-Tests, Clippy, Oberflächentests mit Bildvergleich grün; das echte Programmfenster unter Linux durchgeklickt (Start, Geld › Buchungen, Geld › Vorschau, Plan, Eingang).
+
+Beim Zusammenführen festgelegt:
+- **Ein Sicherungspunkt-Helfer** `Haushalt::schritt()` für alles, was ganz oder gar nicht passieren muss – schachtelbar (Rückfrage beantworten → buchen).
+- **Exporte im Eingang** laufen über den Eingang (eine Rückfrage `eingang.konto_zuordnen` am Dokument); `import::einlesen` mit `import.konto_zuordnen` bleibt für Exporte ohne Dokument.
+- **Entfernen** eines Umsatzes nur über `buchungen::umsatz_entfernen` (räumt Gegenbuchung, Quellenzeilen, Aufteilung mit ab).
+- **Sprünge** „→“ über `app/src/springen.ts`; die Zielseite liest `?reiter=` und `?id=`.
+
+Offen für Schritt 2 (zusätzlich zur Liste oben):
+- Echte, geschwärzte Exporte je Bank prüfen (Profile sind nach öffentlicher Beschreibung gebaut; Finanzguru/finanzblick am unsichersten), Finanzguru-Excel.
+- `AuszugUmsatz` um die IBAN der Gegenseite ergänzen (Spalte `umsatz.gegen_iban` gibt es, wird beim Einlesen noch nicht gefüllt).
+- Budgets zählen auch Kategorie-**Vorschläge** mit (z. B. Bäckerei am 30.11.); entscheiden, ob nur bestätigte Kategorien zählen.
+- Geld › Buchungen und Eingang lesen `?id=` noch nicht (Sprung landet auf der Seite, nicht auf dem Eintrag).
+- Vorschau-Beispieldaten (`vorschau-daten.json`, ~600 KB) nicht ins fertige Programm bündeln.
+- Szenarien „Was wäre, wenn“, Rücklagen, Monatsabschluss.
