@@ -129,14 +129,14 @@ test('Reiter: Monatsabschluss ist verfügbar (P2), Konten bleibt der erste', asy
   await expect(page.getByRole('tab', { name: 'Konten' })).toHaveAttribute('aria-selected', 'true');
 });
 
-test('Suchen und Strg K öffnen den Hinweis „Suche folgt“', async ({ page }) => {
+test('Suchen und Strg K öffnen die Suche', async ({ page }) => {
   await oeffneSeite(page, 'start');
   await page.getByRole('button', { name: /Suchen/ }).click();
-  await expect(page.getByRole('dialog')).toContainText('Suche folgt');
-  await page.getByRole('button', { name: 'In Ordnung', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Suchen' })).toBeVisible();
+  await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.keyboard.press('Control+k');
-  await expect(page.getByRole('dialog')).toContainText('Suche folgt');
+  await expect(page.getByRole('combobox', { name: 'Suchbegriff' })).toBeFocused();
 });
 
 test('Sicherung: sichern, prüfen und Sperrzeit ändern', async ({ page }) => {
