@@ -456,7 +456,7 @@ pub fn konto_speichern(
     h.schreibbar()?;
     let g = pruefen(h, id, e, heute)?;
     let Some(id) = id else {
-        let tx = h.conn.unchecked_transaction()?;
+        let tx = h.schritt()?;
         let neu = buchungen::konto_anlegen(
             h,
             &NeuesKonto {
@@ -490,7 +490,7 @@ pub fn konto_speichern(
         .ok_or_else(|| Fehler::Ungueltig("Dieses Konto gibt es nicht mehr.".into()))?;
     let alter_saldo: Cent = alt.eingabe.anfangssaldo.parse().unwrap_or_default();
 
-    let tx = h.conn.unchecked_transaction()?;
+    let tx = h.schritt()?;
     let stand_vorher = rechnen::kontostand(h, id, heute)?;
     h.conn.execute(
         "UPDATE konto SET name = ?2, bank = ?3, iban = ?4, art = ?5, besitzer = ?6, waehrung = ?7,
@@ -648,7 +648,7 @@ pub fn konto_loeschen(h: &Haushalt, id: i64) -> Ergebnis<String> {
             "„{name}“ hat schon Buchungen oder Nachweise und lässt sich nur auflösen, nicht löschen."
         )));
     }
-    let tx = h.conn.unchecked_transaction()?;
+    let tx = h.schritt()?;
     h.conn.execute(
         "UPDATE aufgabe SET status = 'verworfen'
          WHERE status = 'offen' AND bezug_art = 'konto' AND bezug_id = ?1",
@@ -683,7 +683,7 @@ pub fn konto_verschieben(h: &Haushalt, id: i64, nach_oben: bool) -> Ergebnis<()>
     };
     let Some(ziel) = ziel else { return Ok(()) };
     ids.swap(pos, ziel);
-    let tx = h.conn.unchecked_transaction()?;
+    let tx = h.schritt()?;
     for (i, k) in ids.iter().enumerate() {
         h.conn.execute(
             "UPDATE konto SET sortierung = ?2 WHERE id = ?1",

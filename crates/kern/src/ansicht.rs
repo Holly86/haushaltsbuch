@@ -76,7 +76,7 @@ pub fn konten(h: &Haushalt, heute: Tag) -> Ergebnis<KontenAnsicht> {
     let mut stmt = h.conn.prepare(
         "SELECT k.id, k.name, k.bank, k.art, k.zugang,
                 (SELECT MAX(bis) FROM nachweis n WHERE n.konto_id = k.id)
-         FROM konto k ORDER BY k.sortierung, k.id",
+         FROM konto k WHERE k.aktiv = 1 ORDER BY k.sortierung, k.id",
     )?;
     let roh: Vec<(i64, String, String, String, String, Option<String>)> = stmt
         .query_map([], |r| {

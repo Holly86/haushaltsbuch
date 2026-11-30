@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { aufrufen, fehlertext, imProgramm } from './api';
 import { useAnsicht } from './ansicht';
 import { seiteAusAdresse, titelVon, type Seite } from './bereiche';
+import { SPRUNG_EREIGNIS, type SprungZiel } from './springen';
 import { Entsperren } from './seiten/Entsperren';
 import { Eingang } from './seiten/Eingang';
 import { Einstellungen } from './seiten/Einstellungen';
@@ -147,6 +148,33 @@ function Programm({ zustand, onSperren, onZustandNeu }: ProgrammEigenschaften) {
     return () => window.removeEventListener('keydown', beiTaste);
   }, [sucheZeigen]);
 
+  // Sprünge aus anderen Teilen („→“): Seite wechseln, Reiter und Id über die Adresse weitergeben.
+  // `sprung` baut die Zielseite neu auf, damit sie Reiter und Id frisch aus der Adresse liest.
+  const [sprung, setSprung] = useState(0);
+  useEffect(() => {
+    const beiSprung = (ereignis: Event) => {
+      const { seite: ziel, reiter, id } = (ereignis as CustomEvent<SprungZiel>).detail;
+      if (ziel === 'geld' && id !== null && (reiter === null || reiter === 'konten')) {
+        setGewaehltesKonto(id);
+        setSeite('geld');
+        setSprung((n) => n + 1);
+        return;
+      }
+      const adresse = new URLSearchParams(window.location.search);
+      adresse.set('seite', ziel);
+      if (reiter) adresse.set('reiter', reiter);
+      else adresse.delete('reiter');
+      if (id !== null) adresse.set('id', String(id));
+      else adresse.delete('id');
+      window.history.replaceState(null, '', `?${adresse.toString()}`);
+      setGewaehltesKonto(null);
+      setSeite(ziel as Seite);
+      setSprung((n) => n + 1);
+    };
+    window.addEventListener(SPRUNG_EREIGNIS, beiSprung);
+    return () => window.removeEventListener(SPRUNG_EREIGNIS, beiSprung);
+  }, []);
+
   const wechseln = (ziel: Seite) => {
     setGewaehltesKonto(null);
     setSeite(ziel);
@@ -205,10 +233,10 @@ function Programm({ zustand, onSperren, onZustandNeu }: ProgrammEigenschaften) {
                 </div>
               )
             ))}
-          {seite === 'eingang' && <Eingang />}
-          {seite === 'geld' && <Geld gewaehltesKonto={gewaehltesKonto} onKontoWahl={setGewaehltesKonto} />}
-          {seite === 'plan' && <Plan />}
-          {seite === 'einstellungen' && <Einstellungen onGeaendert={onZustandNeu} />}
+          {seite === 'eingang' && <Eingang key={sprung} />}
+          {seite === 'geld' && <Geld key={sprung} gewaehltesKonto={gewaehltesKonto} onKontoWahl={setGewaehltesKonto} />}
+          {seite === 'plan' && <Plan key={sprung} />}
+          {seite === 'einstellungen' && <Einstellungen key={sprung} onGeaendert={onZustandNeu} />}
           {!['start', 'eingang', 'geld', 'plan', 'einstellungen'].includes(seite) && (
             <Platzhalter titel={titelVon(seite)} />
           )}

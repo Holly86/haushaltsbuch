@@ -68,7 +68,7 @@ pub struct ZuErledigenAnsicht {
 /// Ein Schlüssel je Sachverhalt verhindert Doppelte.
 pub fn aufgaben_aktualisieren(h: &Haushalt, heute: Tag) -> Ergebnis<()> {
     h.schreibbar()?;
-    let tx = h.conn.unchecked_transaction()?;
+    let tx = h.schritt()?;
     let offen = aufgaben::offene(h)?;
     let mut aktuell = auszug_fehlt(h, heute)?;
     aktuell.extend(iban_fehlt(h)?);

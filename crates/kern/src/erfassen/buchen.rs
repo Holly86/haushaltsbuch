@@ -256,7 +256,7 @@ pub fn buchung_erfassen(h: &Haushalt, e: &BuchungEingabe, heute: Tag) -> Ergebni
     }
     let kategorie_id = kategorie_pruefen(h, e.kategorie_id)?;
 
-    let tx = h.conn.unchecked_transaction()?;
+    let tx = h.schritt()?;
     let herkunft_id = herkunft_anlegen(h, "Von Hand erfasst")?;
     let id = umsatz_schreiben(
         h,
@@ -333,7 +333,7 @@ pub fn umbuchung_erfassen(h: &Haushalt, e: &UmbuchungEingabe, heute: Tag) -> Erg
         )
         .optional()?;
 
-    let tx = h.conn.unchecked_transaction()?;
+    let tx = h.schritt()?;
     let herkunft_id = herkunft_anlegen(h, "Umbuchung von Hand erfasst")?;
     let ab = umsatz_schreiben(
         h,

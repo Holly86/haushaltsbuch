@@ -179,7 +179,7 @@ pub fn buchen(
             "Der Auszug enthält Umsätze nach seinem Enddatum.".into(),
         ));
     }
-    let tx = h.conn.unchecked_transaction()?;
+    let tx = h.schritt()?;
 
     let saldenprobe = match (auszug.anfangssaldo, auszug.endsaldo) {
         (Some(anfang), Some(ende)) => {

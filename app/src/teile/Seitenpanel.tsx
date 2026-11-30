@@ -14,7 +14,7 @@ export function Seitenpanel({ titel, onSchliessen, schwebend = false, children }
 
   // Beim Öffnen den Fokus ins Panel setzen, damit die Tastatur dort weitermacht.
   useEffect(() => {
-    panel.current?.focus();
+    panel.current?.focus({ preventScroll: true });
   }, []);
 
   useEffect(() => {

@@ -6,6 +6,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { imProgramm } from '../api';
 import { meldungenSchliessen, pfadeAufnehmen, useMeldungen } from '../eingang/meldungen';
+import { springen } from '../springen';
 import '../eingang/eingang.css';
 
 function ziehtDateien(ereignis: DragEvent): boolean {
@@ -92,9 +93,24 @@ export function Ablage({ children }: { children: ReactNode }) {
         </div>
       )}
       {meldungen.length > 0 && (
-        <section className="eingangsmeldung karte" role="status" aria-label="Im Eingang angekommen" data-eingangsmeldung>
+        <section
+          className="eingangsmeldung karte"
+          role="status"
+          aria-label="Im Eingang angekommen"
+          data-eingangsmeldung
+        >
           <div className="eingangsmeldung__kopf">
             <strong>Im Eingang</strong>
+            <button
+              type="button"
+              className="knopf knopf--klein"
+              onClick={() => {
+                meldungenSchliessen();
+                springen({ seite: 'eingang', reiter: null, id: null });
+              }}
+            >
+              Zum Eingang →
+            </button>
             <button type="button" className="knopf knopf--klein" onClick={meldungenSchliessen}>
               Schließen
             </button>

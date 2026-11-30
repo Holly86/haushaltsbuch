@@ -873,19 +873,9 @@ pub fn aufgabe_beantwortet(h: &Haushalt, aufgabe: &Aufgabe, antwort: Option<&str
         params![dokument_id, serde_json::to_string(&stand)?],
     )?;
 
-    // `aufgaben::beantworten` hält schon eine Transaktion offen, `auszug::buchen` öffnet eine eigene –
-    // ineinander geht das in SQLite nicht. Bis hier wurde nur die Entscheidung geschrieben; sie wird
-    // festgeschrieben, dann gebucht, und für den Aufrufer wird wieder eine Transaktion geöffnet.
-    // Bricht das Buchen ab, bleibt die Entscheidung gemerkt und die Rückfrage offen.
-    let in_transaktion = !h.conn.is_autocommit();
-    if in_transaktion {
-        h.conn.execute_batch("COMMIT")?;
-    }
-    let ergebnis = verarbeiten(h, dokument_id, Some(&aufgabe.schluessel));
-    if in_transaktion {
-        h.conn.execute_batch("BEGIN")?;
-    }
-    ergebnis
+    // Buchen läuft als Schritt im Schritt von `aufgaben::beantworten` (Sicherungspunkte):
+    // Bricht es ab, wird alles zusammen zurückgenommen und die Rückfrage bleibt offen.
+    verarbeiten(h, dokument_id, Some(&aufgabe.schluessel))
 }
 
 // ───────────────────────── Ansicht für die Oberfläche ─────────────────────────

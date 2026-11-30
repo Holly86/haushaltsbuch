@@ -4,22 +4,10 @@ import { useRef, useState } from 'react';
 import { aufrufen, fehlertext } from '../api';
 import { datenGeaendert, useAnsicht } from '../ansicht';
 import '../aufgaben/aufgaben.css';
-import type { AufgabeAnzeige, Sprung } from '../vertrag/aufgaben';
+import type { AufgabeAnzeige } from '../vertrag/aufgaben';
 
-/** Name des Fenster-Ereignisses für Sprünge zu Seite, Reiter und Eintrag. App.tsx empfängt es. */
-export const SPRUNG_EREIGNIS = 'hhb-springen';
-
-export interface SprungZiel {
-  seite: string;
-  reiter: string | null;
-  id: number | null;
-}
-
-/** Springt zu einer Seite (und optional Reiter und Eintrag), egal von wo. */
-export function springen(ziel: Sprung | SprungZiel): void {
-  const detail: SprungZiel = { seite: ziel.seite, reiter: ziel.reiter, id: ziel.id };
-  window.dispatchEvent(new CustomEvent<SprungZiel>(SPRUNG_EREIGNIS, { detail }));
-}
+export { SPRUNG_EREIGNIS, springen } from '../springen';
+import { springen } from '../springen';
 
 export function ZuErledigen() {
   const { daten, fehler, setzen } = useAnsicht('zu_erledigen_ansicht');

@@ -7,7 +7,7 @@ import '../aufgaben/aufgaben.css';
 import { KontoFormular } from '../aufgaben/KontoFormular';
 import { Rueckfrage } from '../aufgaben/Rueckfrage';
 import { Seitenpanel } from '../teile/Seitenpanel';
-import { SPRUNG_EREIGNIS, type SprungZiel } from '../teile/ZuErledigen';
+import { SPRUNG_EREIGNIS, type SprungZiel } from '../springen';
 import type { KontoEintrag } from '../vertrag/aufgaben';
 
 /** Hat dieser Teil schon Inhalt? Erst auf true setzen, wenn er fertig ist. */

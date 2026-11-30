@@ -156,7 +156,7 @@ pub fn beantworten(h: &Haushalt, id: i64, antwort: Option<&str>, quelle: Quelle)
             "Diese Antwort passt nicht zur Frage.".into(),
         ));
     }
-    let tx = h.conn.unchecked_transaction()?;
+    let tx = h.schritt()?;
     let modul = aufgabe.art.split('.').next().unwrap_or_default();
     match modul {
         "eingang" => crate::eingang::aufgabe_beantwortet(h, &aufgabe, antwort)?,

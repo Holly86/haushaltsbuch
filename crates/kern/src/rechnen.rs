@@ -79,7 +79,7 @@ pub fn kontostand(h: &Haushalt, konto_id: i64, stichtag: Tag) -> Ergebnis<Kennza
 pub fn auf_allen_konten(h: &Haushalt, stichtag: Tag) -> Ergebnis<Kennzahl> {
     let mut stmt = h
         .conn
-        .prepare("SELECT id FROM konto ORDER BY sortierung, id")?;
+        .prepare("SELECT id FROM konto WHERE aktiv = 1 ORDER BY sortierung, id")?;
     let ids: Vec<i64> = stmt
         .query_map([], |r| r.get(0))?
         .collect::<Result<_, _>>()?;

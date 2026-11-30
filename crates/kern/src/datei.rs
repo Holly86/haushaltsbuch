@@ -293,3 +293,58 @@ mod tests {
         Haushalt::oeffnen(&pfad, "neu-geheim-99", true).unwrap();
     }
 }
+
+/// Ein Arbeitsschritt, der ganz oder gar nicht passiert (SQLite-Sicherungspunkt).
+///
+/// Anders als eine Transaktion lassen sich Schritte ineinander schachteln: Beantwortet
+/// jemand eine Rückfrage und daraufhin wird ein Auszug gebucht, ist das Buchen ein Schritt
+/// im Schritt. Wird ein Schritt ohne `commit` verlassen (Fehler, `?`), wird er zurückgenommen.
+pub struct Schritt<'a> {
+    conn: &'a Connection,
+    name: String,
+    fertig: bool,
+}
+
+static SCHRITT_ZAEHLER: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+impl Haushalt {
+    /// Beginnt einen Schritt. Immer statt `conn.unchecked_transaction()` verwenden.
+    pub fn schritt(&self) -> Ergebnis<Schritt<'_>> {
+        let nr = SCHRITT_ZAEHLER.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let name = format!("schritt_{nr}");
+        self.conn.execute_batch(&format!("SAVEPOINT {name}"))?;
+        Ok(Schritt {
+            conn: &self.conn,
+            name,
+            fertig: false,
+        })
+    }
+}
+
+impl Schritt<'_> {
+    pub fn commit(mut self) -> Ergebnis<()> {
+        self.fertig = true;
+        self.conn.execute_batch(&format!("RELEASE {}", self.name))?;
+        Ok(())
+    }
+
+    pub fn rollback(mut self) -> Ergebnis<()> {
+        self.fertig = true;
+        self.conn.execute_batch(&format!(
+            "ROLLBACK TO {name}; RELEASE {name}",
+            name = self.name
+        ))?;
+        Ok(())
+    }
+}
+
+impl Drop for Schritt<'_> {
+    fn drop(&mut self) {
+        if !self.fertig {
+            let _ = self.conn.execute_batch(&format!(
+                "ROLLBACK TO {name}; RELEASE {name}",
+                name = self.name
+            ));
+        }
+    }
+}
