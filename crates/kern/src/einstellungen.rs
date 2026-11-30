@@ -116,7 +116,20 @@ pub const DEFINITIONEN: &[Definition] = &[
     // ── P1 Planen ──
 
     // ── P2 Monatsabschluss ──
-
+    Definition {
+        schluessel: "abschluss.beleg_ab_cent",
+        titel: "Beleg nötig ab",
+        hinweis: "Ausgaben ab diesem Betrag (in Cent) ohne Beleg zeigt der Monatsabschluss als „Beleg fehlt“. Lastschriften, geplante feste Zahlungen und Umbuchungen zählen nicht.",
+        standard: "10000",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "abschluss.erinnern_nach_tagen",
+        titel: "An den Monatsabschluss erinnern nach",
+        hinweis: "Tage nach Monatsende, nach denen „Zu erledigen“ an den Abschluss erinnert, auch wenn noch Kontoauszüge fehlen. Sind alle da, erinnert es sofort.",
+        standard: "10",
+        geheim: false,
+    },
     // ── P3 Verträge und Wächter ──
 
     // ── P4 Besitz und Energie ──

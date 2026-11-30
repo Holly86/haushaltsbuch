@@ -1,4 +1,2836 @@
 {
+  "abschluss": {
+    "monate": {
+      "2026-10": {
+        "abgeschlossen": true,
+        "abschliessen": null,
+        "anfang_titel": "Anfang 30.09.",
+        "differenzen": [],
+        "ende_titel": "Ende 31.10.",
+        "gruppen": [
+          {
+            "anzahl": 0,
+            "erklaerung": "Konten mit Kontoauszug, deren Monatsende noch nicht belegt ist.",
+            "kennung": "auszuege",
+            "leer": "Alle Kontoauszüge sind da.",
+            "punkte": [],
+            "sprung": {
+              "id": null,
+              "reiter": null,
+              "seite": "eingang",
+              "text": "Zum Eingang"
+            },
+            "titel": "Fehlende Kontoauszüge",
+            "weitere": null
+          },
+          {
+            "anzahl": 0,
+            "erklaerung": "Tage ohne Nachweis: Der Stand dort ist vorläufig.",
+            "kennung": "zeitraeume",
+            "leer": "Jeder Tag ist durch einen Auszug oder eine Zählung belegt.",
+            "punkte": [],
+            "sprung": null,
+            "titel": "Offene Zeiträume",
+            "weitere": null
+          },
+          {
+            "anzahl": 0,
+            "erklaerung": "Zählen in den Summen unter „ohne Kategorie“.",
+            "kennung": "ohne_kategorie",
+            "leer": "Alle Buchungen haben eine Kategorie.",
+            "punkte": [],
+            "sprung": {
+              "id": null,
+              "reiter": "buchungen",
+              "seite": "geld",
+              "text": "Buchungen zuordnen"
+            },
+            "titel": "Buchungen ohne Kategorie",
+            "weitere": null
+          },
+          {
+            "anzahl": 0,
+            "erklaerung": "Zählen schon unter dem Vorschlag, bis jemand ihn bestätigt.",
+            "kennung": "vorschlaege",
+            "leer": "Keine offenen Vorschläge.",
+            "punkte": [],
+            "sprung": {
+              "id": null,
+              "reiter": "buchungen",
+              "seite": "geld",
+              "text": "Buchungen zuordnen"
+            },
+            "titel": "Kategorie nur vorgeschlagen",
+            "weitere": null
+          },
+          {
+            "anzahl": 0,
+            "erklaerung": "Als Umbuchung markiert, aber die Gegenbuchung auf dem anderen Konto fehlt.",
+            "kennung": "umbuchungen",
+            "leer": "Jede Umbuchung hat ihr Gegenstück.",
+            "punkte": [],
+            "sprung": {
+              "id": null,
+              "reiter": "buchungen",
+              "seite": "geld",
+              "text": "Buchungen zuordnen"
+            },
+            "titel": "Umbuchungen ohne Gegenstück",
+            "weitere": null
+          },
+          {
+            "anzahl": 3,
+            "erklaerung": "Ausgaben ab 100,00 € ohne Dokument; Lastschriften, geplante feste Zahlungen und Umbuchungen zählen nicht.",
+            "kennung": "belege",
+            "leer": "Zu allen größeren Ausgaben gibt es einen Beleg.",
+            "punkte": [
+              {
+                "betrag": {
+                  "cent": -12000,
+                  "negativ": true,
+                  "text": "−120,00 €"
+                },
+                "sprung": {
+                  "id": 34,
+                  "reiter": "buchungen",
+                  "seite": "geld",
+                  "text": "Buchung ansehen"
+                },
+                "text": "09.10. · Onlineshop",
+                "umsatz_id": 34,
+                "zusatz": "Kreditkarte"
+              },
+              {
+                "betrag": {
+                  "cent": -10000,
+                  "negativ": true,
+                  "text": "−100,00 €"
+                },
+                "sprung": {
+                  "id": 29,
+                  "reiter": "buchungen",
+                  "seite": "geld",
+                  "text": "Buchung ansehen"
+                },
+                "text": "16.10. · Schuhhaus Beispiel",
+                "umsatz_id": 29,
+                "zusatz": "Girokonto Lena"
+              },
+              {
+                "betrag": {
+                  "cent": -12000,
+                  "negativ": true,
+                  "text": "−120,00 €"
+                },
+                "sprung": {
+                  "id": 21,
+                  "reiter": "buchungen",
+                  "seite": "geld",
+                  "text": "Buchung ansehen"
+                },
+                "text": "19.10. · Kino und Essen",
+                "umsatz_id": 21,
+                "zusatz": "Girokonto Tom"
+              }
+            ],
+            "sprung": {
+              "id": null,
+              "reiter": null,
+              "seite": "eingang",
+              "text": "Zum Eingang"
+            },
+            "titel": "Fehlende Belege",
+            "weitere": null
+          },
+          {
+            "anzahl": 0,
+            "erklaerung": "Noch nicht von der Bank gebucht; der nächste Auszug bestätigt sie.",
+            "kennung": "vormerkungen",
+            "leer": "Keine Vormerkungen.",
+            "punkte": [],
+            "sprung": {
+              "id": null,
+              "reiter": "buchungen",
+              "seite": "geld",
+              "text": "Zu den Buchungen"
+            },
+            "titel": "Nur vorgemerkt",
+            "weitere": null
+          }
+        ],
+        "kennzahlen": {
+          "ausgaben": {
+            "betrag": {
+              "cent": -465313,
+              "negativ": true,
+              "text": "−4.653,13 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": -124000,
+                  "negativ": true,
+                  "text": "−1.240,00 €"
+                },
+                "text": "Wohnen"
+              },
+              {
+                "betrag": {
+                  "cent": -9600,
+                  "negativ": true,
+                  "text": "−96,00 €"
+                },
+                "text": "Energie"
+              },
+              {
+                "betrag": {
+                  "cent": -118672,
+                  "negativ": true,
+                  "text": "−1.186,72 €"
+                },
+                "text": "Lebensmittel"
+              },
+              {
+                "betrag": {
+                  "cent": -28060,
+                  "negativ": true,
+                  "text": "−280,60 €"
+                },
+                "text": "Haushalt"
+              },
+              {
+                "betrag": {
+                  "cent": -16096,
+                  "negativ": true,
+                  "text": "−160,96 €"
+                },
+                "text": "Mobilität"
+              },
+              {
+                "betrag": {
+                  "cent": -18640,
+                  "negativ": true,
+                  "text": "−186,40 €"
+                },
+                "text": "Versicherungen"
+              },
+              {
+                "betrag": {
+                  "cent": -28900,
+                  "negativ": true,
+                  "text": "−289,00 €"
+                },
+                "text": "Kredite und Raten"
+              },
+              {
+                "betrag": {
+                  "cent": -8698,
+                  "negativ": true,
+                  "text": "−86,98 €"
+                },
+                "text": "Abos"
+              },
+              {
+                "betrag": {
+                  "cent": -57020,
+                  "negativ": true,
+                  "text": "−570,20 €"
+                },
+                "text": "Kinder"
+              },
+              {
+                "betrag": {
+                  "cent": -46827,
+                  "negativ": true,
+                  "text": "−468,27 €"
+                },
+                "text": "Freizeit"
+              },
+              {
+                "betrag": {
+                  "cent": -8800,
+                  "negativ": true,
+                  "text": "−88,00 €"
+                },
+                "text": "Persönliches"
+              },
+              {
+                "betrag": {
+                  "cent": -453918,
+                  "negativ": true,
+                  "text": "−4.539,18 €"
+                },
+                "text": "nicht mitgezählt: 6 Umbuchungen"
+              }
+            ],
+            "schluessel": "ausgaben:2026-10-01:2026-10-31",
+            "titel": "Ausgaben"
+          },
+          "einnahmen": {
+            "betrag": {
+              "cent": 575800,
+              "negativ": false,
+              "text": "5.758,00 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 504000,
+                  "negativ": false,
+                  "text": "5.040,00 €"
+                },
+                "text": "Gehalt"
+              },
+              {
+                "betrag": {
+                  "cent": 51800,
+                  "negativ": false,
+                  "text": "518,00 €"
+                },
+                "text": "Kindergeld"
+              },
+              {
+                "betrag": {
+                  "cent": 20000,
+                  "negativ": false,
+                  "text": "200,00 €"
+                },
+                "text": "Sonstige Einnahmen"
+              },
+              {
+                "betrag": {
+                  "cent": 453918,
+                  "negativ": false,
+                  "text": "4.539,18 €"
+                },
+                "text": "nicht mitgezählt: 6 Umbuchungen"
+              }
+            ],
+            "schluessel": "einnahmen:2026-10-01:2026-10-31",
+            "titel": "Einnahmen"
+          },
+          "gespart": {
+            "betrag": {
+              "cent": 110487,
+              "negativ": false,
+              "text": "1.104,87 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 575800,
+                  "negativ": false,
+                  "text": "5.758,00 €"
+                },
+                "text": "Einnahmen"
+              },
+              {
+                "betrag": {
+                  "cent": -465313,
+                  "negativ": true,
+                  "text": "−4.653,13 €"
+                },
+                "text": "Ausgaben"
+              }
+            ],
+            "schluessel": "gespart:2026-10-01:2026-10-31",
+            "titel": "Gespart",
+            "untertitel": "Einnahmen − Ausgaben, ohne Umbuchungen"
+          },
+          "hinweis": null,
+          "sparquote": {
+            "erklaerung": "Gespart 1.104,87 € ÷ Einnahmen 5.758,00 €",
+            "schluessel": "sparquote:2026-10-01:2026-10-31",
+            "text": "19,2 %",
+            "titel": "Sparquote"
+          }
+        },
+        "meldung": null,
+        "monat": "2026-10",
+        "nachher": "2026-11",
+        "nachtraege": [],
+        "nachtrag_datum": "31.10.2026",
+        "nachtrag_konten": [
+          {
+            "id": 1,
+            "text": "Gemeinschaftskonto"
+          },
+          {
+            "id": 2,
+            "text": "Girokonto Tom"
+          },
+          {
+            "id": 3,
+            "text": "Girokonto Lena"
+          },
+          {
+            "id": 4,
+            "text": "Tagesgeld"
+          },
+          {
+            "id": 5,
+            "text": "Kreditkarte"
+          },
+          {
+            "id": 6,
+            "text": "Bargeld"
+          }
+        ],
+        "noch_offen": "",
+        "schritte": [
+          {
+            "erledigt": true,
+            "text": "6 von 6 Konten belegt",
+            "titel": "Auszüge vollständig"
+          },
+          {
+            "erledigt": true,
+            "text": "6 von 6 stimmen",
+            "titel": "Saldenprobe"
+          },
+          {
+            "erledigt": true,
+            "text": "alle Buchungen haben eine Kategorie",
+            "titel": "Zuordnungen"
+          },
+          {
+            "erledigt": false,
+            "text": "3 fehlen, z. B. Onlineshop 120,00 €",
+            "titel": "Belege"
+          }
+        ],
+        "status": "abgeschlossen",
+        "status_text": "abgeschlossen am 03.11.2026",
+        "status_ton": "gut",
+        "titel": "Oktober 2026",
+        "vorher": null,
+        "wieder_oeffnen": "Oktober wieder öffnen",
+        "zeilen": [
+          {
+            "anfang": {
+              "betrag": {
+                "cent": 165520,
+                "negativ": false,
+                "text": "1.655,20 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 165520,
+                    "negativ": false,
+                    "text": "1.655,20 €"
+                  },
+                  "text": "Anfangssaldo am 30.09.2026"
+                },
+                {
+                  "betrag": {
+                    "cent": 0,
+                    "negativ": false,
+                    "text": "0,00 €"
+                  },
+                  "text": "0 Umsätze bis 30.09.2026"
+                }
+              ],
+              "schluessel": "kontostand:1:2026-09-30",
+              "titel": "Stand am 30.09.2026"
+            },
+            "ausgaenge": {
+              "betrag": {
+                "cent": 377309,
+                "negativ": false,
+                "text": "3.773,09 €"
+              },
+              "rechenweg": [],
+              "schluessel": "abschluss.ausgaenge:1:2026-10",
+              "titel": "Ausgänge"
+            },
+            "differenz": null,
+            "eingaenge": {
+              "betrag": {
+                "cent": 402000,
+                "negativ": false,
+                "text": "4.020,00 €"
+              },
+              "rechenweg": [],
+              "schluessel": "abschluss.eingaenge:1:2026-10",
+              "titel": "Eingänge"
+            },
+            "ende": {
+              "betrag": {
+                "cent": 190211,
+                "negativ": false,
+                "text": "1.902,11 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 165520,
+                    "negativ": false,
+                    "text": "1.655,20 €"
+                  },
+                  "text": "Anfang (Stand am 30.09.2026)"
+                },
+                {
+                  "betrag": {
+                    "cent": 402000,
+                    "negativ": false,
+                    "text": "4.020,00 €"
+                  },
+                  "text": "Eingänge 01.10.–31.10."
+                },
+                {
+                  "betrag": {
+                    "cent": -377309,
+                    "negativ": true,
+                    "text": "−3.773,09 €"
+                  },
+                  "text": "Ausgänge 01.10.–31.10."
+                }
+              ],
+              "schluessel": "kontostand:1:2026-10-31",
+              "titel": "Stand am 31.10.2026"
+            },
+            "erklaerung": "Anfang + Eingänge − Ausgänge = Ende 31.10., belegt durch kontoauszug bis 31.10.2026.",
+            "konto_id": 1,
+            "nachweis": {
+              "betrag": {
+                "cent": 190211,
+                "negativ": false,
+                "text": "1.902,11 €"
+              },
+              "schluessel": "nachweis:1:2026-10-31",
+              "zusatz": ""
+            },
+            "name": "Gemeinschaftskonto",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 165520,
+                  "negativ": false,
+                  "text": "1.655,20 €"
+                },
+                "text": "Anfang (Stand am 30.09.2026)"
+              },
+              {
+                "betrag": {
+                  "cent": 402000,
+                  "negativ": false,
+                  "text": "4.020,00 €"
+                },
+                "text": "Eingänge 01.10.–31.10."
+              },
+              {
+                "betrag": {
+                  "cent": -377309,
+                  "negativ": true,
+                  "text": "−3.773,09 €"
+                },
+                "text": "Ausgänge 01.10.–31.10."
+              }
+            ],
+            "status": "stimmt",
+            "status_text": "stimmt",
+            "ton": "gut",
+            "unbegruendet": null,
+            "vergleich": [
+              {
+                "betrag": {
+                  "cent": 190211,
+                  "negativ": false,
+                  "text": "1.902,11 €"
+                },
+                "text": "Kontoauszug bis 31.10.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 190211,
+                  "negativ": false,
+                  "text": "1.902,11 €"
+                },
+                "text": "Programm am 31.10.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 224329,
+                  "negativ": false,
+                  "text": "2.243,29 €"
+                },
+                "text": "Kontoauszug bis 27.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 224329,
+                  "negativ": false,
+                  "text": "2.243,29 €"
+                },
+                "text": "Programm am 27.11.2026"
+              }
+            ],
+            "waehrung": "EUR",
+            "zaehlen": null
+          },
+          {
+            "anfang": {
+              "betrag": {
+                "cent": 48895,
+                "negativ": false,
+                "text": "488,95 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 48895,
+                    "negativ": false,
+                    "text": "488,95 €"
+                  },
+                  "text": "Anfangssaldo am 30.09.2026"
+                },
+                {
+                  "betrag": {
+                    "cent": 0,
+                    "negativ": false,
+                    "text": "0,00 €"
+                  },
+                  "text": "0 Umsätze bis 30.09.2026"
+                }
+              ],
+              "schluessel": "kontostand:2:2026-09-30",
+              "titel": "Stand am 30.09.2026"
+            },
+            "ausgaenge": {
+              "betrag": {
+                "cent": 304015,
+                "negativ": false,
+                "text": "3.040,15 €"
+              },
+              "rechenweg": [],
+              "schluessel": "abschluss.ausgaenge:2:2026-10",
+              "titel": "Ausgänge"
+            },
+            "differenz": null,
+            "eingaenge": {
+              "betrag": {
+                "cent": 315000,
+                "negativ": false,
+                "text": "3.150,00 €"
+              },
+              "rechenweg": [],
+              "schluessel": "abschluss.eingaenge:2:2026-10",
+              "titel": "Eingänge"
+            },
+            "ende": {
+              "betrag": {
+                "cent": 59880,
+                "negativ": false,
+                "text": "598,80 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 48895,
+                    "negativ": false,
+                    "text": "488,95 €"
+                  },
+                  "text": "Anfang (Stand am 30.09.2026)"
+                },
+                {
+                  "betrag": {
+                    "cent": 315000,
+                    "negativ": false,
+                    "text": "3.150,00 €"
+                  },
+                  "text": "Eingänge 01.10.–31.10."
+                },
+                {
+                  "betrag": {
+                    "cent": -304015,
+                    "negativ": true,
+                    "text": "−3.040,15 €"
+                  },
+                  "text": "Ausgänge 01.10.–31.10."
+                }
+              ],
+              "schluessel": "kontostand:2:2026-10-31",
+              "titel": "Stand am 31.10.2026"
+            },
+            "erklaerung": "Anfang + Eingänge − Ausgänge = Ende 31.10., belegt durch kontoauszug bis 31.10.2026.",
+            "konto_id": 2,
+            "nachweis": {
+              "betrag": {
+                "cent": 59880,
+                "negativ": false,
+                "text": "598,80 €"
+              },
+              "schluessel": "nachweis:2:2026-10-31",
+              "zusatz": ""
+            },
+            "name": "Girokonto Tom",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 48895,
+                  "negativ": false,
+                  "text": "488,95 €"
+                },
+                "text": "Anfang (Stand am 30.09.2026)"
+              },
+              {
+                "betrag": {
+                  "cent": 315000,
+                  "negativ": false,
+                  "text": "3.150,00 €"
+                },
+                "text": "Eingänge 01.10.–31.10."
+              },
+              {
+                "betrag": {
+                  "cent": -304015,
+                  "negativ": true,
+                  "text": "−3.040,15 €"
+                },
+                "text": "Ausgänge 01.10.–31.10."
+              }
+            ],
+            "status": "stimmt",
+            "status_text": "stimmt",
+            "ton": "gut",
+            "unbegruendet": null,
+            "vergleich": [
+              {
+                "betrag": {
+                  "cent": 59880,
+                  "negativ": false,
+                  "text": "598,80 €"
+                },
+                "text": "Kontoauszug bis 31.10.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 59880,
+                  "negativ": false,
+                  "text": "598,80 €"
+                },
+                "text": "Programm am 31.10.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 61240,
+                  "negativ": false,
+                  "text": "612,40 €"
+                },
+                "text": "Kontoauszug bis 27.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 61240,
+                  "negativ": false,
+                  "text": "612,40 €"
+                },
+                "text": "Programm am 27.11.2026"
+              }
+            ],
+            "waehrung": "EUR",
+            "zaehlen": null
+          },
+          {
+            "anfang": {
+              "betrag": {
+                "cent": 90240,
+                "negativ": false,
+                "text": "902,40 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 90240,
+                    "negativ": false,
+                    "text": "902,40 €"
+                  },
+                  "text": "Anfangssaldo am 30.09.2026"
+                },
+                {
+                  "betrag": {
+                    "cent": 0,
+                    "negativ": false,
+                    "text": "0,00 €"
+                  },
+                  "text": "0 Umsätze bis 30.09.2026"
+                }
+              ],
+              "schluessel": "kontostand:3:2026-09-30",
+              "titel": "Stand am 30.09.2026"
+            },
+            "ausgaenge": {
+              "betrag": {
+                "cent": 187130,
+                "negativ": false,
+                "text": "1.871,30 €"
+              },
+              "rechenweg": [],
+              "schluessel": "abschluss.ausgaenge:3:2026-10",
+              "titel": "Ausgänge"
+            },
+            "differenz": null,
+            "eingaenge": {
+              "betrag": {
+                "cent": 209000,
+                "negativ": false,
+                "text": "2.090,00 €"
+              },
+              "rechenweg": [],
+              "schluessel": "abschluss.eingaenge:3:2026-10",
+              "titel": "Eingänge"
+            },
+            "ende": {
+              "betrag": {
+                "cent": 112110,
+                "negativ": false,
+                "text": "1.121,10 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 90240,
+                    "negativ": false,
+                    "text": "902,40 €"
+                  },
+                  "text": "Anfang (Stand am 30.09.2026)"
+                },
+                {
+                  "betrag": {
+                    "cent": 209000,
+                    "negativ": false,
+                    "text": "2.090,00 €"
+                  },
+                  "text": "Eingänge 01.10.–31.10."
+                },
+                {
+                  "betrag": {
+                    "cent": -187130,
+                    "negativ": true,
+                    "text": "−1.871,30 €"
+                  },
+                  "text": "Ausgänge 01.10.–31.10."
+                }
+              ],
+              "schluessel": "kontostand:3:2026-10-31",
+              "titel": "Stand am 31.10.2026"
+            },
+            "erklaerung": "Anfang + Eingänge − Ausgänge = Ende 31.10., belegt durch kontoauszug bis 31.10.2026.",
+            "konto_id": 3,
+            "nachweis": {
+              "betrag": {
+                "cent": 112110,
+                "negativ": false,
+                "text": "1.121,10 €"
+              },
+              "schluessel": "nachweis:3:2026-10-31",
+              "zusatz": ""
+            },
+            "name": "Girokonto Lena",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 90240,
+                  "negativ": false,
+                  "text": "902,40 €"
+                },
+                "text": "Anfang (Stand am 30.09.2026)"
+              },
+              {
+                "betrag": {
+                  "cent": 209000,
+                  "negativ": false,
+                  "text": "2.090,00 €"
+                },
+                "text": "Eingänge 01.10.–31.10."
+              },
+              {
+                "betrag": {
+                  "cent": -187130,
+                  "negativ": true,
+                  "text": "−1.871,30 €"
+                },
+                "text": "Ausgänge 01.10.–31.10."
+              }
+            ],
+            "status": "stimmt",
+            "status_text": "stimmt",
+            "ton": "gut",
+            "unbegruendet": null,
+            "vergleich": [
+              {
+                "betrag": {
+                  "cent": 112110,
+                  "negativ": false,
+                  "text": "1.121,10 €"
+                },
+                "text": "Kontoauszug bis 31.10.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 112110,
+                  "negativ": false,
+                  "text": "1.121,10 €"
+                },
+                "text": "Programm am 31.10.2026"
+              }
+            ],
+            "waehrung": "EUR",
+            "zaehlen": null
+          },
+          {
+            "anfang": {
+              "betrag": {
+                "cent": 376500,
+                "negativ": false,
+                "text": "3.765,00 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 376500,
+                    "negativ": false,
+                    "text": "3.765,00 €"
+                  },
+                  "text": "Anfangssaldo am 30.09.2026"
+                },
+                {
+                  "betrag": {
+                    "cent": 0,
+                    "negativ": false,
+                    "text": "0,00 €"
+                  },
+                  "text": "0 Umsätze bis 30.09.2026"
+                }
+              ],
+              "schluessel": "kontostand:4:2026-09-30",
+              "titel": "Stand am 30.09.2026"
+            },
+            "ausgaenge": {
+              "betrag": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "rechenweg": [],
+              "schluessel": "abschluss.ausgaenge:4:2026-10",
+              "titel": "Ausgänge"
+            },
+            "differenz": null,
+            "eingaenge": {
+              "betrag": {
+                "cent": 43500,
+                "negativ": false,
+                "text": "435,00 €"
+              },
+              "rechenweg": [],
+              "schluessel": "abschluss.eingaenge:4:2026-10",
+              "titel": "Eingänge"
+            },
+            "ende": {
+              "betrag": {
+                "cent": 420000,
+                "negativ": false,
+                "text": "4.200,00 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 376500,
+                    "negativ": false,
+                    "text": "3.765,00 €"
+                  },
+                  "text": "Anfang (Stand am 30.09.2026)"
+                },
+                {
+                  "betrag": {
+                    "cent": 43500,
+                    "negativ": false,
+                    "text": "435,00 €"
+                  },
+                  "text": "Eingänge 01.10.–31.10."
+                },
+                {
+                  "betrag": {
+                    "cent": 0,
+                    "negativ": false,
+                    "text": "0,00 €"
+                  },
+                  "text": "Ausgänge 01.10.–31.10."
+                }
+              ],
+              "schluessel": "kontostand:4:2026-10-31",
+              "titel": "Stand am 31.10.2026"
+            },
+            "erklaerung": "Anfang + Eingänge − Ausgänge = Ende 31.10., belegt durch kontoauszug bis 31.10.2026.",
+            "konto_id": 4,
+            "nachweis": {
+              "betrag": {
+                "cent": 420000,
+                "negativ": false,
+                "text": "4.200,00 €"
+              },
+              "schluessel": "nachweis:4:2026-10-31",
+              "zusatz": ""
+            },
+            "name": "Tagesgeld",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 376500,
+                  "negativ": false,
+                  "text": "3.765,00 €"
+                },
+                "text": "Anfang (Stand am 30.09.2026)"
+              },
+              {
+                "betrag": {
+                  "cent": 43500,
+                  "negativ": false,
+                  "text": "435,00 €"
+                },
+                "text": "Eingänge 01.10.–31.10."
+              },
+              {
+                "betrag": {
+                  "cent": 0,
+                  "negativ": false,
+                  "text": "0,00 €"
+                },
+                "text": "Ausgänge 01.10.–31.10."
+              }
+            ],
+            "status": "stimmt",
+            "status_text": "stimmt",
+            "ton": "gut",
+            "unbegruendet": null,
+            "vergleich": [
+              {
+                "betrag": {
+                  "cent": 420000,
+                  "negativ": false,
+                  "text": "4.200,00 €"
+                },
+                "text": "Kontoauszug bis 31.10.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 420000,
+                  "negativ": false,
+                  "text": "4.200,00 €"
+                },
+                "text": "Programm am 31.10.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 450000,
+                  "negativ": false,
+                  "text": "4.500,00 €"
+                },
+                "text": "Kontoauszug bis 27.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 450000,
+                  "negativ": false,
+                  "text": "4.500,00 €"
+                },
+                "text": "Programm am 27.11.2026"
+              }
+            ],
+            "waehrung": "EUR",
+            "zaehlen": null
+          },
+          {
+            "anfang": {
+              "betrag": {
+                "cent": -40218,
+                "negativ": true,
+                "text": "−402,18 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": -40218,
+                    "negativ": true,
+                    "text": "−402,18 €"
+                  },
+                  "text": "Anfangssaldo am 30.09.2026"
+                },
+                {
+                  "betrag": {
+                    "cent": 0,
+                    "negativ": false,
+                    "text": "0,00 €"
+                  },
+                  "text": "0 Umsätze bis 30.09.2026"
+                }
+              ],
+              "schluessel": "kontostand:5:2026-09-30",
+              "titel": "Stand am 30.09.2026"
+            },
+            "ausgaenge": {
+              "betrag": {
+                "cent": 29647,
+                "negativ": false,
+                "text": "296,47 €"
+              },
+              "rechenweg": [],
+              "schluessel": "abschluss.ausgaenge:5:2026-10",
+              "titel": "Ausgänge"
+            },
+            "differenz": null,
+            "eingaenge": {
+              "betrag": {
+                "cent": 40218,
+                "negativ": false,
+                "text": "402,18 €"
+              },
+              "rechenweg": [],
+              "schluessel": "abschluss.eingaenge:5:2026-10",
+              "titel": "Eingänge"
+            },
+            "ende": {
+              "betrag": {
+                "cent": -29647,
+                "negativ": true,
+                "text": "−296,47 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": -40218,
+                    "negativ": true,
+                    "text": "−402,18 €"
+                  },
+                  "text": "Anfang (Stand am 30.09.2026)"
+                },
+                {
+                  "betrag": {
+                    "cent": 40218,
+                    "negativ": false,
+                    "text": "402,18 €"
+                  },
+                  "text": "Eingänge 01.10.–31.10."
+                },
+                {
+                  "betrag": {
+                    "cent": -29647,
+                    "negativ": true,
+                    "text": "−296,47 €"
+                  },
+                  "text": "Ausgänge 01.10.–31.10."
+                }
+              ],
+              "schluessel": "kontostand:5:2026-10-31",
+              "titel": "Stand am 31.10.2026"
+            },
+            "erklaerung": "Anfang + Eingänge − Ausgänge = Ende 31.10., belegt: Kontoauszug bis 20.10.2026 stimmt, die Tage danach belegt der Kontoauszug bis 20.11.2026.",
+            "konto_id": 5,
+            "nachweis": {
+              "betrag": {
+                "cent": -21647,
+                "negativ": true,
+                "text": "−216,47 €"
+              },
+              "schluessel": "nachweis:5:2026-10-20",
+              "zusatz": "am 20.10."
+            },
+            "name": "Kreditkarte",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": -40218,
+                  "negativ": true,
+                  "text": "−402,18 €"
+                },
+                "text": "Anfang (Stand am 30.09.2026)"
+              },
+              {
+                "betrag": {
+                  "cent": 40218,
+                  "negativ": false,
+                  "text": "402,18 €"
+                },
+                "text": "Eingänge 01.10.–31.10."
+              },
+              {
+                "betrag": {
+                  "cent": -29647,
+                  "negativ": true,
+                  "text": "−296,47 €"
+                },
+                "text": "Ausgänge 01.10.–31.10."
+              }
+            ],
+            "status": "stimmt",
+            "status_text": "stimmt",
+            "ton": "gut",
+            "unbegruendet": null,
+            "vergleich": [
+              {
+                "betrag": {
+                  "cent": -21647,
+                  "negativ": true,
+                  "text": "−216,47 €"
+                },
+                "text": "Kontoauszug bis 20.10.2026"
+              },
+              {
+                "betrag": {
+                  "cent": -21647,
+                  "negativ": true,
+                  "text": "−216,47 €"
+                },
+                "text": "Programm am 20.10.2026"
+              },
+              {
+                "betrag": {
+                  "cent": -31822,
+                  "negativ": true,
+                  "text": "−318,22 €"
+                },
+                "text": "Kontoauszug bis 20.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": -31822,
+                  "negativ": true,
+                  "text": "−318,22 €"
+                },
+                "text": "Programm am 20.11.2026"
+              }
+            ],
+            "waehrung": "EUR",
+            "zaehlen": null
+          },
+          {
+            "anfang": {
+              "betrag": {
+                "cent": 12000,
+                "negativ": false,
+                "text": "120,00 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 12000,
+                    "negativ": false,
+                    "text": "120,00 €"
+                  },
+                  "text": "Anfangssaldo am 30.09.2026"
+                },
+                {
+                  "betrag": {
+                    "cent": 0,
+                    "negativ": false,
+                    "text": "0,00 €"
+                  },
+                  "text": "0 Umsätze bis 30.09.2026"
+                }
+              ],
+              "schluessel": "kontostand:6:2026-09-30",
+              "titel": "Stand am 30.09.2026"
+            },
+            "ausgaenge": {
+              "betrag": {
+                "cent": 21130,
+                "negativ": false,
+                "text": "211,30 €"
+              },
+              "rechenweg": [],
+              "schluessel": "abschluss.ausgaenge:6:2026-10",
+              "titel": "Ausgänge"
+            },
+            "differenz": null,
+            "eingaenge": {
+              "betrag": {
+                "cent": 20000,
+                "negativ": false,
+                "text": "200,00 €"
+              },
+              "rechenweg": [],
+              "schluessel": "abschluss.eingaenge:6:2026-10",
+              "titel": "Eingänge"
+            },
+            "ende": {
+              "betrag": {
+                "cent": 10870,
+                "negativ": false,
+                "text": "108,70 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 12000,
+                    "negativ": false,
+                    "text": "120,00 €"
+                  },
+                  "text": "Anfang (Stand am 30.09.2026)"
+                },
+                {
+                  "betrag": {
+                    "cent": 20000,
+                    "negativ": false,
+                    "text": "200,00 €"
+                  },
+                  "text": "Eingänge 01.10.–31.10."
+                },
+                {
+                  "betrag": {
+                    "cent": -21130,
+                    "negativ": true,
+                    "text": "−211,30 €"
+                  },
+                  "text": "Ausgänge 01.10.–31.10."
+                }
+              ],
+              "schluessel": "kontostand:6:2026-10-31",
+              "titel": "Stand am 31.10.2026"
+            },
+            "erklaerung": "Anfang + Eingänge − Ausgänge = Ende 31.10., belegt durch gezählt am 31.10.2026.",
+            "konto_id": 6,
+            "nachweis": {
+              "betrag": {
+                "cent": 10870,
+                "negativ": false,
+                "text": "108,70 €"
+              },
+              "schluessel": "nachweis:6:2026-10-31",
+              "zusatz": "gezählt"
+            },
+            "name": "Bargeld",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 12000,
+                  "negativ": false,
+                  "text": "120,00 €"
+                },
+                "text": "Anfang (Stand am 30.09.2026)"
+              },
+              {
+                "betrag": {
+                  "cent": 20000,
+                  "negativ": false,
+                  "text": "200,00 €"
+                },
+                "text": "Eingänge 01.10.–31.10."
+              },
+              {
+                "betrag": {
+                  "cent": -21130,
+                  "negativ": true,
+                  "text": "−211,30 €"
+                },
+                "text": "Ausgänge 01.10.–31.10."
+              }
+            ],
+            "status": "stimmt",
+            "status_text": "stimmt",
+            "ton": "gut",
+            "unbegruendet": null,
+            "vergleich": [
+              {
+                "betrag": {
+                  "cent": 10870,
+                  "negativ": false,
+                  "text": "108,70 €"
+                },
+                "text": "Gezählt am 31.10.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 10870,
+                  "negativ": false,
+                  "text": "108,70 €"
+                },
+                "text": "Programm am 31.10.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 8400,
+                  "negativ": false,
+                  "text": "84,00 €"
+                },
+                "text": "Gezählt am 30.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 8650,
+                  "negativ": false,
+                  "text": "86,50 €"
+                },
+                "text": "Programm am 30.11.2026"
+              }
+            ],
+            "waehrung": "EUR",
+            "zaehlen": null
+          }
+        ]
+      },
+      "2026-11": {
+        "abgeschlossen": false,
+        "abschliessen": {
+          "frage_text": "Danach gehen Buchungen bis 30.11.2026 nur noch als Nachtrag mit Begründung. Ohne Nachweis: Gemeinschaftskonto, Girokonto Tom, Girokonto Lena, Tagesgeld, Kreditkarte. Diese Konten werden als „ohne Nachweis“ abgeschlossen. Noch offen, aber kein Hindernis: 2 Zuordnungen, 5 Belege.",
+          "frage_titel": "November 2026 abschließen?",
+          "grund": "November 2026 läuft noch bis 30.11.2026. Abschließen geht ab 01.12.2026.",
+          "moeglich": false,
+          "ohne_nachweis": true,
+          "text": "November abschließen"
+        },
+        "anfang_titel": "Anfang 31.10.",
+        "differenzen": [
+          {
+            "frage": "Kontrollbuchung über −2,50 € auf Bargeld am 30.11.2026 anlegen? Text „Kontrollbuchung Monatsabschluss“, Kategorie Sonstiges. Danach stimmt der Stand mit dem Nachweis überein.",
+            "konto_id": 6,
+            "sprung": {
+              "id": null,
+              "reiter": "buchungen",
+              "seite": "geld",
+              "text": "Buchungen ansehen"
+            },
+            "text": "Gezählt am 30.11.2026: 84,00 €, im Programm 86,50 €. Fehlt eine Buchung, bitte über „+ Neu“ erfassen. Sonst legt das Programm eine Kontrollbuchung über −2,50 € an – nur nach Rückfrage.",
+            "titel": "Bargeld: gezählt 2,50 € weniger als gebucht"
+          }
+        ],
+        "ende_titel": "Stand 30.11.",
+        "gruppen": [
+          {
+            "anzahl": 0,
+            "erklaerung": "Konten mit Kontoauszug, deren Monatsende noch nicht belegt ist.",
+            "kennung": "auszuege",
+            "leer": "Alle Kontoauszüge sind da.",
+            "punkte": [],
+            "sprung": {
+              "id": null,
+              "reiter": null,
+              "seite": "eingang",
+              "text": "Zum Eingang"
+            },
+            "titel": "Fehlende Kontoauszüge",
+            "weitere": null
+          },
+          {
+            "anzahl": 5,
+            "erklaerung": "Tage ohne Nachweis: Der Stand dort ist vorläufig.",
+            "kennung": "zeitraeume",
+            "leer": "Jeder Tag ist durch einen Auszug oder eine Zählung belegt.",
+            "punkte": [
+              {
+                "betrag": null,
+                "sprung": {
+                  "id": 1,
+                  "reiter": "konten",
+                  "seite": "geld",
+                  "text": "Konto ansehen"
+                },
+                "text": "Gemeinschaftskonto · 28.11.–30.11.",
+                "umsatz_id": null,
+                "zusatz": "noch ohne Kontoauszug"
+              },
+              {
+                "betrag": null,
+                "sprung": {
+                  "id": 2,
+                  "reiter": "konten",
+                  "seite": "geld",
+                  "text": "Konto ansehen"
+                },
+                "text": "Girokonto Tom · 28.11.–30.11.",
+                "umsatz_id": null,
+                "zusatz": "noch ohne Kontoauszug"
+              },
+              {
+                "betrag": null,
+                "sprung": {
+                  "id": 3,
+                  "reiter": "konten",
+                  "seite": "geld",
+                  "text": "Konto ansehen"
+                },
+                "text": "Girokonto Lena · 01.11.–30.11.",
+                "umsatz_id": null,
+                "zusatz": "noch ohne Kontoauszug"
+              },
+              {
+                "betrag": null,
+                "sprung": {
+                  "id": 4,
+                  "reiter": "konten",
+                  "seite": "geld",
+                  "text": "Konto ansehen"
+                },
+                "text": "Tagesgeld · 28.11.–30.11.",
+                "umsatz_id": null,
+                "zusatz": "noch ohne Kontoauszug"
+              },
+              {
+                "betrag": null,
+                "sprung": {
+                  "id": 5,
+                  "reiter": "konten",
+                  "seite": "geld",
+                  "text": "Konto ansehen"
+                },
+                "text": "Kreditkarte · 21.11.–30.11.",
+                "umsatz_id": null,
+                "zusatz": "noch ohne Kontoauszug"
+              }
+            ],
+            "sprung": null,
+            "titel": "Offene Zeiträume",
+            "weitere": null
+          },
+          {
+            "anzahl": 1,
+            "erklaerung": "Zählen in den Summen unter „ohne Kategorie“.",
+            "kennung": "ohne_kategorie",
+            "leer": "Alle Buchungen haben eine Kategorie.",
+            "punkte": [
+              {
+                "betrag": {
+                  "cent": -2990,
+                  "negativ": true,
+                  "text": "−29,90 €"
+                },
+                "sprung": {
+                  "id": 57,
+                  "reiter": "buchungen",
+                  "seite": "geld",
+                  "text": "Buchung ansehen"
+                },
+                "text": "26.11. · Fitnessstudio Hafenkante",
+                "umsatz_id": 57,
+                "zusatz": "Gemeinschaftskonto"
+              }
+            ],
+            "sprung": {
+              "id": null,
+              "reiter": "buchungen",
+              "seite": "geld",
+              "text": "Buchungen zuordnen"
+            },
+            "titel": "Buchungen ohne Kategorie",
+            "weitere": null
+          },
+          {
+            "anzahl": 1,
+            "erklaerung": "Zählen schon unter dem Vorschlag, bis jemand ihn bestätigt.",
+            "kennung": "vorschlaege",
+            "leer": "Keine offenen Vorschläge.",
+            "punkte": [
+              {
+                "betrag": {
+                  "cent": -480,
+                  "negativ": true,
+                  "text": "−4,80 €"
+                },
+                "sprung": {
+                  "id": 60,
+                  "reiter": "buchungen",
+                  "seite": "geld",
+                  "text": "Buchung ansehen"
+                },
+                "text": "30.11. · Bäckerei Krume",
+                "umsatz_id": 60,
+                "zusatz": "Vorschlag: Lebensmittel"
+              }
+            ],
+            "sprung": {
+              "id": null,
+              "reiter": "buchungen",
+              "seite": "geld",
+              "text": "Buchungen zuordnen"
+            },
+            "titel": "Kategorie nur vorgeschlagen",
+            "weitere": null
+          },
+          {
+            "anzahl": 0,
+            "erklaerung": "Als Umbuchung markiert, aber die Gegenbuchung auf dem anderen Konto fehlt.",
+            "kennung": "umbuchungen",
+            "leer": "Jede Umbuchung hat ihr Gegenstück.",
+            "punkte": [],
+            "sprung": {
+              "id": null,
+              "reiter": "buchungen",
+              "seite": "geld",
+              "text": "Buchungen zuordnen"
+            },
+            "titel": "Umbuchungen ohne Gegenstück",
+            "weitere": null
+          },
+          {
+            "anzahl": 5,
+            "erklaerung": "Ausgaben ab 100,00 € ohne Dokument; Lastschriften, geplante feste Zahlungen und Umbuchungen zählen nicht.",
+            "kennung": "belege",
+            "leer": "Zu allen größeren Ausgaben gibt es einen Beleg.",
+            "punkte": [
+              {
+                "betrag": {
+                  "cent": -17827,
+                  "negativ": true,
+                  "text": "−178,27 €"
+                },
+                "sprung": {
+                  "id": 77,
+                  "reiter": "buchungen",
+                  "seite": "geld",
+                  "text": "Buchung ansehen"
+                },
+                "text": "08.11. · Onlineshop",
+                "umsatz_id": 77,
+                "zusatz": "Kreditkarte"
+              },
+              {
+                "betrag": {
+                  "cent": -10000,
+                  "negativ": true,
+                  "text": "−100,00 €"
+                },
+                "sprung": {
+                  "id": 78,
+                  "reiter": "buchungen",
+                  "seite": "geld",
+                  "text": "Buchung ansehen"
+                },
+                "text": "15.11. · Restaurant Am Markt",
+                "umsatz_id": 78,
+                "zusatz": "Kreditkarte"
+              },
+              {
+                "betrag": {
+                  "cent": -12000,
+                  "negativ": true,
+                  "text": "−120,00 €"
+                },
+                "sprung": {
+                  "id": 73,
+                  "reiter": "buchungen",
+                  "seite": "geld",
+                  "text": "Buchung ansehen"
+                },
+                "text": "19.11. · Kinderkleidung Beispiel",
+                "umsatz_id": 73,
+                "zusatz": "Girokonto Lena"
+              },
+              {
+                "betrag": {
+                  "cent": -33000,
+                  "negativ": true,
+                  "text": "−330,00 €"
+                },
+                "sprung": {
+                  "id": 66,
+                  "reiter": "buchungen",
+                  "seite": "geld",
+                  "text": "Buchung ansehen"
+                },
+                "text": "20.11. · Spielwaren Beispiel",
+                "umsatz_id": 66,
+                "zusatz": "Girokonto Tom"
+              },
+              {
+                "betrag": {
+                  "cent": -48000,
+                  "negativ": true,
+                  "text": "−480,00 €"
+                },
+                "sprung": {
+                  "id": 56,
+                  "reiter": "buchungen",
+                  "seite": "geld",
+                  "text": "Buchung ansehen"
+                },
+                "text": "24.11. · Elektro Brandt GmbH",
+                "umsatz_id": 56,
+                "zusatz": "Gemeinschaftskonto"
+              }
+            ],
+            "sprung": {
+              "id": null,
+              "reiter": null,
+              "seite": "eingang",
+              "text": "Zum Eingang"
+            },
+            "titel": "Fehlende Belege",
+            "weitere": null
+          },
+          {
+            "anzahl": 2,
+            "erklaerung": "Noch nicht von der Bank gebucht; der nächste Auszug bestätigt sie.",
+            "kennung": "vormerkungen",
+            "leer": "Keine Vormerkungen.",
+            "punkte": [
+              {
+                "betrag": {
+                  "cent": -6240,
+                  "negativ": true,
+                  "text": "−62,40 €"
+                },
+                "sprung": {
+                  "id": 74,
+                  "reiter": "buchungen",
+                  "seite": "geld",
+                  "text": "Buchung ansehen"
+                },
+                "text": "29.11. · Tankstelle Nord",
+                "umsatz_id": 74,
+                "zusatz": "Girokonto Lena"
+              },
+              {
+                "betrag": {
+                  "cent": -480,
+                  "negativ": true,
+                  "text": "−4,80 €"
+                },
+                "sprung": {
+                  "id": 60,
+                  "reiter": "buchungen",
+                  "seite": "geld",
+                  "text": "Buchung ansehen"
+                },
+                "text": "30.11. · Bäckerei Krume",
+                "umsatz_id": 60,
+                "zusatz": "Gemeinschaftskonto"
+              }
+            ],
+            "sprung": {
+              "id": null,
+              "reiter": "buchungen",
+              "seite": "geld",
+              "text": "Zu den Buchungen"
+            },
+            "titel": "Nur vorgemerkt",
+            "weitere": null
+          }
+        ],
+        "kennzahlen": {
+          "ausgaben": {
+            "betrag": {
+              "cent": -508104,
+              "negativ": true,
+              "text": "−5.081,04 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": -172000,
+                  "negativ": true,
+                  "text": "−1.720,00 €"
+                },
+                "text": "Wohnen"
+              },
+              {
+                "betrag": {
+                  "cent": -9600,
+                  "negativ": true,
+                  "text": "−96,00 €"
+                },
+                "text": "Energie"
+              },
+              {
+                "betrag": {
+                  "cent": -94317,
+                  "negativ": true,
+                  "text": "−943,17 €"
+                },
+                "text": "Lebensmittel"
+              },
+              {
+                "betrag": {
+                  "cent": -42577,
+                  "negativ": true,
+                  "text": "−425,77 €"
+                },
+                "text": "Haushalt"
+              },
+              {
+                "betrag": {
+                  "cent": -21861,
+                  "negativ": true,
+                  "text": "−218,61 €"
+                },
+                "text": "Mobilität"
+              },
+              {
+                "betrag": {
+                  "cent": -18640,
+                  "negativ": true,
+                  "text": "−186,40 €"
+                },
+                "text": "Versicherungen"
+              },
+              {
+                "betrag": {
+                  "cent": -28900,
+                  "negativ": true,
+                  "text": "−289,00 €"
+                },
+                "text": "Kredite und Raten"
+              },
+              {
+                "betrag": {
+                  "cent": -4499,
+                  "negativ": true,
+                  "text": "−44,99 €"
+                },
+                "text": "Abos"
+              },
+              {
+                "betrag": {
+                  "cent": -65120,
+                  "negativ": true,
+                  "text": "−651,20 €"
+                },
+                "text": "Kinder"
+              },
+              {
+                "betrag": {
+                  "cent": -14600,
+                  "negativ": true,
+                  "text": "−146,00 €"
+                },
+                "text": "Freizeit"
+              },
+              {
+                "betrag": {
+                  "cent": -33000,
+                  "negativ": true,
+                  "text": "−330,00 €"
+                },
+                "text": "Sonstiges"
+              },
+              {
+                "betrag": {
+                  "cent": -2990,
+                  "negativ": true,
+                  "text": "−29,90 €"
+                },
+                "text": "ohne Kategorie"
+              },
+              {
+                "betrag": {
+                  "cent": -6720,
+                  "negativ": true,
+                  "text": "−67,20 €"
+                },
+                "text": "davon vorgemerkt (schon enthalten)"
+              },
+              {
+                "betrag": {
+                  "cent": -429847,
+                  "negativ": true,
+                  "text": "−4.298,47 €"
+                },
+                "text": "nicht mitgezählt: 5 Umbuchungen"
+              }
+            ],
+            "schluessel": "ausgaben:2026-11-01:2026-11-30",
+            "titel": "Ausgaben"
+          },
+          "einnahmen": {
+            "betrag": {
+              "cent": 555800,
+              "negativ": false,
+              "text": "5.558,00 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 504000,
+                  "negativ": false,
+                  "text": "5.040,00 €"
+                },
+                "text": "Gehalt"
+              },
+              {
+                "betrag": {
+                  "cent": 51800,
+                  "negativ": false,
+                  "text": "518,00 €"
+                },
+                "text": "Kindergeld"
+              },
+              {
+                "betrag": {
+                  "cent": 429847,
+                  "negativ": false,
+                  "text": "4.298,47 €"
+                },
+                "text": "nicht mitgezählt: 5 Umbuchungen"
+              }
+            ],
+            "schluessel": "einnahmen:2026-11-01:2026-11-30",
+            "titel": "Einnahmen"
+          },
+          "gespart": {
+            "betrag": {
+              "cent": 47696,
+              "negativ": false,
+              "text": "476,96 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 555800,
+                  "negativ": false,
+                  "text": "5.558,00 €"
+                },
+                "text": "Einnahmen"
+              },
+              {
+                "betrag": {
+                  "cent": -508104,
+                  "negativ": true,
+                  "text": "−5.081,04 €"
+                },
+                "text": "Ausgaben"
+              }
+            ],
+            "schluessel": "gespart:2026-11-01:2026-11-30",
+            "titel": "Gespart",
+            "untertitel": "Einnahmen − Ausgaben, ohne Umbuchungen"
+          },
+          "hinweis": null,
+          "sparquote": {
+            "erklaerung": "Gespart 476,96 € ÷ Einnahmen 5.558,00 €",
+            "schluessel": "sparquote:2026-11-01:2026-11-30",
+            "text": "8,6 %",
+            "titel": "Sparquote"
+          }
+        },
+        "meldung": null,
+        "monat": "2026-11",
+        "nachher": null,
+        "nachtraege": [],
+        "nachtrag_datum": "30.11.2026",
+        "nachtrag_konten": [],
+        "noch_offen": "Noch offen: 1 Differenz, 1 Auszug, 2 Zuordnungen, 5 Belege",
+        "schritte": [
+          {
+            "erledigt": false,
+            "text": "5 von 6 Konten belegt · fehlt: Girokonto Lena · Monat läuft bis 30.11.",
+            "titel": "Auszüge vollständig"
+          },
+          {
+            "erledigt": false,
+            "text": "4 von 5 stimmen · Bargeld −2,50 €",
+            "titel": "Saldenprobe"
+          },
+          {
+            "erledigt": false,
+            "text": "1 ohne Kategorie, 1 Vorschlag offen",
+            "titel": "Zuordnungen"
+          },
+          {
+            "erledigt": false,
+            "text": "5 fehlen, z. B. Onlineshop 178,27 €",
+            "titel": "Belege"
+          }
+        ],
+        "status": "läuft noch",
+        "status_text": "Stand 30.11.2026",
+        "status_ton": "neutral",
+        "titel": "November 2026",
+        "vorher": "2026-10",
+        "wieder_oeffnen": null,
+        "zeilen": [
+          {
+            "anfang": {
+              "betrag": {
+                "cent": 190211,
+                "negativ": false,
+                "text": "1.902,11 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 165520,
+                    "negativ": false,
+                    "text": "1.655,20 €"
+                  },
+                  "text": "Anfangssaldo am 30.09.2026"
+                },
+                {
+                  "betrag": {
+                    "cent": 24691,
+                    "negativ": false,
+                    "text": "246,91 €"
+                  },
+                  "text": "16 Umsätze bis 31.10.2026"
+                }
+              ],
+              "schluessel": "kontostand:1:2026-10-31",
+              "titel": "Stand am 31.10.2026"
+            },
+            "ausgaenge": {
+              "betrag": {
+                "cent": 373774,
+                "negativ": false,
+                "text": "3.737,74 €"
+              },
+              "rechenweg": [],
+              "schluessel": "abschluss.ausgaenge:1:2026-11",
+              "titel": "Ausgänge"
+            },
+            "differenz": null,
+            "eingaenge": {
+              "betrag": {
+                "cent": 402000,
+                "negativ": false,
+                "text": "4.020,00 €"
+              },
+              "rechenweg": [],
+              "schluessel": "abschluss.eingaenge:1:2026-11",
+              "titel": "Eingänge"
+            },
+            "ende": {
+              "betrag": {
+                "cent": 218437,
+                "negativ": false,
+                "text": "2.184,37 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 190211,
+                    "negativ": false,
+                    "text": "1.902,11 €"
+                  },
+                  "text": "Anfang (Stand am 31.10.2026)"
+                },
+                {
+                  "betrag": {
+                    "cent": 402000,
+                    "negativ": false,
+                    "text": "4.020,00 €"
+                  },
+                  "text": "Eingänge 01.11.–30.11."
+                },
+                {
+                  "betrag": {
+                    "cent": -373774,
+                    "negativ": true,
+                    "text": "−3.737,74 €"
+                  },
+                  "text": "Ausgänge 01.11.–30.11."
+                }
+              ],
+              "schluessel": "kontostand:1",
+              "titel": "Stand am 30.11.2026",
+              "untertitel": "1 Umsatz nur vorgemerkt"
+            },
+            "erklaerung": "Der Monat läuft noch. Kontoauszug bis 27.11.2026 stimmt mit dem Programm überein.",
+            "konto_id": 1,
+            "nachweis": {
+              "betrag": {
+                "cent": 224329,
+                "negativ": false,
+                "text": "2.243,29 €"
+              },
+              "schluessel": "nachweis:1:2026-11-27",
+              "zusatz": "am 27.11."
+            },
+            "name": "Gemeinschaftskonto",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 190211,
+                  "negativ": false,
+                  "text": "1.902,11 €"
+                },
+                "text": "Anfang (Stand am 31.10.2026)"
+              },
+              {
+                "betrag": {
+                  "cent": 402000,
+                  "negativ": false,
+                  "text": "4.020,00 €"
+                },
+                "text": "Eingänge 01.11.–30.11."
+              },
+              {
+                "betrag": {
+                  "cent": -373774,
+                  "negativ": true,
+                  "text": "−3.737,74 €"
+                },
+                "text": "Ausgänge 01.11.–30.11."
+              }
+            ],
+            "status": "offen",
+            "status_text": "stimmt bis 27.11.",
+            "ton": "neutral",
+            "unbegruendet": null,
+            "vergleich": [
+              {
+                "betrag": {
+                  "cent": 224329,
+                  "negativ": false,
+                  "text": "2.243,29 €"
+                },
+                "text": "Kontoauszug bis 27.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 224329,
+                  "negativ": false,
+                  "text": "2.243,29 €"
+                },
+                "text": "Programm am 27.11.2026"
+              }
+            ],
+            "waehrung": "EUR",
+            "zaehlen": null
+          },
+          {
+            "anfang": {
+              "betrag": {
+                "cent": 59880,
+                "negativ": false,
+                "text": "598,80 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 48895,
+                    "negativ": false,
+                    "text": "488,95 €"
+                  },
+                  "text": "Anfangssaldo am 30.09.2026"
+                },
+                {
+                  "betrag": {
+                    "cent": 10985,
+                    "negativ": false,
+                    "text": "109,85 €"
+                  },
+                  "text": "9 Umsätze bis 31.10.2026"
+                }
+              ],
+              "schluessel": "kontostand:2:2026-10-31",
+              "titel": "Stand am 31.10.2026"
+            },
+            "ausgaenge": {
+              "betrag": {
+                "cent": 313640,
+                "negativ": false,
+                "text": "3.136,40 €"
+              },
+              "rechenweg": [],
+              "schluessel": "abschluss.ausgaenge:2:2026-11",
+              "titel": "Ausgänge"
+            },
+            "differenz": null,
+            "eingaenge": {
+              "betrag": {
+                "cent": 315000,
+                "negativ": false,
+                "text": "3.150,00 €"
+              },
+              "rechenweg": [],
+              "schluessel": "abschluss.eingaenge:2:2026-11",
+              "titel": "Eingänge"
+            },
+            "ende": {
+              "betrag": {
+                "cent": 61240,
+                "negativ": false,
+                "text": "612,40 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 59880,
+                    "negativ": false,
+                    "text": "598,80 €"
+                  },
+                  "text": "Anfang (Stand am 31.10.2026)"
+                },
+                {
+                  "betrag": {
+                    "cent": 315000,
+                    "negativ": false,
+                    "text": "3.150,00 €"
+                  },
+                  "text": "Eingänge 01.11.–30.11."
+                },
+                {
+                  "betrag": {
+                    "cent": -313640,
+                    "negativ": true,
+                    "text": "−3.136,40 €"
+                  },
+                  "text": "Ausgänge 01.11.–30.11."
+                }
+              ],
+              "schluessel": "kontostand:2",
+              "titel": "Stand am 30.11.2026"
+            },
+            "erklaerung": "Der Monat läuft noch. Kontoauszug bis 27.11.2026 stimmt mit dem Programm überein.",
+            "konto_id": 2,
+            "nachweis": {
+              "betrag": {
+                "cent": 61240,
+                "negativ": false,
+                "text": "612,40 €"
+              },
+              "schluessel": "nachweis:2:2026-11-27",
+              "zusatz": "am 27.11."
+            },
+            "name": "Girokonto Tom",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 59880,
+                  "negativ": false,
+                  "text": "598,80 €"
+                },
+                "text": "Anfang (Stand am 31.10.2026)"
+              },
+              {
+                "betrag": {
+                  "cent": 315000,
+                  "negativ": false,
+                  "text": "3.150,00 €"
+                },
+                "text": "Eingänge 01.11.–30.11."
+              },
+              {
+                "betrag": {
+                  "cent": -313640,
+                  "negativ": true,
+                  "text": "−3.136,40 €"
+                },
+                "text": "Ausgänge 01.11.–30.11."
+              }
+            ],
+            "status": "offen",
+            "status_text": "stimmt bis 27.11.",
+            "ton": "neutral",
+            "unbegruendet": null,
+            "vergleich": [
+              {
+                "betrag": {
+                  "cent": 61240,
+                  "negativ": false,
+                  "text": "612,40 €"
+                },
+                "text": "Kontoauszug bis 27.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 61240,
+                  "negativ": false,
+                  "text": "612,40 €"
+                },
+                "text": "Programm am 27.11.2026"
+              }
+            ],
+            "waehrung": "EUR",
+            "zaehlen": null
+          },
+          {
+            "anfang": {
+              "betrag": {
+                "cent": 112110,
+                "negativ": false,
+                "text": "1.121,10 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 90240,
+                    "negativ": false,
+                    "text": "902,40 €"
+                  },
+                  "text": "Anfangssaldo am 30.09.2026"
+                },
+                {
+                  "betrag": {
+                    "cent": 21870,
+                    "negativ": false,
+                    "text": "218,70 €"
+                  },
+                  "text": "5 Umsätze bis 31.10.2026"
+                }
+              ],
+              "schluessel": "kontostand:3:2026-10-31",
+              "titel": "Stand am 31.10.2026"
+            },
+            "ausgaenge": {
+              "betrag": {
+                "cent": 196495,
+                "negativ": false,
+                "text": "1.964,95 €"
+              },
+              "rechenweg": [],
+              "schluessel": "abschluss.ausgaenge:3:2026-11",
+              "titel": "Ausgänge"
+            },
+            "differenz": null,
+            "eingaenge": {
+              "betrag": {
+                "cent": 189000,
+                "negativ": false,
+                "text": "1.890,00 €"
+              },
+              "rechenweg": [],
+              "schluessel": "abschluss.eingaenge:3:2026-11",
+              "titel": "Eingänge"
+            },
+            "ende": {
+              "betrag": {
+                "cent": 104615,
+                "negativ": false,
+                "text": "1.046,15 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 112110,
+                    "negativ": false,
+                    "text": "1.121,10 €"
+                  },
+                  "text": "Anfang (Stand am 31.10.2026)"
+                },
+                {
+                  "betrag": {
+                    "cent": 189000,
+                    "negativ": false,
+                    "text": "1.890,00 €"
+                  },
+                  "text": "Eingänge 01.11.–30.11."
+                },
+                {
+                  "betrag": {
+                    "cent": -196495,
+                    "negativ": true,
+                    "text": "−1.964,95 €"
+                  },
+                  "text": "Ausgänge 01.11.–30.11."
+                }
+              ],
+              "schluessel": "kontostand:3",
+              "titel": "Stand am 30.11.2026",
+              "untertitel": "1 Umsatz nur vorgemerkt"
+            },
+            "erklaerung": "Der Monat läuft noch; ein Nachweis für diesen Monat fehlt bisher.",
+            "konto_id": 3,
+            "nachweis": null,
+            "name": "Girokonto Lena",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 112110,
+                  "negativ": false,
+                  "text": "1.121,10 €"
+                },
+                "text": "Anfang (Stand am 31.10.2026)"
+              },
+              {
+                "betrag": {
+                  "cent": 189000,
+                  "negativ": false,
+                  "text": "1.890,00 €"
+                },
+                "text": "Eingänge 01.11.–30.11."
+              },
+              {
+                "betrag": {
+                  "cent": -196495,
+                  "negativ": true,
+                  "text": "−1.964,95 €"
+                },
+                "text": "Ausgänge 01.11.–30.11."
+              }
+            ],
+            "status": "offen",
+            "status_text": "noch kein Nachweis",
+            "ton": "neutral",
+            "unbegruendet": null,
+            "vergleich": [],
+            "waehrung": "EUR",
+            "zaehlen": null
+          },
+          {
+            "anfang": {
+              "betrag": {
+                "cent": 420000,
+                "negativ": false,
+                "text": "4.200,00 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 376500,
+                    "negativ": false,
+                    "text": "3.765,00 €"
+                  },
+                  "text": "Anfangssaldo am 30.09.2026"
+                },
+                {
+                  "betrag": {
+                    "cent": 43500,
+                    "negativ": false,
+                    "text": "435,00 €"
+                  },
+                  "text": "2 Umsätze bis 31.10.2026"
+                }
+              ],
+              "schluessel": "kontostand:4:2026-10-31",
+              "titel": "Stand am 31.10.2026"
+            },
+            "ausgaenge": {
+              "betrag": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "rechenweg": [],
+              "schluessel": "abschluss.ausgaenge:4:2026-11",
+              "titel": "Ausgänge"
+            },
+            "differenz": null,
+            "eingaenge": {
+              "betrag": {
+                "cent": 30000,
+                "negativ": false,
+                "text": "300,00 €"
+              },
+              "rechenweg": [],
+              "schluessel": "abschluss.eingaenge:4:2026-11",
+              "titel": "Eingänge"
+            },
+            "ende": {
+              "betrag": {
+                "cent": 450000,
+                "negativ": false,
+                "text": "4.500,00 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 420000,
+                    "negativ": false,
+                    "text": "4.200,00 €"
+                  },
+                  "text": "Anfang (Stand am 31.10.2026)"
+                },
+                {
+                  "betrag": {
+                    "cent": 30000,
+                    "negativ": false,
+                    "text": "300,00 €"
+                  },
+                  "text": "Eingänge 01.11.–30.11."
+                },
+                {
+                  "betrag": {
+                    "cent": 0,
+                    "negativ": false,
+                    "text": "0,00 €"
+                  },
+                  "text": "Ausgänge 01.11.–30.11."
+                }
+              ],
+              "schluessel": "kontostand:4",
+              "titel": "Stand am 30.11.2026"
+            },
+            "erklaerung": "Der Monat läuft noch. Kontoauszug bis 27.11.2026 stimmt mit dem Programm überein.",
+            "konto_id": 4,
+            "nachweis": {
+              "betrag": {
+                "cent": 450000,
+                "negativ": false,
+                "text": "4.500,00 €"
+              },
+              "schluessel": "nachweis:4:2026-11-27",
+              "zusatz": "am 27.11."
+            },
+            "name": "Tagesgeld",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 420000,
+                  "negativ": false,
+                  "text": "4.200,00 €"
+                },
+                "text": "Anfang (Stand am 31.10.2026)"
+              },
+              {
+                "betrag": {
+                  "cent": 30000,
+                  "negativ": false,
+                  "text": "300,00 €"
+                },
+                "text": "Eingänge 01.11.–30.11."
+              },
+              {
+                "betrag": {
+                  "cent": 0,
+                  "negativ": false,
+                  "text": "0,00 €"
+                },
+                "text": "Ausgänge 01.11.–30.11."
+              }
+            ],
+            "status": "offen",
+            "status_text": "stimmt bis 27.11.",
+            "ton": "neutral",
+            "unbegruendet": null,
+            "vergleich": [
+              {
+                "betrag": {
+                  "cent": 450000,
+                  "negativ": false,
+                  "text": "4.500,00 €"
+                },
+                "text": "Kontoauszug bis 27.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 450000,
+                  "negativ": false,
+                  "text": "4.500,00 €"
+                },
+                "text": "Programm am 27.11.2026"
+              }
+            ],
+            "waehrung": "EUR",
+            "zaehlen": null
+          },
+          {
+            "anfang": {
+              "betrag": {
+                "cent": -29647,
+                "negativ": true,
+                "text": "−296,47 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": -40218,
+                    "negativ": true,
+                    "text": "−402,18 €"
+                  },
+                  "text": "Anfangssaldo am 30.09.2026"
+                },
+                {
+                  "betrag": {
+                    "cent": 10571,
+                    "negativ": false,
+                    "text": "105,71 €"
+                  },
+                  "text": "4 Umsätze bis 31.10.2026"
+                }
+              ],
+              "schluessel": "kontostand:5:2026-10-31",
+              "titel": "Stand am 31.10.2026"
+            },
+            "ausgaenge": {
+              "betrag": {
+                "cent": 31822,
+                "negativ": false,
+                "text": "318,22 €"
+              },
+              "rechenweg": [],
+              "schluessel": "abschluss.ausgaenge:5:2026-11",
+              "titel": "Ausgänge"
+            },
+            "differenz": null,
+            "eingaenge": {
+              "betrag": {
+                "cent": 29647,
+                "negativ": false,
+                "text": "296,47 €"
+              },
+              "rechenweg": [],
+              "schluessel": "abschluss.eingaenge:5:2026-11",
+              "titel": "Eingänge"
+            },
+            "ende": {
+              "betrag": {
+                "cent": -31822,
+                "negativ": true,
+                "text": "−318,22 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": -29647,
+                    "negativ": true,
+                    "text": "−296,47 €"
+                  },
+                  "text": "Anfang (Stand am 31.10.2026)"
+                },
+                {
+                  "betrag": {
+                    "cent": 29647,
+                    "negativ": false,
+                    "text": "296,47 €"
+                  },
+                  "text": "Eingänge 01.11.–30.11."
+                },
+                {
+                  "betrag": {
+                    "cent": -31822,
+                    "negativ": true,
+                    "text": "−318,22 €"
+                  },
+                  "text": "Ausgänge 01.11.–30.11."
+                }
+              ],
+              "schluessel": "kontostand:5",
+              "titel": "Stand am 30.11.2026"
+            },
+            "erklaerung": "Der Monat läuft noch. Kontoauszug bis 20.11.2026 stimmt mit dem Programm überein.",
+            "konto_id": 5,
+            "nachweis": {
+              "betrag": {
+                "cent": -31822,
+                "negativ": true,
+                "text": "−318,22 €"
+              },
+              "schluessel": "nachweis:5:2026-11-20",
+              "zusatz": "am 20.11."
+            },
+            "name": "Kreditkarte",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": -29647,
+                  "negativ": true,
+                  "text": "−296,47 €"
+                },
+                "text": "Anfang (Stand am 31.10.2026)"
+              },
+              {
+                "betrag": {
+                  "cent": 29647,
+                  "negativ": false,
+                  "text": "296,47 €"
+                },
+                "text": "Eingänge 01.11.–30.11."
+              },
+              {
+                "betrag": {
+                  "cent": -31822,
+                  "negativ": true,
+                  "text": "−318,22 €"
+                },
+                "text": "Ausgänge 01.11.–30.11."
+              }
+            ],
+            "status": "offen",
+            "status_text": "stimmt bis 20.11.",
+            "ton": "neutral",
+            "unbegruendet": null,
+            "vergleich": [
+              {
+                "betrag": {
+                  "cent": -31822,
+                  "negativ": true,
+                  "text": "−318,22 €"
+                },
+                "text": "Kontoauszug bis 20.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": -31822,
+                  "negativ": true,
+                  "text": "−318,22 €"
+                },
+                "text": "Programm am 20.11.2026"
+              }
+            ],
+            "waehrung": "EUR",
+            "zaehlen": null
+          },
+          {
+            "anfang": {
+              "betrag": {
+                "cent": 10870,
+                "negativ": false,
+                "text": "108,70 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 12000,
+                    "negativ": false,
+                    "text": "120,00 €"
+                  },
+                  "text": "Anfangssaldo am 30.09.2026"
+                },
+                {
+                  "betrag": {
+                    "cent": -1130,
+                    "negativ": true,
+                    "text": "−11,30 €"
+                  },
+                  "text": "7 Umsätze bis 31.10.2026"
+                }
+              ],
+              "schluessel": "kontostand:6:2026-10-31",
+              "titel": "Stand am 31.10.2026"
+            },
+            "ausgaenge": {
+              "betrag": {
+                "cent": 22220,
+                "negativ": false,
+                "text": "222,20 €"
+              },
+              "rechenweg": [],
+              "schluessel": "abschluss.ausgaenge:6:2026-11",
+              "titel": "Ausgänge"
+            },
+            "differenz": {
+              "betrag": {
+                "cent": -250,
+                "negativ": true,
+                "text": "−2,50 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 8400,
+                    "negativ": false,
+                    "text": "84,00 €"
+                  },
+                  "text": "Gezählt am 30.11.2026"
+                },
+                {
+                  "betrag": {
+                    "cent": 8650,
+                    "negativ": false,
+                    "text": "86,50 €"
+                  },
+                  "text": "Programm am 30.11.2026"
+                }
+              ],
+              "schluessel": "abschluss.differenz:6:2026-11",
+              "titel": "Differenz"
+            },
+            "eingaenge": {
+              "betrag": {
+                "cent": 20000,
+                "negativ": false,
+                "text": "200,00 €"
+              },
+              "rechenweg": [],
+              "schluessel": "abschluss.eingaenge:6:2026-11",
+              "titel": "Eingänge"
+            },
+            "ende": {
+              "betrag": {
+                "cent": 8650,
+                "negativ": false,
+                "text": "86,50 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 10870,
+                    "negativ": false,
+                    "text": "108,70 €"
+                  },
+                  "text": "Anfang (Stand am 31.10.2026)"
+                },
+                {
+                  "betrag": {
+                    "cent": 20000,
+                    "negativ": false,
+                    "text": "200,00 €"
+                  },
+                  "text": "Eingänge 01.11.–30.11."
+                },
+                {
+                  "betrag": {
+                    "cent": -22220,
+                    "negativ": true,
+                    "text": "−222,20 €"
+                  },
+                  "text": "Ausgänge 01.11.–30.11."
+                }
+              ],
+              "schluessel": "kontostand:6",
+              "titel": "Stand am 30.11.2026"
+            },
+            "erklaerung": "Gezählt am 30.11.2026 sagt 84,00 €, das Programm rechnet am selben Tag 86,50 €. Es fehlt eine Buchung über −2,50 € – oder eine Kontrollbuchung gleicht es aus.",
+            "konto_id": 6,
+            "nachweis": {
+              "betrag": {
+                "cent": 8400,
+                "negativ": false,
+                "text": "84,00 €"
+              },
+              "schluessel": "nachweis:6:2026-11-30",
+              "zusatz": "gezählt"
+            },
+            "name": "Bargeld",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 10870,
+                  "negativ": false,
+                  "text": "108,70 €"
+                },
+                "text": "Anfang (Stand am 31.10.2026)"
+              },
+              {
+                "betrag": {
+                  "cent": 20000,
+                  "negativ": false,
+                  "text": "200,00 €"
+                },
+                "text": "Eingänge 01.11.–30.11."
+              },
+              {
+                "betrag": {
+                  "cent": -22220,
+                  "negativ": true,
+                  "text": "−222,20 €"
+                },
+                "text": "Ausgänge 01.11.–30.11."
+              }
+            ],
+            "status": "differenz",
+            "status_text": "Differenz −2,50 €",
+            "ton": "differenz",
+            "unbegruendet": null,
+            "vergleich": [
+              {
+                "betrag": {
+                  "cent": 8400,
+                  "negativ": false,
+                  "text": "84,00 €"
+                },
+                "text": "Gezählt am 30.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 8650,
+                  "negativ": false,
+                  "text": "86,50 €"
+                },
+                "text": "Programm am 30.11.2026"
+              }
+            ],
+            "waehrung": "EUR",
+            "zaehlen": {
+              "titel": "Bargeld am 30.11.2026 gezählt",
+              "vorschlag": "86,50"
+            }
+          }
+        ]
+      }
+    },
+    "standard": "2026-11"
+  },
   "buchungen": {
     "ansichten": {
       "2026-10|||": {
@@ -30929,6 +33761,24 @@
         "standard": "0",
         "titel": "Untergrenze je Konto",
         "wert": "0"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Ausgaben ab diesem Betrag (in Cent) ohne Beleg zeigt der Monatsabschluss als „Beleg fehlt“. Lastschriften, geplante feste Zahlungen und Umbuchungen zählen nicht.",
+        "schluessel": "abschluss.beleg_ab_cent",
+        "standard": "10000",
+        "titel": "Beleg nötig ab",
+        "wert": "10000"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Tage nach Monatsende, nach denen „Zu erledigen“ an den Abschluss erinnert, auch wenn noch Kontoauszüge fehlen. Sind alle da, erinnert es sofort.",
+        "schluessel": "abschluss.erinnern_nach_tagen",
+        "standard": "10",
+        "titel": "An den Monatsabschluss erinnern nach",
+        "wert": "10"
       }
     ],
     "letzte": "30.11.2026 um 03:00 · 96 KB",

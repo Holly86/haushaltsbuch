@@ -99,7 +99,14 @@ pub fn starten() {
             // ── P1 Planen ──
 
             // ── P2 Monatsabschluss ──
-
+            befehle::abschluss::abschluss_ansicht,
+            befehle::abschluss::abschluss_abschliessen,
+            befehle::abschluss::abschluss_wieder_oeffnen,
+            befehle::abschluss::abschluss_kontrollbuchung,
+            befehle::abschluss::abschluss_bestand_zaehlen,
+            befehle::abschluss::abschluss_nachtrag,
+            befehle::abschluss::abschluss_begruenden,
+            befehle::abschluss::abschluss_beleg_nicht_noetig,
             // ── P3 Verträge und Wächter ──
 
             // ── P4 Besitz und Energie ──

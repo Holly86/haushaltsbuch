@@ -121,11 +121,11 @@ test('Start: „Wie gerechnet?“ zeigt den Rechenweg, daneben steht „Zu erled
   await expect(page.getByRole('button', { name: 'Wie gerechnet?' }).first()).toBeFocused();
 });
 
-test('Reiter ohne Inhalt sind ausgegraut mit Hinweis „folgt“', async ({ page }) => {
+test('Reiter: Monatsabschluss ist verfügbar (P2), Konten bleibt der erste', async ({ page }) => {
+  // Bis P2 war Monatsabschluss der letzte ausgegraute Reiter („folgt“) im Bereich Geld.
   await oeffneSeite(page, 'konten');
   const reiter = page.getByRole('tab', { name: /Monatsabschluss/ });
-  await expect(reiter).toHaveAttribute('aria-disabled', 'true');
-  await expect(reiter).toHaveAttribute('title', 'folgt');
+  await expect(reiter).not.toHaveAttribute('aria-disabled', 'true');
   await expect(page.getByRole('tab', { name: 'Konten' })).toHaveAttribute('aria-selected', 'true');
 });
 
