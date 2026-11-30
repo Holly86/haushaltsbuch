@@ -103,7 +103,22 @@ pub fn starten() {
             // ── P3 Verträge und Wächter ──
 
             // ── P4 Besitz und Energie ──
-
+            befehle::besitz::besitz_ansicht,
+            befehle::besitz::besitz_gegenstand,
+            befehle::besitz::besitz_gegenstand_speichern,
+            befehle::besitz::besitz_gegenstand_entfernen,
+            befehle::besitz::besitz_zahlung,
+            befehle::besitz::besitz_rueckgabe,
+            befehle::besitz::besitz_maengel_schreiben,
+            befehle::besitz::besitz_belege,
+            befehle::besitz::besitz_beleg,
+            befehle::besitz::besitz_beleg_zuordnen,
+            befehle::besitz::energie_ansicht,
+            befehle::besitz::energie_zaehler_speichern,
+            befehle::besitz::energie_tarif_speichern,
+            befehle::besitz::energie_ablesung_erfassen,
+            befehle::besitz::energie_ablesung_entfernen,
+            befehle::besitz::suchen,
             // ── P5 KI und Automatik ──
         ])
         .build(tauri::generate_context!())

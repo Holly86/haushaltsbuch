@@ -1,0 +1,350 @@
+// Reiter „Energie“: Zähler mit Tarif, Ablesungen von Hand und Hochrechnung bis zur Abrechnung.
+// Die Hochrechnung (Kennzahl mit Rechenweg und Annahmen) kommt fertig aus kern::energie.
+import { useEffect, useId, useState, type FormEvent, type ReactNode } from 'react';
+import { aufrufen } from '../api';
+import { useAnsicht } from '../ansicht';
+import { Rechenweg } from '../teile/Rechenweg';
+import { Seitenpanel } from '../teile/Seitenpanel';
+import type { BesitzWahl, TarifEingabe, ZaehlerEingabe, ZaehlerKarte } from '../vertrag/besitz';
+import { useAktion } from './aktion';
+
+type Panel = { art: 'zaehler'; eingabe: ZaehlerEingabe } | { art: 'tarif'; eingabe: TarifEingabe; name: string } | null;
+
+const NEUER_ZAEHLER: ZaehlerEingabe = {
+  id: null,
+  art: 'strom',
+  name: '',
+  nummer: '',
+  einheit: '',
+  anbieter: '',
+  abrechnung_von: '',
+  abrechnung_bis: '',
+};
+
+function Feld({ titel, children }: { titel: string; children: (id: string) => ReactNode }) {
+  const id = useId();
+  return (
+    <div className="feld">
+      <label htmlFor={id}>{titel}</label>
+      {children(id)}
+    </div>
+  );
+}
+
+export function Energie({ startId }: { startId: number | null }) {
+  const { daten, fehler } = useAnsicht('energie_ansicht');
+  const [panel, setPanel] = useState<Panel>(null);
+
+  // Sprung auf einen Zähler (?id=…): dorthin scrollen.
+  useEffect(() => {
+    if (daten && startId !== null) {
+      document.querySelector<HTMLElement>(`[data-zaehler="${startId}"]`)?.scrollIntoView({ block: 'start' });
+    }
+  }, [daten, startId]);
+
+  return (
+    <>
+      {fehler && (
+        <div className="hinweis hinweis--fehler" role="alert">
+          {fehler}
+        </div>
+      )}
+      {daten && (
+        <>
+          {!daten.nur_lesen && (
+            <div className="bz-leiste">
+              <span className="klein leise">{daten.grenze}</span>
+              <button
+                type="button"
+                className="knopf bz-leiste__rechts"
+                onClick={() => setPanel({ art: 'zaehler', eingabe: NEUER_ZAEHLER })}
+              >
+                + Zähler anlegen
+              </button>
+            </div>
+          )}
+          <div className="spalten">
+            <div className="spalten__breit" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              {daten.zaehler.length === 0 && (
+                <section className="karte">
+                  <p className="karte__leer">{daten.leer}</p>
+                </section>
+              )}
+              {daten.zaehler.map((z) => (
+                <Zaehler
+                  key={z.id}
+                  z={z}
+                  nurLesen={daten.nur_lesen}
+                  onAendern={() => setPanel({ art: 'zaehler', eingabe: z.eingabe })}
+                  onTarif={() => setPanel({ art: 'tarif', eingabe: z.tarif_eingabe, name: z.titel })}
+                />
+              ))}
+            </div>
+            {panel?.art === 'zaehler' && (
+              <Seitenpanel
+                titel={panel.eingabe.id === null ? 'Zähler anlegen' : 'Zähler ändern'}
+                onSchliessen={() => setPanel(null)}
+              >
+                <ZaehlerFormular start={panel.eingabe} arten={daten.arten} onFertig={() => setPanel(null)} />
+              </Seitenpanel>
+            )}
+            {panel?.art === 'tarif' && (
+              <Seitenpanel titel={`Tarif · ${panel.name}`} onSchliessen={() => setPanel(null)}>
+                <TarifFormular start={panel.eingabe} onFertig={() => setPanel(null)} />
+              </Seitenpanel>
+            )}
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+
+function Zaehler({
+  z,
+  nurLesen,
+  onAendern,
+  onTarif,
+}: {
+  z: ZaehlerKarte;
+  nurLesen: boolean;
+  onAendern: () => void;
+  onTarif: () => void;
+}) {
+  const aktion = useAktion();
+  const [datum, setDatum] = useState('');
+  const [stand, setStand] = useState('');
+
+  const erfassen = async (ereignis: FormEvent) => {
+    ereignis.preventDefault();
+    const ok = await aktion.ausfuehren(() => aufrufen('energie_ablesung_erfassen', { zaehlerId: z.id, datum, stand }));
+    if (ok) {
+      setDatum('');
+      setStand('');
+    }
+  };
+
+  return (
+    <section className="karte" aria-label={z.titel} data-zaehler={z.id}>
+      <div className="karte__kopf">
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <h2 className="karte__titel">{z.titel}</h2>
+          <div className="klein leise">{z.unter}</div>
+        </div>
+        {!nurLesen && (
+          <div className="reihe">
+            <button type="button" className="knopf knopf--klein" onClick={onTarif}>
+              Tarif eintragen
+            </button>
+            <button type="button" className="knopf knopf--klein" onClick={onAendern}>
+              Zähler ändern
+            </button>
+          </div>
+        )}
+      </div>
+      <div className="bz-zaehler">
+        <div className="bz-zaehler__teil">
+          <p className="klein leise">{z.tarif}</p>
+          <p className="klein leise" style={{ marginBottom: 12 }}>
+            {z.zeitraum}
+          </p>
+          {z.hochrechnung ? (
+            <>
+              <div className="bz-kennzahl">
+                <span className="kennzahl__titel">{z.hochrechnung.titel}</span>
+                {z.bewertung && <span className={`pille pille--${z.bewertung.ton}`}>{z.bewertung.text}</span>}
+              </div>
+              <div className="kennzahl__wert zahl" data-kennzahl={z.hochrechnung.schluessel}>
+                {z.hochrechnung.betrag.text}
+              </div>
+              {z.hochrechnung.untertitel && <p className="klein leise">{z.hochrechnung.untertitel}</p>}
+              <h3 className="abschnitt-titel" style={{ paddingLeft: 0, paddingRight: 0 }}>
+                Wie gerechnet?
+              </h3>
+              <Rechenweg
+                zeilen={z.hochrechnung.rechenweg}
+                ergebnisTitel={z.hochrechnung.titel}
+                ergebnis={z.hochrechnung.betrag}
+                schluessel={z.hochrechnung.schluessel}
+              />
+              <ul className="bz-annahmen" aria-label="Annahmen">
+                {z.annahmen.map((a) => (
+                  <li key={a}>{a}</li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <div className="hinweis hinweis--info">{z.hinweis}</div>
+          )}
+        </div>
+        <div className="bz-zaehler__teil">
+          {z.verbrauch.map((v) => (
+            <div key={v.name} className="angabe angabe--erste" style={{ padding: '4px 0' }}>
+              <span className="angabe__name">{v.name}</span>
+              <span className="angabe__wert zahl">{v.wert}</span>
+            </div>
+          ))}
+          <h3 className="abschnitt-titel" style={{ paddingLeft: 0, paddingRight: 0 }}>
+            Ablesungen
+          </h3>
+          {z.ablesungen.length === 0 && <p className="klein leise">Noch keine Ablesung.</p>}
+          {z.ablesungen.map((a) => (
+            <div key={a.id} className="bz-ablesung">
+              <span className="zahl">{a.datum}</span>
+              <span>
+                <span className="zahl fett">{a.stand}</span>
+                <span className="bz-ablesung__verbrauch"> · {a.verbrauch}</span>
+              </span>
+              {!nurLesen && (
+                <button
+                  type="button"
+                  className="knopf knopf--symbol"
+                  aria-label={`Ablesung vom ${a.datum} entfernen`}
+                  title="Entfernen"
+                  onClick={() => void aktion.ausfuehren(() => aufrufen('energie_ablesung_entfernen', { id: a.id }))}
+                >
+                  ×
+                </button>
+              )}
+            </div>
+          ))}
+          {!nurLesen && (
+            <form className="bz-ablesen" onSubmit={(e) => void erfassen(e)} aria-label={`Ablesung ${z.titel} erfassen`}>
+              <Feld titel="Tag">
+                {(id) => (
+                  <input id={id} className="eingabe" placeholder="TT.MM.JJJJ" value={datum} onChange={(e) => setDatum(e.target.value)} />
+                )}
+              </Feld>
+              <Feld titel={`Stand in ${z.einheit}`}>
+                {(id) => (
+                  <input
+                    id={id}
+                    className="eingabe"
+                    inputMode="decimal"
+                    value={stand}
+                    onChange={(e) => setStand(e.target.value)}
+                  />
+                )}
+              </Feld>
+              <button type="submit" className="knopf knopf--dunkel" disabled={aktion.laeuft}>
+                Ablesung erfassen
+              </button>
+            </form>
+          )}
+          {aktion.fehler && (
+            <div className="hinweis hinweis--fehler" role="alert" style={{ marginTop: 8 }}>
+              {aktion.fehler}
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ZaehlerFormular({ start, arten, onFertig }: { start: ZaehlerEingabe; arten: BesitzWahl[]; onFertig: () => void }) {
+  const [e, setE] = useState(start);
+  const aktion = useAktion();
+  const setze = (teil: Partial<ZaehlerEingabe>) => setE((alt) => ({ ...alt, ...teil }));
+  const speichern = async (ereignis: FormEvent) => {
+    ereignis.preventDefault();
+    if (await aktion.ausfuehren(() => aufrufen('energie_zaehler_speichern', { eingabe: e }))) onFertig();
+  };
+  return (
+    <form className="bz-formular" onSubmit={(x) => void speichern(x)}>
+      <Feld titel="Art">
+        {(id) => (
+          <select id={id} className="auswahl" value={e.art} onChange={(x) => setze({ art: x.target.value, einheit: '' })}>
+            {arten.map((a) => (
+              <option key={a.wert} value={a.wert}>
+                {a.text}
+              </option>
+            ))}
+          </select>
+        )}
+      </Feld>
+      <Feld titel="Name">
+        {(id) => <input id={id} className="eingabe" value={e.name} placeholder="z. B. Strom Wohnung" onChange={(x) => setze({ name: x.target.value })} />}
+      </Feld>
+      <div className="bz-formular__zeile">
+        <Feld titel="Zählernummer">
+          {(id) => <input id={id} className="eingabe" value={e.nummer} onChange={(x) => setze({ nummer: x.target.value })} />}
+        </Feld>
+        <Feld titel="Anbieter">
+          {(id) => <input id={id} className="eingabe" value={e.anbieter} onChange={(x) => setze({ anbieter: x.target.value })} />}
+        </Feld>
+      </div>
+      <div className="bz-formular__zeile">
+        <Feld titel="Abrechnung von">
+          {(id) => (
+            <input id={id} className="eingabe" placeholder="TT.MM.JJJJ" value={e.abrechnung_von} onChange={(x) => setze({ abrechnung_von: x.target.value })} />
+          )}
+        </Feld>
+        <Feld titel="Abrechnung bis">
+          {(id) => (
+            <input id={id} className="eingabe" placeholder="TT.MM.JJJJ" value={e.abrechnung_bis} onChange={(x) => setze({ abrechnung_bis: x.target.value })} />
+          )}
+        </Feld>
+      </div>
+      {aktion.fehler && (
+        <div className="hinweis hinweis--fehler" role="alert">
+          {aktion.fehler}
+        </div>
+      )}
+      <div className="reihe">
+        <button type="submit" className="knopf knopf--dunkel" disabled={aktion.laeuft}>
+          Speichern
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function TarifFormular({ start, onFertig }: { start: TarifEingabe; onFertig: () => void }) {
+  const [e, setE] = useState(start);
+  const aktion = useAktion();
+  const setze = (teil: Partial<TarifEingabe>) => setE((alt) => ({ ...alt, ...teil }));
+  const speichern = async (ereignis: FormEvent) => {
+    ereignis.preventDefault();
+    if (await aktion.ausfuehren(() => aufrufen('energie_tarif_speichern', { eingabe: e }))) onFertig();
+  };
+  return (
+    <form className="bz-formular" onSubmit={(x) => void speichern(x)}>
+      <p className="klein leise">
+        Ein neuer Tarif gilt ab dem eingetragenen Tag; der alte bleibt für die Zeit davor. Gleicher Tag = Tarif wird ersetzt.
+      </p>
+      <Feld titel="Gültig ab">
+        {(id) => <input id={id} className="eingabe" placeholder="TT.MM.JJJJ" value={e.gueltig_ab} onChange={(x) => setze({ gueltig_ab: x.target.value })} />}
+      </Feld>
+      <Feld titel="Arbeitspreis in Cent je Einheit">
+        {(id) => <input id={id} className="eingabe" inputMode="decimal" placeholder="z. B. 32,45" value={e.arbeitspreis} onChange={(x) => setze({ arbeitspreis: x.target.value })} />}
+      </Feld>
+      <div className="bz-formular__zeile">
+        <Feld titel="Grundpreis in €">
+          {(id) => <input id={id} className="eingabe" inputMode="decimal" value={e.grundpreis} onChange={(x) => setze({ grundpreis: x.target.value })} />}
+        </Feld>
+        <Feld titel="Grundpreis je">
+          {(id) => (
+            <select id={id} className="auswahl" value={e.grundpreis_je} onChange={(x) => setze({ grundpreis_je: x.target.value })}>
+              <option value="monat">Monat</option>
+              <option value="jahr">Jahr</option>
+            </select>
+          )}
+        </Feld>
+      </div>
+      <Feld titel="Abschlag im Monat in €">
+        {(id) => <input id={id} className="eingabe" inputMode="decimal" value={e.abschlag} onChange={(x) => setze({ abschlag: x.target.value })} />}
+      </Feld>
+      {aktion.fehler && (
+        <div className="hinweis hinweis--fehler" role="alert">
+          {aktion.fehler}
+        </div>
+      )}
+      <div className="reihe">
+        <button type="submit" className="knopf knopf--dunkel" disabled={aktion.laeuft}>
+          Speichern
+        </button>
+      </div>
+    </form>
+  );
+}

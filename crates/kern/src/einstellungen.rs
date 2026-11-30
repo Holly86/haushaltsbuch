@@ -120,7 +120,48 @@ pub const DEFINITIONEN: &[Definition] = &[
     // ── P3 Verträge und Wächter ──
 
     // ── P4 Besitz und Energie ──
-
+    Definition {
+        schluessel: "besitz.frist_vorlauf_tage",
+        titel: "Fristen von Gegenständen melden",
+        hinweis: "So viele Tage vor dem Ende von Gewährleistung, Beweislastumkehr oder Herstellergarantie erscheint die Frist in „Zu erledigen“.",
+        standard: "30",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "besitz.widerruf_vorlauf_tage",
+        titel: "Rückgabefrist melden",
+        hinweis: "So viele Tage vor dem Ende der Rückgabefrist (online gekauft, 14 Tage) fragt „Zu erledigen“: behalten oder zurückgeben?",
+        standard: "7",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "besitz.gegenstand_ab_cent",
+        titel: "Gegenstand anlegen ab",
+        hinweis: "Kassenbons und Rechnungen unter diesem Betrag (in Cent) werden nur abgelegt, ohne Gegenstand mit Fristen.",
+        standard: "2500",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "besitz.zahlung_tage",
+        titel: "Zahlung zum Kauf suchen",
+        hinweis: "So viele Tage vor und nach dem Kauf (bzw. der Lieferung) wird eine Zahlung mit gleichem Betrag und ähnlichem Händlernamen gesucht.",
+        standard: "10",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "energie.abweichung_prozent",
+        titel: "Energie: deutliche Abweichung ab",
+        hinweis: "Prozent der Abschläge. Erst wenn die voraussichtliche Nachzahlung oder Erstattung mindestens so groß ist (und den Betrag unten erreicht), erscheint ein Hinweis.",
+        standard: "15",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "energie.abweichung_cent",
+        titel: "Energie: Abweichung mindestens",
+        hinweis: "Betrag in Cent, den die voraussichtliche Nachzahlung oder Erstattung mindestens erreichen muss, damit ein Hinweis erscheint.",
+        standard: "5000",
+        geheim: false,
+    },
     // ── P5 KI und Automatik ──
 ];
 

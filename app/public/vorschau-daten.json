@@ -1,4 +1,1126 @@
 {
+  "besitz": {
+    "fuss": "6 Gegenstände · Fristen erscheinen 30 Tage vorher in „Zu erledigen“, die Rückgabe 7 Tage vorher",
+    "gegenstaende": [
+      {
+        "frist": {
+          "text": "Beweislastumkehr bis 23.11.2027",
+          "ton": "neutral"
+        },
+        "gekauft": "23.11.2026",
+        "id": 6,
+        "name": "Sofa Lindholm 3-Sitzer",
+        "preis": {
+          "cent": 89900,
+          "negativ": false,
+          "text": "899,00 €"
+        },
+        "unter": "Möbelhaus Nordwerk · privat · Serien-Nr. · wartet auf Zahlung"
+      },
+      {
+        "frist": {
+          "text": "Rückgabe bis 04.12. · noch 4 Tage",
+          "ton": "achtung"
+        },
+        "gekauft": "20.11.2026",
+        "id": 5,
+        "name": "Wasserkocher",
+        "preis": {
+          "cent": 3995,
+          "negativ": false,
+          "text": "39,95 €"
+        },
+        "unter": "Onlineshop · online · privat · Serien-Nr."
+      },
+      {
+        "frist": {
+          "text": "Rückgabe bis 08.12.2026",
+          "ton": "neutral"
+        },
+        "gekauft": "08.11.2026",
+        "id": 4,
+        "name": "Kopfhörer Funk",
+        "preis": {
+          "cent": 17827,
+          "negativ": false,
+          "text": "178,27 €"
+        },
+        "unter": "Onlineshop · online · privat"
+      },
+      {
+        "frist": {
+          "text": "Beweislastumkehr bis 18.04.2027",
+          "ton": "neutral"
+        },
+        "gekauft": "18.04.2026",
+        "id": 3,
+        "name": "Kinderfahrrad 20 Zoll",
+        "preis": {
+          "cent": 27900,
+          "negativ": false,
+          "text": "279,00 €"
+        },
+        "unter": "Fahrradladen Speiche · privat"
+      },
+      {
+        "frist": {
+          "text": "Beweislastumkehr bis 12.03.2027",
+          "ton": "neutral"
+        },
+        "gekauft": "12.03.2026",
+        "id": 2,
+        "name": "Waschmaschine Frontlader 8 kg",
+        "preis": {
+          "cent": 59900,
+          "negativ": false,
+          "text": "599,00 €"
+        },
+        "unter": "Elektromarkt Hafenstadt · privat · Serien-Nr."
+      },
+      {
+        "frist": {
+          "text": "Gewährleistung bis 02.02.2027",
+          "ton": "neutral"
+        },
+        "gekauft": "02.02.2025",
+        "id": 1,
+        "name": "Kaffeemaschine",
+        "preis": {
+          "cent": 18900,
+          "negativ": false,
+          "text": "189,00 €"
+        },
+        "unter": "Onlineshop · online · privat"
+      }
+    ],
+    "leer": "Noch keine Gegenstände. Kassenbons und Rechnungen im Eingang werden hier zu Gegenständen mit Fristen – oder oben von Hand erfassen.",
+    "nur_lesen": false
+  },
+  "besitz_beleg": {
+    "1": {
+      "angaben": [
+        {
+          "name": "Art",
+          "wert": "Kontoauszug"
+        },
+        {
+          "name": "Eingegangen",
+          "wert": "21.11.2026"
+        },
+        {
+          "name": "Datei",
+          "wert": "Kreditkarte-2026-11.pdf · PDF · 2 KB"
+        }
+      ],
+      "gegenstand": null,
+      "gegenstand_id": null,
+      "id": 1,
+      "nur_lesen": false,
+      "text": "Kein gelesener Text (Foto, Scan oder Export).",
+      "titel": "Kontoauszug Kreditkarte 11/2026",
+      "zuordnen": [
+        {
+          "text": "Sofa Lindholm 3-Sitzer (23.11.2026)",
+          "wert": "6"
+        },
+        {
+          "text": "Wasserkocher (20.11.2026)",
+          "wert": "5"
+        },
+        {
+          "text": "Kopfhörer Funk (08.11.2026)",
+          "wert": "4"
+        },
+        {
+          "text": "Kinderfahrrad 20 Zoll (18.04.2026)",
+          "wert": "3"
+        },
+        {
+          "text": "Waschmaschine Frontlader 8 kg (12.03.2026)",
+          "wert": "2"
+        },
+        {
+          "text": "Kaffeemaschine (02.02.2025)",
+          "wert": "1"
+        }
+      ]
+    },
+    "2": {
+      "angaben": [
+        {
+          "name": "Art",
+          "wert": "Garantieschein"
+        },
+        {
+          "name": "Eingegangen",
+          "wert": "27.11.2026"
+        },
+        {
+          "name": "Datei",
+          "wert": "Garantieschein Wasserkocher.pdf · PDF · 1 KB"
+        }
+      ],
+      "gegenstand": "Wasserkocher",
+      "gegenstand_id": 5,
+      "id": 2,
+      "nur_lesen": false,
+      "text": "Elektrohaus Beispiel · Musterweg 5 · 30000 Beispielstadt\nGarantieschein\nWasserkocher Modell Quelle 1,7 l\nSeriennummer WK-2026-004711\nKaufdatum 27.11.2026\nHerstellergarantie 3 Jahre ab Kaufdatum\nBitte zusammen mit dem Kassenbon aufbewahren.",
+      "titel": "Garantieschein Wasserkocher.pdf",
+      "zuordnen": [
+        {
+          "text": "Sofa Lindholm 3-Sitzer (23.11.2026)",
+          "wert": "6"
+        },
+        {
+          "text": "Wasserkocher (20.11.2026)",
+          "wert": "5"
+        },
+        {
+          "text": "Kopfhörer Funk (08.11.2026)",
+          "wert": "4"
+        },
+        {
+          "text": "Kinderfahrrad 20 Zoll (18.04.2026)",
+          "wert": "3"
+        },
+        {
+          "text": "Waschmaschine Frontlader 8 kg (12.03.2026)",
+          "wert": "2"
+        },
+        {
+          "text": "Kaffeemaschine (02.02.2025)",
+          "wert": "1"
+        }
+      ]
+    },
+    "3": {
+      "angaben": [
+        {
+          "name": "Art",
+          "wert": "Art noch offen"
+        },
+        {
+          "name": "Eingegangen",
+          "wert": "29.11.2026"
+        },
+        {
+          "name": "Datei",
+          "wert": "Rechnung Druckerei Nordlicht.pdf · PDF · 1 KB"
+        }
+      ],
+      "gegenstand": null,
+      "gegenstand_id": null,
+      "id": 3,
+      "nur_lesen": false,
+      "text": "Druckerei Nordlicht · Musterweg 12 · 30000 Beispielstadt\nRechnung Nr. 2026-118 vom 29.11.2026\n500 Visitenkarten, beidseitig 120,00 €\nUmsatzsteuer 19 % 22,80 €\nRechnungsbetrag 142,80 €\nZahlbar bis 13.12.2026 ohne Abzug.",
+      "titel": "Rechnung Druckerei Nordlicht.pdf",
+      "zuordnen": [
+        {
+          "text": "Sofa Lindholm 3-Sitzer (23.11.2026)",
+          "wert": "6"
+        },
+        {
+          "text": "Wasserkocher (20.11.2026)",
+          "wert": "5"
+        },
+        {
+          "text": "Kopfhörer Funk (08.11.2026)",
+          "wert": "4"
+        },
+        {
+          "text": "Kinderfahrrad 20 Zoll (18.04.2026)",
+          "wert": "3"
+        },
+        {
+          "text": "Waschmaschine Frontlader 8 kg (12.03.2026)",
+          "wert": "2"
+        },
+        {
+          "text": "Kaffeemaschine (02.02.2025)",
+          "wert": "1"
+        }
+      ]
+    }
+  },
+  "besitz_belege": {
+    "arten": [
+      {
+        "text": "Alle Arten",
+        "wert": ""
+      },
+      {
+        "text": "Kontoauszug",
+        "wert": "kontoauszug"
+      },
+      {
+        "text": "Garantieschein",
+        "wert": "garantieschein"
+      },
+      {
+        "text": "Art noch offen",
+        "wert": "unbekannt"
+      }
+    ],
+    "belege": [
+      {
+        "art": {
+          "text": "Art noch offen",
+          "ton": "info"
+        },
+        "fundstelle": null,
+        "gegenstand": null,
+        "gegenstand_id": null,
+        "id": 3,
+        "titel": "Rechnung Druckerei Nordlicht.pdf",
+        "unter": "29.11.2026 · PDF · 1 KB · Rechnung Druckerei Nordlicht.pdf"
+      },
+      {
+        "art": {
+          "text": "Garantieschein",
+          "ton": "neutral"
+        },
+        "fundstelle": null,
+        "gegenstand": "Wasserkocher",
+        "gegenstand_id": 5,
+        "id": 2,
+        "titel": "Garantieschein Wasserkocher.pdf",
+        "unter": "27.11.2026 · PDF · 1 KB · Garantieschein Wasserkocher.pdf"
+      },
+      {
+        "art": {
+          "text": "Kontoauszug",
+          "ton": "neutral"
+        },
+        "fundstelle": null,
+        "gegenstand": null,
+        "gegenstand_id": null,
+        "id": 1,
+        "titel": "Kontoauszug Kreditkarte 11/2026",
+        "unter": "21.11.2026 · PDF · 2 KB · Kreditkarte-2026-11.pdf"
+      }
+    ],
+    "jahre": [
+      {
+        "text": "Alle Jahre",
+        "wert": ""
+      },
+      {
+        "text": "2026",
+        "wert": "2026"
+      }
+    ],
+    "leer": "Keine Belege zu dieser Auswahl.",
+    "zusammenfassung": "3 Belege"
+  },
+  "besitz_gegenstaende": {
+    "1": {
+      "angaben": [
+        {
+          "name": "Händler",
+          "wert": "Onlineshop"
+        },
+        {
+          "name": "Gekauft",
+          "wert": "02.02.2025, online, geliefert am 02.02."
+        },
+        {
+          "name": "Preis",
+          "wert": "189,00 €"
+        },
+        {
+          "name": "Nutzung",
+          "wert": "privat"
+        }
+      ],
+      "belege": [],
+      "eingabe": {
+        "betrieb": false,
+        "garantie_monate": "",
+        "haendler": "Onlineshop",
+        "id": 1,
+        "kaufdatum": "02.02.2025",
+        "lieferdatum": "",
+        "name": "Kaffeemaschine",
+        "notiz": "",
+        "online": true,
+        "preis": "189,00",
+        "seriennummer": ""
+      },
+      "fristen": [
+        {
+          "art": "widerruf",
+          "datum": "17.02.2025",
+          "pille": {
+            "text": "abgelaufen",
+            "ton": "neutral"
+          },
+          "rechenweg": [
+            "Übergabe am 02.02.2025",
+            "+ 14 Tage → 16.02.2025",
+            "Der 16.02.2025 ist ein Sonntag: Es reicht der nächste Werktag, Montag 17.02.2025."
+          ],
+          "titel": "Rückgabe (online, 14 Tage)"
+        },
+        {
+          "art": "beweislast",
+          "datum": "02.02.2026",
+          "pille": {
+            "text": "abgelaufen",
+            "ton": "neutral"
+          },
+          "rechenweg": [
+            "Übergabe am 02.02.2025",
+            "+ 12 Monate (1 Jahr) → 02.02.2026",
+            "Bis dahin wird vermutet, dass ein Mangel schon beim Kauf da war. Danach muss man es selbst zeigen."
+          ],
+          "titel": "Beweislastumkehr (12 Monate)"
+        },
+        {
+          "art": "gewaehrleistung",
+          "datum": "02.02.2027",
+          "pille": {
+            "text": "läuft",
+            "ton": "neutral"
+          },
+          "rechenweg": [
+            "Übergabe am 02.02.2025",
+            "+ 24 Monate (2 Jahre) → 02.02.2027",
+            "So lange muss der Händler Mängel beheben, die schon beim Kauf angelegt waren."
+          ],
+          "titel": "Gewährleistung (24 Monate)"
+        },
+        {
+          "art": "garantie",
+          "datum": "–",
+          "pille": {
+            "text": "kein Schein",
+            "ton": "neutral"
+          },
+          "rechenweg": [
+            "Kein Garantieschein und keine Garantiedauer eingetragen."
+          ],
+          "titel": "Herstellergarantie"
+        }
+      ],
+      "fristen_hinweis": "Rückgabe und Gewährleistung zählen ab der Übergabe am 02.02.2025, die Herstellergarantie ab dem Kauf. Ohne Herstellergarantie-Schein.",
+      "id": 1,
+      "name": "Kaffeemaschine",
+      "nur_lesen": false,
+      "positionen": [
+        {
+          "betrag": {
+            "cent": 18900,
+            "negativ": false,
+            "text": "189,00 €"
+          },
+          "text": "Kaffeemaschine"
+        }
+      ],
+      "rueckgabe": null,
+      "zahlung": {
+        "sprung_text": null,
+        "text": "Zahlung nicht erfasst (z. B. vor Beginn der Buchungen bezahlt)",
+        "ton": "neutral",
+        "umsatz_id": null,
+        "vorschlaege": [],
+        "weitere": [
+          {
+            "text": "Zahlung suchen",
+            "wert": "wartet"
+          }
+        ]
+      }
+    },
+    "2": {
+      "angaben": [
+        {
+          "name": "Händler",
+          "wert": "Elektromarkt Hafenstadt"
+        },
+        {
+          "name": "Gekauft",
+          "wert": "12.03.2026, im Laden"
+        },
+        {
+          "name": "Preis",
+          "wert": "599,00 €"
+        },
+        {
+          "name": "Seriennummer",
+          "wert": "WM-8-330271"
+        },
+        {
+          "name": "Nutzung",
+          "wert": "privat"
+        }
+      ],
+      "belege": [],
+      "eingabe": {
+        "betrieb": false,
+        "garantie_monate": "60",
+        "haendler": "Elektromarkt Hafenstadt",
+        "id": 2,
+        "kaufdatum": "12.03.2026",
+        "lieferdatum": "",
+        "name": "Waschmaschine Frontlader 8 kg",
+        "notiz": "",
+        "online": false,
+        "preis": "599,00",
+        "seriennummer": "WM-8-330271"
+      },
+      "fristen": [
+        {
+          "art": "widerruf",
+          "datum": "–",
+          "pille": {
+            "text": "im Laden gekauft",
+            "ton": "neutral"
+          },
+          "rechenweg": [
+            "Im Laden gekauft: Ein gesetzliches Rückgaberecht gibt es nur bei Käufen im Internet, am Telefon oder per Katalog. Manche Läden nehmen freiwillig zurück."
+          ],
+          "titel": "Rückgabe (online, 14 Tage)"
+        },
+        {
+          "art": "beweislast",
+          "datum": "12.03.2027",
+          "pille": {
+            "text": "läuft",
+            "ton": "neutral"
+          },
+          "rechenweg": [
+            "Übergabe am 12.03.2026",
+            "+ 12 Monate (1 Jahr) → 12.03.2027",
+            "Bis dahin wird vermutet, dass ein Mangel schon beim Kauf da war. Danach muss man es selbst zeigen."
+          ],
+          "titel": "Beweislastumkehr (12 Monate)"
+        },
+        {
+          "art": "gewaehrleistung",
+          "datum": "12.03.2028",
+          "pille": {
+            "text": "läuft",
+            "ton": "neutral"
+          },
+          "rechenweg": [
+            "Übergabe am 12.03.2026",
+            "+ 24 Monate (2 Jahre) → 12.03.2028",
+            "So lange muss der Händler Mängel beheben, die schon beim Kauf angelegt waren."
+          ],
+          "titel": "Gewährleistung (24 Monate)"
+        },
+        {
+          "art": "garantie",
+          "datum": "12.03.2031",
+          "pille": {
+            "text": "läuft",
+            "ton": "neutral"
+          },
+          "rechenweg": [
+            "Kauf am 12.03.2026",
+            "+ 60 Monate (5 Jahre) → 12.03.2031",
+            "Freiwillig vom Hersteller; die Bedingungen stehen auf dem Garantieschein."
+          ],
+          "titel": "Herstellergarantie (5 Jahre)"
+        }
+      ],
+      "fristen_hinweis": "Rückgabe und Gewährleistung zählen ab der Übergabe am 12.03.2026, die Herstellergarantie ab dem Kauf. Garantiedauer von Hand eingetragen, ohne Garantieschein.",
+      "id": 2,
+      "name": "Waschmaschine Frontlader 8 kg",
+      "nur_lesen": false,
+      "positionen": [
+        {
+          "betrag": {
+            "cent": 59900,
+            "negativ": false,
+            "text": "599,00 €"
+          },
+          "text": "Waschmaschine Frontlader 8 kg"
+        }
+      ],
+      "rueckgabe": null,
+      "zahlung": {
+        "sprung_text": null,
+        "text": "Zahlung nicht erfasst (z. B. vor Beginn der Buchungen bezahlt)",
+        "ton": "neutral",
+        "umsatz_id": null,
+        "vorschlaege": [],
+        "weitere": [
+          {
+            "text": "Zahlung suchen",
+            "wert": "wartet"
+          }
+        ]
+      }
+    },
+    "3": {
+      "angaben": [
+        {
+          "name": "Händler",
+          "wert": "Fahrradladen Speiche"
+        },
+        {
+          "name": "Gekauft",
+          "wert": "18.04.2026, im Laden"
+        },
+        {
+          "name": "Preis",
+          "wert": "279,00 €"
+        },
+        {
+          "name": "Nutzung",
+          "wert": "privat"
+        }
+      ],
+      "belege": [],
+      "eingabe": {
+        "betrieb": false,
+        "garantie_monate": "24",
+        "haendler": "Fahrradladen Speiche",
+        "id": 3,
+        "kaufdatum": "18.04.2026",
+        "lieferdatum": "",
+        "name": "Kinderfahrrad 20 Zoll",
+        "notiz": "",
+        "online": false,
+        "preis": "279,00",
+        "seriennummer": ""
+      },
+      "fristen": [
+        {
+          "art": "widerruf",
+          "datum": "–",
+          "pille": {
+            "text": "im Laden gekauft",
+            "ton": "neutral"
+          },
+          "rechenweg": [
+            "Im Laden gekauft: Ein gesetzliches Rückgaberecht gibt es nur bei Käufen im Internet, am Telefon oder per Katalog. Manche Läden nehmen freiwillig zurück."
+          ],
+          "titel": "Rückgabe (online, 14 Tage)"
+        },
+        {
+          "art": "beweislast",
+          "datum": "18.04.2027",
+          "pille": {
+            "text": "läuft",
+            "ton": "neutral"
+          },
+          "rechenweg": [
+            "Übergabe am 18.04.2026",
+            "+ 12 Monate (1 Jahr) → 18.04.2027",
+            "Bis dahin wird vermutet, dass ein Mangel schon beim Kauf da war. Danach muss man es selbst zeigen."
+          ],
+          "titel": "Beweislastumkehr (12 Monate)"
+        },
+        {
+          "art": "gewaehrleistung",
+          "datum": "18.04.2028",
+          "pille": {
+            "text": "läuft",
+            "ton": "neutral"
+          },
+          "rechenweg": [
+            "Übergabe am 18.04.2026",
+            "+ 24 Monate (2 Jahre) → 18.04.2028",
+            "So lange muss der Händler Mängel beheben, die schon beim Kauf angelegt waren."
+          ],
+          "titel": "Gewährleistung (24 Monate)"
+        },
+        {
+          "art": "garantie",
+          "datum": "18.04.2028",
+          "pille": {
+            "text": "läuft",
+            "ton": "neutral"
+          },
+          "rechenweg": [
+            "Kauf am 18.04.2026",
+            "+ 24 Monate (2 Jahre) → 18.04.2028",
+            "Freiwillig vom Hersteller; die Bedingungen stehen auf dem Garantieschein."
+          ],
+          "titel": "Herstellergarantie (2 Jahre)"
+        }
+      ],
+      "fristen_hinweis": "Rückgabe und Gewährleistung zählen ab der Übergabe am 18.04.2026, die Herstellergarantie ab dem Kauf. Garantiedauer von Hand eingetragen, ohne Garantieschein.",
+      "id": 3,
+      "name": "Kinderfahrrad 20 Zoll",
+      "nur_lesen": false,
+      "positionen": [
+        {
+          "betrag": {
+            "cent": 27900,
+            "negativ": false,
+            "text": "279,00 €"
+          },
+          "text": "Kinderfahrrad 20 Zoll"
+        }
+      ],
+      "rueckgabe": null,
+      "zahlung": {
+        "sprung_text": null,
+        "text": "Zahlung nicht erfasst (z. B. vor Beginn der Buchungen bezahlt)",
+        "ton": "neutral",
+        "umsatz_id": null,
+        "vorschlaege": [],
+        "weitere": [
+          {
+            "text": "Zahlung suchen",
+            "wert": "wartet"
+          }
+        ]
+      }
+    },
+    "4": {
+      "angaben": [
+        {
+          "name": "Händler",
+          "wert": "Onlineshop"
+        },
+        {
+          "name": "Gekauft",
+          "wert": "08.11.2026, online, geliefert am 24.11."
+        },
+        {
+          "name": "Preis",
+          "wert": "178,27 €"
+        },
+        {
+          "name": "Nutzung",
+          "wert": "privat"
+        }
+      ],
+      "belege": [],
+      "eingabe": {
+        "betrieb": false,
+        "garantie_monate": "",
+        "haendler": "Onlineshop",
+        "id": 4,
+        "kaufdatum": "08.11.2026",
+        "lieferdatum": "24.11.2026",
+        "name": "Kopfhörer Funk",
+        "notiz": "",
+        "online": true,
+        "preis": "178,27",
+        "seriennummer": ""
+      },
+      "fristen": [
+        {
+          "art": "widerruf",
+          "datum": "08.12.2026",
+          "pille": {
+            "text": "läuft",
+            "ton": "neutral"
+          },
+          "rechenweg": [
+            "Lieferung am 24.11.2026",
+            "+ 14 Tage → 08.12.2026"
+          ],
+          "titel": "Rückgabe (online, 14 Tage)"
+        },
+        {
+          "art": "beweislast",
+          "datum": "24.11.2027",
+          "pille": {
+            "text": "läuft",
+            "ton": "neutral"
+          },
+          "rechenweg": [
+            "Lieferung am 24.11.2026",
+            "+ 12 Monate (1 Jahr) → 24.11.2027",
+            "Bis dahin wird vermutet, dass ein Mangel schon beim Kauf da war. Danach muss man es selbst zeigen."
+          ],
+          "titel": "Beweislastumkehr (12 Monate)"
+        },
+        {
+          "art": "gewaehrleistung",
+          "datum": "24.11.2028",
+          "pille": {
+            "text": "läuft",
+            "ton": "neutral"
+          },
+          "rechenweg": [
+            "Lieferung am 24.11.2026",
+            "+ 24 Monate (2 Jahre) → 24.11.2028",
+            "So lange muss der Händler Mängel beheben, die schon beim Kauf angelegt waren."
+          ],
+          "titel": "Gewährleistung (24 Monate)"
+        },
+        {
+          "art": "garantie",
+          "datum": "–",
+          "pille": {
+            "text": "kein Schein",
+            "ton": "neutral"
+          },
+          "rechenweg": [
+            "Kein Garantieschein und keine Garantiedauer eingetragen."
+          ],
+          "titel": "Herstellergarantie"
+        }
+      ],
+      "fristen_hinweis": "Rückgabe und Gewährleistung zählen ab der Übergabe am 24.11.2026, die Herstellergarantie ab dem Kauf. Ohne Herstellergarantie-Schein.",
+      "id": 4,
+      "name": "Kopfhörer Funk",
+      "nur_lesen": false,
+      "positionen": [
+        {
+          "betrag": {
+            "cent": 17827,
+            "negativ": false,
+            "text": "178,27 €"
+          },
+          "text": "Kopfhörer Funk"
+        }
+      ],
+      "rueckgabe": {
+        "knoepfe": [
+          {
+            "text": "Rückgabe vormerken",
+            "wert": "vorgemerkt"
+          },
+          {
+            "text": "Behalten",
+            "wert": "behalten"
+          }
+        ],
+        "text": "Online gekauft: Rückgabe ohne Angabe von Gründen bis 08.12.2026."
+      },
+      "zahlung": {
+        "sprung_text": "Zahlung 08.11.",
+        "text": "178,27 € mit Kreditkarte am 08.11.2026, verknüpft (selbst gefunden)",
+        "ton": "gut",
+        "umsatz_id": 77,
+        "vorschlaege": [],
+        "weitere": [
+          {
+            "text": "Verknüpfung lösen",
+            "wert": "wartet"
+          }
+        ]
+      }
+    },
+    "5": {
+      "angaben": [
+        {
+          "name": "Händler",
+          "wert": "Onlineshop"
+        },
+        {
+          "name": "Gekauft",
+          "wert": "20.11.2026, online, geliefert am 20.11."
+        },
+        {
+          "name": "Preis",
+          "wert": "39,95 €"
+        },
+        {
+          "name": "Seriennummer",
+          "wert": "WK-2026-004711"
+        },
+        {
+          "name": "Nutzung",
+          "wert": "privat"
+        }
+      ],
+      "belege": [
+        {
+          "dokument_id": 2,
+          "text": "Garantieschein (PDF)"
+        }
+      ],
+      "eingabe": {
+        "betrieb": false,
+        "garantie_monate": "36",
+        "haendler": "Onlineshop",
+        "id": 5,
+        "kaufdatum": "20.11.2026",
+        "lieferdatum": "20.11.2026",
+        "name": "Wasserkocher",
+        "notiz": "",
+        "online": true,
+        "preis": "39,95",
+        "seriennummer": "WK-2026-004711"
+      },
+      "fristen": [
+        {
+          "art": "widerruf",
+          "datum": "04.12.2026",
+          "pille": {
+            "text": "noch 4 Tage",
+            "ton": "achtung"
+          },
+          "rechenweg": [
+            "Übergabe am 20.11.2026",
+            "+ 14 Tage → 04.12.2026"
+          ],
+          "titel": "Rückgabe (online, 14 Tage)"
+        },
+        {
+          "art": "beweislast",
+          "datum": "20.11.2027",
+          "pille": {
+            "text": "läuft",
+            "ton": "neutral"
+          },
+          "rechenweg": [
+            "Übergabe am 20.11.2026",
+            "+ 12 Monate (1 Jahr) → 20.11.2027",
+            "Bis dahin wird vermutet, dass ein Mangel schon beim Kauf da war. Danach muss man es selbst zeigen."
+          ],
+          "titel": "Beweislastumkehr (12 Monate)"
+        },
+        {
+          "art": "gewaehrleistung",
+          "datum": "20.11.2028",
+          "pille": {
+            "text": "läuft",
+            "ton": "neutral"
+          },
+          "rechenweg": [
+            "Übergabe am 20.11.2026",
+            "+ 24 Monate (2 Jahre) → 20.11.2028",
+            "So lange muss der Händler Mängel beheben, die schon beim Kauf angelegt waren."
+          ],
+          "titel": "Gewährleistung (24 Monate)"
+        },
+        {
+          "art": "garantie",
+          "datum": "20.11.2029",
+          "pille": {
+            "text": "läuft",
+            "ton": "neutral"
+          },
+          "rechenweg": [
+            "Kauf am 20.11.2026",
+            "+ 36 Monate (3 Jahre) → 20.11.2029",
+            "Freiwillig vom Hersteller; die Bedingungen stehen auf dem Garantieschein."
+          ],
+          "titel": "Herstellergarantie (3 Jahre)"
+        }
+      ],
+      "fristen_hinweis": "Rückgabe und Gewährleistung zählen ab der Übergabe am 20.11.2026, die Herstellergarantie ab dem Kauf. Garantieschein liegt bei.",
+      "id": 5,
+      "name": "Wasserkocher",
+      "nur_lesen": false,
+      "positionen": [
+        {
+          "betrag": {
+            "cent": 3995,
+            "negativ": false,
+            "text": "39,95 €"
+          },
+          "text": "Wasserkocher"
+        }
+      ],
+      "rueckgabe": {
+        "knoepfe": [
+          {
+            "text": "Rückgabe vormerken",
+            "wert": "vorgemerkt"
+          },
+          {
+            "text": "Behalten",
+            "wert": "behalten"
+          }
+        ],
+        "text": "Online gekauft: Rückgabe ohne Angabe von Gründen bis 04.12.2026."
+      },
+      "zahlung": {
+        "sprung_text": "Zahlung 20.11.",
+        "text": "39,95 € mit Kreditkarte am 20.11.2026, verknüpft (selbst gefunden)",
+        "ton": "gut",
+        "umsatz_id": 79,
+        "vorschlaege": [],
+        "weitere": [
+          {
+            "text": "Verknüpfung lösen",
+            "wert": "wartet"
+          }
+        ]
+      }
+    },
+    "6": {
+      "angaben": [
+        {
+          "name": "Händler",
+          "wert": "Möbelhaus Nordwerk"
+        },
+        {
+          "name": "Gekauft",
+          "wert": "23.11.2026, im Laden"
+        },
+        {
+          "name": "Preis",
+          "wert": "899,00 €"
+        },
+        {
+          "name": "Seriennummer",
+          "wert": "LH-2026-0815"
+        },
+        {
+          "name": "Nutzung",
+          "wert": "privat"
+        }
+      ],
+      "belege": [],
+      "eingabe": {
+        "betrieb": false,
+        "garantie_monate": "",
+        "haendler": "Möbelhaus Nordwerk",
+        "id": 6,
+        "kaufdatum": "23.11.2026",
+        "lieferdatum": "",
+        "name": "Sofa Lindholm 3-Sitzer",
+        "notiz": "",
+        "online": false,
+        "preis": "899,00",
+        "seriennummer": "LH-2026-0815"
+      },
+      "fristen": [
+        {
+          "art": "widerruf",
+          "datum": "–",
+          "pille": {
+            "text": "im Laden gekauft",
+            "ton": "neutral"
+          },
+          "rechenweg": [
+            "Im Laden gekauft: Ein gesetzliches Rückgaberecht gibt es nur bei Käufen im Internet, am Telefon oder per Katalog. Manche Läden nehmen freiwillig zurück."
+          ],
+          "titel": "Rückgabe (online, 14 Tage)"
+        },
+        {
+          "art": "beweislast",
+          "datum": "23.11.2027",
+          "pille": {
+            "text": "läuft",
+            "ton": "neutral"
+          },
+          "rechenweg": [
+            "Übergabe am 23.11.2026",
+            "+ 12 Monate (1 Jahr) → 23.11.2027",
+            "Bis dahin wird vermutet, dass ein Mangel schon beim Kauf da war. Danach muss man es selbst zeigen."
+          ],
+          "titel": "Beweislastumkehr (12 Monate)"
+        },
+        {
+          "art": "gewaehrleistung",
+          "datum": "23.11.2028",
+          "pille": {
+            "text": "läuft",
+            "ton": "neutral"
+          },
+          "rechenweg": [
+            "Übergabe am 23.11.2026",
+            "+ 24 Monate (2 Jahre) → 23.11.2028",
+            "So lange muss der Händler Mängel beheben, die schon beim Kauf angelegt waren."
+          ],
+          "titel": "Gewährleistung (24 Monate)"
+        },
+        {
+          "art": "garantie",
+          "datum": "–",
+          "pille": {
+            "text": "kein Schein",
+            "ton": "neutral"
+          },
+          "rechenweg": [
+            "Kein Garantieschein und keine Garantiedauer eingetragen."
+          ],
+          "titel": "Herstellergarantie"
+        }
+      ],
+      "fristen_hinweis": "Rückgabe und Gewährleistung zählen ab der Übergabe am 23.11.2026, die Herstellergarantie ab dem Kauf. Ohne Herstellergarantie-Schein.",
+      "id": 6,
+      "name": "Sofa Lindholm 3-Sitzer",
+      "nur_lesen": false,
+      "positionen": [
+        {
+          "betrag": {
+            "cent": 89900,
+            "negativ": false,
+            "text": "899,00 €"
+          },
+          "text": "Sofa Lindholm 3-Sitzer"
+        }
+      ],
+      "rueckgabe": null,
+      "zahlung": {
+        "sprung_text": null,
+        "text": "wartet auf die Zahlung über 899,00 €; sie wird beim nächsten Auszug selbst verknüpft",
+        "ton": "info",
+        "umsatz_id": null,
+        "vorschlaege": [],
+        "weitere": [
+          {
+            "text": "Bar bezahlt",
+            "wert": "bar"
+          },
+          {
+            "text": "Ohne Zahlung",
+            "wert": "keine"
+          }
+        ]
+      }
+    }
+  },
+  "besitz_maengel": {
+    "1": {
+      "betreff": "Mangel an „Kaffeemaschine“, gekauft am 02.02.2025",
+      "brief": "[Ihr Name]\n[Ihre Anschrift]\n\nOnlineshop\n[Anschrift]\n\n30.11.2026\n\nMangel an „Kaffeemaschine“, gekauft am 02.02.2025\n\nSehr geehrte Damen und Herren,\n\nam 02.02.2025 habe ich bei Ihnen „Kaffeemaschine“ zum Preis von 189,00 € gekauft.\n\nDie Ware hat folgenden Mangel:\n[Bitte den Mangel genau beschreiben: was, seit wann, wie oft]\n\nIch bitte Sie, den Mangel im Rahmen der gesetzlichen Gewährleistung zu beheben – durch Reparatur oder Ersatz – und mir bis zum 14.12.2026 mitzuteilen, wie Sie vorgehen.\n\nMit freundlichen Grüßen\n\n[Ihr Name]\n",
+      "dateiname": "Mangel Kaffeemaschine 2026-11-30.txt",
+      "empfaenger": "Onlineshop\n[Anschrift]",
+      "hinweis": "Gewährleistung bis 02.02.2027 (24 Monate ab Übergabe): Der Händler muss nachbessern oder ersetzen. Kopie des Belegs beilegen, Original behalten. Dies ist keine Rechtsberatung; bei Streit hilft z. B. eine Verbraucherzentrale. Empfänger: Händler. Das Programm verschickt nichts.",
+      "text": "am 02.02.2025 habe ich bei Ihnen „Kaffeemaschine“ zum Preis von 189,00 € gekauft.\n\nDie Ware hat folgenden Mangel:\n[Bitte den Mangel genau beschreiben: was, seit wann, wie oft]\n\nIch bitte Sie, den Mangel im Rahmen der gesetzlichen Gewährleistung zu beheben – durch Reparatur oder Ersatz – und mir bis zum 14.12.2026 mitzuteilen, wie Sie vorgehen.",
+      "titel": "Mangel Kaffeemaschine"
+    },
+    "2": {
+      "betreff": "Mangel an „Waschmaschine Frontlader 8 kg“, gekauft am 12.03.2026",
+      "brief": "[Ihr Name]\n[Ihre Anschrift]\n\nElektromarkt Hafenstadt\n[Anschrift]\n\n30.11.2026\n\nMangel an „Waschmaschine Frontlader 8 kg“, gekauft am 12.03.2026\n\nSehr geehrte Damen und Herren,\n\nam 12.03.2026 habe ich bei Ihnen „Waschmaschine Frontlader 8 kg“ (Seriennummer WM-8-330271) zum Preis von 599,00 € gekauft.\n\nDie Ware hat folgenden Mangel:\n[Bitte den Mangel genau beschreiben: was, seit wann, wie oft]\n\nIch bitte Sie, den Mangel im Rahmen der gesetzlichen Gewährleistung zu beheben – durch Reparatur oder Ersatz – und mir bis zum 14.12.2026 mitzuteilen, wie Sie vorgehen.\n\nDer Mangel zeigt sich innerhalb von 12 Monaten nach der Übergabe. Es wird daher vermutet, dass er schon bei der Übergabe vorhanden war.\n\nMit freundlichen Grüßen\n\n[Ihr Name]\n",
+      "dateiname": "Mangel Waschmaschine Frontlader 8 kg 2026-11-30.txt",
+      "empfaenger": "Elektromarkt Hafenstadt\n[Anschrift]",
+      "hinweis": "Gewährleistung bis 12.03.2028 (24 Monate ab Übergabe): Der Händler muss nachbessern oder ersetzen. Herstellergarantie bis 12.03.2031: Bedingungen und Anschrift stehen auf dem Garantieschein. Kopie des Belegs beilegen, Original behalten. Dies ist keine Rechtsberatung; bei Streit hilft z. B. eine Verbraucherzentrale. Empfänger: Händler. Das Programm verschickt nichts.",
+      "text": "am 12.03.2026 habe ich bei Ihnen „Waschmaschine Frontlader 8 kg“ (Seriennummer WM-8-330271) zum Preis von 599,00 € gekauft.\n\nDie Ware hat folgenden Mangel:\n[Bitte den Mangel genau beschreiben: was, seit wann, wie oft]\n\nIch bitte Sie, den Mangel im Rahmen der gesetzlichen Gewährleistung zu beheben – durch Reparatur oder Ersatz – und mir bis zum 14.12.2026 mitzuteilen, wie Sie vorgehen.\n\nDer Mangel zeigt sich innerhalb von 12 Monaten nach der Übergabe. Es wird daher vermutet, dass er schon bei der Übergabe vorhanden war.",
+      "titel": "Mangel Waschmaschine Frontlader 8 kg"
+    },
+    "3": {
+      "betreff": "Mangel an „Kinderfahrrad 20 Zoll“, gekauft am 18.04.2026",
+      "brief": "[Ihr Name]\n[Ihre Anschrift]\n\nFahrradladen Speiche\n[Anschrift]\n\n30.11.2026\n\nMangel an „Kinderfahrrad 20 Zoll“, gekauft am 18.04.2026\n\nSehr geehrte Damen und Herren,\n\nam 18.04.2026 habe ich bei Ihnen „Kinderfahrrad 20 Zoll“ zum Preis von 279,00 € gekauft.\n\nDie Ware hat folgenden Mangel:\n[Bitte den Mangel genau beschreiben: was, seit wann, wie oft]\n\nIch bitte Sie, den Mangel im Rahmen der gesetzlichen Gewährleistung zu beheben – durch Reparatur oder Ersatz – und mir bis zum 14.12.2026 mitzuteilen, wie Sie vorgehen.\n\nDer Mangel zeigt sich innerhalb von 12 Monaten nach der Übergabe. Es wird daher vermutet, dass er schon bei der Übergabe vorhanden war.\n\nMit freundlichen Grüßen\n\n[Ihr Name]\n",
+      "dateiname": "Mangel Kinderfahrrad 20 Zoll 2026-11-30.txt",
+      "empfaenger": "Fahrradladen Speiche\n[Anschrift]",
+      "hinweis": "Gewährleistung bis 18.04.2028 (24 Monate ab Übergabe): Der Händler muss nachbessern oder ersetzen. Herstellergarantie bis 18.04.2028: Bedingungen und Anschrift stehen auf dem Garantieschein. Kopie des Belegs beilegen, Original behalten. Dies ist keine Rechtsberatung; bei Streit hilft z. B. eine Verbraucherzentrale. Empfänger: Händler. Das Programm verschickt nichts.",
+      "text": "am 18.04.2026 habe ich bei Ihnen „Kinderfahrrad 20 Zoll“ zum Preis von 279,00 € gekauft.\n\nDie Ware hat folgenden Mangel:\n[Bitte den Mangel genau beschreiben: was, seit wann, wie oft]\n\nIch bitte Sie, den Mangel im Rahmen der gesetzlichen Gewährleistung zu beheben – durch Reparatur oder Ersatz – und mir bis zum 14.12.2026 mitzuteilen, wie Sie vorgehen.\n\nDer Mangel zeigt sich innerhalb von 12 Monaten nach der Übergabe. Es wird daher vermutet, dass er schon bei der Übergabe vorhanden war.",
+      "titel": "Mangel Kinderfahrrad 20 Zoll"
+    },
+    "4": {
+      "betreff": "Mangel an „Kopfhörer Funk“, gekauft am 08.11.2026",
+      "brief": "[Ihr Name]\n[Ihre Anschrift]\n\nOnlineshop\n[Anschrift]\n\n30.11.2026\n\nMangel an „Kopfhörer Funk“, gekauft am 08.11.2026\n\nSehr geehrte Damen und Herren,\n\nam 08.11.2026 habe ich bei Ihnen „Kopfhörer Funk“ zum Preis von 178,27 € gekauft. Die Ware wurde am 24.11.2026 geliefert.\n\nDie Ware hat folgenden Mangel:\n[Bitte den Mangel genau beschreiben: was, seit wann, wie oft]\n\nIch bitte Sie, den Mangel im Rahmen der gesetzlichen Gewährleistung zu beheben – durch Reparatur oder Ersatz – und mir bis zum 14.12.2026 mitzuteilen, wie Sie vorgehen.\n\nDer Mangel zeigt sich innerhalb von 12 Monaten nach der Übergabe. Es wird daher vermutet, dass er schon bei der Übergabe vorhanden war.\n\nMit freundlichen Grüßen\n\n[Ihr Name]\n",
+      "dateiname": "Mangel Kopfhörer Funk 2026-11-30.txt",
+      "empfaenger": "Onlineshop\n[Anschrift]",
+      "hinweis": "Gewährleistung bis 24.11.2028 (24 Monate ab Übergabe): Der Händler muss nachbessern oder ersetzen. Kopie des Belegs beilegen, Original behalten. Dies ist keine Rechtsberatung; bei Streit hilft z. B. eine Verbraucherzentrale. Empfänger: Händler. Das Programm verschickt nichts.",
+      "text": "am 08.11.2026 habe ich bei Ihnen „Kopfhörer Funk“ zum Preis von 178,27 € gekauft. Die Ware wurde am 24.11.2026 geliefert.\n\nDie Ware hat folgenden Mangel:\n[Bitte den Mangel genau beschreiben: was, seit wann, wie oft]\n\nIch bitte Sie, den Mangel im Rahmen der gesetzlichen Gewährleistung zu beheben – durch Reparatur oder Ersatz – und mir bis zum 14.12.2026 mitzuteilen, wie Sie vorgehen.\n\nDer Mangel zeigt sich innerhalb von 12 Monaten nach der Übergabe. Es wird daher vermutet, dass er schon bei der Übergabe vorhanden war.",
+      "titel": "Mangel Kopfhörer Funk"
+    },
+    "5": {
+      "betreff": "Mangel an „Wasserkocher“, gekauft am 20.11.2026",
+      "brief": "[Ihr Name]\n[Ihre Anschrift]\n\nOnlineshop\n[Anschrift]\n\n30.11.2026\n\nMangel an „Wasserkocher“, gekauft am 20.11.2026\n\nSehr geehrte Damen und Herren,\n\nam 20.11.2026 habe ich bei Ihnen „Wasserkocher“ (Seriennummer WK-2026-004711) zum Preis von 39,95 € gekauft.\n\nDie Ware hat folgenden Mangel:\n[Bitte den Mangel genau beschreiben: was, seit wann, wie oft]\n\nIch bitte Sie, den Mangel im Rahmen der gesetzlichen Gewährleistung zu beheben – durch Reparatur oder Ersatz – und mir bis zum 14.12.2026 mitzuteilen, wie Sie vorgehen.\n\nDer Mangel zeigt sich innerhalb von 12 Monaten nach der Übergabe. Es wird daher vermutet, dass er schon bei der Übergabe vorhanden war.\n\nEine Kopie des Kaufbelegs liegt bei.\n\nMit freundlichen Grüßen\n\n[Ihr Name]\n",
+      "dateiname": "Mangel Wasserkocher 2026-11-30.txt",
+      "empfaenger": "Onlineshop\n[Anschrift]",
+      "hinweis": "Gewährleistung bis 20.11.2028 (24 Monate ab Übergabe): Der Händler muss nachbessern oder ersetzen. Herstellergarantie bis 20.11.2029: Bedingungen und Anschrift stehen auf dem Garantieschein. Kopie des Belegs beilegen, Original behalten. Dies ist keine Rechtsberatung; bei Streit hilft z. B. eine Verbraucherzentrale. Empfänger: Händler. Das Programm verschickt nichts.",
+      "text": "am 20.11.2026 habe ich bei Ihnen „Wasserkocher“ (Seriennummer WK-2026-004711) zum Preis von 39,95 € gekauft.\n\nDie Ware hat folgenden Mangel:\n[Bitte den Mangel genau beschreiben: was, seit wann, wie oft]\n\nIch bitte Sie, den Mangel im Rahmen der gesetzlichen Gewährleistung zu beheben – durch Reparatur oder Ersatz – und mir bis zum 14.12.2026 mitzuteilen, wie Sie vorgehen.\n\nDer Mangel zeigt sich innerhalb von 12 Monaten nach der Übergabe. Es wird daher vermutet, dass er schon bei der Übergabe vorhanden war.\n\nEine Kopie des Kaufbelegs liegt bei.",
+      "titel": "Mangel Wasserkocher"
+    },
+    "6": {
+      "betreff": "Mangel an „Sofa Lindholm 3-Sitzer“, gekauft am 23.11.2026",
+      "brief": "[Ihr Name]\n[Ihre Anschrift]\n\nMöbelhaus Nordwerk\n[Anschrift]\n\n30.11.2026\n\nMangel an „Sofa Lindholm 3-Sitzer“, gekauft am 23.11.2026\n\nSehr geehrte Damen und Herren,\n\nam 23.11.2026 habe ich bei Ihnen „Sofa Lindholm 3-Sitzer“ (Seriennummer LH-2026-0815) zum Preis von 899,00 € gekauft.\n\nDie Ware hat folgenden Mangel:\n[Bitte den Mangel genau beschreiben: was, seit wann, wie oft]\n\nIch bitte Sie, den Mangel im Rahmen der gesetzlichen Gewährleistung zu beheben – durch Reparatur oder Ersatz – und mir bis zum 14.12.2026 mitzuteilen, wie Sie vorgehen.\n\nDer Mangel zeigt sich innerhalb von 12 Monaten nach der Übergabe. Es wird daher vermutet, dass er schon bei der Übergabe vorhanden war.\n\nMit freundlichen Grüßen\n\n[Ihr Name]\n",
+      "dateiname": "Mangel Sofa Lindholm 3-Sitzer 2026-11-30.txt",
+      "empfaenger": "Möbelhaus Nordwerk\n[Anschrift]",
+      "hinweis": "Gewährleistung bis 23.11.2028 (24 Monate ab Übergabe): Der Händler muss nachbessern oder ersetzen. Kopie des Belegs beilegen, Original behalten. Dies ist keine Rechtsberatung; bei Streit hilft z. B. eine Verbraucherzentrale. Empfänger: Händler. Das Programm verschickt nichts.",
+      "text": "am 23.11.2026 habe ich bei Ihnen „Sofa Lindholm 3-Sitzer“ (Seriennummer LH-2026-0815) zum Preis von 899,00 € gekauft.\n\nDie Ware hat folgenden Mangel:\n[Bitte den Mangel genau beschreiben: was, seit wann, wie oft]\n\nIch bitte Sie, den Mangel im Rahmen der gesetzlichen Gewährleistung zu beheben – durch Reparatur oder Ersatz – und mir bis zum 14.12.2026 mitzuteilen, wie Sie vorgehen.\n\nDer Mangel zeigt sich innerhalb von 12 Monaten nach der Übergabe. Es wird daher vermutet, dass er schon bei der Übergabe vorhanden war.",
+      "titel": "Mangel Sofa Lindholm 3-Sitzer"
+    }
+  },
   "buchungen": {
     "ansichten": {
       "2026-10|||": {
@@ -18450,7 +19572,7 @@
                 "text": "Sonstiges"
               }
             ],
-            "aufgabe_id": 3,
+            "aufgabe_id": 4,
             "frage": "Was für ein Dokument ist das? Nach der Antwort wird es passend abgelegt.",
             "wichtig": false
           }
@@ -18461,7 +19583,7 @@
       },
       {
         "art": "garantieschein",
-        "ergebnis": "Als Garantieschein abgelegt. Das Original bleibt hier abrufbar. Das Auswerten dieser Art kommt in einem späteren Schritt.",
+        "ergebnis": "Als Garantieschein abgelegt. Das Original bleibt hier abrufbar. Das Auswerten dieser Art kommt in einem späteren Schritt. Zu welchem Gegenstand er gehört, steht als Rückfrage in „Zu erledigen“.",
         "erneut_moeglich": false,
         "id": 2,
         "pille": {
@@ -18490,6 +19612,146 @@
     ],
     "nur_lesen": false,
     "zusammenfassung": "3 Dokumente, 1 wartet auf eine Antwort"
+  },
+  "energie": {
+    "arten": [
+      {
+        "text": "Strom",
+        "wert": "strom"
+      },
+      {
+        "text": "Gas",
+        "wert": "gas"
+      },
+      {
+        "text": "Wasser",
+        "wert": "wasser"
+      }
+    ],
+    "grenze": "Ein Hinweis in „Zu erledigen“ erscheint erst ab 15 % der Abschläge und mindestens 50,00 €.",
+    "leer": "Noch kein Zähler. Mit Tarif und zwei Ablesungen rechnet das Programm hoch, was bei der Abrechnung voraussichtlich herauskommt.",
+    "nur_lesen": false,
+    "zaehler": [
+      {
+        "ablesungen": [
+          {
+            "datum": "28.11.2026",
+            "id": 5,
+            "stand": "43.920 kWh",
+            "verbrauch": "+ 630 kWh in 58 Tagen"
+          },
+          {
+            "datum": "01.10.2026",
+            "id": 4,
+            "stand": "43.290 kWh",
+            "verbrauch": "+ 590 kWh in 92 Tagen"
+          },
+          {
+            "datum": "01.07.2026",
+            "id": 3,
+            "stand": "42.700 kWh",
+            "verbrauch": "+ 690 kWh in 91 Tagen"
+          },
+          {
+            "datum": "01.04.2026",
+            "id": 2,
+            "stand": "42.010 kWh",
+            "verbrauch": "+ 760 kWh in 90 Tagen"
+          },
+          {
+            "datum": "01.01.2026",
+            "id": 1,
+            "stand": "41.250 kWh",
+            "verbrauch": "erste Ablesung"
+          }
+        ],
+        "annahmen": [
+          "Verbrauch bisher: 2.670 kWh vom 01.01.2026 bis zur Ablesung am 28.11.2026.",
+          "Gleichmäßiger Verbrauch wie zwischen 01.01.2026 und 28.11.2026: etwa 8,1 kWh am Tag – noch 274,26 kWh bis 31.12.2026.",
+          "Jahreszeiten sind nicht berücksichtigt; im Winter liegt der Verbrauch meist höher.",
+          "Abschläge laut Tarif, nicht aus den Buchungen."
+        ],
+        "bewertung": {
+          "text": "im Rahmen (4 %)",
+          "ton": "gut"
+        },
+        "eingabe": {
+          "abrechnung_bis": "31.12.2026",
+          "abrechnung_von": "01.01.2026",
+          "anbieter": "Stadtwerke",
+          "art": "strom",
+          "einheit": "kWh",
+          "id": 1,
+          "name": "Strom Wohnung",
+          "nummer": "1ESY 0012 3456"
+        },
+        "einheit": "kWh",
+        "hinweis": null,
+        "hochrechnung": {
+          "betrag": {
+            "cent": 4784,
+            "negativ": false,
+            "text": "47,84 €"
+          },
+          "rechenweg": [
+            {
+              "betrag": {
+                "cent": -94216,
+                "negativ": true,
+                "text": "−942,16 €"
+              },
+              "text": "Arbeitspreis: 2.944,26 kWh × 32,00 ct/kWh"
+            },
+            {
+              "betrag": {
+                "cent": -16200,
+                "negativ": true,
+                "text": "−162,00 €"
+              },
+              "text": "Grundpreis: 12 × 13,50 €"
+            },
+            {
+              "betrag": {
+                "cent": 115200,
+                "negativ": false,
+                "text": "1.152,00 €"
+              },
+              "text": "Abschläge: 12 × 96,00 €"
+            }
+          ],
+          "schluessel": "energie_ergebnis:1",
+          "titel": "Voraussichtliche Erstattung",
+          "untertitel": "vorläufig, hochgerechnet bis 31.12.2026"
+        },
+        "id": 1,
+        "tarif": "32,00 ct/kWh · Grundpreis 13,50 € im Monat · Abschlag 96,00 € im Monat · gültig ab 01.01.2026",
+        "tarif_eingabe": {
+          "abschlag": "96,00",
+          "arbeitspreis": "32,00",
+          "grundpreis": "13,50",
+          "grundpreis_je": "monat",
+          "gueltig_ab": "01.01.2026",
+          "zaehler_id": 1
+        },
+        "titel": "Strom Wohnung",
+        "unter": "Strom · Zähler 1ESY 0012 3456 · Stadtwerke",
+        "verbrauch": [
+          {
+            "name": "Bisher",
+            "wert": "2.670 kWh"
+          },
+          {
+            "name": "Voraussichtlich",
+            "wert": "2.944,26 kWh im Zeitraum"
+          },
+          {
+            "name": "Kosten",
+            "wert": "1.104,16 € · Abschläge 1.152,00 €"
+          }
+        ],
+        "zeitraum": "Abrechnung 01.01.2026–31.12.2026"
+      }
+    ]
   },
   "import_ergebnis": {
     "berichte": [],
@@ -30929,6 +32191,60 @@
         "standard": "0",
         "titel": "Untergrenze je Konto",
         "wert": "0"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "So viele Tage vor dem Ende von Gewährleistung, Beweislastumkehr oder Herstellergarantie erscheint die Frist in „Zu erledigen“.",
+        "schluessel": "besitz.frist_vorlauf_tage",
+        "standard": "30",
+        "titel": "Fristen von Gegenständen melden",
+        "wert": "30"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "So viele Tage vor dem Ende der Rückgabefrist (online gekauft, 14 Tage) fragt „Zu erledigen“: behalten oder zurückgeben?",
+        "schluessel": "besitz.widerruf_vorlauf_tage",
+        "standard": "7",
+        "titel": "Rückgabefrist melden",
+        "wert": "7"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Kassenbons und Rechnungen unter diesem Betrag (in Cent) werden nur abgelegt, ohne Gegenstand mit Fristen.",
+        "schluessel": "besitz.gegenstand_ab_cent",
+        "standard": "2500",
+        "titel": "Gegenstand anlegen ab",
+        "wert": "2500"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "So viele Tage vor und nach dem Kauf (bzw. der Lieferung) wird eine Zahlung mit gleichem Betrag und ähnlichem Händlernamen gesucht.",
+        "schluessel": "besitz.zahlung_tage",
+        "standard": "10",
+        "titel": "Zahlung zum Kauf suchen",
+        "wert": "10"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Prozent der Abschläge. Erst wenn die voraussichtliche Nachzahlung oder Erstattung mindestens so groß ist (und den Betrag unten erreicht), erscheint ein Hinweis.",
+        "schluessel": "energie.abweichung_prozent",
+        "standard": "15",
+        "titel": "Energie: deutliche Abweichung ab",
+        "wert": "15"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Betrag in Cent, den die voraussichtliche Nachzahlung oder Erstattung mindestens erreichen muss, damit ein Hinweis erscheint.",
+        "schluessel": "energie.abweichung_cent",
+        "standard": "5000",
+        "titel": "Energie: Abweichung mindestens",
+        "wert": "5000"
       }
     ],
     "letzte": "30.11.2026 um 03:00 · 96 KB",
@@ -31256,6 +32572,1792 @@
       }
     ]
   },
+  "suche_index": [
+    {
+      "gruppe": "Seiten",
+      "text": "start zu erledigen aufgaben uebersicht",
+      "treffer": {
+        "betrag": null,
+        "id": null,
+        "reiter": null,
+        "seite": "start",
+        "titel": "Start",
+        "unter": "Seite öffnen"
+      }
+    },
+    {
+      "gruppe": "Seiten",
+      "text": "eingang dokumente ablegen hochladen datei",
+      "treffer": {
+        "betrag": null,
+        "id": null,
+        "reiter": null,
+        "seite": "eingang",
+        "titel": "Eingang",
+        "unter": "Seite öffnen"
+      }
+    },
+    {
+      "gruppe": "Seiten",
+      "text": "geld › konten kontostand konten",
+      "treffer": {
+        "betrag": null,
+        "id": null,
+        "reiter": "konten",
+        "seite": "geld",
+        "titel": "Geld › Konten",
+        "unter": "Seite öffnen"
+      }
+    },
+    {
+      "gruppe": "Seiten",
+      "text": "geld › buchungen umsaetze buchungen kategorien",
+      "treffer": {
+        "betrag": null,
+        "id": null,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Geld › Buchungen",
+        "unter": "Seite öffnen"
+      }
+    },
+    {
+      "gruppe": "Seiten",
+      "text": "geld › vorschau liquiditaet prognose engpass frei",
+      "treffer": {
+        "betrag": null,
+        "id": null,
+        "reiter": "vorschau",
+        "seite": "geld",
+        "titel": "Geld › Vorschau",
+        "unter": "Seite öffnen"
+      }
+    },
+    {
+      "gruppe": "Seiten",
+      "text": "geld › monatsabschluss abschluss abgleich saldo",
+      "treffer": {
+        "betrag": null,
+        "id": null,
+        "reiter": "monatsabschluss",
+        "seite": "geld",
+        "titel": "Geld › Monatsabschluss",
+        "unter": "Seite öffnen"
+      }
+    },
+    {
+      "gruppe": "Seiten",
+      "text": "plan monatsblatt budget planposten ruecklagen",
+      "treffer": {
+        "betrag": null,
+        "id": null,
+        "reiter": null,
+        "seite": "plan",
+        "titel": "Plan",
+        "unter": "Seite öffnen"
+      }
+    },
+    {
+      "gruppe": "Seiten",
+      "text": "vertraege kredit versicherung abo kuendigung",
+      "treffer": {
+        "betrag": null,
+        "id": null,
+        "reiter": null,
+        "seite": "vertraege",
+        "titel": "Verträge",
+        "unter": "Seite öffnen"
+      }
+    },
+    {
+      "gruppe": "Seiten",
+      "text": "besitz › gegenstaende kaeufe garantie gewaehrleistung fristen rueckgabe",
+      "treffer": {
+        "betrag": null,
+        "id": null,
+        "reiter": "gegenstaende",
+        "seite": "besitz",
+        "titel": "Besitz › Gegenstände",
+        "unter": "Seite öffnen"
+      }
+    },
+    {
+      "gruppe": "Seiten",
+      "text": "besitz › belege belegarchiv kassenbon rechnung garantieschein dokumente",
+      "treffer": {
+        "betrag": null,
+        "id": null,
+        "reiter": "belege",
+        "seite": "besitz",
+        "titel": "Besitz › Belege",
+        "unter": "Seite öffnen"
+      }
+    },
+    {
+      "gruppe": "Seiten",
+      "text": "besitz › energie strom gas wasser zaehler ablesung abschlag",
+      "treffer": {
+        "betrag": null,
+        "id": null,
+        "reiter": "energie",
+        "seite": "besitz",
+        "titel": "Besitz › Energie",
+        "unter": "Seite öffnen"
+      }
+    },
+    {
+      "gruppe": "Seiten",
+      "text": "steuern steuer finanzamt",
+      "treffer": {
+        "betrag": null,
+        "id": null,
+        "reiter": null,
+        "seite": "steuern",
+        "titel": "Steuern",
+        "unter": "Seite öffnen"
+      }
+    },
+    {
+      "gruppe": "Seiten",
+      "text": "ki und automatik ki automatik budget",
+      "treffer": {
+        "betrag": null,
+        "id": null,
+        "reiter": null,
+        "seite": "ki",
+        "titel": "KI und Automatik",
+        "unter": "Seite öffnen"
+      }
+    },
+    {
+      "gruppe": "Seiten",
+      "text": "einstellungen › konten und banken iban bank konto anlegen",
+      "treffer": {
+        "betrag": null,
+        "id": null,
+        "reiter": "konten-und-banken",
+        "seite": "einstellungen",
+        "titel": "Einstellungen › Konten und Banken",
+        "unter": "Seite öffnen"
+      }
+    },
+    {
+      "gruppe": "Seiten",
+      "text": "einstellungen › kategorien und regeln kategorien regeln",
+      "treffer": {
+        "betrag": null,
+        "id": null,
+        "reiter": "kategorien-und-regeln",
+        "seite": "einstellungen",
+        "titel": "Einstellungen › Kategorien und Regeln",
+        "unter": "Seite öffnen"
+      }
+    },
+    {
+      "gruppe": "Seiten",
+      "text": "einstellungen › daten und sicherung sicherung passphrase sperren backup",
+      "treffer": {
+        "betrag": null,
+        "id": null,
+        "reiter": "daten-und-sicherung",
+        "seite": "einstellungen",
+        "titel": "Einstellungen › Daten und Sicherung",
+        "unter": "Seite öffnen"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "baeckerei krume kartenzahlung  lebensmittel gemeinschaftskonto −4,80 €",
+      "treffer": {
+        "betrag": {
+          "cent": -480,
+          "negativ": true,
+          "text": "−4,80 €"
+        },
+        "id": 60,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Bäckerei Krume",
+        "unter": "30.11.2026 · Gemeinschaftskonto · Kartenzahlung"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "tankstelle nord kartenzahlung  tanken girokonto lena −62,40 €",
+      "treffer": {
+        "betrag": {
+          "cent": -6240,
+          "negativ": true,
+          "text": "−62,40 €"
+        },
+        "id": 74,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Tankstelle Nord",
+        "unter": "29.11.2026 · Girokonto Lena · Kartenzahlung"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "kinderflohmarkt bar  kinder bargeld −61,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": -6100,
+          "negativ": true,
+          "text": "−61,00 €"
+        },
+        "id": 86,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Kinderflohmarkt",
+        "unter": "28.11.2026 · Bargeld · bar"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "rewe markt kartenzahlung  supermarkt gemeinschaftskonto −54,12 €",
+      "treffer": {
+        "betrag": {
+          "cent": -5412,
+          "negativ": true,
+          "text": "−54,12 €"
+        },
+        "id": 59,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "REWE Markt",
+        "unter": "28.11.2026 · Gemeinschaftskonto · Kartenzahlung"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "gemeinschaftskonto dauerauftrag sparen  umbuchung tagesgeld 300,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": 30000,
+          "negativ": false,
+          "text": "300,00 €"
+        },
+        "id": 75,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Gemeinschaftskonto",
+        "unter": "27.11.2026 · Tagesgeld · Dauerauftrag Sparen"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "muster gmbh gehalt 11/2026  gehalt girokonto tom 3.150,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": 315000,
+          "negativ": false,
+          "text": "3.150,00 €"
+        },
+        "id": 69,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Muster GmbH",
+        "unter": "27.11.2026 · Girokonto Tom · Gehalt 11/2026"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "tagesgeld dauerauftrag sparen  umbuchung gemeinschaftskonto −300,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": -30000,
+          "negativ": true,
+          "text": "−300,00 €"
+        },
+        "id": 58,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Tagesgeld",
+        "unter": "27.11.2026 · Gemeinschaftskonto · Dauerauftrag Sparen"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "fitnessstudio hafenkante lastschrift mitgliedsbeitrag   gemeinschaftskonto −29,90 €",
+      "treffer": {
+        "betrag": {
+          "cent": -2990,
+          "negativ": true,
+          "text": "−29,90 €"
+        },
+        "id": 57,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Fitnessstudio Hafenkante",
+        "unter": "26.11.2026 · Gemeinschaftskonto · Lastschrift Mitgliedsbeitrag"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "mobilfunk anbieter rechnung 11/2026  telefon girokonto tom −44,99 €",
+      "treffer": {
+        "betrag": {
+          "cent": -4499,
+          "negativ": true,
+          "text": "−44,99 €"
+        },
+        "id": 68,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Mobilfunk Anbieter",
+        "unter": "25.11.2026 · Girokonto Tom · Rechnung 11/2026"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "baeckerei krume bar  lebensmittel bargeld −6,40 €",
+      "treffer": {
+        "betrag": {
+          "cent": -640,
+          "negativ": true,
+          "text": "−6,40 €"
+        },
+        "id": 85,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Bäckerei Krume",
+        "unter": "24.11.2026 · Bargeld · bar"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "elektro brandt gmbh re 2026-1142 kd 5531  reparatur gemeinschaftskonto −480,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": -48000,
+          "negativ": true,
+          "text": "−480,00 €"
+        },
+        "id": 56,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Elektro Brandt GmbH",
+        "unter": "24.11.2026 · Gemeinschaftskonto · RE 2026-1142 KD 5531"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "tankstelle nord kartenzahlung  tanken girokonto tom −74,91 €",
+      "treffer": {
+        "betrag": {
+          "cent": -7491,
+          "negativ": true,
+          "text": "−74,91 €"
+        },
+        "id": 67,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Tankstelle Nord",
+        "unter": "23.11.2026 · Girokonto Tom · Kartenzahlung"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "familienkasse kindergeld 11/2026  kindergeld gemeinschaftskonto 518,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": 51800,
+          "negativ": false,
+          "text": "518,00 €"
+        },
+        "id": 55,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Familienkasse",
+        "unter": "22.11.2026 · Gemeinschaftskonto · Kindergeld 11/2026"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "wochenmarkt bar  lebensmittel bargeld −48,60 €",
+      "treffer": {
+        "betrag": {
+          "cent": -4860,
+          "negativ": true,
+          "text": "−48,60 €"
+        },
+        "id": 84,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Wochenmarkt",
+        "unter": "21.11.2026 · Bargeld · bar"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "stadtwerke abschlag strom 11/2026  strom gemeinschaftskonto −96,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": -9600,
+          "negativ": true,
+          "text": "−96,00 €"
+        },
+        "id": 54,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Stadtwerke",
+        "unter": "21.11.2026 · Gemeinschaftskonto · Abschlag Strom 11/2026"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "onlineshop wasserkocher  haushalt kreditkarte −39,95 €",
+      "treffer": {
+        "betrag": {
+          "cent": -3995,
+          "negativ": true,
+          "text": "−39,95 €"
+        },
+        "id": 79,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Onlineshop",
+        "unter": "20.11.2026 · Kreditkarte · Wasserkocher"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "spielwaren beispiel geschenk  geschenke girokonto tom −330,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": -33000,
+          "negativ": true,
+          "text": "−330,00 €"
+        },
+        "id": 66,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Spielwaren Beispiel",
+        "unter": "20.11.2026 · Girokonto Tom · Geschenk"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "kinderkleidung beispiel kartenzahlung  kinder girokonto lena −120,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": -12000,
+          "negativ": true,
+          "text": "−120,00 €"
+        },
+        "id": 73,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Kinderkleidung Beispiel",
+        "unter": "19.11.2026 · Girokonto Lena · Kartenzahlung"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "rewe markt kartenzahlung  supermarkt gemeinschaftskonto −261,40 €",
+      "treffer": {
+        "betrag": {
+          "cent": -26140,
+          "negativ": true,
+          "text": "−261,40 €"
+        },
+        "id": 53,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "REWE Markt",
+        "unter": "18.11.2026 · Gemeinschaftskonto · Kartenzahlung"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "restaurant am markt kartenzahlung  freizeit kreditkarte −100,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": -10000,
+          "negativ": true,
+          "text": "−100,00 €"
+        },
+        "id": 78,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Restaurant Am Markt",
+        "unter": "15.11.2026 · Kreditkarte · Kartenzahlung"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "beispiel ag gehalt 11/2026  gehalt girokonto lena 1.890,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": 189000,
+          "negativ": false,
+          "text": "1.890,00 €"
+        },
+        "id": 72,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Beispiel AG",
+        "unter": "15.11.2026 · Girokonto Lena · Gehalt 11/2026"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "wochenmarkt bar  lebensmittel bargeld −49,30 €",
+      "treffer": {
+        "betrag": {
+          "cent": -4930,
+          "negativ": true,
+          "text": "−49,30 €"
+        },
+        "id": 83,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Wochenmarkt",
+        "unter": "14.11.2026 · Bargeld · bar"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "kino und essen kartenzahlung  freizeit girokonto tom −46,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": -4600,
+          "negativ": true,
+          "text": "−46,00 €"
+        },
+        "id": 65,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Kino und Essen",
+        "unter": "14.11.2026 · Girokonto Tom · Kartenzahlung"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "drogerie beispiel kartenzahlung  drogerie gemeinschaftskonto −127,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": -12700,
+          "negativ": true,
+          "text": "−127,00 €"
+        },
+        "id": 52,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Drogerie Beispiel",
+        "unter": "13.11.2026 · Gemeinschaftskonto · Kartenzahlung"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "drogerie beispiel kartenzahlung  drogerie girokonto lena −80,55 €",
+      "treffer": {
+        "betrag": {
+          "cent": -8055,
+          "negativ": true,
+          "text": "−80,55 €"
+        },
+        "id": 71,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Drogerie Beispiel",
+        "unter": "12.11.2026 · Girokonto Lena · Kartenzahlung"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "rewe markt kartenzahlung  supermarkt gemeinschaftskonto −213,10 €",
+      "treffer": {
+        "betrag": {
+          "cent": -21310,
+          "negativ": true,
+          "text": "−213,10 €"
+        },
+        "id": 51,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "REWE Markt",
+        "unter": "11.11.2026 · Gemeinschaftskonto · Kartenzahlung"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "tankstelle nord kartenzahlung  tanken girokonto tom −81,30 €",
+      "treffer": {
+        "betrag": {
+          "cent": -8130,
+          "negativ": true,
+          "text": "−81,30 €"
+        },
+        "id": 64,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Tankstelle Nord",
+        "unter": "09.11.2026 · Girokonto Tom · Kartenzahlung"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "onlineshop bestellung  haushalt kreditkarte −178,27 €",
+      "treffer": {
+        "betrag": {
+          "cent": -17827,
+          "negativ": true,
+          "text": "−178,27 €"
+        },
+        "id": 77,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Onlineshop",
+        "unter": "08.11.2026 · Kreditkarte · Bestellung"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "wochenmarkt bar  lebensmittel bargeld −51,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": -5100,
+          "negativ": true,
+          "text": "−51,00 €"
+        },
+        "id": 82,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Wochenmarkt",
+        "unter": "07.11.2026 · Bargeld · bar"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "gemeinschaftskonto bargeldauszahlung  umbuchung bargeld 200,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": 20000,
+          "negativ": false,
+          "text": "200,00 €"
+        },
+        "id": 81,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Gemeinschaftskonto",
+        "unter": "06.11.2026 · Bargeld · Bargeldauszahlung"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "geldautomat bargeldauszahlung  umbuchung gemeinschaftskonto −200,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": -20000,
+          "negativ": true,
+          "text": "−200,00 €"
+        },
+        "id": 50,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Geldautomat",
+        "unter": "06.11.2026 · Gemeinschaftskonto · Bargeldauszahlung"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "gemeinschaftskonto ausgleich abrechnung 10/2026  umbuchung kreditkarte 296,47 €",
+      "treffer": {
+        "betrag": {
+          "cent": 29647,
+          "negativ": false,
+          "text": "296,47 €"
+        },
+        "id": 76,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Gemeinschaftskonto",
+        "unter": "05.11.2026 · Kreditkarte · Ausgleich Abrechnung 10/2026"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "consors finanz kreditkartenabrechnung 10/2026  umbuchung gemeinschaftskonto −296,47 €",
+      "treffer": {
+        "betrag": {
+          "cent": -29647,
+          "negativ": true,
+          "text": "−296,47 €"
+        },
+        "id": 49,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Consors Finanz",
+        "unter": "05.11.2026 · Gemeinschaftskonto · Kreditkartenabrechnung 10/2026"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "rewe markt kartenzahlung  supermarkt gemeinschaftskonto −248,55 €",
+      "treffer": {
+        "betrag": {
+          "cent": -24855,
+          "negativ": true,
+          "text": "−248,55 €"
+        },
+        "id": 48,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "REWE Markt",
+        "unter": "04.11.2026 · Gemeinschaftskonto · Kartenzahlung"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "baeckerei krume bar  lebensmittel bargeld −5,90 €",
+      "treffer": {
+        "betrag": {
+          "cent": -590,
+          "negativ": true,
+          "text": "−5,90 €"
+        },
+        "id": 80,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Bäckerei Krume",
+        "unter": "03.11.2026 · Bargeld · bar"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "kita sonnenschein beitrag 11/2026  kita und schule girokonto tom −470,20 €",
+      "treffer": {
+        "betrag": {
+          "cent": -47020,
+          "negativ": true,
+          "text": "−470,20 €"
+        },
+        "id": 63,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Kita Sonnenschein",
+        "unter": "02.11.2026 · Girokonto Tom · Beitrag 11/2026"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "gemeinschaftskonto umbuchung haushaltsgeld  umbuchung girokonto lena −1.702,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": -170200,
+          "negativ": true,
+          "text": "−1.702,00 €"
+        },
+        "id": 70,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Gemeinschaftskonto",
+        "unter": "01.11.2026 · Girokonto Lena · Umbuchung Haushaltsgeld"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "autobank muster kreditrate 11/2026  kredite und raten girokonto tom −289,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": -28900,
+          "negativ": true,
+          "text": "−289,00 €"
+        },
+        "id": 62,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Autobank Muster",
+        "unter": "01.11.2026 · Girokonto Tom · Kreditrate 11/2026"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "gemeinschaftskonto umbuchung haushaltsgeld  umbuchung girokonto tom −1.800,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": -180000,
+          "negativ": true,
+          "text": "−1.800,00 €"
+        },
+        "id": 61,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Gemeinschaftskonto",
+        "unter": "01.11.2026 · Girokonto Tom · Umbuchung Haushaltsgeld"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "versicherung muster ag beitraege 11/2026  versicherungen gemeinschaftskonto −186,40 €",
+      "treffer": {
+        "betrag": {
+          "cent": -18640,
+          "negativ": true,
+          "text": "−186,40 €"
+        },
+        "id": 47,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Versicherung Muster AG",
+        "unter": "01.11.2026 · Gemeinschaftskonto · Beiträge 11/2026"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "hausverwaltung beispiel miete 11/2026  miete gemeinschaftskonto −1.240,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": -124000,
+          "negativ": true,
+          "text": "−1.240,00 €"
+        },
+        "id": 46,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Hausverwaltung Beispiel",
+        "unter": "01.11.2026 · Gemeinschaftskonto · Miete 11/2026"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "girokonto lena umbuchung haushaltsgeld  umbuchung gemeinschaftskonto 1.702,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": 170200,
+          "negativ": false,
+          "text": "1.702,00 €"
+        },
+        "id": 45,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Girokonto Lena",
+        "unter": "01.11.2026 · Gemeinschaftskonto · Umbuchung Haushaltsgeld"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "girokonto tom umbuchung haushaltsgeld  umbuchung gemeinschaftskonto 1.800,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": 180000,
+          "negativ": false,
+          "text": "1.800,00 €"
+        },
+        "id": 44,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Girokonto Tom",
+        "unter": "01.11.2026 · Gemeinschaftskonto · Umbuchung Haushaltsgeld"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "sportverein beispiel jahresbeitrag  freizeit girokonto tom −160,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": -16000,
+          "negativ": true,
+          "text": "−160,00 €"
+        },
+        "id": 25,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Sportverein Beispiel",
+        "unter": "30.10.2026 · Girokonto Tom · Jahresbeitrag"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "zeitung digital abo 10/2026  abos gemeinschaftskonto −46,99 €",
+      "treffer": {
+        "betrag": {
+          "cent": -4699,
+          "negativ": true,
+          "text": "−46,99 €"
+        },
+        "id": 16,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Zeitung digital",
+        "unter": "30.10.2026 · Gemeinschaftskonto · Abo 10/2026"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "friseur bar  persoenliches bargeld −88,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": -8800,
+          "negativ": true,
+          "text": "−88,00 €"
+        },
+        "id": 43,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Friseur",
+        "unter": "29.10.2026 · Bargeld · bar"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "gemeinschaftskonto dauerauftrag sparen  umbuchung tagesgeld 300,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": 30000,
+          "negativ": false,
+          "text": "300,00 €"
+        },
+        "id": 32,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Gemeinschaftskonto",
+        "unter": "27.10.2026 · Tagesgeld · Dauerauftrag Sparen"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "muster gmbh gehalt 10/2026  gehalt girokonto tom 3.150,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": 315000,
+          "negativ": false,
+          "text": "3.150,00 €"
+        },
+        "id": 24,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Muster GmbH",
+        "unter": "27.10.2026 · Girokonto Tom · Gehalt 10/2026"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "tagesgeld dauerauftrag sparen  umbuchung gemeinschaftskonto −300,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": -30000,
+          "negativ": true,
+          "text": "−300,00 €"
+        },
+        "id": 15,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Tagesgeld",
+        "unter": "27.10.2026 · Gemeinschaftskonto · Dauerauftrag Sparen"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "tankstelle nord kartenzahlung  tanken girokonto tom −76,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": -7600,
+          "negativ": true,
+          "text": "−76,00 €"
+        },
+        "id": 23,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Tankstelle Nord",
+        "unter": "26.10.2026 · Girokonto Tom · Kartenzahlung"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "mobilfunk anbieter rechnung 10/2026  telefon girokonto tom −39,99 €",
+      "treffer": {
+        "betrag": {
+          "cent": -3999,
+          "negativ": true,
+          "text": "−39,99 €"
+        },
+        "id": 22,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Mobilfunk Anbieter",
+        "unter": "25.10.2026 · Girokonto Tom · Rechnung 10/2026"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "rewe markt kartenzahlung  supermarkt gemeinschaftskonto −246,12 €",
+      "treffer": {
+        "betrag": {
+          "cent": -24612,
+          "negativ": true,
+          "text": "−246,12 €"
+        },
+        "id": 14,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "REWE Markt",
+        "unter": "25.10.2026 · Gemeinschaftskonto · Kartenzahlung"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "wochenmarkt bar  lebensmittel bargeld −52,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": -5200,
+          "negativ": true,
+          "text": "−52,00 €"
+        },
+        "id": 42,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Wochenmarkt",
+        "unter": "24.10.2026 · Bargeld · bar"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "restaurant am markt kartenzahlung  freizeit kreditkarte −80,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": -8000,
+          "negativ": true,
+          "text": "−80,00 €"
+        },
+        "id": 36,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Restaurant Am Markt",
+        "unter": "23.10.2026 · Kreditkarte · Kartenzahlung"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "familienkasse kindergeld 10/2026  kindergeld gemeinschaftskonto 518,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": 51800,
+          "negativ": false,
+          "text": "518,00 €"
+        },
+        "id": 13,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Familienkasse",
+        "unter": "22.10.2026 · Gemeinschaftskonto · Kindergeld 10/2026"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "stadtwerke abschlag strom 10/2026  strom gemeinschaftskonto −96,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": -9600,
+          "negativ": true,
+          "text": "−96,00 €"
+        },
+        "id": 12,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Stadtwerke",
+        "unter": "21.10.2026 · Gemeinschaftskonto · Abschlag Strom 10/2026"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "beispiel gmbh honorar kurs oktober  nebenverdienst girokonto lena 200,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": 20000,
+          "negativ": false,
+          "text": "200,00 €"
+        },
+        "id": 30,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Beispiel GmbH",
+        "unter": "20.10.2026 · Girokonto Lena · Honorar Kurs Oktober"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "kino und essen kartenzahlung  freizeit girokonto tom −120,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": -12000,
+          "negativ": true,
+          "text": "−120,00 €"
+        },
+        "id": 21,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Kino und Essen",
+        "unter": "19.10.2026 · Girokonto Tom · Kartenzahlung"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "eisdiele bar  freizeit bargeld −11,80 €",
+      "treffer": {
+        "betrag": {
+          "cent": -1180,
+          "negativ": true,
+          "text": "−11,80 €"
+        },
+        "id": 41,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Eisdiele",
+        "unter": "18.10.2026 · Bargeld · bar"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "rewe markt kartenzahlung  supermarkt gemeinschaftskonto −312,77 €",
+      "treffer": {
+        "betrag": {
+          "cent": -31277,
+          "negativ": true,
+          "text": "−312,77 €"
+        },
+        "id": 11,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "REWE Markt",
+        "unter": "18.10.2026 · Gemeinschaftskonto · Kartenzahlung"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "baeckerei krume bar  lebensmittel bargeld −7,20 €",
+      "treffer": {
+        "betrag": {
+          "cent": -720,
+          "negativ": true,
+          "text": "−7,20 €"
+        },
+        "id": 40,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Bäckerei Krume",
+        "unter": "17.10.2026 · Bargeld · bar"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "buchhandlung beispiel kartenzahlung  freizeit kreditkarte −96,47 €",
+      "treffer": {
+        "betrag": {
+          "cent": -9647,
+          "negativ": true,
+          "text": "−96,47 €"
+        },
+        "id": 35,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Buchhandlung Beispiel",
+        "unter": "17.10.2026 · Kreditkarte · Kartenzahlung"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "schuhhaus beispiel kinderschuhe  kinder girokonto lena −100,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": -10000,
+          "negativ": true,
+          "text": "−100,00 €"
+        },
+        "id": 29,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Schuhhaus Beispiel",
+        "unter": "16.10.2026 · Girokonto Lena · Kinderschuhe"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "beispiel ag gehalt 10/2026  gehalt girokonto lena 1.890,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": 189000,
+          "negativ": false,
+          "text": "1.890,00 €"
+        },
+        "id": 28,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Beispiel AG",
+        "unter": "15.10.2026 · Girokonto Lena · Gehalt 10/2026"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "drogerie beispiel kartenzahlung  drogerie gemeinschaftskonto −91,30 €",
+      "treffer": {
+        "betrag": {
+          "cent": -9130,
+          "negativ": true,
+          "text": "−91,30 €"
+        },
+        "id": 10,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Drogerie Beispiel",
+        "unter": "14.10.2026 · Gemeinschaftskonto · Kartenzahlung"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "tankstelle nord kartenzahlung  tanken girokonto tom −84,96 €",
+      "treffer": {
+        "betrag": {
+          "cent": -8496,
+          "negativ": true,
+          "text": "−84,96 €"
+        },
+        "id": 20,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Tankstelle Nord",
+        "unter": "12.10.2026 · Girokonto Tom · Kartenzahlung"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "rewe markt kartenzahlung  supermarkt gemeinschaftskonto −281,45 €",
+      "treffer": {
+        "betrag": {
+          "cent": -28145,
+          "negativ": true,
+          "text": "−281,45 €"
+        },
+        "id": 9,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "REWE Markt",
+        "unter": "11.10.2026 · Gemeinschaftskonto · Kartenzahlung"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "wochenmarkt bar  lebensmittel bargeld −45,90 €",
+      "treffer": {
+        "betrag": {
+          "cent": -4590,
+          "negativ": true,
+          "text": "−45,90 €"
+        },
+        "id": 39,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Wochenmarkt",
+        "unter": "10.10.2026 · Bargeld · bar"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "onlineshop bestellung  haushalt kreditkarte −120,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": -12000,
+          "negativ": true,
+          "text": "−120,00 €"
+        },
+        "id": 34,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Onlineshop",
+        "unter": "09.10.2026 · Kreditkarte · Bestellung"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "drogerie beispiel kartenzahlung  drogerie girokonto lena −69,30 €",
+      "treffer": {
+        "betrag": {
+          "cent": -6930,
+          "negativ": true,
+          "text": "−69,30 €"
+        },
+        "id": 27,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Drogerie Beispiel",
+        "unter": "08.10.2026 · Girokonto Lena · Kartenzahlung"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "gemeinschaftskonto bargeldauszahlung  umbuchung bargeld 200,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": 20000,
+          "negativ": false,
+          "text": "200,00 €"
+        },
+        "id": 38,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Gemeinschaftskonto",
+        "unter": "06.10.2026 · Bargeld · Bargeldauszahlung"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "geldautomat bargeldauszahlung  umbuchung gemeinschaftskonto −200,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": -20000,
+          "negativ": true,
+          "text": "−200,00 €"
+        },
+        "id": 8,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Geldautomat",
+        "unter": "06.10.2026 · Gemeinschaftskonto · Bargeldauszahlung"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "gemeinschaftskonto ausgleich abrechnung 09/2026  umbuchung kreditkarte 402,18 €",
+      "treffer": {
+        "betrag": {
+          "cent": 40218,
+          "negativ": false,
+          "text": "402,18 €"
+        },
+        "id": 33,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Gemeinschaftskonto",
+        "unter": "05.10.2026 · Kreditkarte · Ausgleich Abrechnung 09/2026"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "gemeinschaftskonto ruecklagen urlaub und kfz  umbuchung tagesgeld 135,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": 13500,
+          "negativ": false,
+          "text": "135,00 €"
+        },
+        "id": 31,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Gemeinschaftskonto",
+        "unter": "05.10.2026 · Tagesgeld · Rücklagen Urlaub und Kfz"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "tagesgeld ruecklagen urlaub und kfz  umbuchung gemeinschaftskonto −135,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": -13500,
+          "negativ": true,
+          "text": "−135,00 €"
+        },
+        "id": 7,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Tagesgeld",
+        "unter": "05.10.2026 · Gemeinschaftskonto · Rücklagen Urlaub und Kfz"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "consors finanz kreditkartenabrechnung 09/2026  umbuchung gemeinschaftskonto −402,18 €",
+      "treffer": {
+        "betrag": {
+          "cent": -40218,
+          "negativ": true,
+          "text": "−402,18 €"
+        },
+        "id": 6,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Consors Finanz",
+        "unter": "05.10.2026 · Gemeinschaftskonto · Kreditkartenabrechnung 09/2026"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "rewe markt kartenzahlung  supermarkt gemeinschaftskonto −234,88 €",
+      "treffer": {
+        "betrag": {
+          "cent": -23488,
+          "negativ": true,
+          "text": "−234,88 €"
+        },
+        "id": 5,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "REWE Markt",
+        "unter": "04.10.2026 · Gemeinschaftskonto · Kartenzahlung"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "baeckerei krume bar  lebensmittel bargeld −6,40 €",
+      "treffer": {
+        "betrag": {
+          "cent": -640,
+          "negativ": true,
+          "text": "−6,40 €"
+        },
+        "id": 37,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Bäckerei Krume",
+        "unter": "03.10.2026 · Bargeld · bar"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "kita sonnenschein beitrag 10/2026  kita und schule girokonto tom −470,20 €",
+      "treffer": {
+        "betrag": {
+          "cent": -47020,
+          "negativ": true,
+          "text": "−470,20 €"
+        },
+        "id": 19,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Kita Sonnenschein",
+        "unter": "02.10.2026 · Girokonto Tom · Beitrag 10/2026"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "gemeinschaftskonto umbuchung haushaltsgeld  umbuchung girokonto lena −1.702,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": -170200,
+          "negativ": true,
+          "text": "−1.702,00 €"
+        },
+        "id": 26,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Gemeinschaftskonto",
+        "unter": "01.10.2026 · Girokonto Lena · Umbuchung Haushaltsgeld"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "autobank muster kreditrate 10/2026  kredite und raten girokonto tom −289,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": -28900,
+          "negativ": true,
+          "text": "−289,00 €"
+        },
+        "id": 18,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Autobank Muster",
+        "unter": "01.10.2026 · Girokonto Tom · Kreditrate 10/2026"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "gemeinschaftskonto umbuchung haushaltsgeld  umbuchung girokonto tom −1.800,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": -180000,
+          "negativ": true,
+          "text": "−1.800,00 €"
+        },
+        "id": 17,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Gemeinschaftskonto",
+        "unter": "01.10.2026 · Girokonto Tom · Umbuchung Haushaltsgeld"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "versicherung muster ag beitraege 10/2026  versicherungen gemeinschaftskonto −186,40 €",
+      "treffer": {
+        "betrag": {
+          "cent": -18640,
+          "negativ": true,
+          "text": "−186,40 €"
+        },
+        "id": 4,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Versicherung Muster AG",
+        "unter": "01.10.2026 · Gemeinschaftskonto · Beiträge 10/2026"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "hausverwaltung beispiel miete 10/2026  miete gemeinschaftskonto −1.240,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": -124000,
+          "negativ": true,
+          "text": "−1.240,00 €"
+        },
+        "id": 3,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Hausverwaltung Beispiel",
+        "unter": "01.10.2026 · Gemeinschaftskonto · Miete 10/2026"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "girokonto lena umbuchung haushaltsgeld  umbuchung gemeinschaftskonto 1.702,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": 170200,
+          "negativ": false,
+          "text": "1.702,00 €"
+        },
+        "id": 2,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Girokonto Lena",
+        "unter": "01.10.2026 · Gemeinschaftskonto · Umbuchung Haushaltsgeld"
+      }
+    },
+    {
+      "gruppe": "Buchungen",
+      "text": "girokonto tom umbuchung haushaltsgeld  umbuchung gemeinschaftskonto 1.800,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": 180000,
+          "negativ": false,
+          "text": "1.800,00 €"
+        },
+        "id": 1,
+        "reiter": "buchungen",
+        "seite": "geld",
+        "titel": "Girokonto Tom",
+        "unter": "01.10.2026 · Gemeinschaftskonto · Umbuchung Haushaltsgeld"
+      }
+    },
+    {
+      "gruppe": "Gegenstände",
+      "text": "sofa lindholm 3-sitzer moebelhaus nordwerk lh-2026-0815  sofa lindholm 3-sitzer 899,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": 89900,
+          "negativ": false,
+          "text": "899,00 €"
+        },
+        "id": 6,
+        "reiter": "gegenstaende",
+        "seite": "besitz",
+        "titel": "Sofa Lindholm 3-Sitzer",
+        "unter": "Möbelhaus Nordwerk · gekauft 23.11.2026"
+      }
+    },
+    {
+      "gruppe": "Gegenstände",
+      "text": "wasserkocher onlineshop wk-2026-004711  wasserkocher 39,95 €",
+      "treffer": {
+        "betrag": {
+          "cent": 3995,
+          "negativ": false,
+          "text": "39,95 €"
+        },
+        "id": 5,
+        "reiter": "gegenstaende",
+        "seite": "besitz",
+        "titel": "Wasserkocher",
+        "unter": "Onlineshop · gekauft 20.11.2026"
+      }
+    },
+    {
+      "gruppe": "Gegenstände",
+      "text": "kopfhoerer funk onlineshop   kopfhoerer funk 178,27 €",
+      "treffer": {
+        "betrag": {
+          "cent": 17827,
+          "negativ": false,
+          "text": "178,27 €"
+        },
+        "id": 4,
+        "reiter": "gegenstaende",
+        "seite": "besitz",
+        "titel": "Kopfhörer Funk",
+        "unter": "Onlineshop · gekauft 08.11.2026"
+      }
+    },
+    {
+      "gruppe": "Gegenstände",
+      "text": "kinderfahrrad 20 zoll fahrradladen speiche   kinderfahrrad 20 zoll 279,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": 27900,
+          "negativ": false,
+          "text": "279,00 €"
+        },
+        "id": 3,
+        "reiter": "gegenstaende",
+        "seite": "besitz",
+        "titel": "Kinderfahrrad 20 Zoll",
+        "unter": "Fahrradladen Speiche · gekauft 18.04.2026"
+      }
+    },
+    {
+      "gruppe": "Gegenstände",
+      "text": "waschmaschine frontlader 8 kg elektromarkt hafenstadt wm-8-330271  waschmaschine frontlader 8 kg 599,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": 59900,
+          "negativ": false,
+          "text": "599,00 €"
+        },
+        "id": 2,
+        "reiter": "gegenstaende",
+        "seite": "besitz",
+        "titel": "Waschmaschine Frontlader 8 kg",
+        "unter": "Elektromarkt Hafenstadt · gekauft 12.03.2026"
+      }
+    },
+    {
+      "gruppe": "Gegenstände",
+      "text": "kaffeemaschine onlineshop   kaffeemaschine 189,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": 18900,
+          "negativ": false,
+          "text": "189,00 €"
+        },
+        "id": 1,
+        "reiter": "gegenstaende",
+        "seite": "besitz",
+        "titel": "Kaffeemaschine",
+        "unter": "Onlineshop · gekauft 02.02.2025"
+      }
+    },
+    {
+      "gruppe": "Dokumente",
+      "text": "rechnung druckerei nordlicht.pdf unbekannt art noch offen druckerei nordlicht · musterweg 12 · 30000 beispielstadt\nrechnung nr. 2026-118 vom 29.11.2026\n500 visitenkarten, beidseitig 120,00 €\numsatzsteuer 19 % 22,80 €\nrechnungsbetrag 142,80 €\nzahlbar bis 13.12.2026 ohne abzug.\n",
+      "treffer": {
+        "betrag": null,
+        "id": 3,
+        "reiter": "belege",
+        "seite": "besitz",
+        "titel": "Rechnung Druckerei Nordlicht.pdf",
+        "unter": "Art noch offen · 29.11.2026"
+      }
+    },
+    {
+      "gruppe": "Dokumente",
+      "text": "garantieschein wasserkocher.pdf garantieschein garantieschein elektrohaus beispiel · musterweg 5 · 30000 beispielstadt\ngarantieschein\nwasserkocher modell quelle 1,7 l\nseriennummer wk-2026-004711\nkaufdatum 27.11.2026\nherstellergarantie 3 jahre ab kaufdatum\nbitte zusammen mit dem kassenbon aufbewahren.\n",
+      "treffer": {
+        "betrag": null,
+        "id": 2,
+        "reiter": "belege",
+        "seite": "besitz",
+        "titel": "Garantieschein Wasserkocher.pdf",
+        "unter": "Garantieschein · 27.11.2026"
+      }
+    },
+    {
+      "gruppe": "Dokumente",
+      "text": "kreditkarte-2026-11.pdf kontoauszug kontoauszug ",
+      "treffer": {
+        "betrag": null,
+        "id": 1,
+        "reiter": "belege",
+        "seite": "besitz",
+        "titel": "Kreditkarte-2026-11.pdf",
+        "unter": "Kontoauszug · 21.11.2026"
+      }
+    },
+    {
+      "gruppe": "Konten",
+      "text": "gemeinschaftskonto sparkasse de00 2505 0180 0000 1111 01 de00250501800000111101",
+      "treffer": {
+        "betrag": null,
+        "id": 1,
+        "reiter": "konten",
+        "seite": "geld",
+        "titel": "Gemeinschaftskonto",
+        "unter": "Sparkasse"
+      }
+    },
+    {
+      "gruppe": "Konten",
+      "text": "girokonto tom dkb de00 1203 0000 0000 2222 02 de00120300000000222202",
+      "treffer": {
+        "betrag": null,
+        "id": 2,
+        "reiter": "konten",
+        "seite": "geld",
+        "titel": "Girokonto Tom",
+        "unter": "DKB"
+      }
+    },
+    {
+      "gruppe": "Konten",
+      "text": "girokonto lena commerzbank de00 2504 0066 0000 3333 03 de00250400660000333303",
+      "treffer": {
+        "betrag": null,
+        "id": 3,
+        "reiter": "konten",
+        "seite": "geld",
+        "titel": "Girokonto Lena",
+        "unter": "Commerzbank"
+      }
+    },
+    {
+      "gruppe": "Konten",
+      "text": "tagesgeld openbank es00 0073 0100 5000 4444 0404 es0000730100500044440404",
+      "treffer": {
+        "betrag": null,
+        "id": 4,
+        "reiter": "konten",
+        "seite": "geld",
+        "titel": "Tagesgeld",
+        "unter": "Openbank"
+      }
+    },
+    {
+      "gruppe": "Konten",
+      "text": "kreditkarte consors finanz de00 7603 0080 0000 5555 05 de00760300800000555505",
+      "treffer": {
+        "betrag": null,
+        "id": 5,
+        "reiter": "konten",
+        "seite": "geld",
+        "titel": "Kreditkarte",
+        "unter": "Consors Finanz"
+      }
+    },
+    {
+      "gruppe": "Konten",
+      "text": "bargeld kasse zu hause  ",
+      "treffer": {
+        "betrag": null,
+        "id": 6,
+        "reiter": "konten",
+        "seite": "geld",
+        "titel": "Bargeld",
+        "unter": "Kasse zu Hause"
+      }
+    },
+    {
+      "gruppe": "Zähler",
+      "text": "strom wohnung 1esy 0012 3456 stadtwerke strom zaehler",
+      "treffer": {
+        "betrag": null,
+        "id": 1,
+        "reiter": "energie",
+        "seite": "besitz",
+        "titel": "Strom Wohnung",
+        "unter": "Strom · 1ESY 0012 3456 · Stadtwerke"
+      }
+    }
+  ],
   "vorschau_ansicht": {
     "bereiche": [
       {
@@ -42420,7 +45522,7 @@
             "text": "Anders lösen"
           }
         ],
-        "aufgabe_id": 4,
+        "aufgabe_id": 5,
         "grund": "Kreditrate Auto 289,00 € (01.12.) und Kita 470,20 € (02.12.) treffen auf 612,40 € Guthaben.",
         "konto_id": 2,
         "termin": "spätestens Dienstag, 01.12.2026 – die Bank braucht einen Bankarbeitstag",
@@ -42551,7 +45653,7 @@
   },
   "zu_erledigen": {
     "alle_zeigen": null,
-    "anzahl": 4,
+    "anzahl": 5,
     "aufgaben": [
       {
         "antworten": [
@@ -42567,7 +45669,7 @@
         "art": "plan.engpass",
         "etikett": "Engpass",
         "faellig": "bis 01.12.",
-        "id": 4,
+        "id": 5,
         "sprung": {
           "id": 2,
           "reiter": "konten",
@@ -42580,6 +45682,29 @@
         "ueberfaellig": false,
         "von_selbst": false,
         "wichtig": true
+      },
+      {
+        "antworten": [
+          {
+            "kennung": "behalten",
+            "text": "Behalten"
+          },
+          {
+            "kennung": "zurueck",
+            "text": "Rückgabe vormerken"
+          }
+        ],
+        "art": "besitz.frist",
+        "etikett": "Rückfrage",
+        "faellig": "bis 04.12.",
+        "id": 6,
+        "sprung": null,
+        "text": "Online gekauft, übergeben am 20.11.2026. Bis 04.12.2026 lässt es sich ohne Angabe von Gründen zurückgeben.",
+        "titel": "„Wasserkocher“ behalten? Rückgabe bis 04.12.",
+        "ton": "info",
+        "ueberfaellig": false,
+        "von_selbst": false,
+        "wichtig": false
       },
       {
         "antworten": [],
@@ -42630,7 +45755,7 @@
         "art": "eingang.dokumentart",
         "etikett": "Rückfrage",
         "faellig": null,
-        "id": 3,
+        "id": 4,
         "sprung": {
           "id": 3,
           "reiter": null,
@@ -42654,7 +45779,7 @@
         "art": "erfassen.auszug_fehlt",
         "etikett": "Nachweis fehlt",
         "faellig": null,
-        "id": 5,
+        "id": 7,
         "sprung": {
           "id": null,
           "reiter": null,
@@ -42671,7 +45796,7 @@
     ],
     "leer": "Noch nichts zu entscheiden.",
     "sofort_sichtbar": 6,
-    "titel": "4 Entscheidungen",
+    "titel": "5 Entscheidungen",
     "wichtige": 1
   }
 }
