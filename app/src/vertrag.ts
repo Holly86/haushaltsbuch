@@ -24,6 +24,8 @@ export interface Kennzahl {
   titel: string;
   betrag: BetragAnzeige;
   rechenweg: RechenZeile[];
+  /** Kurze Erläuterung unter der Zahl, z. B. „bis Gehalt am 15.12.“ (AP5). Fehlt meist. */
+  untertitel?: string;
 }
 
 export interface KontoZeile {

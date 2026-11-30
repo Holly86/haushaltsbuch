@@ -49,6 +49,20 @@ pub fn starten() {
             // ── AP4 Aufgaben und Erfassen ──
 
             // ── AP5 Plan und Liquidität ──
+            befehle::plan::plan_monatsblatt,
+            befehle::plan::plan_posten,
+            befehle::plan::plan_posten_speichern,
+            befehle::plan::plan_posten_loeschen,
+            befehle::plan::plan_betrag_frage,
+            befehle::plan::plan_betrag_aendern,
+            befehle::plan::plan_ausnahme_setzen,
+            befehle::plan::plan_ausnahme_entfernen,
+            befehle::plan::plan_ausnahme_uebernehmen,
+            befehle::plan::plan_buchungen,
+            befehle::plan::plan_zuordnen,
+            befehle::plan::plan_loesen,
+            befehle::plan::vorschau_ansicht,
+            befehle::plan::plan_engpass_beantworten,
         ])
         .build(tauri::generate_context!())
         .expect("Das Programmfenster konnte nicht gestartet werden.");

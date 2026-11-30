@@ -29,6 +29,9 @@ pub struct Kennzahl {
     pub titel: String,
     pub betrag: BetragAnzeige,
     pub rechenweg: Vec<RechenZeile>,
+    /// Kurze Erläuterung unter der Zahl, z. B. „bis Gehalt am 15.12.“ (AP5). Meist leer.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub untertitel: Option<String>,
 }
 
 /// Kontostand am Ende des Stichtags: Anfangssaldo + alle Umsätze bis einschließlich Stichtag,
@@ -72,6 +75,7 @@ pub fn kontostand(h: &Haushalt, konto_id: i64, stichtag: Tag) -> Ergebnis<Kennza
         titel: name,
         betrag: (anfang + summe).into(),
         rechenweg,
+        untertitel: None,
     })
 }
 
@@ -98,5 +102,6 @@ pub fn auf_allen_konten(h: &Haushalt, stichtag: Tag) -> Ergebnis<Kennzahl> {
         titel: "Auf allen Konten".into(),
         betrag: summe.into(),
         rechenweg,
+        untertitel: None,
     })
 }
