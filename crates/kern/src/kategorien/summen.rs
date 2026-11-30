@@ -325,6 +325,7 @@ fn richtungssumme(a: &Auswahl, f: &Filter, einnahmen: bool) -> Kennzahl {
     }
     let titel = if einnahmen { "Einnahmen" } else { "Ausgaben" };
     Kennzahl {
+        untertitel: None,
         schluessel: format!(
             "{}:{}{}",
             if einnahmen { "einnahmen" } else { "ausgaben" },
@@ -416,6 +417,7 @@ pub(crate) fn je_kategorie_aus(a: &Auswahl, f: &Filter) -> Vec<KategorieSumme> {
                     .unwrap_or_else(|| "ausgabe".into()),
                 anzahl: anzahl.len(),
                 kennzahl: Kennzahl {
+                    untertitel: None,
                     schluessel: format!(
                         "kategorie:{name_im_schluessel}:{}{}",
                         f.zeitraum_name(),

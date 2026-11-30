@@ -994,7 +994,8 @@ fn beispielhaushalt_plan_und_ist_fuer_oktober_und_november_stimmig() {
             .flat_map(|g| &g.zeilen)
             .all(|z| z.name != "Sportverein (jährlich)")
     );
-    assert_eq!(blatt_zeile(&nov, "Lebensmittel").stand, "91 % verbraucht");
+    // 92 %: die vorgemerkte Bäckerei vom 30.11. ordnet eine Regel (AP3) den Lebensmitteln zu.
+    assert_eq!(blatt_zeile(&nov, "Lebensmittel").stand, "92 % verbraucht");
     assert_eq!(blatt_zeile(&nov, "Haushaltsgeld Tom").stand, "erledigt");
     // Summen: Gruppe = Summe ihrer Zeilen; übrig = Einnahmen − fest − Budgets.
     for g in &nov.gruppen {
@@ -1016,7 +1017,7 @@ fn beispielhaushalt_plan_und_ist_fuer_oktober_und_november_stimmig() {
         nov.uebrig_ist.cent,
         summe("einnahmen").ist.cent - summe("fest").ist.cent - summe("budget").ist.cent
     );
-    assert_eq!(nov.uebrig_ist.text, "2.193,04 €");
+    assert_eq!(nov.uebrig_ist.text, "2.188,24 €"); // inkl. Bäckerei 4,80 € (Regel, s. o.)
 
     // Dezember: Jahreszahlung, Betragsänderung bei Lena, neuer Termin bei Tom.
     let dez = blatt::monatsblatt(&h, monat("2026-12"), heute).unwrap();
@@ -1043,7 +1044,7 @@ fn beispielhaushalt_plan_und_ist_fuer_oktober_und_november_stimmig() {
     assert_eq!(hinter.zugeordnet[0].betrag.text, "−1.240,00 €");
     let lm = blatt_zeile(&nov, "Lebensmittel");
     let hinter = blatt::buchungen(&h, lm.posten_id, monat("2026-11"), heute).unwrap();
-    assert_eq!(hinter.zugeordnet.len(), 4);
+    assert_eq!(hinter.zugeordnet.len(), 5); // 4× REWE + Bäckerei (Regel)
     assert_eq!(hinter.ist.text, lm.ist.unwrap().text);
 }
 

@@ -586,16 +586,16 @@ mod tests {
         .unwrap();
         h.conn
             .execute_batch(
-                "INSERT INTO kategorie(id, name, kennung) VALUES (10, 'Essen und Trinken', 'lebensmittel');
-                 INSERT INTO kategorie(id, name, eltern_id) VALUES (11, 'Bäcker', 10);
-                 INSERT INTO kategorie(id, name) VALUES (20, 'Freizeit');",
+                "INSERT INTO kategorie(id, name, kennung) VALUES (9010, 'Essen und Trinken', 'test_essen');
+                 INSERT INTO kategorie(id, name, eltern_id) VALUES (9011, 'Bäcker', 9010);
+                 INSERT INTO kategorie(id, name) VALUES (9020, 'Test-Freizeit');",
             )
             .unwrap();
         let budget = posten_anlegen(
             &h,
             &NeuerPlanposten {
                 art: Art::Budget,
-                kategorie_id: Some(10),
+                kategorie_id: Some(9010),
                 ..NeuerPlanposten::monatlich(
                     "Lebensmittel",
                     konto,
@@ -629,11 +629,11 @@ mod tests {
                 )
                 .unwrap();
         };
-        buchen(-1000, Some(10), None); // Kategorie selbst
-        buchen(-200, Some(11), None); // Unterkategorie
-        buchen(-4000, Some(20), None); // andere Kategorie
+        buchen(-1000, Some(9010), None); // Kategorie selbst
+        buchen(-200, Some(9011), None); // Unterkategorie
+        buchen(-4000, Some(9020), None); // andere Kategorie
         buchen(-30, None, Some("essen und trinken")); // alter Text, noch ohne Nummer
-        buchen(-5000, Some(20), Some("Essen und Trinken")); // Nummer geht vor Text
+        buchen(-5000, Some(9020), Some("Essen und Trinken")); // Nummer geht vor Text
         let p = posten_laden(&h, budget).unwrap();
         let monat = Monat::lesen("2026-11").unwrap();
         assert_eq!(budget_ist(&h, &p, monat).unwrap().ist.als_cent(), 1230);
