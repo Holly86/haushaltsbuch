@@ -122,6 +122,83 @@ pub const DEFINITIONEN: &[Definition] = &[
     // ── P4 Besitz und Energie ──
 
     // ── P5 KI und Automatik ──
+    Definition {
+        schluessel: "ki.aktiv",
+        titel: "KI verwenden",
+        hinweis: "„ja“ oder „nein“. Ohne KI rechnet alles weiter; Unklares wird zur Rückfrage.",
+        standard: "nein",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "ki.adresse",
+        titel: "Adresse des KI-Anbieters",
+        hinweis: "Basis-Adresse einer OpenAI-kompatiblen Schnittstelle, z. B. https://api.openai.com/v1.",
+        standard: "https://api.openai.com/v1",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "ki.modell",
+        titel: "KI-Modell",
+        hinweis: "Name des Modells beim Anbieter. Ohne Modell bleibt die KI aus.",
+        standard: "",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "ki.zeitlimit_sekunden",
+        titel: "KI: höchstens warten",
+        hinweis: "Sekunden, nach denen ein Auftrag abgebrochen wird.",
+        standard: "60",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "ki.monatsbudget_cent",
+        titel: "KI-Monatsbudget",
+        hinweis: "In Cent. Ist es erreicht, geht kein Auftrag mehr hinaus; Unklares wird zur Rückfrage.",
+        standard: "500",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "ki.preis_eingabe_cent_je_million",
+        titel: "KI-Preis Eingabe",
+        hinweis: "Cent je 1 Million Token Eingabe (Preisliste des Anbieters). Daraus werden die Kosten je Auftrag geschätzt.",
+        standard: "50",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "ki.preis_ausgabe_cent_je_million",
+        titel: "KI-Preis Ausgabe",
+        hinweis: "Cent je 1 Million Token Ausgabe (Preisliste des Anbieters).",
+        standard: "200",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "ki.voreinstellung",
+        titel: "KI: Voreinstellung der Automatik",
+        hinweis: "„vorsichtig“, „ausgewogen“ oder „mutig“. Einzelne Aktionen lassen sich abweichend einstellen.",
+        standard: "ausgewogen",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "ki.schwaerzen_fallback",
+        titel: "Wenn das Schwärzen nicht sicher gelingt",
+        hinweis: "„abbrechen“ (Rückfrage, von Hand bearbeiten), „ungeschwaerzt“ (trotzdem senden, im Protokoll vermerkt) oder „nicht_verarbeiten“ (nur ablegen).",
+        standard: "abbrechen",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "ki.anschrift",
+        titel: "Eigene Anschrift (wird geschwärzt)",
+        hinweis: "Straße mit Hausnummer, Postleitzahl und Ort – je Zeile ein Teil. Wird vor dem Senden durch einen Platzhalter ersetzt.",
+        standard: "",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "ki.schwaerzen_begriffe",
+        titel: "Weitere Begriffe schwärzen",
+        hinweis: "Je Zeile ein Begriff, z. B. Steuer-ID, Kundennummer, Geburtsdatum, Name eines Kindes.",
+        standard: "",
+        geheim: false,
+    },
 ];
 
 pub fn definition(schluessel: &str) -> Ergebnis<&'static Definition> {

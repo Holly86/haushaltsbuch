@@ -18823,6 +18823,438 @@
       "wertstellung": null
     }
   },
+  "ki_ansicht": {
+    "aktionen": [
+      {
+        "abweichend": false,
+        "angeschlossen": true,
+        "auffaellig": false,
+        "automatisch": 31,
+        "einstellung": "automatisch ab 90 %",
+        "gefragt": 6,
+        "kennung": "dokumentart",
+        "korrigiert": 2,
+        "modus": "automatisch",
+        "prozent": 90,
+        "titel": "Dokumentart erkennen"
+      },
+      {
+        "abweichend": false,
+        "angeschlossen": true,
+        "auffaellig": false,
+        "automatisch": 412,
+        "einstellung": "automatisch ab 90 %",
+        "gefragt": 37,
+        "kennung": "kategorie",
+        "korrigiert": 9,
+        "modus": "automatisch",
+        "prozent": 90,
+        "titel": "Kategorie vergeben"
+      },
+      {
+        "abweichend": false,
+        "angeschlossen": false,
+        "auffaellig": false,
+        "automatisch": 0,
+        "einstellung": "automatisch ab 90 %",
+        "gefragt": 0,
+        "kennung": "zahlung_verknuepfen",
+        "korrigiert": 0,
+        "modus": "automatisch",
+        "prozent": 90,
+        "titel": "Zahlung mit Beleg verknüpfen"
+      },
+      {
+        "abweichend": false,
+        "angeschlossen": false,
+        "auffaellig": false,
+        "automatisch": 0,
+        "einstellung": "automatisch ab 90 %",
+        "gefragt": 0,
+        "kennung": "kauf_anlegen",
+        "korrigiert": 0,
+        "modus": "automatisch",
+        "prozent": 90,
+        "titel": "Kauf und Fristen anlegen"
+      },
+      {
+        "abweichend": false,
+        "angeschlossen": false,
+        "auffaellig": false,
+        "automatisch": 0,
+        "einstellung": "automatisch ab 90 %",
+        "gefragt": 0,
+        "kennung": "bargeld",
+        "korrigiert": 0,
+        "modus": "automatisch",
+        "prozent": 90,
+        "titel": "Bargeld-Ausgabe erfassen"
+      },
+      {
+        "abweichend": false,
+        "angeschlossen": false,
+        "auffaellig": false,
+        "automatisch": 0,
+        "einstellung": "automatisch ab 90 %",
+        "gefragt": 0,
+        "kennung": "garantieschein",
+        "korrigiert": 0,
+        "modus": "automatisch",
+        "prozent": 90,
+        "titel": "Garantieschein zuordnen"
+      },
+      {
+        "abweichend": false,
+        "angeschlossen": false,
+        "auffaellig": false,
+        "automatisch": 0,
+        "einstellung": "automatisch ab 95 %",
+        "gefragt": 0,
+        "kennung": "betriebsausgabe",
+        "korrigiert": 0,
+        "modus": "automatisch",
+        "prozent": 95,
+        "titel": "Betriebsausgabe (EÜR)"
+      },
+      {
+        "abweichend": false,
+        "angeschlossen": false,
+        "auffaellig": false,
+        "automatisch": 0,
+        "einstellung": "automatisch ab 95 %",
+        "gefragt": 0,
+        "kennung": "forderung",
+        "korrigiert": 0,
+        "modus": "automatisch",
+        "prozent": 95,
+        "titel": "Rechnung an Kunden → Forderung"
+      },
+      {
+        "abweichend": false,
+        "angeschlossen": false,
+        "auffaellig": false,
+        "automatisch": 0,
+        "einstellung": "immer fragen",
+        "gefragt": 0,
+        "kennung": "nebenkosten",
+        "korrigiert": 0,
+        "modus": "fragen",
+        "prozent": 95,
+        "titel": "Nebenkostenabrechnung bewerten"
+      }
+    ],
+    "anbindung": {
+      "adresse": "https://api.openai.com/v1",
+      "aktiv": false,
+      "bereit": false,
+      "budget_cent": "800",
+      "budget_text": "8,00 €",
+      "modell": "",
+      "preis_ausgabe": "200",
+      "preis_eingabe": "50",
+      "schluessel_eingetragen": false,
+      "ton": "neutral",
+      "zeitlimit_sekunden": "60",
+      "zustand": "aus"
+    },
+    "budget_erreicht": false,
+    "hinweis": "Die KI ist aus. Alles Rechnen läuft weiter; was das Programm nicht selbst erkennt, kommt als Rückfrage.",
+    "kosten": {
+      "betrag": {
+        "cent": 214,
+        "negativ": false,
+        "text": "2,14 €"
+      },
+      "rechenweg": [
+        {
+          "betrag": {
+            "cent": 85,
+            "negativ": false,
+            "text": "0,85 €"
+          },
+          "text": "Dokumentart erkennen · 6 Aufträge"
+        },
+        {
+          "betrag": {
+            "cent": 129,
+            "negativ": false,
+            "text": "1,29 €"
+          },
+          "text": "Kategorie vergeben · 5 Aufträge"
+        }
+      ],
+      "schluessel": "ki_kosten_monat",
+      "titel": "KI-Kosten November",
+      "untertitel": "von 8,00 € Monatsbudget"
+    },
+    "nur_lesen": false,
+    "ohne_kategorie": 1,
+    "ohne_kategorie_text": "1 Buchung ohne Kategorie.",
+    "protokoll": [
+      {
+        "aktion": "Kategorie vergeben",
+        "ergebnis": "17 Buchungen: 14 automatisch, 3 als Vorschlag.",
+        "groesse": "7.760 Zeichen",
+        "id": 17,
+        "kosten": "13,68 ct",
+        "status": "Erledigt",
+        "tag": "29.11.2026",
+        "ton": "gut"
+      },
+      {
+        "aktion": "Dokumentart erkennen",
+        "ergebnis": "Nicht gesendet: Das Schwärzen ist nicht sicher gelungen. Das Dokument kommt als Rückfrage.",
+        "groesse": "–",
+        "id": 16,
+        "kosten": "keine",
+        "status": "Nicht gesendet",
+        "tag": "28.11.2026",
+        "ton": "info"
+      },
+      {
+        "aktion": "Dokumentart erkennen",
+        "ergebnis": "Der KI-Anbieter hat nicht innerhalb von 60 Sekunden geantwortet.",
+        "groesse": "2.240 Zeichen",
+        "id": 15,
+        "kosten": "keine",
+        "status": "Fehler",
+        "tag": "27.11.2026",
+        "ton": "achtung"
+      },
+      {
+        "aktion": "Dokumentart erkennen",
+        "ergebnis": "Sicherheit 78 % – als Rückfrage.",
+        "groesse": "4.146 Zeichen",
+        "id": 14,
+        "kosten": "17,10 ct",
+        "status": "Erledigt",
+        "tag": "26.11.2026",
+        "ton": "gut"
+      },
+      {
+        "aktion": "Dokumentart erkennen",
+        "ergebnis": "Sicherheit 91 % – automatisch eingeordnet.",
+        "groesse": "2.776 Zeichen",
+        "id": 13,
+        "kosten": "14,36 ct",
+        "status": "Erledigt",
+        "tag": "21.11.2026",
+        "ton": "gut"
+      },
+      {
+        "aktion": "Dokumentart erkennen",
+        "ergebnis": "Sicherheit 62 % – als Rückfrage. Der genannte Betrag steht nicht im Text.",
+        "groesse": "1.366 Zeichen",
+        "id": 12,
+        "kosten": "11,54 ct",
+        "status": "Erledigt",
+        "tag": "18.11.2026",
+        "ton": "gut"
+      },
+      {
+        "aktion": "Dokumentart erkennen",
+        "ergebnis": "Sicherheit 95 % – automatisch eingeordnet.",
+        "groesse": "3.216 Zeichen",
+        "id": 11,
+        "kosten": "15,24 ct",
+        "status": "Erledigt",
+        "tag": "12.11.2026",
+        "ton": "gut"
+      },
+      {
+        "aktion": "Dokumentart erkennen",
+        "ergebnis": "Sicherheit 93 % – automatisch eingeordnet.",
+        "groesse": "2.406 Zeichen",
+        "id": 10,
+        "kosten": "13,62 ct",
+        "status": "Erledigt",
+        "tag": "09.11.2026",
+        "ton": "gut"
+      },
+      {
+        "aktion": "Dokumentart erkennen",
+        "ergebnis": "Sicherheit 96 % – automatisch eingeordnet.",
+        "groesse": "1.936 Zeichen",
+        "id": 9,
+        "kosten": "12,68 ct",
+        "status": "Erledigt",
+        "tag": "04.11.2026",
+        "ton": "gut"
+      },
+      {
+        "aktion": "Kategorie vergeben",
+        "ergebnis": "39 Buchungen: 35 automatisch, 4 als Vorschlag.",
+        "groesse": "11.543 Zeichen",
+        "id": 8,
+        "kosten": "27,09 ct",
+        "status": "Erledigt",
+        "tag": "24.11.2026",
+        "ton": "gut"
+      },
+      {
+        "aktion": "Kategorie vergeben",
+        "ergebnis": "46 Buchungen: 43 automatisch, 3 als Vorschlag.",
+        "groesse": "12.502 Zeichen",
+        "id": 7,
+        "kosten": "29,26 ct",
+        "status": "Erledigt",
+        "tag": "17.11.2026",
+        "ton": "gut"
+      },
+      {
+        "aktion": "Kategorie vergeben",
+        "ergebnis": "41 Buchungen: 38 automatisch, 3 als Vorschlag.",
+        "groesse": "11.817 Zeichen",
+        "id": 6,
+        "kosten": "27,71 ct",
+        "status": "Erledigt",
+        "tag": "10.11.2026",
+        "ton": "gut"
+      },
+      {
+        "aktion": "Kategorie vergeben",
+        "ergebnis": "52 Buchungen: 47 automatisch, 5 als Vorschlag.",
+        "groesse": "13.324 Zeichen",
+        "id": 5,
+        "kosten": "31,12 ct",
+        "status": "Erledigt",
+        "tag": "03.11.2026",
+        "ton": "gut"
+      },
+      {
+        "aktion": "Kategorie vergeben",
+        "ergebnis": "38 Buchungen: 34 automatisch, 4 als Vorschlag.",
+        "groesse": "10.730 Zeichen",
+        "id": 4,
+        "kosten": "14,80 ct",
+        "status": "Erledigt",
+        "tag": "27.10.2026",
+        "ton": "gut"
+      },
+      {
+        "aktion": "Kategorie vergeben",
+        "ergebnis": "38 Buchungen: 34 automatisch, 4 als Vorschlag.",
+        "groesse": "10.730 Zeichen",
+        "id": 3,
+        "kosten": "14,80 ct",
+        "status": "Erledigt",
+        "tag": "20.10.2026",
+        "ton": "gut"
+      },
+      {
+        "aktion": "Kategorie vergeben",
+        "ergebnis": "38 Buchungen: 34 automatisch, 4 als Vorschlag.",
+        "groesse": "10.730 Zeichen",
+        "id": 2,
+        "kosten": "14,80 ct",
+        "status": "Erledigt",
+        "tag": "13.10.2026",
+        "ton": "gut"
+      },
+      {
+        "aktion": "Kategorie vergeben",
+        "ergebnis": "38 Buchungen: 34 automatisch, 4 als Vorschlag.",
+        "groesse": "10.730 Zeichen",
+        "id": 1,
+        "kosten": "14,80 ct",
+        "status": "Erledigt",
+        "tag": "06.10.2026",
+        "ton": "gut"
+      }
+    ],
+    "protokoll_hinweis": "Die letzten 100 Aufträge. Hier stehen nie Belegtexte, Namen oder Schlüssel – nur Aktion, Größe, Kosten und Ergebnis.",
+    "schwaerzen": {
+      "anschrift": "",
+      "begriffe": "",
+      "beispieltext": "Möbelhaus Beispiel GmbH · Rechnung Nr. 2026-1187\nAn: Tom\nSofa „Lund“, 3-Sitzer · 899,00 €\nWir buchen den Betrag von Ihrem Konto DE00 2505 0180 0000 1111 01 ab.",
+      "fallbacks": [
+        {
+          "gewaehlt": true,
+          "kennung": "abbrechen",
+          "text": "das Dokument kommt als Rückfrage, wir bearbeiten es selbst",
+          "titel": "Anhalten"
+        },
+        {
+          "gewaehlt": false,
+          "kennung": "ungeschwaerzt",
+          "text": "so weit geschwärzt wie möglich; wird im Protokoll vermerkt",
+          "titel": "Trotzdem an die KI senden"
+        },
+        {
+          "gewaehlt": false,
+          "kennung": "nicht_verarbeiten",
+          "text": "nur mit Original ablegen",
+          "titel": "Nicht verarbeiten"
+        }
+      ],
+      "gruppen": [
+        {
+          "anzahl": 2,
+          "titel": "Namen im Haushalt"
+        },
+        {
+          "anzahl": 5,
+          "titel": "eigene IBANs"
+        },
+        {
+          "anzahl": 0,
+          "titel": "Anschrift"
+        },
+        {
+          "anzahl": 0,
+          "titel": "weitere Begriffe"
+        }
+      ],
+      "probe": {
+        "ersetzt": [
+          {
+            "anzahl": 1,
+            "platzhalter": "[Person 1]"
+          },
+          {
+            "anzahl": 1,
+            "platzhalter": "[IBAN 1]"
+          }
+        ],
+        "gesendet": "Möbelhaus Beispiel GmbH · Rechnung Nr. 2026-1187\nAn: [Person 1]\nSofa „Lund“, 3-Sitzer · 899,00 €\nWir buchen den Betrag von Ihrem Konto [IBAN 1] ab.",
+        "original": "Möbelhaus Beispiel GmbH · Rechnung Nr. 2026-1187\nAn: Tom\nSofa „Lund“, 3-Sitzer · 899,00 €\nWir buchen den Betrag von Ihrem Konto DE00 2505 0180 0000 1111 01 ab.",
+        "sicher": true,
+        "text": "2 Stellen wurden durch Platzhalter ersetzt. Die Nachprüfung findet nichts mehr."
+      }
+    },
+    "statistik_hinweis": "Zahlen der letzten 90 Tage. Die Sicherheit prüft das Programm selbst gegen harte Fakten (Betrag und Datum stehen wirklich im Text) – sie ist nicht nur die Selbsteinschätzung der KI. Viele Korrekturen bei einer Aktion? Dann die Schwelle erhöhen.",
+    "texterkennung": {
+      "text": "Scans und Fotos werden auf diesem PC mit der Texterkennung von Windows gelesen (Deutsch).",
+      "verfuegbar": true
+    },
+    "voreinstellungen": [
+      {
+        "gewaehlt": false,
+        "kennung": "vorsichtig",
+        "text": "Automatisch erst ab 97 %; Steuerliches immer fragen.",
+        "titel": "vorsichtig"
+      },
+      {
+        "gewaehlt": true,
+        "kennung": "ausgewogen",
+        "text": "Automatisch ab 90 %; Steuerliches ab 95 %.",
+        "titel": "ausgewogen"
+      },
+      {
+        "gewaehlt": false,
+        "kennung": "mutig",
+        "text": "Automatisch ab 80 %; Steuerliches ab 90 %.",
+        "titel": "mutig"
+      }
+    ]
+  },
+  "ki_probe_unsicher": {
+    "ersetzt": [],
+    "gesendet": "Abbuchung von DE00.2505.0180.0000.1111.01",
+    "original": "Abbuchung von DE00.2505.0180.0000.1111.01",
+    "sicher": false,
+    "text": "Achtung: Die Nachprüfung findet noch eigene Angaben in anderer Schreibweise. So ein Text gilt als nicht sicher geschwärzt."
+  },
   "konten": {
     "konten": [
       {
@@ -30929,6 +31361,105 @@
         "standard": "0",
         "titel": "Untergrenze je Konto",
         "wert": "0"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "„ja“ oder „nein“. Ohne KI rechnet alles weiter; Unklares wird zur Rückfrage.",
+        "schluessel": "ki.aktiv",
+        "standard": "nein",
+        "titel": "KI verwenden",
+        "wert": "nein"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Basis-Adresse einer OpenAI-kompatiblen Schnittstelle, z. B. https://api.openai.com/v1.",
+        "schluessel": "ki.adresse",
+        "standard": "https://api.openai.com/v1",
+        "titel": "Adresse des KI-Anbieters",
+        "wert": "https://api.openai.com/v1"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Name des Modells beim Anbieter. Ohne Modell bleibt die KI aus.",
+        "schluessel": "ki.modell",
+        "standard": "",
+        "titel": "KI-Modell",
+        "wert": ""
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Sekunden, nach denen ein Auftrag abgebrochen wird.",
+        "schluessel": "ki.zeitlimit_sekunden",
+        "standard": "60",
+        "titel": "KI: höchstens warten",
+        "wert": "60"
+      },
+      {
+        "geaendert": true,
+        "geheim": false,
+        "hinweis": "In Cent. Ist es erreicht, geht kein Auftrag mehr hinaus; Unklares wird zur Rückfrage.",
+        "schluessel": "ki.monatsbudget_cent",
+        "standard": "500",
+        "titel": "KI-Monatsbudget",
+        "wert": "800"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Cent je 1 Million Token Eingabe (Preisliste des Anbieters). Daraus werden die Kosten je Auftrag geschätzt.",
+        "schluessel": "ki.preis_eingabe_cent_je_million",
+        "standard": "50",
+        "titel": "KI-Preis Eingabe",
+        "wert": "50"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Cent je 1 Million Token Ausgabe (Preisliste des Anbieters).",
+        "schluessel": "ki.preis_ausgabe_cent_je_million",
+        "standard": "200",
+        "titel": "KI-Preis Ausgabe",
+        "wert": "200"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "„vorsichtig“, „ausgewogen“ oder „mutig“. Einzelne Aktionen lassen sich abweichend einstellen.",
+        "schluessel": "ki.voreinstellung",
+        "standard": "ausgewogen",
+        "titel": "KI: Voreinstellung der Automatik",
+        "wert": "ausgewogen"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "„abbrechen“ (Rückfrage, von Hand bearbeiten), „ungeschwaerzt“ (trotzdem senden, im Protokoll vermerkt) oder „nicht_verarbeiten“ (nur ablegen).",
+        "schluessel": "ki.schwaerzen_fallback",
+        "standard": "abbrechen",
+        "titel": "Wenn das Schwärzen nicht sicher gelingt",
+        "wert": "abbrechen"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Straße mit Hausnummer, Postleitzahl und Ort – je Zeile ein Teil. Wird vor dem Senden durch einen Platzhalter ersetzt.",
+        "schluessel": "ki.anschrift",
+        "standard": "",
+        "titel": "Eigene Anschrift (wird geschwärzt)",
+        "wert": ""
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Je Zeile ein Begriff, z. B. Steuer-ID, Kundennummer, Geburtsdatum, Name eines Kindes.",
+        "schluessel": "ki.schwaerzen_begriffe",
+        "standard": "",
+        "titel": "Weitere Begriffe schwärzen",
+        "wert": ""
       }
     ],
     "letzte": "30.11.2026 um 03:00 · 96 KB",

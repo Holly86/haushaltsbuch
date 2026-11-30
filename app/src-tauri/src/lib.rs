@@ -105,6 +105,13 @@ pub fn starten() {
             // ── P4 Besitz und Energie ──
 
             // ── P5 KI und Automatik ──
+            befehle::ki::ki_ansicht,
+            befehle::ki::ki_einstellung_setzen,
+            befehle::ki::ki_voreinstellung_waehlen,
+            befehle::ki::ki_schwelle_setzen,
+            befehle::ki::ki_verbindung_testen,
+            befehle::ki::ki_kategorien_vorschlagen,
+            befehle::ki::ki_schwaerzen_probe,
         ])
         .build(tauri::generate_context!())
         .expect("Das Programmfenster konnte nicht gestartet werden.");
