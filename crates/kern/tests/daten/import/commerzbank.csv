@@ -1,0 +1,5 @@
+Buchungstag;Wertstellung;Umsatzart;Buchungstext;Betrag;Währung;Auftraggeberkonto;Bankleitzahl Auftraggeberkonto;IBAN Auftraggeberkonto;Kategorie
+15.11.2026;15.11.2026;Gutschrift;Beispiel AG Gehalt 11/2026 End-to-End-Ref.: LOHN-2026-11;1890,00;EUR;3333303;25040066;DE00250400660000333303;Einkommen
+12.11.2026;12.11.2026;Lastschrift;Drogerie Beispiel Kartenzahlung girocard 2026-11-12;-80,55;EUR;3333303;25040066;DE00250400660000333303;Haushalt
+19.11.2026;19.11.2026;Lastschrift;Kinderkleidung Beispiel Kartenzahlung;-120,00;EUR;3333303;25040066;DE00250400660000333303;Kinder
+30.11.2026;30.11.2026;Lastschrift;Büchereiverein Süd Mandatsref: BUE-12 Gläubiger-ID: DE00ZZZ00000077777 Jahresbeitrag;-24,00;EUR;3333303;25040066;DE00250400660000333303;Freizeit

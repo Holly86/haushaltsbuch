@@ -1,83 +1,335 @@
 {
-  "eingang": {
-    "dokumente": [
+  "import_ergebnis": {
+    "berichte": [],
+    "format": "CSV-Export",
+    "hinweise": [],
+    "kennung": "csv",
+    "spalten_vorschlag": null,
+    "text": "Vorschau: Hier würden jetzt 5 Umsätze eingelesen. Es wurde nichts geschrieben.",
+    "wartend": []
+  },
+  "import_probe_ohne_beides": {
+    "bereit": false,
+    "fehlerhaft": 0,
+    "fehlt": [
+      "Bitte die Spalte für den Buchungstag wählen.",
+      "Bitte die Spalte für den Betrag wählen (oder Ausgang und Eingang)."
+    ],
+    "lesbar": 0,
+    "text": "Bitte die Spalte für den Buchungstag wählen. Bitte die Spalte für den Betrag wählen (oder Ausgang und Eingang).",
+    "zeilen": [
       {
-        "art": "unbekannt",
-        "ergebnis": "",
-        "erneut_moeglich": false,
-        "id": 3,
-        "pille": {
-          "text": "Rückfrage",
-          "ton": "achtung"
-        },
-        "rueckfragen": [
-          {
-            "antworten": [
-              {
-                "kennung": "kontoauszug",
-                "text": "Kontoauszug"
-              },
-              {
-                "kennung": "kassenbon",
-                "text": "Kassenbon"
-              },
-              {
-                "kennung": "rechnung",
-                "text": "Rechnung"
-              },
-              {
-                "kennung": "garantieschein",
-                "text": "Garantieschein"
-              },
-              {
-                "kennung": "vertrag",
-                "text": "Vertrag oder Versicherung"
-              },
-              {
-                "kennung": "sonstiges",
-                "text": "Sonstiges"
-              }
-            ],
-            "aufgabe_id": 2,
-            "frage": "Was für ein Dokument ist das? Nach der Antwort wird es passend abgelegt.",
-            "wichtig": false
-          }
-        ],
-        "spalten_zuordnen": false,
-        "titel": "Rechnung Druckerei Nordlicht.pdf",
-        "unter": "Art noch offen · 29.11.2026 · PDF · 1 KB"
+        "betrag": null,
+        "datum": "",
+        "fehler": null,
+        "gegenpartei": "Lena",
+        "stand": "",
+        "verwendungszweck": "Kasse aufgefüllt"
       },
       {
-        "art": "garantieschein",
-        "ergebnis": "Als Garantieschein abgelegt. Das Original bleibt hier abrufbar. Das Auswerten dieser Art kommt in einem späteren Schritt.",
-        "erneut_moeglich": false,
-        "id": 2,
-        "pille": {
-          "text": "abgelegt",
-          "ton": "neutral"
-        },
-        "rueckfragen": [],
-        "spalten_zuordnen": false,
-        "titel": "Garantieschein Wasserkocher.pdf",
-        "unter": "Garantieschein · 27.11.2026 · PDF · 1 KB"
+        "betrag": null,
+        "datum": "",
+        "fehler": null,
+        "gegenpartei": "Wochenmarkt",
+        "stand": "",
+        "verwendungszweck": "Obst und Gemüse"
       },
       {
-        "art": "kontoauszug",
-        "ergebnis": "Kreditkarte, 20.10.–20.11.2026: 5 neue Umsätze, 0 schon vorhanden. Saldenprobe stimmt. Kontostand zum 20.11.2026 als Nachweis festgehalten.",
-        "erneut_moeglich": false,
-        "id": 1,
-        "pille": {
-          "text": "gebucht",
-          "ton": "gut"
+        "betrag": null,
+        "datum": "",
+        "fehler": null,
+        "gegenpartei": "Bäckerei Krume",
+        "stand": "",
+        "verwendungszweck": "Brötchen"
+      },
+      {
+        "betrag": null,
+        "datum": "",
+        "fehler": null,
+        "gegenpartei": "Wochenmarkt",
+        "stand": "",
+        "verwendungszweck": "Käse"
+      },
+      {
+        "betrag": null,
+        "datum": "",
+        "fehler": null,
+        "gegenpartei": "Eisdiele",
+        "stand": "",
+        "verwendungszweck": "Ausflug"
+      }
+    ]
+  },
+  "import_probe_ohne_betrag": {
+    "bereit": false,
+    "fehlerhaft": 0,
+    "fehlt": [
+      "Bitte die Spalte für den Betrag wählen (oder Ausgang und Eingang)."
+    ],
+    "lesbar": 0,
+    "text": "Bitte die Spalte für den Betrag wählen (oder Ausgang und Eingang).",
+    "zeilen": [
+      {
+        "betrag": null,
+        "datum": "02.11.2026",
+        "fehler": null,
+        "gegenpartei": "Lena",
+        "stand": "",
+        "verwendungszweck": "Kasse aufgefüllt"
+      },
+      {
+        "betrag": null,
+        "datum": "07.11.2026",
+        "fehler": null,
+        "gegenpartei": "Wochenmarkt",
+        "stand": "",
+        "verwendungszweck": "Obst und Gemüse"
+      },
+      {
+        "betrag": null,
+        "datum": "14.11.2026",
+        "fehler": null,
+        "gegenpartei": "Bäckerei Krume",
+        "stand": "",
+        "verwendungszweck": "Brötchen"
+      },
+      {
+        "betrag": null,
+        "datum": "21.11.2026",
+        "fehler": null,
+        "gegenpartei": "Wochenmarkt",
+        "stand": "",
+        "verwendungszweck": "Käse"
+      },
+      {
+        "betrag": null,
+        "datum": "30.11.2026",
+        "fehler": null,
+        "gegenpartei": "Eisdiele",
+        "stand": "",
+        "verwendungszweck": "Ausflug"
+      }
+    ]
+  },
+  "import_probe_ohne_datum": {
+    "bereit": false,
+    "fehlerhaft": 0,
+    "fehlt": [
+      "Bitte die Spalte für den Buchungstag wählen."
+    ],
+    "lesbar": 0,
+    "text": "Bitte die Spalte für den Buchungstag wählen.",
+    "zeilen": [
+      {
+        "betrag": null,
+        "datum": "",
+        "fehler": null,
+        "gegenpartei": "Lena",
+        "stand": "",
+        "verwendungszweck": "Kasse aufgefüllt"
+      },
+      {
+        "betrag": null,
+        "datum": "",
+        "fehler": null,
+        "gegenpartei": "Wochenmarkt",
+        "stand": "",
+        "verwendungszweck": "Obst und Gemüse"
+      },
+      {
+        "betrag": null,
+        "datum": "",
+        "fehler": null,
+        "gegenpartei": "Bäckerei Krume",
+        "stand": "",
+        "verwendungszweck": "Brötchen"
+      },
+      {
+        "betrag": null,
+        "datum": "",
+        "fehler": null,
+        "gegenpartei": "Wochenmarkt",
+        "stand": "",
+        "verwendungszweck": "Käse"
+      },
+      {
+        "betrag": null,
+        "datum": "",
+        "fehler": null,
+        "gegenpartei": "Eisdiele",
+        "stand": "",
+        "verwendungszweck": "Ausflug"
+      }
+    ]
+  },
+  "import_spaltenvorschlag": {
+    "dateiname": "kassenbuch.csv",
+    "probe": {
+      "bereit": true,
+      "fehlerhaft": 0,
+      "fehlt": [],
+      "lesbar": 5,
+      "text": "Alle 5 Zeilen lesbar.",
+      "zeilen": [
+        {
+          "betrag": {
+            "cent": 5000,
+            "negativ": false,
+            "text": "50,00 €"
+          },
+          "datum": "02.11.2026",
+          "fehler": null,
+          "gegenpartei": "Lena",
+          "stand": "",
+          "verwendungszweck": "Kasse aufgefüllt"
         },
-        "rueckfragen": [],
-        "spalten_zuordnen": false,
-        "titel": "Kontoauszug Kreditkarte 11/2026",
-        "unter": "Kontoauszug · 21.11.2026 · PDF · 2 KB · Kreditkarte-2026-11.pdf"
+        {
+          "betrag": {
+            "cent": -1260,
+            "negativ": true,
+            "text": "−12,60 €"
+          },
+          "datum": "07.11.2026",
+          "fehler": null,
+          "gegenpartei": "Wochenmarkt",
+          "stand": "",
+          "verwendungszweck": "Obst und Gemüse"
+        },
+        {
+          "betrag": {
+            "cent": -390,
+            "negativ": true,
+            "text": "−3,90 €"
+          },
+          "datum": "14.11.2026",
+          "fehler": null,
+          "gegenpartei": "Bäckerei Krume",
+          "stand": "",
+          "verwendungszweck": "Brötchen"
+        },
+        {
+          "betrag": {
+            "cent": -975,
+            "negativ": true,
+            "text": "−9,75 €"
+          },
+          "datum": "21.11.2026",
+          "fehler": null,
+          "gegenpartei": "Wochenmarkt",
+          "stand": "",
+          "verwendungszweck": "Käse"
+        },
+        {
+          "betrag": {
+            "cent": -640,
+            "negativ": true,
+            "text": "−6,40 €"
+          },
+          "datum": "30.11.2026",
+          "fehler": null,
+          "gegenpartei": "Eisdiele",
+          "stand": "",
+          "verwendungszweck": "Ausflug"
+        }
+      ]
+    },
+    "rollen": [
+      {
+        "hinweis": "Pflicht. Tag, an dem der Umsatz gebucht wurde.",
+        "kennung": "datum",
+        "titel": "Buchungstag"
+      },
+      {
+        "hinweis": "Mit Vorzeichen: minus heißt Geld geht ab. Alternativ Ausgang und Eingang getrennt.",
+        "kennung": "betrag",
+        "titel": "Betrag"
+      },
+      {
+        "hinweis": "Nur wenn Ausgänge in einer eigenen Spalte stehen.",
+        "kennung": "soll",
+        "titel": "Ausgang (Soll)"
+      },
+      {
+        "hinweis": "Nur wenn Eingänge in einer eigenen Spalte stehen.",
+        "kennung": "haben",
+        "titel": "Eingang (Haben)"
+      },
+      {
+        "hinweis": "Spalte mit „S“ oder „H“, falls der Betrag ohne Vorzeichen steht.",
+        "kennung": "vorzeichen",
+        "titel": "Kennzeichen Soll/Haben"
+      },
+      {
+        "hinweis": "",
+        "kennung": "gegenpartei",
+        "titel": "Empfänger oder Auftraggeber"
+      },
+      {
+        "hinweis": "",
+        "kennung": "verwendungszweck",
+        "titel": "Verwendungszweck"
+      },
+      {
+        "hinweis": "Zum Beispiel „Lastschrift“. Wird genommen, wenn der Verwendungszweck leer ist.",
+        "kennung": "buchungstext",
+        "titel": "Art der Buchung"
+      },
+      {
+        "hinweis": "",
+        "kennung": "wertstellung",
+        "titel": "Wertstellung"
+      },
+      {
+        "hinweis": "IBAN oder Name des eigenen Kontos, falls die Datei mehrere Konten enthält.",
+        "kennung": "konto",
+        "titel": "Eigenes Konto"
+      },
+      {
+        "hinweis": "",
+        "kennung": "waehrung",
+        "titel": "Währung"
+      },
+      {
+        "hinweis": "Spalte mit „gebucht“ oder „vorgemerkt“.",
+        "kennung": "status",
+        "titel": "Status"
+      },
+      {
+        "hinweis": "",
+        "kennung": "mandatsreferenz",
+        "titel": "Mandatsreferenz"
+      },
+      {
+        "hinweis": "",
+        "kennung": "glaeubiger_id",
+        "titel": "Gläubiger-ID"
       }
     ],
-    "nur_lesen": false,
-    "zusammenfassung": "3 Dokumente, 1 wartet auf eine Antwort"
+    "signatur": "tag|vorgang|partner|ausgang|eingang|bemerkung",
+    "spalten": [
+      "Tag",
+      "Vorgang",
+      "Partner",
+      "Ausgang",
+      "Eingang",
+      "Bemerkung"
+    ],
+    "zuordnung": {
+      "betrag": null,
+      "buchungstext": 1,
+      "datum": 0,
+      "gegenpartei": 2,
+      "glaeubiger_id": null,
+      "haben": 4,
+      "konto": null,
+      "mandatsreferenz": null,
+      "soll": 3,
+      "status": null,
+      "verwendungszweck": 5,
+      "vorzeichen": null,
+      "waehrung": null,
+      "wertstellung": null
+    }
   },
   "konten": {
     "konten": [
@@ -356,378 +608,6 @@
       "titel": "Auf allen Konten"
     }
   },
-  "konten_verwaltung": {
-    "arten": [
-      {
-        "text": "Girokonto",
-        "wert": "giro"
-      },
-      {
-        "text": "Tagesgeld",
-        "wert": "tagesgeld"
-      },
-      {
-        "text": "Kreditkarte",
-        "wert": "kreditkarte"
-      },
-      {
-        "text": "Bargeld",
-        "wert": "bargeld"
-      },
-      {
-        "text": "Kredit",
-        "wert": "kredit"
-      },
-      {
-        "text": "Betriebskonto",
-        "wert": "betrieb"
-      }
-    ],
-    "besitzer": [
-      {
-        "text": "gemeinsam",
-        "wert": "gemeinsam"
-      },
-      {
-        "text": "Tom",
-        "wert": "Tom"
-      },
-      {
-        "text": "Lena",
-        "wert": "Lena"
-      }
-    ],
-    "konten": [
-      {
-        "aktiv": true,
-        "anfangsdatum_text": "ab 30.09.2026",
-        "anfangssaldo_text": "1.655,20 €",
-        "art_text": "Girokonto",
-        "bank": "Sparkasse",
-        "besitzer_text": "gemeinsam",
-        "buchungen_text": "33 Buchungen",
-        "eingabe": {
-          "anfangsdatum": "30.09.2026",
-          "anfangssaldo": "1.655,20",
-          "art": "giro",
-          "bank": "Sparkasse",
-          "besitzer": "gemeinsam",
-          "haushaltskonto": true,
-          "iban": "DE00 2505 0180 0000 1111 01",
-          "name": "Gemeinschaftskonto",
-          "waehrung": "EUR",
-          "zugang": "fints"
-        },
-        "haushaltskonto": true,
-        "iban": "DE00 2505 0180 0000 1111 01",
-        "id": 1,
-        "loeschbar": false,
-        "nach_oben": false,
-        "nach_unten": true,
-        "name": "Gemeinschaftskonto",
-        "waehrung": "EUR",
-        "zugang_text": "FinTS direkt",
-        "zustand_text": ""
-      },
-      {
-        "aktiv": true,
-        "anfangsdatum_text": "ab 30.09.2026",
-        "anfangssaldo_text": "488,95 €",
-        "art_text": "Girokonto",
-        "bank": "DKB",
-        "besitzer_text": "Tom",
-        "buchungen_text": "18 Buchungen",
-        "eingabe": {
-          "anfangsdatum": "30.09.2026",
-          "anfangssaldo": "488,95",
-          "art": "giro",
-          "bank": "DKB",
-          "besitzer": "Tom",
-          "haushaltskonto": true,
-          "iban": "DE00 1203 0000 0000 2222 02",
-          "name": "Girokonto Tom",
-          "waehrung": "EUR",
-          "zugang": "fints"
-        },
-        "haushaltskonto": true,
-        "iban": "DE00 1203 0000 0000 2222 02",
-        "id": 2,
-        "loeschbar": false,
-        "nach_oben": true,
-        "nach_unten": true,
-        "name": "Girokonto Tom",
-        "waehrung": "EUR",
-        "zugang_text": "FinTS direkt",
-        "zustand_text": ""
-      },
-      {
-        "aktiv": true,
-        "anfangsdatum_text": "ab 30.09.2026",
-        "anfangssaldo_text": "902,40 €",
-        "art_text": "Girokonto",
-        "bank": "Commerzbank",
-        "besitzer_text": "Lena",
-        "buchungen_text": "10 Buchungen",
-        "eingabe": {
-          "anfangsdatum": "30.09.2026",
-          "anfangssaldo": "902,40",
-          "art": "giro",
-          "bank": "Commerzbank",
-          "besitzer": "Lena",
-          "haushaltskonto": true,
-          "iban": "DE00 2504 0066 0000 3333 03",
-          "name": "Girokonto Lena",
-          "waehrung": "EUR",
-          "zugang": "fints"
-        },
-        "haushaltskonto": true,
-        "iban": "DE00 2504 0066 0000 3333 03",
-        "id": 3,
-        "loeschbar": false,
-        "nach_oben": true,
-        "nach_unten": true,
-        "name": "Girokonto Lena",
-        "waehrung": "EUR",
-        "zugang_text": "FinTS direkt",
-        "zustand_text": ""
-      },
-      {
-        "aktiv": true,
-        "anfangsdatum_text": "ab 30.09.2026",
-        "anfangssaldo_text": "3.765,00 €",
-        "art_text": "Tagesgeld",
-        "bank": "Openbank",
-        "besitzer_text": "gemeinsam",
-        "buchungen_text": "3 Buchungen",
-        "eingabe": {
-          "anfangsdatum": "30.09.2026",
-          "anfangssaldo": "3.765,00",
-          "art": "tagesgeld",
-          "bank": "Openbank",
-          "besitzer": "gemeinsam",
-          "haushaltskonto": true,
-          "iban": "ES00 0073 0100 5000 4444 0404",
-          "name": "Tagesgeld",
-          "waehrung": "EUR",
-          "zugang": "psd2"
-        },
-        "haushaltskonto": true,
-        "iban": "ES00 0073 0100 5000 4444 0404",
-        "id": 4,
-        "loeschbar": false,
-        "nach_oben": true,
-        "nach_unten": true,
-        "name": "Tagesgeld",
-        "waehrung": "EUR",
-        "zugang_text": "PSD2-Dienst",
-        "zustand_text": ""
-      },
-      {
-        "aktiv": true,
-        "anfangsdatum_text": "ab 30.09.2026",
-        "anfangssaldo_text": "−402,18 €",
-        "art_text": "Kreditkarte",
-        "bank": "Consors Finanz",
-        "besitzer_text": "gemeinsam",
-        "buchungen_text": "8 Buchungen",
-        "eingabe": {
-          "anfangsdatum": "30.09.2026",
-          "anfangssaldo": "−402,18",
-          "art": "kreditkarte",
-          "bank": "Consors Finanz",
-          "besitzer": "gemeinsam",
-          "haushaltskonto": true,
-          "iban": "DE00 7603 0080 0000 5555 05",
-          "name": "Kreditkarte",
-          "waehrung": "EUR",
-          "zugang": "import"
-        },
-        "haushaltskonto": true,
-        "iban": "DE00 7603 0080 0000 5555 05",
-        "id": 5,
-        "loeschbar": false,
-        "nach_oben": true,
-        "nach_unten": true,
-        "name": "Kreditkarte",
-        "waehrung": "EUR",
-        "zugang_text": "Import aus App (CSV)",
-        "zustand_text": ""
-      },
-      {
-        "aktiv": true,
-        "anfangsdatum_text": "ab 30.09.2026",
-        "anfangssaldo_text": "120,00 €",
-        "art_text": "Bargeld",
-        "bank": "Kasse zu Hause",
-        "besitzer_text": "gemeinsam",
-        "buchungen_text": "14 Buchungen",
-        "eingabe": {
-          "anfangsdatum": "30.09.2026",
-          "anfangssaldo": "120,00",
-          "art": "bargeld",
-          "bank": "Kasse zu Hause",
-          "besitzer": "gemeinsam",
-          "haushaltskonto": true,
-          "iban": "",
-          "name": "Bargeld",
-          "waehrung": "EUR",
-          "zugang": "von_hand"
-        },
-        "haushaltskonto": true,
-        "iban": "",
-        "id": 6,
-        "loeschbar": false,
-        "nach_oben": true,
-        "nach_unten": false,
-        "name": "Bargeld",
-        "waehrung": "EUR",
-        "zugang_text": "von Hand",
-        "zustand_text": ""
-      }
-    ],
-    "neu": {
-      "anfangsdatum": "30.11.2026",
-      "anfangssaldo": "0,00",
-      "art": "giro",
-      "bank": "",
-      "besitzer": "gemeinsam",
-      "haushaltskonto": true,
-      "iban": "",
-      "name": "",
-      "waehrung": "EUR",
-      "zugang": "auszug"
-    },
-    "waehrungen": [
-      {
-        "text": "Euro (EUR)",
-        "wert": "EUR"
-      },
-      {
-        "text": "US-Dollar (USD)",
-        "wert": "USD"
-      },
-      {
-        "text": "Britisches Pfund (GBP)",
-        "wert": "GBP"
-      },
-      {
-        "text": "Schweizer Franken (CHF)",
-        "wert": "CHF"
-      }
-    ],
-    "zugaenge": [
-      {
-        "erklaerung": "Kontoauszüge (PDF) kommen über den Eingang und belegen den Stand.",
-        "folgt": false,
-        "text": "nur Kontoauszüge",
-        "wert": "auszug"
-      },
-      {
-        "erklaerung": "Exporte aus Bank oder Finanz-App (CSV, camt) kommen über den Eingang.",
-        "folgt": false,
-        "text": "Import aus App (CSV)",
-        "wert": "import"
-      },
-      {
-        "erklaerung": "Jede Buchung wird über „+ Neu“ erfasst, z. B. für die Bargeldkasse.",
-        "folgt": false,
-        "text": "von Hand",
-        "wert": "von_hand"
-      },
-      {
-        "erklaerung": "Das Programm ruft die Umsätze selbst bei der Bank ab. Der Abruf folgt in einem späteren Schritt; bis dahin Auszüge oder Exporte in den Eingang legen.",
-        "folgt": true,
-        "text": "FinTS direkt (Abruf folgt)",
-        "wert": "fints"
-      },
-      {
-        "erklaerung": "Abruf über einen zugelassenen Dienst. Folgt in einem späteren Schritt; bis dahin Auszüge oder Exporte in den Eingang legen.",
-        "folgt": true,
-        "text": "PSD2-Dienst (Abruf folgt)",
-        "wert": "psd2"
-      }
-    ]
-  },
-  "neu": {
-    "eintraege": [
-      {
-        "erklaerung": "Einnahme oder Ausgabe, auch bar bezahlt",
-        "kennung": "buchung",
-        "text": "Buchung",
-        "verfuegbar": true
-      },
-      {
-        "erklaerung": "Geld zwischen eigenen Konten, zählt nicht als Ausgabe",
-        "kennung": "umbuchung",
-        "text": "Umbuchung / Bargeld abheben",
-        "verfuegbar": true
-      },
-      {
-        "erklaerung": "Girokonto, Karte, Tagesgeld oder Bargeldkasse",
-        "kennung": "konto",
-        "text": "Konto",
-        "verfuegbar": true
-      },
-      {
-        "erklaerung": "folgt",
-        "kennung": "planposten",
-        "text": "Planposten",
-        "verfuegbar": false
-      },
-      {
-        "erklaerung": "folgt",
-        "kennung": "kauf",
-        "text": "Kauf",
-        "verfuegbar": false
-      },
-      {
-        "erklaerung": "folgt",
-        "kennung": "vertrag",
-        "text": "Vertrag",
-        "verfuegbar": false
-      },
-      {
-        "erklaerung": "folgt",
-        "kennung": "zaehlerstand",
-        "text": "Zählerstand",
-        "verfuegbar": false
-      }
-    ],
-    "heute": "30.11.2026",
-    "kategorien": [],
-    "konten": [
-      {
-        "bargeld": false,
-        "id": 1,
-        "text": "Gemeinschaftskonto · Sparkasse"
-      },
-      {
-        "bargeld": false,
-        "id": 2,
-        "text": "Girokonto Tom · DKB"
-      },
-      {
-        "bargeld": false,
-        "id": 3,
-        "text": "Girokonto Lena · Commerzbank"
-      },
-      {
-        "bargeld": false,
-        "id": 4,
-        "text": "Tagesgeld · Openbank"
-      },
-      {
-        "bargeld": false,
-        "id": 5,
-        "text": "Kreditkarte · Consors Finanz"
-      },
-      {
-        "bargeld": true,
-        "id": 6,
-        "text": "Bargeld · Kasse zu Hause"
-      }
-    ]
-  },
   "sicherung": {
     "aufbewahrung": "7 tägliche, 4 wöchentliche, 12 monatliche",
     "automatisch": "täglich, beim ersten Öffnen nach 03:00",
@@ -806,13 +686,13 @@
         "wert": "NI"
       },
       {
-        "geaendert": true,
+        "geaendert": false,
         "geheim": false,
-        "hinweis": "Tage ohne neuen Kontoauszug, bis „Zu erledigen“ an den Auszug erinnert.",
-        "schluessel": "aufgaben.auszug_fehlt_nach_tagen",
-        "standard": "35",
-        "titel": "Kontoauszug fehlt nach",
-        "wert": "28"
+        "hinweis": "So viele Tage dürfen Buchungstag oder Wertstellung abweichen, damit derselbe Betrag mit ähnlichem Text als dieselbe Buchung gilt.",
+        "schluessel": "import.abgleich_tage",
+        "standard": "3",
+        "titel": "Gleiche Buchung aus mehreren Quellen",
+        "wert": "3"
       }
     ],
     "letzte": "30.11.2026 um 03:00 · 96 KB",
@@ -1103,38 +983,5 @@
         "zustand": "neutral"
       }
     ]
-  },
-  "zu_erledigen": {
-    "alle_zeigen": null,
-    "anzahl": 1,
-    "aufgaben": [
-      {
-        "antworten": [
-          {
-            "kennung": "ok",
-            "text": "Ist in Ordnung"
-          }
-        ],
-        "art": "erfassen.auszug_fehlt",
-        "etikett": "Nachweis fehlt",
-        "faellig": null,
-        "id": 1,
-        "sprung": {
-          "id": null,
-          "reiter": null,
-          "seite": "eingang",
-          "text": "Zum Eingang"
-        },
-        "text": "Letzter Nachweis bis 31.10.2026, seit 30 Tagen kein Kontoauszug. Bis dahin bleibt der Stand vorläufig.",
-        "titel": "Kontoauszug für Girokonto Lena fehlt",
-        "ton": "neutral",
-        "ueberfaellig": false,
-        "wichtig": false
-      }
-    ],
-    "leer": "Noch nichts zu entscheiden.",
-    "sofort_sichtbar": 6,
-    "titel": "1 Entscheidung",
-    "wichtige": 0
   }
 }

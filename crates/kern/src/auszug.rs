@@ -4,9 +4,20 @@
 //! baut daraus einen [`Auszug`] und übergibt ihn an [`buchen`]. Nur hier werden Umsätze
 //! aus fremden Quellen in den Haushalt geschrieben.
 //!
-//! Stand AP0: einfache, aber korrekte Fassung (Dubletten innerhalb derselben Quelle,
-//! Saldenprobe, Nachweis). AP1 verfeinert das Erkennen derselben Buchung über
-//! verschiedene Quellen hinweg (docs/PLAN-SCHRITT-1.md). Die Signaturen bleiben stabil.
+//! **Dieselbe Buchung aus mehreren Quellen** (Bank-CSV, Finanzguru, camt, PDF-Auszug) wird nur
+//! einmal gezählt (AP1). Ein eingelesener Umsatz gilt als schon vorhanden, wenn im selben Konto ein
+//! Umsatz mit gleichem Betrag liegt, dessen Buchungstag oder Wertstellung höchstens
+//! `import.abgleich_tage` Tage (Standard 3) abweicht und dessen Text ähnlich ist (gemeinsames
+//! Stichwort, z. B. „REWE“). Jeder vorhandene Umsatz wird pro Einlesen höchstens einmal
+//! zugeordnet – so bleiben zwei echte gleiche Käufe zwei. Bei mehreren Kandidaten gewinnt der
+//! beste (gleicher Fingerabdruck, dann kleinster Tagesabstand, dann ähnlichster Text).
+//!
+//! Zugeordnete Umsätze werden ergänzt statt doppelt gebucht: fehlende Wertstellung, Mandatsreferenz,
+//! Gläubiger-ID und leere Texte werden nachgetragen, eine Vormerkung wird zur Buchung, ein
+//! Kontoauszug mit stimmender Saldenprobe macht sie „nachgewiesen“ (Tag laut Auszug). Jede gelesene
+//! Zeile wird zusätzlich in `umsatz_quelle` festgehalten – nichts geht verloren.
+//! Vormerkungen, die ein neuer Export derselben Quelle für seinen Zeitraum nicht mehr enthält,
+//! sind entfallen und werden entfernt.
 
 use crate::aufgaben::{self, Bezug, NeueAufgabe};
 use crate::buchungen::Stufe;
@@ -16,12 +27,12 @@ use crate::geld::Cent;
 use crate::sperre::zeit_schreiben;
 use crate::{Ergebnis, Fehler, Haushalt};
 use rusqlite::{OptionalExtension, params};
-use serde::Serialize;
-use std::collections::HashMap;
-use time::OffsetDateTime;
+use serde::{Deserialize, Serialize};
+use std::collections::HashSet;
+use time::{Duration, OffsetDateTime};
 
 /// Woran das Konto eines Auszugs erkannt wird.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct KontoHinweis {
     /// IBAN in beliebiger Schreibweise (Leerzeichen egal). Wird nicht auf Prüfziffer geprüft.
     pub iban: Option<String>,
@@ -29,7 +40,7 @@ pub struct KontoHinweis {
     pub sonstiges: Option<String>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AuszugUmsatz {
     pub datum: Tag,
     pub wertstellung: Option<Tag>,
@@ -42,7 +53,7 @@ pub struct AuszugUmsatz {
     pub vorgemerkt: bool,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Auszug {
     pub konto: KontoHinweis,
     /// Zeitraum des Auszugs. `von` fehlt bei manchen Exporten.
@@ -66,11 +77,19 @@ pub enum HerkunftArt {
 }
 
 impl HerkunftArt {
-    fn als_text(self) -> &'static str {
+    pub fn als_text(self) -> &'static str {
         match self {
             HerkunftArt::Auszug => "auszug",
             HerkunftArt::Export => "export",
             HerkunftArt::Abruf => "abruf",
+        }
+    }
+
+    pub fn aus_text(text: &str) -> HerkunftArt {
+        match text {
+            "auszug" => HerkunftArt::Auszug,
+            "abruf" => HerkunftArt::Abruf,
+            _ => HerkunftArt::Export,
         }
     }
 }
@@ -109,6 +128,12 @@ pub struct Einlesebericht {
     pub nachweis_bis: Option<Tag>,
     /// Fertiger Satz für die Oberfläche, z. B. „12 neue Umsätze, 3 schon vorhanden. Saldenprobe stimmt.“
     pub text: String,
+    /// Vorhandene Umsätze, bei denen fehlende Angaben nachgetragen wurden.
+    pub ergaenzt: usize,
+    /// Vormerkungen, die jetzt als gebucht kamen (aktualisiert statt neu angelegt).
+    pub vormerkungen_gebucht: usize,
+    /// Vormerkungen, die die Quelle nicht mehr meldet (entfernt).
+    pub vormerkungen_entfallen: usize,
 }
 
 /// IBAN ohne Leerzeichen, in Großbuchstaben.
@@ -119,31 +144,70 @@ pub fn iban_normal(iban: &str) -> String {
         .collect()
 }
 
-/// Sucht das Konto zum Auszug: zuerst über die IBAN, sonst über den Namen.
+/// Schlüssel, unter dem eine Zuordnung „dieser Hinweis → dieses Konto“ gemerkt wird
+/// (Tabelle `import_konto`). `None`, wenn der Hinweis leer ist.
+pub fn hinweis_schluessel(hinweis: &KontoHinweis) -> Option<String> {
+    if let Some(iban) = hinweis.iban.as_deref().filter(|i| !i.trim().is_empty()) {
+        return Some(format!("iban:{}", iban_normal(iban)));
+    }
+    hinweis
+        .sonstiges
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(|s| format!("name:{}", s.to_lowercase()))
+}
+
+/// Sucht das Konto zum Auszug: zuerst über die IBAN, dann über eine gemerkte Zuordnung
+/// (Antwort auf „Zu welchem Konto gehört …?“), zuletzt über den Namen. Ein Konto mit einer
+/// anderen IBAN wird nie über den Namen gefunden.
 pub fn konto_finden(h: &Haushalt, hinweis: &KontoHinweis) -> Ergebnis<Option<i64>> {
-    if let Some(iban) = &hinweis.iban {
-        let gesucht = iban_normal(iban);
+    let gesucht = hinweis
+        .iban
+        .as_deref()
+        .map(iban_normal)
+        .filter(|i| !i.is_empty());
+    if let Some(gesucht) = &gesucht {
         let mut stmt = h
             .conn
             .prepare("SELECT id, iban FROM konto WHERE iban IS NOT NULL AND aktiv = 1")?;
         let treffer = stmt
             .query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)))?
             .filter_map(Result::ok)
-            .find(|(_, i)| iban_normal(i) == gesucht);
+            .find(|(_, i)| iban_normal(i) == *gesucht);
         if let Some((id, _)) = treffer {
             return Ok(Some(id));
         }
     }
-    if let Some(text) = &hinweis.sonstiges {
-        let id = h
+    if let Some(schluessel) = hinweis_schluessel(hinweis) {
+        let gemerkt: Option<i64> = h
             .conn
             .query_row(
-                "SELECT id FROM konto WHERE aktiv = 1 AND lower(name) = lower(?1)",
-                params![text.trim()],
+                "SELECT k.id FROM import_konto i JOIN konto k ON k.id = i.konto_id
+                 WHERE i.schluessel = ?1 AND k.aktiv = 1",
+                params![schluessel],
                 |r| r.get(0),
             )
             .optional()?;
-        return Ok(id);
+        if gemerkt.is_some() {
+            return Ok(gemerkt);
+        }
+    }
+    if let Some(text) = &hinweis.sonstiges {
+        let treffer: Option<(i64, Option<String>)> = h
+            .conn
+            .query_row(
+                "SELECT id, iban FROM konto WHERE aktiv = 1 AND lower(name) = lower(?1)",
+                params![text.trim()],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()?;
+        return Ok(treffer
+            .filter(|(_, iban)| match (&gesucht, iban) {
+                (Some(g), Some(i)) => iban_normal(i) == *g,
+                _ => true,
+            })
+            .map(|(id, _)| id));
     }
     Ok(None)
 }
@@ -160,11 +224,210 @@ pub fn fingerabdruck(u: &AuszugUmsatz) -> String {
     format!("{}|{}|{}", datum::iso(u.datum), u.betrag.als_cent(), text)
 }
 
+/// Wörter, die in fast jedem Buchungstext vorkommen und nichts über die Gegenpartei sagen.
+const FUELLWOERTER: &[&str] = &[
+    "kartenzahlung",
+    "lastschrift",
+    "sepa",
+    "gmbh",
+    "und",
+    "der",
+    "die",
+    "das",
+    "fuer",
+    "von",
+    "mit",
+    "zahlung",
+    "ueberweisung",
+    "dauerauftrag",
+    "gutschrift",
+    "basislastschrift",
+    "folgelastschrift",
+    "erstlastschrift",
+    "einzug",
+    "debitk",
+    "visa",
+    "mastercard",
+    "girocard",
+    "karte",
+    "kauf",
+    "umsatz",
+    "online",
+    "end",
+    "ref",
+    "mref",
+    "cred",
+    "eref",
+    "svwz",
+    "datum",
+    "uhr",
+    "bei",
+    "the",
+    "card",
+    "payment",
+    "transfer",
+    "from",
+    "nicht",
+    "angegeben",
+    "notprovided",
+    "eur",
+    "euro",
+    "sagt",
+    "danke",
+    "buchung",
+    "vorgemerkt",
+    "auftrag",
+    "kundenreferenz",
+    "mandatsref",
+    "glaeubiger",
+    "elv",
+    "pos",
+    "ecom",
+    "debit",
+    "credit",
+    "pending",
+    "markt",
+];
+
+/// Bedeutsame Wörter eines Buchungstexts: klein, Umlaute ausgeschrieben, ohne Zahlen und Füllwörter.
+fn stichwoerter(gegenpartei: &str, zweck: &str) -> HashSet<String> {
+    let mut text = String::new();
+    for c in format!("{gegenpartei} {zweck}").chars() {
+        match c {
+            'ä' | 'Ä' => text.push_str("ae"),
+            'ö' | 'Ö' => text.push_str("oe"),
+            'ü' | 'Ü' => text.push_str("ue"),
+            'ß' => text.push_str("ss"),
+            c if c.is_alphanumeric() => text.extend(c.to_lowercase()),
+            _ => text.push(' '),
+        }
+    }
+    text.split_whitespace()
+        .filter(|w| w.chars().count() >= 3)
+        .filter(|w| !w.chars().all(|c| c.is_ascii_digit()))
+        .filter(|w| !FUELLWOERTER.contains(w))
+        .map(str::to_string)
+        .collect()
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Textvergleich {
+    /// Mindestens ein gemeinsames Stichwort; Wert = Anteil gemeinsamer Wörter in Prozent.
+    Aehnlich(u32),
+    /// Einer der Texte hat keine Stichwörter.
+    Unbekannt,
+    Verschieden,
+}
+
+fn texte_vergleichen(a: &HashSet<String>, b: &HashSet<String>) -> Textvergleich {
+    if a.is_empty() || b.is_empty() {
+        return Textvergleich::Unbekannt;
+    }
+    let passt = |x: &String, y: &String| {
+        x == y
+            || (x.len() >= 4
+                && y.len() >= 4
+                && (x.starts_with(y.as_str()) || y.starts_with(x.as_str())))
+    };
+    let gemeinsam = a.iter().filter(|x| b.iter().any(|y| passt(x, y))).count();
+    if gemeinsam == 0 {
+        Textvergleich::Verschieden
+    } else {
+        Textvergleich::Aehnlich((gemeinsam * 100 / a.len().min(b.len())).min(100) as u32)
+    }
+}
+
+/// Ein schon gebuchter Umsatz, der zum Abgleich in Frage kommt.
+struct Vorhanden {
+    id: i64,
+    datum: Tag,
+    wertstellung: Option<Tag>,
+    betrag: i64,
+    gegenpartei: String,
+    zweck: String,
+    stufe: String,
+    fingerabdruck: Option<String>,
+    format: Option<String>,
+    mandatsreferenz: Option<String>,
+    glaeubiger_id: Option<String>,
+}
+
+fn tagesabstand(a: Tag, a_wert: Option<Tag>, b: Tag, b_wert: Option<Tag>) -> i64 {
+    let mut kleinster = i64::MAX;
+    for x in [Some(a), a_wert].into_iter().flatten() {
+        for y in [Some(b), b_wert].into_iter().flatten() {
+            kleinster = kleinster.min((x - y).whole_days().abs());
+        }
+    }
+    kleinster
+}
+
+/// Ordnet eingelesene Umsätze vorhandenen zu. Rückgabe je eingelesenem Umsatz: Index in `vorhanden`.
+fn zuordnen(neu: &[AuszugUmsatz], vorhanden: &[Vorhanden], tage: i64) -> Vec<Option<usize>> {
+    let neu_woerter: Vec<_> = neu
+        .iter()
+        .map(|u| stichwoerter(&u.gegenpartei, &u.verwendungszweck))
+        .collect();
+    let alt_woerter: Vec<_> = vorhanden
+        .iter()
+        .map(|v| stichwoerter(&v.gegenpartei, &v.zweck))
+        .collect();
+    // (gleicher Fingerabdruck? 0 : 1, Tagesabstand, 100 − Ähnlichkeit, i, j)
+    let mut paare: Vec<(u8, i64, u32, usize, usize)> = Vec::new();
+    for (i, u) in neu.iter().enumerate() {
+        let fa = fingerabdruck(u);
+        for (j, v) in vorhanden.iter().enumerate() {
+            if v.betrag != u.betrag.als_cent() {
+                continue;
+            }
+            let abstand = tagesabstand(u.datum, u.wertstellung, v.datum, v.wertstellung);
+            if abstand > tage {
+                continue;
+            }
+            let gleich = v.fingerabdruck.as_deref() == Some(fa.as_str());
+            let aehnlichkeit = match texte_vergleichen(&neu_woerter[i], &alt_woerter[j]) {
+                _ if gleich => 100,
+                Textvergleich::Aehnlich(p) => p,
+                Textvergleich::Unbekannt if abstand == 0 => 0,
+                _ => continue,
+            };
+            paare.push((u8::from(!gleich), abstand, 100 - aehnlichkeit, i, j));
+        }
+    }
+    paare.sort_unstable();
+    let mut ergebnis = vec![None; neu.len()];
+    let mut vergeben = vec![false; vorhanden.len()];
+    for (_, _, _, i, j) in paare {
+        if ergebnis[i].is_none() && !vergeben[j] {
+            ergebnis[i] = Some(j);
+            vergeben[j] = true;
+        }
+    }
+    ergebnis
+}
+
+fn abgleich_tage(h: &Haushalt) -> i64 {
+    crate::einstellungen::lesen(h, "import.abgleich_tage")
+        .ok()
+        .and_then(|w| w.trim().parse::<i64>().ok())
+        .filter(|t| (0..=14).contains(t))
+        .unwrap_or(3)
+}
+
+fn mehrzahl(n: usize, eins: &str, viele: &str) -> String {
+    if n == 1 {
+        format!("1 {eins}")
+    } else {
+        format!("{n} {viele}")
+    }
+}
+
 /// Schreibt die Umsätze eines Auszugs in das Konto.
 ///
-/// - Umsätze, die schon da sind, werden nicht doppelt gebucht: Kommt ein Fingerabdruck im
-///   Auszug n-mal vor und ist im Konto schon m-mal vorhanden, werden nur n − m neu gebucht.
-///   (Abnahmefall 1: derselbe Auszug zweimal → nichts Neues; zwei gleiche Käufe → zwei.)
+/// - Umsätze, die schon da sind – aus derselben oder einer anderen Quelle –, werden nicht doppelt
+///   gebucht, sondern ergänzt (siehe Moduldokumentation). Jeder vorhandene Umsatz wird höchstens
+///   einmal zugeordnet: derselbe Auszug zweimal → nichts Neues; zwei gleiche Käufe → zwei
+///   (Abnahmefall 1).
 /// - Stimmt die Saldenprobe eines Kontoauszugs, gelten alle seine Umsätze als nachgewiesen und
 ///   der Endsaldo wird als Nachweis festgehalten. Sonst werden sie gebucht und eine Aufgabe gemeldet.
 pub fn buchen(
@@ -179,7 +442,7 @@ pub fn buchen(
             "Der Auszug enthält Umsätze nach seinem Enddatum.".into(),
         ));
     }
-    let tx = h.schritt()?;
+    let punkt = h.schritt()?;
 
     let saldenprobe = match (auszug.anfangssaldo, auszug.endsaldo) {
         (Some(anfang), Some(ende)) => {
@@ -217,18 +480,74 @@ pub fn buchen(
     )?;
     let herkunft_id = h.conn.last_insert_rowid();
 
-    let mut gesehen: HashMap<String, i64> = HashMap::new();
-    let (mut neu, mut schon) = (0, 0);
-    let mut neue_ids = Vec::new();
-    for u in &auszug.umsaetze {
-        let fa = fingerabdruck(u);
-        let n = gesehen.entry(fa.clone()).or_insert(0);
-        *n += 1;
-        let vorhanden: i64 = h.conn.query_row(
-            "SELECT count(*) FROM umsatz WHERE konto_id = ?1 AND fingerabdruck = ?2",
-            params![konto_id, fa],
-            |r| r.get(0),
+    // Kandidaten für den Abgleich: dasselbe Konto, Zeitraum großzügig um den Auszug herum.
+    let tage = abgleich_tage(h);
+    let erster = auszug
+        .umsaetze
+        .iter()
+        .flat_map(|u| [Some(u.datum), u.wertstellung])
+        .flatten()
+        .chain(auszug.von)
+        .min()
+        .unwrap_or(auszug.bis);
+    let rand = Duration::days(tage + 7);
+    let vorhanden: Vec<Vorhanden> = {
+        let mut stmt = h.conn.prepare(
+            "SELECT u.id, u.datum, u.wertstellung, u.betrag_cent, u.gegenpartei, u.verwendungszweck,
+                    u.stufe, u.fingerabdruck, hk.format, u.mandatsreferenz, u.glaeubiger_id
+             FROM umsatz u LEFT JOIN herkunft hk ON hk.id = u.herkunft_id
+             WHERE u.konto_id = ?1 AND u.datum >= ?2 AND u.datum <= ?3
+             ORDER BY u.datum, u.id",
         )?;
+        let zeilen = stmt.query_map(
+            params![
+                konto_id,
+                datum::iso(erster - rand),
+                datum::iso(auszug.bis + rand)
+            ],
+            |r| {
+                Ok((
+                    r.get::<_, i64>(0)?,
+                    r.get::<_, String>(1)?,
+                    r.get::<_, Option<String>>(2)?,
+                    r.get::<_, i64>(3)?,
+                    r.get::<_, String>(4)?,
+                    r.get::<_, String>(5)?,
+                    r.get::<_, String>(6)?,
+                    r.get::<_, Option<String>>(7)?,
+                    r.get::<_, Option<String>>(8)?,
+                    r.get::<_, Option<String>>(9)?,
+                    r.get::<_, Option<String>>(10)?,
+                ))
+            },
+        )?;
+        let mut liste = Vec::new();
+        for z in zeilen {
+            let (id, d, w, betrag, gegenpartei, zweck, stufe, fa, format, mref, gid) = z?;
+            let Some(d) = datum::lesen(&d) else { continue };
+            liste.push(Vorhanden {
+                id,
+                datum: d,
+                wertstellung: w.as_deref().and_then(datum::lesen),
+                betrag,
+                gegenpartei,
+                zweck,
+                stufe,
+                fingerabdruck: fa,
+                format,
+                mandatsreferenz: mref,
+                glaeubiger_id: gid,
+            });
+        }
+        liste
+    };
+    let zuordnung = zuordnen(&auszug.umsaetze, &vorhanden, tage);
+
+    let (mut neu, mut schon, mut ergaenzt, mut gebucht_jetzt) = (0, 0, 0, 0);
+    let mut neue_ids = Vec::new();
+    let mut zugeordnet = vec![false; vorhanden.len()];
+    for (u, treffer) in auszug.umsaetze.iter().zip(&zuordnung) {
+        let fa = fingerabdruck(u);
         let stufe = if u.vorgemerkt {
             Stufe::Vorgemerkt
         } else if belegt {
@@ -236,42 +555,141 @@ pub fn buchen(
         } else {
             Stufe::Gebucht
         };
-        if vorhanden >= *n {
+        let umsatz_id = if let Some(j) = *treffer {
+            let v = &vorhanden[j];
+            zugeordnet[j] = true;
             schon += 1;
-            if belegt && !u.vorgemerkt {
-                // Schon da, jetzt durch den Auszug belegt.
+            if v.stufe == "vorgemerkt" && !u.vorgemerkt {
+                // Die Vormerkung ist jetzt gebucht: dieselbe Zeile aktualisieren (Kategorie bleibt).
                 h.conn.execute(
-                    "UPDATE umsatz SET stufe = 'nachgewiesen'
-                     WHERE id = (SELECT id FROM umsatz WHERE konto_id = ?1 AND fingerabdruck = ?2
-                                 AND stufe <> 'nachgewiesen' ORDER BY id LIMIT 1)",
-                    params![konto_id, fa],
+                    "UPDATE umsatz SET datum = ?2, wertstellung = COALESCE(?3, wertstellung),
+                            gegenpartei = CASE WHEN ?4 <> '' THEN ?4 ELSE gegenpartei END,
+                            verwendungszweck = CASE WHEN ?5 <> '' THEN ?5 ELSE verwendungszweck END,
+                            mandatsreferenz = COALESCE(mandatsreferenz, ?6),
+                            glaeubiger_id = COALESCE(glaeubiger_id, ?7),
+                            stufe = ?8, quelle = ?9, herkunft_id = ?10, fingerabdruck = ?11
+                     WHERE id = ?1",
+                    params![
+                        v.id,
+                        datum::iso(u.datum),
+                        u.wertstellung.map(datum::iso),
+                        u.gegenpartei,
+                        u.verwendungszweck,
+                        u.mandatsreferenz,
+                        u.glaeubiger_id,
+                        stufe.als_text(),
+                        herkunft.art.als_text(),
+                        herkunft_id,
+                        fa
+                    ],
+                )?;
+                gebucht_jetzt += 1;
+                neue_ids.push(v.id);
+            } else {
+                let fehlte = (v.wertstellung.is_none() && u.wertstellung.is_some())
+                    || (v.mandatsreferenz.is_none() && u.mandatsreferenz.is_some())
+                    || (v.glaeubiger_id.is_none() && u.glaeubiger_id.is_some())
+                    || (v.gegenpartei.is_empty() && !u.gegenpartei.is_empty())
+                    || (v.zweck.is_empty() && !u.verwendungszweck.is_empty());
+                if fehlte {
+                    ergaenzt += 1;
+                }
+                // Ein Kontoauszug mit stimmender Saldenprobe ist maßgeblich für Tag und Stufe.
+                let nachweisen = belegt && !u.vorgemerkt;
+                h.conn.execute(
+                    "UPDATE umsatz SET
+                            wertstellung = CASE WHEN ?8 THEN COALESCE(?2, wertstellung) ELSE COALESCE(wertstellung, ?2) END,
+                            mandatsreferenz = COALESCE(mandatsreferenz, ?3),
+                            glaeubiger_id = COALESCE(glaeubiger_id, ?4),
+                            gegenpartei = CASE WHEN gegenpartei = '' THEN ?5 ELSE gegenpartei END,
+                            verwendungszweck = CASE WHEN verwendungszweck = '' THEN ?6 ELSE verwendungszweck END,
+                            datum = CASE WHEN ?8 THEN ?7 ELSE datum END,
+                            stufe = CASE WHEN ?8 THEN 'nachgewiesen'
+                                         WHEN stufe = 'vorgemerkt' AND ?9 = 0 THEN 'gebucht'
+                                         ELSE stufe END
+                     WHERE id = ?1",
+                    params![
+                        v.id,
+                        u.wertstellung.map(datum::iso),
+                        u.mandatsreferenz,
+                        u.glaeubiger_id,
+                        u.gegenpartei,
+                        u.verwendungszweck,
+                        datum::iso(u.datum),
+                        nachweisen,
+                        u.vorgemerkt
+                    ],
                 )?;
             }
-            continue;
-        }
+            v.id
+        } else {
+            h.conn.execute(
+                "INSERT INTO umsatz(konto_id, datum, wertstellung, betrag_cent, waehrung, gegenpartei,
+                                    verwendungszweck, mandatsreferenz, glaeubiger_id, stufe, quelle,
+                                    herkunft_id, fingerabdruck)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
+                params![
+                    konto_id,
+                    datum::iso(u.datum),
+                    u.wertstellung.map(datum::iso),
+                    u.betrag.als_cent(),
+                    auszug.waehrung,
+                    u.gegenpartei,
+                    u.verwendungszweck,
+                    u.mandatsreferenz,
+                    u.glaeubiger_id,
+                    stufe.als_text(),
+                    herkunft.art.als_text(),
+                    herkunft_id,
+                    fa
+                ],
+            )?;
+            let id = h.conn.last_insert_rowid();
+            neue_ids.push(id);
+            neu += 1;
+            id
+        };
         h.conn.execute(
-            "INSERT INTO umsatz(konto_id, datum, wertstellung, betrag_cent, waehrung, gegenpartei,
-                                verwendungszweck, mandatsreferenz, glaeubiger_id, stufe, quelle,
-                                herkunft_id, fingerabdruck)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
+            "INSERT INTO umsatz_quelle(umsatz_id, herkunft_id, datum, wertstellung, betrag_cent,
+                                       gegenpartei, verwendungszweck, mandatsreferenz, glaeubiger_id, vorgemerkt)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
             params![
-                konto_id,
+                umsatz_id,
+                herkunft_id,
                 datum::iso(u.datum),
                 u.wertstellung.map(datum::iso),
                 u.betrag.als_cent(),
-                auszug.waehrung,
                 u.gegenpartei,
                 u.verwendungszweck,
                 u.mandatsreferenz,
                 u.glaeubiger_id,
-                stufe.als_text(),
-                herkunft.art.als_text(),
-                herkunft_id,
-                fa
+                u.vorgemerkt
             ],
         )?;
-        neue_ids.push(h.conn.last_insert_rowid());
-        neu += 1;
+    }
+
+    // Vormerkungen derselben Quelle, die im Zeitraum dieses Exports nicht mehr vorkommen, sind entfallen.
+    let mut entfallen = 0;
+    if let Some(von) = auszug
+        .von
+        .or_else(|| auszug.umsaetze.iter().map(|u| u.datum).min())
+    {
+        for (j, v) in vorhanden.iter().enumerate() {
+            if !zugeordnet[j]
+                && v.stufe == "vorgemerkt"
+                && v.format.as_deref() == Some(herkunft.format)
+                && v.datum >= von
+                && v.datum <= auszug.bis
+            {
+                h.conn.execute(
+                    "DELETE FROM umsatz_quelle WHERE umsatz_id = ?1",
+                    params![v.id],
+                )?;
+                h.conn
+                    .execute("DELETE FROM umsatz WHERE id = ?1", params![v.id])?;
+                entfallen += 1;
+            }
+        }
     }
     crate::buchungen::nach_dem_buchen(h, &neue_ids)?;
 
@@ -290,13 +708,27 @@ pub fn buchen(
     }
 
     let mut text = format!(
-        "{} neue{} Umsätze, {} schon vorhanden.",
-        neu,
-        if neu == 1 { "r" } else { "" },
+        "{}, {} schon vorhanden.",
+        mehrzahl(neu, "neuer Umsatz", "neue Umsätze"),
         schon
     );
-    if neu == 1 {
-        text = format!("1 neuer Umsatz, {schon} schon vorhanden.");
+    if gebucht_jetzt > 0 {
+        text.push_str(&format!(
+            " {} jetzt gebucht.",
+            mehrzahl(gebucht_jetzt, "Vormerkung", "Vormerkungen")
+        ));
+    }
+    if entfallen > 0 {
+        text.push_str(&format!(
+            " {} entfallen.",
+            mehrzahl(entfallen, "Vormerkung", "Vormerkungen")
+        ));
+    }
+    if ergaenzt > 0 {
+        text.push_str(&format!(
+            " {} um fehlende Angaben ergänzt.",
+            mehrzahl(ergaenzt, "Umsatz", "Umsätze")
+        ));
     }
     match &saldenprobe {
         Saldenprobe::Stimmt => text.push_str(" Saldenprobe stimmt."),
@@ -335,7 +767,7 @@ pub fn buchen(
         }
     }
     h.protokollieren(Quelle::Automatik, "einlesen", &text)?;
-    tx.commit()?;
+    punkt.commit()?;
     Ok(Einlesebericht {
         konto_id,
         herkunft_id,
@@ -344,6 +776,9 @@ pub fn buchen(
         saldenprobe,
         nachweis_bis,
         text,
+        ergaenzt,
+        vormerkungen_gebucht: gebucht_jetzt,
+        vormerkungen_entfallen: entfallen,
     })
 }
 

@@ -1,0 +1,3 @@
+"Buchungsdatum";"Wertstellungsdatum";"Empfaenger";"Verwendungszweck";"Buchungstext";"Betrag";"IBAN";"BIC";"Kategorie";"Notiz";"Schlagworte";"SteuerKategorie";"ParentKategorie";"Splitbuchung";"AbweichenderEmpfaenger"
+"05.11.2026";"05.11.2026";"Consors Finanz";"Kreditkartenabrechnung 10/2026";"Lastschrift";"-296,47";"DE00760300800000555505";"";"Umbuchung";"";"";"";"";"false";""
+"21.11.2026";"21.11.2026";"Stadtwerke";"Abschlag Strom 11/2026";"Lastschrift";"-96,00";"DE00250500000000101010";"";"Energie";"";"";"";"Wohnen";"false";""

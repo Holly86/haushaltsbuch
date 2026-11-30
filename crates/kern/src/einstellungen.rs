@@ -73,7 +73,13 @@ pub const DEFINITIONEN: &[Definition] = &[
         geheim: false,
     },
     // ── AP1 Import ──
-
+    Definition {
+        schluessel: "import.abgleich_tage",
+        titel: "Gleiche Buchung aus mehreren Quellen",
+        hinweis: "So viele Tage dürfen Buchungstag oder Wertstellung abweichen, damit derselbe Betrag mit ähnlichem Text als dieselbe Buchung gilt.",
+        standard: "3",
+        geheim: false,
+    },
     // ── AP2 Eingang ──
 
     // ── AP3 Kategorien und Regeln ──

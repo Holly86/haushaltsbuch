@@ -1,3 +1,5 @@
 * text=auto
 *.png binary
 *.ico binary
+# Testdateien byte-genau (Zeichensätze, Zeilenenden wie bei den Banken)
+crates/kern/tests/daten/** -text

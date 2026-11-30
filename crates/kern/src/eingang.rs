@@ -421,9 +421,21 @@ fn lesen(h: &Haushalt, d: &Dokument) -> Ergebnis<(String, Gelesen)> {
     if crate::import::erkennen(&d.inhalt, &d.dateiname) {
         return Ok((
             "export".into(),
-            match crate::import::lesen(&d.inhalt, &d.dateiname) {
+            match crate::import::lesen(&d.inhalt, &d.dateiname).and_then(|g| {
+                // Unbekannte Spalten: gemerkte Zuordnung nehmen, sonst fragen (ImportZuordnung).
+                match &g.spalten_vorschlag {
+                    Some(v) => match crate::import::gemerkte_zuordnung(h, &v.signatur)? {
+                        Some(z) => crate::import::lesen_mit_zuordnung(&d.inhalt, &z),
+                        None => Err(Fehler::Ungueltig(
+                            "Die Spalten dieser Datei sind noch unbekannt. Bitte unten zuordnen – danach wird gebucht."
+                                .into(),
+                        )),
+                    },
+                    None => Ok(g),
+                }
+            }) {
                 Ok(g) => Gelesen::Auszuege {
-                    art: HerkunftArt::Export,
+                    art: g.herkunft_art,
                     format: g.format,
                     kennung: g.kennung,
                     auszuege: g

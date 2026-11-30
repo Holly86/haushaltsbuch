@@ -1,0 +1,13 @@
+﻿Buchungstag;Referenzkonto;Name Referenzkonto;Betrag;Kontostand;Waehrung;Beguenstigter/Auftraggeber;IBAN Beguenstigter/Auftraggeber;Verwendungszweck;E-Ref;Mandatsreferenz;Glaeubiger-ID;Analyse-Hauptkategorie;Analyse-Unterkategorie;Analyse-Vertrag;Analyse-Umbuchung;Analyse-Umsatzart
+30.11.2026;DE00250501800000111101;Gemeinschaftskonto;-12,34;;EUR;Apotheke am Markt;;Kartenzahlung;;;;Gesundheit;;;nein;Ausgabe
+30.11.2026;DE00250501800000111101;Gemeinschaftskonto;-54,12;;EUR;REWE;;REWE SAGT DANKE 87654321;;;;Lebensmittel;;;nein;Ausgabe
+27.11.2026;DE00250501800000111101;Gemeinschaftskonto;-300,00;;EUR;Tagesgeld Tom und Lena;;Dauerauftrag Sparen;;;;Sonstiges;;;nein;Ausgabe
+22.11.2026;DE00250501800000111101;Gemeinschaftskonto;518,00;;EUR;Familienkasse;;Kindergeld 11/2026;;;;Sonstiges;;;nein;Einnahme
+14.11.2026;DE00250501800000111101;Gemeinschaftskonto;-29,90;;EUR;Fitnessstudio Hafenkante;;Mitgliedsbeitrag November;;FIT-0815;DE00ZZZ00000012345;Freizeit;;;nein;Ausgabe
+03.11.2026;DE00250501800000111101;Gemeinschaftskonto;-4,80;;EUR;BAECKEREI KRUME;;Kartenzahlung;;;;Sonstiges;;;nein;Ausgabe
+03.11.2026;DE00250501800000111101;Gemeinschaftskonto;-4,80;;EUR;BAECKEREI KRUME;;Kartenzahlung;;;;Sonstiges;;;nein;Ausgabe
+03.11.2026;DE00250501800000111101;Gemeinschaftskonto;-48,12;;EUR;REWE;;REWE SAGT DANKE 12345678;;;;Lebensmittel;;;nein;Ausgabe
+25.11.2026;DE00120300000000222202;Girokonto Tom;-44,99;;EUR;Mobilfunk Anbieter;;Rechnung 11/2026;;;;Sonstiges;;;nein;Ausgabe
+20.11.2026;DE00120300000000222202;Girokonto Tom;-330,00;;EUR;Spielwaren Beispiel;;Geschenk;;;;Sonstiges;;;nein;Ausgabe
+28.11.2026;DE00500105170000777707;Tagesgeld Extra;2,15;;EUR;Beispielbank;;Zinsen 11/2026;;;;Sonstiges;;;nein;Einnahme
+01.11.2026;DE00500105170000777707;Tagesgeld Extra;500,00;;EUR;Tom Beispiel;;Sparen;;;;Sonstiges;;;nein;Einnahme
