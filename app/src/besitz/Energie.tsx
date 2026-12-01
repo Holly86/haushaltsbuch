@@ -1,4 +1,4 @@
-// Reiter „Energie“: Zähler mit Tarif, Ablesungen von Hand und Hochrechnung bis zur Abrechnung.
+// Reiter „Energie“: Zähler mit Tarif, Ablesungen von Hand oder per Foto (U2) und Hochrechnung bis zur Abrechnung.
 // Die Hochrechnung (Kennzahl mit Rechenweg und Annahmen) kommt fertig aus kern::energie.
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from 'react';
 import { aufrufen } from '../api';
@@ -7,8 +7,15 @@ import { Rechenweg } from '../teile/Rechenweg';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { BesitzWahl, TarifEingabe, ZaehlerEingabe, ZaehlerKarte } from '../vertrag/besitz';
 import { useAktion } from './aktion';
+import { FotoAblesen, FotoBeleg } from './EnergieFoto';
 
-type Panel = { art: 'zaehler'; eingabe: ZaehlerEingabe } | { art: 'tarif'; eingabe: TarifEingabe; name: string } | null;
+type Panel =
+  | { art: 'zaehler'; eingabe: ZaehlerEingabe }
+  | { art: 'tarif'; eingabe: TarifEingabe; name: string }
+  // U2: „Foto ablesen“ beim Zähler und das Foto einer Ablesung
+  | { art: 'foto'; zaehlerId: number }
+  | { art: 'bild'; dokumentId: number; titel: string }
+  | null;
 
 const NEUER_ZAEHLER: ZaehlerEingabe = {
   id: null,
@@ -77,6 +84,10 @@ export function Energie({ startId }: { startId: number | null }) {
                   nurLesen={daten.nur_lesen}
                   onAendern={() => setPanel({ art: 'zaehler', eingabe: z.eingabe })}
                   onTarif={() => setPanel({ art: 'tarif', eingabe: z.tarif_eingabe, name: z.titel })}
+                  onFoto={() => setPanel({ art: 'foto', zaehlerId: z.id })}
+                  onBild={(dokumentId, datum) =>
+                    setPanel({ art: 'bild', dokumentId, titel: `Foto der Ablesung vom ${datum}` })
+                  }
                 />
               ))}
             </div>
@@ -93,6 +104,32 @@ export function Energie({ startId }: { startId: number | null }) {
                 <TarifFormular start={panel.eingabe} onFertig={() => setPanel(null)} />
               </Seitenpanel>
             )}
+            {panel?.art === 'foto' &&
+              (() => {
+                const z = daten.zaehler.find((x) => x.id === panel.zaehlerId);
+                return (
+                  z && (
+                    <Seitenpanel titel={`Foto ablesen · ${z.titel}`} onSchliessen={() => setPanel(null)}>
+                      <FotoAblesen
+                        z={z}
+                        onFotoAnsehen={(dokumentId) => {
+                          const a = z.ablesungen.find((x) => x.foto === dokumentId);
+                          setPanel({
+                            art: 'bild',
+                            dokumentId,
+                            titel: a ? `Foto der Ablesung vom ${a.datum}` : 'Foto des Zählers',
+                          });
+                        }}
+                      />
+                    </Seitenpanel>
+                  )
+                );
+              })()}
+            {panel?.art === 'bild' && (
+              <Seitenpanel titel={panel.titel} onSchliessen={() => setPanel(null)}>
+                <FotoBeleg key={panel.dokumentId} dokumentId={panel.dokumentId} />
+              </Seitenpanel>
+            )}
           </div>
         </>
       )}
@@ -105,11 +142,15 @@ function Zaehler({
   nurLesen,
   onAendern,
   onTarif,
+  onFoto,
+  onBild,
 }: {
   z: ZaehlerKarte;
   nurLesen: boolean;
   onAendern: () => void;
   onTarif: () => void;
+  onFoto: () => void;
+  onBild: (dokumentId: number, datum: string) => void;
 }) {
   const aktion = useAktion();
   const [datum, setDatum] = useState('');
@@ -133,6 +174,9 @@ function Zaehler({
         </div>
         {!nurLesen && (
           <div className="reihe">
+            <button type="button" className="knopf knopf--klein" onClick={onFoto}>
+              Foto ablesen
+            </button>
             <button type="button" className="knopf knopf--klein" onClick={onTarif}>
               Tarif eintragen
             </button>
@@ -195,17 +239,29 @@ function Zaehler({
                 <span className="zahl fett">{a.stand}</span>
                 <span className="bz-ablesung__verbrauch"> · {a.verbrauch}</span>
               </span>
-              {!nurLesen && (
-                <button
-                  type="button"
-                  className="knopf knopf--symbol"
-                  aria-label={`Ablesung vom ${a.datum} entfernen`}
-                  title="Entfernen"
-                  onClick={() => void aktion.ausfuehren(() => aufrufen('energie_ablesung_entfernen', { id: a.id }))}
-                >
-                  ×
-                </button>
-              )}
+              <span className="ef-ablesung-knoepfe">
+                {a.foto !== null && (
+                  <button
+                    type="button"
+                    className="knopf knopf--klein"
+                    aria-label={`Foto der Ablesung vom ${a.datum} ansehen`}
+                    onClick={() => onBild(a.foto!, a.datum)}
+                  >
+                    Foto
+                  </button>
+                )}
+                {!nurLesen && (
+                  <button
+                    type="button"
+                    className="knopf knopf--symbol"
+                    aria-label={`Ablesung vom ${a.datum} entfernen`}
+                    title="Entfernen"
+                    onClick={() => void aktion.ausfuehren(() => aufrufen('energie_ablesung_entfernen', { id: a.id }))}
+                  >
+                    ×
+                  </button>
+                )}
+              </span>
             </div>
           ))}
           {!nurLesen && (
