@@ -12,6 +12,11 @@ body {
   background: var(--flaeche-seite);
 }
 
+/* Sprünge zu einem Abschnitt landen unter der festen Kopfleiste, nicht dahinter. */
+html {
+  scroll-padding-top: calc(var(--kopfleiste-hoehe) + 12px);
+}
+
 body {
   font-family: var(--schrift);
   font-size: 14px;

@@ -101,15 +101,12 @@ function Anbindungen({ ziel }: { ziel: string | null }) {
   // Ohne Ziel aus der Adresse ist die KI offen (sonst wie zuletzt gemerkt); mit Ziel genau dieses.
   const mitZiel = ziel === 'paperless' || ziel === 'ordner' || ziel === 'bank';
   const kiOffen = !mitZiel;
-  // Sprung zu einem Abschnitt weiter unten: dorthin rollen.
+  // Sprung zu einem Abschnitt weiter unten: dorthin rollen, sobald er gezeichnet ist (einmal).
+  const geladen = teil !== null;
   useEffect(() => {
-    if (!mitZiel) return;
-    const uhr = window.setTimeout(
-      () => document.querySelector(`[data-anbindung="${ziel}"]`)?.scrollIntoView({ block: 'start' }),
-      50,
-    );
-    return () => window.clearTimeout(uhr);
-  }, [mitZiel, ziel]);
+    if (!mitZiel || !geladen) return;
+    document.querySelector(`[data-anbindung="${ziel}"]`)?.scrollIntoView({ block: 'start' });
+  }, [mitZiel, ziel, geladen]);
   return (
     <div className="sy-stapel">
       <Fehler text={fehler} />

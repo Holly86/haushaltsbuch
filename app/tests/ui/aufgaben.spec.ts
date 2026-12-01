@@ -207,6 +207,8 @@ test('Zu erledigen: wichtig rot, Fälligkeit, höchstens sechs, dann „Alle n z
 test('Zu erledigen: nur zum Ansehen geöffnet – Antwort wird abgelehnt', async ({ page }) => {
   await oeffne(page, 'zustand=offen&seite=start&nurlesen=1');
   const karte = page.locator('[data-zu-erledigen]');
+  // Erst zählen, wenn die Liste geladen ist.
+  await karte.locator('[data-aufgabe]').first().waitFor();
   const vorher = await karte.locator('[data-aufgabe]').count();
   await karte.locator('[data-aufgabe]', { hasText: 'Neue Lastschrift' }).locator('.aufgabe__zeile').click();
   await karte.getByRole('button', { name: 'Ist in Ordnung' }).first().click();
