@@ -2,7 +2,7 @@
 // Reiter Steuern › Betriebe: Betrieb und Jahr wählen, Kennzahlen mit Rechenweg, darunter
 // Journal, Forderungen, Anlagen und Rücklage. Bearbeitet wird im Seitenpanel; die Liste bleibt sichtbar.
 // ?id=<Betrieb> in der Adresse wählt den Betrieb (Sprung aus „Zu erledigen“).
-import { useCallback, useState } from 'react';
+import { useCallback, useId, useState } from 'react';
 import { aufrufen } from '../api';
 import '../betrieb/betrieb.css';
 import { AnlagePanel, leereAnlage } from '../betrieb/AnlagePanel';
@@ -15,6 +15,9 @@ import { SuchePanel } from '../betrieb/SuchePanel';
 import { BuchungsListe } from '../betrieb/teile';
 import { useGeladen } from '../plan/laden';
 import { idAusAdresse } from '../springen';
+import { Abschnitt } from '../teile/Abschnitt';
+import { ImKopf } from '../teile/ImKopf';
+import { Kennzahl as KennzahlKachel } from '../teile/Kennzahl';
 import { Rechenweg } from '../teile/Rechenweg';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { Kennzahl } from '../vertrag';
@@ -22,9 +25,6 @@ import type { BetriebSicht, BetriebeAnsicht, BuchungZeile, PostenEingabe, Rechnu
 
 /** Hat dieser Teil schon Inhalt? Erst auf true setzen, wenn er fertig ist. */
 export const VERFUEGBAR = true;
-
-const BEREICHE = ['Journal', 'Forderungen', 'Anlagen', 'Rücklage'] as const;
-type Bereich = (typeof BEREICHE)[number];
 
 type Panel =
   | { art: 'rechenweg'; kennzahl: Kennzahl }
@@ -113,9 +113,10 @@ function Rechnungsliste({
 }
 
 function Inhalt({ daten, b, onBetrieb, onJahr }: { daten: BetriebeAnsicht; b: BetriebSicht; onBetrieb: (id: number) => void; onJahr: (jahr: number) => void }) {
-  const [bereich, setBereich] = useState<Bereich>('Journal');
   const [panel, setPanel] = useState<Panel>(null);
   const nurLesen = daten.nur_lesen;
+  const betriebId = useId();
+  const jahrId = useId();
 
   const schliessen = useCallback(() => {
     setPanel((bisher) => {
@@ -126,11 +127,6 @@ function Inhalt({ daten, b, onBetrieb, onJahr }: { daten: BetriebeAnsicht; b: Be
     });
   }, []);
 
-  const wechseln = (neu: Bereich) => {
-    setBereich(neu);
-    setPanel(null);
-  };
-
   const postenZeile = panel?.art === 'posten' ? b.journal.find((z) => z.id === panel.id) : undefined;
   const rechnungZeile =
     panel?.art === 'rechnung' ? [...b.forderungen, ...b.verbindlichkeiten].find((z) => z.id === panel.id) : undefined;
@@ -139,27 +135,29 @@ function Inhalt({ daten, b, onBetrieb, onJahr }: { daten: BetriebeAnsicht; b: Be
 
   return (
     <>
-      <div className="bt-leiste">
-        <div className="bt-wahl" role="group" aria-label="Betrieb">
-          {daten.betriebe.map((x) => (
-            <button
-              key={x.id}
-              type="button"
-              className="bt-wahl__knopf"
-              aria-pressed={x.id === b.id}
-              data-betrieb={x.id}
-              onClick={() => {
-                setPanel(null);
-                onBetrieb(x.id);
-              }}
-            >
-              {x.name}
-            </button>
-          ))}
-        </div>
-        <label className="bt-jahr">
-          <span>Jahr</span>
-          <select className="eingabe" value={b.jahr} onChange={(x) => onJahr(Number(x.target.value))}>
+      <ImKopf>
+        <label htmlFor={betriebId}>
+          Betrieb
+          <select
+            id={betriebId}
+            className="auswahl"
+            value={b.id}
+            data-betrieb-wahl
+            onChange={(x) => {
+              setPanel(null);
+              onBetrieb(Number(x.target.value));
+            }}
+          >
+            {daten.betriebe.map((x) => (
+              <option key={x.id} value={x.id}>
+                {x.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label htmlFor={jahrId}>
+          Jahr
+          <select id={jahrId} className="auswahl" value={b.jahr} onChange={(x) => onJahr(Number(x.target.value))}>
             {b.jahre.map((j) => (
               <option key={j.jahr} value={j.jahr}>
                 {j.text}
@@ -167,6 +165,12 @@ function Inhalt({ daten, b, onBetrieb, onJahr }: { daten: BetriebeAnsicht; b: Be
             ))}
           </select>
         </label>
+      </ImKopf>
+
+      <div className="bt-leiste">
+        <p className="bt-unter">
+          {b.unter} · {b.ust_text}
+        </p>
         {!nurLesen && (
           <div className="reihe bt-leiste__rechts">
             <button type="button" className="knopf" onClick={() => setPanel({ art: 'betrieb' })}>
@@ -178,176 +182,154 @@ function Inhalt({ daten, b, onBetrieb, onJahr }: { daten: BetriebeAnsicht; b: Be
           </div>
         )}
       </div>
-      <p className="bt-unter">
-        {b.unter} · {b.ust_text}
-      </p>
       {b.hinweise.length > 0 && (
         <div className="hinweis hinweis--info" data-vorlaeufig>
           <strong>Vorläufig:</strong> {b.hinweise.join(' ')}
         </div>
       )}
 
-      <section className="kennzahlen" aria-label="Kennzahlen des Betriebs">
+      <section className="kennzahlen bt-kennzahlen" aria-label="Kennzahlen des Betriebs">
         {b.kennzahlen.map((k) => (
-          <div key={k.schluessel} className="karte kennzahl">
-            <span className="kennzahl__titel">{k.titel}</span>
-            <span className="kennzahl__wert zahl" data-kennzahl={k.schluessel}>
-              {k.betrag.text}
-            </span>
-            {k.untertitel && <span className="kennzahl__titel">{k.untertitel}</span>}
-            <button
-              type="button"
-              className="knopf knopf--klein"
-              aria-expanded={panel?.art === 'rechenweg' && panel.kennzahl.schluessel === k.schluessel}
-              onClick={() => setPanel({ art: 'rechenweg', kennzahl: k })}
-            >
-              Wie gerechnet?
-            </button>
-          </div>
+          <KennzahlKachel
+            key={k.schluessel}
+            titel={k.titel}
+            wert={k.betrag}
+            schluessel={k.schluessel}
+            untertitel={k.untertitel}
+            onRechenweg={() => setPanel({ art: 'rechenweg', kennzahl: k })}
+          />
         ))}
       </section>
 
-      <div className="bt-leiste">
-        <div className="bt-wahl" role="group" aria-label="Unterbereich">
-          {BEREICHE.map((name) => (
-            <button key={name} type="button" className="bt-wahl__knopf" aria-pressed={name === bereich} onClick={() => wechseln(name)}>
-              {name}
-            </button>
-          ))}
-        </div>
-        {!nurLesen && (
-          <div className="reihe bt-leiste__rechts">
-            {bereich === 'Journal' && (
-              <>
-                <button type="button" className="knopf" onClick={() => setPanel({ art: 'bar' })}>
-                  + Bar bezahlt
-                </button>
-                <button type="button" className="knopf knopf--haupt" onClick={() => setPanel({ art: 'suche', start: null })}>
-                  Buchung zuordnen
-                </button>
-              </>
-            )}
-            {bereich === 'Forderungen' && (
-              <>
-                <button type="button" className="knopf" onClick={() => setPanel({ art: 'rechnung-neu', richtung: 'verbindlichkeit' })}>
-                  + Rechnung an den Betrieb
-                </button>
-                <button type="button" className="knopf knopf--haupt" onClick={() => setPanel({ art: 'rechnung-neu', richtung: 'forderung' })}>
-                  + Rechnung an Kunden
-                </button>
-              </>
-            )}
-            {bereich === 'Anlagen' && (
-              <button type="button" className="knopf knopf--haupt" onClick={() => setPanel({ art: 'anlage-neu' })}>
-                + Anlage
-              </button>
-            )}
-            {bereich === 'Rücklage' && (
-              <>
-                {!b.ruecklage.hat_topf && (
-                  <button type="button" className="knopf" onClick={() => setPanel({ art: 'topf' })}>
-                    Rücklage einrichten
-                  </button>
-                )}
-                <button type="button" className="knopf knopf--haupt" onClick={() => setPanel({ art: 'steuer-neu' })}>
-                  + Steuerzahlung
-                </button>
-              </>
-            )}
-          </div>
-        )}
-      </div>
-
       <div className="spalten">
         <div className="spalten__breit">
-          {bereich === 'Journal' && (
-            <>
-              {b.offene_buchungen.length > 0 && (
-                <section className="karte" aria-label="Noch nicht zugeordnet">
-                  <div className="karte__kopf">
-                    <h2 className="karte__titel">Noch nicht zugeordnet</h2>
-                  </div>
-                  <BuchungsListe
-                    buchungen={b.offene_buchungen}
-                    knopf="Zuordnen"
-                    gesperrt={nurLesen}
-                    onWahl={(buchung) => setPanel({ art: 'suche', start: buchung })}
-                  />
-                </section>
-              )}
-              <section className="karte" aria-label="Summen für die Anlage EÜR">
-                <div className="karte__kopf">
-                  <h2 className="karte__titel">Anlage EÜR {b.jahr_text}</h2>
-                </div>
-                {b.euer.length === 0 && <p className="karte__leer">{b.euer_leer}</p>}
-                {b.euer.map((z) => (
-                  <details key={z.kennung} className="bt-euer" data-euer-zeile={z.kennung}>
-                    <summary>
-                      <span className="bt-euer__text">
-                        {z.text}
-                        <span className="tabellenzeile__unter">{z.einnahme ? 'Einnahme' : 'Ausgabe'}</span>
-                      </span>
-                      <span className="zahl fett" data-kennzahl={z.schluessel}>
-                        {z.betrag.text}
-                      </span>
-                    </summary>
-                    <ul className="rechenweg bt-euer__posten">
-                      {z.posten.map((p, nummer) => (
-                        <li key={nummer}>
-                          <span>{p.text}</span>
-                          <span className="zahl">{p.betrag.text}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                ))}
-              </section>
-              <section className="karte schiebekasten" aria-label="Journal">
-                <div className="karte__kopf">
-                  <h2 className="karte__titel">Journal</h2>
-                </div>
-                <div className="tabelle bt-tabelle bt-tabelle--journal">
-                  <div className="tabelle__kopf" aria-hidden="true">
-                    <span>Gezahlt am</span>
-                    <span>Was</span>
-                    <span>Art</span>
-                    <span className="rechts">Betrag</span>
-                  </div>
-                  {b.journal.length === 0 && <p className="karte__leer">{b.journal_leer}</p>}
-                  {b.journal.map((z) => (
-                    <button
-                      key={z.id}
-                      type="button"
-                      className="tabellenzeile"
-                      data-posten-zeile={z.id}
-                      aria-expanded={panel?.art === 'posten' && panel.id === z.id}
-                      onClick={() => setPanel({ art: 'posten', id: z.id })}
-                    >
-                      <span className="zahl bt-leise">{z.datum}</span>
-                      <span>
-                        <span className="tabellenzeile__name">{z.titel}</span>
-                        <span className="tabellenzeile__unter">{z.unter}</span>
-                      </span>
-                      <span className={`pille pille--${z.art.ton}`}>{z.art.text}</span>
-                      <span className="zahl rechts fett">{z.betrag.text}</span>
-                    </button>
-                  ))}
-                </div>
-              </section>
-            </>
-          )}
-
-          {bereich === 'Forderungen' && (
-            <section className="karte schiebekasten" aria-label="Forderungen">
-              <div className="karte__kopf">
-                <h2 className="karte__titel">Rechnungen an Kunden</h2>
-                <span className="bt-summe">
-                  {b.forderungen_offen.titel}:{' '}
-                  <span className="zahl fett" data-kennzahl={b.forderungen_offen.schluessel}>
-                    {b.forderungen_offen.betrag.text}
+          <Abschnitt
+            titel={`Anlage EÜR ${b.jahr_text}`}
+            offen
+            merken="betrieb.euer"
+            kurz="Summen je Zeile; aufklappen zeigt die Posten"
+            rechts={b.euer.length === 1 ? '1 Zeile' : `${b.euer.length} Zeilen`}
+            merkmale={{ 'aria-label': 'Summen für die Anlage EÜR' }}
+          >
+            {b.euer.length === 0 && <p className="karte__leer">{b.euer_leer}</p>}
+            {b.euer.map((z) => (
+              <details key={z.kennung} className="bt-euer" data-euer-zeile={z.kennung}>
+                <summary>
+                  <span className="bt-euer__text">
+                    {z.text}
+                    <span className="tabellenzeile__unter">{z.einnahme ? 'Einnahme' : 'Ausgabe'}</span>
                   </span>
-                </span>
+                  <span className="zahl fett" data-kennzahl={z.schluessel}>
+                    {z.betrag.text}
+                  </span>
+                </summary>
+                <ul className="rechenweg bt-euer__posten">
+                  {z.posten.map((p, nummer) => (
+                    <li key={nummer}>
+                      <span>{p.text}</span>
+                      <span className="zahl">{p.betrag.text}</span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ))}
+          </Abschnitt>
+
+          <Abschnitt
+            titel="Journal"
+            offen={b.offene_buchungen.length > 0}
+            merken={b.offene_buchungen.length > 0 ? undefined : 'betrieb.journal'}
+            status={
+              b.offene_buchungen.length > 0 ? (
+                <span className="pille pille--achtung">{b.offene_buchungen.length} nicht zugeordnet</span>
+              ) : undefined
+            }
+            kurz="Zeile anklicken öffnet den Posten"
+            rechts={b.journal.length === 1 ? '1 Posten' : `${b.journal.length} Posten`}
+            aktionen={
+              !nurLesen && (
+                <>
+                  <button type="button" className="knopf knopf--klein" onClick={() => setPanel({ art: 'bar' })}>
+                    + Bar bezahlt
+                  </button>
+                  <button type="button" className="knopf knopf--klein knopf--haupt" onClick={() => setPanel({ art: 'suche', start: null })}>
+                    Buchung zuordnen
+                  </button>
+                </>
+              )
+            }
+            merkmale={{ 'aria-label': 'Journal', 'data-bereich': 'journal' }}
+          >
+            {b.offene_buchungen.length > 0 && (
+              <div aria-label="Noch nicht zugeordnet" role="group" className="bt-offen">
+                <h3 className="abschnitt-titel">Noch nicht zugeordnet</h3>
+                <BuchungsListe
+                  buchungen={b.offene_buchungen}
+                  knopf="Zuordnen"
+                  gesperrt={nurLesen}
+                  onWahl={(buchung) => setPanel({ art: 'suche', start: buchung })}
+                />
               </div>
+            )}
+            <div className="schiebekasten">
+              <div className="tabelle bt-tabelle bt-tabelle--journal">
+                <div className="tabelle__kopf" aria-hidden="true">
+                  <span>Gezahlt am</span>
+                  <span>Was</span>
+                  <span>Art</span>
+                  <span className="rechts">Betrag</span>
+                </div>
+                {b.journal.length === 0 && <p className="karte__leer">{b.journal_leer}</p>}
+                {b.journal.map((z) => (
+                  <button
+                    key={z.id}
+                    type="button"
+                    className="tabellenzeile"
+                    data-posten-zeile={z.id}
+                    aria-expanded={panel?.art === 'posten' && panel.id === z.id}
+                    onClick={() => setPanel({ art: 'posten', id: z.id })}
+                  >
+                    <span className="zahl bt-leise">{z.datum}</span>
+                    <span>
+                      <span className="tabellenzeile__name">{z.titel}</span>
+                      <span className="tabellenzeile__unter">{z.unter}</span>
+                    </span>
+                    <span className={`pille pille--${z.art.ton}`}>{z.art.text}</span>
+                    <span className="zahl rechts fett">{z.betrag.text}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </Abschnitt>
+
+          <Abschnitt
+            titel="Forderungen"
+            merken="betrieb.forderungen"
+            kurz="Rechnungen an Kunden und an den Betrieb"
+            rechts={
+              <>
+                {b.forderungen_offen.titel}:{' '}
+                <span className="zahl" data-kennzahl={b.forderungen_offen.schluessel}>
+                  {b.forderungen_offen.betrag.text}
+                </span>
+              </>
+            }
+            aktionen={
+              !nurLesen && (
+                <>
+                  <button type="button" className="knopf knopf--klein" onClick={() => setPanel({ art: 'rechnung-neu', richtung: 'verbindlichkeit' })}>
+                    + Rechnung an den Betrieb
+                  </button>
+                  <button type="button" className="knopf knopf--klein" onClick={() => setPanel({ art: 'rechnung-neu', richtung: 'forderung' })}>
+                    + Rechnung an Kunden
+                  </button>
+                </>
+              )
+            }
+            merkmale={{ 'aria-label': 'Forderungen', 'data-bereich': 'forderungen' }}
+          >
+            <div className="schiebekasten">
+              <h3 className="abschnitt-titel">Rechnungen an Kunden</h3>
               {b.forderungen.length === 0 && <p className="karte__leer">{b.forderungen_leer}</p>}
               {b.forderungen.length > 0 && (
                 <Rechnungsliste
@@ -359,9 +341,7 @@ function Inhalt({ daten, b, onBetrieb, onJahr }: { daten: BetriebeAnsicht; b: Be
               )}
               {b.verbindlichkeiten.length > 0 && (
                 <>
-                  <div className="karte__kopf">
-                    <h2 className="karte__titel">Rechnungen an den Betrieb, noch nicht bezahlt</h2>
-                  </div>
+                  <h3 className="abschnitt-titel">Rechnungen an den Betrieb, noch nicht bezahlt</h3>
                   <Rechnungsliste
                     titel="Rechnung von"
                     zeilen={b.verbindlichkeiten}
@@ -370,17 +350,27 @@ function Inhalt({ daten, b, onBetrieb, onJahr }: { daten: BetriebeAnsicht; b: Be
                   />
                 </>
               )}
-              <p className="tabelle__fuss bt-fuss">{b.forderungen_offen.untertitel}</p>
-            </section>
-          )}
+            </div>
+            <p className="tabelle__fuss bt-fuss">{b.forderungen_offen.untertitel}</p>
+          </Abschnitt>
 
-          {bereich === 'Anlagen' && (
-            <section className="karte schiebekasten" aria-label="Anlagen">
-              <div className="karte__kopf">
-                <h2 className="karte__titel">Anlagenverzeichnis {b.jahr_text}</h2>
-              </div>
-              {b.anlagen.length === 0 && <p className="karte__leer">{b.anlagen_leer}</p>}
-              {b.anlagen.length > 0 && (
+          <Abschnitt
+            titel={`Anlagen ${b.jahr_text}`}
+            merken="betrieb.anlagen"
+            kurz="Anlagenverzeichnis mit Abschreibung"
+            rechts={b.anlagen.length === 1 ? '1 Anlage' : `${b.anlagen.length} Anlagen`}
+            aktionen={
+              !nurLesen && (
+                <button type="button" className="knopf knopf--klein" onClick={() => setPanel({ art: 'anlage-neu' })}>
+                  + Anlage
+                </button>
+              )
+            }
+            merkmale={{ 'aria-label': 'Anlagen', 'data-bereich': 'anlagen' }}
+          >
+            {b.anlagen.length === 0 && <p className="karte__leer">{b.anlagen_leer}</p>}
+            {b.anlagen.length > 0 && (
+              <div className="schiebekasten">
                 <div className="tabelle bt-tabelle bt-tabelle--anlagen">
                   <div className="tabelle__kopf" aria-hidden="true">
                     <span>Anlage</span>
@@ -411,78 +401,98 @@ function Inhalt({ daten, b, onBetrieb, onJahr }: { daten: BetriebeAnsicht; b: Be
                     </button>
                   ))}
                 </div>
-              )}
-              <p className="tabelle__fuss bt-fuss">{b.gwg_text}</p>
-            </section>
-          )}
+              </div>
+            )}
+            <p className="tabelle__fuss bt-fuss">{b.gwg_text}</p>
+          </Abschnitt>
 
-          {bereich === 'Rücklage' && (
-            <>
-              <section className="karte" aria-label="Steuerrücklage">
-                <div className="karte__kopf">
-                  <h2 className="karte__titel">Steuerrücklage</h2>
-                </div>
-                {b.ruecklage.kennzahlen.map((k) => (
-                  <details key={k.schluessel} className="bt-euer">
-                    <summary>
-                      <span className="bt-euer__text">
-                        {k.titel}
-                        {k.untertitel && <span className="tabellenzeile__unter">{k.untertitel}</span>}
-                      </span>
-                      <span className="zahl fett" data-kennzahl={k.schluessel}>
-                        {k.betrag.text}
-                      </span>
-                    </summary>
-                    <ul className="rechenweg bt-euer__posten">
-                      {k.rechenweg.map((p, nummer) => (
-                        <li key={nummer}>
-                          <span>{p.text}</span>
-                          <span className="zahl">{p.betrag.text}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                ))}
-                <p className="tabelle__fuss bt-fuss">{b.ruecklage.topf_text}</p>
-              </section>
-              <section className="karte schiebekasten" aria-label="Eingetragene Steuern">
-                <div className="karte__kopf">
-                  <h2 className="karte__titel">Eingetragene Steuerzahlungen</h2>
-                </div>
-                {b.ruecklage.steuern.length === 0 && <p className="karte__leer">{b.ruecklage.leer}</p>}
-                {b.ruecklage.steuern.length > 0 && (
-                  <div className="tabelle bt-tabelle bt-tabelle--steuern">
-                    <div className="tabelle__kopf" aria-hidden="true">
-                      <span>Steuer</span>
-                      <span className="rechts">Betrag</span>
-                      <span>Stand</span>
-                    </div>
-                    {b.ruecklage.steuern.map((s) => (
-                      <button
-                        key={s.id}
-                        type="button"
-                        className="tabellenzeile"
-                        data-steuer-zeile={s.id}
-                        aria-expanded={panel?.art === 'steuer' && panel.id === s.id}
-                        onClick={() => setPanel({ art: 'steuer', id: s.id })}
-                      >
-                        <span>
-                          <span className="tabellenzeile__name">{s.titel}</span>
-                          <span className="tabellenzeile__unter">{s.unter}</span>
-                        </span>
-                        <span className="zahl rechts fett">{s.betrag.text}</span>
-                        <span className={`pille pille--${s.status.ton}`}>{s.status.text}</span>
-                      </button>
+          <Abschnitt
+            titel="Rücklage"
+            merken="betrieb.ruecklage"
+            kurz="Steuerrücklage und eingetragene Steuerzahlungen"
+            rechts={b.ruecklage.steuern.length === 1 ? '1 Steuerzahlung' : `${b.ruecklage.steuern.length} Steuerzahlungen`}
+            aktionen={
+              !nurLesen && (
+                <>
+                  {!b.ruecklage.hat_topf && (
+                    <button type="button" className="knopf knopf--klein" onClick={() => setPanel({ art: 'topf' })}>
+                      Rücklage einrichten
+                    </button>
+                  )}
+                  <button type="button" className="knopf knopf--klein" onClick={() => setPanel({ art: 'steuer-neu' })}>
+                    + Steuerzahlung
+                  </button>
+                </>
+              )
+            }
+            merkmale={{ 'aria-label': 'Rücklage', 'data-bereich': 'ruecklage' }}
+          >
+            <div aria-label="Steuerrücklage" role="group">
+              <h3 className="abschnitt-titel">Steuerrücklage</h3>
+              {b.ruecklage.kennzahlen.map((k) => (
+                <details key={k.schluessel} className="bt-euer">
+                  <summary>
+                    <span className="bt-euer__text">
+                      {k.titel}
+                      {k.untertitel && <span className="tabellenzeile__unter">{k.untertitel}</span>}
+                    </span>
+                    <span className="zahl fett" data-kennzahl={k.schluessel}>
+                      {k.betrag.text}
+                    </span>
+                  </summary>
+                  <ul className="rechenweg bt-euer__posten">
+                    {k.rechenweg.map((p, nummer) => (
+                      <li key={nummer}>
+                        <span>{p.text}</span>
+                        <span className="zahl">{p.betrag.text}</span>
+                      </li>
                     ))}
+                  </ul>
+                </details>
+              ))}
+              <p className="tabelle__fuss bt-fuss">{b.ruecklage.topf_text}</p>
+            </div>
+            <div className="schiebekasten" aria-label="Eingetragene Steuern" role="group">
+              <h3 className="abschnitt-titel">Eingetragene Steuerzahlungen</h3>
+              {b.ruecklage.steuern.length === 0 && <p className="karte__leer">{b.ruecklage.leer}</p>}
+              {b.ruecklage.steuern.length > 0 && (
+                <div className="tabelle bt-tabelle bt-tabelle--steuern">
+                  <div className="tabelle__kopf" aria-hidden="true">
+                    <span>Steuer</span>
+                    <span className="rechts">Betrag</span>
+                    <span>Stand</span>
                   </div>
-                )}
-              </section>
-            </>
-          )}
+                  {b.ruecklage.steuern.map((st) => (
+                    <button
+                      key={st.id}
+                      type="button"
+                      className="tabellenzeile"
+                      data-steuer-zeile={st.id}
+                      aria-expanded={panel?.art === 'steuer' && panel.id === st.id}
+                      onClick={() => setPanel({ art: 'steuer', id: st.id })}
+                    >
+                      <span>
+                        <span className="tabellenzeile__name">{st.titel}</span>
+                        <span className="tabellenzeile__unter">{st.unter}</span>
+                      </span>
+                      <span className="zahl rechts fett">{st.betrag.text}</span>
+                      <span className={`pille pille--${st.status.ton}`}>{st.status.text}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </Abschnitt>
         </div>
 
         {panel?.art === 'rechenweg' && (
           <Seitenpanel titel={`${panel.kennzahl.titel} – wie gerechnet?`} onSchliessen={schliessen}>
+            <div className="seitenpanel__gross">
+              <span className="kennzahl__titel">{panel.kennzahl.untertitel ?? 'Ergebnis'}</span>
+              <span className="kennzahl__wert zahl" data-kennzahl={panel.kennzahl.schluessel}>
+                {panel.kennzahl.betrag.text}
+              </span>
+            </div>
             <Rechenweg
               zeilen={panel.kennzahl.rechenweg}
               ergebnisTitel={panel.kennzahl.titel}

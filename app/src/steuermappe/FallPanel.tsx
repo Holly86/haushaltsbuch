@@ -7,6 +7,7 @@ import { useLaden } from '../buchungen/laden';
 import { springen } from '../springen';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { FallDetails, MappeArt, MappePerson } from '../vertrag/steuermappe';
+import { FussSpeichern } from '../besitz/Fuss';
 import { FallFormular } from './FallFormular';
 
 interface Eigenschaften {
@@ -19,9 +20,15 @@ interface Eigenschaften {
 export function FallPanel({ id, personen, arten, onSchliessen }: Eigenschaften) {
   const { daten, fehler } = useLaden('steuermappe_fall', { id });
   const [aendern, setAendern] = useState(false);
+  const formId = useId();
 
   return (
-    <Seitenpanel titel={daten?.titel ?? 'Steuerfall'} onSchliessen={onSchliessen}>
+    <Seitenpanel
+      titel={daten?.titel ?? 'Steuerfall'}
+      untertitel={aendern ? 'Fall ändern' : undefined}
+      onSchliessen={onSchliessen}
+      fuss={aendern ? <FussSpeichern formId={formId} onAbbrechen={() => setAendern(false)} /> : undefined}
+    >
       {fehler && (
         <div className="karte__inhalt">
           <div className="hinweis hinweis--fehler" role="alert">
@@ -35,8 +42,8 @@ export function FallPanel({ id, personen, arten, onSchliessen }: Eigenschaften) 
           start={daten.eingabe}
           personen={personen}
           arten={arten}
+          formId={formId}
           onFertig={() => setAendern(false)}
-          onAbbrechen={() => setAendern(false)}
         />
       )}
     </Seitenpanel>

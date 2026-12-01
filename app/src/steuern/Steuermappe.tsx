@@ -1,7 +1,7 @@
 // S1 · Steuermappe (docs/PLAN-SCHRITT-3.md). Nur dieses Arbeitspaket ändert diese Datei.
 // Reiter Steuern › Steuermappe: je Person und Jahr; ?id=… springt zu einem Fall.
 // Alle Texte, Beträge und Summen kommen fertig aus dem Kern (kern::steuermappe::ansicht).
-import { useCallback, useState } from 'react';
+import { useCallback, useId, useState } from 'react';
 import { aufrufen } from '../api';
 import { useLaden } from '../buchungen/laden';
 import { useAktion } from '../besitz/aktion';
@@ -10,6 +10,11 @@ import '../steuermappe/steuermappe.css';
 import { FallFormular } from '../steuermappe/FallFormular';
 import { FallPanel } from '../steuermappe/FallPanel';
 import { SummePanel } from '../steuermappe/SummePanel';
+import { FussSpeichern } from '../besitz/Fuss';
+import { Abschnitt } from '../teile/Abschnitt';
+import { Hilfe } from '../teile/Hilfe';
+import { ImKopf } from '../teile/ImKopf';
+import { Kennzahl } from '../teile/Kennzahl';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { FallEingabe, MappeSumme, SteuermappeAnsicht } from '../vertrag/steuermappe';
 
@@ -39,6 +44,9 @@ export function Steuermappe() {
   const [wahl, setWahl] = useState<Wahl>({ personId: null, jahr: null, fallId: start });
   const { daten, fehler } = useLaden('steuermappe_ansicht', wahl);
   const [panel, setPanel] = useState<Panel>(start !== null ? { art: 'fall', id: start } : null);
+  const formId = useId();
+  const personId = useId();
+  const jahrId = useId();
 
   const schliessen = useCallback(() => {
     const zurueck = panel;
@@ -69,62 +77,66 @@ export function Steuermappe() {
 
   return (
     <>
-      <div className="sm-leiste">
-        <div className="sm-schalter" role="group" aria-label="Person">
-          <span className="sm-schalter__name" aria-hidden="true">
-            Person
-          </span>
-          {daten.personen.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              className="knopf knopf--klein"
-              aria-pressed={p.id === daten.person_id}
-              onClick={() => waehlen(p.id, daten.jahr)}
-            >
-              {p.name}
-            </button>
-          ))}
-        </div>
-        <div className="sm-schalter" role="group" aria-label="Jahr">
-          <span className="sm-schalter__name" aria-hidden="true">
-            Jahr
-          </span>
-          {daten.jahre.map((j) => (
-            <button
-              key={j}
-              type="button"
-              className="knopf knopf--klein"
-              aria-pressed={j === daten.jahr}
-              onClick={() => waehlen(daten.person_id, j)}
-            >
-              {j}
-            </button>
-          ))}
-        </div>
-        {!daten.nur_lesen && (
-          <button
-            type="button"
-            className="knopf sm-leiste__rechts"
-            onClick={() => setPanel({ art: 'neu', eingabe: daten.neu })}
+      <ImKopf>
+        <label htmlFor={personId}>
+          Person
+          <select
+            id={personId}
+            className="auswahl"
+            value={daten.person_id}
+            onChange={(x) => waehlen(Number(x.target.value), daten.jahr)}
           >
-            + Fall anlegen
-          </button>
-        )}
-      </div>
-      <p className="sm-hinweis">{daten.hinweis}</p>
+            {daten.personen.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label htmlFor={jahrId}>
+          Jahr
+          <select
+            id={jahrId}
+            className="auswahl"
+            value={daten.jahr}
+            onChange={(x) => waehlen(daten.person_id, Number(x.target.value))}
+          >
+            {daten.jahre.map((j) => (
+              <option key={j} value={j}>
+                {j}
+              </option>
+            ))}
+          </select>
+        </label>
+      </ImKopf>
 
-      <section className="kennzahlen sm-zaehler" aria-label={daten.titel}>
-        {daten.zaehler.map((z) => (
-          <div key={z.schluessel} className="karte kennzahl">
-            <span className="kennzahl__titel">{z.titel}</span>
-            <span className="kennzahl__wert zahl" data-kennzahl={z.schluessel}>
-              {z.wert}
-            </span>
-            <span className={z.ton === 'achtung' ? 'pille pille--achtung' : 'sm-zaehler__unter'}>{z.unter}</span>
-          </div>
-        ))}
-      </section>
+      <div className="sm-oben">
+        <section className="kennzahlen sm-zaehler" aria-label={daten.titel}>
+          {daten.zaehler.map((z) => (
+            <Kennzahl
+              key={z.schluessel}
+              titel={z.titel}
+              wert={z.wert}
+              schluessel={z.schluessel}
+              untertitel={z.ton === 'achtung' ? <span className="pille pille--achtung">{z.unter}</span> : z.unter}
+            />
+          ))}
+        </section>
+        <div className="sm-leiste">
+          <span className="karte__hinweis">
+            {daten.titel} <Hilfe titel="Was die Steuermappe tut">{daten.hinweis}</Hilfe>
+          </span>
+          {!daten.nur_lesen && (
+            <button
+              type="button"
+              className="knopf knopf--haupt"
+              onClick={() => setPanel({ art: 'neu', eingabe: daten.neu })}
+            >
+              + Fall anlegen
+            </button>
+          )}
+        </div>
+      </div>
 
       <div className="spalten">
         <div className="spalten__breit">
@@ -139,13 +151,13 @@ export function Steuermappe() {
         )}
         {panel?.art === 'summe' && <SummePanel key={panel.summe.art} summe={panel.summe} onSchliessen={schliessen} />}
         {panel?.art === 'neu' && (
-          <Seitenpanel titel="Fall anlegen" onSchliessen={schliessen}>
+          <Seitenpanel titel="Fall anlegen" onSchliessen={schliessen} fuss={<FussSpeichern formId={formId} onAbbrechen={schliessen} />}>
             <FallFormular
               start={panel.eingabe}
               personen={daten.personen}
               arten={daten.arten}
+              formId={formId}
               onFertig={(id) => (id > 0 ? setPanel({ art: 'fall', id }) : setPanel(null))}
-              onAbbrechen={schliessen}
             />
           </Seitenpanel>
         )}
@@ -164,10 +176,15 @@ function Summen({
   onWahl: (s: MappeSumme) => void;
 }) {
   return (
-    <section className="karte" aria-label="Summen je Stelle in der Steuererklärung">
-      <div className="karte__kopf">
-        <h2 className="karte__titel">Summen für WISO</h2>
-      </div>
+    <Abschnitt
+      titel="Summen für WISO"
+      offen
+      merken="steuermappe.summen"
+      kurz="Zeile anklicken zeigt die Einzelposten"
+      status={daten.summen.some((x) => x.vorlaeufig) ? <span className="pille pille--neutral">vorläufig</span> : undefined}
+      rechts={daten.summen.length === 1 ? '1 Stelle' : `${daten.summen.length} Stellen`}
+      merkmale={{ 'aria-label': 'Summen je Stelle in der Steuererklärung' }}
+    >
       {daten.summen.length === 0 && <p className="karte__leer">{daten.leer}</p>}
       {daten.summen.map((s) => (
         <button
@@ -192,7 +209,7 @@ function Summen({
           </span>
         </button>
       ))}
-    </section>
+    </Abschnitt>
   );
 }
 
@@ -206,11 +223,22 @@ function Pruefliste({
   onVorlage: (e: FallEingabe) => void;
 }) {
   const aktion = useAktion();
+  const fehlt = daten.pruefliste.filter((p) => p.ton === 'achtung').length;
   return (
-    <section className="karte" aria-label="Prüfliste">
-      <div className="karte__kopf">
-        <h2 className="karte__titel">Prüfliste</h2>
-      </div>
+    <Abschnitt
+      titel="Prüfliste"
+      offen
+      merken="steuermappe.pruefliste"
+      status={
+        fehlt > 0 ? (
+          <span className="pille pille--achtung">{fehlt} fehlt</span>
+        ) : daten.pruefliste.length === 0 ? (
+          <span className="pille pille--gut">nichts offen</span>
+        ) : undefined
+      }
+      rechts={daten.pruefliste.length === 1 ? '1 Punkt' : `${daten.pruefliste.length} Punkte`}
+      merkmale={{ 'aria-label': 'Prüfliste' }}
+    >
       {daten.pruefliste.length === 0 && <p className="karte__leer">Nichts offen. Alle Fälle haben Betrag, Datum und Beleg.</p>}
       {daten.pruefliste.map((p) => (
         <div key={p.schluessel} className="sm-pruef" data-pruefpunkt={p.schluessel}>
@@ -252,7 +280,7 @@ function Pruefliste({
           </div>
         </div>
       )}
-    </section>
+    </Abschnitt>
   );
 }
 
@@ -265,11 +293,18 @@ function Faelle({
   gewaehlt: number | null;
   onFall: (id: number) => void;
 }) {
+  // Ein Fall mit Lücke („Rechnung fehlt“) steht auch zugeklappt in der Kopfzeile.
+  const luecken = daten.faelle.filter((f) => f.status.ton === 'achtung');
   return (
-    <section className="karte" aria-label="Fälle">
-      <div className="karte__kopf">
-        <h2 className="karte__titel">{daten.titel}</h2>
-      </div>
+    <Abschnitt
+      titel="Fälle"
+      offen
+      merken="steuermappe.faelle"
+      status={luecken.length > 0 ? <span className={`pille pille--${luecken[0]?.status.ton}`}>{luecken[0]?.status.text}</span> : undefined}
+      kurz={daten.titel}
+      rechts={daten.faelle.length === 1 ? '1 Fall' : `${daten.faelle.length} Fälle`}
+      merkmale={{ 'aria-label': 'Fälle' }}
+    >
       {daten.faelle.length === 0 && <p className="karte__leer">{daten.leer}</p>}
       {daten.faelle.map((f) => (
         <button
@@ -290,7 +325,7 @@ function Faelle({
           </span>
         </button>
       ))}
-    </section>
+    </Abschnitt>
   );
 }
 
@@ -298,10 +333,13 @@ function Vorschlaege({ daten, onFall }: { daten: SteuermappeAnsicht; onFall: (id
   const aktion = useAktion();
   if (daten.vorschlaege.length === 0) return null;
   return (
-    <section className="karte" aria-label="Vielleicht steuerlich?">
-      <div className="karte__kopf">
-        <h2 className="karte__titel">Vielleicht steuerlich?</h2>
-      </div>
+    <Abschnitt
+      titel="Vielleicht steuerlich?"
+      merken="steuermappe.vorschlaege"
+      kurz="Buchungen mit passender Kategorie, die noch nirgends steuerlich zählen"
+      rechts={daten.vorschlaege.length === 1 ? '1 Buchung' : `${daten.vorschlaege.length} Buchungen`}
+      merkmale={{ 'aria-label': 'Vielleicht steuerlich?' }}
+    >
       {daten.vorschlaege.map((v) => (
         <div key={v.schluessel} className="sm-zeile" data-vorschlag={v.schluessel}>
           <span className="sm-zeile__text">
@@ -355,6 +393,6 @@ function Vorschlaege({ daten, onFall }: { daten: SteuermappeAnsicht; onFall: (id
           </div>
         </div>
       )}
-    </section>
+    </Abschnitt>
   );
 }

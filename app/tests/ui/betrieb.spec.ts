@@ -6,12 +6,30 @@ import { kennzahlen, oeffneSeite } from './hilfen';
 
 async function oeffneBetriebe(page: Page) {
   await oeffneSeite(page, 'steuern&reiter=betriebe');
-  await page.locator('[data-posten-zeile]').first().waitFor();
+  await page.locator('[data-euer-zeile]').first().waitFor();
+}
+
+/** Klappt einen Bereich (Journal, Forderungen, Anlagen, Rücklage) auf, falls er zu ist. */
+async function bereich(page: Page, kennung: string) {
+  const knopf = page.locator(`[data-bereich="${kennung}"] .abschnitt__knopf`);
+  if ((await knopf.getAttribute('aria-expanded')) !== 'true') await knopf.click();
+}
+
+/** Wählt den Betrieb in der Kopfleiste. */
+async function betriebWaehlen(page: Page, name: string) {
+  await page.locator('[data-betrieb-wahl]').selectOption({ label: name });
+  await expect(page.locator('[data-betrieb-wahl] option:checked')).toHaveText(name);
 }
 
 async function oeffneUebergabe(page: Page) {
   await oeffneSeite(page, 'steuern&reiter=übergabe-an-wiso');
-  await page.locator('[data-uebergabe-posten]').first().waitFor();
+  await page.locator('[data-uebergabe-teil]').first().waitFor();
+}
+
+/** Klappt einen Teil der Übergabe auf. */
+async function teil(page: Page, titel: string) {
+  const knopf = page.getByRole('region', { name: titel }).locator('.abschnitt__knopf');
+  if ((await knopf.getAttribute('aria-expanded')) !== 'true') await knopf.click();
 }
 
 async function ohneUeberlauf(page: Page, was: string) {
@@ -31,11 +49,13 @@ test.describe('Bildvergleich Betriebe', () => {
 
   test('betrieb-forderung-panel', async ({ page }) => {
     await oeffneBetriebe(page);
-    await page.getByRole('button', { name: 'Forderungen', exact: true }).click();
+    await bereich(page, 'forderungen');
     await page.getByRole('button', { name: /^Agentur Nordlicht/ }).click();
     await page.locator('[data-seitenpanel]').waitFor();
+    // Der Klick in die Liste kann die Seite verschieben; das Bild zeigt den Dialog über dem Seitenanfang.
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.mouse.move(700, 895);
-    await expect(page).toHaveScreenshot('betrieb-forderung-panel.png', { fullPage: true });
+    await expect(page).toHaveScreenshot('betrieb-forderung-panel.png');
   });
 
   test('uebergabe', async ({ page }) => {
@@ -48,8 +68,7 @@ test.describe('Bildvergleich Betriebe', () => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.setViewportSize({ width: 900, height: 900 });
     await oeffneBetriebe(page);
-    await page.getByRole('button', { name: 'Fotografie', exact: true }).click();
-    await expect(page.locator('[data-betrieb][aria-pressed="true"]')).toHaveText('Fotografie');
+    await betriebWaehlen(page, 'Fotografie');
     await ohneUeberlauf(page, 'Betriebe schmal');
     await page.mouse.move(700, 895);
     await expect(page).toHaveScreenshot('betriebe-dunkel-schmal.png', { fullPage: true });
@@ -86,8 +105,8 @@ test('Betriebe: Kennzahlen mit Rechenweg, gleiche Zahl = gleicher Wert', async (
   // Die Summen der Anlage EÜR stehen auch in der Übergabe – mit demselben Wert.
   await page.locator('[data-euer-zeile="abschreibung"] summary').click();
   await expect(page.locator('[data-euer-zeile="abschreibung"]')).toContainText('Rechner mit Bildschirm');
-  for (const bereich of ['Forderungen', 'Anlagen', 'Rücklage']) {
-    await page.getByRole('button', { name: bereich, exact: true }).click();
+  for (const kennung of ['journal', 'forderungen', 'anlagen', 'ruecklage']) {
+    await bereich(page, kennung);
     merken(await kennzahlen(page));
   }
   await oeffneUebergabe(page);
@@ -100,8 +119,10 @@ test('Betriebe: Kennzahlen mit Rechenweg, gleiche Zahl = gleicher Wert', async (
 
 test('Betriebe: Betrieb und Jahr wechseln, Journalzeile im Seitenpanel', async ({ page }) => {
   await oeffneBetriebe(page);
-  await page.getByRole('button', { name: 'Fotografie', exact: true }).click();
+  await expect(page.locator('#kopf-kontext').getByLabel('Betrieb')).toBeVisible();
+  await betriebWaehlen(page, 'Fotografie');
   await expect(page.getByText('Kleinunternehmer (ohne Umsatzsteuer)')).toBeVisible();
+  await bereich(page, 'journal');
   // Kleinunternehmer: keine Umsatzsteuer-Kennzahl.
   await expect(page.locator('.kennzahl')).toHaveCount(4);
   await expect(page.locator('.kennzahl').nth(2)).toContainText('−264,26 €');
@@ -120,22 +141,25 @@ test('Betriebe: Betrieb und Jahr wechseln, Journalzeile im Seitenpanel', async (
   await expect(zeile).toBeFocused();
   // Vorjahr: Die Kamera wird schon abgeschrieben, sonst zählt nichts.
   await page.getByLabel('Jahr').selectOption('2025');
+  await bereich(page, 'journal');
   await expect(page.getByText('Noch keine Zeile in diesem Jahr.')).toBeVisible();
   await expect(page.locator('.kennzahl').nth(1)).toContainText('285,71 €');
 });
 
 test('Forderung: Rest mit Rechenweg, Zahlung erwartet, Formular prüft Eingaben', async ({ page }) => {
   await oeffneBetriebe(page);
-  await page.getByRole('button', { name: 'Forderungen', exact: true }).click();
+  // Zugeklappt steht die offene Summe in der Kopfzeile.
+  await expect(page.locator('[data-bereich="forderungen"] .abschnitt__knopf')).toContainText('Offene Forderungen: 1.190,00 €');
+  await bereich(page, 'forderungen');
   await expect(page.locator('[data-rechnung-zeile]')).toHaveCount(2);
-  await expect(page.getByText('Offene Forderungen: 1.190,00 €')).toBeVisible();
   // Bezahlte Rechnung: Zahlung ist die vorhandene Buchung vom 20.10.
   await page.getByRole('button', { name: /^Beispiel GmbH/ }).click();
   const panel = page.locator('[data-seitenpanel]');
   await expect(panel.locator('.pille').first()).toHaveText('bezahlt');
   await expect(panel).toContainText('Zahlung am 20.10.2026');
   await expect(panel.locator('.rechenweg__ergebnis').first()).toContainText('0,00 €');
-  // Offene Rechnung.
+  // Offene Rechnung (erst den Dialog schließen; die Liste liegt dahinter).
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: /^Agentur Nordlicht/ }).click();
   await expect(panel.locator('.pille').first()).toHaveText('fällig am 14.12.2026');
   await expect(panel).toContainText('190,00 € (19 %)');
@@ -146,11 +170,14 @@ test('Forderung: Rest mit Rechenweg, Zahlung erwartet, Formular prüft Eingaben'
   await panel.getByRole('button', { name: 'Übernehmen' }).click();
   await expect(panel.getByRole('alert')).toHaveCount(0);
   // Neue Rechnung: Pflichtangaben werden mit verständlichem Text geprüft.
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: '+ Rechnung an Kunden' }).click();
   await expect(page.getByRole('heading', { name: 'Rechnung an einen Kunden' })).toBeVisible();
   await panel.getByRole('button', { name: 'Speichern' }).click();
   await expect(panel.getByRole('alert')).toHaveText('Bitte angeben, wer zahlen soll.');
-  // Genau ein roter Hauptknopf im Bereich.
+  // Höchstens ein roter Hauptknopf im Dialog, einer auf der Seite.
+  expect(await panel.locator('.knopf--haupt:visible').count()).toBeLessThanOrEqual(1);
+  await page.keyboard.press('Escape');
   await expect(page.locator('.knopf--haupt:visible')).toHaveCount(1);
 });
 
@@ -171,7 +198,7 @@ test('Buchung zuordnen: Suche über alle Konten, Formular mit Zeile der EÜR', a
 
 test('Anlagen und Rücklage: Abschreibung mit Verlauf, Steuer eintragen', async ({ page }) => {
   await oeffneBetriebe(page);
-  await page.getByRole('button', { name: 'Anlagen', exact: true }).click();
+  await bereich(page, 'anlagen');
   await page.getByRole('button', { name: /^Rechner mit Bildschirm/ }).click();
   const panel = page.locator('[data-seitenpanel]');
   await expect(panel).toContainText('Anschaffungskosten, verteilt auf 36 Monate');
@@ -179,7 +206,7 @@ test('Anlagen und Rücklage: Abschreibung mit Verlauf, Steuer eintragen', async 
   await expect(panel.getByRole('row').nth(1)).toContainText('240,00 €');
   await expect(panel.getByRole('row').nth(1)).toContainText('1.200,00 €');
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Rücklage', exact: true }).click();
+  await bereich(page, 'ruecklage');
   await expect(page.getByText('Noch keine Rücklage eingerichtet: Es ist nichts für Steuern reserviert.')).toBeVisible();
   await expect(page.locator('[data-steuer-zeile]')).toHaveCount(1);
   await expect(page.locator('[data-steuer-zeile]')).toContainText('laut Bescheid');
@@ -194,10 +221,16 @@ test('Übergabe an WISO: Status je Posten, Jahresstand, Export und Druck', async
   await expect(page.getByText('16 Posten · 14 offen · 1 in WISO vorhanden · 1 abgeglichen')).toBeVisible();
   // Privat: Erfassungsliste aus der Steuermappe (dieselben Summen), mit offenen Fragen.
   const privat = page.getByRole('region', { name: 'Privat · Tom' });
+  // Zugeklappt: offene Fragen und „vorläufig“ stehen in der Kopfzeile.
+  await expect(privat).toContainText('Offen in der Steuermappe');
+  await expect(page.getByRole('region', { name: 'Betrieb Grafikdesign' })).toContainText('Vorläufig: das Jahr läuft noch.');
+  await expect(page.getByRole('region', { name: 'Betrieb Grafikdesign' })).toContainText('Verlust −120,90 €');
+  await teil(page, 'Privat · Tom');
   await expect(privat).toContainText('Handwerkerleistungen (nur Arbeitskosten)');
   await expect(privat).toContainText('180,00 €');
   await expect(privat).toContainText('Offen in der Steuermappe');
   // Posten im Seitenpanel: Einzelposten und Status.
+  await teil(page, 'Betrieb Grafikdesign');
   await page.getByRole('button', { name: /^Fortbildung und Fachliteratur/ }).click();
   const panel = page.locator('[data-seitenpanel]');
   await expect(panel.getByRole('button', { name: 'abgeglichen', pressed: true })).toBeVisible();
@@ -221,7 +254,8 @@ test('Übergabe an WISO: Status je Posten, Jahresstand, Export und Druck', async
 
 test('Nur ansehen: keine Knöpfe zum Ändern', async ({ page }) => {
   await oeffneSeite(page, 'steuern&reiter=betriebe&nurlesen=1');
-  await page.locator('[data-posten-zeile]').first().waitFor();
+  await page.locator('[data-euer-zeile]').first().waitFor();
+  await bereich(page, 'journal');
   await expect(page.getByRole('button', { name: 'Buchung zuordnen' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Betrieb bearbeiten' })).toHaveCount(0);
   await page.locator('[data-posten-zeile]').first().click();
