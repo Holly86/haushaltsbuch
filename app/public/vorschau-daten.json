@@ -28523,6 +28523,7 @@
     "schritte": {
       "hinweis": "Was KI, Regeln und Automatik in den letzten 90 Tagen von selbst getan haben. Zurückgenommenes geschieht nicht noch einmal von selbst und zählt bei der KI als „korrigiert“.",
       "offen": 29,
+      "tage": "90",
       "zeilen": [
         {
           "grund": "",

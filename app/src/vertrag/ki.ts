@@ -142,6 +142,8 @@ export interface KiSchrittZeile {
 export interface KiSchritte {
   zeilen: KiSchrittZeile[];
   hinweis: string;
+  /** Einstellung `ki.schritte_tage` als Text („90“). */
+  tage: string;
   /** Wie viele Schritte sich noch zurücknehmen oder ablehnen lassen. */
   offen: number;
 }

@@ -97,6 +97,8 @@ pub struct SchritteAnsicht {
     pub zeilen: Vec<SchrittZeile>,
     /// Satz über der Liste.
     pub hinweis: String,
+    /// Einstellung `ki.schritte_tage` (für die Auswahl über der Liste).
+    pub tage: String,
     /// Einträge, die noch etwas zum Zurücknehmen oder Ablehnen haben.
     pub offen: usize,
 }
@@ -872,6 +874,7 @@ pub fn ansicht(h: &Haushalt, heute: Tag) -> Ergebnis<SchritteAnsicht> {
         ),
         zeilen,
         offen,
+        tage: tage.to_string(),
     })
 }
 

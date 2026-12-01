@@ -9,7 +9,10 @@ import type { KiMeldung, KiSchrittZeile } from '../vertrag/ki';
 import { KorrekturPanel } from './KorrekturPanel';
 import './schritte.css';
 
-export function Schritte({ ansicht, gesperrt, aendern }: KiTeil) {
+/** Wählbare Zeiträume (Einstellung `ki.schritte_tage`, geprüft im Kern). */
+const TAGE = ['30', '90', '180', '365'];
+
+export function Schritte({ ansicht, gesperrt, aendern, setzen }: KiTeil) {
   const s = ansicht.schritte;
   const [frage, setFrage] = useState<KiSchrittZeile | null>(null);
   const [panel, setPanel] = useState<KiSchrittZeile | null>(null);
@@ -29,7 +32,23 @@ export function Schritte({ ansicht, gesperrt, aendern }: KiTeil) {
     <section className="karte" aria-label="Automatische Schritte" data-ki-schritte>
       <div className="karte__kopf">
         <h2 className="karte__titel">Automatische Schritte</h2>
-        {s.offen > 0 && <span className="pille pille--neutral">{s.offen} zurücknehmbar</span>}
+        <div className="ki-zeile">
+          {s.offen > 0 && <span className="pille pille--neutral">{s.offen} zurücknehmbar</span>}
+          <select
+            className="auswahl"
+            aria-label="Zeitraum des Protokolls"
+            value={TAGE.includes(s.tage) ? s.tage : ''}
+            disabled={gesperrt}
+            onChange={(e) => void setzen('ki.schritte_tage', e.target.value)}
+          >
+            {!TAGE.includes(s.tage) && <option value="">letzte {s.tage} Tage</option>}
+            {TAGE.map((t) => (
+              <option key={t} value={t}>
+                letzte {t} Tage
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
       <p className="karte__inhalt klein leise ki-schritte__hinweis">{s.hinweis}</p>
       {meldung && (

@@ -51,6 +51,9 @@ export const antworten: TeilAntworten<KiBefehle> = {
       a.anbindung.preis_ausgabe = wert.trim();
     } else if (schluessel === 'ki.zeitlimit_sekunden') {
       a.anbindung.zeitlimit_sekunden = wert.trim();
+    } else if (schluessel === 'ki.schritte_tage') {
+      // Die Liste selbst stellt nur der Kern zusammen; die Vorschau merkt sich die Wahl.
+      a.schritte.tage = wert.trim();
     }
     const an = a.anbindung;
     an.bereit = an.aktiv && an.modell !== '' && an.schluessel_eingetragen;
