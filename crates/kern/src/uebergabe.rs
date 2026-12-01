@@ -11,3 +11,7 @@ pub fn aufgabe_beantwortet(
 ) -> Ergebnis<()> {
     Ok(())
 }
+
+pub fn aufgaben_aktualisieren(_h: &Haushalt, _heute: crate::datum::Tag) -> Ergebnis<()> {
+    Ok(())
+}
