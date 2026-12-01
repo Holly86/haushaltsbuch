@@ -2,6 +2,20 @@
 
 Getroffene Festlegungen mit Grund. Neue Einträge oben.
 
+## Schritt 5 · U2 Zählerstand per Foto (01.12.2026)
+
+- **Ein Weg für beide Einstiege**: „Foto ablesen“ beim Zähler legt die Datei über den Eingang ab (Art „Foto eines Zählerstands“); der Zähler ist über den Fingerabdruck der Datei vorgewählt (`zaehler_foto_vorwahl`). So steht jedes Zählerfoto auch im Eingang, und Eingang und Zähler teilen denselben Stand (`zaehler_foto`).
+- **Text**: gespeicherter Text (Anbindung), PDF-Text oder Texterkennung von Windows (`besitz::dokument_text`). Ist die Art schon gewählt, liest der Eingang selbst keinen Text – das übernimmt der Haken.
+- **Stand lesen** (`energie/foto.rs`): Ziffernfolgen einer Zeile, Komma oder abgesetzte (rote) Nachkommastellen („043920 5“ = 43.920,5), Tausender mit Punkt oder Leerzeichen. Einzeln erkannte Ziffern (Rollenzählwerk) ergeben zwei Lesarten (ganz / eine Nachkommastelle) – die Plausibilität entscheidet. Nicht als Stand: Daten, Uhrzeiten, alles hinter „Nr.“/„Nummer“/„Baujahr“, Kennwerte („Imp/kWh“, „Hz“, „V“, „m³/h“) und Ziffern einer gespeicherten Zählernummer. Steht kWh/m³ bei einer Zahl, zählen nur Zahlen mit Einheit. Mehr als drei Nachkommastellen werden abgeschnitten (Stände bleiben ganze Tausendstel wie bisher).
+- **Zähler bestimmen**: vorgewählt → Zählernummer im Text (Leerzeichen, Bindestriche, Groß/klein egal) → steht eine fremde Nummer da („Nr. …“ oder Muster wie „1ESY…“), Rückfrage → sonst eindeutig über die Einheit (kWh/m³) oder weil es nur einen Zähler gibt → sonst Rückfrage.
+- **Plausibel** = nicht kleiner als die Ablesung davor, nicht größer als eine spätere, Verbrauch je Tag höchstens das x-fache des bisherigen (Einstellung `energie.foto_hoechstens_fach`, Standard 5, unter Einstellungen › Berechnung › Besitz und Energie). „Bisher“ = erste bis letzte Ablesung vor dem Fototag; mit weniger als zwei Ablesungen oder ohne Verbrauch gibt es keinen Rahmen. Seit der letzten Ablesung zählt mindestens ein Tag.
+- **Nur genau ein plausibler Stand und ein eindeutiger Zähler** werden von selbst eingetragen. Sonst Rückfrage `energie.foto` mit Vorschlägen: Zähler wählen bzw. Stand wählen (auch ein „Sprung“ oder ein anderer Stand am selben Tag, dann „ersetzt den eingetragenen“); ein kleinerer Stand wird nicht vorgeschlagen (er ließe sich nicht eintragen). Immer dabei: „Selbst eintragen“ – im Panel beim Zähler mit Formular, das Foto wird trotzdem Beleg.
+- **Gleicher Tag, gleicher Stand** → keine zweite Ablesung, das Foto wird Beleg der vorhandenen.
+- **Tag der Ablesung**: Aufnahmedatum aus dem JPEG (EXIF `DateTimeOriginal`, sonst `DateTimeDigitized`, sonst `DateTime`; eigener kleiner Leser), wenn es nicht nach dem Eingangstag liegt (ein Tag Spielraum für die Zeitzone); sonst der Eingangstag (Ortszeit). Der Satz nennt, welcher es war.
+- **Ablesung entfernt** → das Foto ist kein Beleg mehr (Status „selbst“, Satz sagt es); es wird nicht von selbst neu eingetragen.
+- **KI** (`energie/foto_ki.rs`): nur wenn eingeschaltet und mehrere wählbare Stände gelesen wurden. Sie wählt einen der lokal gelesenen Stände; gilt nur, wenn er wörtlich im Text steht. Immer nur Vorschlag (erste Antwort „… (Vorschlag der KI)“), nie automatisch. Gesendet wird der geschwärzte Text (wie bei den anderen Aktionen), nicht das Bild. Ohne Eintrag in `ki/schwellen.rs` läuft sie ohne eigene Schwelle (wie „Marktkondition aus Text lesen“).
+- **Foto ansehen im Panel**: Bild als data-URL (JPEG/PNG bis 20 MB, die Sicherheitsregeln des Fensters erlauben `data:` für Bilder); sonst „Original öffnen“.
+
 ## Schritt 5 · AP0 Fundament (01.12.2026)
 
 - **Zwei Geräte gleichzeitig: bleibt bei der Sperre** (ein PC schreibt, ein zweiter sieht an oder übernimmt) – vom Nutzer am 01.12.2026 bestätigt. Keine Datenbank auf dem NAS.

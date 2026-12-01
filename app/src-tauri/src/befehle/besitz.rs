@@ -8,10 +8,13 @@ use kern::besitz::ansicht::{
     BelegAnfrage, BelegDetails, BelegeAnsicht, BesitzAnsicht, GegenstandDetails,
 };
 use kern::besitz::{self, KaufEingabe};
-use kern::energie::{self, EnergieAnsicht, TarifEingabe, ZaehlerEingabe};
+use kern::energie::{
+    self, EnergieAnsicht, FotoAnsicht, FotoErgebnis, TarifEingabe, ZaehlerEingabe,
+};
 use kern::schreiben::Schreiben;
 use kern::suche::{self, SuchErgebnis};
-use tauri::State;
+use tauri::{AppHandle, State};
+use tauri_plugin_dialog::DialogExt;
 
 use super::Antwort;
 use crate::sitzung::Programm;
@@ -188,6 +191,82 @@ pub async fn energie_ablesung_erfassen(
 pub async fn energie_ablesung_entfernen(programm: State<'_, Programm>, id: i64) -> Antwort<()> {
     let stand = programm.stand();
     Ok(energie::ablesung_entfernen(&stand.offen()?.haushalt, id)?)
+}
+
+// ── U2 Zählerstand per Foto ──
+
+/// „Foto ablesen“ beim Zähler: Dateidialog von Windows (Fotos), dann über den Eingang mit
+/// vorgewähltem Zähler. `None` = abgebrochen.
+#[tauri::command]
+pub async fn energie_foto_waehlen(
+    app: AppHandle,
+    programm: State<'_, Programm>,
+    zaehler_id: i64,
+) -> Antwort<Option<FotoErgebnis>> {
+    {
+        let stand = programm.stand();
+        stand.offen()?.haushalt.schreibbar()?;
+    }
+    // Dialog ohne gehaltene Sperre öffnen; er kann lange offen sein.
+    let gewaehlt = app
+        .dialog()
+        .file()
+        .set_title("Foto des Zählers wählen")
+        .add_filter("Fotos und Scans", &["jpg", "jpeg", "png", "pdf"])
+        .blocking_pick_file();
+    let Some(pfad) = gewaehlt.and_then(|d| d.into_path().ok()) else {
+        return Ok(None);
+    };
+    let stand = programm.stand();
+    Ok(Some(energie::foto_ablesen_von_pfad(
+        &stand.offen()?.haushalt,
+        zaehler_id,
+        &pfad,
+    )?))
+}
+
+/// Antwort auf die Rückfrage zu einem Zählerfoto (im Panel beim Zähler).
+#[tauri::command]
+pub async fn energie_foto_antworten(
+    programm: State<'_, Programm>,
+    aufgabe_id: i64,
+    antwort: String,
+) -> Antwort<FotoErgebnis> {
+    let stand = programm.stand();
+    Ok(energie::foto_antworten(
+        &stand.offen()?.haushalt,
+        aufgabe_id,
+        &antwort,
+    )?)
+}
+
+/// Stand von Hand eintragen, das Foto wird Beleg der Ablesung.
+#[tauri::command]
+pub async fn energie_foto_eintragen(
+    programm: State<'_, Programm>,
+    dokument_id: i64,
+    zaehler_id: i64,
+    datum: String,
+    stand: String,
+) -> Antwort<FotoErgebnis> {
+    let programm_stand = programm.stand();
+    Ok(energie::foto_eintragen(
+        &programm_stand.offen()?.haushalt,
+        dokument_id,
+        zaehler_id,
+        &datum,
+        &stand,
+    )?)
+}
+
+/// Das Foto einer Ablesung mit Angaben (Bild als data-URL).
+#[tauri::command]
+pub async fn energie_foto(programm: State<'_, Programm>, dokument_id: i64) -> Antwort<FotoAnsicht> {
+    let stand = programm.stand();
+    Ok(energie::foto_ansicht(
+        &stand.offen()?.haushalt,
+        dokument_id,
+    )?)
 }
 
 /// Suche über alles (Strg K).

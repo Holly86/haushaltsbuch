@@ -702,7 +702,14 @@ pub const DEFINITIONEN: &[Definition] = &[
     // ── Schritt 5: U1 Excel-Exporte ──
 
     // ── U2 Zählerstand per Foto ──
-
+    Definition {
+        schluessel: "energie.foto_hoechstens_fach",
+        titel: "Zählerfoto: Verbrauch je Tag höchstens",
+        hinweis: "Ein aus einem Foto gelesener Zählerstand wird nur von selbst eingetragen, wenn der Verbrauch je Tag seit der letzten Ablesung höchstens so viel mal so hoch ist wie bisher. Sonst kommt eine Rückfrage mit dem gelesenen Stand als Vorschlag. Mit weniger als zwei früheren Ablesungen gibt es diesen Rahmen nicht.",
+        standard: "5",
+        geheim: false,
+        art: Art::Zahl("mal so hoch wie bisher"),
+    },
     // ── U3 Beobachteter Ordner ──
 
     // ── U4 Kleinigkeiten ──

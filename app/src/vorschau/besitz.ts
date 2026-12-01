@@ -9,6 +9,8 @@ import type {
   BesitzAnsicht,
   BesitzBefehle,
   EnergieAnsicht,
+  FotoAnsicht,
+  FotoErgebnis,
   GegenstandDetails,
   SuchGruppe,
   SuchTreffer,
@@ -61,6 +63,29 @@ async function eintrag<T>(schluessel: string, id: number): Promise<T> {
   const wert = alle[String(id)];
   if (!wert) throw fehler('ungueltig', 'Diesen Eintrag gibt es nicht mehr.');
   return structuredClone(wert);
+}
+
+/** U2: „Foto ablesen“ mit dem Beispielfoto, vom Kern durchgespielt (crates/kern/src/vorschau_daten/besitz.rs). */
+interface FotoDemo {
+  /** Eindeutig gelesen und eingetragen. */
+  eindeutig: FotoErgebnis;
+  /** Zwei mögliche Stände: Rückfrage. */
+  rueckfrage: FotoErgebnis;
+  /** Je Antwort auf die Rückfrage: was danach im Panel steht. */
+  nach_antwort: Record<string, FotoErgebnis>;
+  /** Die Antwort, nach der derselbe Stand eingetragen ist wie im eindeutigen Fall. */
+  antwort_wie_eindeutig: string;
+  /** Energie mit der neuen Ablesung samt Foto. */
+  ansicht: EnergieAnsicht;
+  fotos: Record<string, FotoAnsicht>;
+}
+
+/** Nach „Foto ablesen“ zeigt die Vorschau die Ansicht mit der neuen Ablesung (bis zum Neuladen). */
+let fotoAbgelesen = false;
+
+/** ?zaehlerfoto=rueckfrage spielt den Fall „zwei mögliche Stände“ nach, sonst „eindeutig“. */
+function fotoFall(): 'eindeutig' | 'rueckfrage' {
+  return new URLSearchParams(window.location.search).get('zaehlerfoto') === 'rueckfrage' ? 'rueckfrage' : 'eindeutig';
 }
 
 async function nurNachspielen(): Promise<null> {
@@ -123,7 +148,8 @@ export const antworten: TeilAntworten<BesitzBefehle> = {
 
   async energie_ansicht() {
     const { daten: d, zustand } = await vorschauOffen();
-    return { ...(d['energie'] as EnergieAnsicht), nur_lesen: zustand.nur_lesen };
+    const ansicht = fotoAbgelesen ? (d['energie_foto'] as FotoDemo).ansicht : (d['energie'] as EnergieAnsicht);
+    return { ...ansicht, nur_lesen: zustand.nur_lesen };
   },
 
   async energie_zaehler_speichern({ eingabe }) {
@@ -140,6 +166,50 @@ export const antworten: TeilAntworten<BesitzBefehle> = {
     return null;
   },
   energie_ablesung_entfernen: nurNachspielen,
+
+  async energie_foto_waehlen({ zaehlerId }) {
+    // Die Vorschau kann keinen Dateidialog öffnen: Es wird das Beispielfoto „gewählt“.
+    await vorschauOffen(true);
+    const demo = await daten<FotoDemo>('energie_foto');
+    const ergebnis = structuredClone(demo[fotoFall()]);
+    if (ergebnis.zaehler_id !== zaehlerId) {
+      throw fehler('ungueltig', 'Die Vorschau hat nur ein Beispielfoto für den Stromzähler.');
+    }
+    if (ergebnis.ton === 'gut') fotoAbgelesen = true;
+    return ergebnis;
+  },
+
+  async energie_foto_antworten({ antwort }) {
+    await vorschauOffen(true);
+    const demo = await daten<FotoDemo>('energie_foto');
+    const nachher = demo.nach_antwort[antwort];
+    if (!nachher) throw fehler('ungueltig', 'Diese Antwort passt nicht zur Frage.');
+    // Die Ansicht mit Foto passt nur zum Stand, den auch das eindeutige Beispiel einträgt.
+    if (antwort === demo.antwort_wie_eindeutig) fotoAbgelesen = true;
+    return structuredClone(nachher);
+  },
+
+  async energie_foto_eintragen({ stand }) {
+    await vorschauOffen(true);
+    if (!/^[\d.]+(,\d{1,3})?$/.test(stand.trim())) {
+      throw fehler('ungueltig', 'Den Zählerstand bitte als Zahl angeben, z. B. 43.920,5.');
+    }
+    const demo = await daten<FotoDemo>('energie_foto');
+    return {
+      ...structuredClone(demo.rueckfrage),
+      rueckfrage: null,
+      selbst_eintragen: false,
+      ton: 'info',
+      satz: 'In der Vorschau wird nichts gespeichert.',
+    };
+  },
+
+  async energie_foto({ dokumentId }) {
+    const demo = await daten<FotoDemo>('energie_foto');
+    const foto = demo.fotos[String(dokumentId)];
+    if (!foto) throw fehler('ungueltig', 'Dieses Foto gibt es nicht mehr.');
+    return structuredClone(foto);
+  },
 
   async suchen({ text }) {
     const index = await daten<IndexEintrag[]>('suche_index');

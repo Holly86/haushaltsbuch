@@ -12,6 +12,21 @@
 //!
 //! Zählerstände sind ganze Tausendstel der Einheit, Arbeitspreise ganze Hundertstel Cent;
 //! gerundet wird erst beim Betrag in Cent (kaufmännisch). Die Annahmen stehen bei der Zahl.
+//!
+//! **Zählerstand per Foto** (U2, Schritt 5): [`foto`] liest Stände und Zählernummer aus dem Text
+//! eines Fotos und prüft die Plausibilität, [`exif`] das Aufnahmedatum, [`zaehlerfoto`] macht daraus
+//! eine Ablesung mit dem Foto als Beleg (oder eine Rückfrage), [`foto_ki`] lässt optional die KI
+//! einen der gelesenen Stände vorschlagen.
+
+pub mod exif;
+pub mod foto;
+pub mod foto_ki;
+pub mod zaehlerfoto;
+
+pub use zaehlerfoto::{
+    ART_FOTO, FotoAnsicht, FotoErgebnis, FotoRueckfrage, foto_ablesen, foto_ablesen_von_pfad,
+    foto_ansicht, foto_antworten, foto_eintragen,
+};
 
 use crate::aufgaben::{self, Aufgabe, Bezug, NeueAufgabe};
 use crate::besitz::ansicht::{Angabe, Pille, Wahl};
@@ -602,6 +617,21 @@ pub fn tarif_speichern(h: &Haushalt, e: &TarifEingabe) -> Ergebnis<()> {
 pub fn ablesung_erfassen(h: &Haushalt, zaehler_id: i64, tag: &str, stand: &str) -> Ergebnis<i64> {
     h.schreibbar()?;
     let tag = tag_pflicht(tag, "den Tag der Ablesung")?;
+    let wert = stand_lesen(stand).ok_or_else(|| {
+        Fehler::Ungueltig("Den Zählerstand bitte als Zahl angeben, z. B. 43.920,5.".into())
+    })?;
+    ablesung_speichern(h, zaehler_id, tag, wert, Quelle::Hand)
+}
+
+/// Speichert eine Ablesung (Tausendstel) nach denselben Regeln wie [`ablesung_erfassen`].
+pub(crate) fn ablesung_speichern(
+    h: &Haushalt,
+    zaehler_id: i64,
+    tag: Tag,
+    wert: i64,
+    quelle: Quelle,
+) -> Ergebnis<i64> {
+    h.schreibbar()?;
     let einheit: String = h
         .conn
         .query_row(
@@ -611,9 +641,6 @@ pub fn ablesung_erfassen(h: &Haushalt, zaehler_id: i64, tag: &str, stand: &str) 
         )
         .optional()?
         .ok_or_else(|| Fehler::Ungueltig("Diesen Zähler gibt es nicht mehr.".into()))?;
-    let wert = stand_lesen(stand).ok_or_else(|| {
-        Fehler::Ungueltig("Den Zählerstand bitte als Zahl angeben, z. B. 43.920,5.".into())
-    })?;
     let vorher: Option<(String, i64)> = h
         .conn
         .query_row(
@@ -659,7 +686,7 @@ pub fn ablesung_erfassen(h: &Haushalt, zaehler_id: i64, tag: &str, stand: &str) 
         |r| r.get(0),
     )?;
     h.protokollieren(
-        Quelle::Hand,
+        quelle,
         "energie",
         &format!(
             "Ablesung {} am {}",
@@ -672,6 +699,9 @@ pub fn ablesung_erfassen(h: &Haushalt, zaehler_id: i64, tag: &str, stand: &str) 
 
 pub fn ablesung_entfernen(h: &Haushalt, id: i64) -> Ergebnis<()> {
     h.schreibbar()?;
+    let schritt = h.schritt()?;
+    // Erst das Foto lösen (es verweist auf die Ablesung), dann die Ablesung entfernen.
+    zaehlerfoto::ablesung_entfernt(h, id)?;
     let n = h
         .conn
         .execute("DELETE FROM zaehler_ablesung WHERE id = ?1", params![id])?;
@@ -680,7 +710,8 @@ pub fn ablesung_entfernen(h: &Haushalt, id: i64) -> Ergebnis<()> {
             "Diese Ablesung gibt es nicht mehr.".into(),
         ));
     }
-    h.protokollieren(Quelle::Hand, "energie", "Ablesung entfernt")
+    h.protokollieren(Quelle::Hand, "energie", "Ablesung entfernt")?;
+    schritt.commit()
 }
 
 // ───────────────────────── Laden ─────────────────────────
@@ -877,11 +908,10 @@ pub fn aufgaben_aktualisieren(h: &Haushalt, heute: Tag) -> Ergebnis<()> {
     schritt.commit()
 }
 
-pub fn aufgabe_beantwortet(
-    _h: &Haushalt,
-    _aufgabe: &Aufgabe,
-    _antwort: Option<&str>,
-) -> Ergebnis<()> {
+pub fn aufgabe_beantwortet(h: &Haushalt, aufgabe: &Aufgabe, antwort: Option<&str>) -> Ergebnis<()> {
+    if aufgabe.art == ART_FOTO {
+        return zaehlerfoto::aufgabe_beantwortet(h, aufgabe, antwort);
+    }
     Ok(())
 }
 
@@ -894,6 +924,8 @@ pub struct AblesungZeile {
     pub stand: String,
     /// „+ 670 kWh in 91 Tagen“
     pub verbrauch: String,
+    /// Foto als Beleg der Ablesung (Kennung des Dokuments), falls es eins gibt.
+    pub foto: Option<i64>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -997,6 +1029,7 @@ pub fn ansicht(h: &Haushalt, heute: Tag) -> Ergebnis<EnergieAnsicht> {
                             ),
                             None => "erste Ablesung".into(),
                         },
+                        foto: zaehlerfoto::foto_zur_ablesung(h, *id)?,
                     });
                     vorher = Some(*a);
                 }
@@ -1109,8 +1142,9 @@ pub fn ansicht(h: &Haushalt, heute: Tag) -> Ergebnis<EnergieAnsicht> {
 
 /// U2 (Schritt 5): Ein Dokument wurde im Eingang als „Foto eines Zählerstands“ abgelegt. Rückgabe: ein
 /// Satz für die Oberfläche, wenn daraus etwas entstanden ist. Mehrfach aufrufbar ohne Doppeltes.
-pub fn dokument_abgelegt(_h: &Haushalt, _dokument_id: i64, _art: &str) -> Ergebnis<Option<String>> {
-    Ok(None)
+/// Ablauf siehe [`zaehlerfoto`].
+pub fn dokument_abgelegt(h: &Haushalt, dokument_id: i64, art: &str) -> Ergebnis<Option<String>> {
+    zaehlerfoto::dokument_abgelegt(h, dokument_id, art)
 }
 
 #[cfg(test)]

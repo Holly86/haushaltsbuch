@@ -280,6 +280,10 @@ pub fn starten() {
             befehle::notfall::notfall_speichern,
             // ── U1 Excel-Exporte ──
             // ── U2 Zählerstand per Foto ──
+            befehle::besitz::energie_foto_waehlen,
+            befehle::besitz::energie_foto_antworten,
+            befehle::besitz::energie_foto_eintragen,
+            befehle::besitz::energie_foto,
             // ── U3 Beobachteter Ordner ──
             // ── U4 Kleinigkeiten ──
         ])

@@ -1,0 +1,127 @@
+/* U2 · Zählerstand per Foto: Panel „Foto ablesen“ und Foto als Beleg einer Ablesung.
+   Nur Variablen aus stil/farben-und-masse.css; allgemeine Bausteine kommen aus oberflaeche.css und besitz.css. */
+
+.ef-ergebnis {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Rückfrage wie im Eingang: Frage und Ein-Klick-Antworten. */
+.ef-rueckfrage {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--flaeche-leise);
+}
+
+.ef-rueckfrage__frage {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.ef-rueckfrage__antworten {
+  flex-wrap: wrap;
+}
+
+.ef-selbst {
+  padding-top: 4px;
+}
+
+.ef-selbst__titel {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ef-liste {
+  display: flex;
+  flex-direction: column;
+  padding: 0 18px 14px;
+}
+
+/* Ganze Zeile als Knopf: Tag · Stand · Foto ansehen → */
+.ef-zeile {
+  display: grid;
+  grid-template-columns: 90px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  padding: 8px 6px;
+  border: 0;
+  border-bottom: 1px solid var(--rand-innen);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ef-zeile:hover {
+  background: var(--flaeche-zeile-drueber);
+}
+
+.ef-zeile:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+}
+
+.ef-zeile__pfeil {
+  color: var(--text-leise);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.ef-bild {
+  margin: 0;
+  padding: 14px 18px 4px;
+}
+
+.ef-bild img {
+  display: block;
+  max-width: 100%;
+  max-height: 360px;
+  margin: 0 auto;
+  border-radius: 8px;
+  border: 1px solid var(--rand);
+  object-fit: contain;
+}
+
+.ef-ohne-bild {
+  margin: 14px 18px 0;
+}
+
+.ef-satz {
+  margin: 0;
+  padding: 12px 18px 0;
+  line-height: 1.5;
+}
+
+.ef-text {
+  padding: 0 18px 14px;
+  font-size: 13px;
+}
+
+.ef-text summary {
+  cursor: pointer;
+  padding: 4px 0 8px;
+  color: var(--text-mittel);
+}
+
+.ef-text .bz-text {
+  margin: 0;
+}
+
+/* Knöpfe am Ende der Zeile einer Ablesung: Foto ansehen, entfernen */
+.ef-ablesung-knoepfe {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+/* Mit offenem Panel wird die Karte schmaler: lange Verbrauchsangaben umbrechen statt überzustehen. */
+.bz-zaehler .angabe__wert.zahl {
+  white-space: normal;
+}

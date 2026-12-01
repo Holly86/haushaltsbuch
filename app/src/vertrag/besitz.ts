@@ -162,6 +162,8 @@ export interface AblesungZeile {
   stand: string;
   /** „+ 630 kWh in 58 Tagen“ */
   verbrauch: string;
+  /** Foto als Beleg der Ablesung (Kennung des Dokuments) – U2. */
+  foto: number | null;
 }
 
 export interface ZaehlerEingabe {
@@ -216,6 +218,52 @@ export interface EnergieAnsicht {
   grenze: string;
 }
 
+// ── U2 Zählerstand per Foto ──
+
+/** Eine Ein-Klick-Antwort auf die Rückfrage zum Zählerfoto (Zähler wählen, Stand wählen, selbst eintragen). */
+export interface FotoAntwort {
+  kennung: string;
+  text: string;
+}
+
+export interface FotoRueckfrage {
+  aufgabe_id: number;
+  /** Fertiger Fragetext aus dem Kern. */
+  frage: string;
+  antworten: FotoAntwort[];
+}
+
+/** Was aus einem Zählerfoto geworden ist. */
+export interface FotoErgebnis {
+  dokument_id: number;
+  zaehler_id: number | null;
+  /** Fertiger Satz. */
+  satz: string;
+  /** gut = eingetragen, achtung = Rückfrage, info = sonst. */
+  ton: BesitzTon;
+  /** Die Datei war schon im Eingang. */
+  schon_da: boolean;
+  rueckfrage: FotoRueckfrage | null;
+  /** Stand von Hand eintragen anbieten (das Foto wird Beleg). */
+  selbst_eintragen: boolean;
+  /** Vorbelegung für den Tag: Aufnahme- oder Eingangstag. */
+  tag: string;
+}
+
+/** Das Foto einer Ablesung im Panel. */
+export interface FotoAnsicht {
+  dokument_id: number;
+  titel: string;
+  angaben: BesitzAngabe[];
+  /** data-URL (JPEG/PNG) oder null. */
+  bild: string | null;
+  /** Warum kein Bild gezeigt wird. */
+  hinweis: string | null;
+  satz: string;
+  /** Von der Texterkennung gelesener Text. */
+  text: string;
+}
+
 // ── Suche ──
 
 export interface SuchTreffer {
@@ -260,6 +308,15 @@ export interface BesitzBefehle {
   energie_tarif_speichern: { args: { eingabe: TarifEingabe }; antwort: null };
   energie_ablesung_erfassen: { args: { zaehlerId: number; datum: string; stand: string }; antwort: null };
   energie_ablesung_entfernen: { args: { id: number }; antwort: null };
+  /** U2: Dateiauswahl beim Zähler, dann über den Eingang. null = abgebrochen. */
+  energie_foto_waehlen: { args: { zaehlerId: number }; antwort: FotoErgebnis | null };
+  energie_foto_antworten: { args: { aufgabeId: number; antwort: string }; antwort: FotoErgebnis };
+  /** Stand von Hand, das Foto wird Beleg der Ablesung. */
+  energie_foto_eintragen: {
+    args: { dokumentId: number; zaehlerId: number; datum: string; stand: string };
+    antwort: FotoErgebnis;
+  };
+  energie_foto: { args: { dokumentId: number }; antwort: FotoAnsicht };
   /** Suche über alles (Strg K). */
   suchen: { args: { text: string }; antwort: SuchErgebnis };
 }
