@@ -1055,7 +1055,7 @@ fn offen(h: &Haushalt, schluessel: &str) -> Option<Aufgabe> {
 fn alle_ki_aktionen_sind_angeschlossen() {
     let (_o, h) = leerer_haushalt();
     let a = ki::ansicht(&h, HEUTE).unwrap();
-    assert_eq!(a.aktionen.len(), 9);
+    assert_eq!(a.aktionen.len(), 10);
     assert!(
         a.aktionen.iter().all(|x| x.angeschlossen),
         "keine Aktion mehr „folgt“"
@@ -1774,4 +1774,635 @@ fn erkannte_forderung_landet_einmal_im_betrieb() {
     assert_eq!(aus_dem_beleg.len(), 1);
     assert_eq!(aus_dem_beleg[0].betrag, Cent::new(120_000));
     assert_eq!(aus_dem_beleg[0].faellig, date!(2026 - 12 - 09));
+}
+
+// ═══════════════════════ T3 · KI erklärt, Rückgängig ═══════════════════════
+
+use kern::ki::{ErklaerEingabe, ErklaerZeile, KorrekturEingabe};
+
+fn rechenweg() -> ErklaerEingabe {
+    ErklaerEingabe {
+        titel: "Girokonto Tom".into(),
+        zeilen: vec![
+            ErklaerZeile {
+                text: "Anfangssaldo am 01.11.2026".into(),
+                betrag: "1.200,00 €".into(),
+            },
+            ErklaerZeile {
+                text: "Miete".into(),
+                betrag: "−850,00 €".into(),
+            },
+        ],
+        ergebnis_titel: "Stand".into(),
+        ergebnis: "350,00 €".into(),
+    }
+}
+
+#[test]
+fn erklaeren_nur_mit_zahlen_aus_dem_rechenweg_und_nur_einmal_bezahlt() {
+    let (_o, h) = leerer_haushalt();
+    // Ohne KI: kein Auftrag, ehrlicher Satz – der Rechenweg bleibt.
+    assert!(!ki::erklaeren::bereit(&h).unwrap());
+    let ohne = ki::erklaeren(&h, HEUTE, &rechenweg()).unwrap();
+    assert!(!ohne.verlaesslich && ohne.text.contains("Die KI ist aus"));
+
+    ki_einschalten(&h);
+    buchungen::person_anlegen(&h, "Tom Sommer").unwrap();
+    assert!(ki::erklaeren::bereit(&h).unwrap());
+    let attrappe = Attrappe::mit(&[
+        r#"{"erklaerung":"Das Konto von [Person 1] begann am 01.11.2026 mit 1.200,00 €. Davon ging die Miete mit 850,00 € ab, also stehen 350,00 € da."}"#,
+    ]);
+    let e = mit(&attrappe, || {
+        ki::erklaeren(&h, HEUTE, &rechenweg()).unwrap()
+    });
+    assert!(e.verlaesslich, "{}", e.text);
+    // Geschwärzt gesendet, beim Anzeigen wieder eingesetzt.
+    assert!(!attrappe.text(0).contains("Tom"));
+    assert!(attrappe.text(0).contains("Girokonto [Person 1]"));
+    assert!(e.text.contains("Konto von Tom Sommer"), "{}", e.text);
+    assert!(e.hinweis.contains("gegengeprüft"));
+    // Derselbe Rechenweg: kein zweiter Auftrag, keine zweiten Kosten.
+    let kosten_vorher = kosten(&h);
+    let nochmal = mit(&attrappe, || {
+        ki::erklaeren(&h, HEUTE, &rechenweg()).unwrap()
+    });
+    assert_eq!(attrappe.aufrufe(), 1);
+    assert_eq!(nochmal.text, e.text);
+    assert!(nochmal.hinweis.contains("ohne neue Kosten"));
+    assert_eq!(kosten(&h), kosten_vorher);
+
+    // Selbst gerechnet (2.050,00 € steht nirgends): verworfen – und nicht noch einmal bezahlt.
+    let mut anderer = rechenweg();
+    anderer.titel = "Girokonto Lena".into();
+    let falsch = Attrappe::mit(&[r#"{"erklaerung":"Zusammen wurden 2.050,00 € bewegt."}"#]);
+    let e = mit(&falsch, || ki::erklaeren(&h, HEUTE, &anderer).unwrap());
+    assert!(!e.verlaesslich);
+    assert_eq!(e.text, ki::erklaeren::KEINE_VERLAESSLICHE);
+    let e = mit(&falsch, || ki::erklaeren(&h, HEUTE, &anderer).unwrap());
+    assert_eq!((falsch.aufrufe(), e.verlaesslich), (1, false));
+    let a = ki::ansicht(&h, HEUTE).unwrap();
+    assert!(
+        a.protokoll
+            .iter()
+            .any(|z| z.aktion == "Rechenweg erklären" && z.ergebnis.contains("nicht im Rechenweg"))
+    );
+}
+
+#[test]
+fn fall_18_erklaeren_bei_erreichtem_budget_kein_auftrag() {
+    let (_o, h) = leerer_haushalt();
+    ki_einschalten(&h);
+    ki::einstellung_setzen(&h, "ki.monatsbudget", "0").unwrap();
+    let attrappe = Attrappe::mit(&[]);
+    let e = mit(&attrappe, || {
+        ki::erklaeren(&h, HEUTE, &rechenweg()).unwrap()
+    });
+    assert_eq!(attrappe.aufrufe(), 0);
+    assert!(
+        !e.verlaesslich && e.text.contains("Monatsbudget ist erreicht"),
+        "{}",
+        e.text
+    );
+}
+
+fn posten_id(h: &Haushalt, name: &str) -> i64 {
+    kern::plan::szenario::ansicht(h, kern::plan::heute(h))
+        .unwrap()
+        .auswahl
+        .posten
+        .into_iter()
+        .find(|p| p.name.starts_with(name))
+        .unwrap_or_else(|| panic!("Planposten {name}"))
+        .id
+}
+
+#[test]
+fn szenario_vorschlag_programm_prueft_und_rechnet_selbst() {
+    let (_o, h) = beispielhaushalt();
+    let heute = kern::plan::heute(&h);
+    ki_einschalten(&h);
+    let gehalt = posten_id(&h, "Gehalt Tom");
+    let attrappe = Attrappe::mit(&[&format!(
+        r#"{{"name":"Gehalt später","sicherheit":90,"aenderungen":[
+            {{"art":"verschieben","posten":"p{gehalt}","tage":5}},
+            {{"art":"einmalig","konto":"k1","datum":"2026-12-10","betrag":"777,00","name":"Erfunden"}},
+            {{"art":"verschieben","posten":"p999999","tage":5}}
+        ]}}"#
+    )]);
+    let v = mit(&attrappe, || {
+        ki::szenario_vorschlagen(
+            &h,
+            heute,
+            "Was, wenn das Gehalt von Tom fünf Tage später kommt?",
+        )
+        .unwrap()
+    });
+    assert!(v.moeglich, "{}", v.text);
+    let eingabe = v.eingabe.clone().unwrap();
+    // Nur die eine Änderung besteht die Prüfung: 777,00 € steht nicht in der Frage, p999999 gibt es nicht.
+    assert_eq!(eingabe.aenderungen.len(), 1);
+    assert_eq!(eingabe.aenderungen[0].posten_id, Some(gehalt));
+    assert_eq!(eingabe.aenderungen[0].tage, Some(5));
+    assert_eq!(v.verworfen.len(), 2);
+    // Gerechnet hat das Programm – dasselbe wie Plan › Was wäre wenn.
+    let selbst = kern::plan::szenario::rechnen(&h, &eingabe, heute).unwrap();
+    assert_eq!(v.ergebnis.unwrap().bewertung, selbst.bewertung);
+    // Die Frage ging geschwärzt hinaus.
+    assert!(!attrappe.text(0).contains("Tom"));
+    // Übernehmen speichert ein Szenario; der Plan bleibt unverändert.
+    let id = ki::szenario_uebernehmen(&h, heute, &eingabe).unwrap();
+    let a = kern::plan::szenario::ansicht(&h, heute).unwrap();
+    assert!(a.gespeichert.iter().any(|s| s.eingabe.id == Some(id)));
+
+    // „50 € mehr“: den neuen Betrag rechnet das Programm, nicht die KI.
+    let miete = kern::plan::szenario::ansicht(&h, heute)
+        .unwrap()
+        .auswahl
+        .posten
+        .into_iter()
+        .next()
+        .unwrap();
+    let zweite = Attrappe::mit(&[&format!(
+        r#"{{"name":"Mehr","sicherheit":80,"aenderungen":[{{"art":"betrag","posten":"p{}","monat":"2027-01","mehr":"50 €"}}]}}"#,
+        miete.id
+    )]);
+    let v = mit(&zweite, || {
+        ki::szenario_vorschlagen(&h, heute, "Was, wenn das ab Januar 50 € mehr kostet?").unwrap()
+    });
+    assert!(v.moeglich, "{} {:?}", v.text, v.verworfen);
+    assert!(v.ergebnis.unwrap().aenderungen[0].contains("statt"));
+}
+
+#[test]
+fn szenario_ohne_ki_bleibt_von_hand() {
+    let (_o, h) = beispielhaushalt();
+    let v = ki::szenario_vorschlagen(&h, HEUTE, "Was, wenn das Gehalt später kommt?").unwrap();
+    assert!(!v.moeglich && v.text.contains("KI ist aus"));
+}
+
+fn schritt<'a>(a: &'a ki::SchritteAnsicht, teil: &str) -> &'a ki::SchrittZeile {
+    a.zeilen
+        .iter()
+        .find(|z| z.was.contains(teil))
+        .unwrap_or_else(|| panic!("Schritt „{teil}“ fehlt: {:#?}", a.zeilen))
+}
+
+#[test]
+fn protokoll_kategorie_zuruecknehmen_zaehlt_korrigiert_und_kommt_nicht_wieder() {
+    let (_o, h) = leerer_haushalt();
+    ki_einschalten(&h);
+    let konto = konto_anlegen(&h);
+    let supermarkt = kategorien::id_von(&h, "lebensmittel.supermarkt").unwrap();
+    let tanken = kategorien::id_von(&h, "mobilitaet.tanken").unwrap();
+    let u1 = umsatz(&h, konto, -5230, "Supermarkt Beispiel", "Einkauf");
+    let u2 = umsatz(&h, konto, -6100, "Tankstelle Beispiel", "Tanken");
+    let attrappe = Attrappe::mit(&[&format!(
+        r#"{{"zuordnungen":[{{"nr":1,"kategorie":"k{supermarkt}","sicherheit":95}},{{"nr":2,"kategorie":"k{tanken}","sicherheit":60}}]}}"#
+    )]);
+    mit(&attrappe, || {
+        ki::kategorien_vorschlagen(&h, HEUTE, None, None).unwrap()
+    });
+    let a = ki::rueckgaengig::ansicht(&h, HEUTE).unwrap();
+    let auto = schritt(&a, "Supermarkt Beispiel");
+    assert_eq!((auto.wer, auto.knopf.as_str()), ("KI", "Zurücknehmen"));
+    assert!(auto.zustand.contains("95 %"));
+    let vorschlag = schritt(&a, "Tankstelle Beispiel");
+    assert_eq!(vorschlag.knopf, "Ablehnen");
+
+    let satz = ki::zuruecknehmen(&h, HEUTE, &auto.schluessel).unwrap();
+    assert!(satz.contains("zurückgenommen"), "{satz}");
+    ki::zuruecknehmen(&h, HEUTE, &vorschlag.schluessel).unwrap();
+    let detail = |id| kategorien::liste::detail(&h, id).unwrap();
+    assert_eq!(detail(u1).kategorie.wert, "ohne Kategorie");
+    assert_eq!(detail(u2).kategorie.wert, "ohne Kategorie");
+    // Statistik: beides zählt als korrigiert.
+    let s = aktion(&h, "kategorie");
+    assert_eq!((s.automatisch, s.gefragt, s.korrigiert), (1, 1, 2));
+    // In der Liste: zurückgenommen, ohne Knopf; doppelt geht nicht.
+    let a = ki::rueckgaengig::ansicht(&h, HEUTE).unwrap();
+    assert_eq!(
+        a.zeilen
+            .iter()
+            .filter(|z| z.zustand == "zurückgenommen")
+            .count(),
+        2
+    );
+    assert_eq!(a.offen, 0);
+    assert!(ki::zuruecknehmen(&h, HEUTE, &auto.schluessel).is_err());
+    // Nicht noch einmal von selbst: kein neuer Auftrag, auch nicht für den Zeitraum.
+    let zweite = Attrappe::mit(&[]);
+    let e = mit(&zweite, || {
+        ki::zeitraum_kategorisieren(&h, HEUTE, None, None, true).unwrap()
+    });
+    assert_eq!((e.gefunden, zweite.aufrufe()), (0, 0));
+}
+
+#[test]
+fn protokoll_regel_zuruecknehmen_regel_greift_nicht_wieder() {
+    let (_o, h) = leerer_haushalt();
+    let konto = konto_anlegen(&h);
+    let tanken = kategorien::id_von(&h, "mobilitaet.tanken").unwrap();
+    let u = umsatz(&h, konto, -6100, "Tankstelle Beispiel", "Tanken");
+    kategorien::regeln::anlegen(
+        &h,
+        &kategorien::regeln::NeueRegel {
+            art: kategorien::regeln::RegelArt::Gegenpartei,
+            muster: "Tankstelle Beispiel",
+            kategorie_id: tanken,
+            vorrang: 0,
+        },
+        kategorien::regeln::RegelHerkunft::Hand,
+    )
+    .unwrap();
+    kategorien::regeln::auf_alle_anwenden(&h).unwrap();
+    let a = ki::rueckgaengig::ansicht(&h, HEUTE).unwrap();
+    let z = schritt(&a, "Tankstelle Beispiel");
+    assert_eq!(
+        (z.wer, z.zustand.as_str()),
+        ("Regel", "Regel „Tankstelle Beispiel“")
+    );
+    ki::zuruecknehmen(&h, HEUTE, &z.schluessel).unwrap();
+    kategorien::regeln::auf_alle_anwenden(&h).unwrap();
+    assert_eq!(
+        kategorien::liste::detail(&h, u).unwrap().kategorie.wert,
+        "ohne Kategorie"
+    );
+}
+
+#[test]
+fn protokoll_kauf_entfernen_und_zahlung_loesen_wo_fachlich_moeglich() {
+    let (_o, h) = leerer_haushalt();
+    let dok = ablegen(&h, MOEBEL, "sofa.pdf", "rechnung");
+    ki_einschalten(&h);
+    let attrappe = Attrappe::mit(&[
+        r#"{"ist_kauf":true,"gegenstand":"Sofa Lund","haendler":"Moebelhaus Nordwerk","datum":"2026-11-12","betrag":"899,00","sicherheit":96}"#,
+    ]);
+    mit(&attrappe, || ki::kauf_vorschlagen(&h, HEUTE, dok).unwrap());
+    let a = ki::rueckgaengig::ansicht(&h, HEUTE).unwrap();
+    let z = schritt(&a, "Sofa Lund");
+    assert_eq!(z.knopf, "Gegenstand entfernen");
+    assert!(z.korrektur.as_ref().unwrap().betrag.is_some());
+    ki::zuruecknehmen(&h, HEUTE, &z.schluessel).unwrap();
+    assert!(besitz::kaeufe(&h).unwrap().is_empty());
+    assert_eq!(aktion(&h, "kauf_anlegen").korrigiert, 1);
+    // Nicht noch einmal: „Offenes vorbereiten“ fragt die KI nicht erneut.
+    let zweite = Attrappe::mit(&[]);
+    mit(&zweite, || ki::offenes_vorbereiten(&h, HEUTE).unwrap());
+    mit(&zweite, || ki::kauf_vorschlagen(&h, HEUTE, dok).unwrap());
+    assert_eq!(zweite.aufrufe(), 0);
+}
+
+#[test]
+fn protokoll_bargeld_buchung_entfernen_und_korrigieren_ohne_doppeltes() {
+    let (_o, h) = leerer_haushalt();
+    let bar = bargeld_konto(&h);
+    let dok = ablegen(&h, BON_BAR, "bon.pdf", "kassenbon");
+    ki_einschalten(&h);
+    let attrappe = Attrappe::mit(&[
+        r#"{"bar":true,"betrag":"12,90","datum":"2026-11-28","haendler":"Baeckerei Korn","kategorie":null,"sicherheit":95}"#,
+    ]);
+    mit(&attrappe, || {
+        ki::bargeld_vorschlagen(&h, HEUTE, dok).unwrap()
+    });
+    let stand = |h: &Haushalt| {
+        kern::rechnen::kontostand(h, bar, HEUTE)
+            .unwrap()
+            .betrag
+            .cent
+    };
+    assert_eq!(stand(&h), 10_000 - 1_290);
+
+    // Korrektur: Betrag war 12,90 €, richtig ist 8,00 € – neu gebucht, nichts doppelt.
+    let a = ki::rueckgaengig::ansicht(&h, HEUTE).unwrap();
+    let z = schritt(&a, "Bargeld-Ausgabe");
+    assert_eq!(z.knopf, "Buchung entfernen");
+    let satz = ki::korrigieren(
+        &h,
+        HEUTE,
+        &KorrekturEingabe {
+            schluessel: z.schluessel.clone(),
+            betrag: Some("8,00".into()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert!(satz.contains("8,00 €"), "{satz}");
+    assert_eq!(stand(&h), 10_000 - 800);
+    assert_eq!(aktion(&h, "bargeld").korrigiert, 1);
+
+    // Zurücknehmen: die Buchung verschwindet, der Kassenbon bleibt.
+    let a = ki::rueckgaengig::ansicht(&h, HEUTE).unwrap();
+    let z = schritt(&a, "Bargeld-Ausgabe");
+    ki::zuruecknehmen(&h, HEUTE, &z.schluessel).unwrap();
+    assert_eq!(stand(&h), 10_000);
+    assert!(eingang::original(&h, dok).is_ok());
+    let zweite = Attrappe::mit(&[]);
+    mit(&zweite, || ki::bargeld_vorschlagen(&h, HEUTE, dok).unwrap());
+    assert_eq!(zweite.aufrufe(), 0);
+}
+
+#[test]
+fn korrektur_der_kaufangaben_sucht_die_zahlung_neu() {
+    let (_o, h) = leerer_haushalt();
+    let konto = konto_anlegen(&h);
+    let dok = ablegen(&h, MOEBEL, "sofa.pdf", "rechnung");
+    ki_einschalten(&h);
+    let attrappe = Attrappe::mit(&[
+        r#"{"ist_kauf":true,"gegenstand":"Sofa Lund","haendler":"Moebelhaus Nordwerk","datum":"2026-11-12","betrag":"899,00","sicherheit":96}"#,
+    ]);
+    mit(&attrappe, || ki::kauf_vorschlagen(&h, HEUTE, dok).unwrap());
+    // Tatsächlich gezahlt wurden 849,00 € (Rabatt) – die Buchung gibt es schon.
+    let zahlung = buchungen::umsatz_erfassen(
+        &h,
+        &NeuerUmsatz {
+            konto_id: konto,
+            datum: date!(2026 - 11 - 13),
+            betrag: Cent::new(-84_900),
+            gegenpartei: "Moebelhaus Nordwerk",
+            verwendungszweck: "Rechnung 2026-1187",
+            stufe: Stufe::Gebucht,
+            quelle: "test",
+            kategorie: None,
+        },
+    )
+    .unwrap();
+    let kauf = besitz::kauf_zum_beleg(&h, dok).unwrap().unwrap();
+    assert_eq!(besitz::kauf_laden(&h, kauf).unwrap().zahlung, "wartet");
+    let a = ki::rueckgaengig::ansicht(&h, HEUTE).unwrap();
+    let z = schritt(&a, "Sofa Lund");
+    ki::korrigieren(
+        &h,
+        HEUTE,
+        &KorrekturEingabe {
+            schluessel: z.schluessel.clone(),
+            betrag: Some("849,00".into()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let k = besitz::kauf_laden(&h, kauf).unwrap();
+    assert_eq!(k.preis, Some(Cent::new(84_900)));
+    assert_eq!(
+        (k.zahlung.as_str(), k.umsatz_id),
+        ("verknuepft", Some(zahlung))
+    );
+    assert_eq!(besitz::kaeufe(&h).unwrap().len(), 1);
+    assert_eq!(aktion(&h, "kauf_anlegen").korrigiert, 1);
+}
+
+#[test]
+fn korrektur_der_dokumentart_fuehrt_abhaengige_schritte_neu_aus() {
+    let (_o, h) = leerer_haushalt();
+    ki_einschalten(&h);
+    nur_dokumentart(&h);
+    let attrappe = Attrappe::mit(&[
+        r#"{"art":"rechnung","sicherheit":96,"betrag":"899,00","datum":"2026-11-12"}"#,
+    ]);
+    let v = mit(&attrappe, || {
+        eingang::aufnehmen(&h, &dokument(MOEBEL), "sofa.pdf").unwrap()
+    });
+    let dok = v.dokument_id;
+    assert_eq!(v.art, "rechnung");
+    let besitz_frage = format!("besitz:kauf:{dok}");
+    assert!(
+        offen(&h, &besitz_frage).is_some(),
+        "Besitz fragt nach dem Kauf"
+    );
+
+    let a = ki::rueckgaengig::ansicht(&h, HEUTE).unwrap();
+    let z = schritt(&a, "Dokumentart „Rechnung“");
+    assert!(z.knopf.is_empty() && !z.grund.is_empty());
+    let felder = z.korrektur.as_ref().expect("Art korrigierbar");
+    assert!(
+        felder
+            .arten
+            .iter()
+            .any(|x| x.kennung == "rechnung" && x.gewaehlt)
+    );
+
+    // Eigentlich ein Vertrag: Die Frage nach dem Kauf entfällt.
+    let satz = mit(&attrappe, || {
+        ki::korrigieren(
+            &h,
+            HEUTE,
+            &KorrekturEingabe {
+                schluessel: z.schluessel.clone(),
+                art: Some("sonstiges".into()),
+                ..Default::default()
+            },
+        )
+        .unwrap()
+    });
+    assert!(satz.contains("„Sonstiges“"), "{satz}");
+    assert!(offen(&h, &besitz_frage).is_none());
+    assert_eq!(attrappe.aufrufe(), 1, "die Korrektur kostet keinen Auftrag");
+    assert_eq!(aktion(&h, "dokumentart").korrigiert, 1);
+    // Zurück auf Rechnung: Besitz fragt wieder – genau einmal.
+    let a = ki::rueckgaengig::ansicht(&h, HEUTE).unwrap();
+    let z = schritt(&a, "Dokumentart „Rechnung“");
+    assert!(
+        z.zustand.contains("korrigiert auf „Sonstiges“"),
+        "{}",
+        z.zustand
+    );
+    ki::korrigieren(
+        &h,
+        HEUTE,
+        &KorrekturEingabe {
+            schluessel: z.schluessel.clone(),
+            art: Some("rechnung".into()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert!(offen(&h, &besitz_frage).is_some());
+    assert_eq!(
+        aufgaben::offene(&h)
+            .unwrap()
+            .iter()
+            .filter(|a| a.schluessel == besitz_frage)
+            .count(),
+        1
+    );
+}
+
+#[test]
+fn zeitraum_kategorisieren_mit_kostenschaetzung_und_vorschlaegen() {
+    let (_o, h) = leerer_haushalt();
+    let konto = konto_anlegen(&h);
+    let supermarkt = kategorien::id_von(&h, "lebensmittel.supermarkt").unwrap();
+    let u1 = umsatz(&h, konto, -5230, "Supermarkt Beispiel", "Einkauf");
+    // Zwei frühere Buchungen derselben Gegenseite → das Programm schlägt eine Kategorie vor.
+    for _ in 0..2 {
+        let f = umsatz(&h, konto, -1000, "Laden Beispiel", "Einkauf");
+        kategorien::kategorie_setzen(&h, f, Some(supermarkt), false).unwrap();
+    }
+    let u2 = umsatz(&h, konto, -1200, "Laden Beispiel", "Einkauf");
+    buchungen::nach_dem_buchen(&h, &[u1, u2]).unwrap();
+    assert!(kategorien::liste::detail(&h, u2).unwrap().vorschlag);
+
+    // Ohne KI: ehrlich, nicht startbar.
+    let s = ki::zeitraum_schaetzen(&h, HEUTE, None, None, true).unwrap();
+    assert!(!s.moeglich && s.text.contains("KI ist aus"));
+    ki_einschalten(&h);
+    ki::einstellung_setzen(&h, "ki.preis_eingabe_cent_je_million", "300").unwrap();
+    let s = ki::zeitraum_schaetzen(
+        &h,
+        HEUTE,
+        Some(date!(2026 - 11 - 01)),
+        Some(date!(2026 - 11 - 30)),
+        true,
+    )
+    .unwrap();
+    assert!(s.moeglich, "{}", s.text);
+    assert_eq!((s.ohne, s.vorschlaege, s.auftraege), (1, 1, 1));
+    assert!(
+        s.kosten.starts_with("höchstens") && s.kosten.ends_with("ct"),
+        "{}",
+        s.kosten
+    );
+    assert!(s.text.contains("vom 01.11.2026 bis 30.11.2026"));
+    let ohne_vorschlaege = ki::zeitraum_schaetzen(&h, HEUTE, None, None, false).unwrap();
+    assert_eq!(
+        (ohne_vorschlaege.ohne, ohne_vorschlaege.vorschlaege),
+        (1, 0)
+    );
+    // Ungültiger Zeitraum.
+    assert!(
+        ki::zeitraum_schaetzen(
+            &h,
+            HEUTE,
+            Some(date!(2026 - 11 - 30)),
+            Some(date!(2026 - 11 - 01)),
+            true
+        )
+        .is_err()
+    );
+
+    let attrappe = Attrappe::mit(&[&format!(
+        r#"{{"zuordnungen":[{{"nr":1,"kategorie":"k{supermarkt}","sicherheit":95}},{{"nr":2,"kategorie":"k{supermarkt}","sicherheit":96}}]}}"#
+    )]);
+    let e = mit(&attrappe, || {
+        ki::zeitraum_kategorisieren(&h, HEUTE, None, None, true).unwrap()
+    });
+    assert_eq!(attrappe.aufrufe(), 1, "ein Auftrag für den ganzen Zeitraum");
+    assert_eq!((e.gefunden, e.automatisch), (2, 2));
+    assert!(!kategorien::liste::detail(&h, u1).unwrap().vorschlag);
+    assert!(!kategorien::liste::detail(&h, u2).unwrap().vorschlag);
+}
+
+const AUSZUG_TEXT: &[&str] = &[
+    "Bank Beispiel  Umsatzuebersicht  November 2026",
+    "Alter Kontostand 1.000,00",
+    "03.11.2026 Stadtwerke Beispiel Abschlag -85,00",
+    "15.11.2026 Arbeitgeber Beispiel Gehalt 2.400,00",
+    "Neuer Kontostand 3.315,00",
+];
+
+const AUSZUG_ANTWORT: &str = r#"{"iban":null,"von":"2026-11-01","bis":"2026-11-30","anfangssaldo":"1.000,00","endsaldo":"3.315,00","umsaetze":[
+    {"datum":"2026-11-03","betrag":"-85,00","gegenseite":"Stadtwerke Beispiel","zweck":"Abschlag"},
+    {"datum":"2026-11-15","betrag":"2.400,00","gegenseite":"Arbeitgeber Beispiel","zweck":"Gehalt"}],"sicherheit":95}"#;
+
+fn auszug_dokument(h: &Haushalt) -> (i64, String) {
+    let v = eingang::aufnehmen(h, &dokument(AUSZUG_TEXT), "auszug.pdf").unwrap();
+    (v.dokument_id, AUSZUG_TEXT.join("\n"))
+}
+
+#[test]
+fn kontoauszug_per_ki_saldenprobe_entscheidet_standard_fragen() {
+    let (_o, h) = leerer_haushalt();
+    let (dok, text) = auszug_dokument(&h);
+    // Ohne KI: nichts.
+    assert_eq!(
+        ki::kontoauszug_lesen(&h, dok, &text).unwrap(),
+        ki::AuszugKi::default()
+    );
+    ki_einschalten(&h);
+    let attrappe = Attrappe::mit(&[AUSZUG_ANTWORT]);
+    let r = mit(&attrappe, || ki::kontoauszug_lesen(&h, dok, &text).unwrap());
+    // Standard „immer fragen“: Rückfrage mit fertigem Vorschlag, noch nichts gebucht.
+    assert!(r.gelesen.is_none());
+    let frage = offen(&h, &format!("ki:auszug:{dok}")).expect("Rückfrage");
+    assert!(frage.text.contains("Saldenprobe stimmt"), "{}", frage.text);
+    assert!(frage.text.contains("3.315,00 €"));
+    // Mehrfach aufrufbar: kein zweiter Auftrag.
+    mit(&attrappe, || ki::kontoauszug_lesen(&h, dok, &text).unwrap());
+    assert_eq!(attrappe.aufrufe(), 1);
+    // Der Mensch sagt „Buchen“: ab jetzt gilt der Auszug als gelesen.
+    aufgaben::beantworten(&h, frage.id, Some("buchen"), Quelle::Hand).unwrap();
+    let r = ki::kontoauszug_lesen(&h, dok, &text).unwrap();
+    let (auszug, _) = r.gelesen.expect("gelesen");
+    assert_eq!(auszug.umsaetze.len(), 2);
+    assert_eq!(auszug.umsaetze[0].betrag, Cent::new(-8_500));
+    assert_eq!(ki::kontoauszug::saldenprobe(&auszug), Some(true));
+    // Im Protokoll: automatisch gelesen? Nein, gefragt – und ein gelesener Auszug wird nie über „Zurücknehmen“ gelöscht.
+    assert_eq!(aktion(&h, "kontoauszug").gefragt, 1);
+}
+
+#[test]
+fn kontoauszug_per_ki_automatisch_nur_mit_stimmender_saldenprobe() {
+    let (_o, h) = leerer_haushalt();
+    ki_einschalten(&h);
+    schwellen::schwelle_setzen(&h, "kontoauszug", "automatisch", 90).unwrap();
+    let (dok, text) = auszug_dokument(&h);
+    let attrappe = Attrappe::mit(&[AUSZUG_ANTWORT]);
+    let r = mit(&attrappe, || ki::kontoauszug_lesen(&h, dok, &text).unwrap());
+    assert!(r.gelesen.is_some());
+    let a = ki::rueckgaengig::ansicht(&h, HEUTE).unwrap();
+    let z = schritt(&a, "Kontoauszug auszug.pdf");
+    assert!(z.knopf.is_empty() && z.grund.contains("nicht über „Zurücknehmen“"));
+
+    // Ein Umsatz fehlt in der Antwort: gelesen, aber die Saldenprobe stimmt nicht → der Eingang fragt.
+    let (_o2, h2) = leerer_haushalt();
+    ki_einschalten(&h2);
+    schwellen::schwelle_setzen(&h2, "kontoauszug", "automatisch", 90).unwrap();
+    let (dok2, text2) = auszug_dokument(&h2);
+    let unvollstaendig = AUSZUG_ANTWORT.replace(
+        r#",
+    {"datum":"2026-11-15","betrag":"2.400,00","gegenseite":"Arbeitgeber Beispiel","zweck":"Gehalt"}"#,
+        "",
+    );
+    let attrappe = Attrappe::mit(&[&unvollstaendig]);
+    let r = mit(&attrappe, || {
+        ki::kontoauszug_lesen(&h2, dok2, &text2).unwrap()
+    });
+    let (a, _) = r.gelesen.expect("an den Eingang übergeben");
+    assert_eq!(ki::kontoauszug::saldenprobe(&a), Some(false));
+
+    // Ein erfundener Betrag: nichts gelesen, Satz für den Eingang.
+    let (_o3, h3) = leerer_haushalt();
+    ki_einschalten(&h3);
+    let (dok3, text3) = auszug_dokument(&h3);
+    let attrappe = Attrappe::mit(&[&AUSZUG_ANTWORT.replace("-85,00", "-95,00")]);
+    let r = mit(&attrappe, || {
+        ki::kontoauszug_lesen(&h3, dok3, &text3).unwrap()
+    });
+    assert!(r.gelesen.is_none());
+    assert!(r.satz.unwrap().contains("nicht im Auszug"));
+}
+
+#[test]
+fn fall_18_ki_aus_t3_funktionen_rechnen_weiter_ohne_auftrag() {
+    let (_o, h) = beispielhaushalt();
+    let heute = kern::plan::heute(&h);
+    let attrappe = Attrappe::mit(&[]);
+    mit(&attrappe, || {
+        assert!(!ki::erklaeren(&h, heute, &rechenweg()).unwrap().verlaesslich);
+        assert!(
+            !ki::szenario_vorschlagen(&h, heute, "Was wäre, wenn?")
+                .unwrap()
+                .moeglich
+        );
+        assert!(
+            !ki::zeitraum_schaetzen(&h, heute, None, None, true)
+                .unwrap()
+                .moeglich
+        );
+        let e = ki::zeitraum_kategorisieren(&h, heute, None, None, true).unwrap();
+        assert_eq!(e.automatisch + e.vorgeschlagen, 0);
+    });
+    assert_eq!(attrappe.aufrufe(), 0);
+    // Die Ansicht samt Protokoll automatischer Schritte entsteht ohne KI.
+    let a = ki::ansicht(&h, heute).unwrap();
+    assert!(!a.schritte.hinweis.is_empty());
 }

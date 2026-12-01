@@ -624,7 +624,14 @@ pub const DEFINITIONEN: &[Definition] = &[
     // ── Schritt 4: T2 Verträge, Versicherungen, Markt ──
 
     // ── T3 KI erklärt, Rückgängig ──
-
+    Definition {
+        schluessel: "ki.schritte_tage",
+        titel: "Protokoll automatischer Schritte",
+        hinweis: "So viele Tage zurück zeigt KI und Automatik › Protokoll, was KI, Regeln und Automatik von selbst getan haben – mit „Zurücknehmen“, wo es fachlich geht.",
+        standard: "90",
+        geheim: false,
+        art: Art::Zahl("Tage"),
+    },
     // ── T4 Fremdwährung, Bank, Suche ──
 
     // ── T5 Notfallfassung ──

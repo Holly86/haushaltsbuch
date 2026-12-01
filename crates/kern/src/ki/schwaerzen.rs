@@ -190,6 +190,31 @@ impl Liste {
     pub fn ist_leer(&self) -> bool {
         self.begriffe.is_empty()
     }
+
+    /// T3: Setzt in einer Antwort der KI die Platzhalter wieder ein – nur auf diesem PC, nur zum
+    /// Anzeigen. Je Platzhalter gilt die längste Angabe (ganzer Name statt Vorname).
+    pub fn zurueck(&self, text: &str) -> String {
+        let mut je_platzhalter: Vec<(&str, &str)> = Vec::new();
+        for b in &self.begriffe {
+            match je_platzhalter
+                .iter_mut()
+                .find(|(p, _)| *p == b.platzhalter.as_str())
+            {
+                Some(eintrag) if eintrag.1.chars().count() < b.wert.chars().count() => {
+                    eintrag.1 = &b.wert;
+                }
+                Some(_) => {}
+                None => je_platzhalter.push((&b.platzhalter, &b.wert)),
+            }
+        }
+        // „[Person 12]“ vor „[Person 1]“ ersetzen.
+        je_platzhalter.sort_by_key(|(p, _)| std::cmp::Reverse(p.len()));
+        let mut aus = text.to_string();
+        for (platzhalter, wert) in je_platzhalter {
+            aus = aus.replace(platzhalter, wert);
+        }
+        aus
+    }
 }
 
 /// Die Liste dieses Haushalts: IBANs der Konten, Personen, Anschrift und weitere Begriffe.

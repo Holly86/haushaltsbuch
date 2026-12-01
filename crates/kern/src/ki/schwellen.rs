@@ -23,6 +23,12 @@ pub const GARANTIESCHEIN: &str = "garantieschein";
 pub const BETRIEBSAUSGABE: &str = "betriebsausgabe";
 pub const FORDERUNG: &str = "forderung";
 pub const NEBENKOSTEN: &str = "nebenkosten";
+/// T3: Kontoauszug von der KI lesen lassen, wenn die lokale Erkennung keinen Auszug findet.
+pub const KONTOAUSZUG: &str = "kontoauszug";
+/// T3: Rechenweg in Klartext erklären (ohne Schwelle: es wird nichts verändert).
+pub const ERKLAEREN: &str = "erklaeren";
+/// T3: Szenario aus einer Frage vorschlagen (ohne Schwelle: immer nur Vorschlag).
+pub const SZENARIO: &str = "szenario";
 
 /// Die Statistik zählt die letzten 90 Tage.
 pub const STATISTIK_TAGE: i64 = 90;
@@ -102,6 +108,14 @@ pub const AKTIONEN: &[AktionDef] = &[
         heikel: true,
         angeschlossen: true,
     },
+    // T3: Gebucht wird erst, wenn die Saldenprobe stimmt; Standard „immer fragen“ (heikel).
+    AktionDef {
+        kennung: KONTOAUSZUG,
+        titel: "Kontoauszug lesen (KI)",
+        steuerlich: false,
+        heikel: true,
+        angeschlossen: true,
+    },
 ];
 
 pub fn aktion(kennung: &str) -> Ergebnis<&'static AktionDef> {
@@ -115,6 +129,8 @@ pub fn aktion(kennung: &str) -> Ergebnis<&'static AktionDef> {
 pub fn titel(kennung: &str) -> String {
     match kennung {
         "verbindungstest" => "Verbindung testen".into(),
+        ERKLAEREN => "Rechenweg erklären".into(),
+        SZENARIO => "Szenario vorschlagen".into(),
         k => AKTIONEN
             .iter()
             .find(|a| a.kennung == k)

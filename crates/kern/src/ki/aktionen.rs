@@ -44,10 +44,23 @@ pub(crate) fn senden(
     text: &str,
     bezug: Option<(&str, i64)>,
 ) -> Ergebnis<Gesendet> {
+    senden_mit_grenze(h, heute, aktion, anweisung, text, bezug, HOECHSTENS_ZEICHEN)
+}
+
+/// Wie [`senden`], mit eigener Höchstlänge (T3: ein Kontoauszug ist länger als ein Beleg).
+pub(crate) fn senden_mit_grenze(
+    h: &Haushalt,
+    heute: Tag,
+    aktion: &str,
+    anweisung: &str,
+    text: &str,
+    bezug: Option<(&str, i64)>,
+    hoechstens: usize,
+) -> Ergebnis<Gesendet> {
     if !bereit(h, aktion)? {
         return Ok(Err(None));
     }
-    let ausschnitt: String = text.chars().take(HOECHSTENS_ZEICHEN).collect();
+    let ausschnitt: String = text.chars().take(hoechstens).collect();
     let g = schwaerzen::schwaerzen(&schwaerzen::liste(h)?, &ausschnitt);
     if !g.sicher {
         match schwaerzen::fallback(h)? {

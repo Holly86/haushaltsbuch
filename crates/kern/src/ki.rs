@@ -13,11 +13,15 @@ pub mod anbindung;
 pub mod belege;
 pub mod betrieb;
 pub mod dokumentart;
+pub mod erklaeren;
 pub mod kategorisieren;
+pub mod kontoauszug;
 pub mod nebenkosten;
 pub mod protokoll;
+pub mod rueckgaengig;
 pub mod schwaerzen;
 pub mod schwellen;
+pub mod szenario;
 pub mod texterkennung;
 
 pub use aktionen::{Vorschlag, vorschlaege, vorschlag};
@@ -28,8 +32,20 @@ pub use betrieb::{
     betriebsausgabe_einschaetzen, betriebsausgaben_bereit, forderung_einschaetzen,
     forderungen_bereit, uebergeben,
 };
-pub use kategorisieren::{KategorisierErgebnis, kategorien_vorschlagen};
+pub use erklaeren::{ErklaerEingabe, ErklaerZeile, Erklaerung, erklaeren};
+pub use kategorisieren::{
+    KategorisierErgebnis, Schaetzung, kategorien_vorschlagen, zeitraum_kategorisieren,
+    zeitraum_schaetzen,
+};
+pub use kontoauszug::{AuszugKi, lesen as kontoauszug_lesen};
+pub use rueckgaengig::{
+    KorrekturEingabe, SchrittZeile, SchritteAnsicht, dokumentart_korrigieren, korrigieren,
+    zuruecknehmen,
+};
 pub use schwellen::{Entscheidung, Festhalten, entscheiden, festhalten, korrektur_melden};
+pub use szenario::{
+    SzenarioVorschlag, uebernehmen as szenario_uebernehmen, vorschlagen as szenario_vorschlagen,
+};
 pub use texterkennung::text_erkennen;
 
 use crate::datum::{self, Tag};
@@ -68,6 +84,7 @@ pub fn aufgabe_beantwortet(
     antwort: Option<&str>,
 ) -> Ergebnis<()> {
     belege::aufgabe_beantwortet(h, aufgabe, antwort)?;
+    kontoauszug::aufgabe_beantwortet(h, aufgabe, antwort)?;
     betrieb::aufgabe_beantwortet(h, aufgabe, antwort)
 }
 
@@ -219,7 +236,10 @@ fn offenes(h: &Haushalt) -> Ergebnis<Offenes> {
         }
     }
     let mut stmt = h.conn.prepare(
-        "SELECT DISTINCT abrechnung_id FROM nk_posten WHERE art = '' ORDER BY abrechnung_id",
+        "SELECT DISTINCT abrechnung_id FROM nk_posten p WHERE art = ''
+           AND NOT EXISTS(SELECT 1 FROM ki_zurueck z WHERE z.aktion = 'nebenkosten'
+                           AND z.bezug_art = 'nk_posten' AND z.bezug_id = p.id)
+         ORDER BY abrechnung_id",
     )?;
     o.nebenkosten = stmt
         .query_map([], |r| r.get(0))?
@@ -364,6 +384,7 @@ fn einstellung_schreiben(h: &Haushalt, schluessel: &str, wert: &str) -> Ergebnis
             w.to_string()
         }
         "ki.zeitlimit_sekunden" => ganze_zahl(wert, 5, 600, "Wartezeit in Sekunden")?,
+        "ki.schritte_tage" => ganze_zahl(wert, 1, 3650, "Tage im Protokoll")?,
         "ki.monatsbudget_cent" => ganze_zahl(wert, 0, 100_000, "Monatsbudget in Cent")?,
         // Für die Oberfläche: Betrag in Euro, wie man ihn schreibt („8“, „8,00 €“).
         "ki.monatsbudget" => {
@@ -630,6 +651,10 @@ pub struct KiAnsicht {
     pub texterkennung: texterkennung::Verfuegbarkeit,
     /// S5: Was die KI an Offenem vorbereiten könnte.
     pub vorbereiten: VorbereitenAnsicht,
+    /// T3: Automatische Schritte mit „Zurücknehmen“.
+    pub schritte: rueckgaengig::SchritteAnsicht,
+    /// T3: Vorbelegung für „Zeitraum kategorisieren“ (alle Buchungen ohne Kategorie).
+    pub zeitraum: kategorisieren::Schaetzung,
 }
 
 fn tausender(n: i64) -> String {
@@ -861,6 +886,8 @@ pub fn ansicht(h: &Haushalt, heute: Tag) -> Ergebnis<KiAnsicht> {
         },
         texterkennung: texterkennung::verfuegbar(),
         vorbereiten: vorbereiten_ansicht(h)?,
+        schritte: rueckgaengig::ansicht(h, heute)?,
+        zeitraum: kategorisieren::zeitraum_schaetzen(h, heute, None, None, true)?,
     })
 }
 

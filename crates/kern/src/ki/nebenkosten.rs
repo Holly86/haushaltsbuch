@@ -40,10 +40,15 @@ pub fn bewerten(h: &Haushalt, heute: Tag, abrechnung_id: i64) -> Ergebnis<Option
         return Ok(None);
     }
     let a = nebenkosten::laden(h, abrechnung_id)?;
-    let offen: Vec<nebenkosten::Posten> = nebenkosten::posten(h, abrechnung_id)?
-        .into_iter()
-        .filter(|p| p.art.is_empty())
-        .collect();
+    // T3: Zurückgenommene Zuordnungen fragt die KI nicht noch einmal.
+    let mut offen = Vec::new();
+    for p in nebenkosten::posten(h, abrechnung_id)? {
+        if p.art.is_empty()
+            && !super::rueckgaengig::ist_zurueckgenommen(h, NEBENKOSTEN, "nk_posten", p.id)?
+        {
+            offen.push(p);
+        }
+    }
     if offen.is_empty() {
         return Ok(None);
     }

@@ -758,7 +758,12 @@ fn ausgaben_kategorien(h: &Haushalt) -> Ergebnis<Vec<kategorien::Kategorie>> {
 }
 
 /// Bucht die Bargeld-Ausgabe auf das Bargeld-Konto, hängt den Bon als Beleg an.
-fn bargeld_buchen(h: &Haushalt, dokument_id: i64, konto: i64, daten: &Value) -> Ergebnis<i64> {
+pub(crate) fn bargeld_buchen(
+    h: &Haushalt,
+    dokument_id: i64,
+    konto: i64,
+    daten: &Value,
+) -> Ergebnis<i64> {
     let tag = daten["datum"]
         .as_str()
         .and_then(datum::lesen)
