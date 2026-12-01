@@ -9,6 +9,10 @@ use serde_json::json;
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
+    // Uhrzeiten in den Vorschaudaten (z. B. „zuletzt abgeholt um …“) in deutscher Ortszeit,
+    // damit die Datei auf jedem Rechner (auch in GitHub Actions mit UTC) gleich entsteht.
+    // SAFETY: ganz am Anfang von `main`, bevor irgendein weiterer Faden läuft.
+    unsafe { std::env::set_var("TZ", "Europe/Berlin") };
     let args: Vec<String> = std::env::args().collect();
     match args.get(1).map(String::as_str) {
         Some("vorschau-json") if args.len() == 3 => match vorschau_json(&args[2]) {
