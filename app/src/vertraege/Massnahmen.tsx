@@ -163,7 +163,7 @@ function UmgesetztFormular({
         )}
         <div className="vt-formular__paar">
           {feld('wechselkosten_geplant', 'Wechselkosten geplant in €', 'leer = keine', undefined, true)}
-          {feld('wechselkosten_ist', 'Wechselkosten tatsächlich in €', 'leer = noch nicht bekannt', undefined, true)}
+          {feld('wechselkosten_ist', 'Wechselkosten tatsächlich in €', 'leer = unbekannt', undefined, true)}
         </div>
         {feld('notiz', 'Notiz')}
         <span className="vt-hilfe">
