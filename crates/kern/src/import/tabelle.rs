@@ -22,17 +22,39 @@ fn zeilen_lesen(text: &str, trennzeichen: u8) -> Vec<Vec<String>> {
     let mut zeilen = Vec::new();
     for satz in leser.records() {
         let Ok(satz) = satz else { continue };
-        let mut zellen: Vec<String> = satz.iter().map(|z| z.trim().to_string()).collect();
-        // Viele Banken setzen ein Trennzeichen ans Zeilenende: leere letzte Zelle weg.
-        while zellen.len() > 1 && zellen.last().is_some_and(|z| z.is_empty()) {
-            zellen.pop();
+        if let Some(zellen) = zeile_putzen(satz.iter().map(|z| z.trim().to_string()).collect()) {
+            zeilen.push(zellen);
         }
-        if zellen.iter().all(|z| z.is_empty()) {
-            continue;
-        }
-        zeilen.push(zellen);
     }
     zeilen
+}
+
+/// Leere letzte Zellen weg; `None`, wenn die Zeile ganz leer ist.
+fn zeile_putzen(mut zellen: Vec<String>) -> Option<Vec<String>> {
+    // Viele Banken setzen ein Trennzeichen ans Zeilenende: leere letzte Zelle weg.
+    while zellen.len() > 1 && zellen.last().is_some_and(|z| z.is_empty()) {
+        zellen.pop();
+    }
+    if zellen.iter().all(|z| z.is_empty()) {
+        return None;
+    }
+    Some(zellen)
+}
+
+/// Tabelle aus fertigen Zeilen (U1: Blatt einer Excel-Datei) – dieselbe Form wie aus CSV:
+/// Zellen ohne Rand-Leerzeichen, leere Zeilen und leere letzte Zellen weg.
+/// `None`, wenn es keine Tabelle mit mindestens drei Spalten und zwei solchen Zeilen ist.
+pub fn aus_zeilen(roh: Vec<Vec<String>>) -> Option<Tabelle> {
+    let zeilen: Vec<Vec<String>> = roh
+        .into_iter()
+        .filter_map(|z| zeile_putzen(z.iter().map(|c| c.trim().to_string()).collect()))
+        .collect();
+    let (spalten, anzahl) = haeufigste(&zeilen);
+    (spalten >= 3 && anzahl >= 2).then_some(Tabelle {
+        zeilen,
+        trennzeichen: b';',
+        spalten,
+    })
 }
 
 /// Häufigste Spaltenzahl (ab 3) und wie viele Zeilen sie haben.

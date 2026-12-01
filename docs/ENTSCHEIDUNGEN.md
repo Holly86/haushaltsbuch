@@ -2,6 +2,16 @@
 
 Getroffene Festlegungen mit Grund. Neue Einträge oben.
 
+## Schritt 5 · U1 Excel-Exporte (01.12.2026)
+
+- **`.xlsx` ist dieselbe Tabelle wie CSV.** `import/xlsx.rs` liest die Datei mit `zip` und `quick-xml` (keine neue Bibliothek) und liefert dieselbe Zeilen-/Spaltenform wie der CSV-Leser; Profile, Spaltenzuordnung, Dubletten und Saldenprobe laufen unverändert. Bekannte Formate behalten ihre Kennung (`csv-dkb` …), damit derselbe Export als CSV und als Excel dieselbe Quelle ist; unbekannte Spalten heißen „Excel-Export“ (`xlsx`). Eine für eine Kopfzeile gemerkte Zuordnung gilt für CSV und Excel.
+- **Zahlen nie über Fließkomma.** Der Zahlentext aus der Datei wird dezimal gelesen und auf 15 Stellen gekürzt (mehr zeigt Excel selbst nicht) – nur hinter dem Komma, ganze Stellen bleiben. So werden die Rechenreste, die Excel in die Datei schreibt (`0.30000000000000004`, `-54.119999999999997`), wieder der gemeinte Betrag. Bleiben danach mehr als zwei echte Nachkommastellen, ist es kein Betrag (Zeile wird als nicht lesbar gemeldet, nichts wird gerundet).
+- **Schreibweise der Zahlen:** deutsch ohne Tausenderzeichen (`-1234,5`); nur wenn das erkannte Format Beträge englisch schreibt (N26), englisch. Sonst würde der Betragsleser des Formats den Punkt als Tausenderzeichen lesen.
+- **Datum:** Eine Zahl ist ein Datum, wenn ihr Zellformat eines ist (eingebaute Formate 14–22, 27–36, 45–47, 50–58 oder ein eigenes Format mit Tag/Monat/Jahr/Stunde außerhalb von Text und eckigen Klammern). 1900-System mit dem Schaltjahrfehler von Excel (Tag 60 = „29.02.1900“, den es nie gab – wird so wiedergegeben und ist damit kein gültiger Buchungstag), 1904-System aus `workbookPr date1904`. Uhrzeiten werden auf ganze Sekunden gerundet; für den Buchungstag zählt der Tag. Seriennummern ohne Datumsformat bleiben Zahlen (lieber „kein Datum“ melden als raten).
+- **Mehrere Blätter:** das erste, dessen Kopfzeile ein bekanntes Format zeigt; sonst das erste mit Kopfzeile und Daten; sonst das erste mit einer Tabelle. Sichtbare vor verborgenen. Bei mehr als einem Blatt nennt ein Hinweis im Ergebnis das gelesene Blatt.
+- **Nicht lesbare Tabellendateien gelten trotzdem als Export** (`import::erkennen` = ja), damit der Mensch im Eingang den Satz dazu sieht: altes `.xls` („Bitte als CSV oder .xlsx exportieren“), Kennwortschutz, beschädigte Datei, `.xlsb`/`.ods`. Eine lesbare `.xlsx` ohne Tabelle (mindestens drei Spalten, zwei Zeilen) ist kein Export und bleibt ein gewöhnliches Dokument – wie eine CSV-Datei ohne Tabelle. Altes `.xls` wird an den ersten Bytes und der Endung bzw. dem Eintrag „Workbook“ erkannt; geschützte Dateien nur mit Excel-Endung (geschützte Word-Dateien sehen sonst gleich aus).
+- Wahrheitswerte werden „ja“/„nein“, Fehlerwerte bleiben als Text (`#N/A`), Formeln liefern ihr gespeichertes Ergebnis. Keine neue Einstellung, keine Tabelle (`v24.sql` bleibt leer), kein neuer Befehl; die Oberfläche ändert sich nicht (die Dateiauswahl im Eingang hat keinen Filter und nimmt `.xlsx` schon an).
+
 ## Schritt 5 · AP0 Fundament (01.12.2026)
 
 - **Zwei Geräte gleichzeitig: bleibt bei der Sperre** (ein PC schreibt, ein zweiter sieht an oder übernimmt) – vom Nutzer am 01.12.2026 bestätigt. Keine Datenbank auf dem NAS.

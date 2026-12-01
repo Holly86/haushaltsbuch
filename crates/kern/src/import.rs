@@ -6,7 +6,9 @@
 //!
 //! ```text
 //! import::erkennen(inhalt: &[u8], dateiname: &str) -> bool
-//!     Schnell: Ist das ein Export, den der Import versteht (camt-XML, ZIP mit camt, CSV-Tabelle)?
+//!     Schnell: Ist das ein Export, den der Import versteht (camt-XML, ZIP mit camt, CSV-Tabelle,
+//!     Excel-Datei `.xlsx`)? Auch `true` für Excel-Dateien, die sich nicht lesen lassen (altes
+//!     `.xls`, Kennwort, beschädigt) – `lesen` antwortet dann mit einem verständlichen Satz.
 //!
 //! import::einlesen(h, inhalt: &[u8], dateiname: &str, dokument_id: Option<i64>)
 //!     -> Ergebnis<ImportErgebnis>
@@ -30,6 +32,7 @@ mod konto;
 mod profile;
 mod tabelle;
 mod text;
+mod xlsx;
 mod zuordnung;
 
 pub use zuordnung::{ProbeZeile, ROLLEN, Rolle, Spaltenprobe, Zuordnung};
@@ -117,6 +120,18 @@ pub fn erkennen(inhalt: &[u8], dateiname: &str) -> bool {
     if inhalt.starts_with(b"%PDF") {
         return false;
     }
+    // U1: Excel-Dateien. Nicht lesbare (altes .xls, Kennwort, beschädigt) gehören auch hierher,
+    // damit der Mensch den Satz dazu sieht. Eine .xlsx ohne Tabelle ist kein Export.
+    match xlsx::art(inhalt, dateiname) {
+        Some(xlsx::Art::Xlsx) => {
+            return match xlsx::lesen(inhalt) {
+                Ok(mappe) => mappe.umsatzblatt().is_ok(),
+                Err(_) => true,
+            };
+        }
+        Some(_) => return true,
+        None => {}
+    }
     if camt::ist_zip(inhalt) {
         return camt::zip_auspacken(inhalt).is_ok_and(|d| {
             d.iter()
@@ -142,8 +157,8 @@ pub fn erkennen(inhalt: &[u8], dateiname: &str) -> bool {
 
 fn nicht_lesbar() -> Fehler {
     Fehler::Ungueltig(
-        "Diese Datei ist kein bekannter Export. Unterstützt werden camt.053/camt.052 (XML) und \
-         CSV-Dateien mit einer Zeile je Umsatz."
+        "Diese Datei ist kein bekannter Export. Unterstützt werden camt.053/camt.052 (XML) sowie \
+         CSV- und Excel-Dateien (.xlsx) mit einer Zeile je Umsatz."
             .into(),
     )
 }
@@ -170,6 +185,39 @@ fn aus_teilen(
         kontonamen,
         bank: bank.into(),
         spalten_vorschlag: None,
+    }
+}
+
+/// Eine Tabelle aus einer Datei: CSV-Text oder das Umsatzblatt einer Excel-Datei.
+struct Quelltabelle {
+    tabelle: tabelle::Tabelle,
+    /// Für Menschen und technisch, wenn kein bekanntes Format erkannt wird.
+    format: &'static str,
+    kennung: &'static str,
+    /// Bei Excel-Dateien mit mehreren Blättern: welches Blatt gelesen wurde.
+    hinweis: Option<String>,
+}
+
+/// U1 · Weiche nach Dateityp: Excel (`PK` + `xl/workbook.xml`) oder CSV-Text. Danach ist beides
+/// dieselbe Tabelle. Nicht lesbare Excel-Dateien geben einen verständlichen Satz.
+fn tabelle_aus(inhalt: &[u8], dateiname: &str) -> Ergebnis<Quelltabelle> {
+    match xlsx::art(inhalt, dateiname) {
+        Some(xlsx::Art::Xlsx) => {
+            let blatt = xlsx::umsatzblatt(inhalt)?;
+            Ok(Quelltabelle {
+                hinweis: blatt.hinweis(),
+                tabelle: blatt.tabelle,
+                format: "Excel-Export",
+                kennung: "xlsx",
+            })
+        }
+        Some(art) => Err(xlsx::nicht_lesbar(art)),
+        None => Ok(Quelltabelle {
+            tabelle: tabelle::lesen(&text::dekodieren(inhalt)).ok_or_else(nicht_lesbar)?,
+            format: "CSV-Export",
+            kennung: "csv",
+            hinweis: None,
+        }),
     }
 }
 
@@ -214,6 +262,9 @@ fn hinweise_kuerzen(mut fehler: Vec<String>) -> Vec<String> {
 
 /// Liest einen Export in Auszüge (je Konto einer). Unbekannte CSV-Spalten → `spalten_vorschlag`.
 pub fn lesen(inhalt: &[u8], dateiname: &str) -> Ergebnis<Gelesen> {
+    if xlsx::art(inhalt, dateiname).is_some() {
+        return tabelle_lesen(tabelle_aus(inhalt, dateiname)?, dateiname);
+    }
     if camt::ist_zip(inhalt) {
         let xmls: Vec<String> = camt::zip_auspacken(inhalt)?
             .iter()
@@ -228,16 +279,23 @@ pub fn lesen(inhalt: &[u8], dateiname: &str) -> Ergebnis<Gelesen> {
     if camt::ist_camt(&t).is_some() {
         return camt_lesen(&[t]);
     }
-    let tab = tabelle::lesen(&t).ok_or_else(nicht_lesbar)?;
+    tabelle_lesen(tabelle_aus(inhalt, dateiname)?, dateiname)
+}
+
+/// Liest eine Tabelle (aus CSV oder Excel): bekanntes Format → Auszüge, sonst Spaltenvorschlag.
+fn tabelle_lesen(quelle: Quelltabelle, dateiname: &str) -> Ergebnis<Gelesen> {
+    let tab = quelle.tabelle;
     if let Some((profil, kopf, regeln)) = profile::erkennen(&tab) {
         let (teile, fehler) = regeln.anwenden(tab.daten(kopf));
+        let mut hinweise = hinweise_kuerzen(fehler);
+        hinweise.extend(quelle.hinweis);
         return Ok(aus_teilen(
             profil.name,
             profil.kennung,
             HerkunftArt::Export,
             regeln.bank,
             teile,
-            hinweise_kuerzen(fehler),
+            hinweise,
         ));
     }
     let kopf = tab.kopfzeile().ok_or_else(nicht_lesbar)?;
@@ -245,11 +303,16 @@ pub fn lesen(inhalt: &[u8], dateiname: &str) -> Ergebnis<Gelesen> {
     let daten = tab.daten(kopf);
     let zuordnung = zuordnung::vorschlagen(&spalten, daten);
     let probe = zuordnung::probe(&zuordnung, daten);
+    let mut hinweise = vec![
+        "Die Spalten dieser Datei sind noch unbekannt. Bitte die Zuordnung prüfen und bestätigen."
+            .to_string(),
+    ];
+    hinweise.extend(quelle.hinweis);
     Ok(Gelesen {
-        format: "CSV-Export".into(),
-        kennung: "csv".into(),
+        format: quelle.format.into(),
+        kennung: quelle.kennung.into(),
         auszuege: vec![],
-        hinweise: vec!["Die Spalten dieser Datei sind noch unbekannt. Bitte die Zuordnung prüfen und bestätigen.".into()],
+        hinweise,
         herkunft_art: HerkunftArt::Export,
         kontonamen: vec![],
         bank: String::new(),
@@ -264,23 +327,25 @@ pub fn lesen(inhalt: &[u8], dateiname: &str) -> Ergebnis<Gelesen> {
     })
 }
 
-/// Liest eine CSV-Datei mit einer festen Zuordnung (bestätigt oder gemerkt).
+/// Liest eine CSV- oder Excel-Datei mit einer festen Zuordnung (bestätigt oder gemerkt).
 pub fn lesen_mit_zuordnung(inhalt: &[u8], zuordnung: &Zuordnung) -> Ergebnis<Gelesen> {
-    let t = text::dekodieren(inhalt);
-    let tab = tabelle::lesen(&t).ok_or_else(nicht_lesbar)?;
+    let quelle = tabelle_aus(inhalt, "")?;
+    let tab = quelle.tabelle;
     let kopf = tab.kopfzeile().ok_or_else(nicht_lesbar)?;
     let regeln = Regeln {
         zuordnung: zuordnung.clone(),
         ..Regeln::default()
     };
     let (teile, fehler) = regeln.anwenden(tab.daten(kopf));
+    let mut hinweise = hinweise_kuerzen(fehler);
+    hinweise.extend(quelle.hinweis);
     Ok(aus_teilen(
-        "CSV-Export",
-        "csv",
+        quelle.format,
+        quelle.kennung,
         HerkunftArt::Export,
         "",
         teile,
-        hinweise_kuerzen(fehler),
+        hinweise,
     ))
 }
 
@@ -452,8 +517,7 @@ fn dokument_laden(h: &Haushalt, dokument_id: i64) -> Ergebnis<(String, Vec<u8>)>
 }
 
 fn tabelle_laden(inhalt: &[u8]) -> Ergebnis<(Vec<String>, Vec<Vec<String>>)> {
-    let t = text::dekodieren(inhalt);
-    let tab = tabelle::lesen(&t).ok_or_else(nicht_lesbar)?;
+    let tab = tabelle_aus(inhalt, "")?.tabelle;
     let kopf = tab.kopfzeile().ok_or_else(nicht_lesbar)?;
     Ok((tab.zeilen[kopf].clone(), tab.daten(kopf).to_vec()))
 }
