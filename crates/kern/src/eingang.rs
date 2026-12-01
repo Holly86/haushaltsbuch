@@ -434,6 +434,29 @@ fn texterkennung(d: &Dokument) -> Option<Vec<pdf::Seite>> {
     Some(pdf::seiten_aus_text(&teile))
 }
 
+/// Findet die lokale Erkennung im Kontoauszug nichts, darf die KI ihn lesen (Schritt 4, T3).
+/// Die Saldenprobe bleibt die Sicherung; ohne KI bleibt es beim bisherigen Satz.
+fn auszug_per_ki(h: &Haushalt, id: i64, text: &str, bisher: String) -> Ergebnis<(String, Gelesen)> {
+    let k = crate::ki::kontoauszug_lesen(h, id, text)?;
+    if let Some((auszug, ibans)) = k.gelesen {
+        return Ok((
+            "kontoauszug".into(),
+            Gelesen::Auszuege {
+                art: HerkunftArt::Auszug,
+                format: crate::ki::kontoauszug::FORMAT.into(),
+                kennung: crate::ki::kontoauszug::KENNUNG.into(),
+                auszuege: vec![(auszug, ibans)],
+                hinweise: vec![],
+            },
+        ));
+    }
+    let satz = match k.satz {
+        Some(s) => format!("{bisher} {s}"),
+        None => bisher,
+    };
+    Ok(("kontoauszug".into(), Gelesen::NichtLesbar(satz)))
+}
+
 fn lesen(h: &Haushalt, d: &Dokument) -> Ergebnis<(String, Gelesen)> {
     let gewaehlt = d.stand.art_gewaehlt.as_deref();
     if let Some(art) = gewaehlt
@@ -508,14 +531,16 @@ fn lesen(h: &Haushalt, d: &Dokument) -> Ergebnis<(String, Gelesen)> {
                     hinweise: vec![],
                 },
             ),
-            _ if als_auszug => (
-                "kontoauszug".into(),
-                Gelesen::NichtLesbar(if ohne_text {
+            _ if als_auszug => auszug_per_ki(
+                h,
+                d.id,
+                &text,
+                if ohne_text {
                     "Als Kontoauszug abgelegt. Das PDF enthält keinen lesbaren Text (Scan oder Foto), und die Texterkennung von Windows hat keinen Auszug darin gefunden. Es wurde nichts gebucht.".into()
                 } else {
                     "Als Kontoauszug abgelegt. Darin wurden keine Umsätze gefunden. Es wurde nichts gebucht.".into()
-                }),
-            ),
+                },
+            )?,
             _ if ohne_text => (
                 "unbekannt".into(),
                 Gelesen::Unklar("Das PDF enthält keinen lesbaren Text (Scan oder Foto).".into()),
@@ -524,10 +549,12 @@ fn lesen(h: &Haushalt, d: &Dokument) -> Ergebnis<(String, Gelesen)> {
         });
     }
     // Foto (JPEG/PNG): mit lokaler Texterkennung wie ein Kontoauszug lesen, wenn möglich.
+    let mut foto_text = String::new();
     if ist_bild(&d.inhalt)
         && let Some(seiten) = texterkennung(d)
     {
         let text = pdf::als_text(&seiten);
+        foto_text = text.clone();
         h.conn.execute(
             "UPDATE dokument SET text = ?2 WHERE id = ?1",
             params![d.id, text],
@@ -551,12 +578,11 @@ fn lesen(h: &Haushalt, d: &Dokument) -> Ergebnis<(String, Gelesen)> {
         }
     }
     if als_auszug {
-        return Ok((
-            "kontoauszug".into(),
-            Gelesen::NichtLesbar(
-                "Als Kontoauszug abgelegt. Die Texterkennung von Windows hat darin keinen Auszug gefunden (oder ist auf diesem PC nicht verfügbar). Es wurde nichts gebucht.".into(),
-            ),
-        ));
+        let bisher = "Als Kontoauszug abgelegt. Die Texterkennung von Windows hat darin keinen Auszug gefunden (oder ist auf diesem PC nicht verfügbar). Es wurde nichts gebucht.".to_string();
+        if foto_text.trim().is_empty() {
+            return Ok(("kontoauszug".into(), Gelesen::NichtLesbar(bisher)));
+        }
+        return auszug_per_ki(h, d.id, &foto_text, bisher);
     }
     if crate::import::erkennen(&d.inhalt, &d.dateiname) {
         return Ok((

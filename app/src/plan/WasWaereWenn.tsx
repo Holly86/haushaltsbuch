@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
-import { useAnsicht } from '../ansicht';
+import { datenGeaendert, useAnsicht } from '../ansicht';
+import { SzenarioFrage } from '../ki/SzenarioFrage';
 import { springen } from '../springen';
 import type { SzenarioEingabe } from '../vertrag/plan';
 import { Leisten } from './Leisten';
@@ -47,6 +48,8 @@ export function WasWaereWenn() {
           <Leisten vorbelegung={daten.leisten} konten={daten.auswahl.konten} />
         </div>
         <div className="spalten__schmal">
+          {/* Frage in Klartext → die KI schlägt ein Szenario vor, das Programm rechnet (nur bei bereiter KI). */}
+          <SzenarioFrage onUebernommen={() => datenGeaendert()} />
           <section className="karte" aria-label="Szenarien">
             <div className="karte__kopf">
               <h2 className="karte__titel">Was wäre, wenn …</h2>

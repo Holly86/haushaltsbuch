@@ -130,7 +130,6 @@ pub fn titel(kennung: &str) -> String {
     match kennung {
         "verbindungstest" => "Verbindung testen".into(),
         crate::vertraege::markt::KI_AKTION => "Marktkondition aus Text lesen".into(),
-
         ERKLAEREN => "Rechenweg erklären".into(),
         SZENARIO => "Szenario vorschlagen".into(),
         k => AKTIONEN
