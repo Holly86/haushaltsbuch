@@ -263,6 +263,9 @@ pub fn starten() {
             // ── T3 KI erklärt, Rückgängig ──
             // ── T4 Fremdwährung, Bank, Suche ──
             // ── T5 Notfallfassung ──
+            befehle::notfall::notfall_ansicht,
+            befehle::notfall::notfall_mit_sicherung_setzen,
+            befehle::notfall::notfall_speichern,
         ])
         .build(tauri::generate_context!())
         .expect("Das Programmfenster konnte nicht gestartet werden.");

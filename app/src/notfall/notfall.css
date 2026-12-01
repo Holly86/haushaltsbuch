@@ -1,0 +1,63 @@
+/* T5 · Ansichtsfassung, Programmversion und Neuigkeiten (Einstellungen › Daten und Sicherung). */
+
+.nf-liste {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.nf-haken {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.nf-haken input {
+  margin-top: 2px;
+  flex: none;
+}
+
+.nf-haken strong {
+  display: block;
+  font-weight: 600;
+}
+
+.nf-fenster {
+  width: min(440px, calc(100vw - 32px));
+}
+
+.nf-fenster form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.nf-fenster p.nf-fenster__text {
+  margin: 0;
+}
+
+.nf-fenster .hinweis {
+  margin: 0;
+}
+
+.nf-fenster .fenster__knoepfe {
+  gap: 8px;
+}
+
+.nf-schritt {
+  padding: 12px 18px;
+  border-top: 1px solid var(--rand-innen);
+}
+
+.nf-schritt h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.nf-schritt .nf-liste {
+  color: var(--text-mittel);
+}

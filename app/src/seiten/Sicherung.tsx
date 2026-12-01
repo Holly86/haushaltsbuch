@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { aufrufen, fehlertext } from '../api';
 import { useAnsicht } from '../ansicht';
 import { Pfad } from '../teile/Pfad';
+import { Ansichtsfassung } from '../notfall/Ansichtsfassung';
+import { Programmversion } from '../notfall/Programmversion';
 
 const SCHLUESSEL_SPERREN = 'sicherheit.sperren_nach_minuten';
 const MINUTEN_AUSWAHL = ['5', '15', '30', '60'];
@@ -20,6 +22,8 @@ interface Eigenschaften {
 /** Einstellungen › Daten und Sicherung */
 export function Sicherung({ onGeaendert }: Eigenschaften) {
   const { daten, fehler, setzen } = useAnsicht('sicherung_ansicht');
+  // T5: Ansichtsfassung, Programmversion und Neuigkeiten
+  const notfall = useAnsicht('notfall_ansicht');
   const [meldung, setMeldung] = useState<Meldung | null>(null);
   const [schutzFehler, setSchutzFehler] = useState<string | null>(null);
   const [ortFehler, setOrtFehler] = useState<string | null>(null);
@@ -53,6 +57,8 @@ export function Sicherung({ onGeaendert }: Eigenschaften) {
       const text = await aufrufen('sicherung_erstellen');
       setMeldung({ art: 'info', text });
       setzen(await aufrufen('sicherung_ansicht'));
+      // Mit der Sicherung kann auch eine neue Ansichtsfassung entstanden sein.
+      notfall.setzen(await aufrufen('notfall_ansicht'));
     }, sicherungsFehler);
 
   const pruefen = () =>
@@ -190,6 +196,8 @@ export function Sicherung({ onGeaendert }: Eigenschaften) {
                 {gesperrtFuerAenderung && <span className="klein leise">{NUR_ANSEHEN}</span>}
               </div>
             </section>
+
+            {notfall.daten && <Ansichtsfassung ansicht={notfall.daten} onNeu={notfall.setzen} />}
           </div>
 
           <div className="spalten__schmal">
@@ -232,7 +240,14 @@ export function Sicherung({ onGeaendert }: Eigenschaften) {
                 )}
               </div>
             </section>
+
+            {notfall.daten && <Programmversion version={notfall.daten.version} />}
           </div>
+        </div>
+      )}
+      {notfall.fehler && (
+        <div className="hinweis hinweis--fehler" role="alert">
+          {notfall.fehler}
         </div>
       )}
     </>

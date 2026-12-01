@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Haushaltsbuch – Ansichtsfassung</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --schrift: 'Segoe UI', Inter, Arial, sans-serif;
+  --seite: #f5f5f3; --karte: #ffffff; --feld: #ffffff; --leise-flaeche: #f6f6f3;
+  --text: #1d2026; --leise: #5f6470; --rand: #e3e3df; --rand-feld: #cfd1cc;
+  --knopf: #1d2026; --knopf-text: #ffffff; --gewaehlt: #eef0f4;
+  --fehler: #a80f28; --fehler-flaeche: #fbe9ec; --info: #1f4aa8; --info-flaeche: #e8eefb;
+  --fokus: #1f4aa8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --seite: #16181c; --karte: #1f2228; --feld: #ffffff; --leise-flaeche: #272b32;
+    --text: #eceef1; --leise: #a9afba; --rand: #343842; --rand-feld: #4a4f5a;
+    --knopf: #eceef1; --knopf-text: #16181c; --gewaehlt: #2b3039;
+    --fehler: #ff9aa9; --fehler-flaeche: #3a1d23; --info: #9db8f5; --info-flaeche: #1d2a44;
+    --fokus: #9db8f5;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--seite); color: var(--text); font: 15px/1.45 var(--schrift); }
+button { font: inherit; }
+:focus-visible { outline: 2px solid var(--fokus); outline-offset: 2px; }
+.huelle { max-width: 1180px; margin: 0 auto; padding: 24px 20px 48px; }
+.kopf { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-start; justify-content: space-between; margin-bottom: 16px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 18px; margin: 0 0 12px; }
+h3 { font-size: 15px; margin: 0; }
+.stand { margin: 0; color: var(--leise); }
+.stand strong { color: var(--text); }
+.knoepfe { display: flex; flex-wrap: wrap; gap: 8px; }
+.knopf { border: 1px solid var(--rand-feld); background: var(--karte); color: var(--text); border-radius: 8px; padding: 7px 14px; cursor: pointer; }
+.knopf--dunkel { background: var(--knopf); color: var(--knopf-text); border-color: var(--knopf); }
+.knopf:disabled { opacity: .6; cursor: default; }
+.karte { background: var(--karte); border: 1px solid var(--rand); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
+.hinweis { border-radius: 8px; padding: 10px 12px; margin: 12px 0 0; }
+.hinweis--fehler { background: var(--fehler-flaeche); color: var(--fehler); }
+.hinweis--info { background: var(--info-flaeche); color: var(--info); }
+.anmelden { max-width: 460px; margin: 10vh auto 0; }
+.feld { display: block; font-weight: 600; margin: 16px 0 6px; }
+.eingabe { width: 100%; padding: 9px 11px; border: 1px solid var(--rand-feld); border-radius: 8px; background: var(--feld); color: #1d2026; font: inherit; }
+.klein { font-size: 13px; color: var(--leise); }
+.reiter { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 16px; padding: 0; }
+.reiter button { border: 1px solid var(--rand); background: var(--karte); color: var(--text); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.reiter button[aria-pressed="true"] { background: var(--knopf); color: var(--knopf-text); border-color: var(--knopf); }
+.werte { display: flex; flex-wrap: wrap; gap: 12px; }
+.wert { flex: 1 1 200px; background: var(--leise-flaeche); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+.wert__titel { display: block; color: var(--leise); font-size: 13px; }
+.wert__zahl { display: block; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.wert__notiz { display: block; color: var(--leise); font-size: 13px; }
+.block { margin-top: 18px; }
+.block:first-child { margin-top: 0; }
+.unter { margin: 2px 0 8px; color: var(--leise); font-size: 13px; }
+.rahmen { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--rand); vertical-align: top; }
+th { color: var(--leise); font-weight: 600; font-size: 13px; }
+td.rechts, th.rechts { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.leer { color: var(--leise); margin: 6px 0 0; }
+.karten { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-top: 8px; }
+.vertrag { border: 1px solid var(--rand); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+.vertrag h4 { margin: 0; font-size: 15px; }
+.pille { display: inline-block; background: var(--gewaehlt); border-radius: 999px; padding: 1px 9px; font-size: 12px; margin-top: 4px; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px 10px; margin: 10px 0 0; font-size: 13px; }
+dt { color: var(--leise); }
+dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+ul { margin: 8px 0 0; padding-left: 18px; font-size: 13px; }
+.text { margin: 0; }
+[hidden] { display: none !important; }
+@media print {
+  body { background: #fff; color: #000; }
+  .knoepfe, .reiter, .anmelden { display: none !important; }
+  .abschnitt { display: block !important; break-before: page; }
+  .karte { border-color: #999; }
+}
+</style>
+</head>
+<body data-ansicht="gesperrt">
+<div class="huelle">
+  <section class="karte anmelden" id="anmelden" aria-labelledby="anmelden-titel">
+    <h1 id="anmelden-titel">Haushaltsbuch – Ansichtsfassung</h1>
+    <p class="stand"><strong>{{STAND}}</strong></p>
+    <p class="klein">Diese Datei ist mit der Passphrase des Haushalts verschlüsselt. Sie lässt sich ohne Programm und ohne Internet lesen; ändern lässt sich hier nichts.</p>
+    <form id="formular" autocomplete="off" novalidate>
+      <label class="feld" for="passphrase">Passphrase des Haushalts</label>
+      <input class="eingabe" id="passphrase" type="password" autocomplete="off" spellcheck="false" autofocus>
+      <p class="klein" id="status" role="status"></p>
+      <div class="hinweis hinweis--fehler" id="fehler" role="alert" hidden></div>
+      <div class="knoepfe" style="margin-top:14px">
+        <button class="knopf knopf--dunkel" type="submit" id="oeffnen">Öffnen</button>
+      </div>
+    </form>
+  </section>
+  <div id="inhalt" hidden></div>
+</div>
+<script type="application/json" id="umschlag">{{UMSCHLAG}}</script>
+<script>
+(function () {
+  'use strict';
+  var umschlag = JSON.parse(document.getElementById('umschlag').textContent);
+  var formular = document.getElementById('formular');
+  var feld = document.getElementById('passphrase');
+  var fehler = document.getElementById('fehler');
+  var status = document.getElementById('status');
+  var knopf = document.getElementById('oeffnen');
+  var inhalt = document.getElementById('inhalt');
+  var anmelden = document.getElementById('anmelden');
+
+  function bytes(text) {
+    var roh = atob(text);
+    var aus = new Uint8Array(roh.length);
+    for (var i = 0; i < roh.length; i++) aus[i] = roh.charCodeAt(i);
+    return aus;
+  }
+  function el(name, klasse, text) {
+    var e = document.createElement(name);
+    if (klasse) e.className = klasse;
+    if (text !== undefined && text !== null) e.textContent = text;
+    return e;
+  }
+  function zeigeFehler(text) {
+    fehler.textContent = text;
+    fehler.hidden = false;
+  }
+
+  async function entschluesseln(passphrase) {
+    var subtle = window.crypto && window.crypto.subtle;
+    if (!subtle) {
+      throw new Error('Dieser Browser kann die Datei nicht entschlüsseln. Bitte die Datei in einem aktuellen Browser öffnen, zum Beispiel Edge, Chrome oder Firefox.');
+    }
+    var basis = await subtle.importKey('raw', new TextEncoder().encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+    var schluessel = await subtle.deriveKey(
+      { name: 'PBKDF2', salt: bytes(umschlag.salz), iterations: umschlag.durchlaeufe, hash: 'SHA-256' },
+      basis, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    var klar;
+    try {
+      klar = await subtle.decrypt({ name: 'AES-GCM', iv: bytes(umschlag.nonce) }, schluessel, bytes(umschlag.daten));
+    } catch (e) {
+      throw new Error('Die Passphrase stimmt nicht. Es ist dieselbe wie zum Öffnen des Haushaltsbuchs – bitte noch einmal eingeben.');
+    }
+    return JSON.parse(new TextDecoder().decode(klar));
+  }
+
+  function tabelle(b) {
+    var teil = el('section', 'block');
+    teil.appendChild(el('h3', '', b.titel));
+    if (b.unter) teil.appendChild(el('p', 'unter', b.unter));
+    if (!b.zeilen.length) {
+      teil.appendChild(el('p', 'leer', b.leer));
+      return teil;
+    }
+    var rahmen = el('div', 'rahmen');
+    var t = el('table');
+    var kopf = el('tr');
+    b.spalten.forEach(function (s) {
+      var th = el('th', s.rechts ? 'rechts' : '', s.titel);
+      th.scope = 'col';
+      kopf.appendChild(th);
+    });
+    var thead = el('thead');
+    thead.appendChild(kopf);
+    t.appendChild(thead);
+    var tbody = el('tbody');
+    b.zeilen.forEach(function (z) {
+      var tr = el('tr');
+      z.forEach(function (zelle, i) {
+        tr.appendChild(el('td', b.spalten[i] && b.spalten[i].rechts ? 'rechts' : '', zelle));
+      });
+      tbody.appendChild(tr);
+    });
+    t.appendChild(tbody);
+    rahmen.appendChild(t);
+    teil.appendChild(rahmen);
+    return teil;
+  }
+
+  function karten(b) {
+    var teil = el('section', 'block');
+    teil.appendChild(el('h3', '', b.titel));
+    if (!b.karten.length) {
+      teil.appendChild(el('p', 'leer', b.leer));
+      return teil;
+    }
+    var gitter = el('div', 'karten');
+    b.karten.forEach(function (k) {
+      var a = el('article', 'vertrag');
+      a.appendChild(el('h4', '', k.titel));
+      if (k.unter) a.appendChild(el('p', 'unter', k.unter));
+      if (k.pille) a.appendChild(el('span', 'pille', k.pille));
+      if (k.angaben.length) {
+        var dl = el('dl');
+        k.angaben.forEach(function (x) {
+          dl.appendChild(el('dt', '', x.name));
+          dl.appendChild(el('dd', '', x.wert));
+        });
+        a.appendChild(dl);
+      }
+      if (k.punkte.length) {
+        var ul = el('ul');
+        k.punkte.forEach(function (p) { ul.appendChild(el('li', '', p)); });
+        a.appendChild(ul);
+      }
+      gitter.appendChild(a);
+    });
+    teil.appendChild(gitter);
+    return teil;
+  }
+
+  function block(b) {
+    if (b.art === 'werte') {
+      var w = el('div', 'werte block');
+      b.werte.forEach(function (x) {
+        var k = el('div', 'wert');
+        k.appendChild(el('span', 'wert__titel', x.titel));
+        k.appendChild(el('strong', 'wert__zahl', x.wert));
+        if (x.notiz) k.appendChild(el('span', 'wert__notiz', x.notiz));
+        w.appendChild(k);
+      });
+      return w;
+    }
+    if (b.art === 'tabelle') return tabelle(b);
+    if (b.art === 'karten') return karten(b);
+    return el('p', 'text block', b.text);
+  }
+
+  function zeigen(s) {
+    inhalt.textContent = '';
+    var kopf = el('header', 'kopf');
+    var links = el('div');
+    links.appendChild(el('h1', '', 'Haushaltsbuch – ' + s.haushalt));
+    var stand = el('p', 'stand');
+    stand.appendChild(el('strong', '', s.stand));
+    links.appendChild(stand);
+    kopf.appendChild(links);
+    var knoepfe = el('div', 'knoepfe');
+    var drucken = el('button', 'knopf', 'Drucken');
+    drucken.type = 'button';
+    drucken.addEventListener('click', function () { window.print(); });
+    var schliessen = el('button', 'knopf', 'Schließen');
+    schliessen.type = 'button';
+    schliessen.addEventListener('click', sperren);
+    knoepfe.appendChild(drucken);
+    knoepfe.appendChild(schliessen);
+    kopf.appendChild(knoepfe);
+    inhalt.appendChild(kopf);
+    inhalt.appendChild(el('p', 'hinweis hinweis--info', s.hinweis));
+
+    var nav = el('nav', 'reiter');
+    nav.setAttribute('aria-label', 'Bereiche');
+    inhalt.appendChild(nav);
+    var teile = [];
+    var knoepfeReiter = [];
+    s.abschnitte.forEach(function (a, nr) {
+      var r = el('button', '', a.titel);
+      r.type = 'button';
+      r.setAttribute('aria-controls', 'abschnitt-' + a.kennung);
+      r.addEventListener('click', function () { waehlen(nr); });
+      nav.appendChild(r);
+      knoepfeReiter.push(r);
+      var teil = el('section', 'karte abschnitt');
+      teil.id = 'abschnitt-' + a.kennung;
+      teil.setAttribute('aria-label', a.titel);
+      teil.appendChild(el('h2', '', a.titel));
+      a.bloecke.forEach(function (b) { teil.appendChild(block(b)); });
+      inhalt.appendChild(teil);
+      teile.push(teil);
+    });
+    function waehlen(nr) {
+      teile.forEach(function (t, i) { t.hidden = i !== nr; });
+      knoepfeReiter.forEach(function (r, i) { r.setAttribute('aria-pressed', String(i === nr)); });
+    }
+    waehlen(0);
+    anmelden.hidden = true;
+    inhalt.hidden = false;
+    document.body.dataset.ansicht = 'offen';
+    document.title = 'Haushaltsbuch – ' + s.haushalt + ' – Ansichtsfassung';
+    knoepfeReiter[0].focus();
+  }
+
+  function sperren() {
+    inhalt.textContent = '';
+    inhalt.hidden = true;
+    anmelden.hidden = false;
+    feld.value = '';
+    status.textContent = '';
+    fehler.hidden = true;
+    document.body.dataset.ansicht = 'gesperrt';
+    document.title = 'Haushaltsbuch – Ansichtsfassung';
+    feld.focus();
+  }
+
+  formular.addEventListener('submit', async function (ereignis) {
+    ereignis.preventDefault();
+    fehler.hidden = true;
+    var passphrase = feld.value;
+    if (!passphrase) {
+      zeigeFehler('Bitte die Passphrase eingeben.');
+      feld.focus();
+      return;
+    }
+    knopf.disabled = true;
+    status.textContent = 'Wird entschlüsselt …';
+    try {
+      var s = await entschluesseln(passphrase);
+      feld.value = '';
+      status.textContent = '';
+      zeigen(s);
+    } catch (e) {
+      status.textContent = '';
+      zeigeFehler(e && e.message ? e.message : 'Die Datei ließ sich nicht öffnen.');
+      feld.select();
+    } finally {
+      knopf.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>

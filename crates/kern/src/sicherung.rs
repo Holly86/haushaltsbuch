@@ -118,6 +118,16 @@ pub fn erstellen_zum(
         zip.finish()?;
     }
     fs::rename(&tmp, &ziel)?;
+    // T5: auf Wunsch eine Ansichtsfassung daneben legen. Klappt das nicht, gilt die Sicherung trotzdem.
+    if let Err(e) = crate::notfall::neben_sicherung(h, passphrase, ziel_ordner)
+        && !h.ist_nur_lesend()
+    {
+        h.protokollieren(
+            crate::datei::Quelle::Automatik,
+            "ansichtsfassung_fehlgeschlagen",
+            &format!("Ansichtsfassung neben der Sicherung: {e}"),
+        )?;
+    }
     if !h.ist_nur_lesend() {
         let groesse = fs::metadata(&ziel)?.len();
         let eintrag = LetzteSicherung {
