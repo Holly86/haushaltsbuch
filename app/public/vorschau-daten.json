@@ -2831,6 +2831,367 @@
     },
     "standard": "2026-11"
   },
+  "bankabruf": {
+    "abruf": {
+      "ansicht": {
+        "einrichten_konto_id": 1,
+        "gruppen": [
+          {
+            "konto_id": 1,
+            "text": "Gemeinschaftskonto · Benutzerkennung tom-und-lena",
+            "titel": "PIN für Musterbank"
+          },
+          {
+            "konto_id": 2,
+            "text": "Girokonto Tom · Benutzerkennung tom-muster",
+            "titel": "PIN für DKB"
+          }
+        ],
+        "hinweis": "Für den Abruf fehlt noch die FinTS-Produktnummer. Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
+        "konten": [
+          {
+            "konto_id": 1,
+            "name": "Gemeinschaftskonto",
+            "unter": "Musterbank · DE00 2505 0180 0000 1111 01",
+            "vergleich": {
+              "bank": {
+                "cent": 218437,
+                "negativ": false,
+                "text": "2.184,37 €"
+              },
+              "bank_schluessel": "bank_saldo:1",
+              "bank_text": "Bank meldet am 30.11.2026",
+              "buch": {
+                "betrag": {
+                  "cent": 218437,
+                  "negativ": false,
+                  "text": "2.184,37 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 165520,
+                      "negativ": false,
+                      "text": "1.655,20 €"
+                    },
+                    "text": "Anfangssaldo am 30.09.2026"
+                  },
+                  {
+                    "betrag": {
+                      "cent": 52917,
+                      "negativ": false,
+                      "text": "529,17 €"
+                    },
+                    "text": "33 Umsätze bis 30.11.2026"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -480,
+                      "negativ": true,
+                      "text": "−4,80 €"
+                    },
+                    "text": "davon vorgemerkt (schon enthalten)"
+                  }
+                ],
+                "schluessel": "kontostand:1",
+                "titel": "Gemeinschaftskonto"
+              },
+              "satz": "Bank meldet am 30.11.2026 2.184,37 €, im Haushaltsbuch 2.184,37 €.",
+              "stimmt": true,
+              "urteil": "stimmt überein"
+            },
+            "zuletzt": "Zuletzt abgerufen am 30.11.2026"
+          },
+          {
+            "konto_id": 2,
+            "name": "Girokonto Tom",
+            "unter": "DKB · DE00 1203 0000 0000 2222 02",
+            "vergleich": null,
+            "zuletzt": "Noch nie abgerufen"
+          }
+        ],
+        "nur_lesen": false,
+        "produktnummer_fehlt": true
+      },
+      "bericht": {
+        "erfolg": true,
+        "konten": [
+          {
+            "konto_id": 1,
+            "name": "Gemeinschaftskonto",
+            "neu": 0,
+            "schon_vorhanden": 8,
+            "text": "Gemeinschaftskonto: 0 neue Umsätze, 8 schon vorhanden. Bank meldet am 30.11.2026 2.184,37 €, im Haushaltsbuch 2.184,37 €."
+          }
+        ],
+        "text": "Gemeinschaftskonto: 0 neue Umsätze, 8 schon vorhanden. Bank meldet am 30.11.2026 2.184,37 €, im Haushaltsbuch 2.184,37 €."
+      },
+      "konto_id": 1
+    },
+    "ansicht": {
+      "einrichten_konto_id": 1,
+      "gruppen": [
+        {
+          "konto_id": 1,
+          "text": "Gemeinschaftskonto · Benutzerkennung tom-und-lena",
+          "titel": "PIN für Musterbank"
+        },
+        {
+          "konto_id": 2,
+          "text": "Girokonto Tom · Benutzerkennung tom-muster",
+          "titel": "PIN für DKB"
+        }
+      ],
+      "hinweis": "Für den Abruf fehlt noch die FinTS-Produktnummer. Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
+      "konten": [
+        {
+          "konto_id": 1,
+          "name": "Gemeinschaftskonto",
+          "unter": "Musterbank · DE00 2505 0180 0000 1111 01",
+          "vergleich": {
+            "bank": {
+              "cent": 224329,
+              "negativ": false,
+              "text": "2.243,29 €"
+            },
+            "bank_schluessel": "bank_saldo:1",
+            "bank_text": "Bank meldet am 27.11.2026",
+            "buch": {
+              "betrag": {
+                "cent": 224329,
+                "negativ": false,
+                "text": "2.243,29 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 165520,
+                    "negativ": false,
+                    "text": "1.655,20 €"
+                  },
+                  "text": "Anfangssaldo am 30.09.2026"
+                },
+                {
+                  "betrag": {
+                    "cent": 58809,
+                    "negativ": false,
+                    "text": "588,09 €"
+                  },
+                  "text": "31 Umsätze bis 27.11.2026"
+                }
+              ],
+              "schluessel": "kontostand:1:2026-11-27",
+              "titel": "Gemeinschaftskonto"
+            },
+            "satz": "Bank meldet am 27.11.2026 2.243,29 €, im Haushaltsbuch 2.243,29 €.",
+            "stimmt": true,
+            "urteil": "stimmt überein"
+          },
+          "zuletzt": "Zuletzt abgerufen am 28.11.2026"
+        },
+        {
+          "konto_id": 2,
+          "name": "Girokonto Tom",
+          "unter": "DKB · DE00 1203 0000 0000 2222 02",
+          "vergleich": null,
+          "zuletzt": "Noch nie abgerufen"
+        }
+      ],
+      "nur_lesen": false,
+      "produktnummer_fehlt": true
+    },
+    "produktnummer_erklaerung": "Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
+    "pruefung": {
+      "2": {
+        "bericht": {
+          "erfolg": true,
+          "konten": [],
+          "text": "Verbindung steht: Direktbank, 1 Konto bei der Bank. TAN-Verfahren: „SMS-TAN“ und „App-Freigabe“."
+        },
+        "zugang": {
+          "bank_konten": [
+            {
+              "medium_noetig": false,
+              "text": "DE00 1203 0000 0000 2222 02 · Girokonto",
+              "wert": "DE00120300000000222202"
+            }
+          ],
+          "eingabe": {
+            "adresse": "https://fints.example.invalid/direktbank",
+            "bank_iban": "",
+            "benutzerkennung": "tom-muster",
+            "blz": "09876543",
+            "tan_medium": "",
+            "tan_verfahren": ""
+          },
+          "eingerichtet": true,
+          "hinweis": "Das Programm liest nur Kontostand und Umsätze – Zahlungen löst es nie aus. Die PIN wird bei jedem Abruf abgefragt und nie gespeichert.",
+          "konto_id": 2,
+          "nur_lesen": false,
+          "produktnummer_eingetragen": false,
+          "produktnummer_erklaerung": "Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
+          "stand": "Verbindung geprüft am 30.11.2026 · Direktbank",
+          "verfahren": [
+            {
+              "medium_noetig": false,
+              "text": "SMS-TAN",
+              "wert": "912"
+            },
+            {
+              "medium_noetig": false,
+              "text": "App-Freigabe",
+              "wert": "946"
+            }
+          ],
+          "zuletzt": "Noch nie abgerufen."
+        }
+      }
+    },
+    "zugaenge": {
+      "1": {
+        "bank_konten": [
+          {
+            "medium_noetig": false,
+            "text": "DE00 2505 0180 0000 1111 01 · Girokonto",
+            "wert": "DE00250501800000111101"
+          },
+          {
+            "medium_noetig": false,
+            "text": "DE00 0123 4567 0000 0099 99 · Sparkonto",
+            "wert": "DE00012345670000009999"
+          }
+        ],
+        "eingabe": {
+          "adresse": "https://fints.example.invalid/musterbank",
+          "bank_iban": "DE00250501800000111101",
+          "benutzerkennung": "tom-und-lena",
+          "blz": "01234567",
+          "tan_medium": "",
+          "tan_verfahren": "946"
+        },
+        "eingerichtet": true,
+        "hinweis": "Das Programm liest nur Kontostand und Umsätze – Zahlungen löst es nie aus. Die PIN wird bei jedem Abruf abgefragt und nie gespeichert.",
+        "konto_id": 1,
+        "nur_lesen": false,
+        "produktnummer_eingetragen": false,
+        "produktnummer_erklaerung": "Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
+        "stand": "Verbindung geprüft am 28.11.2026 · Musterbank",
+        "verfahren": [
+          {
+            "medium_noetig": false,
+            "text": "App-Freigabe",
+            "wert": "946"
+          },
+          {
+            "medium_noetig": false,
+            "text": "SMS-TAN",
+            "wert": "912"
+          }
+        ],
+        "zuletzt": "Zuletzt abgerufen am 28.11.2026."
+      },
+      "2": {
+        "bank_konten": [],
+        "eingabe": {
+          "adresse": "https://fints.example.invalid/direktbank",
+          "bank_iban": "",
+          "benutzerkennung": "tom-muster",
+          "blz": "09876543",
+          "tan_medium": "",
+          "tan_verfahren": ""
+        },
+        "eingerichtet": true,
+        "hinweis": "Das Programm liest nur Kontostand und Umsätze – Zahlungen löst es nie aus. Die PIN wird bei jedem Abruf abgefragt und nie gespeichert.",
+        "konto_id": 2,
+        "nur_lesen": false,
+        "produktnummer_eingetragen": false,
+        "produktnummer_erklaerung": "Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
+        "stand": "Noch nicht geprüft. „Verbindung prüfen“ holt TAN-Verfahren und Konten der Bank.",
+        "verfahren": [],
+        "zuletzt": "Noch nie abgerufen."
+      },
+      "3": {
+        "bank_konten": [],
+        "eingabe": {
+          "adresse": "",
+          "bank_iban": "",
+          "benutzerkennung": "",
+          "blz": "",
+          "tan_medium": "",
+          "tan_verfahren": ""
+        },
+        "eingerichtet": false,
+        "hinweis": "Das Programm liest nur Kontostand und Umsätze – Zahlungen löst es nie aus. Die PIN wird bei jedem Abruf abgefragt und nie gespeichert.",
+        "konto_id": 3,
+        "nur_lesen": false,
+        "produktnummer_eingetragen": false,
+        "produktnummer_erklaerung": "Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
+        "stand": "Noch kein Bankzugang. Bankleitzahl, FinTS-Adresse und Benutzerkennung stehen in den Unterlagen der Bank zum Online-Banking mit Finanzsoftware.",
+        "verfahren": [],
+        "zuletzt": "Noch nie abgerufen."
+      },
+      "4": {
+        "bank_konten": [],
+        "eingabe": {
+          "adresse": "",
+          "bank_iban": "",
+          "benutzerkennung": "",
+          "blz": "",
+          "tan_medium": "",
+          "tan_verfahren": ""
+        },
+        "eingerichtet": false,
+        "hinweis": "Das Programm liest nur Kontostand und Umsätze – Zahlungen löst es nie aus. Die PIN wird bei jedem Abruf abgefragt und nie gespeichert.",
+        "konto_id": 4,
+        "nur_lesen": false,
+        "produktnummer_eingetragen": false,
+        "produktnummer_erklaerung": "Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
+        "stand": "Noch kein Bankzugang. Bankleitzahl, FinTS-Adresse und Benutzerkennung stehen in den Unterlagen der Bank zum Online-Banking mit Finanzsoftware.",
+        "verfahren": [],
+        "zuletzt": "Noch nie abgerufen."
+      },
+      "5": {
+        "bank_konten": [],
+        "eingabe": {
+          "adresse": "",
+          "bank_iban": "",
+          "benutzerkennung": "",
+          "blz": "",
+          "tan_medium": "",
+          "tan_verfahren": ""
+        },
+        "eingerichtet": false,
+        "hinweis": "Das Programm liest nur Kontostand und Umsätze – Zahlungen löst es nie aus. Die PIN wird bei jedem Abruf abgefragt und nie gespeichert.",
+        "konto_id": 5,
+        "nur_lesen": false,
+        "produktnummer_eingetragen": false,
+        "produktnummer_erklaerung": "Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
+        "stand": "Noch kein Bankzugang. Bankleitzahl, FinTS-Adresse und Benutzerkennung stehen in den Unterlagen der Bank zum Online-Banking mit Finanzsoftware.",
+        "verfahren": [],
+        "zuletzt": "Noch nie abgerufen."
+      },
+      "6": {
+        "bank_konten": [],
+        "eingabe": {
+          "adresse": "",
+          "bank_iban": "",
+          "benutzerkennung": "",
+          "blz": "",
+          "tan_medium": "",
+          "tan_verfahren": ""
+        },
+        "eingerichtet": false,
+        "hinweis": "Das Programm liest nur Kontostand und Umsätze – Zahlungen löst es nie aus. Die PIN wird bei jedem Abruf abgefragt und nie gespeichert.",
+        "konto_id": 6,
+        "nur_lesen": false,
+        "produktnummer_eingetragen": false,
+        "produktnummer_erklaerung": "Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
+        "stand": "Noch kein Bankzugang. Bankleitzahl, FinTS-Adresse und Benutzerkennung stehen in den Unterlagen der Bank zum Online-Banking mit Finanzsoftware.",
+        "verfahren": [],
+        "zuletzt": "Noch nie abgerufen."
+      }
+    }
+  },
   "besitz": {
     "fuss": "6 Gegenstände · Fristen erscheinen 30 Tage vorher in „Zu erledigen“, die Rückgabe 7 Tage vorher",
     "gegenstaende": [
@@ -42526,29 +42887,38 @@
       {
         "geaendert": false,
         "geheim": false,
-        "hinweis": "In Cent. Bis zu diesem Betrag gilt eine überwiesene Spende mit dem Kontoauszug als belegt (vereinfachter Nachweis, Stand 2026: 300 €). Darüber fehlt die Zuwendungsbestätigung.",
-        "schluessel": "steuermappe.spende_kontoauszug_bis_cent",
-        "standard": "30000",
-        "titel": "Steuermappe: Spende ohne Bescheinigung bis",
-        "wert": "30000"
+        "hinweis": "So viele Tage reicht der erste Abruf eines Kontos zurück (nie vor das Anfangsdatum des Kontos). Viele Banken geben ohne TAN nur 90 Tage heraus.",
+        "schluessel": "fints.erster_abruf_tage",
+        "standard": "90",
+        "titel": "Bankabruf: beim ersten Mal zurück bis",
+        "wert": "90"
       },
       {
         "geaendert": false,
         "geheim": false,
-        "hinweis": "Tage vor und nach dem Datum eines Falls, in denen eine Buchung als seine Zahlung gilt.",
-        "schluessel": "steuermappe.zahlung_tage",
+        "hinweis": "So viele Tage vor dem Ende des letzten Abrufs beginnt der nächste, damit spät gebuchte Umsätze nicht fehlen. Doppelte erkennt das Programm.",
+        "schluessel": "fints.ueberlappung_tage",
+        "standard": "14",
+        "titel": "Bankabruf: Überlappung",
+        "wert": "14"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Minuten, die eine offene Rückfrage der Bank (TAN oder Freigabe in der App) gültig bleibt. Danach wird der Abruf verworfen und die PIN aus dem Speicher gelöscht.",
+        "schluessel": "fints.tan_warten_minuten",
+        "standard": "5",
+        "titel": "Bankabruf: auf TAN oder Freigabe warten",
+        "wert": "5"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Sekunden je Nachricht an die Bank, dann gilt sie als nicht erreichbar.",
+        "schluessel": "fints.zeitlimit_sekunden",
         "standard": "60",
-        "titel": "Steuermappe: Zahlung passt bis",
+        "titel": "Bankabruf: auf Antwort der Bank warten",
         "wert": "60"
-      },
-      {
-        "geaendert": false,
-        "geheim": false,
-        "hinweis": "Monat (1 = Januar). Ab dann steht in „Zu erledigen“, wie viele Angaben in der Mappe des Vorjahres fehlen.",
-        "schluessel": "steuermappe.erinnern_ab_monat",
-        "standard": "1",
-        "titel": "Steuermappe: an das Vorjahr erinnern ab",
-        "wert": "1"
       }
     ],
     "letzte": "30.11.2026 um 03:00 · 96 KB",
@@ -42908,1955 +43278,6 @@
       }
     ]
   },
-  "steuermappe": {
-    "1:2025": {
-      "arten": [
-        {
-          "hinweis": "Es zählen nur Arbeits-, Fahrt- und Maschinenkosten laut Rechnung, kein Material. Bezahlt per Überweisung.",
-          "kennung": "handwerker",
-          "name": "Handwerkerleistungen",
-          "nur_arbeitskosten": true,
-          "ort": "Anlage Haushaltsnahe Aufwendungen · Handwerkerleistungen (nur Arbeitskosten)"
-        },
-        {
-          "hinweis": "Zum Beispiel Reinigung, Gartenpflege, Winterdienst. Es zählen nur die Arbeitskosten laut Rechnung.",
-          "kennung": "haushaltsnah",
-          "name": "Haushaltsnahe Dienstleistungen",
-          "nur_arbeitskosten": true,
-          "ort": "Anlage Haushaltsnahe Aufwendungen · Haushaltsnahe Dienstleistungen (nur Arbeitskosten)"
-        },
-        {
-          "hinweis": "Beleg ist die Zuwendungsbestätigung; bei kleinen Spenden genügt oft der Kontoauszug (Grenze in den Einstellungen).",
-          "kennung": "spende",
-          "name": "Spenden und Mitgliedsbeiträge",
-          "nur_arbeitskosten": false,
-          "ort": "Anlage Sonderausgaben · Zuwendungen (Spenden und Mitgliedsbeiträge)"
-        },
-        {
-          "hinweis": "Kita, Tagesmutter, Hort. Ohne Essensgeld; per Überweisung bezahlt.",
-          "kennung": "kinderbetreuung",
-          "name": "Kinderbetreuung",
-          "nur_arbeitskosten": false,
-          "ort": "Anlage Kind · Kinderbetreuungskosten"
-        },
-        {
-          "hinweis": "Dinge, die überwiegend für den Beruf genutzt werden, zum Beispiel Fachbücher oder Werkzeug.",
-          "kennung": "arbeitsmittel",
-          "name": "Arbeitsmittel",
-          "nur_arbeitskosten": false,
-          "ort": "Anlage N · Werbungskosten · Arbeitsmittel"
-        },
-        {
-          "hinweis": "Beruflich veranlasste Fahrten und Reisen, die der Arbeitgeber nicht erstattet hat.",
-          "kennung": "fahrt",
-          "name": "Fahrt- und Reisekosten",
-          "nur_arbeitskosten": false,
-          "ort": "Anlage N · Werbungskosten · Reisekosten"
-        },
-        {
-          "hinweis": "Beträge aus der Beitragsbescheinigung der Versicherung übernehmen; sie kommt meist Anfang des Folgejahres.",
-          "kennung": "versicherung",
-          "name": "Versicherungen",
-          "nur_arbeitskosten": false,
-          "ort": "Anlage Vorsorgeaufwand · Versicherungsbeiträge laut Bescheinigung"
-        },
-        {
-          "hinweis": "Selbst bezahlte Kosten für Behandlung und verordnete Arznei, abzüglich Erstattungen.",
-          "kennung": "krankheit",
-          "name": "Krankheitskosten",
-          "nur_arbeitskosten": false,
-          "ort": "Anlage Außergewöhnliche Belastungen · Krankheitskosten (selbst getragen)"
-        },
-        {
-          "hinweis": "Was Krankenkasse oder Versicherung zurückgezahlt hat. Mindert die Aufwendungen; in WISO an der passenden Stelle eintragen.",
-          "kennung": "erstattung",
-          "name": "Erstattungen",
-          "nur_arbeitskosten": false,
-          "ort": "Anlage Vorsorgeaufwand · Erstattete Beiträge und Kosten"
-        },
-        {
-          "hinweis": "Für alles andere. Die passende Stelle in WISO bitte selbst wählen.",
-          "kennung": "sonstiges",
-          "name": "Sonstiges",
-          "nur_arbeitskosten": false,
-          "ort": "Zuordnung in WISO offen · Sonstiges (in WISO zuordnen)"
-        }
-      ],
-      "faelle": [],
-      "hinweis": "Gesammelt und summiert je Stelle in der Steuererklärung. Das Programm berechnet keine Steuer und keine Erstattung.",
-      "jahr": 2025,
-      "jahre": [
-        2026,
-        2025
-      ],
-      "leer": "Noch keine Fälle für Tom 2025. Steuerbelege im Eingang werden hier zu Fällen – oder oben von Hand anlegen.",
-      "neu": {
-        "art": "handwerker",
-        "aussteller": "",
-        "beschreibung": "",
-        "betrag": "",
-        "datum": "",
-        "id": null,
-        "jahr": "2025",
-        "person_id": 1,
-        "rechnung": "",
-        "zahlung": "offen"
-      },
-      "nur_lesen": false,
-      "person_id": 1,
-      "personen": [
-        {
-          "id": 1,
-          "name": "Tom"
-        },
-        {
-          "id": 2,
-          "name": "Lena"
-        }
-      ],
-      "pruefliste": [],
-      "summen": [],
-      "titel": "Steuermappe Tom 2025",
-      "vorschlaege": [],
-      "zaehler": [
-        {
-          "schluessel": "steuermappe:1:2025:faelle",
-          "titel": "Fälle 2025",
-          "ton": "neutral",
-          "unter": "0 vollständig",
-          "wert": "0"
-        },
-        {
-          "schluessel": "steuermappe:1:2025:offen",
-          "titel": "Angaben fehlen",
-          "ton": "gut",
-          "unter": "nichts offen",
-          "wert": "0"
-        },
-        {
-          "schluessel": "steuermappe:1:2025:vorschlaege",
-          "titel": "Vielleicht steuerlich?",
-          "ton": "neutral",
-          "unter": "0 Buchungen zu prüfen",
-          "wert": "0"
-        }
-      ]
-    },
-    "1:2026": {
-      "arten": [
-        {
-          "hinweis": "Es zählen nur Arbeits-, Fahrt- und Maschinenkosten laut Rechnung, kein Material. Bezahlt per Überweisung.",
-          "kennung": "handwerker",
-          "name": "Handwerkerleistungen",
-          "nur_arbeitskosten": true,
-          "ort": "Anlage Haushaltsnahe Aufwendungen · Handwerkerleistungen (nur Arbeitskosten)"
-        },
-        {
-          "hinweis": "Zum Beispiel Reinigung, Gartenpflege, Winterdienst. Es zählen nur die Arbeitskosten laut Rechnung.",
-          "kennung": "haushaltsnah",
-          "name": "Haushaltsnahe Dienstleistungen",
-          "nur_arbeitskosten": true,
-          "ort": "Anlage Haushaltsnahe Aufwendungen · Haushaltsnahe Dienstleistungen (nur Arbeitskosten)"
-        },
-        {
-          "hinweis": "Beleg ist die Zuwendungsbestätigung; bei kleinen Spenden genügt oft der Kontoauszug (Grenze in den Einstellungen).",
-          "kennung": "spende",
-          "name": "Spenden und Mitgliedsbeiträge",
-          "nur_arbeitskosten": false,
-          "ort": "Anlage Sonderausgaben · Zuwendungen (Spenden und Mitgliedsbeiträge)"
-        },
-        {
-          "hinweis": "Kita, Tagesmutter, Hort. Ohne Essensgeld; per Überweisung bezahlt.",
-          "kennung": "kinderbetreuung",
-          "name": "Kinderbetreuung",
-          "nur_arbeitskosten": false,
-          "ort": "Anlage Kind · Kinderbetreuungskosten"
-        },
-        {
-          "hinweis": "Dinge, die überwiegend für den Beruf genutzt werden, zum Beispiel Fachbücher oder Werkzeug.",
-          "kennung": "arbeitsmittel",
-          "name": "Arbeitsmittel",
-          "nur_arbeitskosten": false,
-          "ort": "Anlage N · Werbungskosten · Arbeitsmittel"
-        },
-        {
-          "hinweis": "Beruflich veranlasste Fahrten und Reisen, die der Arbeitgeber nicht erstattet hat.",
-          "kennung": "fahrt",
-          "name": "Fahrt- und Reisekosten",
-          "nur_arbeitskosten": false,
-          "ort": "Anlage N · Werbungskosten · Reisekosten"
-        },
-        {
-          "hinweis": "Beträge aus der Beitragsbescheinigung der Versicherung übernehmen; sie kommt meist Anfang des Folgejahres.",
-          "kennung": "versicherung",
-          "name": "Versicherungen",
-          "nur_arbeitskosten": false,
-          "ort": "Anlage Vorsorgeaufwand · Versicherungsbeiträge laut Bescheinigung"
-        },
-        {
-          "hinweis": "Selbst bezahlte Kosten für Behandlung und verordnete Arznei, abzüglich Erstattungen.",
-          "kennung": "krankheit",
-          "name": "Krankheitskosten",
-          "nur_arbeitskosten": false,
-          "ort": "Anlage Außergewöhnliche Belastungen · Krankheitskosten (selbst getragen)"
-        },
-        {
-          "hinweis": "Was Krankenkasse oder Versicherung zurückgezahlt hat. Mindert die Aufwendungen; in WISO an der passenden Stelle eintragen.",
-          "kennung": "erstattung",
-          "name": "Erstattungen",
-          "nur_arbeitskosten": false,
-          "ort": "Anlage Vorsorgeaufwand · Erstattete Beiträge und Kosten"
-        },
-        {
-          "hinweis": "Für alles andere. Die passende Stelle in WISO bitte selbst wählen.",
-          "kennung": "sonstiges",
-          "name": "Sonstiges",
-          "nur_arbeitskosten": false,
-          "ort": "Zuordnung in WISO offen · Sonstiges (in WISO zuordnen)"
-        }
-      ],
-      "faelle": [
-        {
-          "betrag": {
-            "cent": 9647,
-            "negativ": false,
-            "text": "96,47 €"
-          },
-          "betrag_text": "96,47 €",
-          "id": 2,
-          "status": {
-            "text": "vollständig",
-            "ton": "gut"
-          },
-          "titel": "Buchhandlung Beispiel",
-          "unter": "Arbeitsmittel · 17.10.2026 · Überweisung"
-        },
-        {
-          "betrag": {
-            "cent": 18000,
-            "negativ": false,
-            "text": "180,00 €"
-          },
-          "betrag_text": "180,00 €",
-          "id": 1,
-          "status": {
-            "text": "Rechnung fehlt",
-            "ton": "achtung"
-          },
-          "titel": "Elektro Brandt GmbH",
-          "unter": "Handwerkerleistungen · 24.11.2026 · Überweisung"
-        }
-      ],
-      "hinweis": "Gesammelt und summiert je Stelle in der Steuererklärung. Das Programm berechnet keine Steuer und keine Erstattung.",
-      "jahr": 2026,
-      "jahre": [
-        2026,
-        2025
-      ],
-      "leer": "Noch keine Fälle für Tom 2026. Steuerbelege im Eingang werden hier zu Fällen – oder oben von Hand anlegen.",
-      "neu": {
-        "art": "handwerker",
-        "aussteller": "",
-        "beschreibung": "",
-        "betrag": "",
-        "datum": "",
-        "id": null,
-        "jahr": "2026",
-        "person_id": 1,
-        "rechnung": "",
-        "zahlung": "offen"
-      },
-      "nur_lesen": false,
-      "person_id": 1,
-      "personen": [
-        {
-          "id": 1,
-          "name": "Tom"
-        },
-        {
-          "id": 2,
-          "name": "Lena"
-        }
-      ],
-      "pruefliste": [
-        {
-          "fall_id": 1,
-          "nicht_steuerlich": null,
-          "schluessel": "fall:1:beleg",
-          "text": "„Elektro Brandt GmbH“: Es fehlt die Rechnung. In den Eingang legen und hier anhängen – oder „Beleg liegt auf Papier vor“ ankreuzen.",
-          "ton": "achtung",
-          "vorlage": null
-        },
-        {
-          "fall_id": null,
-          "nicht_steuerlich": "bescheinigung:2026:versicherung muster ag",
-          "schluessel": "bescheinigung:2026:versicherung muster ag",
-          "text": "Versicherung Muster AG: 2 Beiträge 2026 gebucht. Die Beitragsbescheinigung kommt meist Anfang 2027 – dann als Fall erfassen.",
-          "ton": "info",
-          "vorlage": {
-            "art": "versicherung",
-            "aussteller": "Versicherung Muster AG",
-            "beschreibung": "Beitragsbescheinigung 2026",
-            "betrag": "",
-            "datum": "",
-            "id": null,
-            "jahr": "2026",
-            "person_id": 1,
-            "rechnung": "",
-            "zahlung": "ohne"
-          }
-        }
-      ],
-      "summen": [
-        {
-          "anzahl": "1 Fall",
-          "art": "handwerker",
-          "formular": "Anlage Haushaltsnahe Aufwendungen",
-          "kennzahl": {
-            "betrag": {
-              "cent": 18000,
-              "negativ": false,
-              "text": "180,00 €"
-            },
-            "rechenweg": [
-              {
-                "betrag": {
-                  "cent": 18000,
-                  "negativ": false,
-                  "text": "180,00 €"
-                },
-                "text": "24.11.2026 · Elektro Brandt GmbH · Arbeitskosten von 480,00 €"
-              }
-            ],
-            "schluessel": "steuermappe:1:2026:handwerker",
-            "titel": "Handwerkerleistungen (nur Arbeitskosten)",
-            "untertitel": "Anlage Haushaltsnahe Aufwendungen"
-          },
-          "vorlaeufig": null
-        },
-        {
-          "anzahl": "1 Fall",
-          "art": "arbeitsmittel",
-          "formular": "Anlage N",
-          "kennzahl": {
-            "betrag": {
-              "cent": 9647,
-              "negativ": false,
-              "text": "96,47 €"
-            },
-            "rechenweg": [
-              {
-                "betrag": {
-                  "cent": 9647,
-                  "negativ": false,
-                  "text": "96,47 €"
-                },
-                "text": "17.10.2026 · Buchhandlung Beispiel"
-              }
-            ],
-            "schluessel": "steuermappe:1:2026:arbeitsmittel",
-            "titel": "Werbungskosten · Arbeitsmittel",
-            "untertitel": "Anlage N"
-          },
-          "vorlaeufig": null
-        }
-      ],
-      "titel": "Steuermappe Tom 2026",
-      "vorschlaege": [
-        {
-          "art": "Passt zu Kinderbetreuung (Anlage Kind)",
-          "betrag": {
-            "cent": -47020,
-            "negativ": true,
-            "text": "−470,20 €"
-          },
-          "schluessel": "umsatz:19",
-          "teil_id": null,
-          "titel": "Kita Sonnenschein",
-          "umsatz_id": 19,
-          "unter": "02.10.2026 · Girokonto Tom · Kategorie Kita und Schule"
-        },
-        {
-          "art": "Passt zu Kinderbetreuung (Anlage Kind)",
-          "betrag": {
-            "cent": -47020,
-            "negativ": true,
-            "text": "−470,20 €"
-          },
-          "schluessel": "umsatz:63",
-          "teil_id": null,
-          "titel": "Kita Sonnenschein",
-          "umsatz_id": 63,
-          "unter": "02.11.2026 · Girokonto Tom · Kategorie Kita und Schule"
-        }
-      ],
-      "zaehler": [
-        {
-          "schluessel": "steuermappe:1:2026:faelle",
-          "titel": "Fälle 2026",
-          "ton": "neutral",
-          "unter": "1 vollständig",
-          "wert": "2"
-        },
-        {
-          "schluessel": "steuermappe:1:2026:offen",
-          "titel": "Angaben fehlen",
-          "ton": "achtung",
-          "unter": "siehe Prüfliste",
-          "wert": "1"
-        },
-        {
-          "schluessel": "steuermappe:1:2026:vorschlaege",
-          "titel": "Vielleicht steuerlich?",
-          "ton": "neutral",
-          "unter": "2 Buchungen zu prüfen",
-          "wert": "2"
-        }
-      ]
-    },
-    "2:2025": {
-      "arten": [
-        {
-          "hinweis": "Es zählen nur Arbeits-, Fahrt- und Maschinenkosten laut Rechnung, kein Material. Bezahlt per Überweisung.",
-          "kennung": "handwerker",
-          "name": "Handwerkerleistungen",
-          "nur_arbeitskosten": true,
-          "ort": "Anlage Haushaltsnahe Aufwendungen · Handwerkerleistungen (nur Arbeitskosten)"
-        },
-        {
-          "hinweis": "Zum Beispiel Reinigung, Gartenpflege, Winterdienst. Es zählen nur die Arbeitskosten laut Rechnung.",
-          "kennung": "haushaltsnah",
-          "name": "Haushaltsnahe Dienstleistungen",
-          "nur_arbeitskosten": true,
-          "ort": "Anlage Haushaltsnahe Aufwendungen · Haushaltsnahe Dienstleistungen (nur Arbeitskosten)"
-        },
-        {
-          "hinweis": "Beleg ist die Zuwendungsbestätigung; bei kleinen Spenden genügt oft der Kontoauszug (Grenze in den Einstellungen).",
-          "kennung": "spende",
-          "name": "Spenden und Mitgliedsbeiträge",
-          "nur_arbeitskosten": false,
-          "ort": "Anlage Sonderausgaben · Zuwendungen (Spenden und Mitgliedsbeiträge)"
-        },
-        {
-          "hinweis": "Kita, Tagesmutter, Hort. Ohne Essensgeld; per Überweisung bezahlt.",
-          "kennung": "kinderbetreuung",
-          "name": "Kinderbetreuung",
-          "nur_arbeitskosten": false,
-          "ort": "Anlage Kind · Kinderbetreuungskosten"
-        },
-        {
-          "hinweis": "Dinge, die überwiegend für den Beruf genutzt werden, zum Beispiel Fachbücher oder Werkzeug.",
-          "kennung": "arbeitsmittel",
-          "name": "Arbeitsmittel",
-          "nur_arbeitskosten": false,
-          "ort": "Anlage N · Werbungskosten · Arbeitsmittel"
-        },
-        {
-          "hinweis": "Beruflich veranlasste Fahrten und Reisen, die der Arbeitgeber nicht erstattet hat.",
-          "kennung": "fahrt",
-          "name": "Fahrt- und Reisekosten",
-          "nur_arbeitskosten": false,
-          "ort": "Anlage N · Werbungskosten · Reisekosten"
-        },
-        {
-          "hinweis": "Beträge aus der Beitragsbescheinigung der Versicherung übernehmen; sie kommt meist Anfang des Folgejahres.",
-          "kennung": "versicherung",
-          "name": "Versicherungen",
-          "nur_arbeitskosten": false,
-          "ort": "Anlage Vorsorgeaufwand · Versicherungsbeiträge laut Bescheinigung"
-        },
-        {
-          "hinweis": "Selbst bezahlte Kosten für Behandlung und verordnete Arznei, abzüglich Erstattungen.",
-          "kennung": "krankheit",
-          "name": "Krankheitskosten",
-          "nur_arbeitskosten": false,
-          "ort": "Anlage Außergewöhnliche Belastungen · Krankheitskosten (selbst getragen)"
-        },
-        {
-          "hinweis": "Was Krankenkasse oder Versicherung zurückgezahlt hat. Mindert die Aufwendungen; in WISO an der passenden Stelle eintragen.",
-          "kennung": "erstattung",
-          "name": "Erstattungen",
-          "nur_arbeitskosten": false,
-          "ort": "Anlage Vorsorgeaufwand · Erstattete Beiträge und Kosten"
-        },
-        {
-          "hinweis": "Für alles andere. Die passende Stelle in WISO bitte selbst wählen.",
-          "kennung": "sonstiges",
-          "name": "Sonstiges",
-          "nur_arbeitskosten": false,
-          "ort": "Zuordnung in WISO offen · Sonstiges (in WISO zuordnen)"
-        }
-      ],
-      "faelle": [],
-      "hinweis": "Gesammelt und summiert je Stelle in der Steuererklärung. Das Programm berechnet keine Steuer und keine Erstattung.",
-      "jahr": 2025,
-      "jahre": [
-        2026,
-        2025
-      ],
-      "leer": "Noch keine Fälle für Lena 2025. Steuerbelege im Eingang werden hier zu Fällen – oder oben von Hand anlegen.",
-      "neu": {
-        "art": "handwerker",
-        "aussteller": "",
-        "beschreibung": "",
-        "betrag": "",
-        "datum": "",
-        "id": null,
-        "jahr": "2025",
-        "person_id": 2,
-        "rechnung": "",
-        "zahlung": "offen"
-      },
-      "nur_lesen": false,
-      "person_id": 2,
-      "personen": [
-        {
-          "id": 1,
-          "name": "Tom"
-        },
-        {
-          "id": 2,
-          "name": "Lena"
-        }
-      ],
-      "pruefliste": [],
-      "summen": [],
-      "titel": "Steuermappe Lena 2025",
-      "vorschlaege": [],
-      "zaehler": [
-        {
-          "schluessel": "steuermappe:2:2025:faelle",
-          "titel": "Fälle 2025",
-          "ton": "neutral",
-          "unter": "0 vollständig",
-          "wert": "0"
-        },
-        {
-          "schluessel": "steuermappe:2:2025:offen",
-          "titel": "Angaben fehlen",
-          "ton": "gut",
-          "unter": "nichts offen",
-          "wert": "0"
-        },
-        {
-          "schluessel": "steuermappe:2:2025:vorschlaege",
-          "titel": "Vielleicht steuerlich?",
-          "ton": "neutral",
-          "unter": "0 Buchungen zu prüfen",
-          "wert": "0"
-        }
-      ]
-    },
-    "2:2026": {
-      "arten": [
-        {
-          "hinweis": "Es zählen nur Arbeits-, Fahrt- und Maschinenkosten laut Rechnung, kein Material. Bezahlt per Überweisung.",
-          "kennung": "handwerker",
-          "name": "Handwerkerleistungen",
-          "nur_arbeitskosten": true,
-          "ort": "Anlage Haushaltsnahe Aufwendungen · Handwerkerleistungen (nur Arbeitskosten)"
-        },
-        {
-          "hinweis": "Zum Beispiel Reinigung, Gartenpflege, Winterdienst. Es zählen nur die Arbeitskosten laut Rechnung.",
-          "kennung": "haushaltsnah",
-          "name": "Haushaltsnahe Dienstleistungen",
-          "nur_arbeitskosten": true,
-          "ort": "Anlage Haushaltsnahe Aufwendungen · Haushaltsnahe Dienstleistungen (nur Arbeitskosten)"
-        },
-        {
-          "hinweis": "Beleg ist die Zuwendungsbestätigung; bei kleinen Spenden genügt oft der Kontoauszug (Grenze in den Einstellungen).",
-          "kennung": "spende",
-          "name": "Spenden und Mitgliedsbeiträge",
-          "nur_arbeitskosten": false,
-          "ort": "Anlage Sonderausgaben · Zuwendungen (Spenden und Mitgliedsbeiträge)"
-        },
-        {
-          "hinweis": "Kita, Tagesmutter, Hort. Ohne Essensgeld; per Überweisung bezahlt.",
-          "kennung": "kinderbetreuung",
-          "name": "Kinderbetreuung",
-          "nur_arbeitskosten": false,
-          "ort": "Anlage Kind · Kinderbetreuungskosten"
-        },
-        {
-          "hinweis": "Dinge, die überwiegend für den Beruf genutzt werden, zum Beispiel Fachbücher oder Werkzeug.",
-          "kennung": "arbeitsmittel",
-          "name": "Arbeitsmittel",
-          "nur_arbeitskosten": false,
-          "ort": "Anlage N · Werbungskosten · Arbeitsmittel"
-        },
-        {
-          "hinweis": "Beruflich veranlasste Fahrten und Reisen, die der Arbeitgeber nicht erstattet hat.",
-          "kennung": "fahrt",
-          "name": "Fahrt- und Reisekosten",
-          "nur_arbeitskosten": false,
-          "ort": "Anlage N · Werbungskosten · Reisekosten"
-        },
-        {
-          "hinweis": "Beträge aus der Beitragsbescheinigung der Versicherung übernehmen; sie kommt meist Anfang des Folgejahres.",
-          "kennung": "versicherung",
-          "name": "Versicherungen",
-          "nur_arbeitskosten": false,
-          "ort": "Anlage Vorsorgeaufwand · Versicherungsbeiträge laut Bescheinigung"
-        },
-        {
-          "hinweis": "Selbst bezahlte Kosten für Behandlung und verordnete Arznei, abzüglich Erstattungen.",
-          "kennung": "krankheit",
-          "name": "Krankheitskosten",
-          "nur_arbeitskosten": false,
-          "ort": "Anlage Außergewöhnliche Belastungen · Krankheitskosten (selbst getragen)"
-        },
-        {
-          "hinweis": "Was Krankenkasse oder Versicherung zurückgezahlt hat. Mindert die Aufwendungen; in WISO an der passenden Stelle eintragen.",
-          "kennung": "erstattung",
-          "name": "Erstattungen",
-          "nur_arbeitskosten": false,
-          "ort": "Anlage Vorsorgeaufwand · Erstattete Beiträge und Kosten"
-        },
-        {
-          "hinweis": "Für alles andere. Die passende Stelle in WISO bitte selbst wählen.",
-          "kennung": "sonstiges",
-          "name": "Sonstiges",
-          "nur_arbeitskosten": false,
-          "ort": "Zuordnung in WISO offen · Sonstiges (in WISO zuordnen)"
-        }
-      ],
-      "faelle": [
-        {
-          "betrag": null,
-          "betrag_text": "fehlt",
-          "id": 5,
-          "status": {
-            "text": "Arbeitskosten fehlen",
-            "ton": "achtung"
-          },
-          "titel": "Schornsteinfeger Beispiel",
-          "unter": "Handwerkerleistungen · 12.03.2026 · bar"
-        },
-        {
-          "betrag": {
-            "cent": 5000,
-            "negativ": false,
-            "text": "50,00 €"
-          },
-          "betrag_text": "50,00 €",
-          "id": 3,
-          "status": {
-            "text": "vollständig",
-            "ton": "gut"
-          },
-          "titel": "Tierheim Beispielstadt e. V.",
-          "unter": "Spenden und Mitgliedsbeiträge · 12.05.2026 · bar"
-        },
-        {
-          "betrag": {
-            "cent": 62400,
-            "negativ": false,
-            "text": "624,00 €"
-          },
-          "betrag_text": "624,00 €",
-          "id": 4,
-          "status": {
-            "text": "vollständig",
-            "ton": "gut"
-          },
-          "titel": "Vorsorge Beispiel Versicherung a. G.",
-          "unter": "Versicherungen · 02.11.2026 · ohne Bankbewegung"
-        }
-      ],
-      "hinweis": "Gesammelt und summiert je Stelle in der Steuererklärung. Das Programm berechnet keine Steuer und keine Erstattung.",
-      "jahr": 2026,
-      "jahre": [
-        2026,
-        2025
-      ],
-      "leer": "Noch keine Fälle für Lena 2026. Steuerbelege im Eingang werden hier zu Fällen – oder oben von Hand anlegen.",
-      "neu": {
-        "art": "handwerker",
-        "aussteller": "",
-        "beschreibung": "",
-        "betrag": "",
-        "datum": "",
-        "id": null,
-        "jahr": "2026",
-        "person_id": 2,
-        "rechnung": "",
-        "zahlung": "offen"
-      },
-      "nur_lesen": false,
-      "person_id": 2,
-      "personen": [
-        {
-          "id": 1,
-          "name": "Tom"
-        },
-        {
-          "id": 2,
-          "name": "Lena"
-        }
-      ],
-      "pruefliste": [
-        {
-          "fall_id": 5,
-          "nicht_steuerlich": null,
-          "schluessel": "fall:5:arbeitskosten",
-          "text": "„Schornsteinfeger Beispiel“: Arbeitskosten fehlen. Es zählt nur der Arbeitsanteil laut Rechnung – bitte von der Rechnung übernehmen. Geschätzt wird nichts.",
-          "ton": "achtung",
-          "vorlage": null
-        },
-        {
-          "fall_id": 5,
-          "nicht_steuerlich": null,
-          "schluessel": "fall:5:bar",
-          "text": "„Schornsteinfeger Beispiel“ wurde bar bezahlt. Für Handwerkerleistungen erkennt das Finanzamt in der Regel nur Überweisungen an. Bitte selbst prüfen – das Programm entscheidet das nicht.",
-          "ton": "info",
-          "vorlage": null
-        },
-        {
-          "fall_id": null,
-          "nicht_steuerlich": "bescheinigung:2026:versicherung muster ag",
-          "schluessel": "bescheinigung:2026:versicherung muster ag",
-          "text": "Versicherung Muster AG: 2 Beiträge 2026 gebucht. Die Beitragsbescheinigung kommt meist Anfang 2027 – dann als Fall erfassen.",
-          "ton": "info",
-          "vorlage": {
-            "art": "versicherung",
-            "aussteller": "Versicherung Muster AG",
-            "beschreibung": "Beitragsbescheinigung 2026",
-            "betrag": "",
-            "datum": "",
-            "id": null,
-            "jahr": "2026",
-            "person_id": 2,
-            "rechnung": "",
-            "zahlung": "ohne"
-          }
-        }
-      ],
-      "summen": [
-        {
-          "anzahl": "1 Fall",
-          "art": "handwerker",
-          "formular": "Anlage Haushaltsnahe Aufwendungen",
-          "kennzahl": {
-            "betrag": {
-              "cent": 0,
-              "negativ": false,
-              "text": "0,00 €"
-            },
-            "rechenweg": [],
-            "schluessel": "steuermappe:2:2026:handwerker",
-            "titel": "Handwerkerleistungen (nur Arbeitskosten)",
-            "untertitel": "Anlage Haushaltsnahe Aufwendungen · vorläufig: 1 Fall ohne Betrag nicht mitgezählt"
-          },
-          "vorlaeufig": "vorläufig"
-        },
-        {
-          "anzahl": "1 Fall",
-          "art": "spende",
-          "formular": "Anlage Sonderausgaben",
-          "kennzahl": {
-            "betrag": {
-              "cent": 5000,
-              "negativ": false,
-              "text": "50,00 €"
-            },
-            "rechenweg": [
-              {
-                "betrag": {
-                  "cent": 5000,
-                  "negativ": false,
-                  "text": "50,00 €"
-                },
-                "text": "12.05.2026 · Tierheim Beispielstadt e. V."
-              }
-            ],
-            "schluessel": "steuermappe:2:2026:spende",
-            "titel": "Zuwendungen (Spenden und Mitgliedsbeiträge)",
-            "untertitel": "Anlage Sonderausgaben"
-          },
-          "vorlaeufig": null
-        },
-        {
-          "anzahl": "1 Fall",
-          "art": "versicherung",
-          "formular": "Anlage Vorsorgeaufwand",
-          "kennzahl": {
-            "betrag": {
-              "cent": 62400,
-              "negativ": false,
-              "text": "624,00 €"
-            },
-            "rechenweg": [
-              {
-                "betrag": {
-                  "cent": 62400,
-                  "negativ": false,
-                  "text": "624,00 €"
-                },
-                "text": "02.11.2026 · Vorsorge Beispiel Versicherung a. G."
-              }
-            ],
-            "schluessel": "steuermappe:2:2026:versicherung",
-            "titel": "Versicherungsbeiträge laut Bescheinigung",
-            "untertitel": "Anlage Vorsorgeaufwand"
-          },
-          "vorlaeufig": null
-        }
-      ],
-      "titel": "Steuermappe Lena 2026",
-      "vorschlaege": [],
-      "zaehler": [
-        {
-          "schluessel": "steuermappe:2:2026:faelle",
-          "titel": "Fälle 2026",
-          "ton": "neutral",
-          "unter": "2 vollständig",
-          "wert": "3"
-        },
-        {
-          "schluessel": "steuermappe:2:2026:offen",
-          "titel": "Angaben fehlen",
-          "ton": "achtung",
-          "unter": "siehe Prüfliste",
-          "wert": "1"
-        },
-        {
-          "schluessel": "steuermappe:2:2026:vorschlaege",
-          "titel": "Vielleicht steuerlich?",
-          "ton": "neutral",
-          "unter": "0 Buchungen zu prüfen",
-          "wert": "0"
-        }
-      ]
-    }
-  },
-  "steuermappe_faelle": {
-    "1": {
-      "angaben": [
-        {
-          "name": "Steuermappe",
-          "wert": "Tom 2026"
-        },
-        {
-          "name": "Art",
-          "wert": "Handwerkerleistungen"
-        },
-        {
-          "name": "In WISO",
-          "wert": "Anlage Haushaltsnahe Aufwendungen · Handwerkerleistungen (nur Arbeitskosten)"
-        },
-        {
-          "name": "Datum",
-          "wert": "24.11.2026"
-        },
-        {
-          "name": "Aussteller",
-          "wert": "Elektro Brandt GmbH"
-        },
-        {
-          "name": "Beschreibung",
-          "wert": "Austausch Sicherungskasten"
-        },
-        {
-          "name": "Rechnungsbetrag",
-          "wert": "480,00 €"
-        },
-        {
-          "name": "Zählt (Arbeitskosten)",
-          "wert": "180,00 €"
-        }
-      ],
-      "art_hinweis": "Es zählen nur Arbeits-, Fahrt- und Maschinenkosten laut Rechnung, kein Material. Bezahlt per Überweisung.",
-      "beleg_auswahl": [
-        {
-          "text": "Rechnung Druckerei Nordlicht.pdf · 29.11.2026",
-          "wert": "dokument:3"
-        },
-        {
-          "text": "Garantieschein Wasserkocher.pdf · 27.11.2026",
-          "wert": "dokument:2"
-        }
-      ],
-      "beleg_papier": false,
-      "belege": [],
-      "eingabe": {
-        "art": "handwerker",
-        "aussteller": "Elektro Brandt GmbH",
-        "beschreibung": "Austausch Sicherungskasten",
-        "betrag": "180,00",
-        "datum": "24.11.2026",
-        "id": 1,
-        "jahr": "2026",
-        "person_id": 1,
-        "rechnung": "480,00",
-        "zahlung": "bank"
-      },
-      "id": 1,
-      "jahr": 2026,
-      "nur_lesen": false,
-      "person_id": 1,
-      "pruefpunkte": [
-        {
-          "fall_id": 1,
-          "nicht_steuerlich": null,
-          "schluessel": "fall:1:beleg",
-          "text": "„Elektro Brandt GmbH“: Es fehlt die Rechnung. In den Eingang legen und hier anhängen – oder „Beleg liegt auf Papier vor“ ankreuzen.",
-          "ton": "achtung",
-          "vorlage": null
-        }
-      ],
-      "status": {
-        "text": "Rechnung fehlt",
-        "ton": "achtung"
-      },
-      "titel": "Elektro Brandt GmbH",
-      "zahlung": {
-        "auswahl": [],
-        "sprung_text": "Zahlung 24.11.",
-        "text": "Überweisung vom 24.11.2026 · −480,00 € · Gemeinschaftskonto",
-        "umsatz_id": 56,
-        "vorschlaege": [],
-        "weitere": [
-          {
-            "text": "Bar bezahlt",
-            "wert": "bar"
-          },
-          {
-            "text": "Ohne Bankbewegung",
-            "wert": "ohne"
-          },
-          {
-            "text": "Zuordnung lösen",
-            "wert": "offen"
-          }
-        ]
-      }
-    },
-    "2": {
-      "angaben": [
-        {
-          "name": "Steuermappe",
-          "wert": "Tom 2026"
-        },
-        {
-          "name": "Art",
-          "wert": "Arbeitsmittel"
-        },
-        {
-          "name": "In WISO",
-          "wert": "Anlage N · Werbungskosten · Arbeitsmittel"
-        },
-        {
-          "name": "Datum",
-          "wert": "17.10.2026"
-        },
-        {
-          "name": "Aussteller",
-          "wert": "Buchhandlung Beispiel"
-        },
-        {
-          "name": "Beschreibung",
-          "wert": "Fachbücher für den Beruf"
-        },
-        {
-          "name": "Zählt",
-          "wert": "96,47 €"
-        }
-      ],
-      "art_hinweis": "Dinge, die überwiegend für den Beruf genutzt werden, zum Beispiel Fachbücher oder Werkzeug.",
-      "beleg_auswahl": [
-        {
-          "text": "Rechnung Druckerei Nordlicht.pdf · 29.11.2026",
-          "wert": "dokument:3"
-        },
-        {
-          "text": "Garantieschein Wasserkocher.pdf · 27.11.2026",
-          "wert": "dokument:2"
-        }
-      ],
-      "beleg_papier": true,
-      "belege": [],
-      "eingabe": {
-        "art": "arbeitsmittel",
-        "aussteller": "Buchhandlung Beispiel",
-        "beschreibung": "Fachbücher für den Beruf",
-        "betrag": "96,47",
-        "datum": "17.10.2026",
-        "id": 2,
-        "jahr": "2026",
-        "person_id": 1,
-        "rechnung": "",
-        "zahlung": "bank"
-      },
-      "id": 2,
-      "jahr": 2026,
-      "nur_lesen": false,
-      "person_id": 1,
-      "pruefpunkte": [],
-      "status": {
-        "text": "vollständig",
-        "ton": "gut"
-      },
-      "titel": "Buchhandlung Beispiel",
-      "zahlung": {
-        "auswahl": [],
-        "sprung_text": "Zahlung 17.10.",
-        "text": "Überweisung vom 17.10.2026 · −96,47 € · Kreditkarte",
-        "umsatz_id": 35,
-        "vorschlaege": [],
-        "weitere": [
-          {
-            "text": "Bar bezahlt",
-            "wert": "bar"
-          },
-          {
-            "text": "Ohne Bankbewegung",
-            "wert": "ohne"
-          },
-          {
-            "text": "Zuordnung lösen",
-            "wert": "offen"
-          }
-        ]
-      }
-    },
-    "3": {
-      "angaben": [
-        {
-          "name": "Steuermappe",
-          "wert": "Lena 2026"
-        },
-        {
-          "name": "Art",
-          "wert": "Spenden und Mitgliedsbeiträge"
-        },
-        {
-          "name": "In WISO",
-          "wert": "Anlage Sonderausgaben · Zuwendungen (Spenden und Mitgliedsbeiträge)"
-        },
-        {
-          "name": "Datum",
-          "wert": "12.05.2026"
-        },
-        {
-          "name": "Aussteller",
-          "wert": "Tierheim Beispielstadt e. V."
-        },
-        {
-          "name": "Beschreibung",
-          "wert": "Spende beim Sommerfest"
-        },
-        {
-          "name": "Zählt",
-          "wert": "50,00 €"
-        }
-      ],
-      "art_hinweis": "Beleg ist die Zuwendungsbestätigung; bei kleinen Spenden genügt oft der Kontoauszug (Grenze in den Einstellungen).",
-      "beleg_auswahl": [
-        {
-          "text": "Rechnung Druckerei Nordlicht.pdf · 29.11.2026",
-          "wert": "dokument:3"
-        },
-        {
-          "text": "Garantieschein Wasserkocher.pdf · 27.11.2026",
-          "wert": "dokument:2"
-        }
-      ],
-      "beleg_papier": true,
-      "belege": [],
-      "eingabe": {
-        "art": "spende",
-        "aussteller": "Tierheim Beispielstadt e. V.",
-        "beschreibung": "Spende beim Sommerfest",
-        "betrag": "50,00",
-        "datum": "12.05.2026",
-        "id": 3,
-        "jahr": "2026",
-        "person_id": 2,
-        "rechnung": "",
-        "zahlung": "bar"
-      },
-      "id": 3,
-      "jahr": 2026,
-      "nur_lesen": false,
-      "person_id": 2,
-      "pruefpunkte": [],
-      "status": {
-        "text": "vollständig",
-        "ton": "gut"
-      },
-      "titel": "Tierheim Beispielstadt e. V.",
-      "zahlung": {
-        "auswahl": [
-          {
-            "text": "30.11.2026 · Bäckerei Krume · −4,80 € · Gemeinschaftskonto",
-            "wert": "umsatz:60"
-          },
-          {
-            "text": "29.11.2026 · Tankstelle Nord · −62,40 € · Girokonto Lena",
-            "wert": "umsatz:74"
-          },
-          {
-            "text": "28.11.2026 · Kinderflohmarkt · −61,00 € · Bargeld",
-            "wert": "umsatz:86"
-          },
-          {
-            "text": "28.11.2026 · REWE Markt · −54,12 € · Gemeinschaftskonto",
-            "wert": "umsatz:59"
-          },
-          {
-            "text": "26.11.2026 · Fitnessstudio Hafenkante · −29,90 € · Gemeinschaftskonto",
-            "wert": "umsatz:57"
-          },
-          {
-            "text": "25.11.2026 · Mobilfunk Anbieter · −44,99 € · Girokonto Tom",
-            "wert": "umsatz:68"
-          },
-          {
-            "text": "24.11.2026 · Bäckerei Krume · −6,40 € · Bargeld",
-            "wert": "umsatz:85"
-          },
-          {
-            "text": "23.11.2026 · Tankstelle Nord · −74,91 € · Girokonto Tom",
-            "wert": "umsatz:67"
-          },
-          {
-            "text": "21.11.2026 · Wochenmarkt · −48,60 € · Bargeld",
-            "wert": "umsatz:84"
-          },
-          {
-            "text": "21.11.2026 · Stadtwerke · −96,00 € · Gemeinschaftskonto",
-            "wert": "umsatz:54"
-          },
-          {
-            "text": "20.11.2026 · Onlineshop · −39,95 € · Kreditkarte",
-            "wert": "umsatz:79"
-          },
-          {
-            "text": "20.11.2026 · Spielwaren Beispiel · −330,00 € · Girokonto Tom",
-            "wert": "umsatz:66"
-          },
-          {
-            "text": "19.11.2026 · Kinderkleidung Beispiel · −120,00 € · Girokonto Lena",
-            "wert": "umsatz:73"
-          },
-          {
-            "text": "18.11.2026 · REWE Markt · −261,40 € · Gemeinschaftskonto",
-            "wert": "umsatz:53"
-          },
-          {
-            "text": "15.11.2026 · Restaurant Am Markt · −100,00 € · Kreditkarte",
-            "wert": "umsatz:78"
-          },
-          {
-            "text": "14.11.2026 · Wochenmarkt · −49,30 € · Bargeld",
-            "wert": "umsatz:83"
-          },
-          {
-            "text": "14.11.2026 · Kino und Essen · −46,00 € · Girokonto Tom",
-            "wert": "umsatz:65"
-          },
-          {
-            "text": "13.11.2026 · Drogerie Beispiel · −127,00 € · Gemeinschaftskonto",
-            "wert": "umsatz:52"
-          },
-          {
-            "text": "12.11.2026 · Drogerie Beispiel · −80,55 € · Girokonto Lena",
-            "wert": "umsatz:71"
-          },
-          {
-            "text": "11.11.2026 · REWE Markt · −213,10 € · Gemeinschaftskonto",
-            "wert": "umsatz:51"
-          },
-          {
-            "text": "09.11.2026 · Tankstelle Nord · −81,30 € · Girokonto Tom",
-            "wert": "umsatz:64"
-          },
-          {
-            "text": "08.11.2026 · Onlineshop · −178,27 € · Kreditkarte",
-            "wert": "umsatz:77"
-          },
-          {
-            "text": "07.11.2026 · Wochenmarkt · −51,00 € · Bargeld",
-            "wert": "umsatz:82"
-          },
-          {
-            "text": "04.11.2026 · REWE Markt · −248,55 € · Gemeinschaftskonto",
-            "wert": "umsatz:48"
-          },
-          {
-            "text": "03.11.2026 · Bäckerei Krume · −5,90 € · Bargeld",
-            "wert": "umsatz:80"
-          },
-          {
-            "text": "02.11.2026 · Kita Sonnenschein · −470,20 € · Girokonto Tom",
-            "wert": "umsatz:63"
-          },
-          {
-            "text": "01.11.2026 · Autobank Muster · −289,00 € · Girokonto Tom",
-            "wert": "umsatz:62"
-          },
-          {
-            "text": "01.11.2026 · Versicherung Muster AG · −186,40 € · Gemeinschaftskonto",
-            "wert": "umsatz:47"
-          },
-          {
-            "text": "01.11.2026 · Hausverwaltung Beispiel · −1.240,00 € · Gemeinschaftskonto",
-            "wert": "umsatz:46"
-          },
-          {
-            "text": "30.10.2026 · Sportverein Beispiel · −160,00 € · Girokonto Tom",
-            "wert": "umsatz:25"
-          },
-          {
-            "text": "30.10.2026 · Zeitung digital · −46,99 € · Gemeinschaftskonto",
-            "wert": "umsatz:16"
-          },
-          {
-            "text": "29.10.2026 · Friseur · −88,00 € · Bargeld",
-            "wert": "umsatz:43"
-          },
-          {
-            "text": "26.10.2026 · Tankstelle Nord · −76,00 € · Girokonto Tom",
-            "wert": "umsatz:23"
-          },
-          {
-            "text": "25.10.2026 · Mobilfunk Anbieter · −39,99 € · Girokonto Tom",
-            "wert": "umsatz:22"
-          },
-          {
-            "text": "25.10.2026 · REWE Markt · −246,12 € · Gemeinschaftskonto",
-            "wert": "umsatz:14"
-          },
-          {
-            "text": "24.10.2026 · Wochenmarkt · −52,00 € · Bargeld",
-            "wert": "umsatz:42"
-          },
-          {
-            "text": "23.10.2026 · Restaurant Am Markt · −80,00 € · Kreditkarte",
-            "wert": "umsatz:36"
-          },
-          {
-            "text": "21.10.2026 · Stadtwerke · −96,00 € · Gemeinschaftskonto",
-            "wert": "umsatz:12"
-          },
-          {
-            "text": "19.10.2026 · Kino und Essen · −120,00 € · Girokonto Tom",
-            "wert": "umsatz:21"
-          },
-          {
-            "text": "18.10.2026 · Eisdiele · −11,80 € · Bargeld",
-            "wert": "umsatz:41"
-          },
-          {
-            "text": "18.10.2026 · REWE Markt · −312,77 € · Gemeinschaftskonto",
-            "wert": "umsatz:11"
-          },
-          {
-            "text": "17.10.2026 · Bäckerei Krume · −7,20 € · Bargeld",
-            "wert": "umsatz:40"
-          },
-          {
-            "text": "16.10.2026 · Schuhhaus Beispiel · −100,00 € · Girokonto Lena",
-            "wert": "umsatz:29"
-          },
-          {
-            "text": "14.10.2026 · Drogerie Beispiel · −91,30 € · Gemeinschaftskonto",
-            "wert": "umsatz:10"
-          },
-          {
-            "text": "12.10.2026 · Tankstelle Nord · −84,96 € · Girokonto Tom",
-            "wert": "umsatz:20"
-          },
-          {
-            "text": "11.10.2026 · REWE Markt · −281,45 € · Gemeinschaftskonto",
-            "wert": "umsatz:9"
-          },
-          {
-            "text": "10.10.2026 · Wochenmarkt · −45,90 € · Bargeld",
-            "wert": "umsatz:39"
-          },
-          {
-            "text": "09.10.2026 · Onlineshop · −120,00 € · Kreditkarte",
-            "wert": "umsatz:34"
-          },
-          {
-            "text": "08.10.2026 · Drogerie Beispiel · −69,30 € · Girokonto Lena",
-            "wert": "umsatz:27"
-          },
-          {
-            "text": "04.10.2026 · REWE Markt · −234,88 € · Gemeinschaftskonto",
-            "wert": "umsatz:5"
-          },
-          {
-            "text": "03.10.2026 · Bäckerei Krume · −6,40 € · Bargeld",
-            "wert": "umsatz:37"
-          },
-          {
-            "text": "02.10.2026 · Kita Sonnenschein · −470,20 € · Girokonto Tom",
-            "wert": "umsatz:19"
-          },
-          {
-            "text": "01.10.2026 · Autobank Muster · −289,00 € · Girokonto Tom",
-            "wert": "umsatz:18"
-          },
-          {
-            "text": "01.10.2026 · Versicherung Muster AG · −186,40 € · Gemeinschaftskonto",
-            "wert": "umsatz:4"
-          },
-          {
-            "text": "01.10.2026 · Hausverwaltung Beispiel · −1.240,00 € · Gemeinschaftskonto",
-            "wert": "umsatz:3"
-          }
-        ],
-        "sprung_text": null,
-        "text": "Bar bezahlt.",
-        "umsatz_id": null,
-        "vorschlaege": [],
-        "weitere": [
-          {
-            "text": "Ohne Bankbewegung",
-            "wert": "ohne"
-          },
-          {
-            "text": "Wartet auf Zahlung",
-            "wert": "offen"
-          }
-        ]
-      }
-    },
-    "4": {
-      "angaben": [
-        {
-          "name": "Steuermappe",
-          "wert": "Lena 2026"
-        },
-        {
-          "name": "Art",
-          "wert": "Versicherungen"
-        },
-        {
-          "name": "In WISO",
-          "wert": "Anlage Vorsorgeaufwand · Versicherungsbeiträge laut Bescheinigung"
-        },
-        {
-          "name": "Datum",
-          "wert": "02.11.2026"
-        },
-        {
-          "name": "Aussteller",
-          "wert": "Vorsorge Beispiel Versicherung a. G."
-        },
-        {
-          "name": "Beschreibung",
-          "wert": "Beitragsbescheinigung Berufsunfähigkeit 2026"
-        },
-        {
-          "name": "Zählt",
-          "wert": "624,00 €"
-        }
-      ],
-      "art_hinweis": "Beträge aus der Beitragsbescheinigung der Versicherung übernehmen; sie kommt meist Anfang des Folgejahres.",
-      "beleg_auswahl": [
-        {
-          "text": "Rechnung Druckerei Nordlicht.pdf · 29.11.2026",
-          "wert": "dokument:3"
-        },
-        {
-          "text": "Garantieschein Wasserkocher.pdf · 27.11.2026",
-          "wert": "dokument:2"
-        }
-      ],
-      "beleg_papier": true,
-      "belege": [],
-      "eingabe": {
-        "art": "versicherung",
-        "aussteller": "Vorsorge Beispiel Versicherung a. G.",
-        "beschreibung": "Beitragsbescheinigung Berufsunfähigkeit 2026",
-        "betrag": "624,00",
-        "datum": "02.11.2026",
-        "id": 4,
-        "jahr": "2026",
-        "person_id": 2,
-        "rechnung": "",
-        "zahlung": "ohne"
-      },
-      "id": 4,
-      "jahr": 2026,
-      "nur_lesen": false,
-      "person_id": 2,
-      "pruefpunkte": [],
-      "status": {
-        "text": "vollständig",
-        "ton": "gut"
-      },
-      "titel": "Vorsorge Beispiel Versicherung a. G.",
-      "zahlung": {
-        "auswahl": [
-          {
-            "text": "01.11.2026 · Versicherung Muster AG · −186,40 € · Gemeinschaftskonto (passt)",
-            "wert": "umsatz:47"
-          },
-          {
-            "text": "01.10.2026 · Versicherung Muster AG · −186,40 € · Gemeinschaftskonto (passt)",
-            "wert": "umsatz:4"
-          },
-          {
-            "text": "30.11.2026 · Bäckerei Krume · −4,80 € · Gemeinschaftskonto",
-            "wert": "umsatz:60"
-          },
-          {
-            "text": "29.11.2026 · Tankstelle Nord · −62,40 € · Girokonto Lena",
-            "wert": "umsatz:74"
-          },
-          {
-            "text": "28.11.2026 · Kinderflohmarkt · −61,00 € · Bargeld",
-            "wert": "umsatz:86"
-          },
-          {
-            "text": "28.11.2026 · REWE Markt · −54,12 € · Gemeinschaftskonto",
-            "wert": "umsatz:59"
-          },
-          {
-            "text": "26.11.2026 · Fitnessstudio Hafenkante · −29,90 € · Gemeinschaftskonto",
-            "wert": "umsatz:57"
-          },
-          {
-            "text": "25.11.2026 · Mobilfunk Anbieter · −44,99 € · Girokonto Tom",
-            "wert": "umsatz:68"
-          },
-          {
-            "text": "24.11.2026 · Bäckerei Krume · −6,40 € · Bargeld",
-            "wert": "umsatz:85"
-          },
-          {
-            "text": "23.11.2026 · Tankstelle Nord · −74,91 € · Girokonto Tom",
-            "wert": "umsatz:67"
-          },
-          {
-            "text": "21.11.2026 · Wochenmarkt · −48,60 € · Bargeld",
-            "wert": "umsatz:84"
-          },
-          {
-            "text": "21.11.2026 · Stadtwerke · −96,00 € · Gemeinschaftskonto",
-            "wert": "umsatz:54"
-          },
-          {
-            "text": "20.11.2026 · Onlineshop · −39,95 € · Kreditkarte",
-            "wert": "umsatz:79"
-          },
-          {
-            "text": "20.11.2026 · Spielwaren Beispiel · −330,00 € · Girokonto Tom",
-            "wert": "umsatz:66"
-          },
-          {
-            "text": "19.11.2026 · Kinderkleidung Beispiel · −120,00 € · Girokonto Lena",
-            "wert": "umsatz:73"
-          },
-          {
-            "text": "18.11.2026 · REWE Markt · −261,40 € · Gemeinschaftskonto",
-            "wert": "umsatz:53"
-          },
-          {
-            "text": "15.11.2026 · Restaurant Am Markt · −100,00 € · Kreditkarte",
-            "wert": "umsatz:78"
-          },
-          {
-            "text": "14.11.2026 · Wochenmarkt · −49,30 € · Bargeld",
-            "wert": "umsatz:83"
-          },
-          {
-            "text": "14.11.2026 · Kino und Essen · −46,00 € · Girokonto Tom",
-            "wert": "umsatz:65"
-          },
-          {
-            "text": "13.11.2026 · Drogerie Beispiel · −127,00 € · Gemeinschaftskonto",
-            "wert": "umsatz:52"
-          },
-          {
-            "text": "12.11.2026 · Drogerie Beispiel · −80,55 € · Girokonto Lena",
-            "wert": "umsatz:71"
-          },
-          {
-            "text": "11.11.2026 · REWE Markt · −213,10 € · Gemeinschaftskonto",
-            "wert": "umsatz:51"
-          },
-          {
-            "text": "09.11.2026 · Tankstelle Nord · −81,30 € · Girokonto Tom",
-            "wert": "umsatz:64"
-          },
-          {
-            "text": "08.11.2026 · Onlineshop · −178,27 € · Kreditkarte",
-            "wert": "umsatz:77"
-          },
-          {
-            "text": "07.11.2026 · Wochenmarkt · −51,00 € · Bargeld",
-            "wert": "umsatz:82"
-          },
-          {
-            "text": "04.11.2026 · REWE Markt · −248,55 € · Gemeinschaftskonto",
-            "wert": "umsatz:48"
-          },
-          {
-            "text": "03.11.2026 · Bäckerei Krume · −5,90 € · Bargeld",
-            "wert": "umsatz:80"
-          },
-          {
-            "text": "02.11.2026 · Kita Sonnenschein · −470,20 € · Girokonto Tom",
-            "wert": "umsatz:63"
-          },
-          {
-            "text": "01.11.2026 · Autobank Muster · −289,00 € · Girokonto Tom",
-            "wert": "umsatz:62"
-          },
-          {
-            "text": "01.11.2026 · Hausverwaltung Beispiel · −1.240,00 € · Gemeinschaftskonto",
-            "wert": "umsatz:46"
-          },
-          {
-            "text": "30.10.2026 · Sportverein Beispiel · −160,00 € · Girokonto Tom",
-            "wert": "umsatz:25"
-          },
-          {
-            "text": "30.10.2026 · Zeitung digital · −46,99 € · Gemeinschaftskonto",
-            "wert": "umsatz:16"
-          },
-          {
-            "text": "29.10.2026 · Friseur · −88,00 € · Bargeld",
-            "wert": "umsatz:43"
-          },
-          {
-            "text": "26.10.2026 · Tankstelle Nord · −76,00 € · Girokonto Tom",
-            "wert": "umsatz:23"
-          },
-          {
-            "text": "25.10.2026 · Mobilfunk Anbieter · −39,99 € · Girokonto Tom",
-            "wert": "umsatz:22"
-          },
-          {
-            "text": "25.10.2026 · REWE Markt · −246,12 € · Gemeinschaftskonto",
-            "wert": "umsatz:14"
-          },
-          {
-            "text": "24.10.2026 · Wochenmarkt · −52,00 € · Bargeld",
-            "wert": "umsatz:42"
-          },
-          {
-            "text": "23.10.2026 · Restaurant Am Markt · −80,00 € · Kreditkarte",
-            "wert": "umsatz:36"
-          },
-          {
-            "text": "21.10.2026 · Stadtwerke · −96,00 € · Gemeinschaftskonto",
-            "wert": "umsatz:12"
-          },
-          {
-            "text": "19.10.2026 · Kino und Essen · −120,00 € · Girokonto Tom",
-            "wert": "umsatz:21"
-          },
-          {
-            "text": "18.10.2026 · Eisdiele · −11,80 € · Bargeld",
-            "wert": "umsatz:41"
-          },
-          {
-            "text": "18.10.2026 · REWE Markt · −312,77 € · Gemeinschaftskonto",
-            "wert": "umsatz:11"
-          },
-          {
-            "text": "17.10.2026 · Bäckerei Krume · −7,20 € · Bargeld",
-            "wert": "umsatz:40"
-          },
-          {
-            "text": "16.10.2026 · Schuhhaus Beispiel · −100,00 € · Girokonto Lena",
-            "wert": "umsatz:29"
-          },
-          {
-            "text": "14.10.2026 · Drogerie Beispiel · −91,30 € · Gemeinschaftskonto",
-            "wert": "umsatz:10"
-          },
-          {
-            "text": "12.10.2026 · Tankstelle Nord · −84,96 € · Girokonto Tom",
-            "wert": "umsatz:20"
-          },
-          {
-            "text": "11.10.2026 · REWE Markt · −281,45 € · Gemeinschaftskonto",
-            "wert": "umsatz:9"
-          },
-          {
-            "text": "10.10.2026 · Wochenmarkt · −45,90 € · Bargeld",
-            "wert": "umsatz:39"
-          },
-          {
-            "text": "09.10.2026 · Onlineshop · −120,00 € · Kreditkarte",
-            "wert": "umsatz:34"
-          },
-          {
-            "text": "08.10.2026 · Drogerie Beispiel · −69,30 € · Girokonto Lena",
-            "wert": "umsatz:27"
-          },
-          {
-            "text": "04.10.2026 · REWE Markt · −234,88 € · Gemeinschaftskonto",
-            "wert": "umsatz:5"
-          },
-          {
-            "text": "03.10.2026 · Bäckerei Krume · −6,40 € · Bargeld",
-            "wert": "umsatz:37"
-          },
-          {
-            "text": "02.10.2026 · Kita Sonnenschein · −470,20 € · Girokonto Tom",
-            "wert": "umsatz:19"
-          },
-          {
-            "text": "01.10.2026 · Autobank Muster · −289,00 € · Girokonto Tom",
-            "wert": "umsatz:18"
-          },
-          {
-            "text": "01.10.2026 · Hausverwaltung Beispiel · −1.240,00 € · Gemeinschaftskonto",
-            "wert": "umsatz:3"
-          }
-        ],
-        "sprung_text": null,
-        "text": "Ohne Bankbewegung (Bescheinigung oder anders bezahlt).",
-        "umsatz_id": null,
-        "vorschlaege": [],
-        "weitere": [
-          {
-            "text": "Bar bezahlt",
-            "wert": "bar"
-          },
-          {
-            "text": "Wartet auf Zahlung",
-            "wert": "offen"
-          }
-        ]
-      }
-    },
-    "5": {
-      "angaben": [
-        {
-          "name": "Steuermappe",
-          "wert": "Lena 2026"
-        },
-        {
-          "name": "Art",
-          "wert": "Handwerkerleistungen"
-        },
-        {
-          "name": "In WISO",
-          "wert": "Anlage Haushaltsnahe Aufwendungen · Handwerkerleistungen (nur Arbeitskosten)"
-        },
-        {
-          "name": "Datum",
-          "wert": "12.03.2026"
-        },
-        {
-          "name": "Aussteller",
-          "wert": "Schornsteinfeger Beispiel"
-        },
-        {
-          "name": "Beschreibung",
-          "wert": "Kehren und Messen"
-        },
-        {
-          "name": "Rechnungsbetrag",
-          "wert": "98,50 €"
-        },
-        {
-          "name": "Zählt (Arbeitskosten)",
-          "wert": "fehlt – wird nicht geschätzt"
-        }
-      ],
-      "art_hinweis": "Es zählen nur Arbeits-, Fahrt- und Maschinenkosten laut Rechnung, kein Material. Bezahlt per Überweisung.",
-      "beleg_auswahl": [
-        {
-          "text": "Rechnung Druckerei Nordlicht.pdf · 29.11.2026",
-          "wert": "dokument:3"
-        },
-        {
-          "text": "Garantieschein Wasserkocher.pdf · 27.11.2026",
-          "wert": "dokument:2"
-        }
-      ],
-      "beleg_papier": true,
-      "belege": [],
-      "eingabe": {
-        "art": "handwerker",
-        "aussteller": "Schornsteinfeger Beispiel",
-        "beschreibung": "Kehren und Messen",
-        "betrag": "",
-        "datum": "12.03.2026",
-        "id": 5,
-        "jahr": "2026",
-        "person_id": 2,
-        "rechnung": "98,50",
-        "zahlung": "bar"
-      },
-      "id": 5,
-      "jahr": 2026,
-      "nur_lesen": false,
-      "person_id": 2,
-      "pruefpunkte": [
-        {
-          "fall_id": 5,
-          "nicht_steuerlich": null,
-          "schluessel": "fall:5:arbeitskosten",
-          "text": "„Schornsteinfeger Beispiel“: Arbeitskosten fehlen. Es zählt nur der Arbeitsanteil laut Rechnung – bitte von der Rechnung übernehmen. Geschätzt wird nichts.",
-          "ton": "achtung",
-          "vorlage": null
-        },
-        {
-          "fall_id": 5,
-          "nicht_steuerlich": null,
-          "schluessel": "fall:5:bar",
-          "text": "„Schornsteinfeger Beispiel“ wurde bar bezahlt. Für Handwerkerleistungen erkennt das Finanzamt in der Regel nur Überweisungen an. Bitte selbst prüfen – das Programm entscheidet das nicht.",
-          "ton": "info",
-          "vorlage": null
-        }
-      ],
-      "status": {
-        "text": "Arbeitskosten fehlen",
-        "ton": "achtung"
-      },
-      "titel": "Schornsteinfeger Beispiel",
-      "zahlung": {
-        "auswahl": [
-          {
-            "text": "30.11.2026 · Bäckerei Krume · −4,80 € · Gemeinschaftskonto",
-            "wert": "umsatz:60"
-          },
-          {
-            "text": "29.11.2026 · Tankstelle Nord · −62,40 € · Girokonto Lena",
-            "wert": "umsatz:74"
-          },
-          {
-            "text": "28.11.2026 · Kinderflohmarkt · −61,00 € · Bargeld",
-            "wert": "umsatz:86"
-          },
-          {
-            "text": "28.11.2026 · REWE Markt · −54,12 € · Gemeinschaftskonto",
-            "wert": "umsatz:59"
-          },
-          {
-            "text": "26.11.2026 · Fitnessstudio Hafenkante · −29,90 € · Gemeinschaftskonto",
-            "wert": "umsatz:57"
-          },
-          {
-            "text": "25.11.2026 · Mobilfunk Anbieter · −44,99 € · Girokonto Tom",
-            "wert": "umsatz:68"
-          },
-          {
-            "text": "24.11.2026 · Bäckerei Krume · −6,40 € · Bargeld",
-            "wert": "umsatz:85"
-          },
-          {
-            "text": "23.11.2026 · Tankstelle Nord · −74,91 € · Girokonto Tom",
-            "wert": "umsatz:67"
-          },
-          {
-            "text": "21.11.2026 · Wochenmarkt · −48,60 € · Bargeld",
-            "wert": "umsatz:84"
-          },
-          {
-            "text": "21.11.2026 · Stadtwerke · −96,00 € · Gemeinschaftskonto",
-            "wert": "umsatz:54"
-          },
-          {
-            "text": "20.11.2026 · Onlineshop · −39,95 € · Kreditkarte",
-            "wert": "umsatz:79"
-          },
-          {
-            "text": "20.11.2026 · Spielwaren Beispiel · −330,00 € · Girokonto Tom",
-            "wert": "umsatz:66"
-          },
-          {
-            "text": "19.11.2026 · Kinderkleidung Beispiel · −120,00 € · Girokonto Lena",
-            "wert": "umsatz:73"
-          },
-          {
-            "text": "18.11.2026 · REWE Markt · −261,40 € · Gemeinschaftskonto",
-            "wert": "umsatz:53"
-          },
-          {
-            "text": "15.11.2026 · Restaurant Am Markt · −100,00 € · Kreditkarte",
-            "wert": "umsatz:78"
-          },
-          {
-            "text": "14.11.2026 · Wochenmarkt · −49,30 € · Bargeld",
-            "wert": "umsatz:83"
-          },
-          {
-            "text": "14.11.2026 · Kino und Essen · −46,00 € · Girokonto Tom",
-            "wert": "umsatz:65"
-          },
-          {
-            "text": "13.11.2026 · Drogerie Beispiel · −127,00 € · Gemeinschaftskonto",
-            "wert": "umsatz:52"
-          },
-          {
-            "text": "12.11.2026 · Drogerie Beispiel · −80,55 € · Girokonto Lena",
-            "wert": "umsatz:71"
-          },
-          {
-            "text": "11.11.2026 · REWE Markt · −213,10 € · Gemeinschaftskonto",
-            "wert": "umsatz:51"
-          },
-          {
-            "text": "09.11.2026 · Tankstelle Nord · −81,30 € · Girokonto Tom",
-            "wert": "umsatz:64"
-          },
-          {
-            "text": "08.11.2026 · Onlineshop · −178,27 € · Kreditkarte",
-            "wert": "umsatz:77"
-          },
-          {
-            "text": "07.11.2026 · Wochenmarkt · −51,00 € · Bargeld",
-            "wert": "umsatz:82"
-          },
-          {
-            "text": "04.11.2026 · REWE Markt · −248,55 € · Gemeinschaftskonto",
-            "wert": "umsatz:48"
-          },
-          {
-            "text": "03.11.2026 · Bäckerei Krume · −5,90 € · Bargeld",
-            "wert": "umsatz:80"
-          },
-          {
-            "text": "02.11.2026 · Kita Sonnenschein · −470,20 € · Girokonto Tom",
-            "wert": "umsatz:63"
-          },
-          {
-            "text": "01.11.2026 · Autobank Muster · −289,00 € · Girokonto Tom",
-            "wert": "umsatz:62"
-          },
-          {
-            "text": "01.11.2026 · Versicherung Muster AG · −186,40 € · Gemeinschaftskonto",
-            "wert": "umsatz:47"
-          },
-          {
-            "text": "01.11.2026 · Hausverwaltung Beispiel · −1.240,00 € · Gemeinschaftskonto",
-            "wert": "umsatz:46"
-          },
-          {
-            "text": "30.10.2026 · Sportverein Beispiel · −160,00 € · Girokonto Tom",
-            "wert": "umsatz:25"
-          },
-          {
-            "text": "30.10.2026 · Zeitung digital · −46,99 € · Gemeinschaftskonto",
-            "wert": "umsatz:16"
-          },
-          {
-            "text": "29.10.2026 · Friseur · −88,00 € · Bargeld",
-            "wert": "umsatz:43"
-          },
-          {
-            "text": "26.10.2026 · Tankstelle Nord · −76,00 € · Girokonto Tom",
-            "wert": "umsatz:23"
-          },
-          {
-            "text": "25.10.2026 · Mobilfunk Anbieter · −39,99 € · Girokonto Tom",
-            "wert": "umsatz:22"
-          },
-          {
-            "text": "25.10.2026 · REWE Markt · −246,12 € · Gemeinschaftskonto",
-            "wert": "umsatz:14"
-          },
-          {
-            "text": "24.10.2026 · Wochenmarkt · −52,00 € · Bargeld",
-            "wert": "umsatz:42"
-          },
-          {
-            "text": "23.10.2026 · Restaurant Am Markt · −80,00 € · Kreditkarte",
-            "wert": "umsatz:36"
-          },
-          {
-            "text": "21.10.2026 · Stadtwerke · −96,00 € · Gemeinschaftskonto",
-            "wert": "umsatz:12"
-          },
-          {
-            "text": "19.10.2026 · Kino und Essen · −120,00 € · Girokonto Tom",
-            "wert": "umsatz:21"
-          },
-          {
-            "text": "18.10.2026 · Eisdiele · −11,80 € · Bargeld",
-            "wert": "umsatz:41"
-          },
-          {
-            "text": "18.10.2026 · REWE Markt · −312,77 € · Gemeinschaftskonto",
-            "wert": "umsatz:11"
-          },
-          {
-            "text": "17.10.2026 · Bäckerei Krume · −7,20 € · Bargeld",
-            "wert": "umsatz:40"
-          },
-          {
-            "text": "16.10.2026 · Schuhhaus Beispiel · −100,00 € · Girokonto Lena",
-            "wert": "umsatz:29"
-          },
-          {
-            "text": "14.10.2026 · Drogerie Beispiel · −91,30 € · Gemeinschaftskonto",
-            "wert": "umsatz:10"
-          },
-          {
-            "text": "12.10.2026 · Tankstelle Nord · −84,96 € · Girokonto Tom",
-            "wert": "umsatz:20"
-          },
-          {
-            "text": "11.10.2026 · REWE Markt · −281,45 € · Gemeinschaftskonto",
-            "wert": "umsatz:9"
-          },
-          {
-            "text": "10.10.2026 · Wochenmarkt · −45,90 € · Bargeld",
-            "wert": "umsatz:39"
-          },
-          {
-            "text": "09.10.2026 · Onlineshop · −120,00 € · Kreditkarte",
-            "wert": "umsatz:34"
-          },
-          {
-            "text": "08.10.2026 · Drogerie Beispiel · −69,30 € · Girokonto Lena",
-            "wert": "umsatz:27"
-          },
-          {
-            "text": "04.10.2026 · REWE Markt · −234,88 € · Gemeinschaftskonto",
-            "wert": "umsatz:5"
-          },
-          {
-            "text": "03.10.2026 · Bäckerei Krume · −6,40 € · Bargeld",
-            "wert": "umsatz:37"
-          },
-          {
-            "text": "02.10.2026 · Kita Sonnenschein · −470,20 € · Girokonto Tom",
-            "wert": "umsatz:19"
-          },
-          {
-            "text": "01.10.2026 · Autobank Muster · −289,00 € · Girokonto Tom",
-            "wert": "umsatz:18"
-          },
-          {
-            "text": "01.10.2026 · Versicherung Muster AG · −186,40 € · Gemeinschaftskonto",
-            "wert": "umsatz:4"
-          },
-          {
-            "text": "01.10.2026 · Hausverwaltung Beispiel · −1.240,00 € · Gemeinschaftskonto",
-            "wert": "umsatz:3"
-          }
-        ],
-        "sprung_text": null,
-        "text": "Bar bezahlt.",
-        "umsatz_id": null,
-        "vorschlaege": [],
-        "weitere": [
-          {
-            "text": "Ohne Bankbewegung",
-            "wert": "ohne"
-          },
-          {
-            "text": "Wartet auf Zahlung",
-            "wert": "offen"
-          }
-        ]
-      }
-    }
-  },
-  "steuermappe_start": "1:2026",
   "suche_index": [
     {
       "gruppe": "Seiten",

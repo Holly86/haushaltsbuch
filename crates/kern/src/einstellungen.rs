@@ -339,7 +339,34 @@ pub const DEFINITIONEN: &[Definition] = &[
     // ── S2 Betriebe, EÜR, WISO ──
 
     // ── S3 Bankabruf ──
-
+    Definition {
+        schluessel: "fints.erster_abruf_tage",
+        titel: "Bankabruf: beim ersten Mal zurück bis",
+        hinweis: "So viele Tage reicht der erste Abruf eines Kontos zurück (nie vor das Anfangsdatum des Kontos). Viele Banken geben ohne TAN nur 90 Tage heraus.",
+        standard: "90",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "fints.ueberlappung_tage",
+        titel: "Bankabruf: Überlappung",
+        hinweis: "So viele Tage vor dem Ende des letzten Abrufs beginnt der nächste, damit spät gebuchte Umsätze nicht fehlen. Doppelte erkennt das Programm.",
+        standard: "14",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "fints.tan_warten_minuten",
+        titel: "Bankabruf: auf TAN oder Freigabe warten",
+        hinweis: "Minuten, die eine offene Rückfrage der Bank (TAN oder Freigabe in der App) gültig bleibt. Danach wird der Abruf verworfen und die PIN aus dem Speicher gelöscht.",
+        standard: "5",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "fints.zeitlimit_sekunden",
+        titel: "Bankabruf: auf Antwort der Bank warten",
+        hinweis: "Sekunden je Nachricht an die Bank, dann gilt sie als nicht erreichbar.",
+        standard: "60",
+        geheim: false,
+    },
     // ── S4 Paperless und PSD2 ──
 
     // ── S5 Nebenkosten und KI-Aktionen ──
