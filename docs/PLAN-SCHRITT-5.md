@@ -35,5 +35,13 @@ Ziel: die letzten Funktionen aus den Anforderungen, bevor das Programm auf einem
 
 **Nicht ändern** (AP0/AP6): `datei.rs`, `aufgaben.rs`, `eingang.rs`, `dokumente.rs`, `erfassen/zu_erledigen.rs`, `beispiel/mod.rs`, `vorschau_daten/mod.rs`, `vertrag.ts`, `vorschau.ts`, `App.tsx`, `seiten/Eingang.tsx`, Bilder anderer Pakete.
 
-## Ergebnis
-(folgt nach dem Zusammenführen)
+## Ergebnis (01.12.2026)
+
+Alle vier Pakete sind zusammengeführt. Rust-Tests, Clippy, 255 Oberflächentests mit Bildvergleich grün; 238 Befehle zwischen Oberfläche und Kern gegengeprüft.
+
+- **Excel-Exporte** (`.xlsx`) laufen durch dieselben Profile, Zuordnungen, Dubletten- und Saldenprüfung wie CSV; Rechenreste aus Excel werden genaue Cent.
+- **Zählerstand per Foto** im Eingang und beim Zähler („Foto ablesen“), mit Plausibilität, Aufnahmedatum aus dem Foto und Rückfrage, wenn nicht eindeutig.
+- **Beobachteter Ordner** (KI und Automatik › Ordner, Zeile im Eingang): neue Dateien kommen von selbst in den Eingang, der Ordner wird nie verändert.
+- **Kleinigkeiten**: alle Einstellungen an ihrem Ort änderbar (ein Test prüft jede), „Notwendige Budgets“ als Auswahl mit Kategorienamen, „Wirkung messen“ beziffert wegfallende Raten und eingesparte Zinsen bei Sondertilgung, Ablösen und Umschulden.
+
+Offen (braucht den echten PC): Texterkennung echter Zählerfotos, Ordnerdialog und Netzlaufwerk unter Windows, echte Excel-Exporte der eigenen Banken. Die KI bekommt bei Fotos nur den erkannten Text, nicht das Bild.

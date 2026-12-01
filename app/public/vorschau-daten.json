@@ -28343,6 +28343,138 @@
         "titel": "Nebenkosten: Erinnerung vor Ende der Einwandfrist",
         "wert_text": "30 Tage"
       }
+    },
+    "ordner|ordner.abstand_minuten": {
+      "nur_lesen": false,
+      "ort": "KI und Automatik › Ordner",
+      "zeile": {
+        "eingabe": {
+          "art": "zahl",
+          "einheit": "Minuten",
+          "wahl": [],
+          "wert": "5"
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "So oft wird bei geöffnetem Haushalt im Ordner nach neuen Dateien gesehen.",
+        "schluessel": "ordner.abstand_minuten",
+        "standard_text": "5 Minuten",
+        "titel": "Ordner: nachsehen alle",
+        "wert_text": "5 Minuten"
+      }
+    },
+    "ordner|ordner.aktiv": {
+      "nur_lesen": false,
+      "ort": "KI und Automatik › Ordner",
+      "zeile": {
+        "eingabe": {
+          "art": "janein",
+          "einheit": "",
+          "wahl": [
+            {
+              "text": "ja",
+              "wert": "ja"
+            },
+            {
+              "text": "nein",
+              "wert": "nein"
+            }
+          ],
+          "wert": "nein"
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Übernimmt neue Dateien aus einem Ordner (z. B. Fotos vom Handy über OneDrive oder Dropbox, Scans auf einem Netzlaufwerk) von selbst in den Eingang. Im Ordner wird nur gelesen: nichts wird dort geändert, verschoben oder gelöscht. Standard: aus.",
+        "schluessel": "ordner.aktiv",
+        "standard_text": "nein",
+        "titel": "Ordner beobachten",
+        "wert_text": "nein"
+      }
+    },
+    "ordner|ordner.art": {
+      "nur_lesen": false,
+      "ort": "KI und Automatik › Ordner",
+      "zeile": {
+        "eingabe": {
+          "art": "text",
+          "einheit": "",
+          "wahl": [],
+          "wert": ""
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Kennung einer Dokumentart (z. B. kassenbon), wenn in diesem Ordner immer dasselbe landet. Leer: Der Eingang erkennt die Art selbst oder fragt nach.",
+        "schluessel": "ordner.art",
+        "standard_text": "nicht festgelegt",
+        "titel": "Ordner: Art für alle Dateien",
+        "wert_text": "nicht festgelegt"
+      }
+    },
+    "ordner|ordner.melden_nach_tagen": {
+      "nur_lesen": false,
+      "ort": "KI und Automatik › Ordner",
+      "zeile": {
+        "eingabe": {
+          "art": "zahl",
+          "einheit": "Tage",
+          "wahl": [],
+          "wert": "3"
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Ist der Ordner so viele Tage nicht erreichbar (z. B. Netzlaufwerk aus), erscheint ein Hinweis in „Zu erledigen“. Vorher gilt das nicht als Fehler – es wird später nachgeholt.",
+        "schluessel": "ordner.melden_nach_tagen",
+        "standard_text": "3 Tage",
+        "titel": "Ordner: melden nach",
+        "wert_text": "3 Tage"
+      }
+    },
+    "ordner|ordner.pfad": {
+      "nur_lesen": false,
+      "ort": "KI und Automatik › Ordner",
+      "zeile": {
+        "eingabe": {
+          "art": "text",
+          "einheit": "",
+          "wahl": [],
+          "wert": ""
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Der Ordner, in dem neue Dateien gesucht werden – mit vollem Pfad, z. B. der Kamera-Upload von OneDrive oder ein Ordner auf dem Netzlaufwerk.",
+        "schluessel": "ordner.pfad",
+        "standard_text": "nicht festgelegt",
+        "titel": "Beobachteter Ordner",
+        "wert_text": "nicht festgelegt"
+      }
+    },
+    "ordner|ordner.unterordner": {
+      "nur_lesen": false,
+      "ort": "KI und Automatik › Ordner",
+      "zeile": {
+        "eingabe": {
+          "art": "janein",
+          "einheit": "",
+          "wahl": [
+            {
+              "text": "ja",
+              "wert": "ja"
+            },
+            {
+              "text": "nein",
+              "wert": "nein"
+            }
+          ],
+          "wert": "nein"
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Sieht auch in den Unterordnern nach (z. B. wenn die Kamera je Monat einen Ordner anlegt). Standard: nur der Ordner selbst.",
+        "schluessel": "ordner.unterordner",
+        "standard_text": "nein",
+        "titel": "Ordner: Unterordner mitnehmen",
+        "wert_text": "nein"
+      }
     }
   },
   "einstellungen_berechnung": {
@@ -28388,6 +28520,13 @@
         "reiter": "paperless",
         "seite": "ki",
         "titel": "KI und Automatik › Paperless"
+      },
+      {
+        "anzahl_text": "6 Einstellungen",
+        "inhalt": "Ordner beobachten, Beobachteter Ordner, Ordner: nachsehen alle, Ordner: Unterordner mitnehmen, Ordner: Art für alle Dateien, Ordner: melden nach",
+        "reiter": "ordner",
+        "seite": "ki",
+        "titel": "KI und Automatik › Ordner"
       },
       {
         "anzahl_text": "5 Einstellungen",
@@ -28822,6 +28961,21 @@
             "standard_text": "50,00 €",
             "titel": "Energie: Abweichung mindestens",
             "wert_text": "50,00 €"
+          },
+          {
+            "eingabe": {
+              "art": "zahl",
+              "einheit": "mal so hoch wie bisher",
+              "wahl": [],
+              "wert": "5"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "Ein aus einem Foto gelesener Zählerstand wird nur von selbst eingetragen, wenn der Verbrauch je Tag seit der letzten Ablesung höchstens so viel mal so hoch ist wie bisher. Sonst kommt eine Rückfrage mit dem gelesenen Stand als Vorschlag. Mit weniger als zwei früheren Ablesungen gibt es diesen Rahmen nicht.",
+            "schluessel": "energie.foto_hoechstens_fach",
+            "standard_text": "5 mal so hoch wie bisher",
+            "titel": "Zählerfoto: Verbrauch je Tag höchstens",
+            "wert_text": "5 mal so hoch wie bisher"
           }
         ],
         "geaendert_text": "",
@@ -29264,30 +29418,35 @@
         "ablesungen": [
           {
             "datum": "28.11.2026",
+            "foto": null,
             "id": 5,
             "stand": "43.920 kWh",
             "verbrauch": "+ 630 kWh in 58 Tagen"
           },
           {
             "datum": "01.10.2026",
+            "foto": null,
             "id": 4,
             "stand": "43.290 kWh",
             "verbrauch": "+ 590 kWh in 92 Tagen"
           },
           {
             "datum": "01.07.2026",
+            "foto": null,
             "id": 3,
             "stand": "42.700 kWh",
             "verbrauch": "+ 690 kWh in 91 Tagen"
           },
           {
             "datum": "01.04.2026",
+            "foto": null,
             "id": 2,
             "stand": "42.010 kWh",
             "verbrauch": "+ 760 kWh in 90 Tagen"
           },
           {
             "datum": "01.01.2026",
+            "foto": null,
             "id": 1,
             "stand": "41.250 kWh",
             "verbrauch": "erste Ablesung"
@@ -29380,6 +29539,258 @@
         "zeitraum": "Abrechnung 01.01.2026–31.12.2026"
       }
     ]
+  },
+  "energie_foto": {
+    "ansicht": {
+      "arten": [
+        {
+          "text": "Strom",
+          "wert": "strom"
+        },
+        {
+          "text": "Gas",
+          "wert": "gas"
+        },
+        {
+          "text": "Wasser",
+          "wert": "wasser"
+        }
+      ],
+      "grenze": "Ein Hinweis in „Zu erledigen“ erscheint erst ab 15 % der Abschläge und mindestens 50,00 €.",
+      "leer": "Noch kein Zähler. Mit Tarif und zwei Ablesungen rechnet das Programm hoch, was bei der Abrechnung voraussichtlich herauskommt.",
+      "nur_lesen": false,
+      "zaehler": [
+        {
+          "ablesungen": [
+            {
+              "datum": "30.11.2026",
+              "foto": 4,
+              "id": 6,
+              "stand": "43.935,5 kWh",
+              "verbrauch": "+ 15,5 kWh in 2 Tagen"
+            },
+            {
+              "datum": "28.11.2026",
+              "foto": null,
+              "id": 5,
+              "stand": "43.920 kWh",
+              "verbrauch": "+ 630 kWh in 58 Tagen"
+            },
+            {
+              "datum": "01.10.2026",
+              "foto": null,
+              "id": 4,
+              "stand": "43.290 kWh",
+              "verbrauch": "+ 590 kWh in 92 Tagen"
+            },
+            {
+              "datum": "01.07.2026",
+              "foto": null,
+              "id": 3,
+              "stand": "42.700 kWh",
+              "verbrauch": "+ 690 kWh in 91 Tagen"
+            },
+            {
+              "datum": "01.04.2026",
+              "foto": null,
+              "id": 2,
+              "stand": "42.010 kWh",
+              "verbrauch": "+ 760 kWh in 90 Tagen"
+            },
+            {
+              "datum": "01.01.2026",
+              "foto": null,
+              "id": 1,
+              "stand": "41.250 kWh",
+              "verbrauch": "erste Ablesung"
+            }
+          ],
+          "annahmen": [
+            "Verbrauch bisher: 2.685,5 kWh vom 01.01.2026 bis zur Ablesung am 30.11.2026.",
+            "Gleichmäßiger Verbrauch wie zwischen 01.01.2026 und 30.11.2026: etwa 8,1 kWh am Tag – noch 258,066 kWh bis 31.12.2026.",
+            "Jahreszeiten sind nicht berücksichtigt; im Winter liegt der Verbrauch meist höher.",
+            "Abschläge laut Tarif, nicht aus den Buchungen."
+          ],
+          "bewertung": {
+            "text": "im Rahmen (4 %)",
+            "ton": "gut"
+          },
+          "eingabe": {
+            "abrechnung_bis": "31.12.2026",
+            "abrechnung_von": "01.01.2026",
+            "anbieter": "Stadtwerke",
+            "art": "strom",
+            "einheit": "kWh",
+            "id": 1,
+            "name": "Strom Wohnung",
+            "nummer": "1ESY 0012 3456"
+          },
+          "einheit": "kWh",
+          "hinweis": null,
+          "hochrechnung": {
+            "betrag": {
+              "cent": 4806,
+              "negativ": false,
+              "text": "48,06 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": -94194,
+                  "negativ": true,
+                  "text": "−941,94 €"
+                },
+                "text": "Arbeitspreis: 2.943,566 kWh × 32,00 ct/kWh"
+              },
+              {
+                "betrag": {
+                  "cent": -16200,
+                  "negativ": true,
+                  "text": "−162,00 €"
+                },
+                "text": "Grundpreis: 12 × 13,50 €"
+              },
+              {
+                "betrag": {
+                  "cent": 115200,
+                  "negativ": false,
+                  "text": "1.152,00 €"
+                },
+                "text": "Abschläge: 12 × 96,00 €"
+              }
+            ],
+            "schluessel": "energie_ergebnis:1",
+            "titel": "Voraussichtliche Erstattung",
+            "untertitel": "vorläufig, hochgerechnet bis 31.12.2026"
+          },
+          "id": 1,
+          "tarif": "32,00 ct/kWh · Grundpreis 13,50 € im Monat · Abschlag 96,00 € im Monat · gültig ab 01.01.2026",
+          "tarif_eingabe": {
+            "abschlag": "96,00",
+            "arbeitspreis": "32,00",
+            "grundpreis": "13,50",
+            "grundpreis_je": "monat",
+            "gueltig_ab": "01.01.2026",
+            "zaehler_id": 1
+          },
+          "titel": "Strom Wohnung",
+          "unter": "Strom · Zähler 1ESY 0012 3456 · Stadtwerke",
+          "verbrauch": [
+            {
+              "name": "Bisher",
+              "wert": "2.685,5 kWh"
+            },
+            {
+              "name": "Voraussichtlich",
+              "wert": "2.943,566 kWh im Zeitraum"
+            },
+            {
+              "name": "Kosten",
+              "wert": "1.103,94 € · Abschläge 1.152,00 €"
+            }
+          ],
+          "zeitraum": "Abrechnung 01.01.2026–31.12.2026"
+        }
+      ]
+    },
+    "antwort_wie_eindeutig": "stand:43935500",
+    "eindeutig": {
+      "dokument_id": 4,
+      "rueckfrage": null,
+      "satz": "Zählerstand 43.935,5 kWh vom 30.11.2026 (Aufnahmedatum des Fotos) bei „Strom Wohnung“ eingetragen; das Foto ist der Beleg.",
+      "schon_da": false,
+      "selbst_eintragen": false,
+      "tag": "30.11.2026",
+      "ton": "gut",
+      "zaehler_id": 1
+    },
+    "fotos": {
+      "4": {
+        "angaben": [
+          {
+            "name": "Aufgenommen",
+            "wert": "30.11.2026 (laut Foto)"
+          },
+          {
+            "name": "Zähler",
+            "wert": "Strom Wohnung · Zähler 1ESY 0012 3456"
+          },
+          {
+            "name": "Ablesung",
+            "wert": "43.935,5 kWh am 30.11.2026"
+          },
+          {
+            "name": "Datei",
+            "wert": "Zählerfoto Strom.jpg · 19 KB"
+          }
+        ],
+        "bild": "data:image/jpeg;base64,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yj/ZPYrp3qC1fco/2TIaO8EbH830/q2qXXxDFHBCyGCNkcUbQ1jGNAa1o3AADgF9qDR3KT4aXH6r1bFWV0TU2a1Vc7p6q2UU0zsbUktOxzjgYGSR4l5ex2x9TW77qz9lgnSmZzl3dHi9NPTrSaz0iIc9ouhPY7Y+prd91Z+yex2x9TW77qz9lOxn1ZPGtP2S57RdCex2x9TW77qz9k9jtj6mt33Vn7J2M+p41p+yWtOSDwlqf8k/9bFt5YdHardQymWit9JTyFuyXwwtYSPFkDhuCzFmpXljDkbzcRuNXniMCIi9NUREQEREBVw+FFZ5ofkxWNVw+FFZ5ofkxBIIiIgiIgjLn8J2vz4/U1WZVm5/Cdr8+P1NVmRRERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAVcPhRWeaH5MVjVcPhRWeaH5MQSCIiIIiIIy5/Cdr8+P1NVmVZufwna/Pj9TVZkUREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQFXD4UVnmh+TFY1XD4UVnmh+TEEgiIiCIiCMufwna/Pj9TVZlWbn8J2vz4/U1WZFFjXKqfRUUlRFSzVT242YYRlziSB/5yfIsledRPDTQumqZY4Yme+kkcGtHykoI7Tt3lvFNUST0ZpJYKh0D4jIHkFoGd4A8ajKnVszH1M1JZqipttK8snrGSNGNn3xa073AeNfOjLjQyTXaGOsp3Sy3OeSONsrS57cD3QGd43Heo613i32vSVdba6ojjraY1ET4HHD5HOc4jA4nO0N6ost2vsNBQ01RBE+rkq3NbSwxbjKXDI39AxvyvO0X59XU1FHcqF9urIIxK6J8geHR/4g4biM8VCVDTZ6bSFVcMshpG81UOcN0bnxbIz4gCvSomivuo6w2qVk7IrTJA6aJ2W7bz7lueB4ZQe8esJC2Osls9RHZ5JAxtc6RvScBxZxDc9Kk75enW6anpKSikrq6p2jHAx4Z7kcSXHcAqtU3igqeT+G1wTMdcJIIqUUgP8AE5wENOW8RvBOVL3GohtOr6CruErY6aWgfTNmecNbIHB289GQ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s80PyYgkEREQREQRlz+E7X58fqarMqzc/hO1+fH6mqzIoiIgIiICIiAiIgIiICIiAiIgIiICIiAvwgOBBAIO4gr9RB8xxsijbHExrGNGGtaMADyBfSIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAq4fCis80PyYrGq4fCis80PyYgkEREQREQRlz+E7X58fqarMqzc/hO1+fH6mqzIoiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgKuHworPND8mKxquHworPND8mIJBEREEREEXeHCKst0z8iOObLnYzje0/wDgqzqDuVIKyldFkB2dphPQV7WS5c8wUdWdisj9yWuJy8ADfnx/T0ZRUsiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgKtRuEupK2SPJYGbBONwI2Rj0g+hSt2ucdBFstw+qeP4UW8l2/HR/wDjhR1qo30sT3zu2p5TtPOc/Rnp6fSgzkREQREQFiXC3w1zRt5bI0e5eOP0+MLLRBGsivMGWQXBr2ZyDLvP9wfzX1m/fHYfsjsqQRBH5v3x2H7I7KZv3x2H7I7KkEQR+b98dh+yOymb98dh+yOypBEEfm/fHYfsjspm/fHYfsjsqQRBH5v3x2H7I7KZv3x2H7I7KkEQR+b98dh+yOymb98dh+yOypBEEfm/fHYfsjspm/fHYfsjsqQRBH5v3x2H7I7KZv3x2H7I7KkEQR+b98dh+yOymb98dh+yOypBEEfm/fHYfsjspm/fHYfsjsqQRBH5v3x2H7I7KZv3x2H7I7KkEQR+b98dh+yOymb98dh+yOypBEEfm/fHYfsjspm/fHYfsjsqQRBH5v3x2H7I7KZv3x2H7I7KkEQR+b98dh+yOymb98dh+yOypBEEfm/fHYfsjspm/fHYfsjsqQRBH5v3x2H7I7KZv3x2H7I7KkEQR+b98dh+yOymb98dh+yOypBEEfm/fHYfsjspm/fHYfsjsqQRBH5v3x2H7I7KZv3x2H7I7KkEQR+b98dh+yOymb98dh+yOypBEEfm/fHYfsjspm/fHYfsjsqQRBH5v3x2H7I7KZv3x2H7I7KkEQR+b98dh+yOymb98dh+yOypBEEfm/fHYfsjspm/fHYfsjsqQRBH5v3x2H7I7KZv3x2H7I7KkEQR+b98dh+yOymb98dh+yOypBEEfm/fHYfsjspm/fHYfsjsqQRBH5v3x2H7I7KZv3x2H7I7KkEQR+b98dh+yOymb98dh+yOypBEEfm/fHYfsjsr5ey9yt2JK9jWEjJYMEfJgD81JIgwaG2x0shme9007s5kd5eJCzkRAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERB//Z",
+        "dokument_id": 4,
+        "hinweis": null,
+        "satz": "Zählerstand 43.935,5 kWh vom 30.11.2026 (Aufnahmedatum des Fotos) bei „Strom Wohnung“ eingetragen; das Foto ist der Beleg.",
+        "text": "Beispielzähler · Stromzähler\nZähler-Nr. 1ESY 0012 3456\n0 4 3 9 3 5 5 kWh\n10000 Imp/kWh 230 V 50 Hz\nErfundenes Beispielfoto",
+        "titel": "Zählerfoto Strom.jpg"
+      }
+    },
+    "nach_antwort": {
+      "selbst": {
+        "dokument_id": 4,
+        "rueckfrage": null,
+        "satz": "Der Stand wird selbst eingetragen: beim Zähler unter Besitz › Energie mit „Foto ablesen“ (das Foto bleibt im Eingang).",
+        "schon_da": false,
+        "selbst_eintragen": true,
+        "tag": "30.11.2026",
+        "ton": "info",
+        "zaehler_id": 1
+      },
+      "stand:43935500": {
+        "dokument_id": 4,
+        "rueckfrage": null,
+        "satz": "Zählerstand 43.935,5 kWh vom 30.11.2026 (Aufnahmedatum des Fotos) bei „Strom Wohnung“ nach Rückfrage eingetragen; das Foto ist der Beleg.",
+        "schon_da": false,
+        "selbst_eintragen": false,
+        "tag": "30.11.2026",
+        "ton": "gut",
+        "zaehler_id": 1
+      },
+      "stand:43941000": {
+        "dokument_id": 4,
+        "rueckfrage": null,
+        "satz": "Zählerstand 43.941 kWh vom 30.11.2026 (Aufnahmedatum des Fotos) bei „Strom Wohnung“ nach Rückfrage eingetragen; das Foto ist der Beleg.",
+        "schon_da": false,
+        "selbst_eintragen": false,
+        "tag": "30.11.2026",
+        "ton": "gut",
+        "zaehler_id": 1
+      }
+    },
+    "rueckfrage": {
+      "dokument_id": 4,
+      "rueckfrage": {
+        "antworten": [
+          {
+            "kennung": "stand:43935500",
+            "text": "43.935,5 kWh"
+          },
+          {
+            "kennung": "stand:43941000",
+            "text": "43.941 kWh"
+          },
+          {
+            "kennung": "selbst",
+            "text": "Selbst eintragen"
+          }
+        ],
+        "aufgabe_id": 12,
+        "frage": "Foto vom 30.11.2026 für „Strom Wohnung“: Mehrere Zahlen kommen als Stand in Frage: 43.935,5 kWh, 43.941 kWh. Welcher Stand stimmt?"
+      },
+      "satz": "Zählerfoto für „Strom Wohnung“: Mehrere Zahlen kommen als Stand in Frage: 43.935,5 kWh, 43.941 kWh. Rückfrage: Welcher Stand stimmt?",
+      "schon_da": false,
+      "selbst_eintragen": true,
+      "tag": "30.11.2026",
+      "ton": "achtung",
+      "zaehler_id": 1
+    }
   },
   "import_ergebnis": {
     "berichte": [],
@@ -55653,6 +56064,15 @@
         "standard": "nein",
         "titel": "Ansichtsfassung mit jeder Sicherung",
         "wert": "nein"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Ein aus einem Foto gelesener Zählerstand wird nur von selbst eingetragen, wenn der Verbrauch je Tag seit der letzten Ablesung höchstens so viel mal so hoch ist wie bisher. Sonst kommt eine Rückfrage mit dem gelesenen Stand als Vorschlag. Mit weniger als zwei früheren Ablesungen gibt es diesen Rahmen nicht.",
+        "schluessel": "energie.foto_hoechstens_fach",
+        "standard": "5",
+        "titel": "Zählerfoto: Verbrauch je Tag höchstens",
+        "wert": "5"
       },
       {
         "geaendert": false,
