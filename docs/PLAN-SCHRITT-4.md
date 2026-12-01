@@ -82,5 +82,21 @@ Grundlage: `docs/PLAN-SCHRITT-1.md` bis `docs/PLAN-SCHRITT-3.md` (Arbeitsweise, 
 2. **Updates ohne Datenverlust**: Installer überschreibt nur das Programm (prüfen, festhalten), Programmversion und „Was ist neu“ sichtbar, Haushaltsdatei aus älteren Ständen öffnet sich (Test mit Datei von Stand 1).
 3. **Microsoft Store vorbereiten**: Datenschutzerklärung (`docs/DATENSCHUTZ.md`), schreibgeschützter Installationsort (keine Schreibzugriffe neben das Programm), Paketierungs-Notizen.
 
-## Ergebnis
-(folgt nach dem Zusammenführen)
+## Ergebnis (01.12.2026)
+
+Alle fünf Pakete sind zusammengeführt. Rust-Tests, Clippy, 227 Oberflächentests mit Bildvergleich grün; alle 226 Befehle zwischen Oberfläche und Kern gegengeprüft. Abnahmefall 12 jetzt auch mit Sondertilgung; 18 bleibt grün.
+
+Beim Zusammenführen eingehängt:
+- Orte der neuen Einstellungen (Markt, Maßnahmen, Kurse) unter Einstellungen › Berechnung.
+- Darstellung (hell/dunkel/Windows, Schriftgröße) wird vor dem ersten Zeichnen angewendet; die Diagrammlinien im Plan folgen ihr.
+- Der Eingang lässt die KI einen Kontoauszug lesen, wenn die lokale Erkennung nichts findet – die Saldenprobe entscheidet.
+- Plan › Was wäre wenn: Frage in Klartext, die KI schlägt ein Szenario vor, das Programm rechnet.
+- KI-Protokoll nennt „Marktkondition aus Text lesen“ im Klartext.
+
+Offen:
+- Drei Einstellungen sind an ihrem eigenen Ort noch nicht änderbar (`sicherung.automatisch`, `ki.zeitlimit_sekunden`, `psd2.erinnern_tage_vorher`); „Notwendige Budgets“ zeigt Kennungen statt Kategorienamen.
+- Installieren/Update/Deinstallieren und MSIX auf einem echten Windows-PC durchspielen (`docs/STORE.md`).
+- Bankabruf, PSD2, Paperless weiter nur gegen simulierte Gegenstellen geprüft; chipTAN-Flickercode nicht unterstützt.
+- Wirkung messen beziffert bei Sondertilgung/Ablösen die am Ende wegfallenden Raten noch nicht.
+- KI-Kontoauszug nur aus Text (Bilder gehen nicht an die KI); Zahlwörter („drei“) prüft die Gegenprüfung nicht.
+- Beispielhaushalt ohne Fremdwährungskonto und ohne Betriebskonto (sonst ändern sich die festgeschriebenen Stände).
