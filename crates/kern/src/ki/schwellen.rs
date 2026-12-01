@@ -115,6 +115,7 @@ pub fn aktion(kennung: &str) -> Ergebnis<&'static AktionDef> {
 pub fn titel(kennung: &str) -> String {
     match kennung {
         "verbindungstest" => "Verbindung testen".into(),
+        crate::vertraege::markt::KI_AKTION => "Marktkondition aus Text lesen".into(),
         k => AKTIONEN
             .iter()
             .find(|a| a.kennung == k)

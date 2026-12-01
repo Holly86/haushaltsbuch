@@ -102,6 +102,8 @@ pub const ORTE: &[(&str, Ort)] = &[
     ("abschluss.", Ort::Berechnung(Gruppe::Monatsabschluss)),
     ("vertraege.", Ort::Berechnung(Gruppe::VertraegeUndWaechter)),
     ("waechter.", Ort::Berechnung(Gruppe::VertraegeUndWaechter)),
+    ("markt.", Ort::Berechnung(Gruppe::VertraegeUndWaechter)),
+    ("massnahmen.", Ort::Berechnung(Gruppe::VertraegeUndWaechter)),
     ("besitz.", Ort::Berechnung(Gruppe::BesitzUndEnergie)),
     ("energie.", Ort::Berechnung(Gruppe::BesitzUndEnergie)),
     ("steuermappe.", Ort::Berechnung(Gruppe::SteuernUndBetriebe)),

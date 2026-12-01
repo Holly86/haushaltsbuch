@@ -2,15 +2,8 @@
    eigene Farben gibt es nur für die zwei Linien des Diagramms (geprüft auf Unterscheidbarkeit, hell und dunkel). */
 
 :root {
-  --plan-linie-sicher: #1f4aa8;
-  --plan-linie-real: #b0532a;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --plan-linie-sicher: #6a94ee;
-    --plan-linie-real: #c97a4a;
-  }
+  --plan-linie-sicher: light-dark(#1f4aa8, #6a94ee);
+  --plan-linie-real: light-dark(#b0532a, #c97a4a);
 }
 
 /* ---------- Leiste über dem Inhalt ---------- */

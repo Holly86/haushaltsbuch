@@ -7,6 +7,8 @@ import '@fontsource/inter/600.css';
 import '@fontsource/inter/700.css';
 import './stil/farben-und-masse.css';
 import './stil/oberflaeche.css';
+// Thema und Schriftgröße (je PC) vor dem ersten Zeichnen anwenden.
+import './einstellungen/darstellung';
 import { App } from './App';
 
 const wurzel = document.getElementById('wurzel');
