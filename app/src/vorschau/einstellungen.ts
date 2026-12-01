@@ -1,7 +1,188 @@
 // Vorschau-Antworten von T1 für den Browser (ohne Programmkern).
-// Daten: vorschauDaten()['<schlüssel>'] – erzeugt in crates/kern/src/vorschau_daten/einstellungen.rs.
+// Daten: vorschauDaten()['einstellungen_berechnung' | 'einstellungen_haushalt'] – erzeugt in
+// crates/kern/src/vorschau_daten/einstellungen.rs.
+// Ändern wird hier nur nachgespielt (solange die Seite offen ist). Die echte Prüfung und alle
+// Klartexte macht der Kern; die Vorschau ahmt das für die gängigen Eingaben nach.
 
-import type { EinstellungenBefehle } from '../vertrag/einstellungen';
-import type { TeilAntworten } from '../vorschau';
+import type {
+  BerechnungAnsicht,
+  EinstellungenBefehle,
+  EinstellungZeile,
+  HaushaltAnsicht,
+} from '../vertrag/einstellungen';
+import { fehler, vorschauOffen, type TeilAntworten } from '../vorschau';
 
-export const antworten: TeilAntworten<EinstellungenBefehle> = {};
+let berechnung: BerechnungAnsicht | null = null;
+let haushalt: HaushaltAnsicht | null = null;
+
+async function stand(aendern = false) {
+  const { daten, zustand } = await vorschauOffen(aendern);
+  berechnung ??= structuredClone(daten['einstellungen_berechnung'] as BerechnungAnsicht);
+  haushalt ??= structuredClone(daten['einstellungen_haushalt'] as HaushaltAnsicht);
+  berechnung.nur_lesen = zustand.nur_lesen;
+  haushalt.nur_lesen = zustand.nur_lesen;
+  return { b: berechnung, hh: haushalt, zustand };
+}
+
+function zeileSuchen(b: BerechnungAnsicht, hh: HaushaltAnsicht, schluessel: string): EinstellungZeile {
+  if (hh.bundesland.schluessel === schluessel) return hh.bundesland;
+  for (const g of b.gruppen) {
+    const z = g.eintraege.find((e) => e.schluessel === schluessel);
+    if (z) return z;
+  }
+  throw fehler('ungueltig', 'Diese Einstellung wird an ihrem eigenen Ort eingestellt.');
+}
+
+const EINZAHL: Record<string, string> = {
+  Tage: 'Tag',
+  Minuten: 'Minute',
+  Sekunden: 'Sekunde',
+  Monate: 'Monat',
+  Korrekturen: 'Korrektur',
+};
+
+function mitPunkten(ziffern: string): string {
+  return ziffern.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+/** Nachgespielt wie einstellungen::wert::eingabe_lesen: Rückgabe [Feldwert, Klartext]. */
+function lesen(z: EinstellungZeile, eingabe: string): [string, string] {
+  const falsch = (satz: string) => fehler('ungueltig', `${z.titel}: ${satz}`);
+  const t = eingabe.trim();
+  const e = z.eingabe;
+  switch (e.art) {
+    case 'wahl':
+    case 'janein': {
+      const punkt = e.wahl.find((p) => p.wert.toLowerCase() === t.toLowerCase() || p.text.toLowerCase() === t.toLowerCase());
+      if (!punkt) throw falsch(`Bitte eine der Möglichkeiten wählen: ${e.wahl.map((p) => p.text).join(', ')}.`);
+      return [punkt.wert, punkt.text];
+    }
+    case 'zahl': {
+      const ohne = t.replace(new RegExp(`\\s*(${e.einheit}|${EINZAHL[e.einheit] ?? e.einheit})$`), '');
+      if (/^[-−]/.test(ohne)) throw falsch('Bitte keine negative Zahl eingeben.');
+      if (!/^(\d{1,3}(\.\d{3})+|\d+)$/.test(ohne)) throw falsch(`„${t}“ ist keine ganze Zahl. Bitte z. B. 15 eingeben.`);
+      const ziffern = ohne.replaceAll('.', '').replace(/^0+(?=\d)/, '');
+      const einheit = ziffern === '1' ? (EINZAHL[e.einheit] ?? e.einheit) : e.einheit;
+      return [ziffern, `${mitPunkten(ziffern)} ${einheit}`];
+    }
+    case 'prozent': {
+      const ohne = t.replace(/\s*(%|Prozent)$/, '');
+      if (!/^\d{1,3}$/.test(ohne) || Number(ohne) > 100) throw falsch('Bitte eine ganze Zahl von 0 bis 100 eingeben.');
+      const ziffern = String(Number(ohne));
+      return [ziffern, `${ziffern} %`];
+    }
+    case 'betrag': {
+      const ohne = t.replace(/\s*€$/, '');
+      if (/^[-−]/.test(ohne)) throw falsch('Der Betrag darf nicht negativ sein.');
+      const treffer = /^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?$/.exec(ohne);
+      if (!treffer) throw falsch(`„${t}“ ist kein Betrag. Bitte z. B. ${z.eingabe.wert} eingeben.`);
+      const euro = (treffer[1] ?? '0').replaceAll('.', '').replace(/^0+(?=\d)/, '');
+      const cent = (treffer[2] ?? '').padEnd(2, '0');
+      const feld = `${mitPunkten(euro)},${cent}`;
+      return [feld, `${feld} €`];
+    }
+    default:
+      if (/[\n\r]/.test(t) && e.art === 'text') throw falsch('Bitte nur eine Zeile eingeben.');
+      return [t, t === '' ? 'nicht festgelegt' : t];
+  }
+}
+
+function gruppenZaehlen(b: BerechnungAnsicht) {
+  for (const g of b.gruppen) {
+    const n = g.eintraege.filter((e) => e.geaendert).length;
+    g.geaendert_text = n === 0 ? '' : `${n} von ${g.eintraege.length} geändert`;
+  }
+}
+
+function namePruefen(hh: HaushaltAnsicht, name: string, ausser: number | null): string {
+  const n = name.trim().replace(/\s+/g, ' ');
+  if (n === '') throw fehler('ungueltig', 'Bitte einen Namen eingeben.');
+  if (n.toLowerCase() === 'gemeinsam') {
+    throw fehler('ungueltig', '„gemeinsam“ steht schon für Konten aller Personen. Bitte einen anderen Namen wählen.');
+  }
+  if (hh.personen.some((p) => p.id !== ausser && p.name.toLowerCase() === n.toLowerCase())) {
+    throw fehler('ungueltig', `Eine Person „${n}“ gibt es schon.`);
+  }
+  return n;
+}
+
+export const antworten: TeilAntworten<EinstellungenBefehle> = {
+  async einstellungen_berechnung() {
+    const { b } = await stand();
+    return structuredClone(b);
+  },
+
+  async einstellung_eingeben({ schluessel, eingabe }) {
+    const { b, hh } = await stand(true);
+    const z = zeileSuchen(b, hh, schluessel);
+    const [feld, text] = lesen(z, eingabe);
+    z.eingabe.wert = feld;
+    z.wert_text = text;
+    z.geaendert = text !== z.standard_text;
+    gruppenZaehlen(b);
+    return `Gespeichert: ${z.titel} – ${text}.`;
+  },
+
+  async einstellung_standard({ schluessel }) {
+    const { b, hh } = await stand(true);
+    const z = zeileSuchen(b, hh, schluessel);
+    z.wert_text = z.standard_text;
+    z.geaendert = false;
+    if (z.eingabe.art === 'wahl' || z.eingabe.art === 'janein') {
+      z.eingabe.wert = z.eingabe.wahl.find((p) => p.text === z.standard_text)?.wert ?? z.eingabe.wert;
+    } else {
+      z.eingabe.wert = z.standard_text.replace(/\s*(€|%|[A-Za-zäöü]+)$/, '');
+    }
+    gruppenZaehlen(b);
+    return `${z.titel}: wieder der Standard – ${z.standard_text}.`;
+  },
+
+  async haushalt_ansicht() {
+    const { hh } = await stand();
+    return structuredClone(hh);
+  },
+
+  async haushalt_name_setzen({ name }) {
+    const { hh, zustand } = await stand(true);
+    const n = name.trim().replace(/\s+/g, ' ');
+    if (n === '') throw fehler('ungueltig', 'Bitte einen Namen für den Haushalt eingeben.');
+    hh.name = n;
+    zustand.haushalt = n;
+    return `Der Haushalt heißt jetzt „${n}“.`;
+  },
+
+  async haushalt_person_anlegen({ name }) {
+    const { hh } = await stand(true);
+    const n = namePruefen(hh, name, null);
+    const id = Math.max(0, ...hh.personen.map((p) => p.id)) + 1;
+    hh.personen.push({
+      id,
+      name: n,
+      bezuege_text: 'noch nichts zugeordnet',
+      entfernbar: true,
+      entfernen_hinweis: `An ${n} hängt nichts. Die Person lässt sich entfernen.`,
+    });
+    return `${n} gehört jetzt zum Haushalt.`;
+  },
+
+  async haushalt_person_umbenennen({ id, name }) {
+    const { hh } = await stand(true);
+    const p = hh.personen.find((x) => x.id === id);
+    if (!p) throw fehler('ungueltig', 'Diese Person gibt es nicht mehr.');
+    const n = namePruefen(hh, name, id);
+    if (n === p.name) return `${n} heißt schon so.`;
+    const alt = p.name;
+    p.name = n;
+    p.entfernen_hinweis = p.entfernen_hinweis.replaceAll(alt, n);
+    return `„${alt}“ heißt jetzt „${n}“.`;
+  },
+
+  async haushalt_person_entfernen({ id }) {
+    const { hh } = await stand(true);
+    const p = hh.personen.find((x) => x.id === id);
+    if (!p) throw fehler('ungueltig', 'Diese Person gibt es nicht mehr.');
+    if (!p.entfernbar) throw fehler('ungueltig', p.entfernen_hinweis);
+    hh.personen = hh.personen.filter((x) => x.id !== id);
+    return `${p.name} wurde entfernt.`;
+  },
+};

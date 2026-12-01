@@ -1,0 +1,199 @@
+/* T1 · Seite Einstellungen (Haushalt, Berechnung, Darstellung). Benutzt nur die Namen aus
+   stil/farben-und-masse.css und Klassen aus stil/oberflaeche.css und aufgaben/aufgaben.css. */
+
+/* ---------- Liste: ganze Zeile klickbar ---------- */
+
+.es-liste {
+  display: flex;
+  flex-direction: column;
+}
+
+.es-zeile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  flex-wrap: wrap;
+  width: 100%;
+  padding: 11px 18px;
+  border: 0;
+  border-bottom: 1px solid var(--rand-innen);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.es-zeile:last-child {
+  border-bottom: 0;
+  border-radius: 0 0 var(--radius-karte) var(--radius-karte);
+}
+
+.es-zeile:hover {
+  background: var(--flaeche-zeile-drueber);
+}
+
+.es-zeile[aria-expanded='true'] {
+  background: var(--flaeche-gewaehlt);
+}
+
+.es-zeile:focus-visible {
+  outline-offset: -2px;
+}
+
+.es-zeile__titel {
+  display: block;
+  font-weight: 500;
+  min-width: 0;
+}
+
+.es-zeile__unter {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-leise);
+  line-height: 1.45;
+}
+
+.es-zeile__wert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.es-zeile__text {
+  font-weight: 600;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 340px;
+}
+
+.es-zeile--ort {
+  flex-wrap: nowrap;
+}
+
+.es-zeile--ort > span:first-child {
+  min-width: 0;
+}
+
+.es-zeile--ort .es-zeile__wert {
+  flex: 0 0 auto;
+}
+
+/* ---------- Seitenpanel und Formulare ---------- */
+
+.es-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.es-panel--verwalten {
+  border-top: 1px solid var(--rand-innen);
+  gap: 8px;
+}
+
+.es-panel__hinweis {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-mittel);
+}
+
+.es-panel__titel {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.es-werte {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.es-werte > div {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.es-werte dt {
+  flex: 0 0 80px;
+  font-size: 12px;
+  color: var(--text-leise);
+}
+
+.es-werte dd {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.es-mit-einheit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.es-mit-einheit .eingabe {
+  max-width: 220px;
+}
+
+.es-einheit {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-mittel);
+}
+
+.es-mehrzeilig {
+  height: auto;
+  padding: 8px 10px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.es-umschalter .umschalter__wahl span {
+  padding: 0 10px;
+  text-align: center;
+}
+
+.es-reihe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.es-reihe__feld {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.es-ohne-oben {
+  padding-top: 0;
+}
+
+.es-fuss {
+  padding-top: 12px;
+  border-top: 1px solid var(--rand-innen);
+}
+
+.es-darstellung {
+  max-width: 720px;
+}
+
+.es-darstellung .umschalter {
+  max-width: 480px;
+}

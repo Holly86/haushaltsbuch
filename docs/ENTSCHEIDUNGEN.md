@@ -2,6 +2,19 @@
 
 Getroffene Festlegungen mit Grund. Neue Einträge oben.
 
+## Schritt 4 · T1 Einstellungen (01.12.2026)
+
+- **Ein Ort je Einstellung, festgelegt im Kern** (`einstellungen/orte.rs`, Liste Präfix → Ort, längster Präfix gewinnt). Eigene Orte: `ki.*` → KI und Automatik, `paperless.*` → KI und Automatik › Paperless, `psd2.*` und `fints.produktnummer` → Bankzugang im Konto, `sicherung.*`/`sicherheit.*`/`notfall.*` → Daten und Sicherung, `kalender.bundesland` → Einstellungen › Haushalt. Zusätzlich zum Plan: **`kategorien.*` → Einstellungen › Kategorien und Regeln** und **`nebenkosten.*` → Besitz › Nebenkosten**, weil beide Seiten diese Einstellungen schon selbst mit Eingabe zeigen – sonst stünden sie doppelt. Die Gruppe „Nebenkosten“ entfällt deshalb unter Berechnung; „Eingang und Kategorien“ heißt „Eingang und Kontoauszüge“ (`import.*`, `aufgaben.*`). Alle übrigen stehen unter Einstellungen › Berechnung. Eine neue Einstellung ohne Eintrag in der Liste lässt den Test `jede_einstellung_hat_genau_einen_ort` fehlschlagen; zur Laufzeit erscheint sie unter „Weitere“.
+- **Prüfen in zwei Stufen:** `einstellungen::setzen` prüft den gespeicherten Wert nach der Art (Zahl und Betrag: ganze Zahl ≥ 0 bzw. ganze Cent ≥ 0; Prozent 0–100; ja/nein; Wahl nur erlaubte Kennungen; Texte unverändert). Alle bisherigen Aufrufer schreiben schon so (Test). Für Eingaben in deutscher Schreibweise („1.000,50 €“, „15 Tage“, „Bayern“) gibt es `einstellungen::seite::eingeben` mit Fehlersätzen, die den Titel nennen. Die Seite Einstellungen nimmt nur Einstellungen ihres eigenen Orts an; die anderen haben an ihrem Ort eigene Prüfungen und Folgen (z. B. Paperless beginnt neu).
+- **„Geändert“** heißt: gespeichert und anders als der Standard. Wer den Standard eingibt, setzt zurück.
+- **Art-Feinheiten:** Auswahl-Einstellungen sind `Art::Wahl` mit Klartext (Sicherung, Bundesland mit 16 Ländern, KI-Voreinstellung, Schwärzen-Rückfall), „an das Vorjahr erinnern ab“ ist eine Monatswahl, drei Tagesangaben waren noch `Text` (jetzt Tage), `nebenkosten.abweichung_prozent` ist eine Zahl mit „%“ (über 100 % erlaubt). Hinweise nennen bei Beträgen nicht mehr „in Cent“.
+- **Personen:** entfernen nur ohne Bezüge. Gesucht wird in jeder Tabelle mit Verweis auf `person` (auch künftigen), dazu Konten (Besitzer mit Namen) und die Steuermappe. Beim Umbenennen ziehen Konten mit. „gemeinsam“ ist als Name nicht erlaubt (steht für Konten aller).
+- **Darstellung je PC im Speicher des Programmfensters** (`localStorage`, Schlüssel `hhb-darstellung`), nicht in der Haushaltsdatei – kein Befehl, wirkt auch vor dem Entsperren. Unter Windows liegt das im Benutzerprofil (WebView2-Datenordner), also je PC und Benutzer. Lässt sich nichts speichern, gilt die Wahl bis zum Schließen.
+- **Hell/dunkel** steht jetzt je Farbe einmal als `light-dark(hell, dunkel)` in `stil/farben-und-masse.css`; `color-scheme` entscheidet (Standard „light dark“ = wie Windows, `data-thema` am `<html>` erzwingt). Bisherige Bilder bleiben gleich.
+- **Große Schrift** = `zoom: 1.15` am `<html>` (alle Maße sind in px). `zoom` vergrößert auch `vh`/`vw`; die Fensterhöhe von Rahmen, Seitenleiste, Entsperren und die Breite des schwebenden Panels werden zurückgerechnet.
+- Ohne Reiter in der Adresse öffnet Einstellungen weiter „Konten und Banken“.
+- Das Seitenpanel unter Berechnung schwebt am rechten Rand, weil die Liste lang ist und das Panel sonst oben außer Sicht stünde.
+
 ## Schritt 4 · AP0 Fundament (01.12.2026)
 
 Die Annahmen für Schritt 4 stehen in `docs/PLAN-SCHRITT-4.md` (Tabelle „Annahmen“). Zusätzlich:

@@ -27689,6 +27689,800 @@
     "nur_lesen": false,
     "zusammenfassung": "3 Dokumente, 1 wartet auf eine Antwort"
   },
+  "einstellungen_berechnung": {
+    "anderswo": [
+      {
+        "anzahl_text": "1 Einstellung",
+        "inhalt": "Feiertage für Bankarbeitstage",
+        "reiter": "haushalt",
+        "seite": "einstellungen",
+        "titel": "Einstellungen › Haushalt"
+      },
+      {
+        "anzahl_text": "2 Einstellungen",
+        "inhalt": "Regel vorschlagen ab, Umbuchung: Gegenstück bis",
+        "reiter": "kategorien-und-regeln",
+        "seite": "einstellungen",
+        "titel": "Einstellungen › Kategorien und Regeln"
+      },
+      {
+        "anzahl_text": "7 Einstellungen",
+        "inhalt": "FinTS-Produktregistrierungsnummer, PSD2-Dienst: Adresse, PSD2-Dienst: Kennung der Anwendung, PSD2-Dienst: privater Schlüssel, PSD2-Dienst: Rückkehr-Adresse, PSD2: Zustimmung erbitten für, PSD2: erinnern vor Ablauf",
+        "reiter": "konten-und-banken",
+        "seite": "einstellungen",
+        "titel": "Einstellungen › Konten und Banken › Bankzugang im Konto"
+      },
+      {
+        "anzahl_text": "3 Einstellungen",
+        "inhalt": "Automatisch sperren nach, Sicherungsziel, Automatisch sichern",
+        "reiter": "daten-und-sicherung",
+        "seite": "einstellungen",
+        "titel": "Einstellungen › Daten und Sicherung"
+      },
+      {
+        "anzahl_text": "12 Einstellungen",
+        "inhalt": "KI-Schlüssel, KI verwenden, Adresse des KI-Anbieters, KI-Modell, KI: höchstens warten, KI-Monatsbudget, KI-Preis Eingabe, KI-Preis Ausgabe, KI: Voreinstellung der Automatik, Wenn das Schwärzen nicht sicher gelingt, Eigene Anschrift (wird geschwärzt), Weitere Begriffe schwärzen",
+        "reiter": null,
+        "seite": "ki",
+        "titel": "KI und Automatik"
+      },
+      {
+        "anzahl_text": "5 Einstellungen",
+        "inhalt": "Dokumente aus Paperless abholen, Adresse von Paperless, Paperless-Zugang (Token), Paperless: nachsehen alle, Paperless nicht erreichbar: melden nach",
+        "reiter": "paperless",
+        "seite": "ki",
+        "titel": "KI und Automatik › Paperless"
+      },
+      {
+        "anzahl_text": "5 Einstellungen",
+        "inhalt": "Nebenkosten: Vergleichswerte je m² und Monat, Nebenkosten: Quelle der Vergleichswerte, Nebenkosten: Stand der Vergleichswerte, Nebenkosten: auffällig ab, Nebenkosten: Erinnerung vor Ende der Einwandfrist",
+        "reiter": "nebenkosten",
+        "seite": "besitz",
+        "titel": "Besitz › Nebenkosten"
+      }
+    ],
+    "gruppen": [
+      {
+        "eintraege": [
+          {
+            "eingabe": {
+              "art": "prozent",
+              "einheit": "%",
+              "wahl": [],
+              "wert": "90"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "Prozent für die Prognose „mit Sicherheit“.",
+            "schluessel": "rechnen.gehaelter_prozent",
+            "standard_text": "90 %",
+            "titel": "Erwartete Gehälter zählen mit",
+            "wert_text": "90 %"
+          },
+          {
+            "eingabe": {
+              "art": "betrag",
+              "einheit": "€",
+              "wahl": [],
+              "wert": "1.000,00"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "Wird vom freien Betrag immer abgezogen.",
+            "schluessel": "rechnen.mindestreserve_cent",
+            "standard_text": "1.000,00 €",
+            "titel": "Mindestreserve",
+            "wert_text": "1.000,00 €"
+          },
+          {
+            "eingabe": {
+              "art": "betrag",
+              "einheit": "€",
+              "wahl": [],
+              "wert": "0,00"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "Fällt ein Konto in der Vorschau unter diesen Betrag, meldet das Programm einen Engpass. 0,00 € heißt: erst im Minus.",
+            "schluessel": "plan.untergrenze_je_konto_cent",
+            "standard_text": "0,00 €",
+            "titel": "Untergrenze je Konto",
+            "wert_text": "0,00 €"
+          },
+          {
+            "eingabe": {
+              "art": "betrag",
+              "einheit": "€",
+              "wahl": [],
+              "wert": "500,00"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "Bleibt nach einer Anschaffung am knappsten Tag weniger als dieser Betrag frei, zeigt „Leisten wir uns das?“ Gelb statt Grün.",
+            "schluessel": "plan.knapp_unter_cent",
+            "standard_text": "500,00 €",
+            "titel": "Anschaffung gilt als knapp unter",
+            "wert_text": "500,00 €"
+          },
+          {
+            "eingabe": {
+              "art": "zahl",
+              "einheit": "Tage",
+              "wahl": [],
+              "wert": "60"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "So viele Tage vor der Fälligkeit erinnert „Zu erledigen“, wenn eine Rücklage mit ihrer Zuführung das Ziel nicht erreicht.",
+            "schluessel": "plan.ruecklage_warnen_tage",
+            "standard_text": "60 Tage",
+            "titel": "Rücklage: erinnern vor Fälligkeit",
+            "wert_text": "60 Tage"
+          },
+          {
+            "eingabe": {
+              "art": "zahl",
+              "einheit": "Monate",
+              "wahl": [],
+              "wert": "3"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "Durchschnitt der letzten vollen Monate (mindestens zwei müssen vorliegen) für wechselnde Ausgaben ohne Budget. 0 heißt: nicht schätzen.",
+            "schluessel": "plan.schaetzung_monate",
+            "standard_text": "3 Monate",
+            "titel": "Ausgaben ohne Budget schätzen aus",
+            "wert_text": "3 Monate"
+          },
+          {
+            "eingabe": {
+              "art": "text",
+              "einheit": "",
+              "wahl": [],
+              "wert": "lebensmittel,wohnen,energie,mobilitaet,gesundheit,kinder"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "Kennungen der Kategorien, deren Budgets zu den notwendigen Ausgaben zählen (für die Reichweite der Notfallreserve), mit Komma getrennt. Feste Ausgaben zählen immer.",
+            "schluessel": "plan.notwendige_budgets",
+            "standard_text": "lebensmittel,wohnen,energie,mobilitaet,gesundheit,kinder",
+            "titel": "Notwendige Budgets",
+            "wert_text": "lebensmittel,wohnen,energie,mobilitaet,gesundheit,kinder"
+          },
+          {
+            "eingabe": {
+              "art": "zahl",
+              "einheit": "Monate",
+              "wahl": [],
+              "wert": "3"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "So viele Monate soll die Notfallreserve die notwendigen Ausgaben decken.",
+            "schluessel": "plan.notfall_ziel_monate",
+            "standard_text": "3 Monate",
+            "titel": "Notfallreserve: Ziel",
+            "wert_text": "3 Monate"
+          }
+        ],
+        "geaendert_text": "",
+        "kennung": "plan",
+        "titel": "Plan und Vorschau"
+      },
+      {
+        "eintraege": [
+          {
+            "eingabe": {
+              "art": "betrag",
+              "einheit": "€",
+              "wahl": [],
+              "wert": "100,00"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "Ausgaben ab diesem Betrag ohne Beleg zeigt der Monatsabschluss als „Beleg fehlt“. Lastschriften, geplante feste Zahlungen und Umbuchungen zählen nicht.",
+            "schluessel": "abschluss.beleg_ab_cent",
+            "standard_text": "100,00 €",
+            "titel": "Beleg nötig ab",
+            "wert_text": "100,00 €"
+          },
+          {
+            "eingabe": {
+              "art": "zahl",
+              "einheit": "Tage",
+              "wahl": [],
+              "wert": "10"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "Tage nach Monatsende, nach denen „Zu erledigen“ an den Abschluss erinnert, auch wenn noch Kontoauszüge fehlen. Sind alle da, erinnert es sofort.",
+            "schluessel": "abschluss.erinnern_nach_tagen",
+            "standard_text": "10 Tage",
+            "titel": "An den Monatsabschluss erinnern nach",
+            "wert_text": "10 Tage"
+          }
+        ],
+        "geaendert_text": "",
+        "kennung": "abschluss",
+        "titel": "Monatsabschluss"
+      },
+      {
+        "eintraege": [
+          {
+            "eingabe": {
+              "art": "zahl",
+              "einheit": "Tage",
+              "wahl": [],
+              "wert": "30"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "So viele Tage vor Ablauf erscheint eine Frist (Kündigung, Zinsbindung, 0-%-Phase, Angebot) in „Zu erledigen“.",
+            "schluessel": "vertraege.frist_vorlauf_tage",
+            "standard_text": "30 Tage",
+            "titel": "Fristen melden ab",
+            "wert_text": "30 Tage"
+          },
+          {
+            "eingabe": {
+              "art": "zahl",
+              "einheit": "Tage",
+              "wahl": [],
+              "wert": "5"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "Tage, in denen zwei gleiche Lastschriften desselben Gläubigers als doppelt gemeldet werden.",
+            "schluessel": "waechter.doppelt_tage",
+            "standard_text": "5 Tage",
+            "titel": "Doppelte Abbuchung: Abstand bis",
+            "wert_text": "5 Tage"
+          },
+          {
+            "eingabe": {
+              "art": "zahl",
+              "einheit": "Tage",
+              "wahl": [],
+              "wert": "60"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "Abbuchungen, die älter sind als so viele Tage, meldet der Wächter nicht mehr (z. B. beim Einlesen alter Auszüge).",
+            "schluessel": "waechter.rueckblick_tage",
+            "standard_text": "60 Tage",
+            "titel": "Wächter: Rückblick",
+            "wert_text": "60 Tage"
+          },
+          {
+            "eingabe": {
+              "art": "zahl",
+              "einheit": "Tage",
+              "wahl": [],
+              "wert": "45"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "Erst wenn das Programm ein Konto so viele Tage kennt, meldet es eine Lastschrift als „erstmals“.",
+            "schluessel": "waechter.beobachtung_tage",
+            "standard_text": "45 Tage",
+            "titel": "Neue Lastschrift: Konto bekannt seit",
+            "wert_text": "45 Tage"
+          }
+        ],
+        "geaendert_text": "",
+        "kennung": "vertraege",
+        "titel": "Verträge und Wächter"
+      },
+      {
+        "eintraege": [
+          {
+            "eingabe": {
+              "art": "zahl",
+              "einheit": "Tage",
+              "wahl": [],
+              "wert": "30"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "So viele Tage vor dem Ende von Gewährleistung, Beweislastumkehr oder Herstellergarantie erscheint die Frist in „Zu erledigen“.",
+            "schluessel": "besitz.frist_vorlauf_tage",
+            "standard_text": "30 Tage",
+            "titel": "Fristen von Gegenständen melden",
+            "wert_text": "30 Tage"
+          },
+          {
+            "eingabe": {
+              "art": "zahl",
+              "einheit": "Tage",
+              "wahl": [],
+              "wert": "7"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "So viele Tage vor dem Ende der Rückgabefrist (online gekauft, 14 Tage) fragt „Zu erledigen“: behalten oder zurückgeben?",
+            "schluessel": "besitz.widerruf_vorlauf_tage",
+            "standard_text": "7 Tage",
+            "titel": "Rückgabefrist melden",
+            "wert_text": "7 Tage"
+          },
+          {
+            "eingabe": {
+              "art": "betrag",
+              "einheit": "€",
+              "wahl": [],
+              "wert": "25,00"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "Kassenbons und Rechnungen unter diesem Betrag werden nur abgelegt, ohne Gegenstand mit Fristen.",
+            "schluessel": "besitz.gegenstand_ab_cent",
+            "standard_text": "25,00 €",
+            "titel": "Gegenstand anlegen ab",
+            "wert_text": "25,00 €"
+          },
+          {
+            "eingabe": {
+              "art": "zahl",
+              "einheit": "Tage",
+              "wahl": [],
+              "wert": "10"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "So viele Tage vor und nach dem Kauf (bzw. der Lieferung) wird eine Zahlung mit gleichem Betrag und ähnlichem Händlernamen gesucht.",
+            "schluessel": "besitz.zahlung_tage",
+            "standard_text": "10 Tage",
+            "titel": "Zahlung zum Kauf suchen",
+            "wert_text": "10 Tage"
+          },
+          {
+            "eingabe": {
+              "art": "prozent",
+              "einheit": "%",
+              "wahl": [],
+              "wert": "15"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "Prozent der Abschläge. Erst wenn die voraussichtliche Nachzahlung oder Erstattung mindestens so groß ist (und den Betrag unten erreicht), erscheint ein Hinweis.",
+            "schluessel": "energie.abweichung_prozent",
+            "standard_text": "15 %",
+            "titel": "Energie: deutliche Abweichung ab",
+            "wert_text": "15 %"
+          },
+          {
+            "eingabe": {
+              "art": "betrag",
+              "einheit": "€",
+              "wahl": [],
+              "wert": "50,00"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "Betrag, den die voraussichtliche Nachzahlung oder Erstattung mindestens erreichen muss, damit ein Hinweis erscheint.",
+            "schluessel": "energie.abweichung_cent",
+            "standard_text": "50,00 €",
+            "titel": "Energie: Abweichung mindestens",
+            "wert_text": "50,00 €"
+          }
+        ],
+        "geaendert_text": "",
+        "kennung": "besitz",
+        "titel": "Besitz und Energie"
+      },
+      {
+        "eintraege": [
+          {
+            "eingabe": {
+              "art": "betrag",
+              "einheit": "€",
+              "wahl": [],
+              "wert": "300,00"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "Bis zu diesem Betrag gilt eine überwiesene Spende mit dem Kontoauszug als belegt (vereinfachter Nachweis, Stand 2026: 300 €). Darüber fehlt die Zuwendungsbestätigung.",
+            "schluessel": "steuermappe.spende_kontoauszug_bis_cent",
+            "standard_text": "300,00 €",
+            "titel": "Steuermappe: Spende ohne Bescheinigung bis",
+            "wert_text": "300,00 €"
+          },
+          {
+            "eingabe": {
+              "art": "zahl",
+              "einheit": "Tage",
+              "wahl": [],
+              "wert": "60"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "Tage vor und nach dem Datum eines Falls, in denen eine Buchung als seine Zahlung gilt.",
+            "schluessel": "steuermappe.zahlung_tage",
+            "standard_text": "60 Tage",
+            "titel": "Steuermappe: Zahlung passt bis",
+            "wert_text": "60 Tage"
+          },
+          {
+            "eingabe": {
+              "art": "wahl",
+              "einheit": "",
+              "wahl": [
+                {
+                  "text": "Januar",
+                  "wert": "1"
+                },
+                {
+                  "text": "Februar",
+                  "wert": "2"
+                },
+                {
+                  "text": "März",
+                  "wert": "3"
+                },
+                {
+                  "text": "April",
+                  "wert": "4"
+                },
+                {
+                  "text": "Mai",
+                  "wert": "5"
+                },
+                {
+                  "text": "Juni",
+                  "wert": "6"
+                },
+                {
+                  "text": "Juli",
+                  "wert": "7"
+                },
+                {
+                  "text": "August",
+                  "wert": "8"
+                },
+                {
+                  "text": "September",
+                  "wert": "9"
+                },
+                {
+                  "text": "Oktober",
+                  "wert": "10"
+                },
+                {
+                  "text": "November",
+                  "wert": "11"
+                },
+                {
+                  "text": "Dezember",
+                  "wert": "12"
+                }
+              ],
+              "wert": "1"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "Ab diesem Monat steht in „Zu erledigen“, wie viele Angaben in der Mappe des Vorjahres fehlen.",
+            "schluessel": "steuermappe.erinnern_ab_monat",
+            "standard_text": "Januar",
+            "titel": "Steuermappe: an das Vorjahr erinnern ab",
+            "wert_text": "Januar"
+          },
+          {
+            "eingabe": {
+              "art": "betrag",
+              "einheit": "€",
+              "wahl": [],
+              "wert": "800,00"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "Anschaffungen eines Betriebs bis zu diesem Betrag (ohne Umsatzsteuer) werden im Jahr des Kaufs ganz abgezogen statt über Jahre abgeschrieben.",
+            "schluessel": "betrieb.gwg_grenze_cent",
+            "standard_text": "800,00 €",
+            "titel": "Geringwertige Wirtschaftsgüter bis",
+            "wert_text": "800,00 €"
+          },
+          {
+            "eingabe": {
+              "art": "betrag",
+              "einheit": "€",
+              "wahl": [],
+              "wert": "500,00"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "So viel bleibt auf dem Betriebskonto stehen. Nur was darüber liegt (und nicht für Steuern reserviert ist), schlägt das Programm als Entnahme vor.",
+            "schluessel": "betrieb.reserve_cent",
+            "standard_text": "500,00 €",
+            "titel": "Reserve auf dem Betriebskonto",
+            "wert_text": "500,00 €"
+          },
+          {
+            "eingabe": {
+              "art": "zahl",
+              "einheit": "Tage",
+              "wahl": [],
+              "wert": "30"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "So viele Tage nach der Fälligkeit wird ein passender Geldeingang noch von selbst der Rechnung zugeordnet.",
+            "schluessel": "betrieb.zahlung_tage",
+            "standard_text": "30 Tage",
+            "titel": "Kundenzahlung erkennen bis",
+            "wert_text": "30 Tage"
+          },
+          {
+            "eingabe": {
+              "art": "zahl",
+              "einheit": "Tage",
+              "wahl": [],
+              "wert": "10"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "Regelmäßige Zahlungen eines Betriebs, die so viele Tage vor oder nach dem Jahreswechsel fließen, zeigt das Programm zum Prüfen: Sie können zum anderen Jahr gehören.",
+            "schluessel": "betrieb.jahreswechsel_tage",
+            "standard_text": "10 Tage",
+            "titel": "Prüffall am Jahreswechsel",
+            "wert_text": "10 Tage"
+          },
+          {
+            "eingabe": {
+              "art": "prozent",
+              "einheit": "%",
+              "wahl": [],
+              "wert": "0"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "Prozent des Gewinns, die das Programm als Rücklage vorschlägt. 0 = kein Vorschlag. Das ist keine Steuerberechnung.",
+            "schluessel": "betrieb.ruecklage_prozent",
+            "standard_text": "0 %",
+            "titel": "Vorschlag für die Steuerrücklage",
+            "wert_text": "0 %"
+          },
+          {
+            "eingabe": {
+              "art": "zahl",
+              "einheit": "Tage",
+              "wahl": [],
+              "wert": "7"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "So viele Tage nach der Fälligkeit erscheint eine unbezahlte Rechnung in „Zu erledigen“.",
+            "schluessel": "betrieb.forderung_erinnern_tage",
+            "standard_text": "7 Tage",
+            "titel": "Überfällige Kundenrechnung melden nach",
+            "wert_text": "7 Tage"
+          },
+          {
+            "eingabe": {
+              "art": "zahl",
+              "einheit": "Tage",
+              "wahl": [],
+              "wert": "14"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "So viele Tage vor der Fälligkeit erscheint eine eingetragene Steuerzahlung in „Zu erledigen“.",
+            "schluessel": "betrieb.steuer_vorlauf_tage",
+            "standard_text": "14 Tage",
+            "titel": "Steuerzahlung ankündigen",
+            "wert_text": "14 Tage"
+          }
+        ],
+        "geaendert_text": "",
+        "kennung": "steuern",
+        "titel": "Steuern und Betriebe"
+      },
+      {
+        "eintraege": [
+          {
+            "eingabe": {
+              "art": "zahl",
+              "einheit": "Tage",
+              "wahl": [],
+              "wert": "90"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "So viele Tage reicht der erste Abruf eines Kontos zurück (nie vor das Anfangsdatum des Kontos). Viele Banken geben ohne TAN nur 90 Tage heraus.",
+            "schluessel": "fints.erster_abruf_tage",
+            "standard_text": "90 Tage",
+            "titel": "Bankabruf: beim ersten Mal zurück bis",
+            "wert_text": "90 Tage"
+          },
+          {
+            "eingabe": {
+              "art": "zahl",
+              "einheit": "Tage",
+              "wahl": [],
+              "wert": "14"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "So viele Tage vor dem Ende des letzten Abrufs beginnt der nächste, damit spät gebuchte Umsätze nicht fehlen. Doppelte erkennt das Programm.",
+            "schluessel": "fints.ueberlappung_tage",
+            "standard_text": "14 Tage",
+            "titel": "Bankabruf: Überlappung",
+            "wert_text": "14 Tage"
+          },
+          {
+            "eingabe": {
+              "art": "zahl",
+              "einheit": "Minuten",
+              "wahl": [],
+              "wert": "10"
+            },
+            "geaendert": true,
+            "geheim": false,
+            "hinweis": "Minuten, die eine offene Rückfrage der Bank (TAN oder Freigabe in der App) gültig bleibt. Danach wird der Abruf verworfen und die PIN aus dem Speicher gelöscht.",
+            "schluessel": "fints.tan_warten_minuten",
+            "standard_text": "5 Minuten",
+            "titel": "Bankabruf: auf TAN oder Freigabe warten",
+            "wert_text": "10 Minuten"
+          },
+          {
+            "eingabe": {
+              "art": "zahl",
+              "einheit": "Sekunden",
+              "wahl": [],
+              "wert": "60"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "Sekunden je Nachricht an die Bank, dann gilt sie als nicht erreichbar.",
+            "schluessel": "fints.zeitlimit_sekunden",
+            "standard_text": "60 Sekunden",
+            "titel": "Bankabruf: auf Antwort der Bank warten",
+            "wert_text": "60 Sekunden"
+          }
+        ],
+        "geaendert_text": "1 von 4 geändert",
+        "kennung": "bankabruf",
+        "titel": "Bankabruf"
+      },
+      {
+        "eintraege": [
+          {
+            "eingabe": {
+              "art": "zahl",
+              "einheit": "Tage",
+              "wahl": [],
+              "wert": "3"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "So viele Tage dürfen Buchungstag oder Wertstellung abweichen, damit derselbe Betrag mit ähnlichem Text als dieselbe Buchung gilt.",
+            "schluessel": "import.abgleich_tage",
+            "standard_text": "3 Tage",
+            "titel": "Gleiche Buchung aus mehreren Quellen",
+            "wert_text": "3 Tage"
+          },
+          {
+            "eingabe": {
+              "art": "zahl",
+              "einheit": "Tage",
+              "wahl": [],
+              "wert": "28"
+            },
+            "geaendert": true,
+            "geheim": false,
+            "hinweis": "Tage ohne neuen Kontoauszug, bis „Zu erledigen“ an den Auszug erinnert.",
+            "schluessel": "aufgaben.auszug_fehlt_nach_tagen",
+            "standard_text": "35 Tage",
+            "titel": "Kontoauszug fehlt nach",
+            "wert_text": "28 Tage"
+          }
+        ],
+        "geaendert_text": "1 von 2 geändert",
+        "kennung": "eingang",
+        "titel": "Eingang und Kontoauszüge"
+      }
+    ],
+    "nur_lesen": false
+  },
+  "einstellungen_haushalt": {
+    "bundesland": {
+      "eingabe": {
+        "art": "wahl",
+        "einheit": "",
+        "wahl": [
+          {
+            "text": "Baden-Württemberg",
+            "wert": "BW"
+          },
+          {
+            "text": "Bayern",
+            "wert": "BY"
+          },
+          {
+            "text": "Berlin",
+            "wert": "BE"
+          },
+          {
+            "text": "Brandenburg",
+            "wert": "BB"
+          },
+          {
+            "text": "Bremen",
+            "wert": "HB"
+          },
+          {
+            "text": "Hamburg",
+            "wert": "HH"
+          },
+          {
+            "text": "Hessen",
+            "wert": "HE"
+          },
+          {
+            "text": "Mecklenburg-Vorpommern",
+            "wert": "MV"
+          },
+          {
+            "text": "Niedersachsen",
+            "wert": "NI"
+          },
+          {
+            "text": "Nordrhein-Westfalen",
+            "wert": "NW"
+          },
+          {
+            "text": "Rheinland-Pfalz",
+            "wert": "RP"
+          },
+          {
+            "text": "Saarland",
+            "wert": "SL"
+          },
+          {
+            "text": "Sachsen",
+            "wert": "SN"
+          },
+          {
+            "text": "Sachsen-Anhalt",
+            "wert": "ST"
+          },
+          {
+            "text": "Schleswig-Holstein",
+            "wert": "SH"
+          },
+          {
+            "text": "Thüringen",
+            "wert": "TH"
+          }
+        ],
+        "wert": "NI"
+      },
+      "geaendert": false,
+      "geheim": false,
+      "hinweis": "Bundesland, dessen Feiertage gelten.",
+      "schluessel": "kalender.bundesland",
+      "standard_text": "Niedersachsen",
+      "titel": "Feiertage für Bankarbeitstage",
+      "wert_text": "Niedersachsen"
+    },
+    "name": "Beispielhaushalt",
+    "nur_lesen": false,
+    "personen": [
+      {
+        "bezuege_text": "1 Konto · 1 Betrieb · 1 geplante Zahlung · 2 Steuerfälle · 2 Buchungen in der Steuermappe",
+        "entfernbar": false,
+        "entfernen_hinweis": "Tom lässt sich nicht entfernen, weil noch etwas zugeordnet ist: 1 Konto, 1 Betrieb, 1 geplante Zahlung, 2 Steuerfälle, 2 Buchungen in der Steuermappe. Bitte das zuerst einer anderen Person zuordnen oder entfernen.",
+        "id": 1,
+        "name": "Tom"
+      },
+      {
+        "bezuege_text": "1 Konto · 1 Betrieb · 1 geplante Zahlung · 3 Steuerfälle",
+        "entfernbar": false,
+        "entfernen_hinweis": "Lena lässt sich nicht entfernen, weil noch etwas zugeordnet ist: 1 Konto, 1 Betrieb, 1 geplante Zahlung, 3 Steuerfälle. Bitte das zuerst einer anderen Person zuordnen oder entfernen.",
+        "id": 2,
+        "name": "Lena"
+      }
+    ]
+  },
   "energie": {
     "arten": [
       {
@@ -49369,7 +50163,7 @@
       {
         "geaendert": false,
         "geheim": false,
-        "hinweis": "Fällt ein Konto in der Vorschau unter diesen Betrag (in Cent), meldet das Programm einen Engpass. 0 heißt: erst im Minus.",
+        "hinweis": "Fällt ein Konto in der Vorschau unter diesen Betrag, meldet das Programm einen Engpass. 0,00 € heißt: erst im Minus.",
         "schluessel": "plan.untergrenze_je_konto_cent",
         "standard": "0",
         "titel": "Untergrenze je Konto",
@@ -49378,7 +50172,7 @@
       {
         "geaendert": false,
         "geheim": false,
-        "hinweis": "Bleibt nach einer Anschaffung am knappsten Tag weniger als dieser Betrag (in Cent) frei, zeigt „Leisten wir uns das?“ Gelb statt Grün.",
+        "hinweis": "Bleibt nach einer Anschaffung am knappsten Tag weniger als dieser Betrag frei, zeigt „Leisten wir uns das?“ Gelb statt Grün.",
         "schluessel": "plan.knapp_unter_cent",
         "standard": "50000",
         "titel": "Anschaffung gilt als knapp unter",
@@ -49423,7 +50217,7 @@
       {
         "geaendert": false,
         "geheim": false,
-        "hinweis": "Ausgaben ab diesem Betrag (in Cent) ohne Beleg zeigt der Monatsabschluss als „Beleg fehlt“. Lastschriften, geplante feste Zahlungen und Umbuchungen zählen nicht.",
+        "hinweis": "Ausgaben ab diesem Betrag ohne Beleg zeigt der Monatsabschluss als „Beleg fehlt“. Lastschriften, geplante feste Zahlungen und Umbuchungen zählen nicht.",
         "schluessel": "abschluss.beleg_ab_cent",
         "standard": "10000",
         "titel": "Beleg nötig ab",
@@ -49495,7 +50289,7 @@
       {
         "geaendert": false,
         "geheim": false,
-        "hinweis": "Kassenbons und Rechnungen unter diesem Betrag (in Cent) werden nur abgelegt, ohne Gegenstand mit Fristen.",
+        "hinweis": "Kassenbons und Rechnungen unter diesem Betrag werden nur abgelegt, ohne Gegenstand mit Fristen.",
         "schluessel": "besitz.gegenstand_ab_cent",
         "standard": "2500",
         "titel": "Gegenstand anlegen ab",
@@ -49522,7 +50316,7 @@
       {
         "geaendert": false,
         "geheim": false,
-        "hinweis": "Betrag in Cent, den die voraussichtliche Nachzahlung oder Erstattung mindestens erreichen muss, damit ein Hinweis erscheint.",
+        "hinweis": "Betrag, den die voraussichtliche Nachzahlung oder Erstattung mindestens erreichen muss, damit ein Hinweis erscheint.",
         "schluessel": "energie.abweichung_cent",
         "standard": "5000",
         "titel": "Energie: Abweichung mindestens",
@@ -49531,7 +50325,7 @@
       {
         "geaendert": false,
         "geheim": false,
-        "hinweis": "„ja“ oder „nein“. Ohne KI rechnet alles weiter; Unklares wird zur Rückfrage.",
+        "hinweis": "Ohne KI rechnet alles weiter; Unklares wird zur Rückfrage.",
         "schluessel": "ki.aktiv",
         "standard": "nein",
         "titel": "KI verwenden",
@@ -49567,7 +50361,7 @@
       {
         "geaendert": true,
         "geheim": false,
-        "hinweis": "In Cent. Ist es erreicht, geht kein Auftrag mehr hinaus; Unklares wird zur Rückfrage.",
+        "hinweis": "Ist es erreicht, geht kein Auftrag mehr hinaus; Unklares wird zur Rückfrage.",
         "schluessel": "ki.monatsbudget_cent",
         "standard": "500",
         "titel": "KI-Monatsbudget",
@@ -49576,7 +50370,7 @@
       {
         "geaendert": false,
         "geheim": false,
-        "hinweis": "Cent je 1 Million Token Eingabe (Preisliste des Anbieters). Daraus werden die Kosten je Auftrag geschätzt.",
+        "hinweis": "Preis je 1 Million Token Eingabe (Preisliste des Anbieters). Daraus werden die Kosten je Auftrag geschätzt.",
         "schluessel": "ki.preis_eingabe_cent_je_million",
         "standard": "50",
         "titel": "KI-Preis Eingabe",
@@ -49585,7 +50379,7 @@
       {
         "geaendert": false,
         "geheim": false,
-        "hinweis": "Cent je 1 Million Token Ausgabe (Preisliste des Anbieters).",
+        "hinweis": "Preis je 1 Million Token Ausgabe (Preisliste des Anbieters).",
         "schluessel": "ki.preis_ausgabe_cent_je_million",
         "standard": "200",
         "titel": "KI-Preis Ausgabe",
@@ -49594,7 +50388,7 @@
       {
         "geaendert": false,
         "geheim": false,
-        "hinweis": "„vorsichtig“, „ausgewogen“ oder „mutig“. Einzelne Aktionen lassen sich abweichend einstellen.",
+        "hinweis": "Wie viel die Automatik selbst entscheidet. Einzelne Aktionen lassen sich abweichend einstellen.",
         "schluessel": "ki.voreinstellung",
         "standard": "ausgewogen",
         "titel": "KI: Voreinstellung der Automatik",
@@ -49603,7 +50397,7 @@
       {
         "geaendert": false,
         "geheim": false,
-        "hinweis": "„abbrechen“ (Rückfrage, von Hand bearbeiten), „ungeschwaerzt“ (trotzdem senden, im Protokoll vermerkt) oder „nicht_verarbeiten“ (nur ablegen).",
+        "hinweis": "Was geschieht, wenn nach dem Schwärzen noch Persönliches gefunden wird: abbrechen und nachfragen (von Hand bearbeiten), trotzdem senden (im Protokoll vermerkt) oder nur ablegen.",
         "schluessel": "ki.schwaerzen_fallback",
         "standard": "abbrechen",
         "titel": "Wenn das Schwärzen nicht sicher gelingt",
@@ -49648,7 +50442,7 @@
       {
         "geaendert": false,
         "geheim": false,
-        "hinweis": "Monat (1 = Januar). Ab dann steht in „Zu erledigen“, wie viele Angaben in der Mappe des Vorjahres fehlen.",
+        "hinweis": "Ab diesem Monat steht in „Zu erledigen“, wie viele Angaben in der Mappe des Vorjahres fehlen.",
         "schluessel": "steuermappe.erinnern_ab_monat",
         "standard": "1",
         "titel": "Steuermappe: an das Vorjahr erinnern ab",
@@ -49736,13 +50530,13 @@
         "wert": "14"
       },
       {
-        "geaendert": false,
+        "geaendert": true,
         "geheim": false,
         "hinweis": "Minuten, die eine offene Rückfrage der Bank (TAN oder Freigabe in der App) gültig bleibt. Danach wird der Abruf verworfen und die PIN aus dem Speicher gelöscht.",
         "schluessel": "fints.tan_warten_minuten",
         "standard": "5",
         "titel": "Bankabruf: auf TAN oder Freigabe warten",
-        "wert": "5"
+        "wert": "10"
       },
       {
         "geaendert": false,
