@@ -169,6 +169,30 @@ pub fn starten() {
             befehle::ki::ki_schwaerzen_probe,
             // ── S1 Steuermappe ──
             // ── S2 Betriebe, EÜR und Übergabe an WISO ──
+            befehle::betrieb::betriebe_ansicht,
+            befehle::betrieb::betrieb_speichern,
+            befehle::betrieb::betrieb_ust_setzen,
+            befehle::betrieb::betrieb_ust_entfernen,
+            befehle::betrieb::betrieb_buchungen_suchen,
+            befehle::betrieb::betrieb_posten_speichern,
+            befehle::betrieb::betrieb_posten_entfernen,
+            befehle::betrieb::betrieb_jahreswechsel,
+            befehle::betrieb::betrieb_rechnung_speichern,
+            befehle::betrieb::betrieb_rechnung_loeschen,
+            befehle::betrieb::betrieb_rechnung_aufgeben,
+            befehle::betrieb::betrieb_rechnung_erwartet,
+            befehle::betrieb::betrieb_rechnung_zahlung,
+            befehle::betrieb::betrieb_rechnung_bar,
+            befehle::betrieb::betrieb_anlage_speichern,
+            befehle::betrieb::betrieb_anlage_entfernen,
+            befehle::betrieb::betrieb_steuer_speichern,
+            befehle::betrieb::betrieb_steuer_loeschen,
+            befehle::betrieb::betrieb_steuer_zahlung,
+            befehle::betrieb::betrieb_ruecklage_einrichten,
+            befehle::betrieb::uebergabe_ansicht,
+            befehle::betrieb::uebergabe_status_setzen,
+            befehle::betrieb::uebergabe_bestaetigen,
+            befehle::betrieb::uebergabe_exportieren,
             // ── S3 Bankabruf (FinTS) ──
             // ── S4 Paperless-ngx und PSD2 ──
             // ── S5 Nebenkosten und KI-Aktionen ──

@@ -500,7 +500,10 @@ fn buchung_zeile(b: &Betrieb, u: &BuchungInfo) -> BuchungZeile {
 }
 
 /// Buchungen, die noch nirgends steuerlich zählen, als Zahlung in Frage kommen und zur Richtung
-/// passen: ab `ab`, höchstens `bis_betrag`, die mit dem nächsten Betrag zuerst.
+/// passen: von `ab` bis `bis`, höchstens `betrag`, die mit dem nächsten Betrag zuerst.
+/// `erkennen` = (Name, Rechnungsnummer): Dann bleiben nur Buchungen mit genau dem Betrag, auf einem
+/// Konto des Betriebs oder mit Name bzw. Nummer im Text – sonst stünde jeder Geldeingang zur Wahl.
+#[allow(clippy::too_many_arguments)]
 fn kandidaten(
     h: &Haushalt,
     b: &Betrieb,
@@ -509,6 +512,7 @@ fn kandidaten(
     bis: Tag,
     betrag: Cent,
     nur_genau: bool,
+    erkennen: Option<(&str, &str)>,
 ) -> Ergebnis<Vec<BuchungZeile>> {
     let mut stmt = h.conn.prepare(
         "SELECT u.id FROM umsatz u
@@ -517,7 +521,7 @@ fn kandidaten(
            AND abs(u.betrag_cent) <= ?4 AND (?5 = 0 OR abs(u.betrag_cent) = ?4)
            AND NOT EXISTS (SELECT 1 FROM steuer_zuordnung z WHERE z.umsatz_id = u.id)
            AND NOT EXISTS (SELECT 1 FROM umsatz_teil t WHERE t.umsatz_id = u.id)
-         ORDER BY ?4 - abs(u.betrag_cent), u.datum DESC, u.id LIMIT 6",
+         ORDER BY ?4 - abs(u.betrag_cent), u.datum DESC, u.id LIMIT 40",
     )?;
     let ids: Vec<i64> = stmt
         .query_map(
@@ -531,9 +535,33 @@ fn kandidaten(
             |r| r.get(0),
         )?
         .collect::<Result<_, _>>()?;
-    ids.into_iter()
-        .map(|id| Ok(buchung_zeile(b, &journal::buchung_info(h, id, None)?)))
-        .collect()
+    let mut liste = Vec::new();
+    for id in ids {
+        let u = journal::buchung_info(h, id, None)?;
+        if let Some((name, nummer)) = erkennen {
+            let nummer: String = crate::suche::normalisieren(nummer)
+                .chars()
+                .filter(|c| c.is_alphanumeric())
+                .collect();
+            let text: String =
+                crate::suche::normalisieren(&format!("{} {}", u.gegenpartei, u.zweck))
+                    .chars()
+                    .filter(|c| c.is_alphanumeric())
+                    .collect();
+            let passt = u.betrag.betrag() == betrag
+                || b.konten.contains(&u.konto_id)
+                || crate::besitz::name_passt(name, &u.gegenpartei, &u.zweck)
+                || (nummer.len() >= 3 && text.contains(&nummer));
+            if !passt {
+                continue;
+            }
+        }
+        liste.push(buchung_zeile(b, &u));
+        if liste.len() == 6 {
+            break;
+        }
+    }
+    Ok(liste)
 }
 
 fn rechnung_zeile(h: &Haushalt, b: &Betrieb, r: &Rechnung, heute: Tag) -> Ergebnis<RechnungZeile> {
@@ -582,6 +610,7 @@ fn rechnung_zeile(h: &Haushalt, b: &Betrieb, r: &Rechnung, heute: Tag) -> Ergebn
             r.faellig.max(heute) + tage,
             offen,
             false,
+            Some((&r.partner, &r.nummer)),
         )?
     } else {
         Vec::new()
@@ -709,7 +738,7 @@ fn steuer_zeile(h: &Haushalt, b: &Betrieb, s: &Steuer, heute: Tag) -> Ergebnis<S
         status: if bezahlt {
             pille("bezahlt", "gut")
         } else if s.faellig < heute {
-            pille("überfällig", "wichtig")
+            pille("überfällig", "achtung")
         } else {
             pille("offen", "neutral")
         },
@@ -725,6 +754,7 @@ fn steuer_zeile(h: &Haushalt, b: &Betrieb, s: &Steuer, heute: Tag) -> Ergebnis<S
                 s.faellig + spanne,
                 s.betrag,
                 true,
+                None,
             )?
         },
         eingabe: SteuerEingabe {

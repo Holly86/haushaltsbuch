@@ -1,0 +1,491 @@
+/* S2 · Steuern › Betriebe und Übergabe an WISO.
+   Nur Variablen aus stil/farben-und-masse.css; allgemeine Bausteine kommen aus oberflaeche.css. */
+
+/* ---------- Leiste: Betrieb, Jahr, Knöpfe ---------- */
+
+.bt-leiste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  align-items: flex-end;
+}
+
+.bt-leiste__rechts {
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.bt-wahl {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  background: var(--neutral-flaeche);
+  border-radius: var(--radius-knopf);
+}
+
+.bt-wahl__knopf {
+  border: 0;
+  background: none;
+  color: var(--text-mittel);
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.bt-wahl__knopf[aria-pressed='true'] {
+  background: var(--flaeche-karte);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.bt-wahl__knopf:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.bt-wahl--panel {
+  margin: 0 18px;
+}
+
+.bt-jahr {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-leise);
+}
+
+.bt-jahr .eingabe {
+  height: 34px;
+  font-size: 13px;
+  width: auto;
+  min-width: 96px;
+}
+
+.bt-unter {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-leise);
+}
+
+.bt-summe {
+  font-size: 12px;
+  color: var(--text-leise);
+}
+
+.bt-leise {
+  color: var(--text-mittel);
+}
+
+/* ---------- Tabellen ---------- */
+
+.bt-tabelle {
+  min-width: 540px;
+}
+
+.bt-tabelle .pille {
+  justify-self: start;
+}
+
+.bt-tabelle--journal .tabelle__kopf,
+.bt-tabelle--journal .tabellenzeile {
+  grid-template-columns: 88px minmax(180px, 2fr) 104px 104px;
+}
+
+.bt-tabelle--rechnungen .tabelle__kopf,
+.bt-tabelle--rechnungen .tabellenzeile {
+  grid-template-columns: minmax(180px, 2fr) 96px 96px minmax(130px, 1fr);
+}
+
+.bt-tabelle--anlagen .tabelle__kopf,
+.bt-tabelle--anlagen .tabellenzeile {
+  grid-template-columns: minmax(180px, 2fr) 96px 110px 130px;
+}
+
+.bt-tabelle--steuern .tabelle__kopf,
+.bt-tabelle--steuern .tabellenzeile {
+  grid-template-columns: minmax(200px, 2fr) 104px minmax(100px, 1fr);
+}
+
+.ub-posten .tabelle__kopf,
+.ub-posten .tabellenzeile,
+.ub-posten .tabelle__summe {
+  grid-template-columns: minmax(200px, 2fr) 110px minmax(150px, 1fr);
+}
+
+.bt-fuss {
+  padding: 12px 18px;
+}
+
+/* ---------- Aufklappbare Summenzeilen (Anlage EÜR, Rücklage) ---------- */
+
+.bt-euer {
+  border-bottom: 1px solid var(--rand-innen);
+  font-size: 13px;
+}
+
+.bt-euer summary {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 18px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.bt-euer summary::-webkit-details-marker {
+  display: none;
+}
+
+.bt-euer summary::before {
+  content: '›';
+  color: var(--text-leise);
+  width: 10px;
+  flex: none;
+}
+
+.bt-euer[open] summary::before {
+  content: '⌄';
+}
+
+.bt-euer summary:hover {
+  background: var(--flaeche-zeile-drueber);
+}
+
+.bt-euer__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.bt-euer__posten {
+  margin: 0 18px 10px 40px;
+  font-size: 12px;
+}
+
+/* ---------- Seitenpanel ---------- */
+
+.bt-kopfzeile {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--rand-innen);
+  font-size: 14px;
+}
+
+.bt-fakten {
+  margin: 0;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--rand-innen);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.bt-fakten__zeile {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.bt-fakten dt {
+  color: var(--text-leise);
+  flex: none;
+}
+
+.bt-fakten dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.bt-block {
+  padding: 0 0 10px;
+  border-bottom: 1px solid var(--rand-innen);
+}
+
+.bt-block--ohne {
+  border-bottom: 0;
+}
+
+.bt-block .rechenweg {
+  margin: 0 18px;
+}
+
+.bt-titel {
+  margin: 0;
+  padding: 14px 18px 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.bt-titel--ohne {
+  padding: 0;
+}
+
+.bt-klein {
+  margin: 0;
+  padding: 10px 18px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-leise);
+}
+
+.bt-klein--eng {
+  padding-top: 0;
+  padding-bottom: 6px;
+}
+
+.bt-formular .bt-klein--eng {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.bt-hinweis {
+  margin: 12px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.bt-hinweis p {
+  margin: 0;
+}
+
+.bt-knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 18px;
+}
+
+.bt-formular {
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bt-formular--rand {
+  border-bottom: 1px solid var(--rand-innen);
+}
+
+.bt-formular--eng {
+  padding-top: 6px;
+}
+
+.bt-formular__zeile {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.bt-haken {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.bt-gruppe {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--rand);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bt-gruppe legend {
+  padding: 0 4px;
+  font-size: 12px;
+  color: var(--text-leise);
+}
+
+.bt-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0 18px;
+  font-size: 13px;
+}
+
+.bt-liste li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+}
+
+.bt-buchungen {
+  display: flex;
+  flex-direction: column;
+}
+
+.bt-buchung {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  padding: 10px 18px;
+  border: 0;
+  border-top: 1px solid var(--rand-innen);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bt-buchung:hover:not(:disabled) {
+  background: var(--flaeche-zeile-drueber);
+}
+
+.bt-buchung:focus-visible {
+  outline-offset: -2px;
+}
+
+.bt-buchung:disabled {
+  cursor: default;
+}
+
+.bt-buchung__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.bt-buchung__pfeil {
+  color: var(--text-leise);
+}
+
+.bt-verlauf {
+  margin: 0 18px;
+  font-size: 12px;
+}
+
+.bt-verlauf__zeile {
+  display: grid;
+  grid-template-columns: 1fr 90px 120px;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--rand-innen);
+}
+
+.bt-verlauf__kopf {
+  color: var(--text-leise);
+}
+
+/* ---------- Übergabe an WISO ---------- */
+
+.ub-seite {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ub-stand {
+  padding: 14px 0 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ub-stand__zeile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  padding: 0 18px;
+}
+
+.ub-stand .hinweis {
+  margin: 0 18px;
+}
+
+.ub-pruefsumme {
+  font-family: var(--schrift-fest);
+  color: var(--text-mittel);
+}
+
+.ub-fassungen {
+  font-size: 12px;
+  color: var(--text-leise);
+}
+
+.ub-druckkopf,
+.ub-nur-druck {
+  display: none;
+}
+
+.ub-tabelle {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.ub-tabelle th,
+.ub-tabelle td {
+  text-align: left;
+  padding: 3px 6px;
+  border-bottom: 1px solid var(--rand);
+  vertical-align: top;
+}
+
+.ub-tabelle th.rechts,
+.ub-tabelle td.rechts {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Druckfassung: nur das Paket – ohne Seitenleiste, Kopf, Reiter, Knöpfe und Seitenpanel. */
+@media print {
+  .leiste,
+  .kopf,
+  .reiter,
+  .banner,
+  .ub-nicht-drucken,
+  [data-seitenpanel] {
+    display: none !important;
+  }
+
+  .ub-druckkopf {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .ub-nur-druck {
+    display: block;
+    padding: 0 18px 12px;
+  }
+
+  .ub-abschnitt {
+    break-inside: auto;
+    box-shadow: none;
+    border: 0;
+    overflow: visible;
+  }
+
+  .ub-druck {
+    break-inside: auto;
+  }
+
+  .ub-seite .tabelle {
+    min-width: 0;
+  }
+
+  .ub-seite .pille {
+    background: none;
+    padding: 0;
+    color: inherit;
+  }
+}

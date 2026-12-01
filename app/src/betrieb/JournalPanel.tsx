@@ -1,0 +1,81 @@
+// Seitenpanel einer Journalzeile: Fakten, Prüffall am Jahreswechsel, Ändern, Entfernen.
+import { useState } from 'react';
+import { aufrufen } from '../api';
+import { useAktion } from '../besitz/aktion';
+import { Seitenpanel } from '../teile/Seitenpanel';
+import type { Auswahl, JournalZeile } from '../vertrag/betrieb';
+import { PostenFormular } from './PostenFormular';
+import { Fakten, Fehler } from './teile';
+
+interface Eigenschaften {
+  zeile: JournalZeile;
+  auswahl: Auswahl;
+  nurLesen: boolean;
+  onSchliessen: () => void;
+}
+
+export function JournalPanel({ zeile, auswahl, nurLesen, onSchliessen }: Eigenschaften) {
+  const [aendern, setAendern] = useState(false);
+  const aktion = useAktion();
+
+  return (
+    <Seitenpanel titel={zeile.titel} onSchliessen={onSchliessen}>
+      <div className="bt-kopfzeile">
+        <span className={`pille pille--${zeile.art.ton}`}>{zeile.art.text}</span>
+        <span className="zahl fett">{zeile.betrag.text}</span>
+      </div>
+      {zeile.pruefen && (
+        <div className="hinweis hinweis--achtung bt-hinweis" data-pruefall>
+          <p>{zeile.pruefen.text}</p>
+          {!nurLesen && (
+            <div className="reihe">
+              {zeile.pruefen.jahre.map((j) => (
+                <button
+                  key={j.jahr}
+                  type="button"
+                  className="knopf knopf--klein"
+                  disabled={aktion.laeuft}
+                  onClick={() =>
+                    void aktion.ausfuehren(() => aufrufen('betrieb_jahreswechsel', { postenId: zeile.id, jahr: j.jahr }))
+                  }
+                >
+                  {j.text}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      {!aendern && <Fakten fakten={zeile.fakten} />}
+      {aendern && (
+        <PostenFormular
+          start={zeile.eingabe}
+          auswahl={auswahl}
+          onFertig={() => setAendern(false)}
+          onAbbrechen={() => setAendern(false)}
+        />
+      )}
+      <Fehler text={aktion.fehler} />
+      {!nurLesen && !aendern && (
+        <div className="bt-knoepfe">
+          <button type="button" className="knopf knopf--dunkel" onClick={() => setAendern(true)}>
+            Ändern
+          </button>
+          <button
+            type="button"
+            className="knopf"
+            disabled={aktion.laeuft}
+            onClick={() =>
+              void aktion.ausfuehren(() => aufrufen('betrieb_posten_entfernen', { id: zeile.id })).then((ok) => ok && onSchliessen())
+            }
+          >
+            Aus dem Journal nehmen
+          </button>
+        </div>
+      )}
+      {!nurLesen && !aendern && (
+        <p className="bt-klein">Die Buchung selbst bleibt bestehen; sie zählt dann nur nicht mehr für den Betrieb.</p>
+      )}
+    </Seitenpanel>
+  );
+}
