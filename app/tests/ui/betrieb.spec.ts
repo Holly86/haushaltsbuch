@@ -1,0 +1,227 @@
+import { expect, test, type Page } from '@playwright/test';
+import { kennzahlen, oeffneSeite } from './hilfen';
+
+// S2 · Steuern › Betriebe und Übergabe an WISO.
+// Daten: Beispielhaushalt aus dem Kern (vorschau-daten.json): Grafikdesign (Lena) und Fotografie (Tom).
+
+async function oeffneBetriebe(page: Page) {
+  await oeffneSeite(page, 'steuern&reiter=betriebe');
+  await page.locator('[data-posten-zeile]').first().waitFor();
+}
+
+async function oeffneUebergabe(page: Page) {
+  await oeffneSeite(page, 'steuern&reiter=übergabe-an-wiso');
+  await page.locator('[data-uebergabe-posten]').first().waitFor();
+}
+
+async function ohneUeberlauf(page: Page, was: string) {
+  const masse = await page.evaluate(() => ({
+    inhalt: document.documentElement.scrollWidth,
+    fenster: document.documentElement.clientWidth,
+  }));
+  expect(masse.inhalt, `${was}: kein seitliches Überlaufen`).toBeLessThanOrEqual(masse.fenster);
+}
+
+test.describe('Bildvergleich Betriebe', () => {
+  test('betriebe', async ({ page }) => {
+    await oeffneBetriebe(page);
+    await page.mouse.move(700, 895);
+    await expect(page).toHaveScreenshot('betriebe.png', { fullPage: true });
+  });
+
+  test('betrieb-forderung-panel', async ({ page }) => {
+    await oeffneBetriebe(page);
+    await page.getByRole('button', { name: 'Forderungen', exact: true }).click();
+    await page.getByRole('button', { name: /^Agentur Nordlicht/ }).click();
+    await page.locator('[data-seitenpanel]').waitFor();
+    await page.mouse.move(700, 895);
+    await expect(page).toHaveScreenshot('betrieb-forderung-panel.png', { fullPage: true });
+  });
+
+  test('uebergabe', async ({ page }) => {
+    await oeffneUebergabe(page);
+    await page.mouse.move(700, 895);
+    await expect(page).toHaveScreenshot('uebergabe.png', { fullPage: true });
+  });
+
+  test('betriebe dunkel und schmal', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.setViewportSize({ width: 900, height: 900 });
+    await oeffneBetriebe(page);
+    await page.getByRole('button', { name: 'Fotografie', exact: true }).click();
+    await expect(page.locator('[data-betrieb][aria-pressed="true"]')).toHaveText('Fotografie');
+    await ohneUeberlauf(page, 'Betriebe schmal');
+    await page.mouse.move(700, 895);
+    await expect(page).toHaveScreenshot('betriebe-dunkel-schmal.png', { fullPage: true });
+  });
+});
+
+test('Betriebe: Kennzahlen mit Rechenweg, gleiche Zahl = gleicher Wert', async ({ page }) => {
+  await oeffneBetriebe(page);
+  // Grafikdesign 2026: Regelbesteuerung ab 01.07., Zahlen wie im Kern gerechnet.
+  await expect(page.getByText('Regelbesteuerung (mit Umsatzsteuer) ab 01.07.2026, davor Kleinunternehmer')).toBeVisible();
+  await expect(page.locator('[data-vorlaeufig]')).toContainText('Das Jahr läuft noch bis 31.12.2026');
+  const karten = page.locator('.kennzahl');
+  await expect(karten).toHaveCount(5);
+  await expect(karten.nth(0)).toContainText('200,00 €');
+  await expect(karten.nth(1)).toContainText('320,90 €');
+  await expect(karten.nth(2)).toContainText('−120,90 €');
+  await expect(karten.nth(2)).toContainText('vorläufig');
+  await expect(karten.nth(3)).toContainText('22,97 €');
+  // Rechenweg im Seitenpanel, Esc schließt.
+  await karten.nth(2).getByRole('button', { name: 'Wie gerechnet?' }).click();
+  const panel = page.locator('[data-seitenpanel]');
+  await expect(panel.locator('.rechenweg li')).toHaveCount(3);
+  await expect(panel.locator('.rechenweg__ergebnis')).toContainText('−120,90 €');
+  const alle: Record<string, Set<string>> = {};
+  const merken = (gefunden: Record<string, string[]>) => {
+    for (const [name, texte] of Object.entries(gefunden)) {
+      const menge = (alle[name] ??= new Set());
+      texte.forEach((text) => menge.add(text));
+    }
+  };
+  merken(await kennzahlen(page));
+  await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+  // Die Summen der Anlage EÜR stehen auch in der Übergabe – mit demselben Wert.
+  await page.locator('[data-euer-zeile="abschreibung"] summary').click();
+  await expect(page.locator('[data-euer-zeile="abschreibung"]')).toContainText('Rechner mit Bildschirm');
+  for (const bereich of ['Forderungen', 'Anlagen', 'Rücklage']) {
+    await page.getByRole('button', { name: bereich, exact: true }).click();
+    merken(await kennzahlen(page));
+  }
+  await oeffneUebergabe(page);
+  merken(await kennzahlen(page));
+  expect(Object.keys(alle).length).toBeGreaterThan(10);
+  for (const [name, texte] of Object.entries(alle)) {
+    expect([...texte], `Kennzahl „${name}“ hat überall denselben Text`).toHaveLength(1);
+  }
+});
+
+test('Betriebe: Betrieb und Jahr wechseln, Journalzeile im Seitenpanel', async ({ page }) => {
+  await oeffneBetriebe(page);
+  await page.getByRole('button', { name: 'Fotografie', exact: true }).click();
+  await expect(page.getByText('Kleinunternehmer (ohne Umsatzsteuer)')).toBeVisible();
+  // Kleinunternehmer: keine Umsatzsteuer-Kennzahl.
+  await expect(page.locator('.kennzahl')).toHaveCount(4);
+  await expect(page.locator('.kennzahl').nth(2)).toContainText('−264,26 €');
+  // Privat bezahlte Betriebsausgabe: nur der betriebliche Anteil zählt.
+  const zeile = page.getByRole('button', { name: /^25\.11\.2026 Mobilfunk 11\/2026, betrieblicher Anteil 50 %/ });
+  await expect(zeile).toContainText('−22,50 €');
+  await zeile.click();
+  const panel = page.locator('[data-seitenpanel]');
+  await expect(panel).toContainText('privat bezahlt über Girokonto Tom');
+  await expect(panel).toContainText('Telefon und Internet');
+  await panel.getByRole('button', { name: 'Ändern' }).click();
+  await expect(panel.getByLabel('Davon für den Betrieb in €')).toHaveValue('22,50');
+  await panel.getByRole('button', { name: 'Abbrechen' }).click();
+  await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+  await expect(zeile).toBeFocused();
+  // Vorjahr: Die Kamera wird schon abgeschrieben, sonst zählt nichts.
+  await page.getByLabel('Jahr').selectOption('2025');
+  await expect(page.getByText('Noch keine Zeile in diesem Jahr.')).toBeVisible();
+  await expect(page.locator('.kennzahl').nth(1)).toContainText('285,71 €');
+});
+
+test('Forderung: Rest mit Rechenweg, Zahlung erwartet, Formular prüft Eingaben', async ({ page }) => {
+  await oeffneBetriebe(page);
+  await page.getByRole('button', { name: 'Forderungen', exact: true }).click();
+  await expect(page.locator('[data-rechnung-zeile]')).toHaveCount(2);
+  await expect(page.getByText('Offene Forderungen: 1.190,00 €')).toBeVisible();
+  // Bezahlte Rechnung: Zahlung ist die vorhandene Buchung vom 20.10.
+  await page.getByRole('button', { name: /^Beispiel GmbH/ }).click();
+  const panel = page.locator('[data-seitenpanel]');
+  await expect(panel.locator('.pille').first()).toHaveText('bezahlt');
+  await expect(panel).toContainText('Zahlung am 20.10.2026');
+  await expect(panel.locator('.rechenweg__ergebnis').first()).toContainText('0,00 €');
+  // Offene Rechnung.
+  await page.getByRole('button', { name: /^Agentur Nordlicht/ }).click();
+  await expect(panel.locator('.pille').first()).toHaveText('fällig am 14.12.2026');
+  await expect(panel).toContainText('190,00 € (19 %)');
+  await panel.getByLabel('Zahlung erwartet am').fill('morgen');
+  await panel.getByRole('button', { name: 'Übernehmen' }).click();
+  await expect(panel.getByRole('alert')).toContainText('als Datum angeben');
+  await panel.getByLabel('Zahlung erwartet am').fill('13.01.2027');
+  await panel.getByRole('button', { name: 'Übernehmen' }).click();
+  await expect(panel.getByRole('alert')).toHaveCount(0);
+  // Neue Rechnung: Pflichtangaben werden mit verständlichem Text geprüft.
+  await page.getByRole('button', { name: '+ Rechnung an Kunden' }).click();
+  await expect(page.getByRole('heading', { name: 'Rechnung an einen Kunden' })).toBeVisible();
+  await panel.getByRole('button', { name: 'Speichern' }).click();
+  await expect(panel.getByRole('alert')).toHaveText('Bitte angeben, wer zahlen soll.');
+  // Genau ein roter Hauptknopf im Bereich.
+  await expect(page.locator('.knopf--haupt:visible')).toHaveCount(1);
+});
+
+test('Buchung zuordnen: Suche über alle Konten, Formular mit Zeile der EÜR', async ({ page }) => {
+  await oeffneBetriebe(page);
+  await page.getByRole('button', { name: 'Buchung zuordnen' }).click();
+  const panel = page.locator('[data-seitenpanel]');
+  await panel.getByLabel('Buchung suchen').fill('tankstelle 29.11');
+  await expect(panel.locator('[data-buchung]')).toHaveCount(1);
+  await panel.locator('[data-buchung]').click();
+  await expect(panel.getByLabel('Was ist das?')).toHaveValue('ausgabe');
+  await panel.getByRole('button', { name: 'Speichern' }).click();
+  await expect(panel.getByRole('alert')).toHaveText('Bitte wählen, in welche Zeile der EÜR die Ausgabe gehört.');
+  await panel.getByLabel('Zeile der Anlage EÜR').selectOption('reisekosten');
+  await panel.getByRole('button', { name: 'Speichern' }).click();
+  await expect(panel).toHaveCount(0);
+});
+
+test('Anlagen und Rücklage: Abschreibung mit Verlauf, Steuer eintragen', async ({ page }) => {
+  await oeffneBetriebe(page);
+  await page.getByRole('button', { name: 'Anlagen', exact: true }).click();
+  await page.getByRole('button', { name: /^Rechner mit Bildschirm/ }).click();
+  const panel = page.locator('[data-seitenpanel]');
+  await expect(panel).toContainText('Anschaffungskosten, verteilt auf 36 Monate');
+  await expect(panel.getByRole('row')).toHaveCount(5); // Kopf + 2026 bis 2029
+  await expect(panel.getByRole('row').nth(1)).toContainText('240,00 €');
+  await expect(panel.getByRole('row').nth(1)).toContainText('1.200,00 €');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Rücklage', exact: true }).click();
+  await expect(page.getByText('Noch keine Rücklage eingerichtet: Es ist nichts für Steuern reserviert.')).toBeVisible();
+  await expect(page.locator('[data-steuer-zeile]')).toHaveCount(1);
+  await expect(page.locator('[data-steuer-zeile]')).toContainText('laut Bescheid');
+  await page.getByRole('button', { name: 'Rücklage einrichten' }).click();
+  await expect(panel.getByLabel('Auf welchem Konto liegt das Geld?')).toBeVisible();
+  await expect(panel).toContainText('Es wird nichts umgebucht');
+});
+
+test('Übergabe an WISO: Status je Posten, Jahresstand, Export und Druck', async ({ page }) => {
+  await oeffneUebergabe(page);
+  await expect(page.locator('[data-fassung]')).toHaveText('Noch nicht bestätigt');
+  await expect(page.getByText('11 Posten · 9 offen · 1 in WISO vorhanden · 1 abgeglichen')).toBeVisible();
+  // Privat: Platz für die Steuermappe, ohne erfundene Zahlen.
+  await expect(page.getByRole('region', { name: 'Privat · Tom' })).toContainText('folgt mit der Steuermappe');
+  await expect(page.getByRole('region', { name: 'Privat · Tom' }).locator('[data-kennzahl]')).toHaveCount(0);
+  // Posten im Seitenpanel: Einzelposten und Status.
+  await page.getByRole('button', { name: /^Fortbildung und Fachliteratur/ }).click();
+  const panel = page.locator('[data-seitenpanel]');
+  await expect(panel.getByRole('button', { name: 'abgeglichen', pressed: true })).toBeVisible();
+  await expect(panel).toContainText('22.10.2026 · Fachbuch Typografie');
+  await panel.getByRole('button', { name: 'in WISO vorhanden' }).click();
+  await expect(panel.getByRole('alert')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: /^Fortbildung und Fachliteratur/ })).toBeFocused();
+  // Export: Meldung aus dem Kern (in der Vorschau nachgespielt).
+  await page.getByRole('button', { name: 'Als ZIP speichern' }).click();
+  await expect(page.locator('.ub-stand [role="status"]')).toContainText('Uebergabe-WISO-2026.zip');
+  await expect(page.getByRole('button', { name: 'Jahresstand 2026 bestätigen' })).toHaveClass(/knopf--haupt/);
+  // Druckfassung: ohne Seitenleiste und Knöpfe, dafür mit Journal, Anlagenverzeichnis und Prüfsumme.
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.getByRole('navigation', { name: 'Bereiche' })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Drucken' })).toBeHidden();
+  await expect(page.locator('.ub-druckkopf')).toContainText('Übergabe an WISO 2026 · Beispielhaushalt');
+  await expect(page.getByRole('heading', { name: 'Anlagenverzeichnis' }).first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Journal' }).first()).toBeVisible();
+});
+
+test('Nur ansehen: keine Knöpfe zum Ändern', async ({ page }) => {
+  await oeffneSeite(page, 'steuern&reiter=betriebe&nurlesen=1');
+  await page.locator('[data-posten-zeile]').first().waitFor();
+  await expect(page.getByRole('button', { name: 'Buchung zuordnen' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Betrieb bearbeiten' })).toHaveCount(0);
+  await page.locator('[data-posten-zeile]').first().click();
+  await expect(page.locator('[data-seitenpanel]').getByRole('button', { name: 'Ändern' })).toHaveCount(0);
+});

@@ -1,9 +1,346 @@
 // S2 · Übergabe an WISO (docs/PLAN-SCHRITT-3.md). Nur dieses Arbeitspaket ändert diese Datei.
-// Reiter Steuern › Übergabe an WISO: Paket je Jahr, Status je Posten, Fassungen.
+// Reiter Steuern › Übergabe an WISO: Paket je Jahr, Status je Posten, Fassungen mit Prüfsumme.
+// Die Seite ist zugleich die Druckfassung (Drucken über das Fenster, Druck-Regeln in betrieb.css).
+import { useState } from 'react';
+import { aufrufen } from '../api';
+import '../betrieb/betrieb.css';
+import { useAktion } from '../besitz/aktion';
+import { Fehler } from '../betrieb/teile';
+import { useGeladen } from '../plan/laden';
+import { Seitenpanel } from '../teile/Seitenpanel';
+import type { UebergabeAbschnitt, UebergabeAnsicht, UebergabePosten, UebergabeStatus } from '../vertrag/betrieb';
 
 /** Hat dieser Teil schon Inhalt? Erst auf true setzen, wenn er fertig ist. */
-export const VERFUEGBAR = false;
+export const VERFUEGBAR = true;
+
+const TON: Record<UebergabeStatus, string> = { offen: 'neutral', in_wiso: 'info', abgeglichen: 'gut' };
+
+function Drucktabelle({ titel, kopf, zeilen }: { titel: string; kopf: string[]; zeilen: string[][] }) {
+  if (zeilen.length === 0) return null;
+  return (
+    <div className="ub-druck">
+      <h3 className="bt-titel">{titel}</h3>
+      <table className="ub-tabelle">
+        <thead>
+          <tr>
+            {kopf.map((k, nummer) => (
+              <th key={k} className={nummer === kopf.length - 1 ? 'rechts' : undefined}>
+                {k}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {zeilen.map((z, nummer) => (
+            <tr key={nummer}>
+              {z.map((wert, spalte) => (
+                <td key={spalte} className={spalte === z.length - 1 ? 'zahl rechts' : undefined}>
+                  {wert}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function Abschnitt({
+  a,
+  gewaehlt,
+  onWahl,
+}: {
+  a: UebergabeAbschnitt;
+  gewaehlt: string | null;
+  onWahl: (schluessel: string) => void;
+}) {
+  return (
+    <section className="karte schiebekasten ub-abschnitt" aria-label={a.titel}>
+      <div className="karte__kopf">
+        <h2 className="karte__titel">{a.titel}</h2>
+        <span className="bt-summe">{a.unter}</span>
+      </div>
+      {a.hinweis && <p className="bt-klein">{a.hinweis}</p>}
+      {a.posten.length > 0 && (
+        <div className="tabelle bt-tabelle ub-posten">
+          <div className="tabelle__kopf" aria-hidden="true">
+            <span>Posten</span>
+            <span className="rechts">Betrag</span>
+            <span>Status</span>
+          </div>
+          {a.posten.map((p) => (
+            <button
+              key={p.schluessel}
+              type="button"
+              className="tabellenzeile"
+              data-uebergabe-posten={p.schluessel}
+              aria-expanded={p.schluessel === gewaehlt}
+              onClick={() => onWahl(p.schluessel)}
+            >
+              <span>
+                <span className="tabellenzeile__name">{p.text}</span>
+                <span className="tabellenzeile__unter">{p.unter}</span>
+              </span>
+              <span className="zahl rechts fett" data-kennzahl={p.kennzahl ?? undefined}>
+                {p.betrag.text}
+              </span>
+              <span className={`pille pille--${TON[p.status]}`}>{p.status_text}</span>
+            </button>
+          ))}
+          {a.summen.map((s) => (
+            <div key={s.text} className="tabelle__summe">
+              <span>{s.text}</span>
+              <span className="zahl rechts" data-kennzahl={s.kennzahl ?? undefined}>
+                {s.betrag.text}
+              </span>
+              <span />
+            </div>
+          ))}
+        </div>
+      )}
+      {/* Nur im Druck: Einzelposten, Journal, Anlagenverzeichnis, Belegindex. */}
+      <div className="ub-nur-druck">
+        <Drucktabelle
+          titel="Einzelposten"
+          kopf={['Posten', 'Datum', 'Text', 'Betrag']}
+          zeilen={a.posten.flatMap((p) => p.einzel.map((e) => [p.text, e.datum, e.text, e.betrag.text]))}
+        />
+        <Drucktabelle
+          titel="Journal"
+          kopf={['Datum', 'Text', 'Art', 'Zeile', 'Zahlweg', 'Beleg', 'Betrag']}
+          zeilen={a.journal.map((j) => [j.datum, j.text, j.art, j.zeile, j.zahlweg, j.beleg, j.betrag.text])}
+        />
+        <Drucktabelle
+          titel="Anlagenverzeichnis"
+          kopf={['Anlage', 'Gekauft am', 'Kosten', 'Nutzung', 'Abgang', 'Abzug im Jahr', 'Buchwert am Ende']}
+          zeilen={a.anlagen.map((x) => [x.name, x.angeschafft, x.kosten.text, x.nutzung, x.abgang, x.afa.text, x.buchwert.text])}
+        />
+        <Drucktabelle
+          titel="Belegindex"
+          kopf={['Nr.', 'Datei', 'Gehört zu']}
+          zeilen={a.belege.map((x) => [String(x.nr), x.dateiname, x.wozu])}
+        />
+      </div>
+    </section>
+  );
+}
+
+function PostenPanel({
+  ansicht,
+  abschnitt,
+  posten,
+  onSchliessen,
+}: {
+  ansicht: UebergabeAnsicht;
+  abschnitt: UebergabeAbschnitt;
+  posten: UebergabePosten;
+  onSchliessen: () => void;
+}) {
+  const aktion = useAktion();
+  return (
+    <Seitenpanel titel={posten.text} onSchliessen={onSchliessen}>
+      <div className="bt-kopfzeile">
+        <span className={`pille pille--${TON[posten.status]}`}>{posten.status_text}</span>
+        <span className="zahl fett">{posten.betrag.text}</span>
+      </div>
+      <p className="bt-klein">
+        {abschnitt.titel} · {posten.unter}
+      </p>
+      {!ansicht.nur_lesen && (
+        <div className="bt-block">
+          <h3 className="bt-titel">Stand in WISO</h3>
+          <div className="bt-wahl bt-wahl--panel" role="group" aria-label="Status">
+            {ansicht.status_wahl.map((s) => (
+              <button
+                key={s.wert}
+                type="button"
+                className="bt-wahl__knopf"
+                aria-pressed={posten.status === s.wert}
+                disabled={aktion.laeuft}
+                onClick={() =>
+                  void aktion.ausfuehren(() =>
+                    aufrufen('uebergabe_status_setzen', {
+                      jahr: ansicht.jahr,
+                      schluessel: posten.schluessel,
+                      status: s.wert as UebergabeStatus,
+                    }),
+                  )
+                }
+              >
+                {s.text}
+              </button>
+            ))}
+          </div>
+          <p className="bt-klein bt-klein--eng">
+            Der Status gilt für diesen Betrag. Ändert sich der Posten später, ist er wieder offen.
+          </p>
+        </div>
+      )}
+      <Fehler text={aktion.fehler} />
+      <div className="bt-block">
+        <h3 className="bt-titel">Einzelposten</h3>
+        <ul className="rechenweg">
+          {posten.einzel.map((e, nummer) => (
+            <li key={nummer}>
+              <span>
+                {e.datum} · {e.text}
+              </span>
+              <span className="zahl">{e.betrag.text}</span>
+            </li>
+          ))}
+          <li className="rechenweg__ergebnis">
+            <span>{posten.text}</span>
+            <span className="zahl" data-kennzahl={posten.kennzahl ?? undefined}>
+              {posten.betrag.text}
+            </span>
+          </li>
+        </ul>
+      </div>
+    </Seitenpanel>
+  );
+}
 
 export function Uebergabe() {
-  return null;
+  const [jahr, setJahr] = useState<number | null>(null);
+  const [gewaehlt, setGewaehlt] = useState<string | null>(null);
+  const [meldung, setMeldung] = useState<string | null>(null);
+  const { daten, fehler } = useGeladen(() => aufrufen('uebergabe_ansicht', { jahr }), String(jahr));
+  const aktion = useAktion();
+
+  const abschnitt = daten?.abschnitte.find((a) => a.posten.some((p) => p.schluessel === gewaehlt));
+  const posten = abschnitt?.posten.find((p) => p.schluessel === gewaehlt);
+  const schliessen = () => {
+    const zurueck = gewaehlt;
+    setGewaehlt(null);
+    if (zurueck) {
+      requestAnimationFrame(() =>
+        document.querySelector<HTMLElement>(`[data-uebergabe-posten="${CSS.escape(zurueck)}"]`)?.focus(),
+      );
+    }
+  };
+
+  return (
+    <>
+      {fehler && (
+        <div className="hinweis hinweis--fehler" role="alert">
+          {fehler}
+        </div>
+      )}
+      {daten && (
+        <div className="ub-seite">
+          <div className="ub-druckkopf">
+            <strong>
+              Übergabe an WISO {daten.jahr} · {daten.haushalt}
+            </strong>
+            <span>
+              {daten.stand} · {daten.fassung_text} · Prüfsumme {daten.pruefsumme}
+            </span>
+          </div>
+          <div className="bt-leiste ub-nicht-drucken">
+            <label className="bt-jahr">
+              <span>Jahr</span>
+              <select
+                className="eingabe"
+                value={daten.jahr}
+                onChange={(x) => {
+                  setGewaehlt(null);
+                  setMeldung(null);
+                  setJahr(Number(x.target.value));
+                }}
+              >
+                {daten.jahre.map((j) => (
+                  <option key={j.jahr} value={j.jahr}>
+                    {j.text}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="reihe bt-leiste__rechts">
+              <button type="button" className="knopf" onClick={() => window.print()}>
+                Drucken
+              </button>
+              <button
+                type="button"
+                className="knopf"
+                disabled={aktion.laeuft}
+                onClick={() =>
+                  void aktion.ausfuehren(async () => {
+                    setMeldung(await aufrufen('uebergabe_exportieren', { jahr: daten.jahr }));
+                  }, false)
+                }
+              >
+                Als ZIP speichern
+              </button>
+              {!daten.nur_lesen && daten.bestaetigen_moeglich && (
+                <button
+                  type="button"
+                  className="knopf knopf--haupt"
+                  disabled={aktion.laeuft}
+                  onClick={() => void aktion.ausfuehren(() => aufrufen('uebergabe_bestaetigen', { jahr: daten.jahr }))}
+                >
+                  {daten.bestaetigen_text}
+                </button>
+              )}
+            </div>
+          </div>
+
+          <section className="karte ub-stand ub-nicht-drucken" aria-label="Jahresstand">
+            <div className="ub-stand__zeile">
+              <span className={`pille pille--${daten.fassung_ton}`} data-fassung>
+                {daten.fassung_text}
+              </span>
+              <span className="bt-summe">{daten.zusammenfassung}</span>
+            </div>
+            <p className="bt-klein bt-klein--eng">
+              {daten.stand} · Prüfsumme über den heutigen Inhalt: <span className="ub-pruefsumme">{daten.pruefsumme_kurz}</span> ·{' '}
+              {daten.export_hinweis}
+            </p>
+            {meldung && (
+              <div className="hinweis hinweis--gut" role="status">
+                {meldung}
+              </div>
+            )}
+            <Fehler text={aktion.fehler} />
+            {daten.differenzen.length > 0 && (
+              <div className="bt-block bt-block--ohne" data-differenzen>
+                <h3 className="bt-titel bt-titel--ohne">Seit der letzten Fassung geändert</h3>
+                <ul className="rechenweg">
+                  {daten.differenzen.map((d, nummer) => (
+                    <li key={nummer}>
+                      <span>
+                        <span className={`pille pille--${d.art === 'entfallen' ? 'achtung' : 'info'}`}>{d.art_text}</span> {d.text}
+                      </span>
+                      <span className="zahl">
+                        {d.vorher ? d.vorher.text : '–'} → {d.jetzt ? d.jetzt.text : '–'}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {daten.fassungen.length > 0 && (
+              <ul className="bt-liste ub-fassungen">
+                {daten.fassungen.map((f) => (
+                  <li key={f.nummer}>{f.text}</li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <div className="spalten">
+            <div className="spalten__breit">
+              {daten.abschnitte.length === 0 && <p className="karte karte__leer">{daten.leer}</p>}
+              {daten.abschnitte.map((a) => (
+                <Abschnitt key={a.titel} a={a} gewaehlt={gewaehlt} onWahl={setGewaehlt} />
+              ))}
+            </div>
+            {abschnitt && posten && (
+              <PostenPanel key={posten.schluessel} ansicht={daten} abschnitt={abschnitt} posten={posten} onSchliessen={schliessen} />
+            )}
+          </div>
+        </div>
+      )}
+    </>
+  );
 }

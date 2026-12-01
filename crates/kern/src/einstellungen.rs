@@ -337,7 +337,55 @@ pub const DEFINITIONEN: &[Definition] = &[
         geheim: false,
     },
     // ── S2 Betriebe, EÜR, WISO ──
-
+    Definition {
+        schluessel: "betrieb.gwg_grenze_cent",
+        titel: "Geringwertige Wirtschaftsgüter bis",
+        hinweis: "Anschaffungen eines Betriebs bis zu diesem Betrag (ohne Umsatzsteuer) werden im Jahr des Kaufs ganz abgezogen statt über Jahre abgeschrieben.",
+        standard: "80000",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "betrieb.reserve_cent",
+        titel: "Reserve auf dem Betriebskonto",
+        hinweis: "So viel bleibt auf dem Betriebskonto stehen. Nur was darüber liegt (und nicht für Steuern reserviert ist), schlägt das Programm als Entnahme vor.",
+        standard: "50000",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "betrieb.zahlung_tage",
+        titel: "Kundenzahlung erkennen bis",
+        hinweis: "So viele Tage nach der Fälligkeit wird ein passender Geldeingang noch von selbst der Rechnung zugeordnet.",
+        standard: "30",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "betrieb.jahreswechsel_tage",
+        titel: "Prüffall am Jahreswechsel",
+        hinweis: "Regelmäßige Zahlungen eines Betriebs, die so viele Tage vor oder nach dem Jahreswechsel fließen, zeigt das Programm zum Prüfen: Sie können zum anderen Jahr gehören.",
+        standard: "10",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "betrieb.ruecklage_prozent",
+        titel: "Vorschlag für die Steuerrücklage",
+        hinweis: "Prozent des Gewinns, die das Programm als Rücklage vorschlägt. 0 = kein Vorschlag. Das ist keine Steuerberechnung.",
+        standard: "0",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "betrieb.forderung_erinnern_tage",
+        titel: "Überfällige Kundenrechnung melden nach",
+        hinweis: "So viele Tage nach der Fälligkeit erscheint eine unbezahlte Rechnung in „Zu erledigen“.",
+        standard: "7",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "betrieb.steuer_vorlauf_tage",
+        titel: "Steuerzahlung ankündigen",
+        hinweis: "So viele Tage vor der Fälligkeit erscheint eine eingetragene Steuerzahlung in „Zu erledigen“.",
+        standard: "14",
+        geheim: false,
+    },
     // ── S3 Bankabruf ──
     Definition {
         schluessel: "fints.erster_abruf_tage",
