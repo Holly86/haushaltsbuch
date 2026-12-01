@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react';
 import { aufrufen, fehlertext } from '../api';
 import { datenGeaendert } from '../ansicht';
+import { EinstellungAmOrt } from '../einstellungen/EinstellungAmOrt';
 import { springen } from '../springen';
 import type { Psd2Ansicht, Psd2Meldung } from '../vertrag/paperless';
 import '../paperless/paperless.css';
@@ -253,6 +254,13 @@ function Dienst({ a, gesperrt, aendern }: TeilEigenschaften) {
             Angaben speichern
           </button>
         </div>
+        {/* U4: Erinnerung vor Ablauf, an ihrem Ort änderbar (klappt hier im Konto-Panel auf). */}
+        <EinstellungAmOrt
+          ort="bankzugang"
+          schluessel="psd2.erinnern_tage_vorher"
+          name="An die Erneuerung erinnern"
+          eingebettet
+        />
       </div>
     </details>
   );

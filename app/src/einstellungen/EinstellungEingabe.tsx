@@ -1,5 +1,5 @@
 // T1 · Eingabe einer Einstellung nach ihrer Art (aus dem Kern): Zahl mit Einheit, Betrag in Euro,
-// Prozent, ja/nein, Auswahl, Text. Die Oberfläche prüft nichts selbst – das macht der Kern.
+// Prozent, ja/nein, Auswahl, Text; U4: mehrere Kategorien als Kästchen. Die Oberfläche prüft nichts selbst – das macht der Kern.
 import type { EinstellungZeile } from '../vertrag/einstellungen';
 
 interface Eigenschaften {
@@ -54,6 +54,32 @@ export function EinstellungEingabe({ zeile, wert, onWert, gesperrt, id }: Eigens
           ))}
         </select>
       </label>
+    );
+  }
+
+  // U4: mehrere Kategorien als Kästchen; gespeichert werden die Kennungen mit Komma.
+  if (e.art === 'kategorien') {
+    const gewaehlt = new Set(wert.split(',').map((k) => k.trim()).filter((k) => k !== ''));
+    const umschalten = (kennung: string, an: boolean) => {
+      if (an) gewaehlt.add(kennung);
+      else gewaehlt.delete(kennung);
+      onWert(e.wahl.filter((p) => gewaehlt.has(p.wert)).map((p) => p.wert).join(','));
+    };
+    return (
+      <fieldset className="es-kaestchen" disabled={gesperrt} data-kaestchen={id}>
+        <legend>{zeile.titel}</legend>
+        {e.wahl.map((p) => (
+          <label key={p.wert} className="es-kaestchen__wahl">
+            <input
+              type="checkbox"
+              value={p.wert}
+              checked={gewaehlt.has(p.wert)}
+              onChange={(ereignis) => umschalten(p.wert, ereignis.target.checked)}
+            />
+            <span>{p.text}</span>
+          </label>
+        ))}
+      </fieldset>
     );
   }
 

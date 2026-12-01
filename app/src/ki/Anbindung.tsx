@@ -2,6 +2,7 @@
 // Zeitraum kategorisieren (T3). Der Schlüssel wird nur hingeschickt und nie zurückgegeben.
 import { useState } from 'react';
 import { aufrufen } from '../api';
+import { EinstellungAmOrt } from '../einstellungen/EinstellungAmOrt';
 import type { KiTeil } from '../seiten/Ki';
 import { Rechenweg } from '../teile/Rechenweg';
 import type { KiMeldung } from '../vertrag/ki';
@@ -128,6 +129,10 @@ export function Anbindung({ ansicht, gesperrt, aendern, setzen }: KiTeil) {
                 keinem Protokoll.
               </small>
             </div>
+          </div>
+          {/* U4: Wartezeit an ihrem Ort änderbar (Seitenpanel, geprüft im Kern: 5 bis 600 Sekunden). */}
+          <div className="ki-abschnitt">
+            <EinstellungAmOrt ort="ki" schluessel="ki.zeitlimit_sekunden" name="Höchstens warten auf eine Antwort" />
           </div>
           <div className="knopfreihe">
             <button type="button" className="knopf" disabled={gesperrt} onClick={testen}>

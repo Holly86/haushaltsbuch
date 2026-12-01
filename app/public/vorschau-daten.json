@@ -27644,6 +27644,10 @@
                 "text": "Nebenkostenabrechnung"
               },
               {
+                "kennung": "zaehler",
+                "text": "Foto eines Zählerstands"
+              },
+              {
                 "kennung": "sonstiges",
                 "text": "Sonstiges"
               }
@@ -27688,6 +27692,658 @@
     ],
     "nur_lesen": false,
     "zusammenfassung": "3 Dokumente, 1 wartet auf eine Antwort"
+  },
+  "einstellungen_am_ort": {
+    "bankzugang|psd2.adresse": {
+      "nur_lesen": false,
+      "ort": "Einstellungen › Konten und Banken › Bankzugang im Konto",
+      "zeile": {
+        "eingabe": {
+          "art": "text",
+          "einheit": "",
+          "wahl": [],
+          "wert": "https://api.enablebanking.com"
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Adresse der Schnittstelle des Dienstes, bei dem Sie selbst eine Anwendung registriert haben (Enable Banking).",
+        "schluessel": "psd2.adresse",
+        "standard_text": "https://api.enablebanking.com",
+        "titel": "PSD2-Dienst: Adresse",
+        "wert_text": "https://api.enablebanking.com"
+      }
+    },
+    "bankzugang|psd2.erinnern_tage_vorher": {
+      "nur_lesen": false,
+      "ort": "Einstellungen › Konten und Banken › Bankzugang im Konto",
+      "zeile": {
+        "eingabe": {
+          "art": "zahl",
+          "einheit": "Tage",
+          "wahl": [],
+          "wert": "14"
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "So viele Tage vor Ablauf der Zustimmung erinnert „Zu erledigen“ an die Erneuerung.",
+        "schluessel": "psd2.erinnern_tage_vorher",
+        "standard_text": "14 Tage",
+        "titel": "PSD2: erinnern vor Ablauf",
+        "wert_text": "14 Tage"
+      }
+    },
+    "bankzugang|psd2.gueltigkeit_tage": {
+      "nur_lesen": false,
+      "ort": "Einstellungen › Konten und Banken › Bankzugang im Konto",
+      "zeile": {
+        "eingabe": {
+          "art": "zahl",
+          "einheit": "Tage",
+          "wahl": [],
+          "wert": "90"
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Tage, für die die Zustimmung bei der Bank erbeten wird (üblich 90, manche Banken erlauben 180).",
+        "schluessel": "psd2.gueltigkeit_tage",
+        "standard_text": "90 Tage",
+        "titel": "PSD2: Zustimmung erbitten für",
+        "wert_text": "90 Tage"
+      }
+    },
+    "bankzugang|psd2.rueckkehr_adresse": {
+      "nur_lesen": false,
+      "ort": "Einstellungen › Konten und Banken › Bankzugang im Konto",
+      "zeile": {
+        "eingabe": {
+          "art": "text",
+          "einheit": "",
+          "wahl": [],
+          "wert": ""
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Die Adresse, die Sie beim Dienst für Ihre Anwendung hinterlegt haben. Nach der Zustimmung bei der Bank steht dort der Code in der Adresszeile.",
+        "schluessel": "psd2.rueckkehr_adresse",
+        "standard_text": "nicht festgelegt",
+        "titel": "PSD2-Dienst: Rückkehr-Adresse",
+        "wert_text": "nicht festgelegt"
+      }
+    },
+    "daten-und-sicherung|notfall.mit_sicherung": {
+      "nur_lesen": false,
+      "ort": "Einstellungen › Daten und Sicherung",
+      "zeile": {
+        "eingabe": {
+          "art": "janein",
+          "einheit": "",
+          "wahl": [
+            {
+              "text": "ja",
+              "wert": "ja"
+            },
+            {
+              "text": "nein",
+              "wert": "nein"
+            }
+          ],
+          "wert": "nein"
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Legt bei jeder Sicherung zusätzlich eine Ansichtsfassung (eine HTML-Datei, mit der Passphrase verschlüsselt) neben die Sicherung. Sie lässt sich ohne Programm in jedem Browser lesen und wird jedes Mal durch die neueste ersetzt.",
+        "schluessel": "notfall.mit_sicherung",
+        "standard_text": "nein",
+        "titel": "Ansichtsfassung mit jeder Sicherung",
+        "wert_text": "nein"
+      }
+    },
+    "daten-und-sicherung|sicherheit.sperren_nach_minuten": {
+      "nur_lesen": false,
+      "ort": "Einstellungen › Daten und Sicherung",
+      "zeile": {
+        "eingabe": {
+          "art": "zahl",
+          "einheit": "Minuten",
+          "wahl": [],
+          "wert": "15"
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Minuten ohne Eingabe, bis das Programm sperrt.",
+        "schluessel": "sicherheit.sperren_nach_minuten",
+        "standard_text": "15 Minuten",
+        "titel": "Automatisch sperren nach",
+        "wert_text": "15 Minuten"
+      }
+    },
+    "daten-und-sicherung|sicherung.automatisch": {
+      "nur_lesen": false,
+      "ort": "Einstellungen › Daten und Sicherung",
+      "zeile": {
+        "eingabe": {
+          "art": "wahl",
+          "einheit": "",
+          "wahl": [
+            {
+              "text": "täglich, beim ersten Öffnen nach 03:00",
+              "wert": "taeglich"
+            },
+            {
+              "text": "aus",
+              "wert": "aus"
+            }
+          ],
+          "wert": "taeglich"
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Täglich, beim ersten Öffnen nach 03:00.",
+        "schluessel": "sicherung.automatisch",
+        "standard_text": "täglich, beim ersten Öffnen nach 03:00",
+        "titel": "Automatisch sichern",
+        "wert_text": "täglich, beim ersten Öffnen nach 03:00"
+      }
+    },
+    "daten-und-sicherung|sicherung.ziel": {
+      "nur_lesen": false,
+      "ort": "Einstellungen › Daten und Sicherung",
+      "zeile": {
+        "eingabe": {
+          "art": "text",
+          "einheit": "",
+          "wahl": [],
+          "wert": ""
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Ordner auf USB-Stick oder NAS. Leer heißt: noch kein Ziel.",
+        "schluessel": "sicherung.ziel",
+        "standard_text": "nicht festgelegt",
+        "titel": "Sicherungsziel",
+        "wert_text": "nicht festgelegt"
+      }
+    },
+    "haushalt|kalender.bundesland": {
+      "nur_lesen": false,
+      "ort": "Einstellungen › Haushalt",
+      "zeile": {
+        "eingabe": {
+          "art": "wahl",
+          "einheit": "",
+          "wahl": [
+            {
+              "text": "Baden-Württemberg",
+              "wert": "BW"
+            },
+            {
+              "text": "Bayern",
+              "wert": "BY"
+            },
+            {
+              "text": "Berlin",
+              "wert": "BE"
+            },
+            {
+              "text": "Brandenburg",
+              "wert": "BB"
+            },
+            {
+              "text": "Bremen",
+              "wert": "HB"
+            },
+            {
+              "text": "Hamburg",
+              "wert": "HH"
+            },
+            {
+              "text": "Hessen",
+              "wert": "HE"
+            },
+            {
+              "text": "Mecklenburg-Vorpommern",
+              "wert": "MV"
+            },
+            {
+              "text": "Niedersachsen",
+              "wert": "NI"
+            },
+            {
+              "text": "Nordrhein-Westfalen",
+              "wert": "NW"
+            },
+            {
+              "text": "Rheinland-Pfalz",
+              "wert": "RP"
+            },
+            {
+              "text": "Saarland",
+              "wert": "SL"
+            },
+            {
+              "text": "Sachsen",
+              "wert": "SN"
+            },
+            {
+              "text": "Sachsen-Anhalt",
+              "wert": "ST"
+            },
+            {
+              "text": "Schleswig-Holstein",
+              "wert": "SH"
+            },
+            {
+              "text": "Thüringen",
+              "wert": "TH"
+            }
+          ],
+          "wert": "NI"
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Bundesland, dessen Feiertage gelten.",
+        "schluessel": "kalender.bundesland",
+        "standard_text": "Niedersachsen",
+        "titel": "Feiertage für Bankarbeitstage",
+        "wert_text": "Niedersachsen"
+      }
+    },
+    "kategorien-und-regeln|kategorien.regelvorschlag_ab": {
+      "nur_lesen": false,
+      "ort": "Einstellungen › Kategorien und Regeln",
+      "zeile": {
+        "eingabe": {
+          "art": "zahl",
+          "einheit": "Korrekturen",
+          "wahl": [],
+          "wert": "3"
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "So oft gleich von Hand zugeordnet, dann schlägt das Programm eine Regel vor.",
+        "schluessel": "kategorien.regelvorschlag_ab",
+        "standard_text": "3 Korrekturen",
+        "titel": "Regel vorschlagen ab",
+        "wert_text": "3 Korrekturen"
+      }
+    },
+    "kategorien-und-regeln|kategorien.umbuchung_tage": {
+      "nur_lesen": false,
+      "ort": "Einstellungen › Kategorien und Regeln",
+      "zeile": {
+        "eingabe": {
+          "art": "zahl",
+          "einheit": "Tage",
+          "wahl": [],
+          "wert": "3"
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Tage Abstand, in denen das Gegenstück einer Umbuchung gesucht wird.",
+        "schluessel": "kategorien.umbuchung_tage",
+        "standard_text": "3 Tage",
+        "titel": "Umbuchung: Gegenstück bis",
+        "wert_text": "3 Tage"
+      }
+    },
+    "ki|ki.adresse": {
+      "nur_lesen": false,
+      "ort": "KI und Automatik",
+      "zeile": {
+        "eingabe": {
+          "art": "text",
+          "einheit": "",
+          "wahl": [],
+          "wert": "https://api.openai.com/v1"
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Basis-Adresse einer OpenAI-kompatiblen Schnittstelle, z. B. https://api.openai.com/v1.",
+        "schluessel": "ki.adresse",
+        "standard_text": "https://api.openai.com/v1",
+        "titel": "Adresse des KI-Anbieters",
+        "wert_text": "https://api.openai.com/v1"
+      }
+    },
+    "ki|ki.aktiv": {
+      "nur_lesen": false,
+      "ort": "KI und Automatik",
+      "zeile": {
+        "eingabe": {
+          "art": "janein",
+          "einheit": "",
+          "wahl": [
+            {
+              "text": "ja",
+              "wert": "ja"
+            },
+            {
+              "text": "nein",
+              "wert": "nein"
+            }
+          ],
+          "wert": "nein"
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Ohne KI rechnet alles weiter; Unklares wird zur Rückfrage.",
+        "schluessel": "ki.aktiv",
+        "standard_text": "nein",
+        "titel": "KI verwenden",
+        "wert_text": "nein"
+      }
+    },
+    "ki|ki.anschrift": {
+      "nur_lesen": false,
+      "ort": "KI und Automatik",
+      "zeile": {
+        "eingabe": {
+          "art": "mehrzeilig",
+          "einheit": "",
+          "wahl": [],
+          "wert": ""
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Straße mit Hausnummer, Postleitzahl und Ort – je Zeile ein Teil. Wird vor dem Senden durch einen Platzhalter ersetzt.",
+        "schluessel": "ki.anschrift",
+        "standard_text": "nicht festgelegt",
+        "titel": "Eigene Anschrift (wird geschwärzt)",
+        "wert_text": "nicht festgelegt"
+      }
+    },
+    "ki|ki.modell": {
+      "nur_lesen": false,
+      "ort": "KI und Automatik",
+      "zeile": {
+        "eingabe": {
+          "art": "text",
+          "einheit": "",
+          "wahl": [],
+          "wert": ""
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Name des Modells beim Anbieter. Ohne Modell bleibt die KI aus.",
+        "schluessel": "ki.modell",
+        "standard_text": "nicht festgelegt",
+        "titel": "KI-Modell",
+        "wert_text": "nicht festgelegt"
+      }
+    },
+    "ki|ki.monatsbudget_cent": {
+      "nur_lesen": false,
+      "ort": "KI und Automatik",
+      "zeile": {
+        "eingabe": {
+          "art": "betrag",
+          "einheit": "€",
+          "wahl": [],
+          "wert": "8,00"
+        },
+        "geaendert": true,
+        "geheim": false,
+        "hinweis": "Ist es erreicht, geht kein Auftrag mehr hinaus; Unklares wird zur Rückfrage.",
+        "schluessel": "ki.monatsbudget_cent",
+        "standard_text": "5,00 €",
+        "titel": "KI-Monatsbudget",
+        "wert_text": "8,00 €"
+      }
+    },
+    "ki|ki.preis_ausgabe_cent_je_million": {
+      "nur_lesen": false,
+      "ort": "KI und Automatik",
+      "zeile": {
+        "eingabe": {
+          "art": "betrag",
+          "einheit": "€",
+          "wahl": [],
+          "wert": "2,00"
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Preis je 1 Million Token Ausgabe (Preisliste des Anbieters).",
+        "schluessel": "ki.preis_ausgabe_cent_je_million",
+        "standard_text": "2,00 €",
+        "titel": "KI-Preis Ausgabe",
+        "wert_text": "2,00 €"
+      }
+    },
+    "ki|ki.preis_eingabe_cent_je_million": {
+      "nur_lesen": false,
+      "ort": "KI und Automatik",
+      "zeile": {
+        "eingabe": {
+          "art": "betrag",
+          "einheit": "€",
+          "wahl": [],
+          "wert": "0,50"
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Preis je 1 Million Token Eingabe (Preisliste des Anbieters). Daraus werden die Kosten je Auftrag geschätzt.",
+        "schluessel": "ki.preis_eingabe_cent_je_million",
+        "standard_text": "0,50 €",
+        "titel": "KI-Preis Eingabe",
+        "wert_text": "0,50 €"
+      }
+    },
+    "ki|ki.schritte_tage": {
+      "nur_lesen": false,
+      "ort": "KI und Automatik",
+      "zeile": {
+        "eingabe": {
+          "art": "zahl",
+          "einheit": "Tage",
+          "wahl": [],
+          "wert": "90"
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "So viele Tage zurück zeigt KI und Automatik › Protokoll, was KI, Regeln und Automatik von selbst getan haben – mit „Zurücknehmen“, wo es fachlich geht.",
+        "schluessel": "ki.schritte_tage",
+        "standard_text": "90 Tage",
+        "titel": "Protokoll automatischer Schritte",
+        "wert_text": "90 Tage"
+      }
+    },
+    "ki|ki.schwaerzen_begriffe": {
+      "nur_lesen": false,
+      "ort": "KI und Automatik",
+      "zeile": {
+        "eingabe": {
+          "art": "mehrzeilig",
+          "einheit": "",
+          "wahl": [],
+          "wert": ""
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Je Zeile ein Begriff, z. B. Steuer-ID, Kundennummer, Geburtsdatum, Name eines Kindes.",
+        "schluessel": "ki.schwaerzen_begriffe",
+        "standard_text": "nicht festgelegt",
+        "titel": "Weitere Begriffe schwärzen",
+        "wert_text": "nicht festgelegt"
+      }
+    },
+    "ki|ki.schwaerzen_fallback": {
+      "nur_lesen": false,
+      "ort": "KI und Automatik",
+      "zeile": {
+        "eingabe": {
+          "art": "wahl",
+          "einheit": "",
+          "wahl": [
+            {
+              "text": "abbrechen und nachfragen",
+              "wert": "abbrechen"
+            },
+            {
+              "text": "trotzdem senden (im Protokoll vermerkt)",
+              "wert": "ungeschwaerzt"
+            },
+            {
+              "text": "nicht verarbeiten, nur ablegen",
+              "wert": "nicht_verarbeiten"
+            }
+          ],
+          "wert": "abbrechen"
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Was geschieht, wenn nach dem Schwärzen noch Persönliches gefunden wird: abbrechen und nachfragen (von Hand bearbeiten), trotzdem senden (im Protokoll vermerkt) oder nur ablegen.",
+        "schluessel": "ki.schwaerzen_fallback",
+        "standard_text": "abbrechen und nachfragen",
+        "titel": "Wenn das Schwärzen nicht sicher gelingt",
+        "wert_text": "abbrechen und nachfragen"
+      }
+    },
+    "ki|ki.voreinstellung": {
+      "nur_lesen": false,
+      "ort": "KI und Automatik",
+      "zeile": {
+        "eingabe": {
+          "art": "wahl",
+          "einheit": "",
+          "wahl": [
+            {
+              "text": "vorsichtig",
+              "wert": "vorsichtig"
+            },
+            {
+              "text": "ausgewogen",
+              "wert": "ausgewogen"
+            },
+            {
+              "text": "mutig",
+              "wert": "mutig"
+            }
+          ],
+          "wert": "ausgewogen"
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Wie viel die Automatik selbst entscheidet. Einzelne Aktionen lassen sich abweichend einstellen.",
+        "schluessel": "ki.voreinstellung",
+        "standard_text": "ausgewogen",
+        "titel": "KI: Voreinstellung der Automatik",
+        "wert_text": "ausgewogen"
+      }
+    },
+    "ki|ki.zeitlimit_sekunden": {
+      "nur_lesen": false,
+      "ort": "KI und Automatik",
+      "zeile": {
+        "eingabe": {
+          "art": "zahl",
+          "einheit": "Sekunden",
+          "wahl": [],
+          "wert": "60"
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Sekunden, nach denen ein Auftrag abgebrochen wird.",
+        "schluessel": "ki.zeitlimit_sekunden",
+        "standard_text": "60 Sekunden",
+        "titel": "KI: höchstens warten",
+        "wert_text": "60 Sekunden"
+      }
+    },
+    "nebenkosten|nebenkosten.abweichung_prozent": {
+      "nur_lesen": false,
+      "ort": "Besitz › Nebenkosten",
+      "zeile": {
+        "eingabe": {
+          "art": "zahl",
+          "einheit": "%",
+          "wahl": [],
+          "wert": "50"
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Prozent über dem Vergleichswert, ab denen ein Posten als auffällig hoch gezeigt wird. Der Vergleich ist nur eine Orientierung, kein Einwand.",
+        "schluessel": "nebenkosten.abweichung_prozent",
+        "standard_text": "50 %",
+        "titel": "Nebenkosten: auffällig ab",
+        "wert_text": "50 %"
+      }
+    },
+    "nebenkosten|nebenkosten.vergleich_quelle": {
+      "nur_lesen": false,
+      "ort": "Besitz › Nebenkosten",
+      "zeile": {
+        "eingabe": {
+          "art": "text",
+          "einheit": "",
+          "wahl": [],
+          "wert": "Betriebskostenspiegel des Deutschen Mieterbunds, Abrechnungsjahr 2024 (Durchschnitt Deutschland)"
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Wird bei jedem Vergleich genannt.",
+        "schluessel": "nebenkosten.vergleich_quelle",
+        "standard_text": "Betriebskostenspiegel des Deutschen Mieterbunds, Abrechnungsjahr 2024 (Durchschnitt Deutschland)",
+        "titel": "Nebenkosten: Quelle der Vergleichswerte",
+        "wert_text": "Betriebskostenspiegel des Deutschen Mieterbunds, Abrechnungsjahr 2024 (Durchschnitt Deutschland)"
+      }
+    },
+    "nebenkosten|nebenkosten.vergleich_stand": {
+      "nur_lesen": false,
+      "ort": "Besitz › Nebenkosten",
+      "zeile": {
+        "eingabe": {
+          "art": "text",
+          "einheit": "",
+          "wahl": [],
+          "wert": "18.12.2025"
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Datum der Veröffentlichung der Vergleichswerte.",
+        "schluessel": "nebenkosten.vergleich_stand",
+        "standard_text": "18.12.2025",
+        "titel": "Nebenkosten: Stand der Vergleichswerte",
+        "wert_text": "18.12.2025"
+      }
+    },
+    "nebenkosten|nebenkosten.vergleichswerte": {
+      "nur_lesen": false,
+      "ort": "Besitz › Nebenkosten",
+      "zeile": {
+        "eingabe": {
+          "art": "mehrzeilig",
+          "einheit": "",
+          "wahl": [],
+          "wert": "grundsteuer=18; wasser=29; heizung=132; aufzug=20; strassenreinigung=4; muell=16; gebaeudereinigung=21; gartenpflege=15; beleuchtung=6; schornstein=4; versicherung=31; hauswart=37; antenne=7; sonstige=7"
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Grobe Orientierung in Cent je Quadratmeter und Monat, je Kostenart „kennung=Cent“, getrennt mit Semikolon. Standard: Betriebskostenspiegel des Deutschen Mieterbunds (Durchschnitt Deutschland). Eigene Werte (z. B. örtlicher Mietspiegel) dürfen sie ersetzen; dann Quelle und Stand mit ändern.",
+        "schluessel": "nebenkosten.vergleichswerte",
+        "standard_text": "grundsteuer=18; wasser=29; heizung=132; aufzug=20; strassenreinigung=4; muell=16; gebaeudereinigung=21; gartenpflege=15; beleuchtung=6; schornstein=4; versicherung=31; hauswart=37; antenne=7; sonstige=7",
+        "titel": "Nebenkosten: Vergleichswerte je m² und Monat",
+        "wert_text": "grundsteuer=18; wasser=29; heizung=132; aufzug=20; strassenreinigung=4; muell=16; gebaeudereinigung=21; gartenpflege=15; beleuchtung=6; schornstein=4; versicherung=31; hauswart=37; antenne=7; sonstige=7"
+      }
+    },
+    "nebenkosten|nebenkosten.vorlauf_tage": {
+      "nur_lesen": false,
+      "ort": "Besitz › Nebenkosten",
+      "zeile": {
+        "eingabe": {
+          "art": "zahl",
+          "einheit": "Tage",
+          "wahl": [],
+          "wert": "30"
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "So viele Tage vor Ablauf der Einwandfrist wird die Aufgabe als wichtig markiert.",
+        "schluessel": "nebenkosten.vorlauf_tage",
+        "standard_text": "30 Tage",
+        "titel": "Nebenkosten: Erinnerung vor Ende der Einwandfrist",
+        "wert_text": "30 Tage"
+      }
+    }
   },
   "einstellungen_berechnung": {
     "anderswo": [
@@ -27836,18 +28492,75 @@
           },
           {
             "eingabe": {
-              "art": "text",
+              "art": "kategorien",
               "einheit": "",
-              "wahl": [],
+              "wahl": [
+                {
+                  "text": "Wohnen",
+                  "wert": "wohnen"
+                },
+                {
+                  "text": "Energie",
+                  "wert": "energie"
+                },
+                {
+                  "text": "Lebensmittel",
+                  "wert": "lebensmittel"
+                },
+                {
+                  "text": "Haushalt",
+                  "wert": "haushalt"
+                },
+                {
+                  "text": "Mobilität",
+                  "wert": "mobilitaet"
+                },
+                {
+                  "text": "Versicherungen",
+                  "wert": "versicherungen"
+                },
+                {
+                  "text": "Kredite und Raten",
+                  "wert": "kredite"
+                },
+                {
+                  "text": "Abos",
+                  "wert": "abos"
+                },
+                {
+                  "text": "Kinder",
+                  "wert": "kinder"
+                },
+                {
+                  "text": "Gesundheit",
+                  "wert": "gesundheit"
+                },
+                {
+                  "text": "Freizeit",
+                  "wert": "freizeit"
+                },
+                {
+                  "text": "Persönliches",
+                  "wert": "persoenliches"
+                },
+                {
+                  "text": "Bargeld",
+                  "wert": "bargeld"
+                },
+                {
+                  "text": "Sonstiges",
+                  "wert": "sonstiges"
+                }
+              ],
               "wert": "lebensmittel,wohnen,energie,mobilitaet,gesundheit,kinder"
             },
             "geaendert": false,
             "geheim": false,
-            "hinweis": "Kennungen der Kategorien, deren Budgets zu den notwendigen Ausgaben zählen (für die Reichweite der Notfallreserve), mit Komma getrennt. Feste Ausgaben zählen immer.",
+            "hinweis": "Kategorien, deren Budgets zu den notwendigen Ausgaben zählen (für die Reichweite der Notfallreserve). Unterkategorien zählen mit. Feste Ausgaben zählen immer.",
             "schluessel": "plan.notwendige_budgets",
-            "standard_text": "lebensmittel,wohnen,energie,mobilitaet,gesundheit,kinder",
+            "standard_text": "Lebensmittel, Wohnen, Energie, Mobilität, Gesundheit, Kinder",
             "titel": "Notwendige Budgets",
-            "wert_text": "lebensmittel,wohnen,energie,mobilitaet,gesundheit,kinder"
+            "wert_text": "Lebensmittel, Wohnen, Energie, Mobilität, Gesundheit, Kinder"
           },
           {
             "eingabe": {
@@ -29443,6 +30156,12 @@
                 "kennung": "nebenkosten",
                 "text": "",
                 "titel": "Nebenkostenabrechnung"
+              },
+              {
+                "gewaehlt": false,
+                "kennung": "zaehler",
+                "text": "",
+                "titel": "Foto eines Zählerstands"
               },
               {
                 "gewaehlt": false,
@@ -34728,7 +35447,7 @@
     "schutz": "Mit der Passphrase des Haushalts verschlüsselt (AES-256). Ohne Passphrase ist nichts lesbar.",
     "text": "Eine einzelne Datei zum Ansehen im Notfall: Sie öffnet sich ohne Installation und ohne Internet in jedem aktuellen Browser. Sie zeigt den Stand von heute – was danach geschieht, fehlt darin.",
     "version": {
-      "datenstand": "Aufbau der Haushaltsdatei: Stand 23",
+      "datenstand": "Aufbau der Haushaltsdatei: Stand 27",
       "neuigkeiten": [
         {
           "punkte": [
@@ -34810,6 +35529,10 @@
         "text": "Nebenkostenabrechnung"
       },
       {
+        "kennung": "zaehler",
+        "text": "Foto eines Zählerstands"
+      },
+      {
         "kennung": "sonstiges",
         "text": "Sonstiges"
       }
@@ -34859,6 +35582,10 @@
       {
         "kennung": "nebenkosten",
         "text": "Nebenkostenabrechnung"
+      },
+      {
+        "kennung": "zaehler",
+        "text": "Foto eines Zählerstands"
       },
       {
         "kennung": "sonstiges",
@@ -54172,7 +54899,7 @@
       {
         "geaendert": false,
         "geheim": false,
-        "hinweis": "Kennungen der Kategorien, deren Budgets zu den notwendigen Ausgaben zählen (für die Reichweite der Notfallreserve), mit Komma getrennt. Feste Ausgaben zählen immer.",
+        "hinweis": "Kategorien, deren Budgets zu den notwendigen Ausgaben zählen (für die Reichweite der Notfallreserve). Unterkategorien zählen mit. Feste Ausgaben zählen immer.",
         "schluessel": "plan.notwendige_budgets",
         "standard": "lebensmittel,wohnen,energie,mobilitaet,gesundheit,kinder",
         "titel": "Notwendige Budgets",
@@ -79705,6 +80432,10 @@
           {
             "kennung": "nebenkosten",
             "text": "Nebenkostenabrechnung"
+          },
+          {
+            "kennung": "zaehler",
+            "text": "Foto eines Zählerstands"
           },
           {
             "kennung": "sonstiges",

@@ -13,6 +13,8 @@ pub mod haushalt;
 pub mod orte;
 pub mod seite;
 pub mod wert;
+// ── U4 Kleinigkeiten: Mehrfachauswahl von Kategorien (z. B. „Notwendige Budgets“) ──
+pub mod kategorien_wahl;
 
 /// Monate als Auswahl (gespeichert wird die Nummer, 1 = Januar).
 pub const MONATE: [(&str, &str); 12] = [
@@ -57,6 +59,10 @@ pub enum Art {
     JaNein,
     /// Eine Auswahl: (gespeicherter Wert, Klartext).
     Wahl(&'static [(&'static str, &'static str)]),
+    /// Mehrere Kategorien (Schritt 5 · U4): gespeichert als Kennungen mit Komma getrennt
+    /// („lebensmittel,wohnen“), Kategorien ohne Kennung als „id:42“. Angezeigt mit Namen,
+    /// eingegeben mit Kästchen (siehe [`kategorien_wahl`]).
+    Kategorien,
 }
 
 pub const DEFINITIONEN: &[Definition] = &[
@@ -201,10 +207,10 @@ pub const DEFINITIONEN: &[Definition] = &[
     Definition {
         schluessel: "plan.notwendige_budgets",
         titel: "Notwendige Budgets",
-        hinweis: "Kennungen der Kategorien, deren Budgets zu den notwendigen Ausgaben zählen (für die Reichweite der Notfallreserve), mit Komma getrennt. Feste Ausgaben zählen immer.",
+        hinweis: "Kategorien, deren Budgets zu den notwendigen Ausgaben zählen (für die Reichweite der Notfallreserve). Unterkategorien zählen mit. Feste Ausgaben zählen immer.",
         standard: "lebensmittel,wohnen,energie,mobilitaet,gesundheit,kinder",
         geheim: false,
-        art: Art::Text,
+        art: Art::Kategorien,
     },
     Definition {
         schluessel: "plan.notfall_ziel_monate",

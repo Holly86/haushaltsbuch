@@ -19,7 +19,6 @@ use crate::geld::{BetragAnzeige, Cent};
 use crate::prognose::{Grundlage, Linie, MONATE, Prognose};
 use crate::rechnen::{self, Kennzahl, RechenZeile};
 use crate::{Ergebnis, Haushalt};
-use rusqlite::params;
 use serde::Serialize;
 use time::Duration;
 
@@ -203,22 +202,11 @@ fn sparziel(t: &TopfDaten, tragbar: Option<Cent>, heute: Tag) -> Sparziel {
 /// **Notwendige Ausgaben im Monat**: jede feste Ausgabe mit ihrem Monatsanteil (jährlich = ein Zwölftel)
 /// und die Budgets der als notwendig eingestellten Kategorien.
 pub fn notwendige_ausgaben(h: &Haushalt, g: &Grundlage, heute: Tag) -> Ergebnis<Kennzahl> {
-    let kennungen: Vec<String> = einstellungen::lesen(h, "plan.notwendige_budgets")?
-        .split(',')
-        .map(|k| k.trim().to_lowercase())
-        .filter(|k| !k.is_empty())
-        .collect();
-    let mut notwendige_kategorien: Vec<i64> = Vec::new();
-    for kennung in &kennungen {
-        let mut stmt = h.conn.prepare(
-            "SELECT id FROM kategorie WHERE kennung = ?1
-             UNION SELECT k.id FROM kategorie k JOIN kategorie e ON e.id = k.eltern_id WHERE e.kennung = ?1",
-        )?;
-        let ids: Vec<i64> = stmt
-            .query_map(params![kennung], |r| r.get(0))?
-            .collect::<Result<_, _>>()?;
-        notwendige_kategorien.extend(ids);
-    }
+    // U4: Kennungen (auch „id:42“ für eigene Kategorien), jeweils mit Unterkategorien.
+    let notwendige_kategorien = einstellungen::kategorien_wahl::kategorie_ids(
+        h,
+        &einstellungen::lesen(h, "plan.notwendige_budgets")?,
+    )?;
     let mut summe = Cent::NULL;
     let mut rechenweg = Vec::new();
     for p in g

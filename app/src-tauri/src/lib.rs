@@ -282,6 +282,9 @@ pub fn starten() {
             // ── U2 Zählerstand per Foto ──
             // ── U3 Beobachteter Ordner ──
             // ── U4 Kleinigkeiten ──
+            befehle::einstellungsseite::einstellung_am_ort,
+            befehle::einstellungsseite::einstellung_am_ort_eingeben,
+            befehle::einstellungsseite::einstellung_am_ort_standard,
         ])
         .build(tauri::generate_context!())
         .expect("Das Programmfenster konnte nicht gestartet werden.");

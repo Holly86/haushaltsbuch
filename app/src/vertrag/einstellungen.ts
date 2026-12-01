@@ -9,10 +9,11 @@ export interface EinstellungAuswahlpunkt {
 
 /** Welche Eingabe zur Einstellung passt. */
 export interface EinstellungEingabe {
-  art: 'text' | 'mehrzeilig' | 'zahl' | 'betrag' | 'prozent' | 'janein' | 'wahl';
+  /** „kategorien“ (U4): Kästchen, mehrere wählbar; `wert` = Kennungen mit Komma. */
+  art: 'text' | 'mehrzeilig' | 'zahl' | 'betrag' | 'prozent' | 'janein' | 'wahl' | 'kategorien';
   /** Einheit hinter dem Feld („Tage“, „€“, „%“); leer bei Text und Wahl. */
   einheit: string;
-  /** Möglichkeiten bei „wahl“ und „janein“. */
+  /** Möglichkeiten bei „wahl“, „janein“ und „kategorien“. */
   wahl: EinstellungAuswahlpunkt[];
   /** Inhalt des Felds beim Öffnen (Betrag „1.000,00“, Wahl als Kennung). */
   wert: string;
@@ -68,12 +69,38 @@ export interface HaushaltAnsicht {
   nur_lesen: boolean;
 }
 
+/** U4: Eine Einstellung an ihrem eigenen Ort (Sicherung, KI, PSD2 …). */
+export interface EinstellungAmOrt {
+  zeile: EinstellungZeile;
+  /** „KI und Automatik“ – wo sie steht. */
+  ort: string;
+  nur_lesen: boolean;
+}
+
+/** Kennung des Orts, wie der Kern sie kennt (`Ort::kennung`). */
+export type EinstellungOrt =
+  | 'haushalt'
+  | 'kategorien-und-regeln'
+  | 'bankzugang'
+  | 'daten-und-sicherung'
+  | 'ki'
+  | 'nebenkosten';
+
 export interface EinstellungenBefehle {
   einstellungen_berechnung: { args: undefined; antwort: BerechnungAnsicht };
   /** Eingabe in deutscher Schreibweise; der Kern prüft. Antwort: Meldungstext. */
   einstellung_eingeben: { args: { schluessel: string; eingabe: string }; antwort: string };
   /** Standard wiederherstellen. Antwort: Meldungstext mit dem Standard. */
   einstellung_standard: { args: { schluessel: string }; antwort: string };
+  /** U4: Anzeige an ihrem Ort; andere Einstellungen und Geheimnisse lehnt der Kern ab. */
+  einstellung_am_ort: { args: { ort: EinstellungOrt; schluessel: string }; antwort: EinstellungAmOrt };
+  /** U4: Eingabe an ihrem Ort (Art und Prüfungen des Orts im Kern). Antwort: Meldungstext. */
+  einstellung_am_ort_eingeben: {
+    args: { ort: EinstellungOrt; schluessel: string; eingabe: string };
+    antwort: string;
+  };
+  /** U4: Standard wiederherstellen an ihrem Ort. Antwort: Meldungstext. */
+  einstellung_am_ort_standard: { args: { ort: EinstellungOrt; schluessel: string }; antwort: string };
   haushalt_ansicht: { args: undefined; antwort: HaushaltAnsicht };
   haushalt_name_setzen: { args: { name: string }; antwort: string };
   haushalt_person_anlegen: { args: { name: string }; antwort: string };

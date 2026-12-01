@@ -4,6 +4,7 @@ import { useAnsicht } from '../ansicht';
 import { Pfad } from '../teile/Pfad';
 import { Ansichtsfassung } from '../notfall/Ansichtsfassung';
 import { Programmversion } from '../notfall/Programmversion';
+import { EinstellungAmOrt } from '../einstellungen/EinstellungAmOrt';
 
 const SCHLUESSEL_SPERREN = 'sicherheit.sperren_nach_minuten';
 const MINUTEN_AUSWAHL = ['5', '15', '30', '60'];
@@ -151,12 +152,13 @@ export function Sicherung({ onGeaendert }: Eigenschaften) {
                   Ziel wählen
                 </button>
               </div>
-              <div className="angabe angabe--breit">
-                <span className="angabe__name">Automatisch</span>
-                <span className="angabe__wert">
-                  <strong>{daten.automatisch}</strong>
-                </span>
-              </div>
+              {/* U4: an ihrem Ort änderbar (Seitenpanel, geprüft im Kern). */}
+              <EinstellungAmOrt
+                ort="daten-und-sicherung"
+                schluessel="sicherung.automatisch"
+                name="Automatisch"
+                darstellung="angabe"
+              />
               <div className="angabe angabe--breit">
                 <span className="angabe__name">Letzte Sicherung</span>
                 <span className="angabe__wert">
