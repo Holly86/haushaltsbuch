@@ -5,13 +5,38 @@ import { kennzahlen, oeffneSeite, unterseite } from './hilfen';
 
 async function oeffnePlan(page: Page) {
   await oeffneSeite(page, 'plan');
-  await page.locator('table.blatt').waitFor();
+  await page.locator('table.blatt--kopf').waitFor();
 }
 
 async function oeffneVorschau(page: Page) {
   await oeffneSeite(page, 'geld&reiter=vorschau');
   await page.locator('.diagramm svg').waitFor();
 }
+
+/** Zeigt im Monatsblatt die eingeklappten erledigten Zeilen einer Gruppe („fest“, „umbuchung“ …). */
+async function erledigteZeigen(page: Page, gruppe: string) {
+  await page.locator(`[data-blatt-gruppe="${gruppe}"]`).getByRole('button', { name: /erledigte zeigen/ }).click();
+}
+
+/** Klappt einen Abschnitt (Region mit diesem Namen) auf, falls er zu ist. */
+async function abschnittOeffnen(page: Page, name: string) {
+  const knopf = page.getByRole('region', { name }).locator('.abschnitt__knopf').first();
+  if ((await knopf.getAttribute('aria-expanded')) !== 'true') await knopf.click();
+}
+
+/** Hintergrund eines Eingabefelds nach der Gestaltungsregel (leicht getönt, `--flaeche-feld`). */
+async function feldFarbe(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const probe = document.createElement('div');
+    probe.style.background = 'var(--flaeche-feld)';
+    document.body.append(probe);
+    const farbe = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return farbe;
+  });
+}
+
+const monatImKopf = (page: Page) => page.locator('#kopf-kontext [data-monat-titel]');
 
 async function ohneUeberlauf(page: Page, was: string) {
   const masse = await page.evaluate(() => ({
@@ -67,6 +92,7 @@ test('gleiche Zahl = gleicher Wert: Kontostand heute in Vorschau, Start und Kont
   merken(konten);
 
   await oeffneVorschau(page);
+  await abschnittOeffnen(page, 'Je Konto: tiefster Stand in 90 Tagen');
   const vorschau = await kennzahlen(page);
   merken(vorschau);
   // Jeder Bereich (Summe und jedes Konto) einmal ansehen.
@@ -93,9 +119,30 @@ test('gleiche Zahl = gleicher Wert: Kontostand heute in Vorschau, Start und Kont
   }
 });
 
+test('Monatsblatt: Gruppen aufklappbar, erledigte Zeilen eingeklappt, Summen aus dem Kern', async ({ page }) => {
+  await oeffnePlan(page);
+  // Einnahmen sind alle erledigt: Gruppe zu, Summen stehen trotzdem in der Kopfzeile.
+  const einnahmen = page.locator('[data-blatt-gruppe="einnahmen"]');
+  await expect(einnahmen.locator('.abschnitt__knopf')).toHaveAttribute('aria-expanded', 'false');
+  await expect(einnahmen).toContainText('alles erledigt');
+  await expect(einnahmen.locator('[data-kennzahl$=":plan"]')).toHaveText('5.558,00 €');
+  // Feste Ausgaben: offen, nur Abweichung und Offenes sichtbar.
+  const fest = page.locator('[data-blatt-gruppe="fest"]');
+  await expect(fest.locator('.abschnitt__knopf')).toHaveAttribute('aria-expanded', 'true');
+  await expect(fest.getByRole('button', { name: 'Mobilfunk', exact: true })).toBeVisible();
+  await expect(fest.getByRole('button', { name: 'Miete', exact: true })).toHaveCount(0);
+  await erledigteZeigen(page, 'fest');
+  await expect(fest.getByRole('button', { name: 'Miete', exact: true })).toBeVisible();
+  await einnahmen.locator('.abschnitt__knopf').click();
+  await expect(einnahmen.getByRole('button', { name: /erledigte zeigen/ })).toBeVisible();
+  // Bleibt übrig als Kacheln oben.
+  await expect(page.locator('[data-kennzahl$=":plan"]').first()).toBeVisible();
+});
+
 test('Monatsblatt: gleiche Kennzahl in Tabelle und Seitenpanel, Monat vor und zurück', async ({ page }) => {
   await oeffnePlan(page);
-  await expect(page.getByRole('heading', { level: 2, name: 'November 2026' })).toBeVisible();
+  await expect(monatImKopf(page)).toHaveText('November 2026');
+  await erledigteZeigen(page, 'fest');
   const tabelle = await kennzahlen(page);
   await page.getByRole('button', { name: /^Ist Miete/ }).click();
   const panel = page.locator('[data-seitenpanel]');
@@ -110,25 +157,26 @@ test('Monatsblatt: gleiche Kennzahl in Tabelle und Seitenpanel, Monat vor und zu
   await expect(page.getByRole('button', { name: /^Ist Miete/ })).toBeFocused();
 
   await page.getByRole('button', { name: 'Monat vor' }).click();
-  await expect(page.getByRole('heading', { level: 2, name: 'Dezember 2026' })).toBeVisible();
+  await expect(monatImKopf(page)).toHaveText('Dezember 2026');
   await expect(page.getByText('Kfz-Versicherung (jährlich)')).toBeVisible();
   await page.getByRole('button', { name: 'Laufender Monat' }).click();
-  await expect(page.getByRole('heading', { level: 2, name: 'November 2026' })).toBeVisible();
+  await expect(monatImKopf(page)).toHaveText('November 2026');
   await page.getByRole('button', { name: 'Monat zurück' }).click();
-  await expect(page.getByRole('heading', { level: 2, name: 'Oktober 2026' })).toBeVisible();
+  await expect(monatImKopf(page)).toHaveText('Oktober 2026');
 });
 
 test('Monatsblatt: Planbetrag wird erst beim Anklicken zum Eingabefeld und fragt nach der Reichweite', async ({
   page,
 }) => {
   await oeffnePlan(page);
+  await erledigteZeigen(page, 'fest');
   // Ruhige Ansicht: zunächst kein Eingabefeld in der Tabelle.
   await expect(page.locator('table.blatt input')).toHaveCount(0);
   await page.getByRole('button', { name: /^Planbetrag Miete ändern/ }).click();
   const feld = page.getByLabel('Planbetrag Miete in Euro');
   await expect(feld).toBeFocused();
   await expect(feld).toHaveValue('1.240,00');
-  expect(await feld.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(255, 255, 255)');
+  expect(await feld.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(await feldFarbe(page));
   // Esc verwirft.
   await page.keyboard.press('Escape');
   await expect(page.locator('table.blatt input')).toHaveCount(0);
@@ -152,6 +200,7 @@ test('Monatsblatt: Planbetrag wird erst beim Anklicken zum Eingabefeld und fragt
 
 test('Monatsblatt: Planposten im Seitenpanel ansehen und neu anlegen', async ({ page }) => {
   await oeffnePlan(page);
+  await erledigteZeigen(page, 'umbuchung');
   await page.getByRole('button', { name: 'Haushaltsgeld Lena', exact: true }).click();
   const panel = page.locator('[data-seitenpanel]');
   await expect(panel.getByLabel('Name', { exact: true })).toHaveValue('Haushaltsgeld Lena');
@@ -159,7 +208,7 @@ test('Monatsblatt: Planposten im Seitenpanel ansehen und neu anlegen', async ({ 
   await expect(panel.getByText('ab 01.12.2026: 1.000,00 €')).toBeVisible();
   await expect(panel.getByRole('button', { name: 'Entfällt in diesem Monat' })).toBeVisible();
   // Die Liste bleibt sichtbar, höchstens ein roter Hauptknopf.
-  await expect(page.locator('table.blatt')).toBeVisible();
+  await expect(page.locator('table.blatt--kopf')).toBeVisible();
   expect(await page.locator('.knopf--haupt:visible').count()).toBe(1);
   await page.mouse.move(400, 895);
   await expect(page).toHaveScreenshot('monatsblatt-panel.png');
@@ -186,13 +235,16 @@ test('Vorschau: Engpass mit Vorschlag, Umschalter Konto und Zeitraum, Tabelle al
   // Rot ist „Achtung“, kein zweiter Hauptknopf.
   expect(await page.locator('.knopf--haupt:visible').count()).toBe(0);
 
-  // Herkunft jedes Werts in „Nächste Termine“.
+  // Herkunft jedes Werts in „Nächste Termine“ (Abschnitt, zunächst zu).
+  await abschnittOeffnen(page, 'Nächste Termine');
   const termine = page.getByRole('region', { name: 'Nächste Termine' });
   await expect(termine.getByRole('row', { name: /Gehalt Lena/ })).toContainText('erwartet · mit Sicherheit 90 %');
   await expect(termine.getByRole('row', { name: /Miete/ })).toContainText('geplant');
   await expect(termine.getByRole('row', { name: /^01\.12\.–31\.12\. Lebensmittel Gem/ })).toContainText('geschätzt (Budget)');
 
-  // Konto wählen (über die Zeile „Je Konto“).
+  // Konto wählen (über die Zeile „Je Konto“); der Engpass steht schon in der Kurzzeile.
+  await expect(page.getByRole('region', { name: 'Je Konto: tiefster Stand in 90 Tagen' })).toContainText('Girokonto Tom: Engpass');
+  await abschnittOeffnen(page, 'Je Konto: tiefster Stand in 90 Tagen');
   await page.getByRole('button', { name: 'Girokonto Tom →' }).click();
   await expect(page.getByLabel('Konto', { exact: true })).toHaveValue(/^konto:/);
   await expect(page.getByRole('heading', { name: 'Girokonto Tom, nächste 90 Tage' })).toBeVisible();
@@ -220,6 +272,7 @@ test('Plan und Vorschau laufen bei 900 px nicht seitlich über, auch mit Panel',
   await page.setViewportSize({ width: 900, height: 800 });
   await oeffnePlan(page);
   await ohneUeberlauf(page, 'plan');
+  await erledigteZeigen(page, 'fest');
   await page.getByRole('button', { name: 'Miete', exact: true }).click();
   await page.locator('[data-seitenpanel]').waitFor();
   await ohneUeberlauf(page, 'plan mit Panel');
@@ -231,7 +284,8 @@ test('Plan und Vorschau laufen bei 900 px nicht seitlich über, auch mit Panel',
 
 test('nur zum Ansehen: Ändern wird mit klarem Text abgelehnt', async ({ page }) => {
   await page.goto('/?zustand=offen&nurlesen=1&seite=plan');
-  await page.locator('table.blatt').waitFor();
+  await page.locator('table.blatt--kopf').waitFor();
+  await erledigteZeigen(page, 'fest');
   await page.getByRole('button', { name: /^Planbetrag Miete ändern/ }).click();
   await page.getByLabel('Planbetrag Miete in Euro').fill('1.300');
   await page.keyboard.press('Enter');
@@ -342,6 +396,8 @@ test('gleiche Zahl = gleicher Wert: Rücklagen, Ziele, Vorschau und Start', asyn
   const ziele = await kennzahlen(page);
   merken(ziele);
   expect(ziele['ruecklage:2:reserviert']?.[0]).toBe(ruecklagen['ruecklage:2:reserviert']?.[0]);
+  await abschnittOeffnen(page, 'Vermögen und Schulden je Monatsende');
+  merken(await kennzahlen(page));
   await page.getByRole('button', { name: 'November 2026' }).click();
   await expect(page.locator('[data-seitenpanel] .rechenweg')).toHaveCount(3);
   merken(await kennzahlen(page));
@@ -352,8 +408,12 @@ test('gleiche Zahl = gleicher Wert: Rücklagen, Ziele, Vorschau und Start', asyn
   const vorschau = await kennzahlen(page);
   merken(vorschau);
   expect(vorschau['ruecklagen_gebunden']?.[0]).toBe(ruecklagen['ruecklagen_gebunden']?.[0]);
+  // Der Rechenweg von „Frei bis zum nächsten Eingang“ (Klick auf den Wert) nennt das Zweckgebundene.
   const frei = page.getByRole('region', { name: 'Kennzahlen' });
-  await expect(frei).toContainText('zweckgebunden: Notgroschen');
+  await frei.getByRole('button', { name: /^Frei bis zum nächsten Eingang/ }).click();
+  await expect(page.locator('[data-seitenpanel] .rechenweg')).toContainText('zweckgebunden: Notgroschen');
+  merken(await kennzahlen(page));
+  await page.keyboard.press('Escape');
   await page.getByLabel('Konto', { exact: true }).selectOption({ label: 'Tagesgeld' });
   merken(await kennzahlen(page));
   await page.getByRole('button', { name: 'Rücklagen →' }).click();
@@ -387,7 +447,7 @@ test('Rücklagen: Stand je Topf, Seitenpanel mit weißen Feldern, neu anlegen', 
   const panel = page.locator('[data-seitenpanel]');
   const ziel = panel.getByLabel('Ziel in € (leer = ohne Ziel)');
   await expect(ziel).toHaveValue('700,00');
-  expect(await ziel.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(255, 255, 255)');
+  expect(await ziel.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(await feldFarbe(page));
   await expect(panel.getByLabel('Fällig am (leer = ohne Termin)')).toHaveValue('31.03.2027');
   await expect(panel.getByLabel('Schon reserviert in € (Stand heute)')).toHaveValue('350,00');
   await expect(panel.getByText('Nötig je Einzahltermin')).toBeVisible();
@@ -397,7 +457,7 @@ test('Rücklagen: Stand je Topf, Seitenpanel mit weißen Feldern, neu anlegen', 
   await expect(panel.getByRole('status')).toContainText('Vorschau');
   // Löschen fragt in der Mitte nach.
   await panel.getByRole('button', { name: 'Löschen' }).click();
-  const frage = page.getByRole('dialog');
+  const frage = page.locator('dialog.fenster');
   await expect(frage).toContainText('gilt wieder als frei');
   await frage.getByRole('button', { name: 'Abbrechen' }).click();
   await page.keyboard.press('Escape');
@@ -449,11 +509,14 @@ test('Was wäre wenn: Leisten mit Ampel und Rechenweg, Szenario mit Wirkung in S
   await expect(gemeinschaft).toContainText('−138,15 €');
   await gemeinschaft.getByRole('button', { name: 'Wie gerechnet?' }).click();
   await expect(gemeinschaft.locator('.rechenweg')).toHaveCount(3);
+  await panel.getByRole('button', { name: /Geänderte Zahlungen der nächsten 90 Tage/ }).click();
   await expect(panel).toContainText('25.12. · Girokonto Lena · simuliert');
-  // Übernehmen fragt ausdrücklich nach.
+  // Übernehmen fragt ausdrücklich nach; „Szenario speichern“ ist der eine rote Knopf in der Fußleiste.
+  await expect(panel.locator('.dialog__fuss .knopf--haupt')).toHaveText('Szenario speichern');
   await panel.getByRole('button', { name: 'In den Plan übernehmen' }).click();
-  await expect(page.getByRole('dialog')).toContainText('in den echten Plan eingetragen');
-  await page.getByRole('dialog').getByRole('button', { name: 'Abbrechen' }).click();
+  const frage = page.locator('dialog.fenster');
+  await expect(frage).toContainText('in den echten Plan eingetragen');
+  await frage.getByRole('button', { name: 'Abbrechen' }).click();
   // Änderung hinzufügen: Formular je Art; gerechnet wird nur im Programm.
   await panel.getByRole('button', { name: '+ Änderung' }).click();
   await panel.getByLabel('Art der Änderung').selectOption({ label: 'Einmalige Ausgabe oder Einnahme' });
@@ -487,6 +550,7 @@ test('Ziele: Sparziele mit Zieldatum, Notfallreserve in Monaten, Verlauf mit Her
   await page.keyboard.press('Escape');
   const urlaub = page.locator('[data-ziel="2"]');
   await expect(urlaub).toContainText('Mit 150,00 € im Monat erreicht am 01.11.2027.');
+  await abschnittOeffnen(page, 'Vermögen und Schulden je Monatsende');
   const verlauf = page.getByRole('region', { name: 'Vermögen und Schulden je Monatsende' });
   await expect(verlauf.getByRole('row', { name: /Oktober 2026/ })).toContainText('gebucht');
   await expect(verlauf.getByRole('row', { name: /Dezember 2026/ })).toContainText('erwartet');

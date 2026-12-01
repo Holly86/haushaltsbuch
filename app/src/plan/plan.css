@@ -570,7 +570,7 @@
 }
 
 .blatt-gruppen {
-  min-width: 860px;
+  min-width: 980px;
 }
 
 .blatt-gruppen .blatt {
@@ -579,7 +579,7 @@
 }
 
 .blatt__spalte-konto {
-  width: 22%;
+  width: 20%;
 }
 
 .blatt__spalte-faellig {
@@ -654,4 +654,13 @@
   padding-top: 4px;
   padding-bottom: 6px;
   font-size: 12px;
+}
+
+/* ---------- V4 · Vorschau: zwei Kennzahl-Kacheln neben dem Engpass ---------- */
+
+.vorschau-kacheln {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  align-items: start;
 }

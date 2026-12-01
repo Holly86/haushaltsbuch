@@ -11,6 +11,9 @@ import { OffenePunkte, SprungKnopf } from '../abschluss/OffenePunkte';
 import { Saldentabelle } from '../abschluss/Saldentabelle';
 import '../abschluss/abschluss.css';
 import { datenGeaendert } from '../ansicht';
+import { KopfKontext, MonatWahl } from '../plan/MonatImKopf';
+import '../plan/plan.css';
+import { Abschnitt } from '../teile/Abschnitt';
 import { aufrufen, fehlertext } from '../api';
 import { reiterAusAdresse } from '../bereiche';
 import { idAusAdresse } from '../springen';
@@ -90,30 +93,17 @@ export function Monatsabschluss() {
 
   return (
     <div className="abschluss">
+      <KopfKontext>
+        <MonatWahl
+          onVorher={a.vorher === null ? null : () => wechseln(a.vorher)}
+          onNachher={a.nachher === null ? null : () => wechseln(a.nachher)}
+        >
+          <span className="monat-wahl__name" aria-live="polite" data-monat-titel>
+            {a.titel}
+          </span>
+        </MonatWahl>
+      </KopfKontext>
       <div className="abschluss-leiste">
-        <button
-          type="button"
-          className="knopf abschluss-knopf-eckig"
-          aria-label="Monat zurück"
-          title="Monat zurück"
-          disabled={a.vorher === null}
-          onClick={() => wechseln(a.vorher)}
-        >
-          ‹
-        </button>
-        <h2 className="abschluss-leiste__monat" aria-live="polite">
-          {a.titel}
-        </h2>
-        <button
-          type="button"
-          className="knopf abschluss-knopf-eckig"
-          aria-label="Monat vor"
-          title="Monat vor"
-          disabled={a.nachher === null}
-          onClick={() => wechseln(a.nachher)}
-        >
-          ›
-        </button>
         <span className={`pille pille--${a.status_ton}`}>{a.status}</span>
         {a.status_text && <span className="abschluss-leiste__text">{a.status_text}</span>}
         <span className="abschluss-leiste__offen">{a.noch_offen}</span>
@@ -195,12 +185,12 @@ export function Monatsabschluss() {
       ))}
 
       {a.abgeschlossen && (
-        <section className="karte" aria-labelledby="abschluss-nachtraege">
-          <div className="karte__kopf">
-            <h2 className="karte__titel" id="abschluss-nachtraege">
-              Nachträge seit dem Abschluss
-            </h2>
-          </div>
+        <Abschnitt
+          titel="Nachträge seit dem Abschluss"
+          merken="abschluss.nachtraege"
+          status={<span className="pille pille--neutral">{a.nachtraege.length}</span>}
+          merkmale={{ 'aria-label': 'Nachträge seit dem Abschluss' }}
+        >
           {a.nachtraege.length === 0 ? (
             <p className="karte__leer">Keine Nachträge. Der Monat steht so, wie er abgeschlossen wurde.</p>
           ) : (
@@ -219,7 +209,7 @@ export function Monatsabschluss() {
               ))}
             </ul>
           )}
-        </section>
+        </Abschnitt>
       )}
 
       <OffenePunkte
@@ -243,7 +233,7 @@ export function Monatsabschluss() {
         />
       )}
       {panel?.art === 'kennzahl' && (
-        <Seitenpanel titel={panel.kennzahl.titel} onSchliessen={panelSchliessen} schwebend>
+        <Seitenpanel titel={panel.kennzahl.titel} untertitel={a.titel} onSchliessen={panelSchliessen}>
           <div className="seitenpanel__gross">
             <span className="kennzahl__titel">{a.titel}</span>
             <span className="kennzahl__wert zahl" data-kennzahl={panel.kennzahl.schluessel}>

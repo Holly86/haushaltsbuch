@@ -5,7 +5,9 @@ import { aufrufen, fehlertext, imProgramm } from '../api';
 import { Diagramm } from '../plan/Diagramm';
 import '../plan/plan.css';
 import { springen } from '../springen';
-import { Rechenweg } from '../teile/Rechenweg';
+import { RechenwegPanel } from '../plan/RechenwegPanel';
+import { Abschnitt } from '../teile/Abschnitt';
+import { Kennzahl as KennzahlKachel } from '../teile/Kennzahl';
 import type { Kennzahl } from '../vertrag';
 import type { EngpassAnzeige } from '../vertrag/plan';
 
@@ -13,27 +15,6 @@ import type { EngpassAnzeige } from '../vertrag/plan';
 export const VERFUEGBAR = true;
 
 type Zeitraum = 'tage' | 'monate';
-
-function KennzahlKarte({ kennzahl }: { kennzahl: Kennzahl }) {
-  return (
-    <div>
-      <div className="vorschau-zahl">
-        <span className="kennzahl__titel">{kennzahl.titel}</span>
-        <span className="kennzahl__wert zahl" data-kennzahl={kennzahl.schluessel}>
-          {kennzahl.betrag.text}
-        </span>
-        {kennzahl.untertitel && <span className="kennzahl__titel">{kennzahl.untertitel}</span>}
-      </div>
-      <h3 className="abschnitt-titel">Wie gerechnet?</h3>
-      <Rechenweg
-        zeilen={kennzahl.rechenweg}
-        ergebnisTitel={kennzahl.titel}
-        ergebnis={kennzahl.betrag}
-        schluessel={kennzahl.schluessel}
-      />
-    </div>
-  );
-}
 
 /** Geld › Vorschau: Reicht das Geld bis zum nächsten Eingang, und wann wird welches Konto knapp? */
 export function Vorschau() {
@@ -43,6 +24,7 @@ export function Vorschau() {
   const [tabelle, setTabelle] = useState(false);
   const [fehler, setFehler] = useState<string | null>(null);
   const [meldung, setMeldung] = useState<string | null>(null);
+  const [weg, setWeg] = useState<Kennzahl | null>(null);
 
   const beantworten = (engpass: EngpassAnzeige, antwort: string) => {
     if (engpass.aufgabe_id === null) return;
@@ -145,11 +127,17 @@ export function Vorschau() {
       )}
 
       <div className="vorschau-oben">
-        <section className="karte" aria-label="Kennzahlen">
-          <div className="vorschau-zwei">
-            <KennzahlKarte kennzahl={bereich.frei} />
-            <KennzahlKarte kennzahl={bereich.niedrigster} />
-          </div>
+        <section className="vorschau-kacheln" aria-label="Kennzahlen">
+          {[bereich.frei, bereich.niedrigster].map((k) => (
+            <KennzahlKachel
+              key={k.schluessel}
+              titel={k.titel}
+              wert={k.betrag}
+              schluessel={k.schluessel}
+              untertitel={k.untertitel ?? undefined}
+              onRechenweg={() => setWeg(k)}
+            />
+          ))}
         </section>
 
         <section className="karte" aria-label="Engpass">
@@ -251,10 +239,20 @@ export function Vorschau() {
             )}
           </section>
 
-          <section className="karte schiebekasten" aria-label="Je Konto: tiefster Stand in 90 Tagen">
-            <div className="karte__kopf">
-              <h2 className="karte__titel">Je Konto: tiefster Stand in 90 Tagen</h2>
-            </div>
+          <Abschnitt
+            titel="Je Konto: tiefster Stand in 90 Tagen"
+            merken="vorschau.je-konto"
+            kurz="Zeile anklicken zeigt die Vorschau dieses Kontos."
+            status={daten.konten
+              .filter((konto) => konto.zustand === 'engpass' || konto.zustand === 'achtung')
+              .map((konto) => (
+                <span key={konto.konto_id} className={`pille pille--${konto.zustand}`}>
+                  {konto.name}: {konto.bewertung}
+                </span>
+              ))}
+            merkmale={{ 'aria-label': 'Je Konto: tiefster Stand in 90 Tagen' }}
+          >
+            <div className="schiebekasten">
             <table className="vorschau-tabelle vorschau-tabelle--eng">
               <thead>
                 <tr>
@@ -296,13 +294,16 @@ export function Vorschau() {
                 ))}
               </tbody>
             </table>
-          </section>
-
-          <section className="karte schiebekasten" aria-label="Nächste Termine">
-            <div className="karte__kopf">
-              <h2 className="karte__titel">Nächste Termine</h2>
-              <span className="leise klein">die kommenden 31 Tage, mit Herkunft jedes Werts</span>
             </div>
+          </Abschnitt>
+
+          <Abschnitt
+            titel="Nächste Termine"
+            merken="vorschau.termine"
+            kurz="die kommenden 31 Tage, mit Herkunft jedes Werts"
+            merkmale={{ 'aria-label': 'Nächste Termine' }}
+          >
+            <div className="schiebekasten">
             <table className="vorschau-tabelle vorschau-tabelle--eng">
               <thead>
                 <tr>
@@ -333,8 +334,9 @@ export function Vorschau() {
                 ))}
               </tbody>
             </table>
+            </div>
             {bereich.termine.length === 0 && <p className="karte__leer">In den nächsten 31 Tagen ist nichts geplant.</p>}
-          </section>
+          </Abschnitt>
         </>
       ) : (
         <section className="karte schiebekasten" aria-label="Stände am Monatsende für 12 Monate">
@@ -370,6 +372,7 @@ export function Vorschau() {
       <p className="vorschau-fuss" style={{ borderTop: 0, padding: '0 2px' }}>
         {daten.hinweis}
       </p>
+      {weg && <RechenwegPanel titel={weg.titel} kennzahlen={[weg]} onSchliessen={() => setWeg(null)} />}
     </>
   );
 }

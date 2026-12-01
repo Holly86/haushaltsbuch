@@ -103,20 +103,22 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
   const teilAendern = (nummer: number, teil: Partial<TeilFeld>) =>
     setTeile((alt) => alt.map((t, i) => (i === nummer ? { ...t, ...teil } : t)));
 
+  // Eigene Schlüssel je Knopf: Sonst würde React den geklickten Knopf „Kategorie ändern“ als
+  // „Speichern“ weiterverwenden und das Formular sofort absenden.
   const abbrechen = (
-    <button type="button" className="knopf" onClick={() => setModus('ansehen')}>
+    <button key="abbrechen" type="button" className="knopf" onClick={() => setModus('ansehen')}>
       Abbrechen
     </button>
   );
   const fuss = !d ? undefined : modus === 'ansehen' ? (
     <>
       {d.umbuchung === null && (
-        <button type="button" className="knopf" onClick={() => oeffnen('aufteilen')}>
+        <button key="aufteilen" type="button" className="knopf" onClick={() => oeffnen('aufteilen')}>
           {d.aufgeteilt ? 'Neu aufteilen' : 'Aufteilen'}
         </button>
       )}
       {!d.aufgeteilt && (
-        <button type="button" className="knopf knopf--dunkel" onClick={() => oeffnen('kategorie')}>
+        <button key="kategorie" type="button" className="knopf knopf--dunkel" onClick={() => oeffnen('kategorie')}>
           Kategorie ändern
         </button>
       )}
@@ -126,7 +128,7 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
   ) : (
     <>
       {abbrechen}
-      <button type="submit" form={formId} className="knopf knopf--haupt" disabled={beschaeftigt}>
+      <button key="speichern" type="submit" form={formId} className="knopf knopf--haupt" disabled={beschaeftigt}>
         Speichern
       </button>
     </>

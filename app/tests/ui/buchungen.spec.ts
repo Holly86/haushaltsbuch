@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { kennzahlen, oeffne, unterseite } from './hilfen';
+import { gruppeOeffnen, kennzahlen, oeffne, unterseite } from './hilfen';
 
 // AP3 · Geld › Buchungen und Einstellungen › Kategorien und Regeln.
 
@@ -7,7 +7,14 @@ async function buchungen(page: Page, breite = 1440): Promise<void> {
   await page.setViewportSize({ width: breite, height: 900 });
   await oeffne(page, 'zustand=offen&seite=geld&reiter=buchungen');
   await page.locator('[data-buchung-zeile]').first().waitFor();
-  await page.locator('.bu-summen__zeile, [data-seitenpanel]').first().waitFor();
+  await page.locator('.bu-fuss').waitFor();
+}
+
+/** Klappt den Abschnitt „Je Kategorie …“ auf (Summen je Kategorie). */
+async function kategorienOeffnen(page: Page): Promise<void> {
+  const knopf = page.getByRole('region', { name: 'Summen je Kategorie' }).locator('.abschnitt__knopf');
+  if ((await knopf.getAttribute('aria-expanded')) !== 'true') await knopf.click();
+  await page.locator('.bu-summen__zeile').first().waitFor();
 }
 
 async function kategorienUndRegeln(page: Page): Promise<void> {
@@ -49,11 +56,58 @@ test('Buchungen: Liste zeigt Kategorien, Umbuchungen und die Summenzeile', async
   await expect(zeile(page, 'Fitnessstudio Hafenkante').locator('.bu-pille--ohne')).toHaveText('ohne Kategorie');
   await expect(zeile(page, 'Umbuchung an Tagesgeld')).toContainText('Umbuchung');
   await expect(page.locator('.bu-fuss')).toContainText('43 von 86 Buchungen, davon 2 vorgemerkt');
+  // Der Erklärsatz steht hinter dem „?“ an der Summenzeile.
+  await page.getByRole('button', { name: 'Erklärung: Einnahmen und Ausgaben' }).click();
   await expect(page.locator('.bu-fuss')).toContainText('Umbuchungen zwischen eigenen Konten zählen nicht mit.');
+  // Liste in voller Breite: kein Seitenteil daneben, Kategorie bricht nicht um.
+  const breite = await page.locator('section[aria-label="Buchungen"]').evaluate((e) => e.getBoundingClientRect().width);
+  expect(breite).toBeGreaterThan(1100);
+  const pille = zeile(page, 'Kita Sonnenschein').locator('.bu-pille');
+  expect(await pille.evaluate((e) => e.getBoundingClientRect().height)).toBeLessThan(30);
+});
+
+test('Buchungen: weitere Filter hinter „Filter ▾“, Person in der Kopfleiste', async ({ page }) => {
+  await buchungen(page);
+  const knopf = page.getByRole('button', { name: /^Filter [▾▴]/ });
+  await expect(knopf).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByRole('search', { name: 'Buchungen filtern' })).toHaveCount(0);
+  await knopf.click();
+  const filter = page.getByRole('search', { name: 'Buchungen filtern' });
+  await expect(filter.getByLabel('Konto')).toBeVisible();
+  await expect(filter.getByLabel('Kategorie')).toBeVisible();
+  await expect(filter.getByLabel('Text')).toBeFocused();
+  await filter.getByLabel('Konto').selectOption({ label: 'Bargeld' });
+  await expect(knopf).toContainText('1');
+  for (const text of await page.locator('[data-buchung-zeile] .bu-konto').allTextContents()) {
+    expect(text).toBe('Bargeld');
+  }
+  await filter.getByRole('button', { name: 'Filter zurücksetzen' }).click();
+  await expect(page.locator('.bu-fuss')).toContainText('43 von 86 Buchungen');
+  // Person steht oben in der Kopfleiste.
+  const person = page.locator('#kopf-kontext').getByLabel('Person');
+  await person.selectOption('person:1');
+  await expect(person).toHaveValue('person:1');
+});
+
+test('Buchungen: Monat in der Kopfleiste gilt auch im Monatsblatt', async ({ page }) => {
+  await buchungen(page);
+  const kopf = page.locator('#kopf-kontext');
+  await expect(kopf.getByLabel('Zeitraum')).toHaveValue('2026-11');
+  await kopf.getByRole('button', { name: 'Monat zurück' }).click();
+  await expect(kopf.getByLabel('Zeitraum')).toHaveValue('2026-10');
+  await gruppeOeffnen(page, 'plan');
+  await unterseite(page, 'Monatsblatt').click();
+  await expect(page.locator('#kopf-kontext [data-monat-titel]')).toHaveText('Oktober 2026');
+  await page.locator('#kopf-kontext').getByRole('button', { name: 'Monat vor' }).click();
+  await expect(page.locator('#kopf-kontext [data-monat-titel]')).toHaveText('November 2026');
+  await gruppeOeffnen(page, 'geld');
+  await unterseite(page, 'Buchungen').click();
+  await expect(page.locator('#kopf-kontext').getByLabel('Zeitraum')).toHaveValue('2026-11');
 });
 
 test('Buchungen: Klick auf eine Kategoriesumme filtert die Liste, nochmal Klick zeigt alle', async ({ page }) => {
   await buchungen(page);
+  await kategorienOeffnen(page);
   const summe = page.locator('.bu-summen__zeile').filter({ hasText: 'Lebensmittel' });
   const betrag = (await summe.locator('[data-kennzahl]').textContent()) ?? '';
   await summe.click();
@@ -71,15 +125,15 @@ test('Buchungen: Klick auf eine Kategoriesumme filtert die Liste, nochmal Klick 
 
 test('Buchungen: Monat zurück und vor', async ({ page }) => {
   await buchungen(page);
-  await page.getByRole('button', { name: 'Vormonat' }).click();
+  await page.getByRole('button', { name: 'Monat zurück' }).click();
   await expect(page.getByLabel('Zeitraum')).toHaveValue('2026-10');
   await expect(page.locator('.bu-fuss')).toContainText('43 von 86 Buchungen');
-  await expect(page.locator('.karte__titel').filter({ hasText: 'Oktober 2026' })).toBeVisible();
-  await page.getByRole('button', { name: 'Nächster Monat' }).click();
+  await expect(page.locator('.abschnitt__titel').filter({ hasText: 'Oktober 2026' })).toBeVisible();
+  await page.getByRole('button', { name: 'Monat vor' }).click();
   await expect(page.getByLabel('Zeitraum')).toHaveValue('2026-11');
 });
 
-test('Buchungen: Seitenpanel zeigt Herkunft der Kategorie, Bearbeiten im Panel, Esc schließt', async ({ page }) => {
+test('Buchungen: Dialog zeigt Herkunft der Kategorie, Bearbeiten im Dialog, Esc schließt', async ({ page }) => {
   await buchungen(page);
   await zeile(page, 'Elektro Brandt GmbH').click();
   const panel = page.locator('[data-seitenpanel]');
@@ -92,6 +146,9 @@ test('Buchungen: Seitenpanel zeigt Herkunft der Kategorie, Bearbeiten im Panel, 
   await panel.getByRole('button', { name: 'Kategorie ändern' }).click();
   await expect(panel.getByRole('combobox', { name: /^Kategorie/ })).toHaveValue(/\d+/);
   await expect(panel.getByText('Künftig immer so für „Elektro Brandt GmbH“')).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'Regeln ansehen →' })).toBeVisible();
+  // Beim Bearbeiten ist „Speichern“ der eine rote Knopf, unten in der Fußleiste.
+  await expect(panel.locator('.dialog__fuss .knopf--haupt')).toHaveText('Speichern');
   await panel.getByRole('button', { name: 'Speichern' }).click();
   await expect(panel.locator('[data-meldung="gut"]')).toContainText('Vorschau');
 
@@ -138,6 +195,7 @@ test('gleiche Zahl = gleicher Wert (Buchungen: Summen, Filter, Rechenweg)', asyn
     }
   };
   await buchungen(page);
+  await kategorienOeffnen(page);
   await merken();
   const summen = page.locator('.bu-summen__zeile');
   const anzahl = await summen.count();
@@ -183,7 +241,7 @@ test('Kategorien und Regeln: Kategorie und Regel im Seitenpanel, Löschen fragt 
   await regel.click();
   await expect(panel.getByRole('heading', { level: 2 })).toHaveText('Regel ändern');
   await panel.getByRole('button', { name: 'Löschen' }).click();
-  const frage = page.getByRole('dialog');
+  const frage = page.getByRole('dialog', { name: 'Regel löschen?' });
   await expect(frage).toContainText('Regel löschen?');
   await frage.getByRole('button', { name: 'Abbrechen' }).click();
   await expect(frage).toHaveCount(0);

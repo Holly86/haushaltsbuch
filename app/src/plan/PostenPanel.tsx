@@ -66,6 +66,7 @@ function nummer(wert: string): number | null {
 
 /** Seitenpanel zum Anlegen und Ändern eines Planpostens. Betrag und Daten liest der Kern. */
 export function PostenPanel({ blatt, postenId, onSchliessen }: Eigenschaften) {
+  const formId = useId();
   const [angaben, setAngaben] = useState<PostenAngaben | null>(null);
   const [eingabe, setEingabe] = useState<PostenEingabe | null>(null);
   const [fehler, setFehler] = useState<string | null>(null);
@@ -173,9 +174,25 @@ export function PostenPanel({ blatt, postenId, onSchliessen }: Eigenschaften) {
   const setze = (teil: Partial<PostenEingabe>) => setEingabe({ ...eingabe, ...teil });
   const titel = postenId === null ? 'Neuer Planposten' : eingabe.name || 'Planposten';
 
+  const fuss = (
+    <>
+      {postenId !== null && (
+        <button type="button" className="knopf" onClick={() => setLoeschen(true)}>
+          Löschen
+        </button>
+      )}
+      <button type="button" className="knopf" onClick={onSchliessen}>
+        Abbrechen
+      </button>
+      <button type="submit" form={formId} className="knopf knopf--haupt">
+        Speichern
+      </button>
+    </>
+  );
+
   return (
-    <Seitenpanel titel={titel} onSchliessen={onSchliessen} schwebend>
-      <form className="plan-formular" onSubmit={speichern}>
+    <Seitenpanel titel={titel} untertitel="Planposten" onSchliessen={onSchliessen} fuss={fuss}>
+      <form id={formId} className="plan-formular" onSubmit={speichern}>
         <Feld titel="Name">
           {(id) => (
           <>
@@ -408,16 +425,6 @@ export function PostenPanel({ blatt, postenId, onSchliessen }: Eigenschaften) {
             {meldung}
           </div>
         )}
-        <div className="reihe">
-          <button type="submit" className="knopf knopf--haupt">
-            Speichern
-          </button>
-          {postenId !== null && (
-            <button type="button" className="knopf" onClick={() => setLoeschen(true)}>
-              Löschen
-            </button>
-          )}
-        </div>
       </form>
 
       {angaben && angaben.aenderungen.length > 0 && (

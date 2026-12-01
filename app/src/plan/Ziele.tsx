@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useAnsicht } from '../ansicht';
 import { springen } from '../springen';
+import { Abschnitt } from '../teile/Abschnitt';
 import type { Kennzahl } from '../vertrag';
 import { KennzahlKarte, RechenwegPanel } from './RechenwegPanel';
 
@@ -32,33 +33,46 @@ export function Ziele() {
     <>
       <section className="kennzahlen" aria-label="Kennzahlen">
         {daten.tragbare_rate && <KennzahlKarte kennzahl={daten.tragbare_rate} onWeg={zeigeWeg} />}
+        {/* Wie eine Kennzahl-Kachel; die Reichweite in Monaten ist ein Text des Kerns ohne eigenen Kennzahl-Namen. */}
         <div className="karte kennzahl" data-notfall>
-          <span className="kennzahl__titel">Notfallreserve reicht für</span>
-          <span className="kennzahl__wert zahl">{notfall.reichweite || '–'}</span>
-          <span className="kennzahl__titel">
+          <span className="kennzahl__kopf">
+            <span className="kennzahl__titel">Notfallreserve reicht für</span>
+          </span>
+          <button
+            type="button"
+            className="kennzahl__wert kennzahl__wert--knopf zahl"
+            aria-label={`Notfallreserve reicht für ${notfall.reichweite || '–'} – Wie gerechnet?`}
+            title="Wie gerechnet?"
+            onClick={() => setPanel({ titel: 'Notfallreserve', kennzahlen: [notfall.reserve, notfall.notwendig] })}
+          >
+            {notfall.reichweite || '–'}
+          </button>
+          <span className="kennzahl__unter">
             <span data-kennzahl={notfall.reserve.schluessel}>{notfall.reserve.betrag.text}</span> Reserve bei{' '}
             <span data-kennzahl={notfall.notwendig.schluessel}>{notfall.notwendig.betrag.text}</span> notwendigen
             Ausgaben im Monat
           </span>
           {notfall.ziel && <span className={`pille pille--${notfall.zustand}`}>{notfall.ziel}</span>}
-          {notfall.hinweis && <span className="kennzahl__titel">{notfall.hinweis}</span>}
-          <button
-            type="button"
-            className="knopf knopf--klein"
-            onClick={() => setPanel({ titel: 'Notfallreserve', kennzahlen: [notfall.reserve, notfall.notwendig] })}
-          >
-            Wie gerechnet?
-          </button>
+          {notfall.hinweis && <span className="kennzahl__unter">{notfall.hinweis}</span>}
         </div>
       </section>
 
-      <section className="karte" aria-label="Sparziele">
-        <div className="karte__kopf">
-          <h2 className="karte__titel">Sparziele</h2>
-          <button type="button" className="knopf" onClick={() => springen({ seite: 'plan', reiter: 'rücklagen', id: null })}>
+      <Abschnitt
+        titel="Sparziele"
+        offen
+        merken="ziele.sparziele"
+        status={<span className="pille pille--neutral">{daten.ziele.length}</span>}
+        aktionen={
+          <button
+            type="button"
+            className="knopf knopf--klein"
+            onClick={() => springen({ seite: 'plan', reiter: 'rücklagen', id: null })}
+          >
             Rücklagen →
           </button>
-        </div>
+        }
+        merkmale={{ 'aria-label': 'Sparziele' }}
+      >
         {daten.ziele.length === 0 && (
           <p className="karte__leer">Noch kein Sparziel. Jede Rücklage mit einem Zielbetrag erscheint hier.</p>
         )}
@@ -80,11 +94,16 @@ export function Ziele() {
             {ziel.mit_tragbarer_rate && <span className="leise">{ziel.mit_tragbarer_rate}</span>}
           </div>
         ))}
-      </section>
+      </Abschnitt>
 
-      <section className="karte schiebekasten" aria-label="Vermögen und Schulden je Monatsende">
+      <Abschnitt
+        titel="Vermögen und Schulden je Monatsende"
+        merken="ziele.verlauf"
+        kurz="Guthaben, Schulden und Vermögen je Monatsende – gebucht und erwartet"
+        merkmale={{ 'aria-label': 'Vermögen und Schulden je Monatsende' }}
+      >
         <div className="karte__kopf">
-          <h2 className="karte__titel">Vermögen und Schulden je Monatsende</h2>
+          <span className="karte__hinweis">Monat anklicken zeigt, wie gerechnet wurde.</span>
           <span className="legende">
             <span>
               <i className="verlauf-farbe--guthaben" /> Guthaben
@@ -94,6 +113,7 @@ export function Ziele() {
             </span>
           </span>
         </div>
+        <div className="schiebekasten">
         <table className="vorschau-tabelle vorschau-tabelle--eng">
           <thead>
             <tr>
@@ -157,7 +177,8 @@ export function Ziele() {
             ))}
           </tbody>
         </table>
-      </section>
+        </div>
+      </Abschnitt>
       <p className="vorschau-fuss" style={{ borderTop: 0, padding: '0 2px' }}>
         {daten.verlauf_hinweis}
       </p>

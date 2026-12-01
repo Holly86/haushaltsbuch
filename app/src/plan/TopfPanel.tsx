@@ -28,6 +28,7 @@ const VORSCHAU_MELDUNG = 'Vorschau: Hier würde jetzt gespeichert. Es wurde nich
 
 /** Seitenpanel einer Rücklage: Zahlen mit Rechenweg, Formular, Zahlungen aus der Rücklage. */
 export function TopfPanel({ ansicht, topfId, onSchliessen }: Eigenschaften) {
+  const formId = useId();
   const [angaben, setAngaben] = useState<TopfAngaben | null>(null);
   const [eingabe, setEingabe] = useState<TopfEingabe | null>(null);
   const [fehler, setFehler] = useState<string | null>(null);
@@ -124,7 +125,26 @@ export function TopfPanel({ ansicht, topfId, onSchliessen }: Eigenschaften) {
   const zeile = angaben?.zeile;
 
   return (
-    <Seitenpanel titel={topfId === null ? 'Neue Rücklage' : eingabe.name || 'Rücklage'} onSchliessen={onSchliessen} schwebend>
+    <Seitenpanel
+      titel={topfId === null ? 'Neue Rücklage' : eingabe.name || 'Rücklage'}
+      untertitel="Rücklage"
+      onSchliessen={onSchliessen}
+      fuss={
+        <>
+          {topfId !== null && (
+            <button type="button" className="knopf" onClick={() => setLoeschen(true)}>
+              Löschen
+            </button>
+          )}
+          <button type="button" className="knopf" onClick={onSchliessen}>
+            Abbrechen
+          </button>
+          <button type="submit" form={formId} className="knopf knopf--haupt">
+            {topfId === null ? 'Rücklage anlegen' : 'Speichern'}
+          </button>
+        </>
+      }
+    >
       {zeile && (
         <>
           <div className="seitenpanel__gross">
@@ -165,7 +185,7 @@ export function TopfPanel({ ansicht, topfId, onSchliessen }: Eigenschaften) {
         </>
       )}
 
-      <form className="plan-formular" onSubmit={speichern}>
+      <form id={formId} className="plan-formular" onSubmit={speichern}>
         <Feld titel="Name">
           {(id) => (
             <input
@@ -302,16 +322,6 @@ export function TopfPanel({ ansicht, topfId, onSchliessen }: Eigenschaften) {
             {meldung}
           </div>
         )}
-        <div className="reihe">
-          <button type="submit" className="knopf knopf--dunkel">
-            {topfId === null ? 'Rücklage anlegen' : 'Speichern'}
-          </button>
-          {topfId !== null && (
-            <button type="button" className="knopf" onClick={() => setLoeschen(true)}>
-              Löschen
-            </button>
-          )}
-        </div>
       </form>
 
       {topfId !== null && angaben && (
