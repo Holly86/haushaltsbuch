@@ -57,7 +57,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 10px;
 }
 
 .vt-einzel:focus {
@@ -248,16 +248,17 @@
 
 .vt-tabelle th {
   font-size: 12px;
-  font-weight: 500;
-  color: var(--text-leise);
+  font-weight: 600;
+  color: var(--text-mittel);
   text-align: left;
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--rand-innen);
+  padding: 8px 12px;
+  background: var(--flaeche-tabellenkopf);
+  border-bottom: 1px solid var(--rand);
   white-space: nowrap;
 }
 
 .vt-tabelle td {
-  padding: 10px 12px;
+  padding: 7px 12px;
   border-bottom: 1px solid var(--rand-innen);
   vertical-align: top;
 }
@@ -625,4 +626,180 @@
 
 .vt-saetze--eng {
   padding: 0 0 0 18px;
+}
+
+/* ── Oberfläche nach KITTEN (V5): Kopf mit Kennzahlen, Abschnitte, Dialoge ── */
+
+/* Kennzahlen im Kopf eines Vertrags: Kacheln ohne eigenen Rahmen, in einem Raster. */
+.vt-kacheln .kennzahl {
+  border: 0;
+  border-radius: 0;
+  border-right: 1px solid var(--rand-innen);
+  border-bottom: 1px solid var(--rand-innen);
+  box-shadow: none;
+  padding: 12px 18px;
+  gap: 3px;
+  min-width: 0;
+}
+
+.vt-kacheln .kennzahl__wert,
+.vt-kacheln .kennzahl__wert--knopf {
+  font-size: 19px;
+}
+
+.vt-kacheln .kennzahl__unter {
+  line-height: 1.4;
+}
+
+.vt-saetze-kopf {
+  padding: 4px 0;
+}
+
+.vt-saetze-kopf .vt-satz {
+  padding: 4px 18px;
+}
+
+.vt-einzel > .abschnitt .abschnitt__inhalt > .schiebekasten:first-child .vt-tabelle th {
+  border-top: 0;
+}
+
+/* Betrag als Knopf (öffnet den Rechenweg), ohne Rahmen. */
+.vt-wertknopf {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  cursor: pointer;
+  border-bottom: 1px dashed transparent;
+  border-radius: 0;
+}
+
+.vt-wertknopf:hover {
+  border-bottom-color: var(--text-leise);
+}
+
+.vt-leiste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 18px;
+  border-bottom: 1px solid var(--rand-innen);
+}
+
+/* Stammdaten als dichtes Raster aus Name und Wert. */
+.vt-angaben {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  margin: 0;
+  padding: 6px 18px 8px;
+  font-size: 13px;
+}
+
+.vt-angaben__paar {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rand-innen);
+}
+
+.vt-angaben dt {
+  color: var(--text-leise);
+}
+
+.vt-angaben dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.vt-liste-schlicht--dialog {
+  padding-top: 8px;
+}
+
+.dialog .vt-eingabezeile {
+  background: var(--flaeche-leise);
+}
+
+/* Kennzahlen der Seite und die eine Zeile mit Aktionen nebeneinander. */
+.vt-oben {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: stretch;
+  margin-bottom: 16px;
+}
+
+.vt-oben > .vt-kennzahlen {
+  flex: 3 1 560px;
+  margin-bottom: 0;
+}
+
+.vt-kopfzeile--seite {
+  flex: 1 1 260px;
+  margin-bottom: 0;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+.vt-kopfzeile--seite .vt-kopfzeile__text {
+  flex: 0 0 auto;
+  min-width: 0;
+  text-align: right;
+}
+
+.vt-frei .vt-kopf {
+  padding: 12px 18px;
+}
+
+/* Vergleich: Merkmale links ohne Kopf-Hintergrund, die Spaltenköpfe hinterlegt. */
+.vt-vergleich th[scope='row'] {
+  background: none;
+  font-weight: 500;
+  color: var(--text-leise);
+  border-bottom: 1px solid var(--rand-innen);
+}
+
+.vt-vergleich thead td {
+  background: var(--flaeche-tabellenkopf);
+  border-bottom: 1px solid var(--rand);
+}
+
+.vt-satz--oben {
+  border-bottom: 1px solid var(--rand-innen);
+}
+
+.vt-stapel > .abschnitt + .abschnitt {
+  margin-top: -4px;
+}
+
+/* Löschen u. Ä. in der Fußleiste eines Dialogs links, Speichern rechts. */
+.vt-fuss-links {
+  margin-right: auto;
+}
+
+.vt-stapel .abschnitt__aktionen,
+.vt-einzel .abschnitt__aktionen {
+  align-items: center;
+}
+
+.vt-tabelle__wahl {
+  cursor: pointer;
+}
+
+.vt-tabelle__wahl:hover td {
+  background: var(--flaeche-zeile-drueber);
+}
+
+.vt-trenner {
+  border-top: 1px solid var(--rand-innen);
+}
+
+.dialog .abschnitt + .abschnitt,
+.dialog .seitenpanel__gross + div + .abschnitt {
+  border-top: 1px solid var(--rand-innen);
 }

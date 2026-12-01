@@ -1,6 +1,6 @@
 // P3 · Formular zum Anlegen und Ändern eines Vertrags (Seitenpanel, die Liste bleibt sichtbar).
 // Beträge, Zins und Daten liest der Kern; hier wird nichts gerechnet.
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { imProgramm } from '../api';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { Rhythmus } from '../vertrag/plan';
@@ -40,6 +40,7 @@ export function VertragFormular({ ansicht, start, onSchliessen, onGespeichert }:
   const [e, setE] = useState<VertragEingabe>(start);
   const [meldung, setMeldung] = useState<Rueckmeldung | null>(null);
   const [loeschen, setLoeschen] = useState(false);
+  const formId = useId();
   const setze = (teil: Partial<VertragEingabe>) => setE({ ...e, ...teil });
   const mitTilgung = e.art === 'kredit' || e.art === 'ratenkauf';
   const neu = e.id === null;
@@ -70,8 +71,27 @@ export function VertragFormular({ ansicht, start, onSchliessen, onGespeichert }:
   const planWert = e.plan === 'vorhanden' ? String(e.planposten_id ?? '') : e.plan;
 
   return (
-    <Seitenpanel titel={neu ? 'Neuer Vertrag' : e.name || 'Vertrag'} onSchliessen={onSchliessen} schwebend>
-      <form className="vt-formular" onSubmit={speichern}>
+    <Seitenpanel
+      titel={neu ? 'Neuer Vertrag' : e.name || 'Vertrag'}
+      untertitel={neu ? 'Vertrag anlegen' : 'Vertrag bearbeiten'}
+      onSchliessen={onSchliessen}
+      fuss={
+        <>
+          {!neu && !loeschen && (
+            <button type="button" className="knopf vt-fuss-links" onClick={() => setLoeschen(true)}>
+              Vertrag löschen …
+            </button>
+          )}
+          <button type="button" className="knopf" onClick={onSchliessen}>
+            Abbrechen
+          </button>
+          <button type="submit" form={formId} className={`knopf ${loeschen ? 'knopf--dunkel' : 'knopf--haupt'}`}>
+            Speichern
+          </button>
+        </>
+      }
+    >
+      <form id={formId} className="vt-formular" onSubmit={speichern}>
         <Meldung meldung={meldung} />
         <div className="vt-formular__paar">
           <Feld titel="Art">
@@ -262,19 +282,6 @@ export function VertragFormular({ ansicht, start, onSchliessen, onGespeichert }:
         )}
         {text('notiz', 'Notiz')}
 
-        <div className="vt-knoepfe">
-          <button type="submit" className="knopf knopf--dunkel">
-            Speichern
-          </button>
-          <button type="button" className="knopf" onClick={onSchliessen}>
-            Abbrechen
-          </button>
-          {!neu && !loeschen && (
-            <button type="button" className="knopf" onClick={() => setLoeschen(true)}>
-              Vertrag löschen …
-            </button>
-          )}
-        </div>
         {!neu && loeschen && (
           <div className="hinweis hinweis--achtung" role="alertdialog" aria-label="Vertrag löschen">
             <div className="hinweis__titel">„{e.name}“ wirklich löschen?</div>

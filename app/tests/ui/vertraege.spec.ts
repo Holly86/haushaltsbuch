@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { kennzahlen, oeffneSeite, unterseite } from './hilfen';
 
 // P3 · Verträge und Wächter. Daten: Beispielhaushalt aus dem Kern (vorschau-daten.json).
@@ -7,6 +7,20 @@ async function oeffneVertraege(page: Page) {
   await oeffneSeite(page, 'vertraege');
   await page.locator('[data-vertragsliste]').waitFor();
   await page.locator('[data-vertrag-kopf]').waitFor();
+}
+
+/** Klappt einen Abschnitt auf, falls er zu ist. */
+async function aufklappen(abschnitt: Locator) {
+  const knopf = abschnitt.locator('.abschnitt__knopf').first();
+  if ((await knopf.getAttribute('aria-expanded')) !== 'true') await knopf.click();
+}
+
+/** Wechselt die Unterseite über die Seitenleiste; im schmalen Fenster vorher über ☰ öffnen. */
+async function zuUnterseite(page: Page, name: string) {
+  if (!(await page.getByRole('navigation', { name: 'Bereiche' }).isVisible())) {
+    await page.getByRole('button', { name: 'Menü ausklappen' }).click();
+  }
+  await unterseite(page, name).click();
 }
 
 async function ohneUeberlauf(page: Page, was: string) {
@@ -28,8 +42,10 @@ test.describe('Bildvergleich Verträge', () => {
     await oeffneVertraege(page);
     await page.getByRole('button', { name: /^Mobilfunk/ }).click();
     await expect(page.locator('[data-vertrag-kopf]')).toContainText('Mobilfunk · Mobilfunk Anbieter');
-    await page.getByRole('button', { name: /Unterschied/ }).click();
-    await page.locator('aside[data-seitenpanel]').waitFor();
+    const zahlungen = page.locator('[data-zahlungen]');
+    await aufklappen(zahlungen);
+    await zahlungen.getByRole('button', { name: /wie gerechnet/ }).click();
+    await page.locator('[data-seitenpanel]').waitFor();
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.mouse.move(700, 5);
     await expect(page).toHaveScreenshot('vertrag-panel.png');
@@ -51,7 +67,7 @@ test.describe('Bildvergleich Verträge', () => {
 
 async function oeffneReiter(page: Page, reiter: string, warten: string) {
   await oeffneVertraege(page);
-  await unterseite(page, reiter).click();
+  await zuUnterseite(page, reiter);
   await page.locator(warten).first().waitFor();
 }
 
@@ -60,7 +76,7 @@ async function gemeinsamRechnen(page: Page) {
   const karte = page.locator('[data-massnahmen]');
   await karte.getByRole('checkbox', { name: /^Sondertilgung Autokredit/ }).check();
   await karte.getByRole('checkbox', { name: /^Jahreszahlung Hausrat und Haftpflicht/ }).check();
-  await karte.getByRole('button', { name: 'Gemeinsam rechnen' }).click();
+  await karte.getByRole('button', { name: 'Gemeinsam rechnen', exact: true }).click();
   await page.locator('[data-massnahmen-ergebnis]').waitFor();
 }
 
@@ -81,7 +97,7 @@ test.describe('Bildvergleich Vergleichen und Maßnahmen', () => {
   test('vertraege-angebot-panel', async ({ page }) => {
     await oeffneReiter(page, 'Vergleichen', '[data-vergleich]');
     await page.getByRole('button', { name: 'Bearbeiten Versicherung Nordlicht · Kombi Plus' }).click();
-    await page.locator('aside[data-seitenpanel]').waitFor();
+    await page.locator('[data-seitenpanel]').waitFor();
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.mouse.move(700, 5);
     await expect(page).toHaveScreenshot('vertraege-angebot-panel.png');
@@ -117,12 +133,13 @@ test('Vergleichen: Beitrag im Jahr, Angebot erforderlich, veraltet zählt nicht'
   const kredit = page.getByRole('region', { name: 'Autokredit gegen den Markt' });
   await expect(kredit).toContainText('Umschulden lohnt sich, solange die Wechselkosten unter 69,55 € bleiben.');
   await expect(kredit).toContainText('kein Vorteil');
+  await aufklappen(page.locator('[data-markt]'));
   await expect(page.locator('[data-markt] tbody tr')).toHaveCount(2);
   await expect(page.locator('[data-markt]')).toContainText('Zinsstatistik der Bundesbank (Beispielwert)');
 
   // Rechenweg der Ersparnis: gleiche Zahl = gleicher Wert.
   await hausrat.getByRole('button', { name: /172,80 €/ }).click();
-  const panel = page.locator('aside[data-seitenpanel]');
+  const panel = page.locator('[data-seitenpanel]');
   await expect(panel).toContainText('Einmalige Kosten des Wechsels');
   const alle = await kennzahlen(page);
   for (const [name, texte] of Object.entries(alle)) {
@@ -136,7 +153,7 @@ test('Angebot und Marktkondition im Seitenpanel; ohne Quelle wird nichts gespeic
   await oeffneReiter(page, 'Vergleichen', '[data-vergleich]');
   const hausrat = page.getByRole('region', { name: 'Vergleich Hausrat und Haftpflicht' });
   await hausrat.getByRole('button', { name: 'Angebot eintragen' }).click();
-  const panel = page.locator('aside[data-seitenpanel]');
+  const panel = page.locator('[data-seitenpanel]');
   await expect(panel).toContainText('Neues Angebot');
   // Die Liste bleibt sichtbar; die KI ist im Beispiel aus → kein „Aus Text lesen“.
   await expect(hausrat).toBeVisible();
@@ -185,7 +202,7 @@ test('Maßnahmen: gemeinsam rechnen, Ausschluss, Wirkung messen', async ({ page 
   }
   // Andere Angaben rechnet nur das Programm – das sagt die Vorschau ehrlich.
   await karte.getByLabel('Betrag in €').first().fill('2.000,00');
-  await karte.getByRole('button', { name: 'Gemeinsam rechnen' }).click();
+  await karte.getByRole('button', { name: 'Gemeinsam rechnen', exact: true }).click();
   await expect(karte.getByRole('alert')).toContainText('Gerechnet wird nur im Programm');
 
   // Wirkung: geplant, realisiert und Prognosefehler getrennt, jede Zahl mit Rechenweg.
@@ -193,7 +210,7 @@ test('Maßnahmen: gemeinsam rechnen, Ausschluss, Wirkung messen', async ({ page 
   await expect(wirkung).toContainText('Hausrat: Selbstbehalt auf 150 € erhöht');
   await expect(wirkung).toContainText('Bis heute 24,00 € gespart, geplant waren 28,00 €. Prognosefehler: −4,00 €.');
   await wirkung.getByRole('button', { name: /−4,00 €/ }).click();
-  const panel = page.locator('aside[data-seitenpanel]');
+  const panel = page.locator('[data-seitenpanel]');
   await expect(panel).toContainText('Aus den Zahlungen: realisiert − geplant');
   await expect(panel).toContainText('Aus den Wechselkosten: geplant − tatsächlich');
   await page.keyboard.press('Escape');
@@ -222,7 +239,7 @@ test('Liste nach Art mit Belastung; gleiche Zahl = gleicher Wert', async ({ page
   };
   merken(await kennzahlen(page));
   await page.getByRole('button', { name: 'Wie gerechnet?' }).nth(1).click();
-  await page.locator('aside[data-seitenpanel]').waitFor();
+  await page.locator('[data-seitenpanel]').waitFor();
   merken(await kennzahlen(page));
   expect(Object.keys(alle)).toContain('vertraege_jahresbelastung');
   for (const [name, texte] of Object.entries(alle)) {
@@ -230,7 +247,7 @@ test('Liste nach Art mit Belastung; gleiche Zahl = gleicher Wert', async ({ page
   }
   // Esc schließt das Panel.
   await page.keyboard.press('Escape');
-  await expect(page.locator('aside[data-seitenpanel]')).toHaveCount(0);
+  await expect(page.locator('[data-seitenpanel]')).toHaveCount(0);
 });
 
 test('Autokredit: Tilgungsplan, Varianten und Fristen', async ({ page }) => {
@@ -239,26 +256,67 @@ test('Autokredit: Tilgungsplan, Varianten und Fristen', async ({ page }) => {
   await expect(kopf).toContainText('Autokredit · Autobank Muster');
   await expect(kopf).toContainText('Restschuld');
   await expect(kopf).toContainText('Geprüft gegen den Vertrag');
+  // Zugeklappt zeigt der Tilgungsplan die nächste Rate in der Kopfzeile.
   const plan = page.locator('[data-tilgungsplan]');
+  await expect(plan.locator('.abschnitt__knopf')).toContainText('nächste Rate 01.12.2026');
+  await aufklappen(plan);
   await expect(plan.locator('tbody tr')).toHaveCount(6);
+  // Der ganze Plan öffnet als Dialog.
   await plan.getByRole('button', { name: 'Alle 59 Raten zeigen' }).click();
-  await expect(plan.locator('tbody tr')).toHaveCount(59);
+  const allePlan = page.locator('[data-tilgungsplan-dialog]');
+  await expect(allePlan.locator('tbody tr')).toHaveCount(59);
+  await page.keyboard.press('Escape');
+  await expect(allePlan).toHaveCount(0);
+
   const varianten = page.locator('[data-varianten]');
+  await expect(varianten.locator('.abschnitt__knopf')).toContainText('Restschuld dann 6.526,72 €');
+  await aufklappen(varianten);
   await expect(varianten.locator('[data-variante="sondertilgen"]')).toContainText('lohnt sich');
   await expect(varianten).toContainText('solange die Wechselkosten unter');
-  // In der Vorschau wird nicht neu gerechnet – das sagt sie ehrlich.
-  await varianten.getByLabel('Sondertilgung in €').fill('2.000,00');
-  await varianten.getByRole('button', { name: 'Neu rechnen' }).click();
-  await expect(varianten.getByRole('alert')).toContainText('Neu gerechnet wird nur im Programm');
+  // Varianten rechnen im Dialog. In der Vorschau wird nicht neu gerechnet – das sagt sie ehrlich.
+  await varianten.getByRole('button', { name: 'Varianten rechnen' }).click();
+  const rechnen = page.locator('[data-varianten-dialog]');
+  await rechnen.getByLabel('Sondertilgung in €').fill('2.000,00');
+  await rechnen.getByRole('button', { name: 'Neu rechnen' }).click();
+  await expect(rechnen.getByRole('alert')).toContainText('Neu gerechnet wird nur im Programm');
+  await expect(rechnen.locator('[data-variante="sondertilgen"]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(rechnen).toHaveCount(0);
 
+  // Status ändern im Dialog
+  await page.getByRole('button', { name: 'Status ändern' }).click();
+  const statusDialog = page.locator('[data-status-dialog]');
+  await expect(statusDialog.getByLabel('Neuer Status')).toHaveValue('gekuendigt');
+  await statusDialog.getByLabel('Datum').fill('31.12.2026');
+  await statusDialog.getByRole('button', { name: 'Übernehmen' }).click();
+  await expect(statusDialog).toHaveCount(0);
+  await expect(page.locator('[data-meldung="gut"]')).toContainText('Vorschau');
+
+  // Buchung von Hand zuordnen im Dialog
+  await page.getByRole('button', { name: 'Buchung von Hand zuordnen' }).click();
+  await expect(page.locator('[data-zuordnen-dialog]').getByRole('list', { name: 'Mögliche Buchungen' })).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  // Eine dringende Frist steht offen da und in der Kopfzeile des Abschnitts.
   await page.getByRole('button', { name: /^Kfz-Versicherung/ }).click();
-  await expect(page.locator('[data-fristen]')).toContainText('Kündigung zum 31.12.2026 bis 30.11.2026 möglich');
+  const fristen = page.locator('[data-fristen]');
+  await expect(fristen.locator('.abschnitt__knopf')).toContainText('30.11.2026');
+  await aufklappen(fristen);
+  await expect(fristen).toContainText('Kündigung zum 31.12.2026 bis 30.11.2026 möglich');
+  // Frist eintragen im Dialog
+  await fristen.getByRole('button', { name: 'Frist eintragen' }).click();
+  const fristDialog = page.locator('[data-frist-dialog]');
+  await fristDialog.getByLabel('Datum').fill('15.01.2027');
+  await fristDialog.getByLabel('Worum es geht').fill('Beitragsanpassung prüfen');
+  await fristDialog.getByRole('button', { name: 'Frist speichern' }).click();
+  await expect(fristDialog).toHaveCount(0);
+  await expect(page.locator('[data-meldung="gut"]')).toContainText('Vorschau');
 });
 
 test('Vertrag anlegen: Formular im Seitenpanel, Liste bleibt sichtbar', async ({ page }) => {
   await oeffneVertraege(page);
   await page.getByRole('button', { name: 'Vertrag anlegen' }).click();
-  const panel = page.locator('aside[data-seitenpanel]');
+  const panel = page.locator('[data-seitenpanel]');
   await expect(panel).toContainText('Neuer Vertrag');
   await expect(page.locator('[data-vertragsliste]')).toBeVisible();
   await panel.getByLabel('Name').fill('Streaming');
@@ -271,14 +329,21 @@ test('Wächter und Erstattungen; schmales Fenster ohne Überlauf', async ({ page
   await page.setViewportSize({ width: 900, height: 900 });
   await oeffneVertraege(page);
   await ohneUeberlauf(page, 'Verträge');
-  await unterseite(page, 'Wächter').click();
+  await zuUnterseite(page, 'Wächter');
   const waechter = page.locator('[data-waechter]');
   await expect(waechter.locator('[data-hinweis]')).toHaveCount(2);
   await expect(waechter.locator('[data-hinweis="neue_lastschrift"]')).toContainText('Fitnessstudio Hafenkante');
   await expect(waechter.locator('[data-hinweis="neue_lastschrift"]')).toContainText('bis 21.01.2027');
   await ohneUeberlauf(page, 'Wächter');
-  await unterseite(page, 'Erstattungen').click();
+  await zuUnterseite(page, 'Erstattungen');
   await expect(page.locator('[data-erstattungen]')).toContainText('Rücksendung Wasserkocher');
   await expect(page.locator('[data-erstattungen]')).toContainText('39,95 €');
   await ohneUeberlauf(page, 'Erstattungen');
+  // Zeile anklicken öffnet die Einzelheiten im Dialog; Speichern steht in der Fußleiste.
+  await page.locator('[data-erstattungen] tbody tr').filter({ hasText: 'Rücksendung Wasserkocher' }).click();
+  const panel = page.locator('[data-seitenpanel]');
+  await expect(panel).toContainText('Noch offen');
+  await expect(panel.getByRole('button', { name: 'Kommt nicht mehr' })).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'Speichern' })).toBeVisible();
+  await ohneUeberlauf(page, 'Erstattung im Dialog');
 });

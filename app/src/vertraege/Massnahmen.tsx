@@ -1,9 +1,12 @@
 // T2 · Reiter „Maßnahmen“: mehrere Maßnahmen gemeinsam über die Vorschau aller Konten rechnen und die
 // Wirkung umgesetzter Maßnahmen messen. Gerechnet wird nur im Kern (kern::vertraege::massnahmen);
 // das Programm überweist, kündigt und ändert dabei nichts.
-import { useCallback, useState, type FormEvent } from 'react';
+import { useCallback, useId, useState, type FormEvent } from 'react';
 import { useAnsicht } from '../ansicht';
 import { aufrufen, fehlertext, imProgramm } from '../api';
+import { Abschnitt } from '../teile/Abschnitt';
+import { Hilfe } from '../teile/Hilfe';
+import { Kennzahl as KennzahlKachel } from '../teile/Kennzahl';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { Kennzahl } from '../vertrag';
 import type {
@@ -41,6 +44,7 @@ function UmgesetztFormular({
   const [e, setE] = useState(start);
   const kredit = e.art !== 'wechsel';
   const [meldung, setMeldung] = useState<Rueckmeldung | null>(null);
+  const formId = useId();
   const setze = (teil: Partial<UmgesetztEingabe>) => setE({ ...e, ...teil });
   const speichern = (ereignis: FormEvent) => {
     ereignis.preventDefault();
@@ -71,8 +75,35 @@ function UmgesetztFormular({
     </Feld>
   );
   return (
-    <Seitenpanel titel={e.id === null ? 'Umgesetzte Maßnahme' : 'Maßnahme bearbeiten'} onSchliessen={onSchliessen} schwebend>
-      <form className="vt-formular" onSubmit={speichern} data-umgesetzt-formular>
+    <Seitenpanel
+      titel={e.id === null ? 'Umgesetzte Maßnahme' : 'Maßnahme bearbeiten'}
+      onSchliessen={onSchliessen}
+      fuss={
+        <>
+          {e.id !== null && (
+            <button
+              type="button"
+              className="knopf vt-fuss-links"
+              onClick={() =>
+                e.id !== null &&
+                ausfuehren('massnahme_umgesetzt_loeschen', { id: e.id }, setMeldung, () => {
+                  if (imProgramm) onSchliessen();
+                })
+              }
+            >
+              Löschen
+            </button>
+          )}
+          <button type="button" className="knopf" onClick={onSchliessen}>
+            Abbrechen
+          </button>
+          <button type="submit" form={formId} className="knopf knopf--haupt">
+            Speichern
+          </button>
+        </>
+      }
+    >
+      <form id={formId} className="vt-formular" onSubmit={speichern} data-umgesetzt-formular>
         <Meldung meldung={meldung} />
         {feld('name', 'Was wurde umgesetzt', 'z. B. Stromtarif gewechselt', undefined, false, true)}
         {/* U4: auch Sondertilgung, Ablösen und Umschulden – gemessen am Tilgungsplan. */}
@@ -171,25 +202,6 @@ function UmgesetztFormular({
             ? 'Festgehalten wird der Tilgungsplan vorher und nachher: welche Raten wegfallen, wie viel kürzer der Kredit läuft und wie viel Zinsen er spart. Realisiert ist eine Rate erst, wenn sie laut Kontoauszug wirklich ausbleibt. Am Vertrag und am Plan ändert das nichts.'
             : 'Festgehalten wird nur, was geplant war. Am Vertrag und am Plan ändert das nichts; die realisierte Ersparnis rechnet das Programm aus den gebuchten Abbuchungen.'}
         </span>
-        <div className="vt-knoepfe">
-          <button type="submit" className="knopf knopf--dunkel">
-            Speichern
-          </button>
-          {e.id !== null && (
-            <button
-              type="button"
-              className="knopf"
-              onClick={() =>
-                e.id !== null &&
-                ausfuehren('massnahme_umgesetzt_loeschen', { id: e.id }, setMeldung, () => {
-                  if (imProgramm) onSchliessen();
-                })
-              }
-            >
-              Löschen
-            </button>
-          )}
-        </div>
       </form>
     </Seitenpanel>
   );
@@ -200,26 +212,20 @@ function Ergebnis({ e, onRechenweg }: { e: MassnahmenErgebnis; onRechenweg: (k: 
   return (
     <div data-massnahmen-ergebnis>
       <section className="kennzahlen vt-kennzahlen vt-kennzahlen--innen" aria-label="Ergebnis der gemeinsamen Rechnung">
-        <div className="karte kennzahl">
-          <span className="kennzahl__titel">Niedrigster Stand · {e.tiefster_konto}</span>
-          <span className="kennzahl__wert zahl" data-kennzahl={e.tiefster.schluessel}>
-            {e.tiefster.betrag.text}
-          </span>
-          <span className="kennzahl__titel">{e.tiefster.untertitel} · mit Sicherheit gerechnet</span>
-          <button type="button" className="knopf knopf--klein" onClick={() => onRechenweg(e.tiefster)}>
-            Wie gerechnet?
-          </button>
-        </div>
-        <div className="karte kennzahl">
-          <span className="kennzahl__titel">Ersparnis zusammen</span>
-          <span className="kennzahl__wert zahl" data-kennzahl={e.ersparnis.schluessel}>
-            {e.ersparnis.betrag.text}
-          </span>
-          <span className="kennzahl__titel">{e.ersparnis.untertitel}</span>
-          <button type="button" className="knopf knopf--klein" onClick={() => onRechenweg(e.ersparnis)}>
-            Wie gerechnet?
-          </button>
-        </div>
+        <KennzahlKachel
+          titel={`Niedrigster Stand · ${e.tiefster_konto}`}
+          wert={e.tiefster.betrag}
+          schluessel={e.tiefster.schluessel}
+          untertitel={`${e.tiefster.untertitel ?? ''} · mit Sicherheit gerechnet`}
+          onRechenweg={() => onRechenweg(e.tiefster)}
+        />
+        <KennzahlKachel
+          titel="Ersparnis zusammen"
+          wert={e.ersparnis.betrag}
+          schluessel={e.ersparnis.schluessel}
+          untertitel={e.ersparnis.untertitel}
+          onRechenweg={() => onRechenweg(e.ersparnis)}
+        />
       </section>
       <p className={`vt-satz vt-satz--${e.wirkung.zustand === 'engpass' ? 'wichtig' : 'neutral'}`} data-tiefster-satz>
         <Pille pille={{ text: e.wirkung.bewertung, ton: TON[e.wirkung.zustand] ?? 'neutral' }} />{' '}
@@ -344,13 +350,19 @@ function Gemeinsam({ ansicht, onRechenweg }: { ansicht: MassnahmenAnsicht; onRec
   };
 
   return (
-    <section className="karte" aria-label="Maßnahmen gemeinsam rechnen" data-massnahmen>
-      <div className="karte__kopf">
-        <h3 className="karte__titel">
-          Maßnahmen gemeinsam rechnen
-          <span className="vt-unter"> · über die Vorschau aller Konten, mit dem niedrigsten Stand und seinem Tag</span>
-        </h3>
-      </div>
+    <Abschnitt
+      titel="Maßnahmen zusammen rechnen"
+      merken="massnahmen.gemeinsam"
+      offen
+      aktionen={
+        <Hilfe titel="Maßnahmen zusammen rechnen">
+          Gerechnet wird über die Vorschau aller Konten – mit dem niedrigsten Stand und seinem Tag. Sich ausschließende
+          Varianten desselben Kredits sind nur einzeln wählbar.
+        </Hilfe>
+      }
+      kurz={`${ansicht.moeglich.length} mögliche Maßnahmen`}
+      merkmale={{ 'aria-label': 'Maßnahmen gemeinsam rechnen', 'data-massnahmen': '' }}
+    >
       {ansicht.moeglich.length === 0 ? (
         <p className="karte__leer">{ansicht.leer_moeglich}</p>
       ) : (
@@ -407,7 +419,7 @@ function Gemeinsam({ ansicht, onRechenweg }: { ansicht: MassnahmenAnsicht; onRec
             </ul>
           )}
           <div className="vt-karte__fuss">
-            <button type="submit" className="knopf knopf--dunkel" disabled={anzahl === 0}>
+            <button type="submit" className="knopf knopf--haupt" disabled={anzahl === 0}>
               Gemeinsam rechnen
             </button>
             <span>{anzahl === 0 ? 'Bitte mindestens eine Maßnahme wählen.' : `${anzahl} gewählt. ${ansicht.hinweis}`}</span>
@@ -422,7 +434,7 @@ function Gemeinsam({ ansicht, onRechenweg }: { ansicht: MassnahmenAnsicht; onRec
         </div>
       )}
       {ergebnis && <Ergebnis e={ergebnis} onRechenweg={onRechenweg} />}
-    </section>
+    </Abschnitt>
   );
 }
 
@@ -445,16 +457,25 @@ export function Massnahmen({ onRechenweg }: { onRechenweg: (k: Kennzahl) => void
     <div className="vt-stapel">
       <Gemeinsam ansicht={daten} onRechenweg={onRechenweg} />
 
-      <div className="vt-kopfzeile">
-        <span className="vt-kopfzeile__text">
-          Wirkung messen: Was war geplant, was haben die Abbuchungen seitdem wirklich gebracht – und wie weit lag die
-          Prognose daneben?
-        </span>
-        <button type="button" className="knopf" onClick={() => setFormular(daten.neu_umgesetzt)}>
-          Umgesetzte Maßnahme festhalten
-        </button>
-      </div>
-      <section className="karte schiebekasten" aria-label="Wirkung umgesetzter Maßnahmen" data-wirkung>
+      <Abschnitt
+        titel="Wirkung messen"
+        merken="massnahmen.wirkung"
+        offen
+
+        kurz={daten.umgesetzt.length === 1 ? '1 umgesetzte Maßnahme' : `${daten.umgesetzt.length} umgesetzte Maßnahmen`}
+        aktionen={
+          <>
+            <Hilfe titel="Wirkung messen">
+              Was war geplant, was haben die Abbuchungen seitdem wirklich gebracht – und wie weit lag die Prognose daneben?
+            </Hilfe>
+            <button type="button" className="knopf knopf--klein" onClick={() => setFormular(daten.neu_umgesetzt)}>
+              Umgesetzte Maßnahme festhalten
+            </button>
+          </>
+        }
+        merkmale={{ 'aria-label': 'Wirkung umgesetzter Maßnahmen', 'data-wirkung': '' }}
+      >
+        <div className="schiebekasten">
         {daten.umgesetzt.length === 0 ? (
           <p className="karte__leer">{daten.leer_umgesetzt}</p>
         ) : (
@@ -512,7 +533,8 @@ export function Massnahmen({ onRechenweg }: { onRechenweg: (k: Kennzahl) => void
             </tbody>
           </table>
         )}
-      </section>
+        </div>
+      </Abschnitt>
 
       {formular && (
         <UmgesetztFormular key={formular.id ?? 'neu'} ansicht={daten} start={formular} onSchliessen={schliessen} />

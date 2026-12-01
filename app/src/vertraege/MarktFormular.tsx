@@ -1,7 +1,7 @@
 // T2 · Angebot (Tarif) oder Marktkondition (Kredit) im Seitenpanel. Immer mit Quelle, Abrufdatum und
 // „gültig bis“. Optional schlägt die KI die Felder aus einem eingefügten Text vor – gespeichert wird
 // erst, wenn der Mensch das Formular bestätigt. Gelesen und geprüft wird im Kern.
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { aufrufen, fehlertext, imProgramm } from '../api';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { Rhythmus } from '../vertrag/plan';
@@ -27,6 +27,7 @@ interface Eigenschaften {
 export function MarktFormular({ start, versicherungen, kiBereit, onSchliessen }: Eigenschaften) {
   const [e, setE] = useState(start);
   const [meldung, setMeldung] = useState<Rueckmeldung | null>(null);
+  const formId = useId();
   const [text, setText] = useState('');
   const [hinweise, setHinweise] = useState<string[]>([]);
   const [liest, setLiest] = useState(false);
@@ -100,8 +101,35 @@ export function MarktFormular({ start, versicherungen, kiBereit, onSchliessen }:
       : 'Marktkondition bearbeiten';
 
   return (
-    <Seitenpanel titel={titel} onSchliessen={onSchliessen} schwebend>
-      <form className="vt-formular" onSubmit={speichern} data-markt-formular={e.art}>
+    <Seitenpanel
+      titel={titel}
+      onSchliessen={onSchliessen}
+      fuss={
+        <>
+          {e.id !== null && (
+            <button
+              type="button"
+              className="knopf vt-fuss-links"
+              onClick={() =>
+                e.id !== null &&
+                ausfuehren('markt_loeschen', { id: e.id }, setMeldung, () => {
+                  if (imProgramm) onSchliessen();
+                })
+              }
+            >
+              Löschen
+            </button>
+          )}
+          <button type="button" className="knopf" onClick={onSchliessen}>
+            Abbrechen
+          </button>
+          <button type="submit" form={formId} className="knopf knopf--haupt">
+            Speichern
+          </button>
+        </>
+      }
+    >
+      <form id={formId} className="vt-formular" onSubmit={speichern} data-markt-formular={e.art}>
         <Meldung meldung={meldung} />
 
         {kiBereit && (
@@ -232,25 +260,6 @@ export function MarktFormular({ start, versicherungen, kiBereit, onSchliessen }:
         </div>
         {feld('notiz', 'Notiz')}
 
-        <div className="vt-knoepfe">
-          <button type="submit" className="knopf knopf--dunkel">
-            Speichern
-          </button>
-          {e.id !== null && (
-            <button
-              type="button"
-              className="knopf"
-              onClick={() =>
-                e.id !== null &&
-                ausfuehren('markt_loeschen', { id: e.id }, setMeldung, () => {
-                  if (imProgramm) onSchliessen();
-                })
-              }
-            >
-              Löschen
-            </button>
-          )}
-        </div>
       </form>
     </Seitenpanel>
   );

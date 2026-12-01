@@ -1,9 +1,11 @@
 // T2 · Reiter „Vergleichen“: Versicherungen neben ihren Angeboten, eigene Kredite neben dem Markt.
 // Alle Zahlen und Sätze kommen fertig aus dem Kern (kern::vertraege::vergleich). Hier wird nichts
 // gerechnet und nichts geschätzt: Fehlt ein Beitrag, steht „Angebot erforderlich“ da.
-import { useCallback, useState, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useId, useState, type FormEvent, type ReactNode } from 'react';
 import { useAnsicht } from '../ansicht';
 import { imProgramm } from '../api';
+import { Abschnitt } from '../teile/Abschnitt';
+import { Hilfe } from '../teile/Hilfe';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { Kennzahl } from '../vertrag';
 import type {
@@ -21,7 +23,7 @@ type Panel = { art: 'markt'; eingabe: MarktEingabe } | { art: 'angaben'; eingabe
 /** Eine Kennzahl als Knopf: Ein Klick zeigt den Rechenweg. */
 export function ZahlKnopf({ kennzahl, onRechenweg }: { kennzahl: Kennzahl; onRechenweg: (k: Kennzahl) => void }) {
   return (
-    <button type="button" className="knopf knopf--klein zahl" title="Wie gerechnet?" onClick={() => onRechenweg(kennzahl)}>
+    <button type="button" className="vt-wertknopf zahl" title="Wie gerechnet?" onClick={() => onRechenweg(kennzahl)}>
       <span data-kennzahl={kennzahl.schluessel}>{kennzahl.betrag.text}</span>
       <span className="nur-vorlesen"> – wie gerechnet?</span>
     </button>
@@ -39,6 +41,7 @@ function AngabenFormular({
 }) {
   const [e, setE] = useState(start);
   const [meldung, setMeldung] = useState<Rueckmeldung | null>(null);
+  const formId = useId();
   const speichern = (ereignis: FormEvent) => {
     ereignis.preventDefault();
     ausfuehren('versicherung_angaben_speichern', { angaben: e }, setMeldung, () => {
@@ -46,8 +49,22 @@ function AngabenFormular({
     });
   };
   return (
-    <Seitenpanel titel={`${name}: Leistung`} onSchliessen={onSchliessen} schwebend>
-      <form className="vt-formular" onSubmit={speichern}>
+    <Seitenpanel
+      titel={`${name}: Leistung`}
+      onSchliessen={onSchliessen}
+      fuss={
+        <>
+          
+          <button type="button" className="knopf" onClick={onSchliessen}>
+            Abbrechen
+          </button>
+          <button type="submit" form={formId} className="knopf knopf--haupt">
+            Speichern
+          </button>
+        </>
+      }
+    >
+      <form id={formId} className="vt-formular" onSubmit={speichern}>
         <Meldung meldung={meldung} />
         <Feld titel="Leistung" hilfe="Was versichert ist, in Stichworten aus dem Versicherungsschein.">
           {(id) => (
@@ -83,11 +100,6 @@ function AngabenFormular({
           )}
         </Feld>
         <span className="vt-hilfe">Beitrag, Zahlweise und Kündigungsfrist stehen am Vertrag selbst (Reiter „Verträge“).</span>
-        <div className="vt-knoepfe">
-          <button type="submit" className="knopf knopf--dunkel">
-            Speichern
-          </button>
-        </div>
       </form>
     </Seitenpanel>
   );
@@ -115,13 +127,14 @@ function Versicherung({
     </tr>
   );
   return (
-    <section className="karte" aria-label={`Vergleich ${v.name}`} data-vergleich={v.vertrag_id}>
-      <div className="karte__kopf vt-vergleich__kopf">
-        <h3 className="karte__titel">
-          {v.name}
-          <span className="vt-unter"> · {v.unter}</span>
-        </h3>
-        <span className="vt-knoepfe">
+    <Abschnitt
+      titel={v.name}
+      merken={`vergleich.${v.vertrag_id}`}
+      offen={v.spalten.some((s) => s.ersparnis !== null)}
+      status={<span className="vt-unter">{v.unter}</span>}
+      kurz={<span data-vergleich-satz>{v.satz}</span>}
+      aktionen={
+        <>
           <button
             type="button"
             className="knopf knopf--klein"
@@ -132,8 +145,10 @@ function Versicherung({
           <button type="button" className="knopf knopf--klein" onClick={() => onPanel({ art: 'markt', eingabe: v.neu })}>
             Angebot eintragen
           </button>
-        </span>
-      </div>
+        </>
+      }
+      merkmale={{ 'aria-label': `Vergleich ${v.name}`, 'data-vergleich': String(v.vertrag_id) }}
+    >
       <div className="schiebekasten">
         <table className="vt-tabelle vt-vergleich">
           <thead>
@@ -210,7 +225,7 @@ function Versicherung({
       <p className="vt-satz vt-satz--neutral" data-vergleich-satz>
         {v.satz}
       </p>
-    </section>
+    </Abschnitt>
   );
 }
 
@@ -218,13 +233,15 @@ function Kredite({ ansicht, onRechenweg }: { ansicht: VergleichAnsicht; onRechen
   return (
     <>
       {ansicht.kredite.map((k) => (
-        <section key={k.vertrag_id} className="karte" aria-label={`${k.name} gegen den Markt`} data-kredit-markt={k.vertrag_id}>
-          <div className="karte__kopf">
-            <h3 className="karte__titel">
-              {k.name} gegen den Markt
-              <span className="vt-unter"> · {k.unter}</span>
-            </h3>
-          </div>
+        <Abschnitt
+          key={k.vertrag_id}
+          titel={`${k.name} gegen den Markt`}
+          merken={`vergleich.kredit.${k.vertrag_id}`}
+          offen
+          kurz={k.unter}
+          merkmale={{ 'aria-label': `${k.name} gegen den Markt`, 'data-kredit-markt': String(k.vertrag_id) }}
+        >
+          <p className="vt-satz vt-satz--neutral vt-satz--oben">{k.unter}</p>
           {k.zeilen.length > 0 && (
             <div className="schiebekasten">
               <table className="vt-tabelle">
@@ -267,7 +284,7 @@ function Kredite({ ansicht, onRechenweg }: { ansicht: VergleichAnsicht; onRechen
             </div>
           )}
           <p className="vt-satz vt-satz--neutral">{k.satz}</p>
-        </section>
+        </Abschnitt>
       ))}
     </>
   );
@@ -290,10 +307,12 @@ export function Vergleichen({ onRechenweg }: { onRechenweg: (k: Kennzahl) => voi
   return (
     <div className="vt-stapel" data-vergleichen>
       <div className="vt-kopfzeile">
-        <span className="vt-kopfzeile__text">{daten.hinweis}</span>
+        <span className="vt-kopfzeile__text">
+          Angebote und Marktdaten immer mit Quelle <Hilfe titel="Woher die Angebote kommen">{daten.hinweis}</Hilfe>
+        </span>
         <button
           type="button"
-          className="knopf knopf--dunkel"
+          className="knopf knopf--haupt"
           onClick={() => setPanel({ art: 'markt', eingabe: daten.neu_kredit })}
         >
           Marktkondition eintragen
@@ -314,7 +333,14 @@ export function Vergleichen({ onRechenweg }: { onRechenweg: (k: Kennzahl) => voi
 
       <h2 className="vt-abschnitt">Kredite und Markt</h2>
       <Kredite ansicht={daten} onRechenweg={onRechenweg} />
-      <section className="karte schiebekasten" aria-label="Markt" data-markt>
+      <Abschnitt
+        titel="Am Markt"
+        merken="vergleich.markt"
+        rechts={daten.markt.length === 1 ? '1 Eintrag' : `${daten.markt.length} Einträge`}
+        kurz="Marktkonditionen mit Quelle und „gültig bis“"
+        merkmale={{ 'aria-label': 'Markt', 'data-markt': '' }}
+      >
+        <div className="schiebekasten">
         {daten.markt.length === 0 ? (
           <p className="karte__leer">{daten.leer_markt}</p>
         ) : (
@@ -355,7 +381,8 @@ export function Vergleichen({ onRechenweg }: { onRechenweg: (k: Kennzahl) => voi
             </tbody>
           </table>
         )}
-      </section>
+        </div>
+      </Abschnitt>
 
       {panel?.art === 'markt' && (
         <MarktFormular

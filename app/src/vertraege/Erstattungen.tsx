@@ -1,7 +1,9 @@
 // P3 · Offene Erstattungen und Forderungen: Anspruch, Eingänge, offener Rest.
 // Derselbe Eingang zählt nie zweimal – das stellt der Kern sicher.
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { imProgramm } from '../api';
+import { Abschnitt } from '../teile/Abschnitt';
+import { Hilfe } from '../teile/Hilfe';
 import { Rechenweg } from '../teile/Rechenweg';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { ForderungEingabe, ForderungZeile, VertraegeAnsicht } from '../vertrag/vertraege';
@@ -10,10 +12,13 @@ import { Feld, Meldung, Pille, ausfuehren, type Rueckmeldung } from './teile';
 function Formular({
   ansicht,
   start,
+  formId,
   onFertig,
 }: {
   ansicht: VertraegeAnsicht;
   start: ForderungEingabe;
+  /** Der Knopf „Speichern“ steht in der Fußleiste des Dialogs und gehört über diese Kennung zum Formular. */
+  formId: string;
   onFertig: () => void;
 }) {
   const [e, setE] = useState(start);
@@ -40,7 +45,7 @@ function Formular({
     </Feld>
   );
   return (
-    <form className="vt-formular" onSubmit={speichern}>
+    <form id={formId} className="vt-formular" onSubmit={speichern}>
       <Meldung meldung={meldung} />
       {text('name', 'Worum geht es', 'z. B. Erstattung Zahnarzt', true)}
       {text('gegenpartei', 'Wer zahlt', 'so, wie er auf dem Kontoauszug steht')}
@@ -70,11 +75,6 @@ function Formular({
       </div>
       {text('suchtext', 'Erkennungstext', 'falls der Name im Auszug anders lautet')}
       {text('notiz', 'Notiz')}
-      <div className="vt-knoepfe">
-        <button type="submit" className="knopf knopf--dunkel">
-          Speichern
-        </button>
-      </div>
     </form>
   );
 }
@@ -85,15 +85,29 @@ export function Erstattungen({ ansicht }: { ansicht: VertraegeAnsicht }) {
   const f: ForderungZeile | null =
     typeof gewaehlt === 'number' ? (ansicht.forderungen.find((x) => x.id === gewaehlt) ?? null) : null;
   const schliessen = () => setGewaehlt(null);
+  const formId = useId();
+  const speichernKnopf = (
+    <>
+      <button type="button" className="knopf" onClick={schliessen}>
+        Abbrechen
+      </button>
+      <button type="submit" form={formId} className="knopf knopf--haupt">
+        Speichern
+      </button>
+    </>
+  );
 
   return (
     <>
       <div className="vt-kopfzeile">
         <span className="vt-kopfzeile__text">
-          Geld, das dem Haushalt noch zusteht: Erstattungen, Rücksendungen, Auslagen. Eingänge werden von selbst
-          angerechnet.
+          Zeile anklicken öffnet die Einzelheiten.{' '}
+          <Hilfe titel="Erstattungen">
+            Geld, das dem Haushalt noch zusteht: Erstattungen, Rücksendungen, Auslagen. Eingänge werden von selbst
+            angerechnet; derselbe Eingang zählt nie zweimal.
+          </Hilfe>
         </span>
-        <button type="button" className="knopf knopf--dunkel" onClick={() => setGewaehlt('neu')}>
+        <button type="button" className="knopf knopf--haupt" onClick={() => setGewaehlt('neu')}>
           Erstattung anlegen
         </button>
       </div>
@@ -120,7 +134,7 @@ export function Erstattungen({ ansicht }: { ansicht: VertraegeAnsicht }) {
             </thead>
             <tbody>
               {ansicht.forderungen.map((z) => (
-                <tr key={z.id}>
+                <tr key={z.id} className="vt-tabelle__wahl" onClick={() => setGewaehlt(z.id)}>
                   <td>
                     <span className="vt-tabelle__stark">{z.name}</span>
                     <span className="vt-buchung">{z.unter}</span>
@@ -138,9 +152,12 @@ export function Erstattungen({ ansicht }: { ansicht: VertraegeAnsicht }) {
                       type="button"
                       className="knopf knopf--klein"
                       aria-expanded={gewaehlt === z.id}
-                      onClick={() => setGewaehlt(z.id)}
+                      onClick={(ereignis) => {
+                        ereignis.stopPropagation();
+                        setGewaehlt(z.id);
+                      }}
                     >
-                      Einzelheiten
+                      Einzelheiten<span className="nur-vorlesen"> {z.name}</span>
                     </button>
                   </td>
                 </tr>
@@ -151,12 +168,41 @@ export function Erstattungen({ ansicht }: { ansicht: VertraegeAnsicht }) {
       </section>
 
       {gewaehlt === 'neu' && (
-        <Seitenpanel titel="Neue Erstattung" onSchliessen={schliessen} schwebend>
-          <Formular ansicht={ansicht} start={ansicht.neue_forderung} onFertig={schliessen} />
+        <Seitenpanel titel="Neue Erstattung" onSchliessen={schliessen} fuss={speichernKnopf}>
+          <Formular ansicht={ansicht} start={ansicht.neue_forderung} formId={formId} onFertig={schliessen} />
         </Seitenpanel>
       )}
       {f && (
-        <Seitenpanel titel={f.name} onSchliessen={schliessen} schwebend>
+        <Seitenpanel
+          titel={f.name}
+          untertitel={`Erstattung · ${f.status.text}`}
+          onSchliessen={schliessen}
+          fuss={
+            <>
+              <button
+                type="button"
+                className="knopf vt-fuss-links"
+                onClick={() =>
+                  ausfuehren('forderung_aufgeben', { id: f.id, aufgegeben: f.status.text !== 'aufgegeben' }, setMeldung)
+                }
+              >
+                {f.status.text === 'aufgegeben' ? 'Wieder öffnen' : 'Kommt nicht mehr'}
+              </button>
+              <button
+                type="button"
+                className="knopf"
+                onClick={() =>
+                  ausfuehren('forderung_loeschen', { id: f.id }, setMeldung, () => {
+                    if (imProgramm) schliessen();
+                  })
+                }
+              >
+                Löschen
+              </button>
+              {speichernKnopf}
+            </>
+          }
+        >
           <div className="seitenpanel__gross">
             <span className="kennzahl__titel">Noch offen</span>
             <span className="kennzahl__wert zahl" data-kennzahl={f.offen.schluessel}>
@@ -166,16 +212,16 @@ export function Erstattungen({ ansicht }: { ansicht: VertraegeAnsicht }) {
           <div className="vt-panel-inhalt" style={{ paddingTop: 0, paddingBottom: 0 }}>
             <Meldung meldung={meldung} />
           </div>
-          <h3 className="abschnitt-titel">Wie gerechnet?</h3>
-          <Rechenweg
-            zeilen={f.offen.rechenweg}
-            ergebnisTitel="Noch offen"
-            ergebnis={f.offen.betrag}
-            schluessel={f.offen.schluessel}
-          />
+          <Abschnitt titel="Wie gerechnet?" flach>
+            <Rechenweg
+              zeilen={f.offen.rechenweg}
+              ergebnisTitel="Noch offen"
+              ergebnis={f.offen.betrag}
+              schluessel={f.offen.schluessel}
+            />
+          </Abschnitt>
           {f.eingaenge.length > 0 && (
-            <>
-              <h3 className="abschnitt-titel">Eingänge</h3>
+            <Abschnitt titel="Eingänge" flach offen rechts={f.eingaenge.length === 1 ? '1 Eingang' : `${f.eingaenge.length} Eingänge`}>
               <ul className="vt-liste-schlicht">
                 {f.eingaenge.map((b) => (
                   <li key={b.umsatz_id}>
@@ -193,11 +239,10 @@ export function Erstattungen({ ansicht }: { ansicht: VertraegeAnsicht }) {
                   </li>
                 ))}
               </ul>
-            </>
+            </Abschnitt>
           )}
           {f.offen_noch && (
-            <>
-              <h3 className="abschnitt-titel">Geldeingang von Hand zuordnen</h3>
+            <Abschnitt titel="Geldeingang von Hand zuordnen" flach rechts={`${f.moegliche.length} möglich`}>
               <ul className="vt-liste-schlicht">
                 {f.moegliche.length === 0 && <li>Seit dem Anspruch ist kein passender Eingang gebucht.</li>}
                 {f.moegliche.map((b) => (
@@ -217,32 +262,10 @@ export function Erstattungen({ ansicht }: { ansicht: VertraegeAnsicht }) {
                   </li>
                 ))}
               </ul>
-            </>
+            </Abschnitt>
           )}
-          <h3 className="abschnitt-titel">Angaben</h3>
-          <Formular key={f.id} ansicht={ansicht} start={f.eingabe} onFertig={schliessen} />
-          <div className="vt-panel-inhalt vt-knoepfe" style={{ paddingTop: 0 }}>
-            <button
-              type="button"
-              className="knopf"
-              onClick={() =>
-                ausfuehren('forderung_aufgeben', { id: f.id, aufgegeben: f.status.text !== 'aufgegeben' }, setMeldung)
-              }
-            >
-              {f.status.text === 'aufgegeben' ? 'Wieder öffnen' : 'Kommt nicht mehr'}
-            </button>
-            <button
-              type="button"
-              className="knopf"
-              onClick={() =>
-                ausfuehren('forderung_loeschen', { id: f.id }, setMeldung, () => {
-                  if (imProgramm) schliessen();
-                })
-              }
-            >
-              Löschen
-            </button>
-          </div>
+          <h3 className="abschnitt-titel vt-trenner">Angaben</h3>
+          <Formular key={f.id} ansicht={ansicht} start={f.eingabe} formId={formId} onFertig={schliessen} />
         </Seitenpanel>
       )}
     </>
