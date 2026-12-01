@@ -14,6 +14,11 @@ jobs:
       - name: Geheimnis-Prüfung (alle Dateien)
         run: node werkzeuge/geheimnis-pruefung.mjs --alle
 
+      - name: Platz schaffen (der Zwischenspeicher passt sonst nicht mehr auf die Platte)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
       - name: Systempakete für das Programmfenster
         run: |
           sudo apt-get update
