@@ -253,6 +253,49 @@ const WEGE: &[Weg] = &[
         "paperless.melden_nach_tagen",
         Some("7"),
     ),
+    // KI und Automatik › Ordner
+    (
+        "ordner.aktiv",
+        "ordner_einstellung_setzen",
+        "ordner/OrdnerEinstellungen.tsx",
+        "ordner.aktiv",
+        Some("ja"),
+    ),
+    (
+        "ordner.pfad",
+        "ordner_einstellung_setzen",
+        "ordner/OrdnerEinstellungen.tsx",
+        "ordner.pfad",
+        Some("/tmp/erfundener-ordner"),
+    ),
+    (
+        "ordner.abstand_minuten",
+        "ordner_einstellung_setzen",
+        "ordner/OrdnerEinstellungen.tsx",
+        "ordner.abstand_minuten",
+        Some("15"),
+    ),
+    (
+        "ordner.unterordner",
+        "ordner_einstellung_setzen",
+        "ordner/OrdnerEinstellungen.tsx",
+        "ordner.unterordner",
+        Some("ja"),
+    ),
+    (
+        "ordner.art",
+        "ordner_einstellung_setzen",
+        "ordner/OrdnerEinstellungen.tsx",
+        "ordner.art",
+        Some("rechnung"),
+    ),
+    (
+        "ordner.melden_nach_tagen",
+        "ordner_einstellung_setzen",
+        "ordner/OrdnerEinstellungen.tsx",
+        "ordner.melden_nach_tagen",
+        Some("7"),
+    ),
     // Besitz › Nebenkosten
     (
         "nebenkosten.vergleichswerte",
@@ -332,6 +375,12 @@ fn ausfuehren(h: &Haushalt, schluessel: &str, befehl: &str, eingabe: &str) -> ke
             time::macros::datetime!(2026-11-30 12:00 UTC),
         ),
         "nebenkosten_einstellung_setzen" => nebenkosten::einstellung_setzen(h, schluessel, eingabe),
+        "ordner_einstellung_setzen" => kern::ordner::einstellung_setzen(
+            h,
+            schluessel,
+            eingabe,
+            time::macros::datetime!(2026-11-30 12:00 UTC),
+        ),
         andere => panic!("Befehl {andere} ist im Test nicht bekannt"),
     }
 }

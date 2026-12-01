@@ -181,6 +181,7 @@ impl Ort {
             Ort::DatenUndSicherung => "daten-und-sicherung",
             Ort::Ki => "ki",
             Ort::Paperless => "paperless",
+            Ort::Ordner => "ordner",
             Ort::Nebenkosten => "nebenkosten",
         }
     }
