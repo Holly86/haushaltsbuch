@@ -79,10 +79,10 @@ test('Rückfrage direkt an der Zeile beantworten: ein Klick, dann ist sie erledi
   const zeile = page.locator('[data-dokument]').first();
   const frage = zeile.getByRole('group', { name: 'Rückfrage zu Rechnung Druckerei Nordlicht.pdf' });
   await expect(frage).toContainText('Was für ein Dokument ist das?');
-  await expect(frage.getByRole('button')).toHaveText([
-    'Kontoauszug',
-    'Kassenbon',
-    'Rechnung',
+  // Die ersten drei Arten stehen als Knopf da, die übrigen unter „Weitere …“.
+  await expect(frage.getByRole('button')).toHaveText(['Kontoauszug', 'Kassenbon', 'Rechnung', 'Weitere … ▾']);
+  await frage.getByRole('button', { name: /^Weitere/ }).click();
+  await expect(frage.getByRole('menuitem')).toHaveText([
     'Garantieschein',
     'Vertrag oder Versicherung',
     'Steuerbeleg oder Bescheinigung',
@@ -90,6 +90,9 @@ test('Rückfrage direkt an der Zeile beantworten: ein Klick, dann ist sie erledi
     'Foto eines Zählerstands',
     'Sonstiges',
   ]);
+  // Ein Klick daneben schließt das Menü wieder.
+  await page.locator('.dokument__titel').first().click();
+  await expect(frage.getByRole('menu')).toHaveCount(0);
   await frage.getByRole('button', { name: 'Rechnung', exact: true }).click();
   await expect(zeile.locator('.pille')).toHaveText('abgelegt');
   await expect(zeile.locator('.dokument__ergebnis')).toContainText('Als Rechnung abgelegt.');
@@ -98,20 +101,70 @@ test('Rückfrage direkt an der Zeile beantworten: ein Klick, dann ist sie erledi
   await expect(page.getByText('3 Dokumente', { exact: true })).toBeVisible();
 });
 
-test('Tastatur: Tab erreicht die Antworten, Enter antwortet', async ({ page }) => {
+test('Tastatur: Tab erreicht „Weitere …“, Pfeile wählen im Menü, Enter antwortet', async ({ page }) => {
   await oeffneEingang(page);
-  let aufAntwort = false;
-  for (let i = 0; i < 40 && !aufAntwort; i++) {
+  let aufWeitere = false;
+  for (let i = 0; i < 40 && !aufWeitere; i++) {
     await page.keyboard.press('Tab');
-    aufAntwort = await page.evaluate(
-      () => document.activeElement?.closest('.rueckfrage') !== null && document.activeElement?.textContent === 'Garantieschein',
+    aufWeitere = await page.evaluate(
+      () =>
+        document.activeElement?.closest('.rueckfrage') !== null &&
+        (document.activeElement?.textContent ?? '').startsWith('Weitere'),
     );
   }
-  expect(aufAntwort, 'Tab erreicht die Antwort „Garantieschein“').toBe(true);
+  expect(aufWeitere, 'Tab erreicht „Weitere …“').toBe(true);
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('menuitem', { name: 'Garantieschein' })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('menuitem', { name: 'Vertrag oder Versicherung' })).toBeFocused();
+  await page.keyboard.press('ArrowUp');
   await page.keyboard.press('Enter');
   await expect(page.locator('[data-dokument]').first().locator('.dokument__ergebnis')).toContainText(
     'Als Garantieschein abgelegt.',
   );
+});
+
+test('Quellen: zu nur Pillen und „Umsätze abrufen“, aufgeklappt Bank, Paperless und Ordner', async ({ page }) => {
+  await oeffneEingang(page, '&ordner=ein&psd2=verbunden');
+  const quellen = page.locator('[data-quellen]');
+  const knopf = quellen.getByRole('button', { name: /^Quellen/ });
+  await expect(knopf).toHaveAttribute('aria-expanded', 'false');
+  await expect(quellen.locator('[data-quelle]')).toHaveText(['Bankbereit', 'Paperlessaus', 'Ordnerbeobachtet']);
+  await expect(quellen.getByRole('button', { name: 'Umsätze abrufen' })).toBeVisible();
+  await expect(page.locator('[data-abruf-konto]')).toHaveCount(0);
+  // Aufklappen (Tastatur): Konten des Abrufs, Paperless aus mit Weg zu den Einstellungen, Ordner mit Stand.
+  await knopf.focus();
+  await page.keyboard.press('Enter');
+  await expect(knopf).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('[data-abruf-konto="1"]')).toContainText('Zuletzt abgerufen am 28.11.2026');
+  await expect(page.locator('[data-abruf-weg="psd2"]')).toContainText('Tagesgeld');
+  await expect(page.locator('[data-paperless-aus]')).toContainText('Das Abholen ist ausgeschaltet.');
+  await expect(page.locator('[data-paperless-zeile]')).toHaveCount(0);
+  await expect(page.locator('[data-ordner-zeile]')).toContainText('5 Dateien übernommen.');
+  // Der Zustand wird gemerkt.
+  await page.reload();
+  await page.locator('[data-dokument]').first().waitFor();
+  await expect(page.locator('[data-quellen]').getByRole('button', { name: /^Quellen/ })).toHaveAttribute('aria-expanded', 'true');
+  // Die Liste bleibt erreichbar: Einrichten führt zu den Paperless-Einstellungen.
+  await page.locator('[data-paperless-aus]').getByRole('button', { name: 'Einrichten →' }).click();
+  await expect(page).toHaveURL(/seite=ki/);
+});
+
+test('Quellen: weicht ein Kontostand der Bank ab, ist das eine Warnung – Pille rot, Einzelheiten offen', async ({ page }) => {
+  // Nur für die Anzeige: der Vergleich des ersten Kontos wird auf „weicht ab“ gesetzt (erfundener Satz).
+  await page.route('**/vorschau-daten.json', async (route) => {
+    const antwort = await route.fetch();
+    const daten = await antwort.json();
+    const vergleich = daten.bankabruf.ansicht.konten[0].vergleich;
+    vergleich.stimmt = false;
+    vergleich.urteil = 'Unterschied −12,50 €';
+    await route.fulfill({ response: antwort, json: daten });
+  });
+  await oeffneEingang(page);
+  const quellen = page.locator('[data-quellen]');
+  await expect(quellen.locator('[data-quelle="Bank"] .pille--achtung')).toHaveText('weicht ab');
+  await expect(quellen.getByRole('button', { name: /^Quellen/ })).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('[data-abruf-konto="1"] .pille--achtung')).toHaveText('Unterschied −12,50 €');
 });
 
 test('Ziehen auf jeder Seite: Hinweisfläche, Rückmeldung, Dokument steht im Eingang', async ({ page }) => {

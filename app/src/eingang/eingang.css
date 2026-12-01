@@ -63,14 +63,14 @@
   }
 }
 
-/* ---------- Seite Eingang ---------- */
+/* ---------- Seite Eingang (V3: Ablegen, Quellen, Dokumente dicht) ---------- */
 
 .ablegefeld {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 16px;
-  padding: 12px 16px;
+  gap: 8px 16px;
+  padding: 8px 8px 8px 16px;
   border: 1.5px dashed var(--rand-feld);
   border-radius: var(--radius-karte);
   background: var(--flaeche-leise);
@@ -85,6 +85,131 @@
   color: var(--text-leise);
 }
 
+/* Zeile „Quellen“: zu nur Pillen, auf die Einzelheiten je Quelle. */
+.quellen {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.quellen .abschnitt__knopf {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.quellen .abschnitt__status {
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-left: 6px;
+}
+
+.quellen__pille {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.quellen__name {
+  color: var(--text-leise);
+}
+
+.quellen__inhalt {
+  display: flex;
+  flex-direction: column;
+}
+
+.quelle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 9px 16px;
+  border-top: 1px solid var(--rand-innen);
+  font-size: 13px;
+}
+
+.quellen__inhalt > :first-child > .quelle:first-child,
+.quellen__inhalt > .quelle:first-child {
+  border-top: 0;
+}
+
+.quelle__name {
+  flex: none;
+  width: 76px;
+  font-weight: 600;
+}
+
+.quelle__text {
+  flex: 1 1 240px;
+  min-width: 0;
+  color: var(--text-leise);
+  overflow-wrap: anywhere;
+}
+
+.quelle__knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.quelle__meldung {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+.quelle--aus .quelle__text {
+  font-size: 12px;
+}
+
+/* Bank: Hinweis und Konten unter der Kopfzeile, eingerückt wie die Zeilen. */
+.quelle-bank .ba-karte__hinweis {
+  padding: 0 16px 10px calc(16px + 76px + 12px);
+}
+
+.quelle-bank .ba-konten {
+  padding-left: calc(76px + 12px);
+}
+
+.quelle-bank .ba-konto {
+  padding: 8px 16px;
+}
+
+.quelle-bank .ba-konto__knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.quellen > .ba-karte__ergebnis:empty {
+  display: none;
+}
+
+.ba-ergebnis {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ba-ergebnis .hinweis {
+  margin: 0;
+  padding: 8px 12px;
+}
+
+@media (max-width: 700px) {
+  .quelle-bank .ba-karte__hinweis {
+    padding-left: 16px;
+  }
+
+  .quelle-bank .ba-konten {
+    padding-left: 0;
+  }
+}
+
+/* Dokumente: eine Zeile je Dokument, Ergebnis und Rückfrage darunter. */
 .dokumente {
   list-style: none;
   margin: 0;
@@ -94,8 +219,8 @@
 .dokument {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px 18px;
+  gap: 6px;
+  padding: 9px 16px;
   border-top: 1px solid var(--rand-innen);
 }
 
@@ -107,15 +232,16 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
+  gap: 6px 12px;
 }
 
 .dokument__text {
   flex: 1 1 260px;
   min-width: 0;
   display: flex;
-  flex-direction: column;
-  gap: 3px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
   overflow-wrap: anywhere;
 }
 
@@ -131,8 +257,8 @@
 
 .dokument__ergebnis {
   margin: 0;
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: 12.5px;
+  line-height: 1.45;
   color: var(--text-mittel);
   overflow-wrap: anywhere;
 }
@@ -143,21 +269,23 @@
   gap: 8px;
 }
 
-/* Rückfrage direkt an der Zeile: Frage und Ein-Klick-Antworten. */
-.rueckfrage {
+/* Rückfrage direkt an der Zeile: Frage und Ein-Klick-Antworten in einer Reihe. */
+.dokument .rueckfrage {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px 14px;
-  border-radius: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 8px 12px;
+  border-radius: 8px;
   background: var(--flaeche-leise);
 }
 
-.rueckfrage--wichtig {
+.dokument .rueckfrage--wichtig {
   background: var(--achtung-flaeche);
 }
 
 .rueckfrage__frage {
+  flex: 1 1 260px;
   margin: 0;
   font-size: 13px;
   line-height: 1.5;
@@ -172,5 +300,5 @@
 .rueckfrage__antworten {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }

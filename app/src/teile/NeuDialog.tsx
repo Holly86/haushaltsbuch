@@ -1,30 +1,24 @@
 // AP4 · „+ Neu“: von überall etwas von Hand anlegen (docs/PLAN-SCHRITT-1.md). Nur AP4 ändert diese Datei.
-// Mittiges Fenster. Erst wählen (Buchung, Umbuchung / Bargeld abheben, Konto; Weiteres „folgt“),
-// dann das passende Formular. Esc schließt.
-import { useEffect, useRef, useState } from 'react';
+// Mittiger Dialog (teile/Dialog: dunkle Titelleiste, roter Strich). Erst wählen (Buchung,
+// Umbuchung / Bargeld abheben, Konto; Weiteres „folgt“), dann das passende Formular. Esc schließt.
+import { useRef, useState } from 'react';
 import { useAnsicht } from '../ansicht';
 import '../aufgaben/aufgaben.css';
 import { BuchungFormular } from '../aufgaben/BuchungFormular';
 import { KontoFormular } from '../aufgaben/KontoFormular';
 import { UmbuchungFormular } from '../aufgaben/UmbuchungFormular';
+import { Dialog } from './Dialog';
 
 interface Eigenschaften {
   onSchliessen: () => void;
 }
 
 export function NeuDialog({ onSchliessen }: Eigenschaften) {
-  const fenster = useRef<HTMLDialogElement>(null);
+  const inhalt = useRef<HTMLDivElement>(null);
   const neu = useAnsicht('neu_ansicht');
   const verwaltung = useAnsicht('konten_verwaltung');
   const [wahl, setWahl] = useState<string | null>(null);
   const [meldung, setMeldung] = useState<string | null>(null);
-
-  useEffect(() => {
-    const element = fenster.current;
-    if (element && !element.open) {
-      element.showModal();
-    }
-  }, []);
 
   const eintrag = neu.daten?.eintraege.find((e) => e.kennung === wahl) ?? null;
   const titel = eintrag ? `Neu: ${eintrag.text}` : 'Neu anlegen';
@@ -33,26 +27,18 @@ export function NeuDialog({ onSchliessen }: Eigenschaften) {
     const vorher = wahl;
     setWahl(null);
     requestAnimationFrame(() => {
-      fenster.current?.querySelector<HTMLElement>(`[data-neu="${vorher ?? ''}"]`)?.focus();
+      inhalt.current?.querySelector<HTMLElement>(`[data-neu="${vorher ?? ''}"]`)?.focus();
     });
   };
 
   return (
-    <dialog
-      ref={fenster}
-      className="fenster neu-fenster"
-      aria-labelledby="neu-titel"
-      onClose={onSchliessen}
-      data-neu-dialog
+    <Dialog
+      titel={titel}
+      untertitel={eintrag ? 'Neu anlegen' : 'Von Hand etwas Neues anlegen'}
+      onSchliessen={onSchliessen}
+      merkmale={{ 'data-neu-dialog': '' }}
     >
-      <div className="neu-fenster__kopf">
-        <h2 id="neu-titel">{titel}</h2>
-        <button type="button" className="knopf knopf--symbol" aria-label="Schließen" title="Schließen" onClick={onSchliessen}>
-          ×
-        </button>
-      </div>
-
-      <div className="neu-fenster__inhalt">
+      <div className="neu-fenster__inhalt" ref={inhalt}>
         {neu.fehler && (
           <div className="hinweis hinweis--fehler" role="alert">
             {neu.fehler}
@@ -109,6 +95,6 @@ export function NeuDialog({ onSchliessen }: Eigenschaften) {
           />
         )}
       </div>
-    </dialog>
+    </Dialog>
   );
 }

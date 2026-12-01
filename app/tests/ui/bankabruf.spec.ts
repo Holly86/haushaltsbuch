@@ -1,12 +1,20 @@
 import { expect, test, type Page } from '@playwright/test';
 import { oeffneSeite, unterseite } from './hilfen';
 
+/** V3: Bankabruf, Paperless und Ordner stehen im Eingang im Abschnitt „Quellen“ – aufklappen. */
+async function quellenOeffnen(page: Page) {
+  const knopf = page.locator('[data-quellen] .abschnitt__knopf');
+  await knopf.waitFor();
+  if ((await knopf.getAttribute('aria-expanded')) !== 'true') await knopf.click();
+}
+
 // S3 · Bankabruf (FinTS). Daten: Beispielhaushalt aus dem Kern (vorschau-daten.json).
 // Der Abruf wird in der Vorschau nur nachgespielt (keine Bank, kein Netz). PIN „00000“ gilt als falsch.
 
 async function oeffneEingang(page: Page) {
   await oeffneSeite(page, 'eingang');
   await page.locator('[data-bankabruf]').waitFor();
+  await quellenOeffnen(page);
 }
 
 async function oeffneKontoPanel(page: Page, name: RegExp) {
@@ -25,8 +33,11 @@ async function produktnummerEintragen(page: Page) {
 }
 
 async function zumEingang(page: Page) {
+  // Der Dialog des Kontos liegt über der Seite; erst schließen.
+  if ((await page.locator('[data-seitenpanel]').count()) > 0) await page.keyboard.press('Escape');
   await page.getByRole('navigation', { name: 'Bereiche' }).getByRole('button', { name: 'Eingang' }).click();
   await page.locator('[data-bankabruf]').waitFor();
+  await quellenOeffnen(page);
 }
 
 test.describe('Bildvergleich Bankabruf', () => {
