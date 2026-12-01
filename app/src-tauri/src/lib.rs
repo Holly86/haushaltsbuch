@@ -241,6 +241,14 @@ pub fn starten() {
             befehle::nebenkosten::nebenkosten_einstellung_setzen,
             befehle::ki::ki_offenes_vorbereiten,
             // ── T1 Einstellungen ──
+            befehle::einstellungsseite::einstellungen_berechnung,
+            befehle::einstellungsseite::einstellung_eingeben,
+            befehle::einstellungsseite::einstellung_standard,
+            befehle::einstellungsseite::haushalt_ansicht,
+            befehle::einstellungsseite::haushalt_name_setzen,
+            befehle::einstellungsseite::haushalt_person_anlegen,
+            befehle::einstellungsseite::haushalt_person_umbenennen,
+            befehle::einstellungsseite::haushalt_person_entfernen,
             // ── T2 Verträge, Versicherungen, Markt ──
             // ── T3 KI erklärt, Rückgängig ──
             // ── T4 Fremdwährung, Bank, Suche ──

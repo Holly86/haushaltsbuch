@@ -7,6 +7,29 @@ use crate::fehler::{Ergebnis, Fehler};
 use rusqlite::params;
 use serde::Serialize;
 
+// Schritt 4 · T1: Seite Einstellungen (Anzeige und Prüfung je Art, Ort jeder Einstellung,
+// Reiter Berechnung und Haushalt).
+pub mod haushalt;
+pub mod orte;
+pub mod seite;
+pub mod wert;
+
+/// Monate als Auswahl (gespeichert wird die Nummer, 1 = Januar).
+pub const MONATE: [(&str, &str); 12] = [
+    ("1", "Januar"),
+    ("2", "Februar"),
+    ("3", "März"),
+    ("4", "April"),
+    ("5", "Mai"),
+    ("6", "Juni"),
+    ("7", "Juli"),
+    ("8", "August"),
+    ("9", "September"),
+    ("10", "Oktober"),
+    ("11", "November"),
+    ("12", "Dezember"),
+];
+
 pub struct Definition {
     pub schluessel: &'static str,
     pub titel: &'static str,
@@ -59,7 +82,10 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Täglich, beim ersten Öffnen nach 03:00.",
         standard: "taeglich",
         geheim: false,
-        art: Art::Text,
+        art: Art::Wahl(&[
+            ("taeglich", "täglich, beim ersten Öffnen nach 03:00"),
+            ("aus", "aus"),
+        ]),
     },
     Definition {
         schluessel: "fints.produktnummer",
@@ -99,7 +125,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Bundesland, dessen Feiertage gelten.",
         standard: "NI",
         geheim: false,
-        art: Art::Text,
+        art: Art::Wahl(&crate::plan::kalender::BUNDESLAENDER),
     },
     // ── AP1 Import ──
     Definition {
@@ -136,13 +162,13 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Tage ohne neuen Kontoauszug, bis „Zu erledigen“ an den Auszug erinnert.",
         standard: "35",
         geheim: false,
-        art: Art::Text,
+        art: Art::Zahl("Tage"),
     },
     // ── AP5 Plan und Liquidität ──
     Definition {
         schluessel: "plan.untergrenze_je_konto_cent",
         titel: "Untergrenze je Konto",
-        hinweis: "Fällt ein Konto in der Vorschau unter diesen Betrag (in Cent), meldet das Programm einen Engpass. 0 heißt: erst im Minus.",
+        hinweis: "Fällt ein Konto in der Vorschau unter diesen Betrag, meldet das Programm einen Engpass. 0,00 € heißt: erst im Minus.",
         standard: "0",
         geheim: false,
         art: Art::Betrag,
@@ -151,7 +177,7 @@ pub const DEFINITIONEN: &[Definition] = &[
     Definition {
         schluessel: "plan.knapp_unter_cent",
         titel: "Anschaffung gilt als knapp unter",
-        hinweis: "Bleibt nach einer Anschaffung am knappsten Tag weniger als dieser Betrag (in Cent) frei, zeigt „Leisten wir uns das?“ Gelb statt Grün.",
+        hinweis: "Bleibt nach einer Anschaffung am knappsten Tag weniger als dieser Betrag frei, zeigt „Leisten wir uns das?“ Gelb statt Grün.",
         standard: "50000",
         geheim: false,
         art: Art::Betrag,
@@ -192,7 +218,7 @@ pub const DEFINITIONEN: &[Definition] = &[
     Definition {
         schluessel: "abschluss.beleg_ab_cent",
         titel: "Beleg nötig ab",
-        hinweis: "Ausgaben ab diesem Betrag (in Cent) ohne Beleg zeigt der Monatsabschluss als „Beleg fehlt“. Lastschriften, geplante feste Zahlungen und Umbuchungen zählen nicht.",
+        hinweis: "Ausgaben ab diesem Betrag ohne Beleg zeigt der Monatsabschluss als „Beleg fehlt“. Lastschriften, geplante feste Zahlungen und Umbuchungen zählen nicht.",
         standard: "10000",
         geheim: false,
         art: Art::Betrag,
@@ -203,7 +229,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Tage nach Monatsende, nach denen „Zu erledigen“ an den Abschluss erinnert, auch wenn noch Kontoauszüge fehlen. Sind alle da, erinnert es sofort.",
         standard: "10",
         geheim: false,
-        art: Art::Text,
+        art: Art::Zahl("Tage"),
     },
     // ── P3 Verträge und Wächter ──
     Definition {
@@ -258,7 +284,7 @@ pub const DEFINITIONEN: &[Definition] = &[
     Definition {
         schluessel: "besitz.gegenstand_ab_cent",
         titel: "Gegenstand anlegen ab",
-        hinweis: "Kassenbons und Rechnungen unter diesem Betrag (in Cent) werden nur abgelegt, ohne Gegenstand mit Fristen.",
+        hinweis: "Kassenbons und Rechnungen unter diesem Betrag werden nur abgelegt, ohne Gegenstand mit Fristen.",
         standard: "2500",
         geheim: false,
         art: Art::Betrag,
@@ -282,7 +308,7 @@ pub const DEFINITIONEN: &[Definition] = &[
     Definition {
         schluessel: "energie.abweichung_cent",
         titel: "Energie: Abweichung mindestens",
-        hinweis: "Betrag in Cent, den die voraussichtliche Nachzahlung oder Erstattung mindestens erreichen muss, damit ein Hinweis erscheint.",
+        hinweis: "Betrag, den die voraussichtliche Nachzahlung oder Erstattung mindestens erreichen muss, damit ein Hinweis erscheint.",
         standard: "5000",
         geheim: false,
         art: Art::Betrag,
@@ -291,7 +317,7 @@ pub const DEFINITIONEN: &[Definition] = &[
     Definition {
         schluessel: "ki.aktiv",
         titel: "KI verwenden",
-        hinweis: "„ja“ oder „nein“. Ohne KI rechnet alles weiter; Unklares wird zur Rückfrage.",
+        hinweis: "Ohne KI rechnet alles weiter; Unklares wird zur Rückfrage.",
         standard: "nein",
         geheim: false,
         art: Art::JaNein,
@@ -323,7 +349,7 @@ pub const DEFINITIONEN: &[Definition] = &[
     Definition {
         schluessel: "ki.monatsbudget_cent",
         titel: "KI-Monatsbudget",
-        hinweis: "In Cent. Ist es erreicht, geht kein Auftrag mehr hinaus; Unklares wird zur Rückfrage.",
+        hinweis: "Ist es erreicht, geht kein Auftrag mehr hinaus; Unklares wird zur Rückfrage.",
         standard: "500",
         geheim: false,
         art: Art::Betrag,
@@ -331,7 +357,7 @@ pub const DEFINITIONEN: &[Definition] = &[
     Definition {
         schluessel: "ki.preis_eingabe_cent_je_million",
         titel: "KI-Preis Eingabe",
-        hinweis: "Cent je 1 Million Token Eingabe (Preisliste des Anbieters). Daraus werden die Kosten je Auftrag geschätzt.",
+        hinweis: "Preis je 1 Million Token Eingabe (Preisliste des Anbieters). Daraus werden die Kosten je Auftrag geschätzt.",
         standard: "50",
         geheim: false,
         art: Art::Betrag,
@@ -339,7 +365,7 @@ pub const DEFINITIONEN: &[Definition] = &[
     Definition {
         schluessel: "ki.preis_ausgabe_cent_je_million",
         titel: "KI-Preis Ausgabe",
-        hinweis: "Cent je 1 Million Token Ausgabe (Preisliste des Anbieters).",
+        hinweis: "Preis je 1 Million Token Ausgabe (Preisliste des Anbieters).",
         standard: "200",
         geheim: false,
         art: Art::Betrag,
@@ -347,18 +373,26 @@ pub const DEFINITIONEN: &[Definition] = &[
     Definition {
         schluessel: "ki.voreinstellung",
         titel: "KI: Voreinstellung der Automatik",
-        hinweis: "„vorsichtig“, „ausgewogen“ oder „mutig“. Einzelne Aktionen lassen sich abweichend einstellen.",
+        hinweis: "Wie viel die Automatik selbst entscheidet. Einzelne Aktionen lassen sich abweichend einstellen.",
         standard: "ausgewogen",
         geheim: false,
-        art: Art::Text,
+        art: Art::Wahl(&[
+            ("vorsichtig", "vorsichtig"),
+            ("ausgewogen", "ausgewogen"),
+            ("mutig", "mutig"),
+        ]),
     },
     Definition {
         schluessel: "ki.schwaerzen_fallback",
         titel: "Wenn das Schwärzen nicht sicher gelingt",
-        hinweis: "„abbrechen“ (Rückfrage, von Hand bearbeiten), „ungeschwaerzt“ (trotzdem senden, im Protokoll vermerkt) oder „nicht_verarbeiten“ (nur ablegen).",
+        hinweis: "Was geschieht, wenn nach dem Schwärzen noch Persönliches gefunden wird: abbrechen und nachfragen (von Hand bearbeiten), trotzdem senden (im Protokoll vermerkt) oder nur ablegen.",
         standard: "abbrechen",
         geheim: false,
-        art: Art::Text,
+        art: Art::Wahl(&[
+            ("abbrechen", "abbrechen und nachfragen"),
+            ("ungeschwaerzt", "trotzdem senden (im Protokoll vermerkt)"),
+            ("nicht_verarbeiten", "nicht verarbeiten, nur ablegen"),
+        ]),
     },
     Definition {
         schluessel: "ki.anschrift",
@@ -396,10 +430,10 @@ pub const DEFINITIONEN: &[Definition] = &[
     Definition {
         schluessel: "steuermappe.erinnern_ab_monat",
         titel: "Steuermappe: an das Vorjahr erinnern ab",
-        hinweis: "Monat (1 = Januar). Ab dann steht in „Zu erledigen“, wie viele Angaben in der Mappe des Vorjahres fehlen.",
+        hinweis: "Ab diesem Monat steht in „Zu erledigen“, wie viele Angaben in der Mappe des Vorjahres fehlen.",
         standard: "1",
         geheim: false,
-        art: Art::Zahl("Monat"),
+        art: Art::Wahl(&MONATE),
     },
     // ── S2 Betriebe, EÜR, WISO ──
     Definition {
@@ -530,7 +564,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Tage ohne Verbindung, bis „Zu erledigen“ darauf hinweist. Vorher wird still später nachgeholt.",
         standard: "3",
         geheim: false,
-        art: Art::Text,
+        art: Art::Zahl("Tage"),
     },
     Definition {
         schluessel: "psd2.adresse",
@@ -611,7 +645,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Prozent über dem Vergleichswert, ab denen ein Posten als auffällig hoch gezeigt wird. Der Vergleich ist nur eine Orientierung, kein Einwand.",
         standard: "50",
         geheim: false,
-        art: Art::Prozent,
+        art: Art::Zahl("%"),
     },
     Definition {
         schluessel: "nebenkosten.vorlauf_tage",
@@ -650,9 +684,14 @@ pub fn lesen(h: &Haushalt, schluessel: &str) -> Ergebnis<String> {
     })
 }
 
+/// Wert in gespeicherter Form setzen (Beträge in ganzen Cent, Zahlen als Ziffern, Wahl als Kennung).
+/// Geprüft wird nach der Art der Einstellung (siehe [`wert::gespeichert_pruefen`]); Texte bleiben,
+/// wie sie sind. Für Eingaben in deutscher Schreibweise (z. B. „1.000,00 €“) gibt es [`seite::eingeben`].
 pub fn setzen(h: &Haushalt, schluessel: &str, wert: &str) -> Ergebnis<()> {
     h.schreibbar()?;
     let d = definition(schluessel)?;
+    let wert = wert::gespeichert_pruefen(d, wert)?;
+    let wert = wert.as_str();
     h.conn.execute(
         "INSERT INTO einstellung(schluessel, wert, geheim) VALUES (?1, ?2, ?3)
          ON CONFLICT(schluessel) DO UPDATE SET wert = excluded.wert, geheim = excluded.geheim",
