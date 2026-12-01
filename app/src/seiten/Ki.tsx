@@ -6,7 +6,9 @@ import { useAnsicht } from '../ansicht';
 import { startReiter } from '../bereiche';
 import { Anbindung } from '../ki/Anbindung';
 import { Automatik } from '../ki/Automatik';
+import { kiZustandGeaendert } from '../ki/erklaeren';
 import { Protokoll } from '../ki/Protokoll';
+import { Schritte } from '../ki/Schritte';
 import '../ki/ki.css';
 import { PaperlessEinstellungen, VERFUEGBAR as PAPERLESS_DA } from '../paperless/PaperlessEinstellungen';
 import { Reiter } from '../teile/Reiter';
@@ -40,6 +42,8 @@ export function Ki() {
     setAenderFehler(null);
     try {
       ansichtSetzen(await arbeit());
+      // T3: „Erklären“ am Rechenweg zeigt sich nur, wenn die KI bereit ist.
+      kiZustandGeaendert();
       return true;
     } catch (grund) {
       setAenderFehler(fehlertext(grund));
@@ -82,7 +86,15 @@ export function Ki() {
           {(() => {
             const teil: KiTeil = { ansicht: daten, gesperrt: beschaeftigt || daten.nur_lesen, aendern, setzen };
             if (reiter === NAMEN[1]) return <Anbindung {...teil} />;
-            if (reiter === NAMEN[2]) return <Protokoll ansicht={daten} />;
+            if (reiter === NAMEN[2])
+              return (
+                <>
+                  <Schritte {...teil} />
+                  <div style={{ marginTop: 16 }}>
+                    <Protokoll ansicht={daten} />
+                  </div>
+                </>
+              );
             if (reiter === 'Paperless') return <PaperlessEinstellungen />;
             return <Automatik {...teil} />;
           })()}

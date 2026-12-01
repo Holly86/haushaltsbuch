@@ -107,7 +107,7 @@ test('Anbindung: Der Schlüssel wird eingetragen, aber nie angezeigt', async ({ 
   // In der Vorschau wird nichts gesendet.
   await page.getByRole('button', { name: 'Verbindung testen' }).click();
   await expect(page.locator('[data-ki-test]')).toContainText('nichts gesendet');
-  await page.getByRole('button', { name: 'Jetzt Buchungen ohne Kategorie vorschlagen lassen' }).click();
+  await page.getByRole('button', { name: 'Jetzt kategorisieren' }).click();
   await expect(page.locator('[data-ki-lauf]')).toContainText('nichts gesendet');
 });
 
@@ -149,9 +149,118 @@ test('Dunkel und schmal: alle Reiter ohne seitliches Überlaufen', async ({ page
 test('S5: alle Aktionen angeschlossen; „Offenes vorbereiten“ ehrlich bei ausgeschalteter KI', async ({ page }) => {
   await oeffneKi(page);
   await expect(page.getByText('noch ohne Wirkung – folgt')).toHaveCount(0);
-  await expect(page.locator('[data-aktion]')).toHaveCount(9);
+  await expect(page.locator('[data-aktion]')).toHaveCount(10);
   const karte = page.getByRole('region', { name: 'Offenes mit der KI vorbereiten' });
   await expect(karte.locator('[data-ki-vorbereiten]')).toContainText('1 Nebenkostenabrechnung mit unbekannten Posten');
   await expect(karte.locator('[data-ki-vorbereiten]')).toContainText('Die KI ist aus');
   await expect(karte.getByRole('button', { name: 'Jetzt vorbereiten' })).toBeDisabled();
+});
+
+// ═══════════════════════ T3 · KI erklärt, Rückgängig ═══════════════════════
+
+/** Schaltet die KI in der Vorschau ein (es wird trotzdem nie etwas gesendet). */
+async function kiEinschalten(page: Page) {
+  await oeffneKi(page, 'anbindung-und-kosten');
+  await page.getByLabel('Schlüssel', { exact: true }).fill(AUSGEDACHT);
+  await page.getByRole('button', { name: 'Eintragen' }).click();
+  await page.getByLabel('Modell').fill('beispielmodell');
+  await page.getByRole('button', { name: 'Speichern' }).first().click();
+  await page.getByLabel('KI verwenden').selectOption('ja');
+  await expect(page.locator('[data-ki-zustand]')).toHaveText('bereit');
+}
+
+test.describe('Bildvergleich T3', () => {
+  test('ki-protokoll-schritte', async ({ page }) => {
+    await oeffneKi(page, 'protokoll');
+    const karte = page.locator('[data-ki-schritte]');
+    await expect(karte).toContainText('Automatische Schritte');
+    await page.mouse.move(700, 5);
+    await expect(karte).toHaveScreenshot('ki-protokoll-schritte.png');
+  });
+
+  test('ki-erklaeren', async ({ page }) => {
+    await kiEinschalten(page);
+    const karte = page.getByRole('region', { name: 'Budget und Verbrauch' });
+    await karte.getByRole('button', { name: 'Erklären' }).click();
+    await expect(karte.locator('[data-ki-erklaerung]')).toContainText('2,14 €');
+    await page.mouse.move(700, 5);
+    await expect(karte).toHaveScreenshot('ki-erklaeren.png');
+  });
+
+  test('ki-zeitraum', async ({ page }) => {
+    await kiEinschalten(page);
+    const karte = page.locator('[data-ki-zeitraum]');
+    await expect(karte.locator('[data-ki-schaetzung]')).toContainText('Geschätzte Kosten');
+    await page.mouse.move(700, 5);
+    await expect(karte).toHaveScreenshot('ki-zeitraum.png');
+  });
+});
+
+test('T3: Ohne KI gibt es keinen Knopf „Erklären“ – der Rechenweg bleibt wie bisher', async ({ page }) => {
+  await oeffneKi(page, 'anbindung-und-kosten');
+  await expect(page.locator('ul.rechenweg').first()).toBeVisible();
+  await expect(page.locator('[data-ki-erklaeren]')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Erklären' })).toHaveCount(0);
+});
+
+test('T3: Erklären am Rechenweg – nachgespielte Antwort nennt nur Zahlen aus dem Rechenweg', async ({ page }) => {
+  await kiEinschalten(page);
+  const karte = page.getByRole('region', { name: 'Budget und Verbrauch' });
+  const zeilen = await karte.locator('ul.rechenweg li').allTextContents();
+  await karte.getByRole('button', { name: 'Erklären' }).click();
+  const text = (await karte.locator('[data-ki-erklaerung] p').first().textContent()) ?? '';
+  for (const zahl of text.match(/[\d.,]*\d/g) ?? []) {
+    expect(zeilen.some((z) => z.includes(zahl)), `„${zahl}“ steht im Rechenweg`).toBe(true);
+  }
+  await expect(karte.locator('[data-ki-erklaerung]')).toContainText('nachgespielte Antwort');
+  // Ausschalten: der Knopf verschwindet überall.
+  await page.getByLabel('KI verwenden').selectOption('nein');
+  await expect(page.locator('[data-ki-erklaeren]')).toHaveCount(0);
+});
+
+test('T3: Protokoll – Zurücknehmen mit Rückfrage in der Mitte, Gründe, Korrektur im Seitenpanel', async ({ page }) => {
+  await oeffneKi(page, 'protokoll');
+  const karte = page.locator('[data-ki-schritte]');
+  // Regel, KI und Automatik stehen mit „Wer“ in der Liste; Zurückgenommenes bleibt sichtbar.
+  await expect(karte).toContainText('Regel „Tankstelle Nord“');
+  await expect(karte).toContainText('Automatik');
+  await expect(karte).toContainText('zurückgenommen');
+  // Wo es nicht geht, steht der Grund.
+  const art = karte.locator('tr', { hasText: 'Dokumentart „Garantieschein“' });
+  await expect(art).toContainText('lässt sich nicht weglassen');
+
+  const zeile = karte.locator('tr', { hasText: 'Regel „Tankstelle Nord“' }).first();
+  await zeile.getByRole('button', { name: 'Zurücknehmen' }).click();
+  const frage = page.locator('dialog[open]');
+  await expect(frage).toContainText('nicht noch einmal von selbst');
+  await frage.getByRole('button', { name: 'Zurücknehmen' }).click();
+  await expect(page.locator('[data-ki-schritt-meldung]')).toContainText('zurückgenommen');
+
+  // Korrektur der Dokumentart im Seitenpanel; die Liste bleibt sichtbar.
+  await art.getByRole('button', { name: 'Angaben korrigieren' }).click();
+  const panel = page.locator('[data-seitenpanel]');
+  await expect(panel.getByLabel('Dokumentart')).toHaveValue('garantieschein');
+  await expect(panel).toContainText('Schritte der neuen Art laufen neu');
+  await expect(karte).toBeVisible();
+  await panel.getByLabel('Dokumentart').selectOption('rechnung');
+  await panel.getByRole('button', { name: 'Korrektur speichern' }).click();
+  await expect(page.locator('[data-seitenpanel]')).toHaveCount(0);
+  await expect(page.locator('[data-ki-schritt-meldung]')).toContainText('abhängigen Schritte');
+});
+
+test('T3: Zeitraum kategorisieren – Schätzung vorher, ehrlich bei ausgeschalteter KI', async ({ page }) => {
+  await oeffneKi(page, 'anbindung-und-kosten');
+  const karte = page.locator('[data-ki-zeitraum]');
+  await expect(karte.locator('[data-ki-schaetzung]')).toContainText('Die KI ist aus');
+  await expect(karte.getByRole('button', { name: 'Jetzt kategorisieren' })).toBeDisabled();
+  await expect(karte.getByLabel('Auch Buchungen mit unbestätigtem Vorschlag')).toBeChecked();
+});
+
+test('T3: Dunkel und schmal – Protokoll und Panel ohne seitliches Überlaufen', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.setViewportSize({ width: 900, height: 900 });
+  await oeffneKi(page, 'protokoll');
+  await ohneUeberlauf(page, 'Protokoll');
+  await page.locator('[data-ki-schritte] tr', { hasText: 'Dokumentart' }).getByRole('button', { name: 'Angaben korrigieren' }).click();
+  await ohneUeberlauf(page, 'Korrektur');
 });

@@ -2,7 +2,7 @@
 // Daten: vorschauDaten()['<schlüssel>'] – erzeugt in crates/kern/src/vorschau_daten/ki.rs.
 // Änderungen werden nur für die Dauer der Vorschau nachgespielt; gesendet wird nie etwas.
 
-import type { KiAnsicht, KiBefehle, KiProbe, KiVorbereitet } from '../vertrag/ki';
+import type { KiAnsicht, KiBefehle, KiProbe, KiSchaetzung, KiVorbereitet } from '../vertrag/ki';
 import { fehler, vorschauOffen, type TeilAntworten } from '../vorschau';
 
 let stand: KiAnsicht | null = null;
@@ -51,6 +51,9 @@ export const antworten: TeilAntworten<KiBefehle> = {
       a.anbindung.preis_ausgabe = wert.trim();
     } else if (schluessel === 'ki.zeitlimit_sekunden') {
       a.anbindung.zeitlimit_sekunden = wert.trim();
+    } else if (schluessel === 'ki.schritte_tage') {
+      // Die Liste selbst stellt nur der Kern zusammen; die Vorschau merkt sich die Wahl.
+      a.schritte.tage = wert.trim();
     }
     const an = a.anbindung;
     an.bereit = an.aktiv && an.modell !== '' && an.schluessel_eingetragen;
@@ -62,12 +65,13 @@ export const antworten: TeilAntworten<KiBefehle> = {
   async ki_voreinstellung_waehlen(args) {
     const a = await ansicht(true);
     const steuerlich = ['betriebsausgabe', 'forderung'];
+    const heikel = ['nebenkosten', 'kontoauszug'];
     a.voreinstellungen = a.voreinstellungen.map((v) => ({ ...v, gewaehlt: v.kennung === args.kennung }));
     a.aktionen = a.aktionen.map((x) => {
       const fragen =
-        x.kennung === 'nebenkosten' ? args.kennung !== 'mutig' : args.kennung === 'vorsichtig' && steuerlich.includes(x.kennung);
+        heikel.includes(x.kennung) ? args.kennung !== 'mutig' : args.kennung === 'vorsichtig' && steuerlich.includes(x.kennung);
       const prozent =
-        x.kennung === 'nebenkosten'
+        heikel.includes(x.kennung)
           ? 90
           : args.kennung === 'vorsichtig'
             ? 97
@@ -136,5 +140,81 @@ export const antworten: TeilAntworten<KiBefehle> = {
       return { ergebnis: { saetze: [], text: NUR_VORSCHAU, ton: 'info' }, ansicht: structuredClone(a) };
     }
     return { ergebnis, ansicht: structuredClone(a) };
+  },
+
+  // ── T3 · KI erklärt, Rückgängig ──
+  async ki_erklaeren_bereit() {
+    return (await ansicht()).anbindung.bereit;
+  },
+
+  async ki_erklaeren(args) {
+    const a = await ansicht();
+    if (!a.anbindung.bereit) {
+      return { text: 'Die KI ist aus. Der Rechenweg oben zeigt, wie gerechnet wurde.', verlaesslich: false, ton: 'info', hinweis: '' };
+    }
+    // Nachgespielte Antwort: nur Texte, die so im Rechenweg stehen – gerechnet wird nichts.
+    const e = args.eingabe;
+    const erste = e.zeilen[0];
+    const letzte = e.zeilen.length > 1 ? e.zeilen[e.zeilen.length - 1] : null;
+    const saetze = [
+      `„${e.titel}“ ergibt sich Zeile für Zeile aus dem Rechenweg.`,
+      erste ? `Am Anfang steht „${erste.text}“ mit ${erste.betrag}.` : '',
+      letzte ? `Zuletzt kommt „${letzte.text}“ mit ${letzte.betrag} dazu.` : '',
+      `Zusammen ergibt das ${e.ergebnis_titel === e.titel ? 'die Zahl' : `„${e.ergebnis_titel}“`} von ${e.ergebnis}.`,
+    ].filter((t) => t !== '');
+    return {
+      text: saetze.join(' '),
+      verlaesslich: true,
+      ton: 'info',
+      hinweis: 'Vorschau: nachgespielte Antwort – im Programm formuliert die KI, jede Zahl wird gegengeprüft.',
+    };
+  },
+
+  async ki_szenario_vorschlagen() {
+    return { moeglich: false, text: NUR_VORSCHAU, ton: 'info', eingabe: null, ergebnis: null, verworfen: [] };
+  },
+
+  async ki_szenario_uebernehmen() {
+    throw fehler('ungueltig', NUR_VORSCHAU);
+  },
+
+  async ki_zuruecknehmen(args) {
+    const a = await ansicht(true);
+    const z = a.schritte.zeilen.find((x) => x.schluessel === args.schluessel);
+    if (!z || z.knopf === '') {
+      throw fehler('ungueltig', 'Dieser Schritt lässt sich nicht zurücknehmen.');
+    }
+    z.zustand = 'zurückgenommen';
+    z.ton = 'neutral';
+    z.knopf = '';
+    z.grund = '';
+    z.korrektur = null;
+    a.schritte.offen = a.schritte.zeilen.filter((x) => x.knopf !== '').length;
+    return {
+      ergebnis: { text: `Vorschau: „${z.was}“ – zurückgenommen (nur nachgespielt).`, ton: 'gut' },
+      ansicht: structuredClone(a),
+    };
+  },
+
+  async ki_korrigieren() {
+    const a = await ansicht(true);
+    return { ergebnis: { text: `Vorschau: Die Korrektur wird im Programm gespeichert; dann laufen die abhängigen Schritte neu.`, ton: 'info' }, ansicht: structuredClone(a) };
+  },
+
+  async ki_zeitraum_schaetzen() {
+    const a = await ansicht();
+    const { daten } = await vorschauOffen();
+    if (!a.anbindung.bereit) {
+      return structuredClone(a.zeitraum);
+    }
+    return structuredClone(daten['ki_zeitraum_bereit'] as KiSchaetzung);
+  },
+
+  async ki_zeitraum_kategorisieren() {
+    const a = await ansicht(true);
+    return {
+      ergebnis: { gefunden: 0, gesendet: 0, automatisch: 0, vorgeschlagen: 0, offen: 0, auftraege: 0, text: NUR_VORSCHAU, ton: 'info' },
+      ansicht: structuredClone(a),
+    };
   },
 };

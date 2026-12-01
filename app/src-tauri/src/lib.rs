@@ -261,6 +261,14 @@ pub fn starten() {
             befehle::vertraege::massnahme_umgesetzt_speichern,
             befehle::vertraege::massnahme_umgesetzt_loeschen,
             // ── T3 KI erklärt, Rückgängig ──
+            befehle::ki::ki_erklaeren_bereit,
+            befehle::ki::ki_erklaeren,
+            befehle::ki::ki_szenario_vorschlagen,
+            befehle::ki::ki_szenario_uebernehmen,
+            befehle::ki::ki_zuruecknehmen,
+            befehle::ki::ki_korrigieren,
+            befehle::ki::ki_zeitraum_schaetzen,
+            befehle::ki::ki_zeitraum_kategorisieren,
             // ── T4 Fremdwährung, Bank, Suche ──
             befehle::kurse::kurse_ansicht,
             befehle::kurse::kurs_eintragen,

@@ -197,5 +197,73 @@ pub(super) fn ergaenzen(h: &Haushalt) -> Ergebnis<()> {
     // Statistik der letzten 90 Tage. Nur für Aktionen, die es schon gibt.
     entscheidungen(h, "kategorie", 412, 37, 9)?;
     entscheidungen(h, "dokumentart", 31, 6, 2)?;
+    schritte(h)?;
+    Ok(())
+}
+
+/// T3: Spuren automatischer Schritte für KI und Automatik › Protokoll. Sie ändern weder Beträge
+/// noch Kategorien: Die KI „erkannte“ den Garantieschein des Wasserkochers (der im Beispiel von Hand
+/// zugeordnet ist), und eine Kategorie der KI wurde zurückgenommen (die Buchung ist ohne Kategorie).
+fn schritte(h: &Haushalt) -> Ergebnis<()> {
+    let schein: Option<i64> = h
+        .conn
+        .query_row(
+            "SELECT id FROM dokument WHERE art = 'garantieschein' ORDER BY id LIMIT 1",
+            [],
+            |r| r.get(0),
+        )
+        .ok();
+    if let Some(schein) = schein {
+        let kauf: Option<i64> = h
+            .conn
+            .query_row(
+                "SELECT kauf_id FROM kauf_beleg WHERE dokument_id = ?1",
+                params![schein],
+                |r| r.get(0),
+            )
+            .ok();
+        h.conn.execute(
+            "INSERT INTO ki_entscheidung(zeit, tag, aktion, ausgang, sicherheit, bezug_art, bezug_id, wert)
+             VALUES ('2026-11-29T10:12:00Z', '2026-11-29', 'dokumentart', 'automatisch', 94, 'dokument', ?1, 'garantieschein')",
+            params![schein],
+        )?;
+        if let Some(kauf) = kauf {
+            h.conn.execute(
+                "INSERT INTO ki_entscheidung(zeit, tag, aktion, ausgang, sicherheit, bezug_art, bezug_id, wert)
+                 VALUES ('2026-11-29T10:12:30Z', '2026-11-29', 'garantieschein', 'automatisch', 92, 'dokument', ?1, ?2)",
+                params![schein, format!("kauf:{kauf}")],
+            )?;
+            h.conn.execute(
+                "INSERT INTO ki_vorschlag(aktion, bezug_art, bezug_id, daten, sicherheit, status, tag)
+                 VALUES ('garantieschein', 'dokument', ?1, ?2, 92, 'automatisch', '2026-11-29')",
+                params![schein, format!("{{\"kauf_id\":{kauf}}}")],
+            )?;
+        }
+    }
+    // Eine Buchung ohne Kategorie: Die KI hatte sie zugeordnet, ein Mensch hat es zurückgenommen.
+    let ohne: Option<(i64, String)> = h
+        .conn
+        .query_row(
+            "SELECT id, datum FROM umsatz WHERE kategorie_id IS NULL AND gegenbuchung_id IS NULL
+             ORDER BY datum DESC, id DESC LIMIT 1",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .ok();
+    if let Some((id, tag)) = ohne {
+        let tag = crate::datum::lesen(&tag)
+            .map(crate::datum::anzeigen)
+            .unwrap_or(tag);
+        h.conn.execute(
+            "INSERT INTO ki_zurueck(zeit, tag, quelle, aktion, bezug_art, bezug_id, wert, text)
+             VALUES ('2026-11-27T18:40:00Z', '2026-11-27', 'ki', 'kategorie', 'umsatz', ?1, '', ?2)",
+            params![
+                id,
+                format!(
+                    "Kategorie „Freizeit › Restaurant“ der Buchung vom {tag} zurückgenommen – jetzt ohne Kategorie."
+                )
+            ],
+        )?;
+    }
     Ok(())
 }
