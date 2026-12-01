@@ -39,22 +39,20 @@ export function Schritte({ ansicht, gesperrt, aendern, setzen, offen = false }: 
       merkmale={{ 'aria-label': 'Automatische Schritte', 'data-ki-schritte': '' }}
     >
       <div className="karte__inhalt ki-schritte__kopf">
-        <p className="klein leise">
-          {s.hinweis}
-        </p>
+        <p className="klein leise">{s.hinweis}</p>
         <select
-            className="auswahl"
-            aria-label="Zeitraum des Protokolls"
-            value={TAGE.includes(s.tage) ? s.tage : ''}
-            disabled={gesperrt}
-            onChange={(e) => void setzen('ki.schritte_tage', e.target.value)}
-          >
-            {!TAGE.includes(s.tage) && <option value="">letzte {s.tage} Tage</option>}
-            {TAGE.map((t) => (
-              <option key={t} value={t}>
-                letzte {t} Tage
-              </option>
-            ))}
+          className="auswahl"
+          aria-label="Zeitraum des Protokolls"
+          value={TAGE.includes(s.tage) ? s.tage : ''}
+          disabled={gesperrt}
+          onChange={(e) => void setzen('ki.schritte_tage', e.target.value)}
+        >
+          {!TAGE.includes(s.tage) && <option value="">letzte {s.tage} Tage</option>}
+          {TAGE.map((t) => (
+            <option key={t} value={t}>
+              letzte {t} Tage
+            </option>
+          ))}
         </select>
       </div>
       {meldung && (
@@ -89,12 +87,22 @@ export function Schritte({ ansicht, gesperrt, aendern, setzen, offen = false }: 
                   </td>
                   <td className="ki-schritte__tun">
                     {z.knopf && (
-                      <button type="button" className="knopf knopf--klein" disabled={gesperrt} onClick={() => setFrage(z)}>
+                      <button
+                        type="button"
+                        className="knopf knopf--klein"
+                        disabled={gesperrt}
+                        onClick={() => setFrage(z)}
+                      >
                         {z.knopf}
                       </button>
                     )}
                     {z.korrektur && (
-                      <button type="button" className="knopf knopf--klein" disabled={gesperrt} onClick={() => setPanel(z)}>
+                      <button
+                        type="button"
+                        className="knopf knopf--klein"
+                        disabled={gesperrt}
+                        onClick={() => setPanel(z)}
+                      >
                         Angaben korrigieren
                       </button>
                     )}

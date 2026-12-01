@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { HILFE, MENUE, teilKennung } from '../../src/bereiche';
 import { ALLE_SEITEN, kennzahlen, oeffne, oeffneSeite } from './hilfen';
 
 test('gleiche Zahl = gleicher Wert (Start, Konten, Seitenpanel)', async ({ page }) => {
@@ -80,7 +81,9 @@ test('bei 900 px Breite läuft keine Seite seitlich über', async ({ page }) => 
   }
 });
 
-test('im schmalen Fenster öffnet ☰ die Seitenleiste über der Seite; eine Wahl schließt sie wieder', async ({ page }) => {
+test('im schmalen Fenster öffnet ☰ die Seitenleiste über der Seite; eine Wahl schließt sie wieder', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 900, height: 800 });
   await oeffneSeite(page, 'start');
   const leiste = page.getByRole('navigation', { name: 'Bereiche' });
@@ -126,5 +129,198 @@ test('Platzhalterseiten sind ehrlich und zeigen keine Zahlen', async ({ page }) 
     await oeffneSeite(page, seite);
     if ((await page.getByText('Dieser Bereich kommt in einem späteren Schritt.').count()) === 0) continue;
     await expect(page.locator('[data-kennzahl]')).toHaveCount(0);
+  }
+});
+
+// ═══════════════════════ V6 · Gestaltungsregeln nach KITTEN (AGENTS.md › Gestaltung) ═══════════════════════
+// Je Unterseite der Seitenleiste ein Test, damit man sieht, welche Seite eine Regel verletzt:
+// höchstens ein roter Hauptknopf, keine schwarz gefüllten Knöpfe, Eingabefelder getönt, keine Reiter-Zeile
+// als oberste Ebene. Dazu je Dialog: höchstens ein roter Hauptknopf, Felder getönt, nichts schwarz gefüllt.
+
+const UNTERSEITEN = [...MENUE.flatMap((g) => g.unterseiten), HILFE].map((u) => ({
+  titel: u.titel,
+  adresse: u.teil ? `${u.seite}&reiter=${teilKennung(u.teil)}` : u.seite,
+}));
+
+/** Verstöße gegen die Gestaltungsregeln im sichtbaren Teil unter `wurzel` (Seite oder Dialog). */
+async function verstoesse(page: Page, wurzel: 'seite' | 'dialog'): Promise<string[]> {
+  return page.evaluate((wo) => {
+    const fehler: string[] = [];
+    const sichtbar = (e: Element) => (e as HTMLElement).getClientRects().length > 0;
+    const offenerDialog = document.querySelector('dialog[open]');
+    const bereiche: Element[] =
+      wo === 'dialog' ? (offenerDialog ? [offenerDialog] : []) : [...document.querySelectorAll('main')];
+    const imDialog = (e: Element) => wo === 'seite' && e.closest('dialog') !== null;
+    const kurz = (e: Element) =>
+      `${e.tagName.toLowerCase()}${e.className ? '.' + String(e.className).trim().split(/\s+/).join('.') : ''} „${(e.textContent ?? '').trim().slice(0, 40)}“`;
+    const farbe = (text: string) => {
+      const m = text.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/);
+      return m ? { r: Number(m[1]), g: Number(m[2]), b: Number(m[3]), a: m[4] === undefined ? 1 : Number(m[4]) } : null;
+    };
+
+    for (const bereich of bereiche) {
+      // 1. Höchstens ein roter Hauptknopf.
+      const haupt = [...bereich.querySelectorAll('.knopf--haupt')].filter((e) => sichtbar(e) && !imDialog(e));
+      if (haupt.length > 1) fehler.push(`${haupt.length} rote Hauptknöpfe: ${haupt.map(kurz).join(', ')}`);
+
+      // 2. Keine schwarz gefüllten Knöpfe (zweite Stufe ist umrandet).
+      for (const knopf of bereich.querySelectorAll('button, .knopf, .umschalter__wahl span')) {
+        if (!sichtbar(knopf) || imDialog(knopf) || knopf.closest('.dialog__kopf')) continue;
+        const f = farbe(getComputedStyle(knopf).backgroundColor);
+        if (f && f.a > 0.5 && f.r < 70 && f.g < 70 && f.b < 70) fehler.push(`schwarz gefüllter Knopf: ${kurz(knopf)}`);
+      }
+
+      // 3. Eingabefelder getönt (nicht reinweiß).
+      const felder = bereich.querySelectorAll(
+        'input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]):not([type="color"]):not([type="file"]), select, textarea',
+      );
+      for (const feld of felder) {
+        if (!sichtbar(feld) || imDialog(feld)) continue;
+        const f = farbe(getComputedStyle(feld).backgroundColor);
+        if (f && f.a > 0.5 && f.r === 255 && f.g === 255 && f.b === 255)
+          fehler.push(`weißes Eingabefeld: ${kurz(feld)}`);
+      }
+
+      // 4. Keine Reiter-Zeile als oberste Ebene (nur kleine Umschalter innerhalb einer Seite).
+      if (wo === 'seite') {
+        const breite = bereich.getBoundingClientRect().width;
+        for (const reiter of bereich.querySelectorAll('[role="tablist"], .reiter')) {
+          if (!sichtbar(reiter) || imDialog(reiter)) continue;
+          const r = reiter.getBoundingClientRect();
+          const oben = [...bereich.querySelectorAll('.karte, section')]
+            .filter(sichtbar)
+            .every((k) => k.contains(reiter) || k.getBoundingClientRect().top >= r.bottom - 1);
+          if (r.width > breite * 0.6 || oben) fehler.push(`Reiter-Zeile als oberste Ebene: ${kurz(reiter)}`);
+        }
+      }
+    }
+    return fehler;
+  }, wurzel);
+}
+
+async function seiteOeffnen(page: Page, adresse: string) {
+  await oeffne(page, `zustand=offen&seite=${adresse}`);
+  await page.locator('.datenstand').waitFor();
+  // Ansichten laden nach dem ersten Zeichnen; kurz warten, bis die Seite steht.
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(150);
+}
+
+test.describe('Gestaltung je Seite (hell)', () => {
+  for (const u of UNTERSEITEN) {
+    test(`Gestaltung: ${u.titel} (${u.adresse})`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: 'light' });
+      await seiteOeffnen(page, u.adresse);
+      expect(await verstoesse(page, 'seite'), u.titel).toEqual([]);
+    });
+  }
+});
+
+/** Dialoge, die geprüft werden: Adresse, Weg zum Öffnen. */
+const DIALOGE: { was: string; adresse: string; oeffnen: (page: Page) => Promise<void> }[] = [
+  {
+    was: 'Konto ändern',
+    adresse: 'einstellungen&reiter=konten-und-banken',
+    oeffnen: (page) => page.locator('[data-konto-verwaltung]').first().click(),
+  },
+  {
+    was: 'Konto hinzufügen',
+    adresse: 'einstellungen&reiter=konten-und-banken',
+    oeffnen: (page) => page.locator('[data-konto-neu]').click(),
+  },
+  {
+    was: 'Einstellung unter Berechnung',
+    adresse: 'einstellungen&reiter=berechnung',
+    oeffnen: (page) => page.locator('[data-einstellung="rechnen.mindestreserve_cent"]').click(),
+  },
+  {
+    was: 'Person im Haushalt',
+    adresse: 'einstellungen&reiter=haushalt',
+    oeffnen: (page) => page.locator('[data-person]').first().click(),
+  },
+  {
+    was: 'Kategorie',
+    adresse: 'einstellungen&reiter=kategorien-und-regeln',
+    oeffnen: (page) => page.locator('[data-kategorie-zeile]').first().click(),
+  },
+  {
+    was: 'Regel anlegen',
+    adresse: 'einstellungen&reiter=kategorien-und-regeln',
+    oeffnen: (page) => page.getByRole('button', { name: '+ Regel anlegen' }).click(),
+  },
+  {
+    was: 'Sicherung automatisch',
+    adresse: 'einstellungen&reiter=daten-und-sicherung',
+    oeffnen: (page) => page.locator('[data-einstellung-am-ort="sicherung.automatisch"]').getByRole('button').click(),
+  },
+  {
+    was: 'Ansichtsfassung speichern',
+    adresse: 'einstellungen&reiter=daten-und-sicherung',
+    oeffnen: (page) => page.getByRole('button', { name: 'Ansichtsfassung speichern …' }).click(),
+  },
+  {
+    was: 'KI: Anbieter',
+    adresse: 'ki&reiter=anbindungen',
+    oeffnen: (page) => page.getByRole('button', { name: /^Ändern Anbieter/ }).click(),
+  },
+  {
+    was: 'KI: Schwärzen',
+    adresse: 'ki',
+    oeffnen: async (page) => {
+      const knopf = page.getByRole('region', { name: 'Bevor etwas an die KI geht' }).locator('.abschnitt__knopf');
+      if ((await knopf.getAttribute('aria-expanded')) !== 'true') await knopf.click();
+      await page.getByRole('button', { name: 'Liste bearbeiten und ausprobieren' }).click();
+    },
+  },
+  {
+    was: 'Paperless: Adresse',
+    adresse: 'ki&reiter=paperless',
+    oeffnen: (page) => page.getByRole('button', { name: /^Ändern Adresse/ }).click(),
+  },
+  {
+    was: 'Ordner: Pfad',
+    adresse: 'ki&reiter=ordner',
+    oeffnen: (page) => page.getByRole('button', { name: 'Pfad eintragen' }).click(),
+  },
+  {
+    was: 'Bank: Produktnummer',
+    adresse: 'ki&reiter=bank',
+    oeffnen: (page) => page.getByRole('button', { name: /^Eintragen FinTS-Produktnummer/ }).click(),
+  },
+  {
+    was: 'Darstellung (Haushaltsmenü)',
+    adresse: 'einstellungen&reiter=darstellung',
+    oeffnen: async () => undefined,
+  },
+  {
+    was: '+ Neu',
+    adresse: 'start',
+    oeffnen: (page) => page.locator('.kopfleiste').getByRole('button', { name: /Neu/ }).click(),
+  },
+  {
+    was: 'Buchung',
+    adresse: 'geld&reiter=buchungen',
+    oeffnen: (page) => page.locator('[data-buchung-zeile]').first().click(),
+  },
+  {
+    was: 'Vertrag bearbeiten',
+    adresse: 'vertraege',
+    oeffnen: async (page) => {
+      await page.locator('[data-vertrag-zeile]').first().click();
+      await page.locator('[data-vertrag-kopf]').getByRole('button', { name: 'Bearbeiten', exact: true }).click();
+    },
+  },
+];
+
+test.describe('Gestaltung je Dialog (hell)', () => {
+  for (const d of DIALOGE) {
+    test(`Dialog: ${d.was}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: 'light' });
+      await seiteOeffnen(page, d.adresse);
+      await d.oeffnen(page);
+      await page.locator('dialog[open]').first().waitFor();
+      await page.waitForTimeout(150);
+      expect(await verstoesse(page, 'dialog'), d.was).toEqual([]);
+    });
   }
 });

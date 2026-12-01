@@ -67,7 +67,10 @@ const THEMEN: Thema[] = [
         frage: 'Wo liegen meine Daten?',
         antwort:
           'In einer einzigen, mit Ihrer Passphrase verschlüsselten Haushaltsdatei auf diesem PC oder einem Laufwerk Ihrer Wahl. Ohne Passphrase ist sie nicht lesbar – auch für niemanden sonst.',
-        ziel: { text: 'Zu Daten und Sicherung →', sprung: { seite: 'einstellungen', reiter: 'daten-und-sicherung', id: null } },
+        ziel: {
+          text: 'Zu Daten und Sicherung →',
+          sprung: { seite: 'einstellungen', reiter: 'daten-und-sicherung', id: null },
+        },
       },
       {
         frage: 'Wie sichere ich den Haushalt?',

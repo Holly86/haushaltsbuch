@@ -110,7 +110,7 @@ export function Ansichtsfassung({ ansicht, onNeu }: Eigenschaften) {
             </label>
           </span>
         </div>
-        </Abschnitt>
+      </Abschnitt>
       {/* Der Dialog steht außerhalb des Abschnitts: „speichern …“ geht auch, wenn er zu ist. */}
       {dialog && <PassphraseDialog onFertig={gespeichert} onAbbruch={() => setDialog(false)} />}
       {/* Ergebnis und Fehler stehen unter dem Abschnitt – sichtbar, auch wenn er zu ist. */}

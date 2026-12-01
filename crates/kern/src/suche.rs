@@ -232,7 +232,12 @@ const SEITEN: &[(&str, &str, &str, Option<&str>)] = &[
         Some("energie"),
     ),
     ("Steuern", "steuer finanzamt", "steuern", None),
-    ("System › KI und Automatik", "ki automatik budget", "ki", None),
+    (
+        "System › KI und Automatik",
+        "ki automatik budget",
+        "ki",
+        None,
+    ),
     (
         "System › Konten und Banken",
         "iban bank konto anlegen",

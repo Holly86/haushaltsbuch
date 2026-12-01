@@ -15,13 +15,7 @@ import { Sicherung } from './Sicherung';
 /** T1: Haushalt, Berechnung und Darstellung haben Inhalt. */
 export const VERFUEGBAR = true;
 
-const NAMEN = [
-  'Haushalt',
-  'Konten und Banken',
-  'Kategorien und Regeln',
-  'Berechnung',
-  'Daten und Sicherung',
-];
+const NAMEN = ['Haushalt', 'Konten und Banken', 'Kategorien und Regeln', 'Berechnung', 'Daten und Sicherung'];
 
 interface Eigenschaften {
   /** Wird gerufen, wenn sich eine Einstellung geändert hat, die das ganze Programm betrifft. */

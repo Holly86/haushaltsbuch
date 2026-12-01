@@ -78,8 +78,7 @@ export function BankAnbindung({ offen = false }: { offen?: boolean }) {
           <Angabe
             name={
               <>
-                FinTS-Produktnummer{' '}
-                <Hilfe titel="FinTS-Produktnummer">{ansicht.produktnummer_erklaerung}</Hilfe>
+                FinTS-Produktnummer <Hilfe titel="FinTS-Produktnummer">{ansicht.produktnummer_erklaerung}</Hilfe>
               </>
             }
             knopf={

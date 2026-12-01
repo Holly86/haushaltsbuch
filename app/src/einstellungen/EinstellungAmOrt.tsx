@@ -96,7 +96,14 @@ export function EinstellungAmOrt({ ort, schluessel, name, darstellung = 'zeile',
         </div>
       )}
       {!eingebettet && offen && (
-        <EinstellungDialog key={z.schluessel} zeile={z} nurLesen={daten.nur_lesen} ort={ort} nachher={laden} onSchliessen={schliessen} />
+        <EinstellungDialog
+          key={z.schluessel}
+          zeile={z}
+          nurLesen={daten.nur_lesen}
+          ort={ort}
+          nachher={laden}
+          onSchliessen={schliessen}
+        />
       )}
     </>
   );

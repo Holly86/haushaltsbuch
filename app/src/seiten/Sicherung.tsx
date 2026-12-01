@@ -87,7 +87,8 @@ export function Sicherung({ onGeaendert }: Eigenschaften) {
 
   const sperren = daten?.einstellungen.find((e) => e.schluessel === SCHLUESSEL_SPERREN) ?? null;
   const gesperrtFuerAenderung = daten?.nur_lesen ?? false;
-  const auswahl = sperren && !MINUTEN_AUSWAHL.includes(sperren.wert) ? [sperren.wert, ...MINUTEN_AUSWAHL] : MINUTEN_AUSWAHL;
+  const auswahl =
+    sperren && !MINUTEN_AUSWAHL.includes(sperren.wert) ? [sperren.wert, ...MINUTEN_AUSWAHL] : MINUTEN_AUSWAHL;
 
   return (
     <>
@@ -103,11 +104,7 @@ export function Sicherung({ onGeaendert }: Eigenschaften) {
             titel="Sicherung"
             merken="sicherung.sicherung"
             offen
-            status={
-              daten.ziel === '' ? (
-                <span className="pille pille--achtung">kein Ziel gewählt</span>
-              ) : undefined
-            }
+            status={daten.ziel === '' ? <span className="pille pille--achtung">kein Ziel gewählt</span> : undefined}
             kurz={`Letzte Sicherung: ${daten.letzte ?? 'Noch keine'}`}
             aktionen={
               <button
@@ -178,6 +175,42 @@ export function Sicherung({ onGeaendert }: Eigenschaften) {
             </div>
           )}
 
+          <Abschnitt titel="Schutz" merken="sicherung.schutz" offen merkmale={{ 'aria-label': 'Schutz' }}>
+            {sperren && (
+              <div className="angabe angabe--breit angabe--erste sy-angabe">
+                <span className="angabe__name">
+                  <label htmlFor="sicherung-sperren">{sperren.titel}</label>{' '}
+                  <Hilfe titel="Automatisch sperren">{sperren.hinweis}</Hilfe>
+                </span>
+                <span className="angabe__wert">
+                  <select
+                    id="sicherung-sperren"
+                    className="auswahl sy-schalter"
+                    value={sperren.wert}
+                    disabled={beschaeftigt || gesperrtFuerAenderung}
+                    onChange={(ereignis) => sperrzeitSetzen(ereignis.target.value)}
+                  >
+                    {auswahl.map((minuten) => (
+                      <option key={minuten} value={minuten}>
+                        {minuten} Minuten
+                      </option>
+                    ))}
+                  </select>
+                </span>
+              </div>
+            )}
+            {(gesperrtFuerAenderung || schutzFehler) && (
+              <div className="karte__inhalt" style={{ paddingTop: 0 }}>
+                {gesperrtFuerAenderung && <p className="klein leise">{NUR_ANSEHEN}</p>}
+                {schutzFehler && (
+                  <div className="hinweis hinweis--fehler" role="alert" style={{ marginTop: 10 }}>
+                    {schutzFehler}
+                  </div>
+                )}
+              </div>
+            )}
+          </Abschnitt>
+
           <Abschnitt
             titel="Wo die Daten liegen"
             merken="sicherung.ort"
@@ -205,48 +238,6 @@ export function Sicherung({ onGeaendert }: Eigenschaften) {
                 </div>
               </div>
             )}
-          </Abschnitt>
-
-          <Abschnitt
-            titel="Schutz"
-            merken="sicherung.schutz"
-            offen={schutzFehler !== null}
-            kurz={sperren ? `${sperren.titel}: ${sperren.wert} Minuten` : undefined}
-            merkmale={{ 'aria-label': 'Schutz' }}
-          >
-            <div className="karte__inhalt">
-              {sperren && (
-                <>
-                  <label className="einstellung">
-                    <span>
-                      {sperren.titel} <Hilfe titel={sperren.titel}>{sperren.hinweis}</Hilfe>
-                    </span>
-                    <select
-                      className="auswahl sy-schalter"
-                      value={sperren.wert}
-                      disabled={beschaeftigt || gesperrtFuerAenderung}
-                      onChange={(ereignis) => sperrzeitSetzen(ereignis.target.value)}
-                    >
-                      {auswahl.map((minuten) => (
-                        <option key={minuten} value={minuten}>
-                          {minuten} Minuten
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                </>
-              )}
-              {gesperrtFuerAenderung && (
-                <p className="klein leise" style={{ marginTop: 6 }}>
-                  {NUR_ANSEHEN}
-                </p>
-              )}
-              {schutzFehler && (
-                <div className="hinweis hinweis--fehler" role="alert" style={{ marginTop: 10 }}>
-                  {schutzFehler}
-                </div>
-              )}
-            </div>
           </Abschnitt>
 
           {notfall.daten && <Ansichtsfassung ansicht={notfall.daten} onNeu={notfall.setzen} />}

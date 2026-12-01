@@ -53,8 +53,7 @@ export function KategorienUndRegeln() {
         <>
           <div className="sy-kopfzeile">
             <p className="klein leise">
-              Regeln ordnen neue Buchungen automatisch zu.{' '}
-              <Hilfe titel="Wie Regeln wirken">{daten.erklaerung}</Hilfe>
+              Regeln ordnen neue Buchungen automatisch zu. <Hilfe titel="Wie Regeln wirken">{daten.erklaerung}</Hilfe>
             </p>
             <button type="button" className="knopf knopf--dunkel" onClick={() => setPanel({ art: 'neue_regel' })}>
               + Regel anlegen

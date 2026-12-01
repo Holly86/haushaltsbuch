@@ -65,6 +65,13 @@ test.describe('Bildvergleich Einstellungen', () => {
     await expect(page).toHaveScreenshot('einstellungen-darstellung.png');
   });
 
+  test('hilfe', async ({ page }) => {
+    await oeffne(page, 'zustand=offen&seite=hilfe');
+    await page.locator('[data-hilfe]').waitFor();
+    await page.mouse.move(700, 5);
+    await expect(page).toHaveScreenshot('hilfe.png', { fullPage: true });
+  });
+
   test('einstellungen-dunkel-schmal', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.setViewportSize({ width: 900, height: 900 });
@@ -77,7 +84,9 @@ test.describe('Bildvergleich Einstellungen', () => {
   });
 });
 
-test('Berechnung: Gruppen, Klartext und „geändert“; Einstellungen anderer Bereiche nur als Sprung', async ({ page }) => {
+test('Berechnung: Gruppen, Klartext und „geändert“; Einstellungen anderer Bereiche nur als Sprung', async ({
+  page,
+}) => {
   await oeffneReiter(page, 'berechnung');
   await expect(page.locator('[data-es-gruppe] .abschnitt__titel')).toHaveText([
     'Plan und Vorschau',
@@ -345,7 +354,9 @@ test('Darstellung: gilt sofort, je PC gespeichert, Standard wie Windows', async 
 });
 
 test('große Schrift und schmales Fenster: kein seitliches Überlaufen', async ({ page }) => {
-  await page.addInitScript(() => window.localStorage.setItem('hhb-darstellung', '{"thema":"windows","schrift":"gross"}'));
+  await page.addInitScript(() =>
+    window.localStorage.setItem('hhb-darstellung', '{"thema":"windows","schrift":"gross"}'),
+  );
   await page.setViewportSize({ width: 900, height: 800 });
   for (const reiter of ['haushalt', 'berechnung', 'darstellung']) {
     await oeffneReiter(page, reiter);
@@ -378,4 +389,36 @@ test('nur zum Ansehen: Eingaben gesperrt', async ({ page }) => {
   await expect(panel.getByLabel('Anschaffung gilt als knapp unter')).toBeDisabled();
   await expect(panel.getByRole('button', { name: 'Speichern' })).toBeDisabled();
   await expect(panel).toContainText('Nur zum Ansehen geöffnet');
+});
+
+test('Hilfe: Fragen in Abschnitten, keine Zahlen aus dem Haushalt, Sprünge mit →', async ({ page }) => {
+  await oeffne(page, 'zustand=offen&seite=start');
+  await page.getByRole('navigation', { name: 'Bereiche' }).getByRole('button', { name: 'Hilfe', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Hilfe' })).toBeVisible();
+  await expect(page.getByText('Dieser Bereich kommt in einem späteren Schritt.')).toHaveCount(0);
+  const themen = page.locator('[data-hilfe-thema]');
+  await expect(themen).toHaveCount(4);
+  await expect(themen.locator('.abschnitt__titel')).toHaveText([
+    'Bedienung',
+    'Daten und Sicherheit',
+    'Was heißt „vorläufig“?',
+    'Tastatur',
+  ]);
+  // Keine Kennzahlen, keine Beträge.
+  await expect(page.locator('[data-kennzahl]')).toHaveCount(0);
+  for (const thema of ['daten', 'vorlaeufig', 'tastatur']) {
+    await page.locator(`[data-hilfe-thema="${thema}"] .abschnitt__knopf`).click();
+  }
+  expect(await page.locator('main').textContent()).not.toMatch(/\d+,\d\d\s*€/);
+  await expect(page.locator('[data-hilfe-thema="tastatur"]')).toContainText('Suche öffnen');
+  // Tastatur: Abschnitt mit Enter zu- und aufklappen.
+  const knopf = page.locator('[data-hilfe-thema="tastatur"] .abschnitt__knopf');
+  await knopf.focus();
+  await page.keyboard.press('Enter');
+  await expect(knopf).toHaveAttribute('aria-expanded', 'false');
+  await page.keyboard.press('Enter');
+  await expect(knopf).toHaveAttribute('aria-expanded', 'true');
+  // Sprung „→“ führt zum Ort.
+  await page.getByRole('button', { name: 'Zu Anbindungen →' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Anbindungen' })).toBeVisible();
 });

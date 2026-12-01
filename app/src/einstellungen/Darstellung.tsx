@@ -27,62 +27,63 @@ export function Darstellung() {
 
   return (
     <div className="karte__inhalt es-panel es-darstellung">
-          <fieldset className="umschalter" data-darstellung="thema">
-            <legend>Farben</legend>
-            <div className="umschalter__flaeche">
-              {THEMEN.map((t) => (
-                <label key={t.wert} className="umschalter__wahl">
-                  <input
-                    type="radio"
-                    name="es-thema"
-                    value={t.wert}
-                    checked={wahl.thema === t.wert}
-                    onChange={() => aendern({ ...wahl, thema: t.wert })}
-                  />
-                  <span>{t.text}</span>
-                </label>
-              ))}
-            </div>
-            <span className="klein leise">{thema?.hilfe}</span>
-          </fieldset>
-
-          <fieldset className="umschalter" data-darstellung="schrift">
-            <legend>Schriftgröße</legend>
-            <div className="umschalter__flaeche">
-              {SCHRIFTEN.map((s) => (
-                <label key={s.wert} className="umschalter__wahl">
-                  <input
-                    type="radio"
-                    name="es-schrift"
-                    value={s.wert}
-                    checked={wahl.schrift === s.wert}
-                    onChange={() => aendern({ ...wahl, schrift: s.wert })}
-                  />
-                  <span>{s.text}</span>
-                </label>
-              ))}
-            </div>
-            <span className="klein leise">{schrift?.hilfe}</span>
-          </fieldset>
-
-          {nichtGemerkt && (
-            <div className="hinweis hinweis--achtung" role="alert">
-              Die Wahl gilt jetzt, ließ sich auf diesem PC aber nicht merken. Beim nächsten Start gilt wieder der Standard.
-            </div>
-          )}
-        <div className="es-darstellung__fuss">
-          <button
-            type="button"
-            className="knopf"
-            disabled={wahl.thema === STANDARD.thema && wahl.schrift === STANDARD.schrift}
-            onClick={() => aendern({ ...STANDARD })}
-          >
-            Standard wiederherstellen (wie Windows, normal)
-          </button>
-          <span className="klein leise">
-            Gilt sofort und nur auf diesem PC. Die Haushaltsdatei bleibt unverändert – ein anderer PC darf anders aussehen.
-          </span>
+      <fieldset className="umschalter" data-darstellung="thema">
+        <legend>Farben</legend>
+        <div className="umschalter__flaeche">
+          {THEMEN.map((t) => (
+            <label key={t.wert} className="umschalter__wahl">
+              <input
+                type="radio"
+                name="es-thema"
+                value={t.wert}
+                checked={wahl.thema === t.wert}
+                onChange={() => aendern({ ...wahl, thema: t.wert })}
+              />
+              <span>{t.text}</span>
+            </label>
+          ))}
         </div>
+        <span className="klein leise">{thema?.hilfe}</span>
+      </fieldset>
+
+      <fieldset className="umschalter" data-darstellung="schrift">
+        <legend>Schriftgröße</legend>
+        <div className="umschalter__flaeche">
+          {SCHRIFTEN.map((s) => (
+            <label key={s.wert} className="umschalter__wahl">
+              <input
+                type="radio"
+                name="es-schrift"
+                value={s.wert}
+                checked={wahl.schrift === s.wert}
+                onChange={() => aendern({ ...wahl, schrift: s.wert })}
+              />
+              <span>{s.text}</span>
+            </label>
+          ))}
+        </div>
+        <span className="klein leise">{schrift?.hilfe}</span>
+      </fieldset>
+
+      {nichtGemerkt && (
+        <div className="hinweis hinweis--achtung" role="alert">
+          Die Wahl gilt jetzt, ließ sich auf diesem PC aber nicht merken. Beim nächsten Start gilt wieder der Standard.
+        </div>
+      )}
+      <div className="es-darstellung__fuss">
+        <button
+          type="button"
+          className="knopf"
+          disabled={wahl.thema === STANDARD.thema && wahl.schrift === STANDARD.schrift}
+          onClick={() => aendern({ ...STANDARD })}
+        >
+          Standard wiederherstellen (wie Windows, normal)
+        </button>
+        <span className="klein leise">
+          Gilt sofort und nur auf diesem PC. Die Haushaltsdatei bleibt unverändert – ein anderer PC darf anders
+          aussehen.
+        </span>
+      </div>
     </div>
   );
 }

@@ -61,7 +61,9 @@ async function psd2Verbinden(page: Page) {
   await psd2.getByRole('button', { name: 'Zustimmung bei der Bank beginnen' }).click();
   await expect(psd2).toHaveAttribute('data-psd2', 'wartet_auf_code');
   await expect(psd2.locator('[data-psd2-adresse]')).toContainText('https://bank.beispiel.example/');
-  await psd2.getByLabel('Adresse nach der Zustimmung').fill('https://localhost/haushaltsbuch?code=erfunden&state=vorschau');
+  await psd2
+    .getByLabel('Adresse nach der Zustimmung')
+    .fill('https://localhost/haushaltsbuch?code=erfunden&state=vorschau');
   await psd2.getByRole('button', { name: 'Eintragen' }).click();
   await expect(psd2).toHaveAttribute('data-psd2', 'verbunden');
 }
@@ -88,7 +90,10 @@ test.describe('Bildvergleich Paperless und PSD2', () => {
     await oeffnePaperless(page);
     await einschalten(page);
     // Ohne neu zu laden in den Eingang wechseln: Die Vorschau merkt sich „eingeschaltet“.
-    await page.getByRole('navigation').getByRole('button', { name: /Eingang/ }).click();
+    await page
+      .getByRole('navigation')
+      .getByRole('button', { name: /Eingang/ })
+      .click();
     await page.locator('[data-paperless-zeile]').waitFor();
     await page.locator('.dokumente').waitFor();
     await page.mouse.move(700, 895);
@@ -128,7 +133,10 @@ test('Paperless: Standard ist aus, im Eingang steht dann keine Zeile', async ({ 
   await expect(token.getByText('der Dokumente nur ansehen darf')).toBeVisible();
   await page.keyboard.press('Escape');
 
-  await page.getByRole('navigation').getByRole('button', { name: /Eingang/ }).click();
+  await page
+    .getByRole('navigation')
+    .getByRole('button', { name: /Eingang/ })
+    .click();
   await page.locator('.dokumente').waitFor();
   await expect(page.locator('[data-paperless-zeile]')).toHaveCount(0);
 });
@@ -180,7 +188,10 @@ test('Paperless: einschalten, Stand, Token bleibt verborgen, Zeile im Eingang', 
   await expect(page.locator('[data-paperless-meldung]')).toContainText('Vorschau');
 
   // Im Eingang steht jetzt die Zeile, mit demselben Stand.
-  await page.getByRole('navigation').getByRole('button', { name: /Eingang/ }).click();
+  await page
+    .getByRole('navigation')
+    .getByRole('button', { name: /Eingang/ })
+    .click();
   const zeile = page.locator('[data-paperless-zeile]');
   await expect(zeile).toContainText('verbunden');
   await expect(zeile).toContainText('Zuletzt erreicht am 30.11.2026');

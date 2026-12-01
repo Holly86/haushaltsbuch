@@ -157,7 +157,11 @@ export function Bankzugang({ kontoId }: { kontoId: number }) {
             </select>
           </label>
           {gewaehlt?.medium_noetig &&
-            feld('tan_medium', 'Name des TAN-Geräts', 'Die Bank will wissen, welches Gerät die TAN bekommt – so, wie es in der Banking-App heißt.')}
+            feld(
+              'tan_medium',
+              'Name des TAN-Geräts',
+              'Die Bank will wissen, welches Gerät die TAN bekommt – so, wie es in der Banking-App heißt.',
+            )}
           <label className="feld" htmlFor={`${k}-konto`}>
             Konto bei der Bank
             <select

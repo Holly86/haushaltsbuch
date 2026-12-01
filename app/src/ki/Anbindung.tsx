@@ -182,7 +182,12 @@ function AnbieterDialog({ ansicht, gesperrt, setzen, fehler, onSchliessen }: Dia
       <div className="feld">
         <label htmlFor="sy-adresse-des-anbieters">Adresse des Anbieters</label>
         <input
-          id="sy-adresse-des-anbieters" className="eingabe" value={adresse} disabled={gesperrt} onChange={(e) => setAdresse(e.target.value)} />
+          id="sy-adresse-des-anbieters"
+          className="eingabe"
+          value={adresse}
+          disabled={gesperrt}
+          onChange={(e) => setAdresse(e.target.value)}
+        />
         <span className="sy-hinweis">
           Basis-Adresse einer OpenAI-kompatiblen Schnittstelle. Jeder Anbieter mit dieser Schnittstelle passt, auch ein
           Dienst auf diesem PC.

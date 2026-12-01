@@ -24,9 +24,7 @@ export function Berechnung() {
 
   const schliessen = useCallback(() => {
     setGewaehlt((bisher) => {
-      requestAnimationFrame(() =>
-        document.querySelector<HTMLElement>(`[data-einstellung="${bisher ?? ''}"]`)?.focus(),
-      );
+      requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-einstellung="${bisher ?? ''}"]`)?.focus());
       return null;
     });
   }, []);
@@ -99,7 +97,14 @@ export function Berechnung() {
             </Abschnitt>
           )}
 
-          {zeile && <EinstellungDialog key={zeile.schluessel} zeile={zeile} nurLesen={daten.nur_lesen} onSchliessen={schliessen} />}
+          {zeile && (
+            <EinstellungDialog
+              key={zeile.schluessel}
+              zeile={zeile}
+              nurLesen={daten.nur_lesen}
+              onSchliessen={schliessen}
+            />
+          )}
         </div>
       )}
     </>
@@ -215,7 +220,7 @@ export function EinstellungDialog({ zeile, nurLesen, ort, nachher, onSchliessen 
   return (
     <Dialog
       titel={zeile.titel}
-      breite="schmal"
+      breite="mittel"
       onSchliessen={onSchliessen}
       merkmale={{ 'data-seitenpanel': '' }}
       fuss={
@@ -274,7 +279,12 @@ export function EinstellungPanel({ zeile, nurLesen, ort, nachher }: Bearbeiten) 
         <button type="submit" className="knopf knopf--dunkel" disabled={nurLesen || z.beschaeftigt}>
           Speichern
         </button>
-        <button type="button" className="knopf" disabled={nurLesen || z.beschaeftigt || !zeile.geaendert} onClick={z.standard}>
+        <button
+          type="button"
+          className="knopf"
+          disabled={nurLesen || z.beschaeftigt || !zeile.geaendert}
+          onClick={z.standard}
+        >
           Standard wiederherstellen ({zeile.standard_text})
         </button>
       </div>

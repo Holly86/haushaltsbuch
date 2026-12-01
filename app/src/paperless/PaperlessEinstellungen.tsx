@@ -213,7 +213,9 @@ function Inhalt({ a, gesperrt, meldung, fehler, aendern, onMeldung }: InhaltEige
           titel="Dokumenttypen"
           merken="anbindungen.paperless.typen"
           flach
-          kurz={a.typen.length === 0 ? 'Nach „Verbindung prüfen“ stehen hier die Dokumenttypen aus Paperless.' : undefined}
+          kurz={
+            a.typen.length === 0 ? 'Nach „Verbindung prüfen“ stehen hier die Dokumenttypen aus Paperless.' : undefined
+          }
           merkmale={{ 'aria-label': 'Dokumenttypen' }}
         >
           <p className="karte__inhalt pl-klein">
@@ -256,14 +258,18 @@ function Inhalt({ a, gesperrt, meldung, fehler, aendern, onMeldung }: InhaltEige
           merkmale={{ 'aria-label': 'Zuletzt abgeholt' }}
         >
           {a.letzte.length === 0 ? (
-            <p className="karte__leer">Noch nichts. Abgeholt wird nur, was nach dem Einschalten in Paperless dazukommt.</p>
+            <p className="karte__leer">
+              Noch nichts. Abgeholt wird nur, was nach dem Einschalten in Paperless dazukommt.
+            </p>
           ) : (
             <ul className="pl-liste">
               {a.letzte.map((z, i) => (
                 <li key={i} className="pl-eintrag">
                   <span className="pl-eintrag__titel">{z.titel}</span>
                   <span className="pl-eintrag__wann">{z.wann}</span>
-                  <span className={`pl-eintrag__ergebnis${z.ton === 'achtung' ? ' pl-eintrag__ergebnis--achtung' : ''}`}>
+                  <span
+                    className={`pl-eintrag__ergebnis${z.ton === 'achtung' ? ' pl-eintrag__ergebnis--achtung' : ''}`}
+                  >
                     {z.ergebnis}
                   </span>
                 </li>

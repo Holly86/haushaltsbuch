@@ -262,14 +262,18 @@ function Inhalt({ a, gesperrt, meldung, fehler, aendern, onMeldung }: InhaltEige
           merkmale={{ 'aria-label': 'Zuletzt gelesen' }}
         >
           {a.letzte.length === 0 ? (
-            <p className="karte__leer">Noch nichts. Übernommen wird nur, was nach dem Einschalten im Ordner dazukommt.</p>
+            <p className="karte__leer">
+              Noch nichts. Übernommen wird nur, was nach dem Einschalten im Ordner dazukommt.
+            </p>
           ) : (
             <ul className="od-liste">
               {a.letzte.map((z, i) => (
                 <li key={i} className="od-eintrag">
                   <span className="od-eintrag__name">{z.name}</span>
                   <span className="od-eintrag__wann">{z.wann}</span>
-                  <span className={`od-eintrag__ergebnis${z.ton === 'achtung' ? ' od-eintrag__ergebnis--achtung' : ''}`}>
+                  <span
+                    className={`od-eintrag__ergebnis${z.ton === 'achtung' ? ' od-eintrag__ergebnis--achtung' : ''}`}
+                  >
                     {z.ergebnis}
                   </span>
                 </li>

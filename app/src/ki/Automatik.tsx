@@ -222,7 +222,12 @@ export function Automatik({ ziel, ...teil }: Eigenschaften) {
       <Protokoll ansicht={ansicht} offen={protokoll} />
 
       {listeOffen && (
-        <SchwaerzenPanel ansicht={ansicht} gesperrt={gesperrt} setzen={setzen} onSchliessen={() => setListeOffen(false)} />
+        <SchwaerzenPanel
+          ansicht={ansicht}
+          gesperrt={gesperrt}
+          setzen={setzen}
+          onSchliessen={() => setListeOffen(false)}
+        />
       )}
     </div>
   );

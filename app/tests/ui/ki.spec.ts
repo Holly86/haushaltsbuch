@@ -13,7 +13,9 @@ async function oeffneKi(page: Page, reiter?: string) {
 
 /** Klappt einen Abschnitt auf (Kopfzeile mit Titel), falls er zu ist. */
 async function aufklappen(page: Page, titel: string) {
-  const knopf = page.locator('.abschnitt__knopf').filter({ has: page.locator('.abschnitt__titel', { hasText: new RegExp(`^${titel}$`) }) });
+  const knopf = page
+    .locator('.abschnitt__knopf')
+    .filter({ has: page.locator('.abschnitt__titel', { hasText: new RegExp(`^${titel}$`) }) });
   if ((await knopf.getAttribute('aria-expanded')) !== 'true') await knopf.click();
 }
 
@@ -38,6 +40,12 @@ test.describe('Bildvergleich KI und Automatik', () => {
     await oeffneKi(page);
     await page.mouse.move(700, 895);
     await expect(page).toHaveScreenshot('ki.png', { fullPage: true });
+  });
+
+  test('ki-anbindungen', async ({ page }) => {
+    await oeffneKi(page, 'anbindungen');
+    await page.mouse.move(700, 5);
+    await expect(page).toHaveScreenshot('ki-anbindungen.png', { fullPage: true });
   });
 
   test('ki-schwaerzen', async ({ page }) => {
@@ -134,7 +142,10 @@ test('Anbindung: Der Schlüssel wird eingetragen, aber nie angezeigt', async ({ 
   await page.getByRole('button', { name: 'Verbindung testen' }).click();
   await expect(page.locator('[data-ki-test]')).toContainText('nichts gesendet');
   // „Zeitraum kategorisieren“ steht unter KI und Automatik › Mit der KI vorbereiten.
-  await page.getByRole('navigation', { name: 'Bereiche' }).getByRole('button', { name: 'KI und Automatik', exact: true }).click();
+  await page
+    .getByRole('navigation', { name: 'Bereiche' })
+    .getByRole('button', { name: 'KI und Automatik', exact: true })
+    .click();
   await aufklappen(page, 'Mit der KI vorbereiten');
   await page.getByRole('button', { name: 'Jetzt kategorisieren' }).click();
   await expect(page.locator('[data-ki-lauf]')).toContainText('nichts gesendet');
@@ -233,7 +244,10 @@ test.describe('Bildvergleich T3', () => {
 
   test('ki-zeitraum', async ({ page }) => {
     await kiEinschalten(page);
-    await page.getByRole('navigation', { name: 'Bereiche' }).getByRole('button', { name: 'KI und Automatik', exact: true }).click();
+    await page
+      .getByRole('navigation', { name: 'Bereiche' })
+      .getByRole('button', { name: 'KI und Automatik', exact: true })
+      .click();
     await aufklappen(page, 'Mit der KI vorbereiten');
     const karte = page.locator('[data-ki-zeitraum]');
     await expect(karte.locator('[data-ki-schaetzung]')).toContainText('Geschätzte Kosten');
@@ -256,7 +270,10 @@ test('T3: Erklären am Rechenweg – nachgespielte Antwort nennt nur Zahlen aus 
   await karte.getByRole('button', { name: 'Erklären' }).click();
   const text = (await karte.locator('[data-ki-erklaerung] p').first().textContent()) ?? '';
   for (const zahl of text.match(/[\d.,]*\d/g) ?? []) {
-    expect(zeilen.some((z) => z.includes(zahl)), `„${zahl}“ steht im Rechenweg`).toBe(true);
+    expect(
+      zeilen.some((z) => z.includes(zahl)),
+      `„${zahl}“ steht im Rechenweg`,
+    ).toBe(true);
   }
   await expect(karte.locator('[data-ki-erklaerung]')).toContainText('nachgespielte Antwort');
   // Ausschalten: der Knopf verschwindet überall.
@@ -308,6 +325,9 @@ test('T3: Dunkel und schmal – Protokoll und Panel ohne seitliches Überlaufen'
   await page.setViewportSize({ width: 900, height: 900 });
   await oeffneKi(page, 'protokoll');
   await ohneUeberlauf(page, 'Protokoll');
-  await page.locator('[data-ki-schritte] tr', { hasText: 'Dokumentart' }).getByRole('button', { name: 'Angaben korrigieren' }).click();
+  await page
+    .locator('[data-ki-schritte] tr', { hasText: 'Dokumentart' })
+    .getByRole('button', { name: 'Angaben korrigieren' })
+    .click();
   await ohneUeberlauf(page, 'Korrektur');
 });
