@@ -101,6 +101,40 @@ function fertig(s: Stand, kontoId: number): AbrufSchritt {
   };
 }
 
+// T4 · TAN-Grafik. Mit `&tan=bild` in der Adresse spielt die Vorschau eine Bank nach, die zur TAN
+// eine Grafik schickt (photoTAN), mit `&tan=flicker` eine mit Flickercode (chipTAN).
+// Das Bild ist ein erfundenes Muster – kein echter Code, es lässt sich mit keiner App lesen.
+const MUSTER_PNG =
+  'iVBORw0KGgoAAAANSUhEUgAAACEAAAAhAQAAAAB/n//CAAAAsklEQVR42mP4DwIMEPJARiXjf4b7tcK1/xku+si7AkkXRxAZIwwk79fdBYofqNsKVPP/zFug+tPz4sP/MzwV9ZL/z/D+fkzxf4bDmw93/2f4xfr/7X+Gy1xZv/8zfHud//M/w5/yEsv/DM8L1wLNefFRe/V/hoPL95j/Z3jo068I1CVfyQw080vZfaD5hYfeA+2qUVoLtLfugzCQ9FYCuaGW4S3IDRZA8w/Ef38NczOYBACrgnLuR5CW7AAAAABJRU5ErkJggg==';
+const FLICKER_SATZ =
+  'Dieses Verfahren zeigt das Programm noch nicht – bitte ein anderes TAN-Verfahren wählen (im Bankzugang des Kontos).';
+
+function tanFrage(bank: string, verfahren: string): AbrufSchritt {
+  const art = new URLSearchParams(window.location.search).get('tan');
+  const frage = {
+    art: 'tan' as const,
+    titel: `TAN für ${bank}`,
+    verfahren,
+    text: 'Bitte die TAN eingeben.\nAuftrag: Umsätze abrufen',
+    entkoppelt: false,
+    abstand_ms: 0,
+    bild: null,
+    hinweis: null,
+  };
+  if (art === 'bild') {
+    return {
+      ...frage,
+      verfahren: 'photoTAN',
+      text: 'Bitte die Grafik mit der App der Bank scannen und die angezeigte TAN eingeben.\nAuftrag: Umsätze abrufen',
+      bild: { medientyp: 'image/png', base64: MUSTER_PNG },
+    };
+  }
+  if (art === 'flicker') {
+    return { ...frage, verfahren: 'chipTAN optisch', text: 'Bitte die TAN eingeben (chipTAN optisch).', hinweis: FLICKER_SATZ };
+  }
+  return frage;
+}
+
 export const antworten: TeilAntworten<BankabrufBefehle> = {
   async bankabruf_ansicht() {
     return ansicht(await holen());
@@ -200,15 +234,10 @@ export const antworten: TeilAntworten<BankabrufBefehle> = {
           text: `Bitte den Abruf in der App der Bank freigeben (${verfahren}).`,
           entkoppelt: true,
           abstand_ms: 800,
+          bild: null,
+          hinweis: null,
         }
-      : {
-          art: 'tan',
-          titel: `TAN für ${bank}`,
-          verfahren,
-          text: 'Bitte die TAN eingeben.\nAuftrag: Umsätze abrufen',
-          entkoppelt: false,
-          abstand_ms: 0,
-        };
+      : tanFrage(bank, verfahren);
   },
 
   async bankabruf_tan(args) {
@@ -237,6 +266,8 @@ export const antworten: TeilAntworten<BankabrufBefehle> = {
         text: `Bitte den Abruf in der App der Bank freigeben (${verfahren}).`,
         entkoppelt: true,
         abstand_ms: 800,
+        bild: null,
+        hinweis: null,
       };
     }
     return fertig(s, l.kontoId);

@@ -1,7 +1,10 @@
 import { useCallback } from 'react';
 import { useAnsicht } from '../ansicht';
+import { Umrechnung } from '../kurse/Umrechnung';
+import '../kurse/kurse.css';
 import { Rechenweg } from '../teile/Rechenweg';
 import { Seitenpanel } from '../teile/Seitenpanel';
+import type { KontoKurse } from '../vertrag/kurse';
 
 interface Eigenschaften {
   /** Konto, das im Seitenpanel gezeigt wird (oder keins). */
@@ -12,6 +15,10 @@ interface Eigenschaften {
 export function Konten({ gewaehlt, onWahl }: Eigenschaften) {
   const { daten, fehler } = useAnsicht('konten_ansicht');
   const konto = daten?.konten.find((k) => k.id === gewaehlt) ?? null;
+  // T4: Konten in Fremdwährung – Euro-Gegenwert und Kurse (leer, wenn alle Konten Euro führen).
+  const kurse = useAnsicht('kurse_ansicht');
+  const fremd = (kontoId: number) => kurse.daten?.konten.find((k) => k.konto_id === kontoId) ?? null;
+  const kontoKurse = konto ? fremd(konto.id) : null;
 
   const schliessen = useCallback(() => {
     onWahl(null);
@@ -60,8 +67,11 @@ export function Konten({ gewaehlt, onWahl }: Eigenschaften) {
                     </span>
                   </span>
                   <span className="tabellenzeile__zugang">{zeile.zugang}</span>
-                  <span className="zahl rechts fett" data-kennzahl={zeile.stand_schluessel}>
-                    {zeile.stand.text}
+                  <span className="rechts">
+                    <span className="zahl fett" data-kennzahl={zeile.stand_schluessel}>
+                      {zeile.stand.text}
+                    </span>
+                    <Gegenwert konto={fremd(zeile.id)} />
                   </span>
                   <span>
                     <span className={`pille pille--${zeile.zustand}`}>{zeile.aktualitaet}</span>
@@ -74,7 +84,9 @@ export function Konten({ gewaehlt, onWahl }: Eigenschaften) {
                 <span className="zahl rechts" data-kennzahl={daten.summe.schluessel}>
                   {daten.summe.betrag.text}
                 </span>
-                <span />
+                <span className="tabellenzeile__unter kurse-summe-hinweis" data-summe-hinweis>
+                  {daten.summe.untertitel ?? ''}
+                </span>
               </div>
               <p className="tabelle__fuss">
                 Den Stand rechnet das Programm selbst. Ein Klick auf ein Konto zeigt, wie gerechnet wurde.
@@ -97,6 +109,9 @@ export function Konten({ gewaehlt, onWahl }: Eigenschaften) {
                 ergebnis={konto.stand}
                 schluessel={konto.stand_schluessel}
               />
+              {kontoKurse && kurse.daten && (
+                <Umrechnung key={kontoKurse.konto_id} konto={kontoKurse} ansicht={kurse.daten} onGeaendert={kurse.setzen} />
+              )}
               <div className="angabe">
                 <span className="angabe__name">Zugang</span>
                 <span className="angabe__wert">
@@ -122,5 +137,26 @@ export function Konten({ gewaehlt, onWahl }: Eigenschaften) {
         </div>
       )}
     </>
+  );
+}
+
+/** T4: Euro-Gegenwert eines Kontos in Fremdwährung unter dem Stand – oder ehrlich „kein Kurs“. */
+function Gegenwert({ konto }: { konto: KontoKurse | null }) {
+  if (!konto) return null;
+  const g = konto.gegenwert;
+  return (
+    <span className="kurse-gegenwert">
+      {g ? (
+        <>
+          in Euro{' '}
+          <span className="zahl" data-kennzahl={g.schluessel}>
+            {g.betrag.text}
+          </span>
+          {konto.vorlaeufig && ' · vorläufig'}
+        </>
+      ) : (
+        'kein Kurs'
+      )}
+    </span>
   );
 }

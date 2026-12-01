@@ -553,7 +553,19 @@ impl Sitzung {
             ));
         }
         let challenge = hitan.text(3, 0).to_string();
-        let frage = self.frage(challenge, entkoppelt, true);
+        let mut frage = self.frage(challenge.clone(), entkoppelt, true);
+        // T4: photoTAN/QR-Code aus „Challenge HHD_UC“; Flickercode ehrlich als Satz.
+        match tan::grafik_lesen(hitan.binaer(4, 0), &challenge) {
+            tan::Grafik::Keine => {}
+            tan::Grafik::Bild(bild) => frage.bild = Some(bild),
+            tan::Grafik::NichtGezeigt(satz) => {
+                if challenge.trim_start().starts_with("CHLGUC") {
+                    // Der Text ist dann nur die Ziffernfolge für das Lesegerät.
+                    frage.text = format!("Bitte die TAN eingeben ({}).", frage.verfahren);
+                }
+                frage.hinweis = Some(satz);
+            }
+        }
         self.offen = Some(Offen {
             referenz,
             wofuer,
@@ -589,6 +601,8 @@ impl Sitzung {
             } else {
                 0
             },
+            bild: None,
+            hinweis: None,
         }
     }
 

@@ -1,5 +1,6 @@
 //! P4 · Suche über alles (Strg K): Seiten, Buchungen, Dokumente (auch im gelesenen Text),
-//! Gegenstände, Verträge (S5), Konten, Zähler. Siehe docs/PLAN-SCHRITT-2.md.
+//! Gegenstände, Verträge (S5), Konten, Zähler; seit T4 auch Betriebe, Rechnungen der Betriebe,
+//! Steuerfälle und Nebenkostenabrechnungen. Siehe docs/PLAN-SCHRITT-2.md und -4.md.
 //!
 //! So bleibt sie bei vielen tausend Buchungen schnell, ohne eigenen Suchindex:
 //! 1. Jedes Suchwort wird normalisiert (klein, „ä“ → „ae“, „ß“ → „ss“ …).
@@ -558,6 +559,250 @@ fn zaehler(h: &Haushalt, woerter: &[Wort]) -> Ergebnis<Vec<Kandidat>> {
     Ok(treffer)
 }
 
+// ── T4: Betriebe, Rechnungen, Steuerfälle, Nebenkostenabrechnungen ──────────
+
+fn verbinden(teile: impl IntoIterator<Item = String>) -> String {
+    teile
+        .into_iter()
+        .filter(|t| !t.trim().is_empty())
+        .collect::<Vec<_>>()
+        .join(" · ")
+}
+
+/// Nummern auch ohne Leer- und Trennzeichen („RE-2026-014“ ↔ „re2026014“).
+fn ohne_trennzeichen(text: &str) -> String {
+    text.chars().filter(|c| c.is_alphanumeric()).collect()
+}
+
+/// Betriebe nach Name, Tätigkeit, Inhaber und Steuernummer. Sprung: Steuern › Betriebe.
+fn betriebe(h: &Haushalt, woerter: &[Wort]) -> Ergebnis<Vec<Kandidat>> {
+    let mut stmt = h.conn.prepare(
+        "SELECT b.id, b.name, b.taetigkeit, b.steuernummer, p.name, b.aktiv
+         FROM betrieb b JOIN person p ON p.id = b.person_id ORDER BY b.aktiv DESC, b.name, b.id",
+    )?;
+    let mut zeilen = stmt.query([])?;
+    let mut treffer = Vec::new();
+    while let Some(z) = zeilen.next()? {
+        let name: String = z.get(1)?;
+        let taetigkeit: String = z.get(2)?;
+        let steuernummer: String = z.get(3)?;
+        let person: String = z.get(4)?;
+        let aktiv: bool = z.get(5)?;
+        let normal = normalisieren(&format!(
+            "{name} {taetigkeit} {steuernummer} {} {person} betrieb",
+            ohne_trennzeichen(&steuernummer)
+        ));
+        if !passt(&normal, woerter, None, None) {
+            continue;
+        }
+        treffer.push((
+            Treffer {
+                titel: name,
+                unter: verbinden([
+                    taetigkeit,
+                    format!("Betrieb von {person}"),
+                    if aktiv {
+                        String::new()
+                    } else {
+                        "beendet".into()
+                    },
+                ]),
+                betrag: None,
+                seite: "steuern".into(),
+                reiter: Some("betriebe".into()),
+                id: Some(z.get(0)?),
+            },
+            normal,
+        ));
+    }
+    Ok(treffer)
+}
+
+/// Rechnungen der Betriebe (an Kunden und von Lieferanten) nach Partner, Nummer, Beschreibung,
+/// Betrag und Rechnungsdatum. Sprung: Steuern › Betriebe, zum Betrieb der Rechnung.
+fn rechnungen(h: &Haushalt, woerter: &[Wort]) -> Ergebnis<Vec<Kandidat>> {
+    let mut stmt = h.conn.prepare(
+        "SELECT r.betrieb_id, r.partner, r.nummer, r.beschreibung, r.rechnungsdatum, r.betrag_cent,
+                r.richtung, r.status, b.name
+         FROM betrieb_rechnung r JOIN betrieb b ON b.id = r.betrieb_id
+         ORDER BY r.rechnungsdatum DESC, r.id DESC",
+    )?;
+    let mut zeilen = stmt.query([])?;
+    let mut treffer = Vec::new();
+    while let Some(z) = zeilen.next()? {
+        let partner: String = z.get(1)?;
+        let nummer: String = z.get(2)?;
+        let beschreibung: String = z.get(3)?;
+        let tag: String = z.get(4)?;
+        let betrag = Cent::new(z.get(5)?);
+        let richtung: String = z.get(6)?;
+        let status: String = z.get(7)?;
+        let betrieb: String = z.get(8)?;
+        let art = if richtung == "forderung" {
+            "Rechnung an Kunden"
+        } else {
+            "Rechnung an den Betrieb"
+        };
+        let normal = normalisieren(&format!(
+            "{partner} {nummer} {} {beschreibung} {betrieb} {art} {}",
+            ohne_trennzeichen(&nummer),
+            betrag.anzeigen()
+        ));
+        if !passt(&normal, woerter, Some(betrag), datum::lesen(&tag)) {
+            continue;
+        }
+        treffer.push((
+            Treffer {
+                titel: verbinden([partner, nummer]),
+                unter: verbinden([
+                    art.to_string(),
+                    betrieb,
+                    tag_text(&tag),
+                    match status.as_str() {
+                        "offen" => "offen".into(),
+                        "erledigt" => "bezahlt".into(),
+                        _ => "aufgegeben".into(),
+                    },
+                ]),
+                betrag: Some(betrag.into()),
+                seite: "steuern".into(),
+                reiter: Some("betriebe".into()),
+                id: Some(z.get(0)?),
+            },
+            normal,
+        ));
+    }
+    Ok(treffer)
+}
+
+/// Fälle der Steuermappe nach Aussteller, Beschreibung, Art, Person, Jahr, Betrag und Datum.
+/// Sprung: Steuern › Steuermappe, zum Fall.
+fn steuerfaelle(h: &Haushalt, woerter: &[Wort]) -> Ergebnis<Vec<Kandidat>> {
+    let mut stmt = h.conn.prepare(
+        "SELECT f.id, f.aussteller, f.beschreibung, f.art, f.jahr, f.datum, f.betrag_cent,
+                f.rechnung_cent, p.name
+         FROM steuer_fall f JOIN person p ON p.id = f.person_id
+         ORDER BY f.jahr DESC, f.datum DESC, f.id DESC",
+    )?;
+    let mut zeilen = stmt.query([])?;
+    let mut treffer = Vec::new();
+    while let Some(z) = zeilen.next()? {
+        let aussteller: String = z.get(1)?;
+        let beschreibung: String = z.get(2)?;
+        let art: String = z.get(3)?;
+        let jahr: i64 = z.get(4)?;
+        let tag: Option<String> = z.get(5)?;
+        let betrag: Option<i64> = z.get(6)?;
+        let rechnung: Option<i64> = z.get(7)?;
+        let person: String = z.get(8)?;
+        let art_name = crate::steuermappe::arten::art(&art).name;
+        let normal = normalisieren(&format!(
+            "{aussteller} {beschreibung} {art_name} {person} {jahr} steuerfall steuermappe {} {}",
+            betrag.map(|b| Cent::new(b).anzeigen()).unwrap_or_default(),
+            rechnung
+                .map(|b| Cent::new(b).anzeigen())
+                .unwrap_or_default(),
+        ));
+        let tag = tag.as_deref().and_then(datum::lesen);
+        // Ein Betrag als Suchwort passt auf den zählenden Betrag oder den Rechnungsbetrag.
+        if !passt(&normal, woerter, betrag.map(Cent::new), tag)
+            && !passt(&normal, woerter, rechnung.map(Cent::new), tag)
+        {
+            continue;
+        }
+        treffer.push((
+            Treffer {
+                titel: if aussteller.trim().is_empty() {
+                    if beschreibung.trim().is_empty() {
+                        art_name.to_string()
+                    } else {
+                        beschreibung.clone()
+                    }
+                } else {
+                    aussteller.clone()
+                },
+                unter: verbinden([
+                    art_name.to_string(),
+                    format!("Steuermappe {person} {jahr}"),
+                    if aussteller.trim().is_empty() {
+                        String::new()
+                    } else {
+                        beschreibung
+                    },
+                ]),
+                // Fehlt der zählende Betrag, steht hier nichts – keine 0,00 €.
+                betrag: betrag.map(|b| Cent::new(b).into()),
+                seite: "steuern".into(),
+                reiter: Some("steuermappe".into()),
+                id: Some(z.get(0)?),
+            },
+            normal,
+        ));
+    }
+    Ok(treffer)
+}
+
+/// Nebenkostenabrechnungen nach Vermieter, Wohnung und Zeitraum (Jahr oder Datum).
+/// Sprung: Besitz › Nebenkosten, zur Abrechnung.
+fn nebenkosten(h: &Haushalt, woerter: &[Wort]) -> Ergebnis<Vec<Kandidat>> {
+    let mut stmt = h.conn.prepare(
+        "SELECT id, vermieter, objekt, zeitraum_von, zeitraum_bis, ergebnis_cent
+         FROM nk_abrechnung ORDER BY zeitraum_bis DESC, id DESC",
+    )?;
+    let mut zeilen = stmt.query([])?;
+    let mut treffer = Vec::new();
+    while let Some(z) = zeilen.next()? {
+        let vermieter: String = z.get(1)?;
+        let objekt: String = z.get(2)?;
+        let von: Option<String> = z.get(3)?;
+        let bis: Option<String> = z.get(4)?;
+        let ergebnis: Option<i64> = z.get(5)?;
+        let von_tag = von.as_deref().and_then(datum::lesen);
+        let bis_tag = bis.as_deref().and_then(datum::lesen);
+        let zeitraum = match (von_tag, bis_tag) {
+            (Some(v), Some(b)) => format!("{} – {}", datum::anzeigen(v), datum::anzeigen(b)),
+            (None, Some(b)) => format!("bis {}", datum::anzeigen(b)),
+            (Some(v), None) => format!("ab {}", datum::anzeigen(v)),
+            (None, None) => String::new(),
+        };
+        let normal = normalisieren(&format!(
+            "{vermieter} {objekt} {zeitraum} nebenkostenabrechnung betriebskosten {}",
+            ergebnis
+                .map(|e| Cent::new(e).betrag().anzeigen())
+                .unwrap_or_default()
+        ));
+        let betrag = ergebnis.map(Cent::new);
+        if !passt(&normal, woerter, betrag, bis_tag) && !passt(&normal, woerter, betrag, von_tag) {
+            continue;
+        }
+        treffer.push((
+            Treffer {
+                titel: if vermieter.trim().is_empty() {
+                    "Nebenkostenabrechnung".into()
+                } else {
+                    vermieter
+                },
+                unter: verbinden([
+                    "Nebenkostenabrechnung".to_string(),
+                    zeitraum,
+                    objekt,
+                    match ergebnis {
+                        Some(e) if e > 0 => "Nachzahlung".into(),
+                        Some(e) if e < 0 => "Erstattung".into(),
+                        _ => String::new(),
+                    },
+                ]),
+                betrag: betrag.map(|b| b.betrag().into()),
+                seite: "besitz".into(),
+                reiter: Some("nebenkosten".into()),
+                id: Some(z.get(0)?),
+            },
+            normal,
+        ));
+    }
+    Ok(treffer)
+}
+
 fn seiten(woerter: &[Wort]) -> Vec<Kandidat> {
     SEITEN
         .iter()
@@ -607,6 +852,17 @@ pub fn suchen(h: &Haushalt, eingabe: &str) -> Ergebnis<SuchErgebnis> {
     if tabelle_da(h, "zaehler")? {
         gruppen.extend(gruppe("Zähler", zaehler(h, &woerter)?));
     }
+    // T4: Steuern und Nebenkosten.
+    if tabelle_da(h, "betrieb")? {
+        gruppen.extend(gruppe("Betriebe", betriebe(h, &woerter)?));
+        gruppen.extend(gruppe("Rechnungen", rechnungen(h, &woerter)?));
+    }
+    if tabelle_da(h, "steuer_fall")? {
+        gruppen.extend(gruppe("Steuerfälle", steuerfaelle(h, &woerter)?));
+    }
+    if tabelle_da(h, "nk_abrechnung")? {
+        gruppen.extend(gruppe("Nebenkostenabrechnungen", nebenkosten(h, &woerter)?));
+    }
     let leer = gruppen
         .is_empty()
         .then(|| format!("Nichts gefunden zu „{}“.", eingabe.trim()));
@@ -631,6 +887,10 @@ pub fn vorschau_index(h: &Haushalt) -> Ergebnis<Vec<IndexEintrag>> {
         ("Verträge", vertraege(h, &[])?),
         ("Konten", konten(h, &[])?),
         ("Zähler", zaehler(h, &[])?),
+        ("Betriebe", betriebe(h, &[])?),
+        ("Rechnungen", rechnungen(h, &[])?),
+        ("Steuerfälle", steuerfaelle(h, &[])?),
+        ("Nebenkostenabrechnungen", nebenkosten(h, &[])?),
     ] {
         for (treffer, text) in kandidaten {
             liste.push(IndexEintrag {

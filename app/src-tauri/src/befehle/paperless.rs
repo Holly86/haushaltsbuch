@@ -175,6 +175,14 @@ pub async fn psd2_ansicht(programm: State<'_, Programm>, konto_id: i64) -> Antwo
 }
 
 /// Schaltet PSD2 für ein Konto ein oder aus. Dabei geht nichts ins Netz.
+/// T4: Konten mit eingeschaltetem PSD2-Dienst für die Karte „Umsätze abrufen“ im Eingang.
+#[tauri::command]
+pub async fn psd2_abruf_konten(programm: State<'_, Programm>) -> Antwort<Vec<psd2::AbrufKonto>> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(psd2::abruf_konten(&offen.haushalt, offen.heute())?)
+}
+
 #[tauri::command]
 pub async fn psd2_schalten(
     programm: State<'_, Programm>,

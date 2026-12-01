@@ -7,6 +7,7 @@
 import type {
   PaperlessAnsicht,
   PaperlessBefehle,
+  Psd2AbrufKonto,
   Psd2Ansicht,
   Psd2Dienst,
   Psd2Schritt,
@@ -50,6 +51,8 @@ interface Psd2Stand {
 }
 
 const psd2Konten = new Map<number, Psd2Stand>();
+/** T4: Der Startzustand aus der Adresse (`&psd2=verbunden`) ist schon angewendet. */
+let psd2Start = false;
 /** Die Angaben zum Dienst gelten für alle Konten. */
 let dienst: Psd2Dienst | null = null;
 
@@ -127,6 +130,39 @@ export const antworten: TeilAntworten<PaperlessBefehle> = {
 
   async psd2_ansicht(args) {
     return (await psd2(args.kontoId)).ansicht;
+  },
+
+  // T4: Zeilen der Karte „Umsätze abrufen“ – je Konto der im Kern erzeugte Text zum nachgespielten Zustand.
+  // Mit `&psd2=verbunden` in der Adresse ist das PSD2-Konto der Beispieldaten schon verbunden.
+  async psd2_abruf_konten() {
+    const { daten, zustand } = await vorschauOffen();
+    const alle = daten['psd2_abruf_vorschau'] as Record<string, Partial<Record<Psd2Schritt, Psd2AbrufKonto>>>;
+    if (!psd2Start && new URLSearchParams(window.location.search).get('psd2') === 'verbunden') {
+      // Das Konto, das im Beispielhaushalt über den PSD2-Dienst läuft (Tagesgeld); sonst das erste.
+      const erstes =
+        daten.konten.konten.find((k) => k.zugang === 'PSD2-Dienst')?.id ??
+        Object.keys(alle).map(Number).sort((a, b) => a - b)[0];
+      if (erstes !== undefined) {
+        const { stand } = await psd2(erstes);
+        dienst = { ...dienst!, anwendung_eingetragen: true, schluessel_eingetragen: true, rueckkehr_adresse: 'https://localhost/haushaltsbuch', vollstaendig: true };
+        stand.schritt = 'verbunden';
+        stand.bank = 'Beispielbank';
+      }
+    }
+    psd2Start = true;
+    const zeilen: Psd2AbrufKonto[] = [];
+    for (const [kontoId, stand] of [...psd2Konten.entries()].sort((a, b) => a[0] - b[0])) {
+      if (stand.schritt === 'aus') continue;
+      const schritt = dienst && !dienst.vollstaendig ? 'dienst_fehlt' : stand.schritt;
+      const zeile = alle[String(kontoId)]?.[schritt];
+      if (!zeile) continue;
+      zeilen.push({
+        ...zeile,
+        unter: stand.bank ? `${stand.bank} · über PSD2-Dienst` : zeile.unter,
+        abrufbar: zeile.abrufbar && !zustand.nur_lesen,
+      });
+    }
+    return zeilen;
   },
 
   async psd2_schalten(args) {

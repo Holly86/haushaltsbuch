@@ -53,6 +53,8 @@ pub fn aufgabe_beantwortet(
 ) -> Ergebnis<()> {
     if aufgabe.art == konto::ART {
         konto::beantwortet(h, aufgabe, antwort)?;
+        // T4: Sind jetzt beide Seiten eines Umtauschs gebucht, den tatsächlichen Kurs festhalten.
+        crate::kurse::aus_umtausch_erkennen(h)?;
     }
     Ok(())
 }
@@ -415,6 +417,15 @@ fn buchen_gelesen(
                 "Für {} Konten steht eine Rückfrage unter „Zu erledigen“.",
                 wartend.len()
             )
+        });
+    }
+    // T4: Zeigt der Export einen Umtausch (z. B. Euro → US-Dollar), den tatsächlichen Kurs festhalten.
+    let kurse = crate::kurse::aus_umtausch_erkennen(h)?;
+    if kurse > 0 {
+        saetze.push(if kurse == 1 {
+            "1 Kurs aus einem Umtausch erkannt.".to_string()
+        } else {
+            format!("{kurse} Kurse aus Umtauschen erkannt.")
         });
     }
     punkt.commit()?;

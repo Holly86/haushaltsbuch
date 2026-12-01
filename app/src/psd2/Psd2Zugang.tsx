@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react';
 import { aufrufen, fehlertext } from '../api';
 import { datenGeaendert } from '../ansicht';
+import { springen } from '../springen';
 import type { Psd2Ansicht, Psd2Meldung } from '../vertrag/paperless';
 import '../paperless/paperless.css';
 
@@ -280,26 +281,16 @@ function Schritte({ a, gesperrt, aendern, mitMeldung }: SchritteEigenschaften) {
               {a.gueltig}
             </p>
           )}
-          {a.saldo && (
-            <div>
-              <div className="psd2__saldo">
-                <span>{a.saldo.titel}</span>
-                <span className="zahl" data-kennzahl={a.saldo.schluessel}>
-                  {a.saldo.betrag.text}
-                </span>
-              </div>
-              {a.saldo.hinweis && <p className="pl-klein">{a.saldo.hinweis}</p>}
-            </div>
-          )}
-          {a.zuletzt && <p className="pl-klein">{a.zuletzt}</p>}
+          {/* T4: Abgerufen wird an einem Ort – in der Karte „Umsätze abrufen“ im Eingang, zusammen
+              mit den Konten per FinTS. Hier steht nur die Einrichtung. */}
+          <p className="pl-klein" data-psd2-abruf-ort>
+            {a.abrufbar
+              ? 'Abgerufen wird im Eingang, in der Karte „Umsätze abrufen“. Dort stehen auch der letzte Abruf und der Kontostand laut Bank.'
+              : 'Sobald die Zustimmung gilt, lassen sich die Umsätze im Eingang abrufen (Karte „Umsätze abrufen“).'}
+          </p>
           <div className="pl-zeile">
-            <button
-              type="button"
-              className="knopf knopf--dunkel"
-              disabled={gesperrt || !a.abrufbar}
-              onClick={() => void mitMeldung(() => aufrufen('psd2_abrufen', { kontoId }), true)}
-            >
-              Jetzt abrufen
+            <button type="button" className="knopf" onClick={() => springen({ seite: 'eingang', reiter: null, id: null })}>
+              Zum Abruf im Eingang →
             </button>
           </div>
         </div>

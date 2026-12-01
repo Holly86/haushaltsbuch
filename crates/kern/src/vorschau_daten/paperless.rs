@@ -20,7 +20,10 @@ pub(super) fn eintraege(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>
         serde_json::to_value(paperless::ansicht(h, jetzt)?)?,
     );
     m.insert("paperless_ansicht_ein".into(), paperless_ein(h, jetzt)?);
-    m.insert("psd2_vorschau".into(), psd2_zustaende(h, heute, jetzt)?);
+    let (zustaende, abruf) = psd2_zustaende(h, heute, jetzt)?;
+    m.insert("psd2_vorschau".into(), zustaende);
+    // T4: dieselben Zustände als Zeile der Karte „Umsätze abrufen“ (fehlt bei „aus“).
+    m.insert("psd2_abruf_vorschau".into(), abruf);
     Ok(m)
 }
 
@@ -110,20 +113,28 @@ fn paperless_ein(h: &Haushalt, jetzt: OffsetDateTime) -> Ergebnis<Value> {
 
 /// Je Konto alle Zustände des PSD2-Abschnitts: aus → Angaben fehlen → Bank fehlt → Zustimmung
 /// fehlt → wartet auf den Code → verbunden.
-fn psd2_zustaende(h: &Haushalt, heute: Tag, jetzt: OffsetDateTime) -> Ergebnis<Value> {
+fn psd2_zustaende(h: &Haushalt, heute: Tag, jetzt: OffsetDateTime) -> Ergebnis<(Value, Value)> {
     let konten: Vec<(i64, String)> = h
         .conn
         .prepare("SELECT id, bank FROM konto ORDER BY id")?
         .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
         .collect::<Result<_, _>>()?;
     let mut alle = Map::new();
+    let mut alle_abruf = Map::new();
     for (konto_id, bank) in konten {
         let mut zustaende = Map::new();
+        let mut abruf = Map::new();
         let mut merken = |name: &str, h: &Haushalt| -> Ergebnis<()> {
             zustaende.insert(
                 name.into(),
                 serde_json::to_value(psd2::ansicht(h, konto_id, heute)?)?,
             );
+            if let Some(zeile) = psd2::abruf_konten(h, heute)?
+                .into_iter()
+                .find(|k| k.konto_id == konto_id)
+            {
+                abruf.insert(name.into(), serde_json::to_value(zeile)?);
+            }
             Ok(())
         };
         let schritt = h.schritt()?;
@@ -176,6 +187,7 @@ fn psd2_zustaende(h: &Haushalt, heute: Tag, jetzt: OffsetDateTime) -> Ergebnis<V
         merken("verbunden", h)?;
         schritt.rollback()?;
         alle.insert(konto_id.to_string(), json!(zustaende));
+        alle_abruf.insert(konto_id.to_string(), json!(abruf));
     }
-    Ok(Value::Object(alle))
+    Ok((Value::Object(alle), Value::Object(alle_abruf)))
 }

@@ -568,6 +568,84 @@ pub fn sitzung_eintragen(h: &Haushalt, g: &Geholt) -> Ergebnis<String> {
     ))
 }
 
+// ── T4: PSD2-Konten in der Karte „Umsätze abrufen“ (Eingang) ─────────────────
+
+/// Ein Konto mit eingeschaltetem PSD2-Dienst, wie es die Karte „Umsätze abrufen“ zeigt.
+/// Abgerufen wird dort; im Seitenpanel des Kontos steht nur die Einrichtung.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct AbrufKonto {
+    pub konto_id: i64,
+    pub name: String,
+    /// z. B. „Beispielbank · über PSD2-Dienst“
+    pub unter: String,
+    /// Kurz für die Pille, z. B. „verbunden“ oder „Zustimmung abgelaufen“.
+    pub zustand: String,
+    /// `gut`, `neutral` oder `achtung`.
+    pub ton: &'static str,
+    /// „Zuletzt abgerufen am …“ oder was noch fehlt.
+    pub zuletzt: String,
+    /// Fertiger Satz zum Kontostand laut Bank beim letzten Abruf, mit Vergleich.
+    pub saldo_satz: Option<String>,
+    pub saldo_stimmt: Option<bool>,
+    /// Der Abruf ist möglich. Sonst führt „→“ zur Einrichtung im Konto.
+    pub abrufbar: bool,
+}
+
+/// Alle aktiven Konten mit eingeschaltetem PSD2-Dienst, in Kontenreihenfolge.
+pub fn abruf_konten(h: &Haushalt, heute: Tag) -> Ergebnis<Vec<AbrufKonto>> {
+    let ids: Vec<(i64, String, String)> = h
+        .conn
+        .prepare(
+            "SELECT k.id, k.name, k.bank FROM konto k JOIN psd2_zugang z ON z.konto_id = k.id
+             WHERE k.aktiv = 1 ORDER BY k.sortierung, k.id",
+        )?
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?
+        .collect::<Result<_, _>>()?;
+    let mut konten = Vec::new();
+    for (konto_id, name, bank) in ids {
+        let a = ansicht(h, konto_id, heute)?;
+        let bank = if a.bank.is_empty() {
+            bank
+        } else {
+            a.bank.clone()
+        };
+        let saldo_satz = a.saldo.as_ref().map(|s| match &s.hinweis {
+            None => format!(
+                "{}: {} – stimmt mit dem Haushaltsbuch überein.",
+                s.titel, s.betrag.text
+            ),
+            Some(_) => {
+                let gerechnet = s.gerechnet.as_deref().unwrap_or("einem anderen Stand");
+                format!(
+                    "{}: {}, im Haushaltsbuch {gerechnet}.",
+                    s.titel, s.betrag.text
+                )
+            }
+        });
+        konten.push(AbrufKonto {
+            konto_id,
+            name,
+            unter: [bank.as_str(), "über PSD2-Dienst"]
+                .into_iter()
+                .filter(|t| !t.is_empty())
+                .collect::<Vec<_>>()
+                .join(" · "),
+            zustand: a.zustand.clone(),
+            ton: a.ton,
+            zuletzt: match (&a.zuletzt, a.schritt) {
+                (Some(z), _) => z.clone(),
+                (None, "verbunden") => "Noch nie abgerufen".into(),
+                (None, "abgelaufen") => a.stand.clone(),
+                _ => "Die Einrichtung im Konto ist noch nicht abgeschlossen.".into(),
+            },
+            saldo_stimmt: a.saldo.as_ref().map(|s| s.hinweis.is_none()),
+            saldo_satz,
+            abrufbar: a.abrufbar,
+        });
+    }
+    Ok(konten)
+}
+
 // ── Abrufen ──────────────────────────────────────────────────────────────────
 
 /// Auftrag „Umsätze und Kontostand abrufen“. Bewusst ohne `Debug`.
@@ -865,6 +943,8 @@ pub struct BankSaldo {
     pub titel: String,
     /// Steht da, wenn das Programm für diesen Tag einen anderen Stand rechnet.
     pub hinweis: Option<String>,
+    /// T4: der Stand, den das Programm für diesen Tag rechnet (fertiger Text), wenn er abweicht.
+    pub gerechnet: Option<String>,
 }
 
 /// Alles für den Abschnitt „PSD2-Dienst“ im Seitenpanel eines Kontos – fertige Texte.
@@ -1010,6 +1090,7 @@ pub fn ansicht(h: &Haushalt, konto_id: i64, heute: Tag) -> Ergebnis<Psd2Ansicht>
                     ..BetragAnzeige::from(betrag)
                 },
                 titel: format!("Kontostand laut Bank am {}", datum::anzeigen(tag)),
+                gerechnet: (gerechnet.cent != betrag.als_cent()).then(|| gerechnet.text.clone()),
                 hinweis: (gerechnet.cent != betrag.als_cent()).then(|| {
                     format!(
                         "Das Programm rechnet für diesen Tag mit {}. Der Unterschied klärt sich meist mit dem nächsten Kontoauszug (noch nicht gebuchte oder fehlende Umsätze).",

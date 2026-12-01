@@ -258,7 +258,8 @@ fn privat(
                 p.position.clone()
             },
             unter: p.formular.clone(),
-            betrag: Cent::new(p.summe_cent).into(),
+            // T4: der fertige Text der Steuermappe – „fehlt“, wenn kein Fall der Position zählt.
+            betrag: p.summe.clone(),
             kennzahl: Some(crate::steuermappe::summen::schluessel(
                 person_id, jahr, &p.art,
             )),
@@ -272,11 +273,7 @@ fn privat(
                     text: e.text.clone(),
                     betrag: match &e.betrag {
                         Some(b) => b.clone(),
-                        None => BetragAnzeige {
-                            cent: 0,
-                            text: "fehlt".into(),
-                            negativ: false,
-                        },
+                        None => crate::steuermappe::summen::betrag_fehlt(),
                     },
                 })
                 .collect(),
@@ -895,6 +892,15 @@ pub fn ansicht(h: &Haushalt, jahr: Option<i32>, heute: Tag) -> Ergebnis<Uebergab
 
 // ── Export ───────────────────────────────────────────────────────────────────
 
+/// T4: Ein fehlender zählender Betrag steht auch in der Tabelle als „fehlt“, nicht als 0,00.
+fn csv_betrag_oder_fehlt(b: &BetragAnzeige) -> String {
+    if *b == crate::steuermappe::summen::betrag_fehlt() {
+        b.text.clone()
+    } else {
+        csv_betrag(b.cent)
+    }
+}
+
 /// Betrag für Tabellen: `1234,56` ohne Tausenderpunkt und Eurozeichen, Minus als `-`.
 pub fn csv_betrag(cent: i64) -> String {
     let abs = cent.unsigned_abs();
@@ -941,7 +947,7 @@ pub fn tabellen(h: &Haushalt, jahr: i32, heute: Tag) -> Ergebnis<Vec<(String, Ve
                 a.titel.clone(),
                 x.unter.clone(),
                 x.text.clone(),
-                csv_betrag(x.betrag.cent),
+                csv_betrag_oder_fehlt(&x.betrag),
                 x.status_text.clone(),
             ]);
         }
@@ -988,7 +994,7 @@ pub fn tabellen(h: &Haushalt, jahr: i32, heute: Tag) -> Ergebnis<Vec<(String, Ve
                     x.text.clone(),
                     e.datum.clone(),
                     e.text.clone(),
-                    csv_betrag(e.betrag.cent),
+                    csv_betrag_oder_fehlt(&e.betrag),
                 ]);
             }
         }
@@ -998,7 +1004,7 @@ pub fn tabellen(h: &Haushalt, jahr: i32, heute: Tag) -> Ergebnis<Vec<(String, Ve
                 liste.push(vec![
                     x.unter.clone(),
                     x.text.clone(),
-                    csv_betrag(x.betrag.cent),
+                    csv_betrag_oder_fehlt(&x.betrag),
                     x.status_text.clone(),
                 ]);
             }

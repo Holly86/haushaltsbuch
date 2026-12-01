@@ -920,3 +920,88 @@ fn energie_eingaben_werden_geprueft() {
         .is_err()
     );
 }
+
+/// T4: Betriebe, Rechnungen der Betriebe, Steuerfälle und Nebenkostenabrechnungen – mit dem
+/// Sprung, den die Bereiche lesen (Seite, Reiter, Id).
+#[test]
+fn t4_suche_findet_betriebe_rechnungen_steuerfaelle_und_nebenkosten() {
+    let (_d, h) = haushalt();
+    let finde = |text: &str, gruppe: &str| {
+        suche::suchen(&h, text)
+            .unwrap()
+            .gruppen
+            .into_iter()
+            .find(|g| g.titel == gruppe)
+            .unwrap_or_else(|| panic!("Gruppe {gruppe} fehlt bei „{text}“"))
+            .treffer
+    };
+    let ziel = |t: &suche::Treffer| (t.seite.clone(), t.reiter.clone().unwrap_or_default());
+
+    // Betrieb über Name und über Tätigkeit (mit Umlaut).
+    let b = finde("Grafikdesign", "Betriebe");
+    assert_eq!(b[0].titel, "Grafikdesign");
+    assert_eq!(b[0].unter, "Gestaltung und Kurse · Betrieb von Lena");
+    assert_eq!(ziel(&b[0]), ("steuern".into(), "betriebe".into()));
+    let b = finde("Porträts", "Betriebe");
+    assert_eq!(b[0].titel, "Fotografie");
+    let betrieb_foto = b[0].id;
+
+    // Rechnung über Partner, über die Nummer (auch ohne Trennzeichen) und über den Betrag.
+    let r = finde("Nordlicht", "Rechnungen");
+    assert_eq!(r[0].titel, "Agentur Nordlicht · RE-2026-014");
+    assert_eq!(
+        r[0].unter,
+        "Rechnung an Kunden · Grafikdesign · 16.11.2026 · offen"
+    );
+    assert_eq!(r[0].betrag.as_ref().unwrap().text, "1.190,00 €");
+    assert_eq!(finde("re2026014", "Rechnungen").len(), 1);
+    assert_eq!(
+        finde("RE-2026-011", "Rechnungen")[0].titel,
+        "Beispiel GmbH · RE-2026-011"
+    );
+    let r = finde("Sportverein 280", "Rechnungen");
+    assert_eq!(ziel(&r[0]), ("steuern".into(), "betriebe".into()));
+    assert_eq!(r[0].id, betrieb_foto, "Sprung zum Betrieb der Rechnung");
+
+    // Steuerfall über Aussteller und über die Beschreibung.
+    let f = finde("Elektro Brandt", "Steuerfälle");
+    assert_eq!(f[0].titel, "Elektro Brandt GmbH");
+    assert_eq!(
+        f[0].unter,
+        "Handwerkerleistungen · Steuermappe Tom 2026 · Austausch Sicherungskasten"
+    );
+    assert_eq!(ziel(&f[0]), ("steuern".into(), "steuermappe".into()));
+    assert!(f[0].id.is_some());
+    // Auch über den Rechnungsbetrag, wenn nur ein Teil zählt.
+    assert_eq!(finde("480", "Steuerfälle")[0].titel, "Elektro Brandt GmbH");
+    let f = finde("Sommerfest", "Steuerfälle");
+    assert_eq!(f[0].titel, "Tierheim Beispielstadt e. V.");
+    // Fehlt der zählende Betrag, zeigt der Treffer keinen – auch nicht 0,00 €.
+    let f = finde("Schornsteinfeger", "Steuerfälle");
+    assert_eq!(f[0].betrag, None);
+
+    // Nebenkostenabrechnung über Vermieter und über den Zeitraum.
+    let n = finde("Musterwohnen", "Nebenkostenabrechnungen");
+    assert_eq!(n[0].titel, "Musterwohnen GmbH");
+    assert!(
+        n[0].unter
+            .starts_with("Nebenkostenabrechnung · 01.01.2025 – 31.12.2025")
+    );
+    assert_eq!(ziel(&n[0]), ("besitz".into(), "nebenkosten".into()));
+    assert_eq!(
+        finde("Nebenkostenabrechnung 2025", "Nebenkostenabrechnungen").len(),
+        1
+    );
+    assert_eq!(finde("31.12.2025", "Nebenkostenabrechnungen").len(), 1);
+
+    // Die Vorschau im Browser kennt dieselben Gruppen.
+    let index = suche::vorschau_index(&h).unwrap();
+    for gruppe in [
+        "Betriebe",
+        "Rechnungen",
+        "Steuerfälle",
+        "Nebenkostenabrechnungen",
+    ] {
+        assert!(index.iter().any(|e| e.gruppe == gruppe), "{gruppe}");
+    }
+}

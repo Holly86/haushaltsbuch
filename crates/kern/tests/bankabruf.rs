@@ -73,6 +73,8 @@ struct Szenario {
     zwei_teile: bool,
     pin_fehler: &'static str,
     saldo: i64,
+    /// T4: Inhalt von „Challenge HHD_UC“ (photoTAN-Bild oder Flickercode), wenn eine TAN nötig ist.
+    hhd_uc: Option<Vec<u8>>,
 }
 
 impl Default for Szenario {
@@ -90,6 +92,7 @@ impl Default for Szenario {
             zwei_teile: false,
             pin_fehler: "9942",
             saldo: SALDO,
+            hhd_uc: None,
         }
     }
 }
@@ -301,20 +304,20 @@ impl Bank {
                                     .cloned();
                                 stand.offen = Some(("AUFTRAG-7".into(), auftrag));
                                 stand.abfragen = 0;
-                                a.daten.push(Segment::neu(
-                                    "HITAN",
-                                    7,
-                                    vec![
-                                        de("4"),
-                                        leer(),
-                                        de("AUFTRAG-7"),
-                                        de(if entkoppelt {
-                                            "Bitte den Abruf in der App bestätigen."
-                                        } else {
-                                            "Bitte die TAN aus der SMS eingeben.<br>Auftrag: Umsätze abrufen"
-                                        }),
-                                    ],
-                                ));
+                                let mut felder = vec![
+                                    de("4"),
+                                    leer(),
+                                    de("AUFTRAG-7"),
+                                    de(if entkoppelt {
+                                        "Bitte den Abruf in der App bestätigen."
+                                    } else {
+                                        "Bitte die TAN aus der SMS eingeben.<br>Auftrag: Umsätze abrufen"
+                                    }),
+                                ];
+                                if let Some(hhd) = &sz.hhd_uc {
+                                    felder.push(vec![Wert::Binaer(hhd.clone())]);
+                                }
+                                a.daten.push(Segment::neu("HITAN", 7, felder));
                                 a.meldungen.push(hirms(
                                     n,
                                     vec![if entkoppelt {
@@ -957,6 +960,88 @@ fn tan_noetig_manuelle_eingabe() {
     let text = ergebnis.unwrap_err().to_string();
     assert!(text.contains("TAN stimmt nicht"), "{text}");
     assert_eq!(anzahl_umsaetze(&p), 0);
+}
+
+/// „Challenge HHD_UC“ einer photoTAN: Länge und Medientyp, Länge und Bild.
+fn matrixcode(medientyp: &str, bild: &[u8]) -> Vec<u8> {
+    let mut d = (medientyp.len() as u16).to_be_bytes().to_vec();
+    d.extend_from_slice(medientyp.as_bytes());
+    d.extend_from_slice(&(bild.len() as u16).to_be_bytes());
+    d.extend_from_slice(bild);
+    d
+}
+
+/// T4: Die Bank schickt zur TAN eine Grafik (photoTAN, QR-Code). Sie kommt geprüft als Bild im
+/// TAN-Dialog an; der Abruf läuft danach wie mit jeder TAN.
+#[test]
+fn tan_grafik_der_bank_kommt_als_geprueftes_bild() {
+    // Erfundenes Bild mit binären Sonderzeichen (auch ' + : ? @), wie sie in echten Bildern stehen.
+    let mut png = b"\x89PNG\r\n\x1a\n".to_vec();
+    png.extend_from_slice(b"\x00\x01'+:?@\xff erfundene Bilddaten");
+    let p = probe(Szenario {
+        tan_bei_anmeldung: true,
+        hhd_uc: Some(matrixcode("image/png", &png)),
+        ..Szenario::default()
+    });
+    let (bericht, fragen) = abrufen(&p, PIN, TAN);
+    assert_eq!(bericht.unwrap().konten[0].neu, 3);
+    let bild = fragen[0].bild.as_ref().expect("Bild im TAN-Dialog");
+    assert_eq!(bild.medientyp, "image/png");
+    assert_eq!(
+        kern::bankabruf::nachricht::base64_lesen(bild.base64.as_bytes()).unwrap(),
+        png
+    );
+    assert_eq!(fragen[0].hinweis, None);
+    assert!(fragen[0].text.starts_with("Bitte die TAN"));
+    // So bekommt es die Oberfläche.
+    let auftrag = bankabruf::auftrag_lesen(&p.h, HEUTE, p.konto, false).unwrap();
+    let Schritt::Frage(laufend, frage) =
+        bankabruf::starten(auftrag, Geheim::neu(PIN.into())).unwrap()
+    else {
+        panic!("TAN nötig");
+    };
+    let json = serde_json::to_value(bankabruf::AbrufSchritt::frage(&laufend.kopf, &frage)).unwrap();
+    assert_eq!(json["bild"]["medientyp"], "image/png");
+    assert_eq!(json["bild"]["base64"], bild.base64.as_str());
+    laufend.abbrechen();
+    nur_lesend_und_ohne_pin(&p);
+
+    // Angeblich PNG, in Wahrheit etwas anderes: kein Bild, ehrlicher Satz.
+    let p = probe(Szenario {
+        tan_bei_anmeldung: true,
+        hhd_uc: Some(matrixcode("image/png", b"<svg onload='x'/>")),
+        ..Szenario::default()
+    });
+    let (_, fragen) = abrufen(&p, PIN, TAN);
+    assert!(fragen[0].bild.is_none());
+    assert!(
+        fragen[0]
+            .hinweis
+            .as_deref()
+            .unwrap()
+            .contains("nicht anzeigen")
+    );
+}
+
+/// T4: chipTAN mit Flickercode zeigt das Programm nicht – es sagt das, statt nichts zu zeigen.
+#[test]
+fn tan_flickercode_wird_ehrlich_nicht_gezeigt() {
+    let p = probe(Szenario {
+        tan_bei_anmeldung: true,
+        hhd_uc: Some(b"0388A01239230124622DE00123456780000001".to_vec()),
+        ..Szenario::default()
+    });
+    let (bericht, fragen) = abrufen(&p, PIN, TAN);
+    assert!(fragen[0].bild.is_none());
+    let hinweis = fragen[0].hinweis.as_deref().unwrap();
+    assert!(
+        hinweis.starts_with(
+            "Dieses Verfahren zeigt das Programm noch nicht – bitte ein anderes TAN-Verfahren wählen"
+        ),
+        "{hinweis}"
+    );
+    // Wer die TAN trotzdem hat (Gerät mit Handeingabe), kann sie eingeben.
+    assert_eq!(bericht.unwrap().konten[0].neu, 3);
 }
 
 #[test]
