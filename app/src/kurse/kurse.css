@@ -1,0 +1,126 @@
+/* T4 · Fremdwährung und Kurse: Abschnitt „In Euro“ im Seitenpanel eines Kontos (Geld › Konten).
+   Nur Variablen aus stil/farben-und-masse.css; allgemeine Bausteine kommen aus oberflaeche.css. */
+
+.kurse {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 6px;
+  padding-bottom: 14px;
+  border-top: 1px solid var(--rand-innen);
+}
+
+/* Titel und Rechenweg bringen ihren Seitenabstand mit; alles andere bekommt ihn hier. */
+.kurse > :not(.abschnitt-titel):not(.rechenweg) {
+  margin-left: 18px;
+  margin-right: 18px;
+}
+
+.kurse__formular .abschnitt-titel {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.kurse__kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.kurse__wert {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kurse__hinweis,
+.kurse__erklaerung {
+  margin-top: 0;
+  margin-bottom: 0;
+  font-size: 13px;
+  color: var(--text-leise);
+}
+
+.kurse__liste {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.kurse__zeile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: center;
+  padding: 8px 0;
+  border-top: 1px solid var(--rand-innen);
+}
+
+.kurse__zeile:first-child {
+  border-top: 0;
+}
+
+.kurse__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.kurse__kurs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-weight: 600;
+}
+
+.kurse__unter {
+  font-size: 12px;
+  color: var(--text-leise);
+}
+
+.kurse__knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.kurse__formular {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kurse__paar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.kurse__formular .hinweis {
+  margin: 0;
+}
+
+.kurse > .kurse__liste,
+.kurse > .formular__knoepfe {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+/* Euro-Gegenwert unter dem Stand in der Kontenliste. */
+.kurse-gegenwert {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-leise);
+}
+
+.kurse-summe-hinweis {
+  font-weight: 400;
+}

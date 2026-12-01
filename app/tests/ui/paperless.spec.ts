@@ -191,10 +191,11 @@ test('PSD2: Schritt für Schritt bis zum Abruf, Kennung und Schlüssel bleiben v
   await expect(psd2.locator('[data-psd2-zustand]')).toHaveText('verbunden');
   await expect(psd2.locator('[data-psd2-gueltig]')).toHaveText('Zustimmung gültig bis 28.02.2027 (noch 90 Tage).');
   await expect(page.locator('body')).not.toContainText(AUSGEDACHT);
-  // Der Kontostand laut Bank ist eine Kennzahl aus dem Kern.
-  await expect(psd2.locator('[data-kennzahl^="psd2_saldo:"]')).toHaveText(/€$/);
-  await psd2.getByRole('button', { name: 'Jetzt abrufen' }).click();
-  await expect(psd2.locator('[data-psd2-meldung]')).toContainText('Vorschau');
+  // T4: Abgerufen wird nur noch an einem Ort – in der Karte „Umsätze abrufen“ im Eingang
+  // (geprüft in kurse.spec.ts). Im Konto steht die Einrichtung und der Sprung dorthin.
+  await expect(psd2.getByRole('button', { name: 'Jetzt abrufen' })).toHaveCount(0);
+  await expect(psd2.locator('[data-psd2-abruf-ort]')).toContainText('Abgerufen wird im Eingang');
+  await expect(psd2.getByRole('button', { name: 'Zum Abruf im Eingang →' })).toBeVisible();
 
   // Die Angaben zur Anwendung gelten für alle Konten: Ein zweites Konto fragt nur noch nach der Bank.
   await page.keyboard.press('Escape');

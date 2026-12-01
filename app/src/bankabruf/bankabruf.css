@@ -151,3 +151,24 @@
 .ba-fenster .fenster__knoepfe {
   gap: 8px;
 }
+
+/* T4: Grafik der Bank für die TAN-App. Immer auf weißem Grund mit Rand, damit sie sich auch im
+   dunklen Design scannen lässt; scharfe Kanten beim Vergrößern. */
+.ba-fenster__grafik {
+  align-self: center;
+  width: min(240px, 100%);
+  height: auto;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid var(--rand-innen);
+  border-radius: 6px;
+  image-rendering: pixelated;
+}
+
+/* T4: Konten über den PSD2-Dienst in derselben Karte. */
+.ba-konto__knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}

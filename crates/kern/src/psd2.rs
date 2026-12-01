@@ -635,7 +635,8 @@ pub fn abruf_konten(h: &Haushalt, heute: Tag) -> Ergebnis<Vec<AbrufKonto>> {
             zuletzt: match (&a.zuletzt, a.schritt) {
                 (Some(z), _) => z.clone(),
                 (None, "verbunden") => "Noch nie abgerufen".into(),
-                _ => a.stand.clone(),
+                (None, "abgelaufen") => a.stand.clone(),
+                _ => "Die Einrichtung im Konto ist noch nicht abgeschlossen.".into(),
             },
             saldo_stimmt: a.saldo.as_ref().map(|s| s.hinweis.is_none()),
             saldo_satz,

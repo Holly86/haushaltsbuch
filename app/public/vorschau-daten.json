@@ -29178,6 +29178,3087 @@
       }
     ]
   },
+  "kurse_ansicht": {
+    "erklaerung": "Gerechnet wird mit dem jüngsten Kurs bis zum jeweiligen Tag. Ist er älter als 7 Tage, gilt der Gegenwert als vorläufig. Umgerechnet wird auf ganze Cent (kaufmännisch gerundet).",
+    "heute": "30.11.2026",
+    "konten": [],
+    "nur_lesen": false
+  },
+  "kurse_fremd": {
+    "alt": {
+      "konten": {
+        "konten": [
+          {
+            "aktualitaet": "Nachweis bis 27.11.",
+            "art": "Girokonto",
+            "bank": "Sparkasse",
+            "id": 1,
+            "name": "Gemeinschaftskonto",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 165520,
+                  "negativ": false,
+                  "text": "1.655,20 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 52917,
+                  "negativ": false,
+                  "text": "529,17 €"
+                },
+                "text": "33 Umsätze bis 30.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": -480,
+                  "negativ": true,
+                  "text": "−4,80 €"
+                },
+                "text": "davon vorgemerkt (schon enthalten)"
+              }
+            ],
+            "stand": {
+              "cent": 218437,
+              "negativ": false,
+              "text": "2.184,37 €"
+            },
+            "stand_schluessel": "kontostand:1",
+            "zugang": "FinTS direkt",
+            "zustand": "gut"
+          },
+          {
+            "aktualitaet": "Nachweis bis 27.11.",
+            "art": "Girokonto",
+            "bank": "DKB",
+            "id": 2,
+            "name": "Girokonto Tom",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 48895,
+                  "negativ": false,
+                  "text": "488,95 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 12345,
+                  "negativ": false,
+                  "text": "123,45 €"
+                },
+                "text": "18 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": 61240,
+              "negativ": false,
+              "text": "612,40 €"
+            },
+            "stand_schluessel": "kontostand:2",
+            "zugang": "FinTS direkt",
+            "zustand": "gut"
+          },
+          {
+            "aktualitaet": "vorläufig · Nachweis bis 31.10.",
+            "art": "Girokonto",
+            "bank": "Commerzbank",
+            "id": 3,
+            "name": "Girokonto Lena",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 90240,
+                  "negativ": false,
+                  "text": "902,40 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 14375,
+                  "negativ": false,
+                  "text": "143,75 €"
+                },
+                "text": "10 Umsätze bis 30.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": -6240,
+                  "negativ": true,
+                  "text": "−62,40 €"
+                },
+                "text": "davon vorgemerkt (schon enthalten)"
+              }
+            ],
+            "stand": {
+              "cent": 104615,
+              "negativ": false,
+              "text": "1.046,15 €"
+            },
+            "stand_schluessel": "kontostand:3",
+            "zugang": "FinTS direkt",
+            "zustand": "achtung"
+          },
+          {
+            "aktualitaet": "Nachweis bis 27.11.",
+            "art": "Tagesgeld",
+            "bank": "Openbank",
+            "id": 4,
+            "name": "Tagesgeld",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 376500,
+                  "negativ": false,
+                  "text": "3.765,00 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 73500,
+                  "negativ": false,
+                  "text": "735,00 €"
+                },
+                "text": "3 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": 450000,
+              "negativ": false,
+              "text": "4.500,00 €"
+            },
+            "stand_schluessel": "kontostand:4",
+            "zugang": "PSD2-Dienst",
+            "zustand": "gut"
+          },
+          {
+            "aktualitaet": "Nachweis bis 20.11.",
+            "art": "Kreditkarte",
+            "bank": "Consors Finanz",
+            "id": 5,
+            "name": "Kreditkarte",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": -40218,
+                  "negativ": true,
+                  "text": "−402,18 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 8396,
+                  "negativ": false,
+                  "text": "83,96 €"
+                },
+                "text": "8 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": -31822,
+              "negativ": true,
+              "text": "−318,22 €"
+            },
+            "stand_schluessel": "kontostand:5",
+            "zugang": "Import aus App (CSV)",
+            "zustand": "gut"
+          },
+          {
+            "aktualitaet": "von Hand geführt",
+            "art": "Bargeld",
+            "bank": "Kasse zu Hause",
+            "id": 6,
+            "name": "Bargeld",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 12000,
+                  "negativ": false,
+                  "text": "120,00 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": -3350,
+                  "negativ": true,
+                  "text": "−33,50 €"
+                },
+                "text": "14 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": 8650,
+              "negativ": false,
+              "text": "86,50 €"
+            },
+            "stand_schluessel": "kontostand:6",
+            "zugang": "von Hand",
+            "zustand": "neutral"
+          },
+          {
+            "aktualitaet": "von Hand geführt",
+            "art": "Girokonto",
+            "bank": "Beispielbank",
+            "id": 7,
+            "name": "Reisekonto US-Dollar",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 25000,
+                  "negativ": false,
+                  "text": "250,00 USD"
+                },
+                "text": "Anfangssaldo am 01.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 0,
+                  "negativ": false,
+                  "text": "0,00 USD"
+                },
+                "text": "0 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": 25000,
+              "negativ": false,
+              "text": "250,00 USD"
+            },
+            "stand_schluessel": "kontostand:7",
+            "zugang": "von Hand",
+            "zustand": "neutral"
+          }
+        ],
+        "summe": {
+          "betrag": {
+            "cent": 833995,
+            "negativ": false,
+            "text": "8.339,95 €"
+          },
+          "rechenweg": [
+            {
+              "betrag": {
+                "cent": 218437,
+                "negativ": false,
+                "text": "2.184,37 €"
+              },
+              "text": "Gemeinschaftskonto"
+            },
+            {
+              "betrag": {
+                "cent": 61240,
+                "negativ": false,
+                "text": "612,40 €"
+              },
+              "text": "Girokonto Tom"
+            },
+            {
+              "betrag": {
+                "cent": 104615,
+                "negativ": false,
+                "text": "1.046,15 €"
+              },
+              "text": "Girokonto Lena"
+            },
+            {
+              "betrag": {
+                "cent": 450000,
+                "negativ": false,
+                "text": "4.500,00 €"
+              },
+              "text": "Tagesgeld"
+            },
+            {
+              "betrag": {
+                "cent": -31822,
+                "negativ": true,
+                "text": "−318,22 €"
+              },
+              "text": "Kreditkarte"
+            },
+            {
+              "betrag": {
+                "cent": 8650,
+                "negativ": false,
+                "text": "86,50 €"
+              },
+              "text": "Bargeld"
+            },
+            {
+              "betrag": {
+                "cent": 22875,
+                "negativ": false,
+                "text": "228,75 €"
+              },
+              "text": "Reisekonto US-Dollar: 250,00 USD × 0,9150 € (Kurs vom 10.11.2026, EZB-Referenzkurs) – vorläufig"
+            }
+          ],
+          "schluessel": "auf_allen_konten",
+          "titel": "Auf allen Konten",
+          "untertitel": "vorläufig: Kurs für USD vom 10.11.2026 ist älter als 7 Tage · mit 1 Konto in USD (umgerechnet)"
+        }
+      },
+      "kurse": {
+        "erklaerung": "Gerechnet wird mit dem jüngsten Kurs bis zum jeweiligen Tag. Ist er älter als 7 Tage, gilt der Gegenwert als vorläufig. Umgerechnet wird auf ganze Cent (kaufmännisch gerundet).",
+        "heute": "30.11.2026",
+        "konten": [
+          {
+            "gegenwert": {
+              "betrag": {
+                "cent": 22875,
+                "negativ": false,
+                "text": "228,75 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 25000,
+                    "negativ": false,
+                    "text": "250,00 USD"
+                  },
+                  "text": "Stand am 30.11.2026 in USD"
+                },
+                {
+                  "betrag": {
+                    "cent": 22875,
+                    "negativ": false,
+                    "text": "228,75 €"
+                  },
+                  "text": "umgerechnet mit 1 USD = 0,9150 € (Kurs vom 10.11.2026, EZB-Referenzkurs), auf ganze Cent gerundet"
+                }
+              ],
+              "schluessel": "gegenwert:7",
+              "titel": "Reisekonto US-Dollar in Euro",
+              "untertitel": "vorläufig: Kurs für USD vom 10.11.2026 ist älter als 7 Tage"
+            },
+            "hinweis": "Der Kurs ist älter als 7 Tage. Der Gegenwert zählt in „Auf allen Konten“ mit, gilt aber als vorläufig, bis ein neuerer Kurs eingetragen ist.",
+            "konto_id": 7,
+            "kurse": [
+              {
+                "buchung_id": null,
+                "eingabe": "",
+                "gilt": true,
+                "herkunft": "von Hand eingetragen",
+                "id": 1,
+                "kurs": "1 USD = 0,9150 €",
+                "loeschbar": true,
+                "quelle": "EZB-Referenzkurs",
+                "tag": "10.11.2026"
+              }
+            ],
+            "name": "Reisekonto US-Dollar",
+            "ton": "achtung",
+            "vorlaeufig": true,
+            "waehrung": "USD",
+            "zustand": "vorläufig · Kurs vom 10.11.2026"
+          }
+        ],
+        "nur_lesen": false
+      },
+      "start": {
+        "datenstand": "1 Konto vorläufig",
+        "datum": "Montag, 30.11.2026",
+        "haushalt": "Beispielhaushalt",
+        "kennzahlen": [
+          {
+            "betrag": {
+              "cent": 833995,
+              "negativ": false,
+              "text": "8.339,95 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 218437,
+                  "negativ": false,
+                  "text": "2.184,37 €"
+                },
+                "text": "Gemeinschaftskonto"
+              },
+              {
+                "betrag": {
+                  "cent": 61240,
+                  "negativ": false,
+                  "text": "612,40 €"
+                },
+                "text": "Girokonto Tom"
+              },
+              {
+                "betrag": {
+                  "cent": 104615,
+                  "negativ": false,
+                  "text": "1.046,15 €"
+                },
+                "text": "Girokonto Lena"
+              },
+              {
+                "betrag": {
+                  "cent": 450000,
+                  "negativ": false,
+                  "text": "4.500,00 €"
+                },
+                "text": "Tagesgeld"
+              },
+              {
+                "betrag": {
+                  "cent": -31822,
+                  "negativ": true,
+                  "text": "−318,22 €"
+                },
+                "text": "Kreditkarte"
+              },
+              {
+                "betrag": {
+                  "cent": 8650,
+                  "negativ": false,
+                  "text": "86,50 €"
+                },
+                "text": "Bargeld"
+              },
+              {
+                "betrag": {
+                  "cent": 22875,
+                  "negativ": false,
+                  "text": "228,75 €"
+                },
+                "text": "Reisekonto US-Dollar: 250,00 USD × 0,9150 € (Kurs vom 10.11.2026, EZB-Referenzkurs) – vorläufig"
+              }
+            ],
+            "schluessel": "auf_allen_konten",
+            "titel": "Auf allen Konten",
+            "untertitel": "vorläufig: Kurs für USD vom 10.11.2026 ist älter als 7 Tage · mit 1 Konto in USD (umgerechnet)"
+          },
+          {
+            "betrag": {
+              "cent": 65641,
+              "negativ": false,
+              "text": "656,41 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 811120,
+                  "negativ": false,
+                  "text": "8.111,20 €"
+                },
+                "text": "Stand heute, 30.11.2026 (Haushaltskonten zusammen)"
+              },
+              {
+                "betrag": {
+                  "cent": -275199,
+                  "negativ": true,
+                  "text": "−2.751,99 €"
+                },
+                "text": "Geplante und geschätzte Ausgaben bis 14.12.2026"
+              },
+              {
+                "betrag": {
+                  "cent": -41280,
+                  "negativ": true,
+                  "text": "−412,80 €"
+                },
+                "text": "zweckgebunden: Kfz-Versicherung"
+              },
+              {
+                "betrag": {
+                  "cent": -75000,
+                  "negativ": true,
+                  "text": "−750,00 €"
+                },
+                "text": "zweckgebunden: Urlaub Sommer 2027"
+              },
+              {
+                "betrag": {
+                  "cent": -210000,
+                  "negativ": true,
+                  "text": "−2.100,00 €"
+                },
+                "text": "zweckgebunden: Notgroschen"
+              },
+              {
+                "betrag": {
+                  "cent": -44000,
+                  "negativ": true,
+                  "text": "−440,00 €"
+                },
+                "text": "zweckgebunden: Neue Waschmaschine"
+              },
+              {
+                "betrag": {
+                  "cent": -100000,
+                  "negativ": true,
+                  "text": "−1.000,00 €"
+                },
+                "text": "Mindestreserve"
+              }
+            ],
+            "schluessel": "frei_bis_eingang",
+            "titel": "Frei bis zum nächsten Eingang",
+            "untertitel": "bis Gehalt Lena am 15.12. · am wenigsten frei am 14.12."
+          }
+        ],
+        "konten": [
+          {
+            "aktualitaet": "Nachweis bis 27.11.",
+            "art": "Girokonto",
+            "bank": "Sparkasse",
+            "id": 1,
+            "name": "Gemeinschaftskonto",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 165520,
+                  "negativ": false,
+                  "text": "1.655,20 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 52917,
+                  "negativ": false,
+                  "text": "529,17 €"
+                },
+                "text": "33 Umsätze bis 30.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": -480,
+                  "negativ": true,
+                  "text": "−4,80 €"
+                },
+                "text": "davon vorgemerkt (schon enthalten)"
+              }
+            ],
+            "stand": {
+              "cent": 218437,
+              "negativ": false,
+              "text": "2.184,37 €"
+            },
+            "stand_schluessel": "kontostand:1",
+            "zugang": "FinTS direkt",
+            "zustand": "gut"
+          },
+          {
+            "aktualitaet": "Nachweis bis 27.11.",
+            "art": "Girokonto",
+            "bank": "DKB",
+            "id": 2,
+            "name": "Girokonto Tom",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 48895,
+                  "negativ": false,
+                  "text": "488,95 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 12345,
+                  "negativ": false,
+                  "text": "123,45 €"
+                },
+                "text": "18 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": 61240,
+              "negativ": false,
+              "text": "612,40 €"
+            },
+            "stand_schluessel": "kontostand:2",
+            "zugang": "FinTS direkt",
+            "zustand": "gut"
+          },
+          {
+            "aktualitaet": "vorläufig · Nachweis bis 31.10.",
+            "art": "Girokonto",
+            "bank": "Commerzbank",
+            "id": 3,
+            "name": "Girokonto Lena",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 90240,
+                  "negativ": false,
+                  "text": "902,40 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 14375,
+                  "negativ": false,
+                  "text": "143,75 €"
+                },
+                "text": "10 Umsätze bis 30.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": -6240,
+                  "negativ": true,
+                  "text": "−62,40 €"
+                },
+                "text": "davon vorgemerkt (schon enthalten)"
+              }
+            ],
+            "stand": {
+              "cent": 104615,
+              "negativ": false,
+              "text": "1.046,15 €"
+            },
+            "stand_schluessel": "kontostand:3",
+            "zugang": "FinTS direkt",
+            "zustand": "achtung"
+          },
+          {
+            "aktualitaet": "Nachweis bis 27.11.",
+            "art": "Tagesgeld",
+            "bank": "Openbank",
+            "id": 4,
+            "name": "Tagesgeld",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 376500,
+                  "negativ": false,
+                  "text": "3.765,00 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 73500,
+                  "negativ": false,
+                  "text": "735,00 €"
+                },
+                "text": "3 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": 450000,
+              "negativ": false,
+              "text": "4.500,00 €"
+            },
+            "stand_schluessel": "kontostand:4",
+            "zugang": "PSD2-Dienst",
+            "zustand": "gut"
+          },
+          {
+            "aktualitaet": "Nachweis bis 20.11.",
+            "art": "Kreditkarte",
+            "bank": "Consors Finanz",
+            "id": 5,
+            "name": "Kreditkarte",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": -40218,
+                  "negativ": true,
+                  "text": "−402,18 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 8396,
+                  "negativ": false,
+                  "text": "83,96 €"
+                },
+                "text": "8 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": -31822,
+              "negativ": true,
+              "text": "−318,22 €"
+            },
+            "stand_schluessel": "kontostand:5",
+            "zugang": "Import aus App (CSV)",
+            "zustand": "gut"
+          },
+          {
+            "aktualitaet": "von Hand geführt",
+            "art": "Bargeld",
+            "bank": "Kasse zu Hause",
+            "id": 6,
+            "name": "Bargeld",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 12000,
+                  "negativ": false,
+                  "text": "120,00 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": -3350,
+                  "negativ": true,
+                  "text": "−33,50 €"
+                },
+                "text": "14 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": 8650,
+              "negativ": false,
+              "text": "86,50 €"
+            },
+            "stand_schluessel": "kontostand:6",
+            "zugang": "von Hand",
+            "zustand": "neutral"
+          },
+          {
+            "aktualitaet": "von Hand geführt",
+            "art": "Girokonto",
+            "bank": "Beispielbank",
+            "id": 7,
+            "name": "Reisekonto US-Dollar",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 25000,
+                  "negativ": false,
+                  "text": "250,00 USD"
+                },
+                "text": "Anfangssaldo am 01.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 0,
+                  "negativ": false,
+                  "text": "0,00 USD"
+                },
+                "text": "0 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": 25000,
+              "negativ": false,
+              "text": "250,00 USD"
+            },
+            "stand_schluessel": "kontostand:7",
+            "zugang": "von Hand",
+            "zustand": "neutral"
+          }
+        ]
+      }
+    },
+    "mit": {
+      "konten": {
+        "konten": [
+          {
+            "aktualitaet": "Nachweis bis 27.11.",
+            "art": "Girokonto",
+            "bank": "Sparkasse",
+            "id": 1,
+            "name": "Gemeinschaftskonto",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 165520,
+                  "negativ": false,
+                  "text": "1.655,20 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 52917,
+                  "negativ": false,
+                  "text": "529,17 €"
+                },
+                "text": "33 Umsätze bis 30.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": -480,
+                  "negativ": true,
+                  "text": "−4,80 €"
+                },
+                "text": "davon vorgemerkt (schon enthalten)"
+              }
+            ],
+            "stand": {
+              "cent": 218437,
+              "negativ": false,
+              "text": "2.184,37 €"
+            },
+            "stand_schluessel": "kontostand:1",
+            "zugang": "FinTS direkt",
+            "zustand": "gut"
+          },
+          {
+            "aktualitaet": "Nachweis bis 27.11.",
+            "art": "Girokonto",
+            "bank": "DKB",
+            "id": 2,
+            "name": "Girokonto Tom",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 48895,
+                  "negativ": false,
+                  "text": "488,95 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 12345,
+                  "negativ": false,
+                  "text": "123,45 €"
+                },
+                "text": "18 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": 61240,
+              "negativ": false,
+              "text": "612,40 €"
+            },
+            "stand_schluessel": "kontostand:2",
+            "zugang": "FinTS direkt",
+            "zustand": "gut"
+          },
+          {
+            "aktualitaet": "vorläufig · Nachweis bis 31.10.",
+            "art": "Girokonto",
+            "bank": "Commerzbank",
+            "id": 3,
+            "name": "Girokonto Lena",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 90240,
+                  "negativ": false,
+                  "text": "902,40 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 14375,
+                  "negativ": false,
+                  "text": "143,75 €"
+                },
+                "text": "10 Umsätze bis 30.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": -6240,
+                  "negativ": true,
+                  "text": "−62,40 €"
+                },
+                "text": "davon vorgemerkt (schon enthalten)"
+              }
+            ],
+            "stand": {
+              "cent": 104615,
+              "negativ": false,
+              "text": "1.046,15 €"
+            },
+            "stand_schluessel": "kontostand:3",
+            "zugang": "FinTS direkt",
+            "zustand": "achtung"
+          },
+          {
+            "aktualitaet": "Nachweis bis 27.11.",
+            "art": "Tagesgeld",
+            "bank": "Openbank",
+            "id": 4,
+            "name": "Tagesgeld",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 376500,
+                  "negativ": false,
+                  "text": "3.765,00 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 73500,
+                  "negativ": false,
+                  "text": "735,00 €"
+                },
+                "text": "3 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": 450000,
+              "negativ": false,
+              "text": "4.500,00 €"
+            },
+            "stand_schluessel": "kontostand:4",
+            "zugang": "PSD2-Dienst",
+            "zustand": "gut"
+          },
+          {
+            "aktualitaet": "Nachweis bis 20.11.",
+            "art": "Kreditkarte",
+            "bank": "Consors Finanz",
+            "id": 5,
+            "name": "Kreditkarte",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": -40218,
+                  "negativ": true,
+                  "text": "−402,18 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 8396,
+                  "negativ": false,
+                  "text": "83,96 €"
+                },
+                "text": "8 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": -31822,
+              "negativ": true,
+              "text": "−318,22 €"
+            },
+            "stand_schluessel": "kontostand:5",
+            "zugang": "Import aus App (CSV)",
+            "zustand": "gut"
+          },
+          {
+            "aktualitaet": "von Hand geführt",
+            "art": "Bargeld",
+            "bank": "Kasse zu Hause",
+            "id": 6,
+            "name": "Bargeld",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 12000,
+                  "negativ": false,
+                  "text": "120,00 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": -3350,
+                  "negativ": true,
+                  "text": "−33,50 €"
+                },
+                "text": "14 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": 8650,
+              "negativ": false,
+              "text": "86,50 €"
+            },
+            "stand_schluessel": "kontostand:6",
+            "zugang": "von Hand",
+            "zustand": "neutral"
+          },
+          {
+            "aktualitaet": "von Hand geführt",
+            "art": "Girokonto",
+            "bank": "Beispielbank",
+            "id": 7,
+            "name": "Reisekonto US-Dollar",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 25000,
+                  "negativ": false,
+                  "text": "250,00 USD"
+                },
+                "text": "Anfangssaldo am 01.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 0,
+                  "negativ": false,
+                  "text": "0,00 USD"
+                },
+                "text": "0 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": 25000,
+              "negativ": false,
+              "text": "250,00 USD"
+            },
+            "stand_schluessel": "kontostand:7",
+            "zugang": "von Hand",
+            "zustand": "neutral"
+          }
+        ],
+        "summe": {
+          "betrag": {
+            "cent": 834119,
+            "negativ": false,
+            "text": "8.341,19 €"
+          },
+          "rechenweg": [
+            {
+              "betrag": {
+                "cent": 218437,
+                "negativ": false,
+                "text": "2.184,37 €"
+              },
+              "text": "Gemeinschaftskonto"
+            },
+            {
+              "betrag": {
+                "cent": 61240,
+                "negativ": false,
+                "text": "612,40 €"
+              },
+              "text": "Girokonto Tom"
+            },
+            {
+              "betrag": {
+                "cent": 104615,
+                "negativ": false,
+                "text": "1.046,15 €"
+              },
+              "text": "Girokonto Lena"
+            },
+            {
+              "betrag": {
+                "cent": 450000,
+                "negativ": false,
+                "text": "4.500,00 €"
+              },
+              "text": "Tagesgeld"
+            },
+            {
+              "betrag": {
+                "cent": -31822,
+                "negativ": true,
+                "text": "−318,22 €"
+              },
+              "text": "Kreditkarte"
+            },
+            {
+              "betrag": {
+                "cent": 8650,
+                "negativ": false,
+                "text": "86,50 €"
+              },
+              "text": "Bargeld"
+            },
+            {
+              "betrag": {
+                "cent": 22999,
+                "negativ": false,
+                "text": "229,99 €"
+              },
+              "text": "Reisekonto US-Dollar: 250,00 USD × 0,919963 € (Kurs vom 27.11.2026, EZB-Referenzkurs)"
+            }
+          ],
+          "schluessel": "auf_allen_konten",
+          "titel": "Auf allen Konten",
+          "untertitel": "mit 1 Konto in USD (umgerechnet)"
+        }
+      },
+      "kurse": {
+        "erklaerung": "Gerechnet wird mit dem jüngsten Kurs bis zum jeweiligen Tag. Ist er älter als 7 Tage, gilt der Gegenwert als vorläufig. Umgerechnet wird auf ganze Cent (kaufmännisch gerundet).",
+        "heute": "30.11.2026",
+        "konten": [
+          {
+            "gegenwert": {
+              "betrag": {
+                "cent": 22999,
+                "negativ": false,
+                "text": "229,99 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 25000,
+                    "negativ": false,
+                    "text": "250,00 USD"
+                  },
+                  "text": "Stand am 30.11.2026 in USD"
+                },
+                {
+                  "betrag": {
+                    "cent": 22999,
+                    "negativ": false,
+                    "text": "229,99 €"
+                  },
+                  "text": "umgerechnet mit 1 USD = 0,919963 € (Kurs vom 27.11.2026, EZB-Referenzkurs), auf ganze Cent gerundet"
+                }
+              ],
+              "schluessel": "gegenwert:7",
+              "titel": "Reisekonto US-Dollar in Euro"
+            },
+            "hinweis": "Der Gegenwert zählt in „Auf allen Konten“ mit.",
+            "konto_id": 7,
+            "kurse": [
+              {
+                "buchung_id": null,
+                "eingabe": "1 € = 1,0870 USD",
+                "gilt": true,
+                "herkunft": "von Hand eingetragen",
+                "id": 2,
+                "kurs": "1 USD = 0,919963 €",
+                "loeschbar": true,
+                "quelle": "EZB-Referenzkurs",
+                "tag": "27.11.2026"
+              },
+              {
+                "buchung_id": null,
+                "eingabe": "",
+                "gilt": false,
+                "herkunft": "von Hand eingetragen",
+                "id": 1,
+                "kurs": "1 USD = 0,9150 €",
+                "loeschbar": true,
+                "quelle": "EZB-Referenzkurs",
+                "tag": "10.11.2026"
+              }
+            ],
+            "name": "Reisekonto US-Dollar",
+            "ton": "gut",
+            "vorlaeufig": false,
+            "waehrung": "USD",
+            "zustand": "Kurs vom 27.11.2026"
+          }
+        ],
+        "nur_lesen": false
+      },
+      "start": {
+        "datenstand": "1 Konto vorläufig",
+        "datum": "Montag, 30.11.2026",
+        "haushalt": "Beispielhaushalt",
+        "kennzahlen": [
+          {
+            "betrag": {
+              "cent": 834119,
+              "negativ": false,
+              "text": "8.341,19 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 218437,
+                  "negativ": false,
+                  "text": "2.184,37 €"
+                },
+                "text": "Gemeinschaftskonto"
+              },
+              {
+                "betrag": {
+                  "cent": 61240,
+                  "negativ": false,
+                  "text": "612,40 €"
+                },
+                "text": "Girokonto Tom"
+              },
+              {
+                "betrag": {
+                  "cent": 104615,
+                  "negativ": false,
+                  "text": "1.046,15 €"
+                },
+                "text": "Girokonto Lena"
+              },
+              {
+                "betrag": {
+                  "cent": 450000,
+                  "negativ": false,
+                  "text": "4.500,00 €"
+                },
+                "text": "Tagesgeld"
+              },
+              {
+                "betrag": {
+                  "cent": -31822,
+                  "negativ": true,
+                  "text": "−318,22 €"
+                },
+                "text": "Kreditkarte"
+              },
+              {
+                "betrag": {
+                  "cent": 8650,
+                  "negativ": false,
+                  "text": "86,50 €"
+                },
+                "text": "Bargeld"
+              },
+              {
+                "betrag": {
+                  "cent": 22999,
+                  "negativ": false,
+                  "text": "229,99 €"
+                },
+                "text": "Reisekonto US-Dollar: 250,00 USD × 0,919963 € (Kurs vom 27.11.2026, EZB-Referenzkurs)"
+              }
+            ],
+            "schluessel": "auf_allen_konten",
+            "titel": "Auf allen Konten",
+            "untertitel": "mit 1 Konto in USD (umgerechnet)"
+          },
+          {
+            "betrag": {
+              "cent": 65641,
+              "negativ": false,
+              "text": "656,41 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 811120,
+                  "negativ": false,
+                  "text": "8.111,20 €"
+                },
+                "text": "Stand heute, 30.11.2026 (Haushaltskonten zusammen)"
+              },
+              {
+                "betrag": {
+                  "cent": -275199,
+                  "negativ": true,
+                  "text": "−2.751,99 €"
+                },
+                "text": "Geplante und geschätzte Ausgaben bis 14.12.2026"
+              },
+              {
+                "betrag": {
+                  "cent": -41280,
+                  "negativ": true,
+                  "text": "−412,80 €"
+                },
+                "text": "zweckgebunden: Kfz-Versicherung"
+              },
+              {
+                "betrag": {
+                  "cent": -75000,
+                  "negativ": true,
+                  "text": "−750,00 €"
+                },
+                "text": "zweckgebunden: Urlaub Sommer 2027"
+              },
+              {
+                "betrag": {
+                  "cent": -210000,
+                  "negativ": true,
+                  "text": "−2.100,00 €"
+                },
+                "text": "zweckgebunden: Notgroschen"
+              },
+              {
+                "betrag": {
+                  "cent": -44000,
+                  "negativ": true,
+                  "text": "−440,00 €"
+                },
+                "text": "zweckgebunden: Neue Waschmaschine"
+              },
+              {
+                "betrag": {
+                  "cent": -100000,
+                  "negativ": true,
+                  "text": "−1.000,00 €"
+                },
+                "text": "Mindestreserve"
+              }
+            ],
+            "schluessel": "frei_bis_eingang",
+            "titel": "Frei bis zum nächsten Eingang",
+            "untertitel": "bis Gehalt Lena am 15.12. · am wenigsten frei am 14.12."
+          }
+        ],
+        "konten": [
+          {
+            "aktualitaet": "Nachweis bis 27.11.",
+            "art": "Girokonto",
+            "bank": "Sparkasse",
+            "id": 1,
+            "name": "Gemeinschaftskonto",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 165520,
+                  "negativ": false,
+                  "text": "1.655,20 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 52917,
+                  "negativ": false,
+                  "text": "529,17 €"
+                },
+                "text": "33 Umsätze bis 30.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": -480,
+                  "negativ": true,
+                  "text": "−4,80 €"
+                },
+                "text": "davon vorgemerkt (schon enthalten)"
+              }
+            ],
+            "stand": {
+              "cent": 218437,
+              "negativ": false,
+              "text": "2.184,37 €"
+            },
+            "stand_schluessel": "kontostand:1",
+            "zugang": "FinTS direkt",
+            "zustand": "gut"
+          },
+          {
+            "aktualitaet": "Nachweis bis 27.11.",
+            "art": "Girokonto",
+            "bank": "DKB",
+            "id": 2,
+            "name": "Girokonto Tom",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 48895,
+                  "negativ": false,
+                  "text": "488,95 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 12345,
+                  "negativ": false,
+                  "text": "123,45 €"
+                },
+                "text": "18 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": 61240,
+              "negativ": false,
+              "text": "612,40 €"
+            },
+            "stand_schluessel": "kontostand:2",
+            "zugang": "FinTS direkt",
+            "zustand": "gut"
+          },
+          {
+            "aktualitaet": "vorläufig · Nachweis bis 31.10.",
+            "art": "Girokonto",
+            "bank": "Commerzbank",
+            "id": 3,
+            "name": "Girokonto Lena",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 90240,
+                  "negativ": false,
+                  "text": "902,40 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 14375,
+                  "negativ": false,
+                  "text": "143,75 €"
+                },
+                "text": "10 Umsätze bis 30.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": -6240,
+                  "negativ": true,
+                  "text": "−62,40 €"
+                },
+                "text": "davon vorgemerkt (schon enthalten)"
+              }
+            ],
+            "stand": {
+              "cent": 104615,
+              "negativ": false,
+              "text": "1.046,15 €"
+            },
+            "stand_schluessel": "kontostand:3",
+            "zugang": "FinTS direkt",
+            "zustand": "achtung"
+          },
+          {
+            "aktualitaet": "Nachweis bis 27.11.",
+            "art": "Tagesgeld",
+            "bank": "Openbank",
+            "id": 4,
+            "name": "Tagesgeld",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 376500,
+                  "negativ": false,
+                  "text": "3.765,00 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 73500,
+                  "negativ": false,
+                  "text": "735,00 €"
+                },
+                "text": "3 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": 450000,
+              "negativ": false,
+              "text": "4.500,00 €"
+            },
+            "stand_schluessel": "kontostand:4",
+            "zugang": "PSD2-Dienst",
+            "zustand": "gut"
+          },
+          {
+            "aktualitaet": "Nachweis bis 20.11.",
+            "art": "Kreditkarte",
+            "bank": "Consors Finanz",
+            "id": 5,
+            "name": "Kreditkarte",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": -40218,
+                  "negativ": true,
+                  "text": "−402,18 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 8396,
+                  "negativ": false,
+                  "text": "83,96 €"
+                },
+                "text": "8 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": -31822,
+              "negativ": true,
+              "text": "−318,22 €"
+            },
+            "stand_schluessel": "kontostand:5",
+            "zugang": "Import aus App (CSV)",
+            "zustand": "gut"
+          },
+          {
+            "aktualitaet": "von Hand geführt",
+            "art": "Bargeld",
+            "bank": "Kasse zu Hause",
+            "id": 6,
+            "name": "Bargeld",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 12000,
+                  "negativ": false,
+                  "text": "120,00 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": -3350,
+                  "negativ": true,
+                  "text": "−33,50 €"
+                },
+                "text": "14 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": 8650,
+              "negativ": false,
+              "text": "86,50 €"
+            },
+            "stand_schluessel": "kontostand:6",
+            "zugang": "von Hand",
+            "zustand": "neutral"
+          },
+          {
+            "aktualitaet": "von Hand geführt",
+            "art": "Girokonto",
+            "bank": "Beispielbank",
+            "id": 7,
+            "name": "Reisekonto US-Dollar",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 25000,
+                  "negativ": false,
+                  "text": "250,00 USD"
+                },
+                "text": "Anfangssaldo am 01.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 0,
+                  "negativ": false,
+                  "text": "0,00 USD"
+                },
+                "text": "0 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": 25000,
+              "negativ": false,
+              "text": "250,00 USD"
+            },
+            "stand_schluessel": "kontostand:7",
+            "zugang": "von Hand",
+            "zustand": "neutral"
+          }
+        ]
+      }
+    },
+    "neu": {
+      "konten": {
+        "konten": [
+          {
+            "aktualitaet": "Nachweis bis 27.11.",
+            "art": "Girokonto",
+            "bank": "Sparkasse",
+            "id": 1,
+            "name": "Gemeinschaftskonto",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 165520,
+                  "negativ": false,
+                  "text": "1.655,20 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 52917,
+                  "negativ": false,
+                  "text": "529,17 €"
+                },
+                "text": "33 Umsätze bis 30.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": -480,
+                  "negativ": true,
+                  "text": "−4,80 €"
+                },
+                "text": "davon vorgemerkt (schon enthalten)"
+              }
+            ],
+            "stand": {
+              "cent": 218437,
+              "negativ": false,
+              "text": "2.184,37 €"
+            },
+            "stand_schluessel": "kontostand:1",
+            "zugang": "FinTS direkt",
+            "zustand": "gut"
+          },
+          {
+            "aktualitaet": "Nachweis bis 27.11.",
+            "art": "Girokonto",
+            "bank": "DKB",
+            "id": 2,
+            "name": "Girokonto Tom",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 48895,
+                  "negativ": false,
+                  "text": "488,95 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 12345,
+                  "negativ": false,
+                  "text": "123,45 €"
+                },
+                "text": "18 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": 61240,
+              "negativ": false,
+              "text": "612,40 €"
+            },
+            "stand_schluessel": "kontostand:2",
+            "zugang": "FinTS direkt",
+            "zustand": "gut"
+          },
+          {
+            "aktualitaet": "vorläufig · Nachweis bis 31.10.",
+            "art": "Girokonto",
+            "bank": "Commerzbank",
+            "id": 3,
+            "name": "Girokonto Lena",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 90240,
+                  "negativ": false,
+                  "text": "902,40 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 14375,
+                  "negativ": false,
+                  "text": "143,75 €"
+                },
+                "text": "10 Umsätze bis 30.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": -6240,
+                  "negativ": true,
+                  "text": "−62,40 €"
+                },
+                "text": "davon vorgemerkt (schon enthalten)"
+              }
+            ],
+            "stand": {
+              "cent": 104615,
+              "negativ": false,
+              "text": "1.046,15 €"
+            },
+            "stand_schluessel": "kontostand:3",
+            "zugang": "FinTS direkt",
+            "zustand": "achtung"
+          },
+          {
+            "aktualitaet": "Nachweis bis 27.11.",
+            "art": "Tagesgeld",
+            "bank": "Openbank",
+            "id": 4,
+            "name": "Tagesgeld",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 376500,
+                  "negativ": false,
+                  "text": "3.765,00 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 73500,
+                  "negativ": false,
+                  "text": "735,00 €"
+                },
+                "text": "3 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": 450000,
+              "negativ": false,
+              "text": "4.500,00 €"
+            },
+            "stand_schluessel": "kontostand:4",
+            "zugang": "PSD2-Dienst",
+            "zustand": "gut"
+          },
+          {
+            "aktualitaet": "Nachweis bis 20.11.",
+            "art": "Kreditkarte",
+            "bank": "Consors Finanz",
+            "id": 5,
+            "name": "Kreditkarte",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": -40218,
+                  "negativ": true,
+                  "text": "−402,18 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 8396,
+                  "negativ": false,
+                  "text": "83,96 €"
+                },
+                "text": "8 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": -31822,
+              "negativ": true,
+              "text": "−318,22 €"
+            },
+            "stand_schluessel": "kontostand:5",
+            "zugang": "Import aus App (CSV)",
+            "zustand": "gut"
+          },
+          {
+            "aktualitaet": "von Hand geführt",
+            "art": "Bargeld",
+            "bank": "Kasse zu Hause",
+            "id": 6,
+            "name": "Bargeld",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 12000,
+                  "negativ": false,
+                  "text": "120,00 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": -3350,
+                  "negativ": true,
+                  "text": "−33,50 €"
+                },
+                "text": "14 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": 8650,
+              "negativ": false,
+              "text": "86,50 €"
+            },
+            "stand_schluessel": "kontostand:6",
+            "zugang": "von Hand",
+            "zustand": "neutral"
+          },
+          {
+            "aktualitaet": "von Hand geführt",
+            "art": "Girokonto",
+            "bank": "Beispielbank",
+            "id": 7,
+            "name": "Reisekonto US-Dollar",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 25000,
+                  "negativ": false,
+                  "text": "250,00 USD"
+                },
+                "text": "Anfangssaldo am 01.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 0,
+                  "negativ": false,
+                  "text": "0,00 USD"
+                },
+                "text": "0 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": 25000,
+              "negativ": false,
+              "text": "250,00 USD"
+            },
+            "stand_schluessel": "kontostand:7",
+            "zugang": "von Hand",
+            "zustand": "neutral"
+          }
+        ],
+        "summe": {
+          "betrag": {
+            "cent": 834245,
+            "negativ": false,
+            "text": "8.342,45 €"
+          },
+          "rechenweg": [
+            {
+              "betrag": {
+                "cent": 218437,
+                "negativ": false,
+                "text": "2.184,37 €"
+              },
+              "text": "Gemeinschaftskonto"
+            },
+            {
+              "betrag": {
+                "cent": 61240,
+                "negativ": false,
+                "text": "612,40 €"
+              },
+              "text": "Girokonto Tom"
+            },
+            {
+              "betrag": {
+                "cent": 104615,
+                "negativ": false,
+                "text": "1.046,15 €"
+              },
+              "text": "Girokonto Lena"
+            },
+            {
+              "betrag": {
+                "cent": 450000,
+                "negativ": false,
+                "text": "4.500,00 €"
+              },
+              "text": "Tagesgeld"
+            },
+            {
+              "betrag": {
+                "cent": -31822,
+                "negativ": true,
+                "text": "−318,22 €"
+              },
+              "text": "Kreditkarte"
+            },
+            {
+              "betrag": {
+                "cent": 8650,
+                "negativ": false,
+                "text": "86,50 €"
+              },
+              "text": "Bargeld"
+            },
+            {
+              "betrag": {
+                "cent": 23125,
+                "negativ": false,
+                "text": "231,25 €"
+              },
+              "text": "Reisekonto US-Dollar: 250,00 USD × 0,9250 € (Kurs vom 30.11.2026, EZB-Referenzkurs)"
+            }
+          ],
+          "schluessel": "auf_allen_konten",
+          "titel": "Auf allen Konten",
+          "untertitel": "mit 1 Konto in USD (umgerechnet)"
+        }
+      },
+      "kurse": {
+        "erklaerung": "Gerechnet wird mit dem jüngsten Kurs bis zum jeweiligen Tag. Ist er älter als 7 Tage, gilt der Gegenwert als vorläufig. Umgerechnet wird auf ganze Cent (kaufmännisch gerundet).",
+        "heute": "30.11.2026",
+        "konten": [
+          {
+            "gegenwert": {
+              "betrag": {
+                "cent": 23125,
+                "negativ": false,
+                "text": "231,25 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 25000,
+                    "negativ": false,
+                    "text": "250,00 USD"
+                  },
+                  "text": "Stand am 30.11.2026 in USD"
+                },
+                {
+                  "betrag": {
+                    "cent": 23125,
+                    "negativ": false,
+                    "text": "231,25 €"
+                  },
+                  "text": "umgerechnet mit 1 USD = 0,9250 € (Kurs vom 30.11.2026, EZB-Referenzkurs), auf ganze Cent gerundet"
+                }
+              ],
+              "schluessel": "gegenwert:7",
+              "titel": "Reisekonto US-Dollar in Euro"
+            },
+            "hinweis": "Der Gegenwert zählt in „Auf allen Konten“ mit.",
+            "konto_id": 7,
+            "kurse": [
+              {
+                "buchung_id": null,
+                "eingabe": "",
+                "gilt": true,
+                "herkunft": "von Hand eingetragen",
+                "id": 3,
+                "kurs": "1 USD = 0,9250 €",
+                "loeschbar": true,
+                "quelle": "EZB-Referenzkurs",
+                "tag": "30.11.2026"
+              },
+              {
+                "buchung_id": null,
+                "eingabe": "1 € = 1,0870 USD",
+                "gilt": false,
+                "herkunft": "von Hand eingetragen",
+                "id": 2,
+                "kurs": "1 USD = 0,919963 €",
+                "loeschbar": true,
+                "quelle": "EZB-Referenzkurs",
+                "tag": "27.11.2026"
+              },
+              {
+                "buchung_id": null,
+                "eingabe": "",
+                "gilt": false,
+                "herkunft": "von Hand eingetragen",
+                "id": 1,
+                "kurs": "1 USD = 0,9150 €",
+                "loeschbar": true,
+                "quelle": "EZB-Referenzkurs",
+                "tag": "10.11.2026"
+              }
+            ],
+            "name": "Reisekonto US-Dollar",
+            "ton": "gut",
+            "vorlaeufig": false,
+            "waehrung": "USD",
+            "zustand": "Kurs vom 30.11.2026"
+          }
+        ],
+        "nur_lesen": false
+      },
+      "start": {
+        "datenstand": "1 Konto vorläufig",
+        "datum": "Montag, 30.11.2026",
+        "haushalt": "Beispielhaushalt",
+        "kennzahlen": [
+          {
+            "betrag": {
+              "cent": 834245,
+              "negativ": false,
+              "text": "8.342,45 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 218437,
+                  "negativ": false,
+                  "text": "2.184,37 €"
+                },
+                "text": "Gemeinschaftskonto"
+              },
+              {
+                "betrag": {
+                  "cent": 61240,
+                  "negativ": false,
+                  "text": "612,40 €"
+                },
+                "text": "Girokonto Tom"
+              },
+              {
+                "betrag": {
+                  "cent": 104615,
+                  "negativ": false,
+                  "text": "1.046,15 €"
+                },
+                "text": "Girokonto Lena"
+              },
+              {
+                "betrag": {
+                  "cent": 450000,
+                  "negativ": false,
+                  "text": "4.500,00 €"
+                },
+                "text": "Tagesgeld"
+              },
+              {
+                "betrag": {
+                  "cent": -31822,
+                  "negativ": true,
+                  "text": "−318,22 €"
+                },
+                "text": "Kreditkarte"
+              },
+              {
+                "betrag": {
+                  "cent": 8650,
+                  "negativ": false,
+                  "text": "86,50 €"
+                },
+                "text": "Bargeld"
+              },
+              {
+                "betrag": {
+                  "cent": 23125,
+                  "negativ": false,
+                  "text": "231,25 €"
+                },
+                "text": "Reisekonto US-Dollar: 250,00 USD × 0,9250 € (Kurs vom 30.11.2026, EZB-Referenzkurs)"
+              }
+            ],
+            "schluessel": "auf_allen_konten",
+            "titel": "Auf allen Konten",
+            "untertitel": "mit 1 Konto in USD (umgerechnet)"
+          },
+          {
+            "betrag": {
+              "cent": 65641,
+              "negativ": false,
+              "text": "656,41 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 811120,
+                  "negativ": false,
+                  "text": "8.111,20 €"
+                },
+                "text": "Stand heute, 30.11.2026 (Haushaltskonten zusammen)"
+              },
+              {
+                "betrag": {
+                  "cent": -275199,
+                  "negativ": true,
+                  "text": "−2.751,99 €"
+                },
+                "text": "Geplante und geschätzte Ausgaben bis 14.12.2026"
+              },
+              {
+                "betrag": {
+                  "cent": -41280,
+                  "negativ": true,
+                  "text": "−412,80 €"
+                },
+                "text": "zweckgebunden: Kfz-Versicherung"
+              },
+              {
+                "betrag": {
+                  "cent": -75000,
+                  "negativ": true,
+                  "text": "−750,00 €"
+                },
+                "text": "zweckgebunden: Urlaub Sommer 2027"
+              },
+              {
+                "betrag": {
+                  "cent": -210000,
+                  "negativ": true,
+                  "text": "−2.100,00 €"
+                },
+                "text": "zweckgebunden: Notgroschen"
+              },
+              {
+                "betrag": {
+                  "cent": -44000,
+                  "negativ": true,
+                  "text": "−440,00 €"
+                },
+                "text": "zweckgebunden: Neue Waschmaschine"
+              },
+              {
+                "betrag": {
+                  "cent": -100000,
+                  "negativ": true,
+                  "text": "−1.000,00 €"
+                },
+                "text": "Mindestreserve"
+              }
+            ],
+            "schluessel": "frei_bis_eingang",
+            "titel": "Frei bis zum nächsten Eingang",
+            "untertitel": "bis Gehalt Lena am 15.12. · am wenigsten frei am 14.12."
+          }
+        ],
+        "konten": [
+          {
+            "aktualitaet": "Nachweis bis 27.11.",
+            "art": "Girokonto",
+            "bank": "Sparkasse",
+            "id": 1,
+            "name": "Gemeinschaftskonto",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 165520,
+                  "negativ": false,
+                  "text": "1.655,20 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 52917,
+                  "negativ": false,
+                  "text": "529,17 €"
+                },
+                "text": "33 Umsätze bis 30.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": -480,
+                  "negativ": true,
+                  "text": "−4,80 €"
+                },
+                "text": "davon vorgemerkt (schon enthalten)"
+              }
+            ],
+            "stand": {
+              "cent": 218437,
+              "negativ": false,
+              "text": "2.184,37 €"
+            },
+            "stand_schluessel": "kontostand:1",
+            "zugang": "FinTS direkt",
+            "zustand": "gut"
+          },
+          {
+            "aktualitaet": "Nachweis bis 27.11.",
+            "art": "Girokonto",
+            "bank": "DKB",
+            "id": 2,
+            "name": "Girokonto Tom",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 48895,
+                  "negativ": false,
+                  "text": "488,95 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 12345,
+                  "negativ": false,
+                  "text": "123,45 €"
+                },
+                "text": "18 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": 61240,
+              "negativ": false,
+              "text": "612,40 €"
+            },
+            "stand_schluessel": "kontostand:2",
+            "zugang": "FinTS direkt",
+            "zustand": "gut"
+          },
+          {
+            "aktualitaet": "vorläufig · Nachweis bis 31.10.",
+            "art": "Girokonto",
+            "bank": "Commerzbank",
+            "id": 3,
+            "name": "Girokonto Lena",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 90240,
+                  "negativ": false,
+                  "text": "902,40 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 14375,
+                  "negativ": false,
+                  "text": "143,75 €"
+                },
+                "text": "10 Umsätze bis 30.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": -6240,
+                  "negativ": true,
+                  "text": "−62,40 €"
+                },
+                "text": "davon vorgemerkt (schon enthalten)"
+              }
+            ],
+            "stand": {
+              "cent": 104615,
+              "negativ": false,
+              "text": "1.046,15 €"
+            },
+            "stand_schluessel": "kontostand:3",
+            "zugang": "FinTS direkt",
+            "zustand": "achtung"
+          },
+          {
+            "aktualitaet": "Nachweis bis 27.11.",
+            "art": "Tagesgeld",
+            "bank": "Openbank",
+            "id": 4,
+            "name": "Tagesgeld",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 376500,
+                  "negativ": false,
+                  "text": "3.765,00 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 73500,
+                  "negativ": false,
+                  "text": "735,00 €"
+                },
+                "text": "3 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": 450000,
+              "negativ": false,
+              "text": "4.500,00 €"
+            },
+            "stand_schluessel": "kontostand:4",
+            "zugang": "PSD2-Dienst",
+            "zustand": "gut"
+          },
+          {
+            "aktualitaet": "Nachweis bis 20.11.",
+            "art": "Kreditkarte",
+            "bank": "Consors Finanz",
+            "id": 5,
+            "name": "Kreditkarte",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": -40218,
+                  "negativ": true,
+                  "text": "−402,18 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 8396,
+                  "negativ": false,
+                  "text": "83,96 €"
+                },
+                "text": "8 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": -31822,
+              "negativ": true,
+              "text": "−318,22 €"
+            },
+            "stand_schluessel": "kontostand:5",
+            "zugang": "Import aus App (CSV)",
+            "zustand": "gut"
+          },
+          {
+            "aktualitaet": "von Hand geführt",
+            "art": "Bargeld",
+            "bank": "Kasse zu Hause",
+            "id": 6,
+            "name": "Bargeld",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 12000,
+                  "negativ": false,
+                  "text": "120,00 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": -3350,
+                  "negativ": true,
+                  "text": "−33,50 €"
+                },
+                "text": "14 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": 8650,
+              "negativ": false,
+              "text": "86,50 €"
+            },
+            "stand_schluessel": "kontostand:6",
+            "zugang": "von Hand",
+            "zustand": "neutral"
+          },
+          {
+            "aktualitaet": "von Hand geführt",
+            "art": "Girokonto",
+            "bank": "Beispielbank",
+            "id": 7,
+            "name": "Reisekonto US-Dollar",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 25000,
+                  "negativ": false,
+                  "text": "250,00 USD"
+                },
+                "text": "Anfangssaldo am 01.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 0,
+                  "negativ": false,
+                  "text": "0,00 USD"
+                },
+                "text": "0 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": 25000,
+              "negativ": false,
+              "text": "250,00 USD"
+            },
+            "stand_schluessel": "kontostand:7",
+            "zugang": "von Hand",
+            "zustand": "neutral"
+          }
+        ]
+      }
+    },
+    "neu_text": "Kurs für USD am 30.11.2026 eingetragen: 1 USD = 0,9250 € (EZB-Referenzkurs).",
+    "ohne": {
+      "konten": {
+        "konten": [
+          {
+            "aktualitaet": "Nachweis bis 27.11.",
+            "art": "Girokonto",
+            "bank": "Sparkasse",
+            "id": 1,
+            "name": "Gemeinschaftskonto",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 165520,
+                  "negativ": false,
+                  "text": "1.655,20 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 52917,
+                  "negativ": false,
+                  "text": "529,17 €"
+                },
+                "text": "33 Umsätze bis 30.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": -480,
+                  "negativ": true,
+                  "text": "−4,80 €"
+                },
+                "text": "davon vorgemerkt (schon enthalten)"
+              }
+            ],
+            "stand": {
+              "cent": 218437,
+              "negativ": false,
+              "text": "2.184,37 €"
+            },
+            "stand_schluessel": "kontostand:1",
+            "zugang": "FinTS direkt",
+            "zustand": "gut"
+          },
+          {
+            "aktualitaet": "Nachweis bis 27.11.",
+            "art": "Girokonto",
+            "bank": "DKB",
+            "id": 2,
+            "name": "Girokonto Tom",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 48895,
+                  "negativ": false,
+                  "text": "488,95 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 12345,
+                  "negativ": false,
+                  "text": "123,45 €"
+                },
+                "text": "18 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": 61240,
+              "negativ": false,
+              "text": "612,40 €"
+            },
+            "stand_schluessel": "kontostand:2",
+            "zugang": "FinTS direkt",
+            "zustand": "gut"
+          },
+          {
+            "aktualitaet": "vorläufig · Nachweis bis 31.10.",
+            "art": "Girokonto",
+            "bank": "Commerzbank",
+            "id": 3,
+            "name": "Girokonto Lena",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 90240,
+                  "negativ": false,
+                  "text": "902,40 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 14375,
+                  "negativ": false,
+                  "text": "143,75 €"
+                },
+                "text": "10 Umsätze bis 30.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": -6240,
+                  "negativ": true,
+                  "text": "−62,40 €"
+                },
+                "text": "davon vorgemerkt (schon enthalten)"
+              }
+            ],
+            "stand": {
+              "cent": 104615,
+              "negativ": false,
+              "text": "1.046,15 €"
+            },
+            "stand_schluessel": "kontostand:3",
+            "zugang": "FinTS direkt",
+            "zustand": "achtung"
+          },
+          {
+            "aktualitaet": "Nachweis bis 27.11.",
+            "art": "Tagesgeld",
+            "bank": "Openbank",
+            "id": 4,
+            "name": "Tagesgeld",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 376500,
+                  "negativ": false,
+                  "text": "3.765,00 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 73500,
+                  "negativ": false,
+                  "text": "735,00 €"
+                },
+                "text": "3 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": 450000,
+              "negativ": false,
+              "text": "4.500,00 €"
+            },
+            "stand_schluessel": "kontostand:4",
+            "zugang": "PSD2-Dienst",
+            "zustand": "gut"
+          },
+          {
+            "aktualitaet": "Nachweis bis 20.11.",
+            "art": "Kreditkarte",
+            "bank": "Consors Finanz",
+            "id": 5,
+            "name": "Kreditkarte",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": -40218,
+                  "negativ": true,
+                  "text": "−402,18 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 8396,
+                  "negativ": false,
+                  "text": "83,96 €"
+                },
+                "text": "8 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": -31822,
+              "negativ": true,
+              "text": "−318,22 €"
+            },
+            "stand_schluessel": "kontostand:5",
+            "zugang": "Import aus App (CSV)",
+            "zustand": "gut"
+          },
+          {
+            "aktualitaet": "von Hand geführt",
+            "art": "Bargeld",
+            "bank": "Kasse zu Hause",
+            "id": 6,
+            "name": "Bargeld",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 12000,
+                  "negativ": false,
+                  "text": "120,00 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": -3350,
+                  "negativ": true,
+                  "text": "−33,50 €"
+                },
+                "text": "14 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": 8650,
+              "negativ": false,
+              "text": "86,50 €"
+            },
+            "stand_schluessel": "kontostand:6",
+            "zugang": "von Hand",
+            "zustand": "neutral"
+          },
+          {
+            "aktualitaet": "von Hand geführt",
+            "art": "Girokonto",
+            "bank": "Beispielbank",
+            "id": 7,
+            "name": "Reisekonto US-Dollar",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 25000,
+                  "negativ": false,
+                  "text": "250,00 USD"
+                },
+                "text": "Anfangssaldo am 01.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 0,
+                  "negativ": false,
+                  "text": "0,00 USD"
+                },
+                "text": "0 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": 25000,
+              "negativ": false,
+              "text": "250,00 USD"
+            },
+            "stand_schluessel": "kontostand:7",
+            "zugang": "von Hand",
+            "zustand": "neutral"
+          }
+        ],
+        "summe": {
+          "betrag": {
+            "cent": 811120,
+            "negativ": false,
+            "text": "8.111,20 €"
+          },
+          "rechenweg": [
+            {
+              "betrag": {
+                "cent": 218437,
+                "negativ": false,
+                "text": "2.184,37 €"
+              },
+              "text": "Gemeinschaftskonto"
+            },
+            {
+              "betrag": {
+                "cent": 61240,
+                "negativ": false,
+                "text": "612,40 €"
+              },
+              "text": "Girokonto Tom"
+            },
+            {
+              "betrag": {
+                "cent": 104615,
+                "negativ": false,
+                "text": "1.046,15 €"
+              },
+              "text": "Girokonto Lena"
+            },
+            {
+              "betrag": {
+                "cent": 450000,
+                "negativ": false,
+                "text": "4.500,00 €"
+              },
+              "text": "Tagesgeld"
+            },
+            {
+              "betrag": {
+                "cent": -31822,
+                "negativ": true,
+                "text": "−318,22 €"
+              },
+              "text": "Kreditkarte"
+            },
+            {
+              "betrag": {
+                "cent": 8650,
+                "negativ": false,
+                "text": "86,50 €"
+              },
+              "text": "Bargeld"
+            },
+            {
+              "betrag": {
+                "cent": 25000,
+                "negativ": false,
+                "text": "250,00 USD"
+              },
+              "text": "Reisekonto US-Dollar – nicht enthalten (in USD, kein Kurs hinterlegt)"
+            }
+          ],
+          "schluessel": "auf_allen_konten",
+          "titel": "Auf allen Konten",
+          "untertitel": "ohne 1 Konto in USD (nicht umgerechnet)"
+        }
+      },
+      "kurse": {
+        "erklaerung": "Gerechnet wird mit dem jüngsten Kurs bis zum jeweiligen Tag. Ist er älter als 7 Tage, gilt der Gegenwert als vorläufig. Umgerechnet wird auf ganze Cent (kaufmännisch gerundet).",
+        "heute": "30.11.2026",
+        "konten": [
+          {
+            "gegenwert": null,
+            "hinweis": "Für USD ist bis heute kein Kurs hinterlegt. Das Konto zählt deshalb nicht in „Auf allen Konten“ – lieber eine Lücke als eine geschätzte Zahl.",
+            "konto_id": 7,
+            "kurse": [],
+            "name": "Reisekonto US-Dollar",
+            "ton": "achtung",
+            "vorlaeufig": false,
+            "waehrung": "USD",
+            "zustand": "Kurs fehlt"
+          }
+        ],
+        "nur_lesen": false
+      },
+      "start": {
+        "datenstand": "1 Konto vorläufig",
+        "datum": "Montag, 30.11.2026",
+        "haushalt": "Beispielhaushalt",
+        "kennzahlen": [
+          {
+            "betrag": {
+              "cent": 811120,
+              "negativ": false,
+              "text": "8.111,20 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 218437,
+                  "negativ": false,
+                  "text": "2.184,37 €"
+                },
+                "text": "Gemeinschaftskonto"
+              },
+              {
+                "betrag": {
+                  "cent": 61240,
+                  "negativ": false,
+                  "text": "612,40 €"
+                },
+                "text": "Girokonto Tom"
+              },
+              {
+                "betrag": {
+                  "cent": 104615,
+                  "negativ": false,
+                  "text": "1.046,15 €"
+                },
+                "text": "Girokonto Lena"
+              },
+              {
+                "betrag": {
+                  "cent": 450000,
+                  "negativ": false,
+                  "text": "4.500,00 €"
+                },
+                "text": "Tagesgeld"
+              },
+              {
+                "betrag": {
+                  "cent": -31822,
+                  "negativ": true,
+                  "text": "−318,22 €"
+                },
+                "text": "Kreditkarte"
+              },
+              {
+                "betrag": {
+                  "cent": 8650,
+                  "negativ": false,
+                  "text": "86,50 €"
+                },
+                "text": "Bargeld"
+              },
+              {
+                "betrag": {
+                  "cent": 25000,
+                  "negativ": false,
+                  "text": "250,00 USD"
+                },
+                "text": "Reisekonto US-Dollar – nicht enthalten (in USD, kein Kurs hinterlegt)"
+              }
+            ],
+            "schluessel": "auf_allen_konten",
+            "titel": "Auf allen Konten",
+            "untertitel": "ohne 1 Konto in USD (nicht umgerechnet)"
+          },
+          {
+            "betrag": {
+              "cent": 65641,
+              "negativ": false,
+              "text": "656,41 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 811120,
+                  "negativ": false,
+                  "text": "8.111,20 €"
+                },
+                "text": "Stand heute, 30.11.2026 (Haushaltskonten zusammen)"
+              },
+              {
+                "betrag": {
+                  "cent": -275199,
+                  "negativ": true,
+                  "text": "−2.751,99 €"
+                },
+                "text": "Geplante und geschätzte Ausgaben bis 14.12.2026"
+              },
+              {
+                "betrag": {
+                  "cent": -41280,
+                  "negativ": true,
+                  "text": "−412,80 €"
+                },
+                "text": "zweckgebunden: Kfz-Versicherung"
+              },
+              {
+                "betrag": {
+                  "cent": -75000,
+                  "negativ": true,
+                  "text": "−750,00 €"
+                },
+                "text": "zweckgebunden: Urlaub Sommer 2027"
+              },
+              {
+                "betrag": {
+                  "cent": -210000,
+                  "negativ": true,
+                  "text": "−2.100,00 €"
+                },
+                "text": "zweckgebunden: Notgroschen"
+              },
+              {
+                "betrag": {
+                  "cent": -44000,
+                  "negativ": true,
+                  "text": "−440,00 €"
+                },
+                "text": "zweckgebunden: Neue Waschmaschine"
+              },
+              {
+                "betrag": {
+                  "cent": -100000,
+                  "negativ": true,
+                  "text": "−1.000,00 €"
+                },
+                "text": "Mindestreserve"
+              }
+            ],
+            "schluessel": "frei_bis_eingang",
+            "titel": "Frei bis zum nächsten Eingang",
+            "untertitel": "bis Gehalt Lena am 15.12. · am wenigsten frei am 14.12."
+          }
+        ],
+        "konten": [
+          {
+            "aktualitaet": "Nachweis bis 27.11.",
+            "art": "Girokonto",
+            "bank": "Sparkasse",
+            "id": 1,
+            "name": "Gemeinschaftskonto",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 165520,
+                  "negativ": false,
+                  "text": "1.655,20 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 52917,
+                  "negativ": false,
+                  "text": "529,17 €"
+                },
+                "text": "33 Umsätze bis 30.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": -480,
+                  "negativ": true,
+                  "text": "−4,80 €"
+                },
+                "text": "davon vorgemerkt (schon enthalten)"
+              }
+            ],
+            "stand": {
+              "cent": 218437,
+              "negativ": false,
+              "text": "2.184,37 €"
+            },
+            "stand_schluessel": "kontostand:1",
+            "zugang": "FinTS direkt",
+            "zustand": "gut"
+          },
+          {
+            "aktualitaet": "Nachweis bis 27.11.",
+            "art": "Girokonto",
+            "bank": "DKB",
+            "id": 2,
+            "name": "Girokonto Tom",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 48895,
+                  "negativ": false,
+                  "text": "488,95 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 12345,
+                  "negativ": false,
+                  "text": "123,45 €"
+                },
+                "text": "18 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": 61240,
+              "negativ": false,
+              "text": "612,40 €"
+            },
+            "stand_schluessel": "kontostand:2",
+            "zugang": "FinTS direkt",
+            "zustand": "gut"
+          },
+          {
+            "aktualitaet": "vorläufig · Nachweis bis 31.10.",
+            "art": "Girokonto",
+            "bank": "Commerzbank",
+            "id": 3,
+            "name": "Girokonto Lena",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 90240,
+                  "negativ": false,
+                  "text": "902,40 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 14375,
+                  "negativ": false,
+                  "text": "143,75 €"
+                },
+                "text": "10 Umsätze bis 30.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": -6240,
+                  "negativ": true,
+                  "text": "−62,40 €"
+                },
+                "text": "davon vorgemerkt (schon enthalten)"
+              }
+            ],
+            "stand": {
+              "cent": 104615,
+              "negativ": false,
+              "text": "1.046,15 €"
+            },
+            "stand_schluessel": "kontostand:3",
+            "zugang": "FinTS direkt",
+            "zustand": "achtung"
+          },
+          {
+            "aktualitaet": "Nachweis bis 27.11.",
+            "art": "Tagesgeld",
+            "bank": "Openbank",
+            "id": 4,
+            "name": "Tagesgeld",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 376500,
+                  "negativ": false,
+                  "text": "3.765,00 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 73500,
+                  "negativ": false,
+                  "text": "735,00 €"
+                },
+                "text": "3 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": 450000,
+              "negativ": false,
+              "text": "4.500,00 €"
+            },
+            "stand_schluessel": "kontostand:4",
+            "zugang": "PSD2-Dienst",
+            "zustand": "gut"
+          },
+          {
+            "aktualitaet": "Nachweis bis 20.11.",
+            "art": "Kreditkarte",
+            "bank": "Consors Finanz",
+            "id": 5,
+            "name": "Kreditkarte",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": -40218,
+                  "negativ": true,
+                  "text": "−402,18 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 8396,
+                  "negativ": false,
+                  "text": "83,96 €"
+                },
+                "text": "8 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": -31822,
+              "negativ": true,
+              "text": "−318,22 €"
+            },
+            "stand_schluessel": "kontostand:5",
+            "zugang": "Import aus App (CSV)",
+            "zustand": "gut"
+          },
+          {
+            "aktualitaet": "von Hand geführt",
+            "art": "Bargeld",
+            "bank": "Kasse zu Hause",
+            "id": 6,
+            "name": "Bargeld",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 12000,
+                  "negativ": false,
+                  "text": "120,00 €"
+                },
+                "text": "Anfangssaldo am 30.09.2026"
+              },
+              {
+                "betrag": {
+                  "cent": -3350,
+                  "negativ": true,
+                  "text": "−33,50 €"
+                },
+                "text": "14 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": 8650,
+              "negativ": false,
+              "text": "86,50 €"
+            },
+            "stand_schluessel": "kontostand:6",
+            "zugang": "von Hand",
+            "zustand": "neutral"
+          },
+          {
+            "aktualitaet": "von Hand geführt",
+            "art": "Girokonto",
+            "bank": "Beispielbank",
+            "id": 7,
+            "name": "Reisekonto US-Dollar",
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 25000,
+                  "negativ": false,
+                  "text": "250,00 USD"
+                },
+                "text": "Anfangssaldo am 01.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 0,
+                  "negativ": false,
+                  "text": "0,00 USD"
+                },
+                "text": "0 Umsätze bis 30.11.2026"
+              }
+            ],
+            "stand": {
+              "cent": 25000,
+              "negativ": false,
+              "text": "250,00 USD"
+            },
+            "stand_schluessel": "kontostand:7",
+            "zugang": "von Hand",
+            "zustand": "neutral"
+          }
+        ]
+      }
+    }
+  },
   "nebenkosten": {
     "details": {
       "1": {
@@ -48321,6 +51402,350 @@
       ]
     }
   },
+  "psd2_abruf_vorschau": {
+    "1": {
+      "bank_fehlt": {
+        "abrufbar": false,
+        "konto_id": 1,
+        "name": "Gemeinschaftskonto",
+        "saldo_satz": null,
+        "saldo_stimmt": null,
+        "ton": "neutral",
+        "unter": "Sparkasse · über PSD2-Dienst",
+        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
+        "zustand": "Bank fehlt"
+      },
+      "dienst_fehlt": {
+        "abrufbar": false,
+        "konto_id": 1,
+        "name": "Gemeinschaftskonto",
+        "saldo_satz": null,
+        "saldo_stimmt": null,
+        "ton": "achtung",
+        "unter": "Sparkasse · über PSD2-Dienst",
+        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
+        "zustand": "Angaben fehlen"
+      },
+      "verbunden": {
+        "abrufbar": true,
+        "konto_id": 1,
+        "name": "Gemeinschaftskonto",
+        "saldo_satz": "Kontostand laut Bank am 30.11.2026: 2.184,37 € – stimmt mit dem Haushaltsbuch überein.",
+        "saldo_stimmt": true,
+        "ton": "gut",
+        "unter": "Sparkasse · über PSD2-Dienst",
+        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
+        "zustand": "verbunden"
+      },
+      "wartet_auf_code": {
+        "abrufbar": false,
+        "konto_id": 1,
+        "name": "Gemeinschaftskonto",
+        "saldo_satz": null,
+        "saldo_stimmt": null,
+        "ton": "neutral",
+        "unter": "Sparkasse · über PSD2-Dienst",
+        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
+        "zustand": "wartet auf Zustimmung"
+      },
+      "zustimmung_fehlt": {
+        "abrufbar": false,
+        "konto_id": 1,
+        "name": "Gemeinschaftskonto",
+        "saldo_satz": null,
+        "saldo_stimmt": null,
+        "ton": "neutral",
+        "unter": "Sparkasse · über PSD2-Dienst",
+        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
+        "zustand": "Zustimmung fehlt"
+      }
+    },
+    "2": {
+      "bank_fehlt": {
+        "abrufbar": false,
+        "konto_id": 2,
+        "name": "Girokonto Tom",
+        "saldo_satz": null,
+        "saldo_stimmt": null,
+        "ton": "neutral",
+        "unter": "DKB · über PSD2-Dienst",
+        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
+        "zustand": "Bank fehlt"
+      },
+      "dienst_fehlt": {
+        "abrufbar": false,
+        "konto_id": 2,
+        "name": "Girokonto Tom",
+        "saldo_satz": null,
+        "saldo_stimmt": null,
+        "ton": "achtung",
+        "unter": "DKB · über PSD2-Dienst",
+        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
+        "zustand": "Angaben fehlen"
+      },
+      "verbunden": {
+        "abrufbar": true,
+        "konto_id": 2,
+        "name": "Girokonto Tom",
+        "saldo_satz": "Kontostand laut Bank am 30.11.2026: 612,40 € – stimmt mit dem Haushaltsbuch überein.",
+        "saldo_stimmt": true,
+        "ton": "gut",
+        "unter": "DKB · über PSD2-Dienst",
+        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
+        "zustand": "verbunden"
+      },
+      "wartet_auf_code": {
+        "abrufbar": false,
+        "konto_id": 2,
+        "name": "Girokonto Tom",
+        "saldo_satz": null,
+        "saldo_stimmt": null,
+        "ton": "neutral",
+        "unter": "DKB · über PSD2-Dienst",
+        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
+        "zustand": "wartet auf Zustimmung"
+      },
+      "zustimmung_fehlt": {
+        "abrufbar": false,
+        "konto_id": 2,
+        "name": "Girokonto Tom",
+        "saldo_satz": null,
+        "saldo_stimmt": null,
+        "ton": "neutral",
+        "unter": "DKB · über PSD2-Dienst",
+        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
+        "zustand": "Zustimmung fehlt"
+      }
+    },
+    "3": {
+      "bank_fehlt": {
+        "abrufbar": false,
+        "konto_id": 3,
+        "name": "Girokonto Lena",
+        "saldo_satz": null,
+        "saldo_stimmt": null,
+        "ton": "neutral",
+        "unter": "Commerzbank · über PSD2-Dienst",
+        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
+        "zustand": "Bank fehlt"
+      },
+      "dienst_fehlt": {
+        "abrufbar": false,
+        "konto_id": 3,
+        "name": "Girokonto Lena",
+        "saldo_satz": null,
+        "saldo_stimmt": null,
+        "ton": "achtung",
+        "unter": "Commerzbank · über PSD2-Dienst",
+        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
+        "zustand": "Angaben fehlen"
+      },
+      "verbunden": {
+        "abrufbar": true,
+        "konto_id": 3,
+        "name": "Girokonto Lena",
+        "saldo_satz": "Kontostand laut Bank am 30.11.2026: 1.046,15 € – stimmt mit dem Haushaltsbuch überein.",
+        "saldo_stimmt": true,
+        "ton": "gut",
+        "unter": "Commerzbank · über PSD2-Dienst",
+        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
+        "zustand": "verbunden"
+      },
+      "wartet_auf_code": {
+        "abrufbar": false,
+        "konto_id": 3,
+        "name": "Girokonto Lena",
+        "saldo_satz": null,
+        "saldo_stimmt": null,
+        "ton": "neutral",
+        "unter": "Commerzbank · über PSD2-Dienst",
+        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
+        "zustand": "wartet auf Zustimmung"
+      },
+      "zustimmung_fehlt": {
+        "abrufbar": false,
+        "konto_id": 3,
+        "name": "Girokonto Lena",
+        "saldo_satz": null,
+        "saldo_stimmt": null,
+        "ton": "neutral",
+        "unter": "Commerzbank · über PSD2-Dienst",
+        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
+        "zustand": "Zustimmung fehlt"
+      }
+    },
+    "4": {
+      "bank_fehlt": {
+        "abrufbar": false,
+        "konto_id": 4,
+        "name": "Tagesgeld",
+        "saldo_satz": null,
+        "saldo_stimmt": null,
+        "ton": "neutral",
+        "unter": "Openbank · über PSD2-Dienst",
+        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
+        "zustand": "Bank fehlt"
+      },
+      "dienst_fehlt": {
+        "abrufbar": false,
+        "konto_id": 4,
+        "name": "Tagesgeld",
+        "saldo_satz": null,
+        "saldo_stimmt": null,
+        "ton": "achtung",
+        "unter": "Openbank · über PSD2-Dienst",
+        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
+        "zustand": "Angaben fehlen"
+      },
+      "verbunden": {
+        "abrufbar": true,
+        "konto_id": 4,
+        "name": "Tagesgeld",
+        "saldo_satz": "Kontostand laut Bank am 30.11.2026: 4.500,00 € – stimmt mit dem Haushaltsbuch überein.",
+        "saldo_stimmt": true,
+        "ton": "gut",
+        "unter": "Openbank · über PSD2-Dienst",
+        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
+        "zustand": "verbunden"
+      },
+      "wartet_auf_code": {
+        "abrufbar": false,
+        "konto_id": 4,
+        "name": "Tagesgeld",
+        "saldo_satz": null,
+        "saldo_stimmt": null,
+        "ton": "neutral",
+        "unter": "Openbank · über PSD2-Dienst",
+        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
+        "zustand": "wartet auf Zustimmung"
+      },
+      "zustimmung_fehlt": {
+        "abrufbar": false,
+        "konto_id": 4,
+        "name": "Tagesgeld",
+        "saldo_satz": null,
+        "saldo_stimmt": null,
+        "ton": "neutral",
+        "unter": "Openbank · über PSD2-Dienst",
+        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
+        "zustand": "Zustimmung fehlt"
+      }
+    },
+    "5": {
+      "bank_fehlt": {
+        "abrufbar": false,
+        "konto_id": 5,
+        "name": "Kreditkarte",
+        "saldo_satz": null,
+        "saldo_stimmt": null,
+        "ton": "neutral",
+        "unter": "Consors Finanz · über PSD2-Dienst",
+        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
+        "zustand": "Bank fehlt"
+      },
+      "dienst_fehlt": {
+        "abrufbar": false,
+        "konto_id": 5,
+        "name": "Kreditkarte",
+        "saldo_satz": null,
+        "saldo_stimmt": null,
+        "ton": "achtung",
+        "unter": "Consors Finanz · über PSD2-Dienst",
+        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
+        "zustand": "Angaben fehlen"
+      },
+      "verbunden": {
+        "abrufbar": true,
+        "konto_id": 5,
+        "name": "Kreditkarte",
+        "saldo_satz": "Kontostand laut Bank am 30.11.2026: −318,22 € – stimmt mit dem Haushaltsbuch überein.",
+        "saldo_stimmt": true,
+        "ton": "gut",
+        "unter": "Consors Finanz · über PSD2-Dienst",
+        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
+        "zustand": "verbunden"
+      },
+      "wartet_auf_code": {
+        "abrufbar": false,
+        "konto_id": 5,
+        "name": "Kreditkarte",
+        "saldo_satz": null,
+        "saldo_stimmt": null,
+        "ton": "neutral",
+        "unter": "Consors Finanz · über PSD2-Dienst",
+        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
+        "zustand": "wartet auf Zustimmung"
+      },
+      "zustimmung_fehlt": {
+        "abrufbar": false,
+        "konto_id": 5,
+        "name": "Kreditkarte",
+        "saldo_satz": null,
+        "saldo_stimmt": null,
+        "ton": "neutral",
+        "unter": "Consors Finanz · über PSD2-Dienst",
+        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
+        "zustand": "Zustimmung fehlt"
+      }
+    },
+    "6": {
+      "bank_fehlt": {
+        "abrufbar": false,
+        "konto_id": 6,
+        "name": "Bargeld",
+        "saldo_satz": null,
+        "saldo_stimmt": null,
+        "ton": "neutral",
+        "unter": "Kasse zu Hause · über PSD2-Dienst",
+        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
+        "zustand": "Bank fehlt"
+      },
+      "dienst_fehlt": {
+        "abrufbar": false,
+        "konto_id": 6,
+        "name": "Bargeld",
+        "saldo_satz": null,
+        "saldo_stimmt": null,
+        "ton": "achtung",
+        "unter": "Kasse zu Hause · über PSD2-Dienst",
+        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
+        "zustand": "Angaben fehlen"
+      },
+      "verbunden": {
+        "abrufbar": true,
+        "konto_id": 6,
+        "name": "Bargeld",
+        "saldo_satz": "Kontostand laut Bank am 30.11.2026: 86,50 € – stimmt mit dem Haushaltsbuch überein.",
+        "saldo_stimmt": true,
+        "ton": "gut",
+        "unter": "Kasse zu Hause · über PSD2-Dienst",
+        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
+        "zustand": "verbunden"
+      },
+      "wartet_auf_code": {
+        "abrufbar": false,
+        "konto_id": 6,
+        "name": "Bargeld",
+        "saldo_satz": null,
+        "saldo_stimmt": null,
+        "ton": "neutral",
+        "unter": "Kasse zu Hause · über PSD2-Dienst",
+        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
+        "zustand": "wartet auf Zustimmung"
+      },
+      "zustimmung_fehlt": {
+        "abrufbar": false,
+        "konto_id": 6,
+        "name": "Bargeld",
+        "saldo_satz": null,
+        "saldo_stimmt": null,
+        "ton": "neutral",
+        "unter": "Kasse zu Hause · über PSD2-Dienst",
+        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
+        "zustand": "Zustimmung fehlt"
+      }
+    }
+  },
   "psd2_vorschau": {
     "1": {
       "aus": {
@@ -48417,6 +51842,7 @@
             "negativ": false,
             "text": "2.184,37 €"
           },
+          "gerechnet": null,
           "hinweis": null,
           "schluessel": "psd2_saldo:1",
           "titel": "Kontostand laut Bank am 30.11.2026"
@@ -48572,6 +51998,7 @@
             "negativ": false,
             "text": "612,40 €"
           },
+          "gerechnet": null,
           "hinweis": null,
           "schluessel": "psd2_saldo:2",
           "titel": "Kontostand laut Bank am 30.11.2026"
@@ -48727,6 +52154,7 @@
             "negativ": false,
             "text": "1.046,15 €"
           },
+          "gerechnet": null,
           "hinweis": null,
           "schluessel": "psd2_saldo:3",
           "titel": "Kontostand laut Bank am 30.11.2026"
@@ -48882,6 +52310,7 @@
             "negativ": false,
             "text": "4.500,00 €"
           },
+          "gerechnet": null,
           "hinweis": null,
           "schluessel": "psd2_saldo:4",
           "titel": "Kontostand laut Bank am 30.11.2026"
@@ -49037,6 +52466,7 @@
             "negativ": true,
             "text": "−318,22 €"
           },
+          "gerechnet": null,
           "hinweis": null,
           "schluessel": "psd2_saldo:5",
           "titel": "Kontostand laut Bank am 30.11.2026"
@@ -49192,6 +52622,7 @@
             "negativ": false,
             "text": "86,50 €"
           },
+          "gerechnet": null,
           "hinweis": null,
           "schluessel": "psd2_saldo:6",
           "titel": "Kontostand laut Bank am 30.11.2026"
@@ -49896,6 +53327,15 @@
         "standard": "30",
         "titel": "Nebenkosten: Erinnerung vor Ende der Einwandfrist",
         "wert": "30"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Ist der jüngste Kurs einer Fremdwährung älter als so viele Tage, gilt der Euro-Gegenwert des Kontos und die Summe „Auf allen Konten“ als vorläufig, bis ein neuerer Kurs eingetragen ist.",
+        "schluessel": "kurse.vorlaeufig_ab_tagen",
+        "standard": "7",
+        "titel": "Fremdwährung: Kurs gilt als alt nach",
+        "wert": "7"
       }
     ],
     "letzte": "30.11.2026 um 03:00 · 96 KB",
@@ -50987,9 +54427,18 @@
             "betrag": {
               "cent": 0,
               "negativ": false,
-              "text": "0,00 €"
+              "text": "fehlt"
             },
-            "rechenweg": [],
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 0,
+                  "negativ": false,
+                  "text": "fehlt"
+                },
+                "text": "12.03.2026 · Schornsteinfeger Beispiel · Arbeitskosten von 98,50 € – nicht mitgezählt"
+              }
+            ],
             "schluessel": "steuermappe:2:2026:handwerker",
             "titel": "Handwerkerleistungen (nur Arbeitskosten)",
             "untertitel": "Anlage Haushaltsnahe Aufwendungen · vorläufig: 1 Fall ohne Betrag nicht mitgezählt"
@@ -54048,6 +57497,186 @@
         "titel": "Strom Wohnung",
         "unter": "Strom · 1ESY 0012 3456 · Stadtwerke"
       }
+    },
+    {
+      "gruppe": "Betriebe",
+      "text": "fotografie portraets und feiern 00/000/00025 0000000025 tom betrieb",
+      "treffer": {
+        "betrag": null,
+        "id": 2,
+        "reiter": "betriebe",
+        "seite": "steuern",
+        "titel": "Fotografie",
+        "unter": "Porträts und Feiern · Betrieb von Tom"
+      }
+    },
+    {
+      "gruppe": "Betriebe",
+      "text": "grafikdesign gestaltung und kurse 00/000/00017 0000000017 lena betrieb",
+      "treffer": {
+        "betrag": null,
+        "id": 1,
+        "reiter": "betriebe",
+        "seite": "steuern",
+        "titel": "Grafikdesign",
+        "unter": "Gestaltung und Kurse · Betrieb von Lena"
+      }
+    },
+    {
+      "gruppe": "Rechnungen",
+      "text": "agentur nordlicht re-2026-014 re2026014 logo und geschaeftspapier grafikdesign rechnung an kunden 1.190,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": 119000,
+          "negativ": false,
+          "text": "1.190,00 €"
+        },
+        "id": 1,
+        "reiter": "betriebe",
+        "seite": "steuern",
+        "titel": "Agentur Nordlicht · RE-2026-014",
+        "unter": "Rechnung an Kunden · Grafikdesign · 16.11.2026 · offen"
+      }
+    },
+    {
+      "gruppe": "Rechnungen",
+      "text": "sportverein beispiel 2026-08 202608 mannschaftsfotos fotografie rechnung an kunden 280,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": 28000,
+          "negativ": false,
+          "text": "280,00 €"
+        },
+        "id": 2,
+        "reiter": "betriebe",
+        "seite": "steuern",
+        "titel": "Sportverein Beispiel · 2026-08",
+        "unter": "Rechnung an Kunden · Fotografie · 12.11.2026 · offen"
+      }
+    },
+    {
+      "gruppe": "Rechnungen",
+      "text": "familie sommer 2026-07 202607 fotos familienfeier fotografie rechnung an kunden 350,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": 35000,
+          "negativ": false,
+          "text": "350,00 €"
+        },
+        "id": 2,
+        "reiter": "betriebe",
+        "seite": "steuern",
+        "titel": "Familie Sommer · 2026-07",
+        "unter": "Rechnung an Kunden · Fotografie · 02.11.2026 · bezahlt"
+      }
+    },
+    {
+      "gruppe": "Rechnungen",
+      "text": "beispiel gmbh re-2026-011 re2026011 kurs bildbearbeitung oktober grafikdesign rechnung an kunden 200,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": 20000,
+          "negativ": false,
+          "text": "200,00 €"
+        },
+        "id": 1,
+        "reiter": "betriebe",
+        "seite": "steuern",
+        "titel": "Beispiel GmbH · RE-2026-011",
+        "unter": "Rechnung an Kunden · Grafikdesign · 05.10.2026 · bezahlt"
+      }
+    },
+    {
+      "gruppe": "Steuerfälle",
+      "text": "elektro brandt gmbh austausch sicherungskasten handwerkerleistungen tom 2026 steuerfall steuermappe 180,00 € 480,00 €",
+      "treffer": {
+        "betrag": {
+          "cent": 18000,
+          "negativ": false,
+          "text": "180,00 €"
+        },
+        "id": 1,
+        "reiter": "steuermappe",
+        "seite": "steuern",
+        "titel": "Elektro Brandt GmbH",
+        "unter": "Handwerkerleistungen · Steuermappe Tom 2026 · Austausch Sicherungskasten"
+      }
+    },
+    {
+      "gruppe": "Steuerfälle",
+      "text": "vorsorge beispiel versicherung a. g. beitragsbescheinigung berufsunfaehigkeit 2026 versicherungen lena 2026 steuerfall steuermappe 624,00 € ",
+      "treffer": {
+        "betrag": {
+          "cent": 62400,
+          "negativ": false,
+          "text": "624,00 €"
+        },
+        "id": 4,
+        "reiter": "steuermappe",
+        "seite": "steuern",
+        "titel": "Vorsorge Beispiel Versicherung a. G.",
+        "unter": "Versicherungen · Steuermappe Lena 2026 · Beitragsbescheinigung Berufsunfähigkeit 2026"
+      }
+    },
+    {
+      "gruppe": "Steuerfälle",
+      "text": "buchhandlung beispiel fachbuecher fuer den beruf arbeitsmittel tom 2026 steuerfall steuermappe 96,47 € ",
+      "treffer": {
+        "betrag": {
+          "cent": 9647,
+          "negativ": false,
+          "text": "96,47 €"
+        },
+        "id": 2,
+        "reiter": "steuermappe",
+        "seite": "steuern",
+        "titel": "Buchhandlung Beispiel",
+        "unter": "Arbeitsmittel · Steuermappe Tom 2026 · Fachbücher für den Beruf"
+      }
+    },
+    {
+      "gruppe": "Steuerfälle",
+      "text": "tierheim beispielstadt e. v. spende beim sommerfest spenden und mitgliedsbeitraege lena 2026 steuerfall steuermappe 50,00 € ",
+      "treffer": {
+        "betrag": {
+          "cent": 5000,
+          "negativ": false,
+          "text": "50,00 €"
+        },
+        "id": 3,
+        "reiter": "steuermappe",
+        "seite": "steuern",
+        "titel": "Tierheim Beispielstadt e. V.",
+        "unter": "Spenden und Mitgliedsbeiträge · Steuermappe Lena 2026 · Spende beim Sommerfest"
+      }
+    },
+    {
+      "gruppe": "Steuerfälle",
+      "text": "schornsteinfeger beispiel kehren und messen handwerkerleistungen lena 2026 steuerfall steuermappe  98,50 €",
+      "treffer": {
+        "betrag": null,
+        "id": 5,
+        "reiter": "steuermappe",
+        "seite": "steuern",
+        "titel": "Schornsteinfeger Beispiel",
+        "unter": "Handwerkerleistungen · Steuermappe Lena 2026 · Kehren und Messen"
+      }
+    },
+    {
+      "gruppe": "Nebenkostenabrechnungen",
+      "text": "musterwohnen gmbh lindenallee 5, 2. og links 01.01.2025 – 31.12.2025 nebenkostenabrechnung betriebskosten 152,50 €",
+      "treffer": {
+        "betrag": {
+          "cent": 15250,
+          "negativ": false,
+          "text": "152,50 €"
+        },
+        "id": 1,
+        "reiter": "nebenkosten",
+        "seite": "besitz",
+        "titel": "Musterwohnen GmbH",
+        "unter": "Nebenkostenabrechnung · 01.01.2025 – 31.12.2025 · Lindenallee 5, 2. OG links · Nachzahlung"
+      }
     }
   ],
   "uebergabe": {
@@ -54320,7 +57949,7 @@
               "betrag": {
                 "cent": 0,
                 "negativ": false,
-                "text": "0,00 €"
+                "text": "fehlt"
               },
               "einzel": [
                 {

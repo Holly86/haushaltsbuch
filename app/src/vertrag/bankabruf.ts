@@ -100,6 +100,12 @@ export interface AbrufBericht {
   konten: KontoBericht[];
 }
 
+/** Bild für den TAN-Dialog. Der Medientyp ist im Kern geprüft: nur PNG, JPEG oder GIF. */
+export interface TanBild {
+  medientyp: 'image/png' | 'image/jpeg' | 'image/gif';
+  base64: string;
+}
+
 /** Was nach einem Schritt zu zeigen ist: Rückfrage der Bank (mittig) oder das Ergebnis. */
 export type AbrufSchritt =
   | {
@@ -112,6 +118,10 @@ export type AbrufSchritt =
       /** Freigabe in der App: kein Eingabefeld, die Oberfläche fragt nach `abstand_ms` erneut. */
       entkoppelt: boolean;
       abstand_ms: number;
+      /** T4: Grafik der Bank für die TAN-App (photoTAN, QR-Code), im Kern geprüft; sonst null. */
+      bild: TanBild | null;
+      /** T4: Satz, wenn die Bank etwas schickt, das das Programm nicht zeigt (Flickercode). */
+      hinweis: string | null;
     }
   | { art: 'fertig'; bericht: AbrufBericht };
 

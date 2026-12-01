@@ -827,3 +827,75 @@ fn umsaetze_vor_dem_anfangsdatum_stecken_im_anfangssaldo() {
     assert_eq!(anfrage.angabe("date_from"), Some("2026-11-27"));
     assert_eq!(stand(&a.t.h, a.konto, HEUTE), 100_000 + 180_000 - 1999);
 }
+
+/// T4: Konten mit PSD2-Dienst stehen in der Karte „Umsätze abrufen“ – mit Zustand, letztem Abruf
+/// und dem Kontostand laut Bank als fertigem Satz. Abgerufen wird je Konto über den Dienst.
+#[test]
+fn t4_psd2_konten_fuer_die_karte_umsaetze_abrufen() {
+    let a = aufbau();
+    let h = &a.t.h;
+    gemeinsam::giro(h, "Zweitkonto ohne Dienst", 0);
+    assert!(
+        psd2::abruf_konten(h, HEUTE).unwrap().is_empty(),
+        "Standard: aus"
+    );
+
+    // Eingeschaltet, aber noch ohne Zustimmung: Zeile mit Hinweis auf die Einrichtung.
+    psd2::einschalten(h, a.konto).unwrap();
+    let liste = psd2::abruf_konten(h, HEUTE).unwrap();
+    assert_eq!(liste.len(), 1, "nur das Konto mit eingeschaltetem Dienst");
+    assert_eq!(liste[0].konto_id, a.konto);
+    assert_eq!(liste[0].name, "Girokonto");
+    assert!(!liste[0].abrufbar);
+    assert_eq!(liste[0].zustand, "Bank fehlt");
+    assert_eq!(
+        liste[0].zuletzt,
+        "Die Einrichtung im Konto ist noch nicht abgeschlossen."
+    );
+
+    // Verbunden: abrufbar, noch nie abgerufen.
+    zustimmen(&a, JETZT);
+    let k = &psd2::abruf_konten(h, HEUTE).unwrap()[0];
+    assert!(k.abrufbar);
+    assert_eq!((k.zustand.as_str(), k.ton), ("verbunden", "gut"));
+    assert_eq!(k.unter, "Beispielbank · über PSD2-Dienst");
+    assert_eq!(k.zuletzt, "Noch nie abgerufen");
+    assert_eq!(k.saldo_satz, None);
+
+    // Nach dem Abruf: Satz zum Kontostand, stimmt überein.
+    abrufen(&a, HEUTE);
+    let k = &psd2::abruf_konten(h, HEUTE).unwrap()[0];
+    assert!(
+        k.zuletzt.contains("3 neue Umsätze gebucht."),
+        "{}",
+        k.zuletzt
+    );
+    assert_eq!(
+        k.saldo_satz.as_deref(),
+        Some(
+            "Kontostand laut Bank am 30.11.2026: 2.737,51 € – stimmt mit dem Haushaltsbuch überein."
+        )
+    );
+    assert_eq!(k.saldo_stimmt, Some(true));
+
+    // Weicht die Bank ab, nennt der Satz beide Stände.
+    a.sim.lock().unwrap().saldo = "2700.00";
+    abrufen(&a, HEUTE);
+    let k = &psd2::abruf_konten(h, HEUTE).unwrap()[0];
+    assert_eq!(
+        k.saldo_satz.as_deref(),
+        Some("Kontostand laut Bank am 30.11.2026: 2.700,00 €, im Haushaltsbuch 2.737,51 €.")
+    );
+    assert_eq!(k.saldo_stimmt, Some(false));
+
+    // Abgelaufene Zustimmung: nicht mehr abrufbar, mit Grund.
+    let spaeter = date!(2027 - 03 - 01);
+    let k = &psd2::abruf_konten(h, spaeter).unwrap()[0];
+    assert!(!k.abrufbar);
+    assert_eq!(k.zustand, "Zustimmung abgelaufen");
+
+    // Ausgeschaltet: verschwindet aus der Karte.
+    psd2::ausschalten(h, a.konto).unwrap();
+    assert!(psd2::abruf_konten(h, HEUTE).unwrap().is_empty());
+    drop(a.server);
+}

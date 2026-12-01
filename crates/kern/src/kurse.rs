@@ -570,7 +570,7 @@ pub struct KontoKurse {
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct KurseAnsicht {
     pub konten: Vec<KontoKurse>,
-    /// Vorbelegung für „Kurs eintragen“ (ISO).
+    /// Vorbelegung für „Kurs eintragen“: heute, „30.11.2026“.
     pub heute: String,
     pub nur_lesen: bool,
     /// Erklärung zur Eingabe, mit der eingestellten Frist.
@@ -653,7 +653,7 @@ pub fn ansicht(h: &Haushalt, heute: Tag) -> Ergebnis<KurseAnsicht> {
     }
     Ok(KurseAnsicht {
         konten: liste,
-        heute: datum::iso(heute),
+        heute: datum::anzeigen(heute),
         nur_lesen: h.ist_nur_lesend(),
         erklaerung: format!(
             "Gerechnet wird mit dem jüngsten Kurs bis zum jeweiligen Tag. Ist er älter als {}, gilt der Gegenwert als vorläufig. Umgerechnet wird auf ganze Cent (kaufmännisch gerundet).",
@@ -687,8 +687,8 @@ mod tests {
         assert_eq!(umrechnen(Cent::NULL, 920_000), Cent::NULL);
         // Große Beträge laufen nicht über.
         assert_eq!(
-            umrechnen(Cent::new(900_000_000_000_00), 1_500_000),
-            Cent::new(1_350_000_000_000_00)
+            umrechnen(Cent::new(90_000_000_000_000), 1_500_000),
+            Cent::new(135_000_000_000_000)
         );
     }
 

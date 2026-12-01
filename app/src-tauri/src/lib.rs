@@ -244,6 +244,10 @@ pub fn starten() {
             // ── T2 Verträge, Versicherungen, Markt ──
             // ── T3 KI erklärt, Rückgängig ──
             // ── T4 Fremdwährung, Bank, Suche ──
+            befehle::kurse::kurse_ansicht,
+            befehle::kurse::kurs_eintragen,
+            befehle::kurse::kurs_loeschen,
+            befehle::paperless::psd2_abruf_konten,
             // ── T5 Notfallfassung ──
         ])
         .build(tauri::generate_context!())

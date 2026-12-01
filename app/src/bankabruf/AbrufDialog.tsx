@@ -135,6 +135,20 @@ export function AbrufDialog({ anmeldungen, nurPruefen, onFertig, onAbbruch }: Ei
           {tan ? tan.text : anmeldung.text}
         </p>
         {tan && <p className="ba-fenster__verfahren">{tan.verfahren}</p>}
+        {/* T4: Grafik der Bank (photoTAN, QR-Code). Der Kern hat geprüft, dass es PNG, JPEG oder GIF ist. */}
+        {tan?.bild && (
+          <img
+            className="ba-fenster__grafik"
+            src={`data:${tan.bild.medientyp};base64,${tan.bild.base64}`}
+            alt="Grafik der Bank zum Scannen mit der TAN-App"
+            data-tan-grafik
+          />
+        )}
+        {tan?.hinweis && (
+          <p className="hinweis hinweis--achtung" data-tan-hinweis>
+            {tan.hinweis}
+          </p>
+        )}
         {phase.art === 'pin' && (
           <label className="feld" htmlFor={`${k}-feld`}>
             PIN fürs Online-Banking
