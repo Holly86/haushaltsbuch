@@ -191,10 +191,12 @@ test('Anlagen und Rücklage: Abschreibung mit Verlauf, Steuer eintragen', async 
 test('Übergabe an WISO: Status je Posten, Jahresstand, Export und Druck', async ({ page }) => {
   await oeffneUebergabe(page);
   await expect(page.locator('[data-fassung]')).toHaveText('Noch nicht bestätigt');
-  await expect(page.getByText('11 Posten · 9 offen · 1 in WISO vorhanden · 1 abgeglichen')).toBeVisible();
-  // Privat: Platz für die Steuermappe, ohne erfundene Zahlen.
-  await expect(page.getByRole('region', { name: 'Privat · Tom' })).toContainText('folgt mit der Steuermappe');
-  await expect(page.getByRole('region', { name: 'Privat · Tom' }).locator('[data-kennzahl]')).toHaveCount(0);
+  await expect(page.getByText('16 Posten · 14 offen · 1 in WISO vorhanden · 1 abgeglichen')).toBeVisible();
+  // Privat: Erfassungsliste aus der Steuermappe (dieselben Summen), mit offenen Fragen.
+  const privat = page.getByRole('region', { name: 'Privat · Tom' });
+  await expect(privat).toContainText('Handwerkerleistungen (nur Arbeitskosten)');
+  await expect(privat).toContainText('180,00 €');
+  await expect(privat).toContainText('Offen in der Steuermappe');
   // Posten im Seitenpanel: Einzelposten und Status.
   await page.getByRole('button', { name: /^Fortbildung und Fachliteratur/ }).click();
   const panel = page.locator('[data-seitenpanel]');

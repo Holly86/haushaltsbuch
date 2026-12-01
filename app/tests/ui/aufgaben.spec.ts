@@ -278,7 +278,7 @@ test('Konten und Banken: Liste, Ändern im Seitenpanel, Rückfrage beim Anfangss
   const panel = page.locator('[data-seitenpanel]');
   await expect(panel.getByRole('heading', { level: 2 })).toHaveText('Gemeinschaftskonto ändern');
   await expect(panel.getByLabel('Anfangssaldo')).toHaveValue('1.655,20');
-  await expect(panel.locator('[data-hinweis="abruf-folgt"]')).toBeVisible();
+  await expect(panel.locator('[data-hinweis="abruf-folgt"]')).toHaveCount(0); // Abruf gibt es seit Schritt 3
   // Die Liste bleibt sichtbar.
   await expect(zeilen.first()).toBeVisible();
 
@@ -308,7 +308,7 @@ test('Konten und Banken: neues Konto anlegen, verschieben, auflösen, löschen',
   await expect(panel.getByRole('heading', { level: 2 })).toHaveText('Neues Konto');
   await panel.getByLabel('Name').fill('Sparbuch Kinder');
   await panel.getByLabel('Zugang').selectOption('fints');
-  await expect(panel.locator('[data-hinweis="abruf-folgt"]')).toBeVisible();
+  await expect(panel.locator('[data-hinweis="abruf-folgt"]')).toHaveCount(0); // Abruf gibt es seit Schritt 3
   await panel.getByRole('button', { name: 'Konto anlegen' }).click();
   await expect(page.locator('[data-meldung="gut"]')).toHaveText('Konto „Sparbuch Kinder“ angelegt.');
   await expect(panel.getByRole('heading', { level: 2 })).toHaveText('Sparbuch Kinder ändern');

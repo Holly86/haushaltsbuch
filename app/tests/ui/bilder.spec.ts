@@ -49,10 +49,4 @@ test.describe('Bildvergleich', () => {
     await oeffneSeite(page, 'sicherung');
     await expect(page).toHaveScreenshot('sicherung.png');
   });
-
-  test('platzhalter', async ({ page }) => {
-    // Verträge hat seit Schritt 2 (P3) Inhalt (eigene Bilder in vertraege.spec.ts); Steuern ist noch Platzhalter.
-    await oeffneSeite(page, 'steuern');
-    await expect(page).toHaveScreenshot('platzhalter.png');
-  });
 });

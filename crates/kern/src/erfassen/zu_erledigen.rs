@@ -92,6 +92,8 @@ pub fn aufgaben_aktualisieren(h: &Haushalt, heute: Tag) -> Ergebnis<()> {
     crate::paperless::aufgaben_aktualisieren(h, heute)?;
     crate::psd2::aufgaben_aktualisieren(h, heute)?;
     crate::nebenkosten::aufgaben_aktualisieren(h, heute)?;
+    crate::betrieb::aufgaben_aktualisieren(h, heute)?; // ruft auch die Übergabe
+    crate::betrieb::ki_uebernehmen(h)?; // KI-Vorschläge (Forderung, Betriebsausgabe) übernehmen
     Ok(())
 }
 
@@ -273,6 +275,11 @@ fn etikett(a: &Aufgabe) -> (&'static str, &'static str) {
         "paperless.nicht_erreichbar" => ("Paperless", "neutral"),
         "psd2.zustimmung_ablauf" => ("Bankzugang", "neutral"),
         "nebenkosten.einwand" => ("Einwand", "neutral"),
+        "betrieb.forderung_ueberfaellig" => ("Forderung", "neutral"),
+        "betrieb.steuer_faellig" => ("Steuer", "neutral"),
+        "betrieb.jahreswechsel" => ("Jahr prüfen", "neutral"),
+        "betrieb.rechnung_lesen" => ("Beleg", "info"),
+        "uebergabe.nachtrag" => ("Nachtrag", "neutral"),
         _ if !a.antworten.is_empty() => ("Rückfrage", "info"),
         _ => ("Hinweis", "neutral"),
     };
@@ -335,6 +342,21 @@ fn sprung(a: &Aufgabe) -> Option<Sprung> {
                 "steuern",
                 Some("steuermappe"),
                 Some(b.id),
+            )),
+            "betrieb" => Some(ziel(
+                "Betrieb ansehen",
+                "steuern",
+                Some("betriebe"),
+                Some(b.id),
+            )),
+            "betrieb_rechnung" | "betrieb_posten" => {
+                Some(ziel("Zu den Betrieben", "steuern", Some("betriebe"), None))
+            }
+            "uebergabe_jahr" => Some(ziel(
+                "Zur Übergabe",
+                "steuern",
+                Some("übergabe-an-wiso"),
+                None,
             )),
             "nebenkosten" => Some(ziel(
                 "Abrechnung ansehen",

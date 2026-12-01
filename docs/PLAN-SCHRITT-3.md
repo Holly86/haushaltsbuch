@@ -55,7 +55,7 @@ Grundlage: `docs/PLAN-SCHRITT-1.md` und `docs/PLAN-SCHRITT-2.md` (Arbeitsweise, 
 - **Dokumente an Bereiche**: `dokumente::abgelegt` ruft zusätzlich `steuermappe::dokument_abgelegt`, `betrieb::dokument_abgelegt`, `nebenkosten::dokument_abgelegt`. Neue Dokumentarten: `steuer` („Steuerbeleg oder Bescheinigung“), `nebenkosten` („Nebenkostenabrechnung“). Ausgangsrechnungen kommen als `rechnung`; `betrieb` erkennt sie am eigenen Betriebsnamen/an der eigenen Steuernummer.
 - **Vorschau**: `prognose::Grundlage::laden` übernimmt `betrieb::prognose_ereignisse(h, heute, ende)` (offene Forderungen am erwarteten Tag, geplante Entnahmen als Umbuchung) – Abnahmefall 15.
 - **Aufgaben**: Arten `steuermappe.*`, `betrieb.*`, `uebergabe.*`, `bankabruf.*`, `paperless.*`, `psd2.*`, `nebenkosten.*` landen in `<modul>::aufgabe_beantwortet`. Neue Aufgaben in „Zu erledigen“ bitte über eine Funktion `<modul>::aufgaben_aktualisieren(h, heute)` anbieten; AP6 hängt sie in `erfassen::zu_erledigen` ein (Etikett und Sprung im Bericht nennen).
-- **Paperless regelmäßig**: `paperless::regelmaessig(h)`. Netzwerk nie unter der Sperre des Haushalts (`Programm::stand`) – erst Auftrag lesen, Sperre lösen, abholen, dann eintragen.
+- **Paperless regelmäßig**: `paperless::auftrag` → `abholen` (ohne Haushalt) → `eintragen` (S4 hat das frühere `regelmaessig` so geteilt). Netzwerk nie unter der Sperre des Haushalts (`Programm::stand`).
 - **Oberfläche**: Bereich **Steuern** mit Reitern Steuermappe · Betriebe · Übergabe an WISO; Abschnitte `Bankzugang` und `Psd2Zugang` im Seitenpanel eines Kontos (Einstellungen › Konten und Banken); Karten `Abruf` und `PaperlessStand` im Eingang; Reiter **Nebenkosten** im Besitz; Reiter **Paperless** in KI und Automatik. Jeder Platz zeigt nichts bzw. „folgt“, solange `VERFUEGBAR = false`.
 
 ## S1 · Steuermappe
@@ -102,5 +102,21 @@ Grundlage: `docs/PLAN-SCHRITT-1.md` und `docs/PLAN-SCHRITT-2.md` (Arbeitsweise, 
 4. **Offene Punkte**: Kategorie-Herkunft „ki“ (Schema `v18.sql`: Tabelle neu aufbauen, alte Dateien öffnen), Suche mit Gruppe „Verträge“, Fremdwährungskonten zeigen ihre Währung in Konten/Start (Kern formatiert).
 5. Oberfläche: Reiter Nebenkosten (Besitz), Anpassungen auf der Seite KI und Automatik.
 
-## Ergebnis
-(folgt nach dem Zusammenführen)
+## Ergebnis (01.12.2026)
+
+Alle fünf Pakete sind zusammengeführt. Rust-Tests (281), Clippy, 173 Oberflächentests mit Bildvergleich grün; alle 193 Befehle zwischen Oberfläche und Kern gegengeprüft (Namen, Argumente, Registrierung). Abnahmefälle 5, 7, 14, 15, 16 als Tests; 1 und 18 bleiben grün (1 zusätzlich mit Bankabruf).
+
+Beim Zusammenführen eingehängt:
+- „Zu erledigen“ kennt Steuermappe, Betriebe/Übergabe, Paperless, PSD2, Nebenkosten (Etiketten, „→“-Sprünge; Bankabruf meldet selbst).
+- E-Rechnungen (XRechnung, ZUGFeRD/Factur-X) werden im Eingang für alle Dateien erkannt und als Rechnung abgelegt.
+- KI-Aktionen hängen an Dokumenten und Buchungen; bestätigte KI-Vorschläge für Forderungen und Betriebsausgaben übernimmt `betrieb::ki_uebernehmen` (Ausgabe als Verbindlichkeit, wird mit der Zahlung zur EÜR-Ausgabe).
+- Eine eigene Ausgangsrechnung wird nur zur Forderung – Besitz und KI fragen dann nicht zusätzlich „Kauf anlegen?“.
+- Das WISO-Paket enthält die private Erfassungsliste je Person aus der Steuermappe (dieselben Kennzahlen).
+- Neue Paperless-Dokumente frischen alle Ansichten auf; Texte zu FinTS/PSD2 („folgt“) entfernt.
+
+Offen für Schritt 4:
+- **Einstellungen ohne Seite**: Viele neue Einstellungen (Steuermappe, Betriebe, FinTS-Zeiträume, Nebenkosten-Vergleichswerte) haben noch keine Oberfläche; der Reiter Einstellungen › Berechnung fehlt.
+- Bankabruf und PSD2 nur gegen simulierte Gegenstellen geprüft; photoTAN/chipTAN-Grafik fehlt; PSD2-Feldnamen vor echtem Einsatz gegen die Referenz des Dienstes prüfen; PSD2-Abruf nicht in der gemeinsamen Abruf-Karte.
+- Beispielbetriebe ohne eigenes Konto (sonst ändern sich die festgeschriebenen Stände): Vorschau-Ereignisse, Entnahme und Rücklagentopf nur in Tests sichtbar.
+- Fehlender Arbeitsanteil zeigt „0,00 € (vorläufig)“ statt „fehlt“.
+- Wechselkurse für Fremdwährungskonten; Suche nach Betrieben und Rechnungen.

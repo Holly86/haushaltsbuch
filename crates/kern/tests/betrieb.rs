@@ -1375,17 +1375,19 @@ fn beispielhaushalt_zwei_betriebe_mit_stimmigen_zahlen() {
             assert_eq!(zeile.betrag, p.betrag);
         }
     }
-    // Privat: Platz für die Erfassungsliste der Steuermappe, noch ohne Zahlen.
+    // Privat: die Erfassungsliste der Steuermappe je Person, mit denselben Summen.
     let privat: Vec<_> = paket.abschnitte.iter().filter(|a| !a.betrieb).collect();
     assert_eq!(privat.len(), 2);
-    assert!(
-        privat
-            .iter()
-            .all(|a| a.posten.is_empty() && a.hinweis.is_some())
-    );
+    for a in &privat {
+        assert!(!a.posten.is_empty(), "{}", a.titel);
+        for p in &a.posten {
+            assert!(p.schluessel.starts_with("privat:"));
+            assert!(p.kennzahl.as_deref().unwrap().starts_with("steuermappe:"));
+        }
+    }
     assert_eq!(
         paket.zusammenfassung,
-        "11 Posten · 9 offen · 1 in WISO vorhanden · 1 abgeglichen"
+        "16 Posten · 14 offen · 1 in WISO vorhanden · 1 abgeglichen"
     );
     // Die Betriebe ändern die Vorschau des Haushalts nicht (kein eigenes Konto).
     assert!(

@@ -637,3 +637,130 @@ pub fn aufgaben_aktualisieren(h: &Haushalt, heute: Tag) -> Ergebnis<()> {
     schritt.commit()?;
     crate::uebergabe::aufgaben_aktualisieren(h, heute)
 }
+
+/// Übernimmt bestätigte oder automatisch eingeschätzte KI-Vorschläge (S5) als Rechnungen:
+/// eigene Ausgangsrechnung → Forderung, Betriebsausgabe → Verbindlichkeit (wird mit der Zahlung
+/// zur EÜR-Ausgabe; bar bezahlt lässt sie sich im Seitenpanel abschließen). Nur mit Betrieb,
+/// Betrag und Datum aus dem Beleg; sonst bleibt der Vorschlag liegen. Mehrfach aufrufbar.
+pub fn ki_uebernehmen(h: &Haushalt) -> Ergebnis<Vec<String>> {
+    if h.ist_nur_lesend() {
+        return Ok(Vec::new());
+    }
+    let mut saetze = Vec::new();
+    for f in crate::ki::betrieb::forderungen_bereit(h)? {
+        let (Some(betrieb_id), Some(betrag), Some(tag)) =
+            (f.betrieb_id, f.brutto, f.rechnungsdatum)
+        else {
+            continue;
+        };
+        // Betrieb muss es (noch) geben; sonst bleibt der Vorschlag liegen.
+        let gibt_betrieb: bool = h.conn.query_row(
+            "SELECT count(*) > 0 FROM betrieb WHERE id = ?1",
+            rusqlite::params![betrieb_id],
+            |r| r.get(0),
+        )?;
+        if !gibt_betrieb {
+            continue;
+        }
+        let schon: bool = h.conn.query_row(
+            "SELECT count(*) > 0 FROM betrieb_rechnung WHERE dokument_id = ?1",
+            rusqlite::params![f.dokument_id],
+            |r| r.get(0),
+        )?;
+        if !schon {
+            rechnungen::speichern(
+                h,
+                &rechnungen::RechnungEingabe {
+                    id: None,
+                    betrieb_id,
+                    richtung: "forderung".into(),
+                    partner: f
+                        .kunde
+                        .clone()
+                        .unwrap_or_else(|| "Kunde (bitte ergänzen)".into()),
+                    nummer: f.rechnungsnummer.clone().unwrap_or_default(),
+                    beschreibung: String::new(),
+                    rechnungsdatum: datum::iso(tag),
+                    leistungsdatum: String::new(),
+                    faellig: f.faellig.map(datum::iso).unwrap_or_default(),
+                    betrag: betrag.zahl(),
+                    ust_satz: ust_satz_aus(f.netto, f.umsatzsteuer),
+                    zeile: String::new(),
+                    dokument_id: Some(f.dokument_id),
+                    notiz: "Von der KI vorbereitet".into(),
+                },
+            )?;
+            saetze.push(format!(
+                "Forderung für „{}“ über {} angelegt.",
+                f.betrieb_hinweis,
+                betrag.anzeigen()
+            ));
+        }
+        crate::ki::betrieb::uebergeben(h, "forderung", f.dokument_id)?;
+    }
+    for a in crate::ki::betrieb::betriebsausgaben_bereit(h)? {
+        let (Some(betrieb_id), Some(betrag), Some(tag)) = (a.betrieb_id, a.brutto, a.datum) else {
+            continue;
+        };
+        // Betrieb muss es (noch) geben; sonst bleibt der Vorschlag liegen.
+        let gibt_betrieb: bool = h.conn.query_row(
+            "SELECT count(*) > 0 FROM betrieb WHERE id = ?1",
+            rusqlite::params![betrieb_id],
+            |r| r.get(0),
+        )?;
+        if !gibt_betrieb {
+            continue;
+        }
+        let schon: bool = h.conn.query_row(
+            "SELECT count(*) > 0 FROM betrieb_rechnung WHERE dokument_id = ?1",
+            rusqlite::params![a.dokument_id],
+            |r| r.get(0),
+        )?;
+        if !schon {
+            rechnungen::speichern(
+                h,
+                &rechnungen::RechnungEingabe {
+                    id: None,
+                    betrieb_id,
+                    richtung: "verbindlichkeit".into(),
+                    partner: a
+                        .aussteller
+                        .clone()
+                        .unwrap_or_else(|| "Lieferant (bitte ergänzen)".into()),
+                    nummer: String::new(),
+                    beschreibung: String::new(),
+                    rechnungsdatum: datum::iso(tag),
+                    leistungsdatum: String::new(),
+                    faellig: String::new(),
+                    betrag: betrag.zahl(),
+                    ust_satz: ust_satz_aus(a.netto, a.umsatzsteuer),
+                    zeile: String::new(),
+                    dokument_id: Some(a.dokument_id),
+                    notiz: "Von der KI vorbereitet".into(),
+                },
+            )?;
+            saetze.push(format!(
+                "Betriebsausgabe für „{}“ über {} vorgemerkt.",
+                a.betrieb_hinweis,
+                betrag.anzeigen()
+            ));
+        }
+        crate::ki::betrieb::uebergeben(h, "betriebsausgabe", a.dokument_id)?;
+    }
+    Ok(saetze)
+}
+
+/// Steuersatz nur, wenn Netto und Steuer aus dem Beleg genau 19 % oder 7 % ergeben (ganzzahlig
+/// geprüft, auf den Cent gerundet); sonst keiner – der Mensch ergänzt ihn.
+fn ust_satz_aus(netto: Option<crate::Cent>, ust: Option<crate::Cent>) -> u8 {
+    let (Some(n), Some(u)) = (netto, ust) else {
+        return 0;
+    };
+    let (n, u) = (n.als_cent(), u.als_cent());
+    for satz in [19_i64, 7] {
+        if n > 0 && ((n * satz + 50) / 100 - u).abs() <= 1 {
+            return satz as u8;
+        }
+    }
+    0
+}

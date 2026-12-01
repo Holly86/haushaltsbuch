@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { aufrufen, fehlertext, imProgramm } from './api';
-import { useAnsicht } from './ansicht';
+import { datenGeaendert, useAnsicht } from './ansicht';
 import { seiteAusAdresse, titelVon, type Seite } from './bereiche';
 import { SPRUNG_EREIGNIS, type SprungZiel } from './springen';
 import { Entsperren } from './seiten/Entsperren';
@@ -43,18 +43,25 @@ export function App() {
     if (!imProgramm) return;
     let abmelden: (() => void) | undefined;
     let beendet = false;
-    void import('@tauri-apps/api/event').then(({ listen }) =>
-      listen<string>('haushalt-geschlossen', (ereignis) => {
+    let abmeldenPaperless: (() => void) | undefined;
+    void import('@tauri-apps/api/event').then(({ listen }) => {
+      void listen<string>('haushalt-geschlossen', (ereignis) => {
         setMeldung(ereignis.payload);
         zustandHolen();
       }).then((weg) => {
         if (beendet) weg();
         else abmelden = weg;
-      }),
-    );
+      });
+      // Paperless hat im Hintergrund Dokumente abgeholt: alle Ansichten (Start, Eingang …) neu laden.
+      void listen('paperless-abgeholt', () => datenGeaendert()).then((weg) => {
+        if (beendet) weg();
+        else abmeldenPaperless = weg;
+      });
+    });
     return () => {
       beendet = true;
       abmelden?.();
+      abmeldenPaperless?.();
     };
   }, [zustandHolen]);
 

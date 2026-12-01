@@ -167,7 +167,10 @@ pub fn beantworten(h: &Haushalt, id: i64, antwort: Option<&str>, quelle: Quelle)
         "abschluss" => crate::abschluss::aufgabe_beantwortet(h, &aufgabe, antwort)?,
         "vertraege" | "waechter" => crate::vertraege::aufgabe_beantwortet(h, &aufgabe, antwort)?,
         "besitz" | "energie" => crate::besitz::aufgabe_beantwortet(h, &aufgabe, antwort)?,
-        "ki" => crate::ki::aufgabe_beantwortet(h, &aufgabe, antwort)?,
+        "ki" => {
+            crate::ki::aufgabe_beantwortet(h, &aufgabe, antwort)?;
+            crate::betrieb::ki_uebernehmen(h)?;
+        }
         "steuermappe" => crate::steuermappe::aufgabe_beantwortet(h, &aufgabe, antwort)?,
         "betrieb" => crate::betrieb::aufgabe_beantwortet(h, &aufgabe, antwort)?,
         "uebergabe" => crate::uebergabe::aufgabe_beantwortet(h, &aufgabe, antwort)?,

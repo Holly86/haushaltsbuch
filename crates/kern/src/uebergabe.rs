@@ -230,11 +230,61 @@ fn belege_zum_posten(h: &Haushalt, p: &journal::Posten) -> Ergebnis<Vec<i64>> {
     Ok(ids)
 }
 
-/// Private Erfassungsliste einer Person: Posten und Inhalt.
-fn privat(_h: &Haushalt, _person_id: i64, _jahr: i32) -> Ergebnis<(Vec<Posten>, Vec<Inhalt>)> {
-    // AP6: steuermappe::erfassungsliste einhängen – je Formularposition ein Posten
-    // (schluessel „privat:<person>:<position>“, Betrag = Summe, Einzelposten darunter).
-    Ok((Vec::new(), Vec::new()))
+/// Private Erfassungsliste einer Person (aus der Steuermappe): je Formularposition ein Posten
+/// (Schlüssel „privat:<person>:<position>“, Betrag = Summe, Einzelposten darunter), dazu die
+/// offenen Fragen.
+fn privat(
+    h: &Haushalt,
+    person_id: i64,
+    jahr: i32,
+    gespeichert: &[(String, Status, i64)],
+) -> Ergebnis<(Vec<Posten>, Vec<Inhalt>, Vec<String>)> {
+    let liste = crate::steuermappe::erfassungsliste(h, person_id, jahr)?;
+    let mut posten = Vec::new();
+    let mut inhalt = Vec::new();
+    for p in &liste.positionen {
+        let key = format!("privat:{person_id}:{}", p.art);
+        let (status, status_text) = status_fuer(gespeichert, &key, p.summe_cent);
+        inhalt.push(Inhalt {
+            schluessel: key.clone(),
+            text: format!("{} · {}", liste.person, p.position),
+            cent: p.summe_cent,
+        });
+        posten.push(Posten {
+            schluessel: key,
+            text: if p.vorlaeufig {
+                format!("{} (vorläufig)", p.position)
+            } else {
+                p.position.clone()
+            },
+            unter: p.formular.clone(),
+            betrag: Cent::new(p.summe_cent).into(),
+            kennzahl: Some(crate::steuermappe::summen::schluessel(
+                person_id, jahr, &p.art,
+            )),
+            status,
+            status_text,
+            einzel: p
+                .einzelposten
+                .iter()
+                .map(|e| Einzel {
+                    datum: e.datum_anzeige.clone(),
+                    text: e.text.clone(),
+                    betrag: match &e.betrag {
+                        Some(b) => b.clone(),
+                        None => BetragAnzeige {
+                            cent: 0,
+                            text: "fehlt".into(),
+                            negativ: false,
+                        },
+                    },
+                })
+                .collect(),
+        });
+    }
+    let mut offen = liste.offene_fragen.clone();
+    offen.extend(liste.hinweise.iter().cloned());
+    Ok((posten, inhalt, offen))
 }
 
 fn betrieb_abschnitt(
@@ -438,7 +488,7 @@ pub fn paket(h: &Haushalt, jahr: i32, heute: Tag) -> Ergebnis<Paket> {
         .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
         .collect::<Result<_, _>>()?;
     for (person_id, name) in personen {
-        let (posten, zeilen) = privat(h, person_id, jahr)?;
+        let (posten, zeilen, offen) = privat(h, person_id, jahr, &gespeichert)?;
         let leer = posten.is_empty();
         inhalt.extend(zeilen);
         abschnitte.push(Abschnitt {
@@ -446,9 +496,13 @@ pub fn paket(h: &Haushalt, jahr: i32, heute: Tag) -> Ergebnis<Paket> {
             unter: format!("Einkommensteuererklärung {jahr}"),
             kurz: format!("privat-{}", kurzname(&name)),
             betrieb: false,
-            hinweis: leer.then(|| {
-                "Die private Erfassungsliste folgt mit der Steuermappe. Bis dahin steht hier nichts.".to_string()
-            }),
+            hinweis: if leer {
+                Some("Für dieses Jahr steht nichts in der Steuermappe.".to_string())
+            } else if offen.is_empty() {
+                None
+            } else {
+                Some(format!("Offen in der Steuermappe: {}", offen.join(" ")))
+            },
             posten,
             summen: Vec::new(),
             journal: Vec::new(),

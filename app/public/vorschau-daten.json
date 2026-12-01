@@ -2831,6 +2831,367 @@
     },
     "standard": "2026-11"
   },
+  "bankabruf": {
+    "abruf": {
+      "ansicht": {
+        "einrichten_konto_id": 1,
+        "gruppen": [
+          {
+            "konto_id": 1,
+            "text": "Gemeinschaftskonto · Benutzerkennung tom-und-lena",
+            "titel": "PIN für Musterbank"
+          },
+          {
+            "konto_id": 2,
+            "text": "Girokonto Tom · Benutzerkennung tom-muster",
+            "titel": "PIN für DKB"
+          }
+        ],
+        "hinweis": "Für den Abruf fehlt noch die FinTS-Produktnummer. Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
+        "konten": [
+          {
+            "konto_id": 1,
+            "name": "Gemeinschaftskonto",
+            "unter": "Musterbank · DE00 2505 0180 0000 1111 01",
+            "vergleich": {
+              "bank": {
+                "cent": 218437,
+                "negativ": false,
+                "text": "2.184,37 €"
+              },
+              "bank_schluessel": "bank_saldo:1",
+              "bank_text": "Bank meldet am 30.11.2026",
+              "buch": {
+                "betrag": {
+                  "cent": 218437,
+                  "negativ": false,
+                  "text": "2.184,37 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 165520,
+                      "negativ": false,
+                      "text": "1.655,20 €"
+                    },
+                    "text": "Anfangssaldo am 30.09.2026"
+                  },
+                  {
+                    "betrag": {
+                      "cent": 52917,
+                      "negativ": false,
+                      "text": "529,17 €"
+                    },
+                    "text": "33 Umsätze bis 30.11.2026"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -480,
+                      "negativ": true,
+                      "text": "−4,80 €"
+                    },
+                    "text": "davon vorgemerkt (schon enthalten)"
+                  }
+                ],
+                "schluessel": "kontostand:1",
+                "titel": "Gemeinschaftskonto"
+              },
+              "satz": "Bank meldet am 30.11.2026 2.184,37 €, im Haushaltsbuch 2.184,37 €.",
+              "stimmt": true,
+              "urteil": "stimmt überein"
+            },
+            "zuletzt": "Zuletzt abgerufen am 30.11.2026"
+          },
+          {
+            "konto_id": 2,
+            "name": "Girokonto Tom",
+            "unter": "DKB · DE00 1203 0000 0000 2222 02",
+            "vergleich": null,
+            "zuletzt": "Noch nie abgerufen"
+          }
+        ],
+        "nur_lesen": false,
+        "produktnummer_fehlt": true
+      },
+      "bericht": {
+        "erfolg": true,
+        "konten": [
+          {
+            "konto_id": 1,
+            "name": "Gemeinschaftskonto",
+            "neu": 0,
+            "schon_vorhanden": 8,
+            "text": "Gemeinschaftskonto: 0 neue Umsätze, 8 schon vorhanden. Bank meldet am 30.11.2026 2.184,37 €, im Haushaltsbuch 2.184,37 €."
+          }
+        ],
+        "text": "Gemeinschaftskonto: 0 neue Umsätze, 8 schon vorhanden. Bank meldet am 30.11.2026 2.184,37 €, im Haushaltsbuch 2.184,37 €."
+      },
+      "konto_id": 1
+    },
+    "ansicht": {
+      "einrichten_konto_id": 1,
+      "gruppen": [
+        {
+          "konto_id": 1,
+          "text": "Gemeinschaftskonto · Benutzerkennung tom-und-lena",
+          "titel": "PIN für Musterbank"
+        },
+        {
+          "konto_id": 2,
+          "text": "Girokonto Tom · Benutzerkennung tom-muster",
+          "titel": "PIN für DKB"
+        }
+      ],
+      "hinweis": "Für den Abruf fehlt noch die FinTS-Produktnummer. Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
+      "konten": [
+        {
+          "konto_id": 1,
+          "name": "Gemeinschaftskonto",
+          "unter": "Musterbank · DE00 2505 0180 0000 1111 01",
+          "vergleich": {
+            "bank": {
+              "cent": 224329,
+              "negativ": false,
+              "text": "2.243,29 €"
+            },
+            "bank_schluessel": "bank_saldo:1",
+            "bank_text": "Bank meldet am 27.11.2026",
+            "buch": {
+              "betrag": {
+                "cent": 224329,
+                "negativ": false,
+                "text": "2.243,29 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 165520,
+                    "negativ": false,
+                    "text": "1.655,20 €"
+                  },
+                  "text": "Anfangssaldo am 30.09.2026"
+                },
+                {
+                  "betrag": {
+                    "cent": 58809,
+                    "negativ": false,
+                    "text": "588,09 €"
+                  },
+                  "text": "31 Umsätze bis 27.11.2026"
+                }
+              ],
+              "schluessel": "kontostand:1:2026-11-27",
+              "titel": "Gemeinschaftskonto"
+            },
+            "satz": "Bank meldet am 27.11.2026 2.243,29 €, im Haushaltsbuch 2.243,29 €.",
+            "stimmt": true,
+            "urteil": "stimmt überein"
+          },
+          "zuletzt": "Zuletzt abgerufen am 28.11.2026"
+        },
+        {
+          "konto_id": 2,
+          "name": "Girokonto Tom",
+          "unter": "DKB · DE00 1203 0000 0000 2222 02",
+          "vergleich": null,
+          "zuletzt": "Noch nie abgerufen"
+        }
+      ],
+      "nur_lesen": false,
+      "produktnummer_fehlt": true
+    },
+    "produktnummer_erklaerung": "Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
+    "pruefung": {
+      "2": {
+        "bericht": {
+          "erfolg": true,
+          "konten": [],
+          "text": "Verbindung steht: Direktbank, 1 Konto bei der Bank. TAN-Verfahren: „SMS-TAN“ und „App-Freigabe“."
+        },
+        "zugang": {
+          "bank_konten": [
+            {
+              "medium_noetig": false,
+              "text": "DE00 1203 0000 0000 2222 02 · Girokonto",
+              "wert": "DE00120300000000222202"
+            }
+          ],
+          "eingabe": {
+            "adresse": "https://fints.example.invalid/direktbank",
+            "bank_iban": "",
+            "benutzerkennung": "tom-muster",
+            "blz": "09876543",
+            "tan_medium": "",
+            "tan_verfahren": ""
+          },
+          "eingerichtet": true,
+          "hinweis": "Das Programm liest nur Kontostand und Umsätze – Zahlungen löst es nie aus. Die PIN wird bei jedem Abruf abgefragt und nie gespeichert.",
+          "konto_id": 2,
+          "nur_lesen": false,
+          "produktnummer_eingetragen": false,
+          "produktnummer_erklaerung": "Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
+          "stand": "Verbindung geprüft am 30.11.2026 · Direktbank",
+          "verfahren": [
+            {
+              "medium_noetig": false,
+              "text": "SMS-TAN",
+              "wert": "912"
+            },
+            {
+              "medium_noetig": false,
+              "text": "App-Freigabe",
+              "wert": "946"
+            }
+          ],
+          "zuletzt": "Noch nie abgerufen."
+        }
+      }
+    },
+    "zugaenge": {
+      "1": {
+        "bank_konten": [
+          {
+            "medium_noetig": false,
+            "text": "DE00 2505 0180 0000 1111 01 · Girokonto",
+            "wert": "DE00250501800000111101"
+          },
+          {
+            "medium_noetig": false,
+            "text": "DE00 0123 4567 0000 0099 99 · Sparkonto",
+            "wert": "DE00012345670000009999"
+          }
+        ],
+        "eingabe": {
+          "adresse": "https://fints.example.invalid/musterbank",
+          "bank_iban": "DE00250501800000111101",
+          "benutzerkennung": "tom-und-lena",
+          "blz": "01234567",
+          "tan_medium": "",
+          "tan_verfahren": "946"
+        },
+        "eingerichtet": true,
+        "hinweis": "Das Programm liest nur Kontostand und Umsätze – Zahlungen löst es nie aus. Die PIN wird bei jedem Abruf abgefragt und nie gespeichert.",
+        "konto_id": 1,
+        "nur_lesen": false,
+        "produktnummer_eingetragen": false,
+        "produktnummer_erklaerung": "Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
+        "stand": "Verbindung geprüft am 28.11.2026 · Musterbank",
+        "verfahren": [
+          {
+            "medium_noetig": false,
+            "text": "App-Freigabe",
+            "wert": "946"
+          },
+          {
+            "medium_noetig": false,
+            "text": "SMS-TAN",
+            "wert": "912"
+          }
+        ],
+        "zuletzt": "Zuletzt abgerufen am 28.11.2026."
+      },
+      "2": {
+        "bank_konten": [],
+        "eingabe": {
+          "adresse": "https://fints.example.invalid/direktbank",
+          "bank_iban": "",
+          "benutzerkennung": "tom-muster",
+          "blz": "09876543",
+          "tan_medium": "",
+          "tan_verfahren": ""
+        },
+        "eingerichtet": true,
+        "hinweis": "Das Programm liest nur Kontostand und Umsätze – Zahlungen löst es nie aus. Die PIN wird bei jedem Abruf abgefragt und nie gespeichert.",
+        "konto_id": 2,
+        "nur_lesen": false,
+        "produktnummer_eingetragen": false,
+        "produktnummer_erklaerung": "Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
+        "stand": "Noch nicht geprüft. „Verbindung prüfen“ holt TAN-Verfahren und Konten der Bank.",
+        "verfahren": [],
+        "zuletzt": "Noch nie abgerufen."
+      },
+      "3": {
+        "bank_konten": [],
+        "eingabe": {
+          "adresse": "",
+          "bank_iban": "",
+          "benutzerkennung": "",
+          "blz": "",
+          "tan_medium": "",
+          "tan_verfahren": ""
+        },
+        "eingerichtet": false,
+        "hinweis": "Das Programm liest nur Kontostand und Umsätze – Zahlungen löst es nie aus. Die PIN wird bei jedem Abruf abgefragt und nie gespeichert.",
+        "konto_id": 3,
+        "nur_lesen": false,
+        "produktnummer_eingetragen": false,
+        "produktnummer_erklaerung": "Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
+        "stand": "Noch kein Bankzugang. Bankleitzahl, FinTS-Adresse und Benutzerkennung stehen in den Unterlagen der Bank zum Online-Banking mit Finanzsoftware.",
+        "verfahren": [],
+        "zuletzt": "Noch nie abgerufen."
+      },
+      "4": {
+        "bank_konten": [],
+        "eingabe": {
+          "adresse": "",
+          "bank_iban": "",
+          "benutzerkennung": "",
+          "blz": "",
+          "tan_medium": "",
+          "tan_verfahren": ""
+        },
+        "eingerichtet": false,
+        "hinweis": "Das Programm liest nur Kontostand und Umsätze – Zahlungen löst es nie aus. Die PIN wird bei jedem Abruf abgefragt und nie gespeichert.",
+        "konto_id": 4,
+        "nur_lesen": false,
+        "produktnummer_eingetragen": false,
+        "produktnummer_erklaerung": "Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
+        "stand": "Noch kein Bankzugang. Bankleitzahl, FinTS-Adresse und Benutzerkennung stehen in den Unterlagen der Bank zum Online-Banking mit Finanzsoftware.",
+        "verfahren": [],
+        "zuletzt": "Noch nie abgerufen."
+      },
+      "5": {
+        "bank_konten": [],
+        "eingabe": {
+          "adresse": "",
+          "bank_iban": "",
+          "benutzerkennung": "",
+          "blz": "",
+          "tan_medium": "",
+          "tan_verfahren": ""
+        },
+        "eingerichtet": false,
+        "hinweis": "Das Programm liest nur Kontostand und Umsätze – Zahlungen löst es nie aus. Die PIN wird bei jedem Abruf abgefragt und nie gespeichert.",
+        "konto_id": 5,
+        "nur_lesen": false,
+        "produktnummer_eingetragen": false,
+        "produktnummer_erklaerung": "Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
+        "stand": "Noch kein Bankzugang. Bankleitzahl, FinTS-Adresse und Benutzerkennung stehen in den Unterlagen der Bank zum Online-Banking mit Finanzsoftware.",
+        "verfahren": [],
+        "zuletzt": "Noch nie abgerufen."
+      },
+      "6": {
+        "bank_konten": [],
+        "eingabe": {
+          "adresse": "",
+          "bank_iban": "",
+          "benutzerkennung": "",
+          "blz": "",
+          "tan_medium": "",
+          "tan_verfahren": ""
+        },
+        "eingerichtet": false,
+        "hinweis": "Das Programm liest nur Kontostand und Umsätze – Zahlungen löst es nie aus. Die PIN wird bei jedem Abruf abgefragt und nie gespeichert.",
+        "konto_id": 6,
+        "nur_lesen": false,
+        "produktnummer_eingetragen": false,
+        "produktnummer_erklaerung": "Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
+        "stand": "Noch kein Bankzugang. Bankleitzahl, FinTS-Adresse und Benutzerkennung stehen in den Unterlagen der Bank zum Online-Banking mit Finanzsoftware.",
+        "verfahren": [],
+        "zuletzt": "Noch nie abgerufen."
+      }
+    }
+  },
   "besitz": {
     "fuss": "6 Gegenstände · Fristen erscheinen 30 Tage vorher in „Zu erledigen“, die Rückgabe 7 Tage vorher",
     "gegenstaende": [
@@ -4227,36 +4588,6 @@
       },
       {
         "betrag": {
-          "cent": -48000,
-          "negativ": true,
-          "text": "−480,00 €"
-        },
-        "eingabe": {
-          "art": "ausgabe",
-          "betrag": "480,00",
-          "betrieb_id": 1,
-          "dokument_id": null,
-          "id": null,
-          "leistungsdatum": "",
-          "notiz": "",
-          "partner": "Elektro Brandt GmbH",
-          "rechnungsdatum": "",
-          "regelmaessig": false,
-          "teil_id": null,
-          "text": "RE 2026-1142 KD 5531",
-          "umsatz_id": 56,
-          "ust_satz": 19,
-          "zahlungsdatum": "24.11.2026",
-          "zeile": "",
-          "zins": ""
-        },
-        "teil_id": null,
-        "titel": "Elektro Brandt GmbH",
-        "umsatz_id": 56,
-        "unter": "24.11.2026 · Gemeinschaftskonto"
-      },
-      {
-        "betrag": {
           "cent": -7491,
           "negativ": true,
           "text": "−74,91 €"
@@ -4854,6 +5185,36 @@
         "titel": "Geldautomat",
         "umsatz_id": 50,
         "unter": "06.11.2026 · Gemeinschaftskonto"
+      },
+      {
+        "betrag": {
+          "cent": 29647,
+          "negativ": false,
+          "text": "296,47 €"
+        },
+        "eingabe": {
+          "art": "einlage",
+          "betrag": "296,47",
+          "betrieb_id": 1,
+          "dokument_id": null,
+          "id": null,
+          "leistungsdatum": "",
+          "notiz": "",
+          "partner": "Gemeinschaftskonto",
+          "rechnungsdatum": "",
+          "regelmaessig": false,
+          "teil_id": null,
+          "text": "Ausgleich Abrechnung 10/2026",
+          "umsatz_id": 76,
+          "ust_satz": 0,
+          "zahlungsdatum": "05.11.2026",
+          "zeile": "",
+          "zins": ""
+        },
+        "teil_id": null,
+        "titel": "Gemeinschaftskonto",
+        "umsatz_id": 76,
+        "unter": "05.11.2026 · Kreditkarte"
       }
     ],
     "2:2025": [],
@@ -5130,36 +5491,6 @@
       },
       {
         "betrag": {
-          "cent": -48000,
-          "negativ": true,
-          "text": "−480,00 €"
-        },
-        "eingabe": {
-          "art": "ausgabe",
-          "betrag": "480,00",
-          "betrieb_id": 2,
-          "dokument_id": null,
-          "id": null,
-          "leistungsdatum": "",
-          "notiz": "",
-          "partner": "Elektro Brandt GmbH",
-          "rechnungsdatum": "",
-          "regelmaessig": false,
-          "teil_id": null,
-          "text": "RE 2026-1142 KD 5531",
-          "umsatz_id": 56,
-          "ust_satz": 0,
-          "zahlungsdatum": "24.11.2026",
-          "zeile": "",
-          "zins": ""
-        },
-        "teil_id": null,
-        "titel": "Elektro Brandt GmbH",
-        "umsatz_id": 56,
-        "unter": "24.11.2026 · Gemeinschaftskonto"
-      },
-      {
-        "betrag": {
           "cent": -7491,
           "negativ": true,
           "text": "−74,91 €"
@@ -5757,6 +6088,36 @@
         "titel": "Geldautomat",
         "umsatz_id": 50,
         "unter": "06.11.2026 · Gemeinschaftskonto"
+      },
+      {
+        "betrag": {
+          "cent": 29647,
+          "negativ": false,
+          "text": "296,47 €"
+        },
+        "eingabe": {
+          "art": "einlage",
+          "betrag": "296,47",
+          "betrieb_id": 2,
+          "dokument_id": null,
+          "id": null,
+          "leistungsdatum": "",
+          "notiz": "",
+          "partner": "Gemeinschaftskonto",
+          "rechnungsdatum": "",
+          "regelmaessig": false,
+          "teil_id": null,
+          "text": "Ausgleich Abrechnung 10/2026",
+          "umsatz_id": 76,
+          "ust_satz": 0,
+          "zahlungsdatum": "05.11.2026",
+          "zeile": "",
+          "zins": ""
+        },
+        "teil_id": null,
+        "titel": "Gemeinschaftskonto",
+        "umsatz_id": 76,
+        "unter": "05.11.2026 · Kreditkarte"
       }
     ]
   },
@@ -27836,7 +28197,7 @@
       },
       {
         "abweichend": false,
-        "angeschlossen": false,
+        "angeschlossen": true,
         "auffaellig": false,
         "automatisch": 0,
         "einstellung": "automatisch ab 90 %",
@@ -27849,7 +28210,7 @@
       },
       {
         "abweichend": false,
-        "angeschlossen": false,
+        "angeschlossen": true,
         "auffaellig": false,
         "automatisch": 0,
         "einstellung": "automatisch ab 90 %",
@@ -27862,7 +28223,7 @@
       },
       {
         "abweichend": false,
-        "angeschlossen": false,
+        "angeschlossen": true,
         "auffaellig": false,
         "automatisch": 0,
         "einstellung": "automatisch ab 90 %",
@@ -27875,7 +28236,7 @@
       },
       {
         "abweichend": false,
-        "angeschlossen": false,
+        "angeschlossen": true,
         "auffaellig": false,
         "automatisch": 0,
         "einstellung": "automatisch ab 90 %",
@@ -27888,7 +28249,7 @@
       },
       {
         "abweichend": false,
-        "angeschlossen": false,
+        "angeschlossen": true,
         "auffaellig": false,
         "automatisch": 0,
         "einstellung": "automatisch ab 95 %",
@@ -27901,7 +28262,7 @@
       },
       {
         "abweichend": false,
-        "angeschlossen": false,
+        "angeschlossen": true,
         "auffaellig": false,
         "automatisch": 0,
         "einstellung": "automatisch ab 95 %",
@@ -27914,7 +28275,7 @@
       },
       {
         "abweichend": false,
-        "angeschlossen": false,
+        "angeschlossen": true,
         "auffaellig": false,
         "automatisch": 0,
         "einstellung": "immer fragen",
@@ -28210,6 +28571,11 @@
       "text": "Scans und Fotos werden auf diesem PC mit der Texterkennung von Windows gelesen (Deutsch).",
       "verfuegbar": true
     },
+    "vorbereiten": {
+      "anzahl": 1,
+      "moeglich": false,
+      "text": "Offen: 1 Nebenkostenabrechnung mit unbekannten Posten. Die KI ist aus – das bleibt als Rückfrage, nichts geht verloren."
+    },
     "voreinstellungen": [
       {
         "gewaehlt": false,
@@ -28237,6 +28603,11 @@
     "original": "Abbuchung von DE00.2505.0180.0000.1111.01",
     "sicher": false,
     "text": "Achtung: Die Nachprüfung findet noch eigene Angaben in anderer Schreibweise. So ein Text gilt als nicht sicher geschwärzt."
+  },
+  "ki_vorbereitet": {
+    "saetze": [],
+    "text": "Die KI ist aus. Alles Offene bleibt als Rückfrage in „Zu erledigen“.",
+    "ton": "info"
   },
   "konten": {
     "konten": [
@@ -28794,18 +29165,778 @@
         "wert": "von_hand"
       },
       {
-        "erklaerung": "Das Programm ruft die Umsätze selbst bei der Bank ab. Der Abruf folgt in einem späteren Schritt; bis dahin Auszüge oder Exporte in den Eingang legen.",
-        "folgt": true,
-        "text": "FinTS direkt (Abruf folgt)",
+        "erklaerung": "Das Programm ruft Kontostand und Umsätze selbst bei der Bank ab (Bankzugang unten im Konto einrichten).",
+        "folgt": false,
+        "text": "FinTS direkt",
         "wert": "fints"
       },
       {
-        "erklaerung": "Abruf über einen zugelassenen Dienst. Folgt in einem späteren Schritt; bis dahin Auszüge oder Exporte in den Eingang legen.",
-        "folgt": true,
-        "text": "PSD2-Dienst (Abruf folgt)",
+        "erklaerung": "Abruf über einen zugelassenen Dienst, bei dem du selbst eine Anwendung registrierst (unten im Konto einschalten).",
+        "folgt": false,
+        "text": "PSD2-Dienst",
         "wert": "psd2"
       }
     ]
+  },
+  "nebenkosten": {
+    "details": {
+      "1": {
+        "angaben": [
+          {
+            "name": "Abrechnung von",
+            "wert": "Musterwohnen GmbH"
+          },
+          {
+            "name": "Zeitraum",
+            "wert": "01.01.2025 – 31.12.2025"
+          },
+          {
+            "name": "Angekommen",
+            "wert": "20.10.2026"
+          },
+          {
+            "name": "Wohnung",
+            "wert": "Lindenallee 5, 2. OG links"
+          },
+          {
+            "name": "Wohnfläche",
+            "wert": "72,50 m² von 870,00 m²"
+          }
+        ],
+        "arten": [
+          {
+            "text": "– unbekannt –",
+            "wert": ""
+          },
+          {
+            "text": "Verwaltungskosten (nicht umlagefähig)",
+            "wert": "verwaltung"
+          },
+          {
+            "text": "Instandhaltungsrücklage (nicht umlagefähig)",
+            "wert": "ruecklage"
+          },
+          {
+            "text": "Kosten für Leerstand (nicht umlagefähig)",
+            "wert": "leerstand"
+          },
+          {
+            "text": "Bank- und Kontogebühren (nicht umlagefähig)",
+            "wert": "bankgebuehren"
+          },
+          {
+            "text": "Instandhaltung und Reparaturen (nicht umlagefähig)",
+            "wert": "instandhaltung"
+          },
+          {
+            "text": "Kabel-TV und Breitbandanschluss (bis 30.06.2024)",
+            "wert": "kabel_tv"
+          },
+          {
+            "text": "Gemeinschaftsantenne",
+            "wert": "antenne"
+          },
+          {
+            "text": "Sach- und Haftpflichtversicherung",
+            "wert": "versicherung"
+          },
+          {
+            "text": "Heizung und Warmwasser",
+            "wert": "heizung"
+          },
+          {
+            "text": "Wasser und Abwasser",
+            "wert": "wasser"
+          },
+          {
+            "text": "Grundsteuer",
+            "wert": "grundsteuer"
+          },
+          {
+            "text": "Aufzug",
+            "wert": "aufzug"
+          },
+          {
+            "text": "Straßenreinigung und Winterdienst",
+            "wert": "strassenreinigung"
+          },
+          {
+            "text": "Müllbeseitigung",
+            "wert": "muell"
+          },
+          {
+            "text": "Gebäudereinigung",
+            "wert": "gebaeudereinigung"
+          },
+          {
+            "text": "Gartenpflege",
+            "wert": "gartenpflege"
+          },
+          {
+            "text": "Beleuchtung (Allgemeinstrom)",
+            "wert": "beleuchtung"
+          },
+          {
+            "text": "Schornsteinreinigung",
+            "wert": "schornstein"
+          },
+          {
+            "text": "Hauswart",
+            "wert": "hauswart"
+          },
+          {
+            "text": "Einrichtungen für die Wäschepflege",
+            "wert": "waschraum"
+          },
+          {
+            "text": "Sonstige Betriebskosten",
+            "wert": "sonstige"
+          }
+        ],
+        "dokument_id": null,
+        "eingabe": {
+          "bis": "31.12.2025",
+          "ergebnis": "152,50",
+          "ergebnis_art": "nachzahlung",
+          "flaeche": "72,50",
+          "gesamtflaeche": "870",
+          "id": 1,
+          "kosten": "1.892,50",
+          "notiz": "",
+          "objekt": "Lindenallee 5, 2. OG links",
+          "posten": [
+            {
+              "anteil": "174,00",
+              "art": "grundsteuer",
+              "bezeichnung": "Grundsteuer",
+              "gesamt": "2.088,00",
+              "id": 1,
+              "schluessel": "Wohnfläche"
+            },
+            {
+              "anteil": "261,00",
+              "art": "wasser",
+              "bezeichnung": "Wasser und Abwasser",
+              "gesamt": "3.132,00",
+              "id": 2,
+              "schluessel": "Wohnfläche"
+            },
+            {
+              "anteil": "116,00",
+              "art": "muell",
+              "bezeichnung": "Müllabfuhr",
+              "gesamt": "1.392,00",
+              "id": 3,
+              "schluessel": "Wohnfläche"
+            },
+            {
+              "anteil": "145,00",
+              "art": "gebaeudereinigung",
+              "bezeichnung": "Treppenhausreinigung",
+              "gesamt": "1.740,00",
+              "id": 4,
+              "schluessel": "Wohnfläche"
+            },
+            {
+              "anteil": "232,00",
+              "art": "gartenpflege",
+              "bezeichnung": "Gartenpflege",
+              "gesamt": "2.784,00",
+              "id": 5,
+              "schluessel": "Wohnfläche"
+            },
+            {
+              "anteil": "43,50",
+              "art": "beleuchtung",
+              "bezeichnung": "Allgemeinstrom",
+              "gesamt": "522,00",
+              "id": 6,
+              "schluessel": "Wohnfläche"
+            },
+            {
+              "anteil": "232,00",
+              "art": "versicherung",
+              "bezeichnung": "Gebäudeversicherung",
+              "gesamt": "2.784,00",
+              "id": 7,
+              "schluessel": "Wohnfläche"
+            },
+            {
+              "anteil": "290,00",
+              "art": "hauswart",
+              "bezeichnung": "Hausmeister",
+              "gesamt": "3.480,00",
+              "id": 8,
+              "schluessel": "Wohnfläche"
+            },
+            {
+              "anteil": "250,00",
+              "art": "verwaltung",
+              "bezeichnung": "Verwaltungskosten",
+              "gesamt": "3.000,00",
+              "id": 9,
+              "schluessel": "Wohnfläche"
+            },
+            {
+              "anteil": "120,00",
+              "art": "kabel_tv",
+              "bezeichnung": "Kabelanschluss (TV)",
+              "gesamt": "1.440,00",
+              "id": 10,
+              "schluessel": "Wohneinheiten"
+            },
+            {
+              "anteil": "29,00",
+              "art": "",
+              "bezeichnung": "Rauchwarnmelder",
+              "gesamt": "348,00",
+              "id": 11,
+              "schluessel": "Wohneinheiten"
+            }
+          ],
+          "vermieter": "Musterwohnen GmbH",
+          "vermieter_anschrift": "Beispielweg 1\n12345 Musterstadt",
+          "von": "01.01.2025",
+          "vorauszahlungen": "1.740,00",
+          "zugang": "20.10.2026"
+        },
+        "einwand_knoepfe": [
+          {
+            "text": "Einwand verschickt",
+            "wert": "erhoben"
+          },
+          {
+            "text": "Kein Einwand",
+            "wert": "verzichtet"
+          }
+        ],
+        "einwand_text": "Den Einwand verschickt das Programm nicht. Danach hier vermerken, damit die Erinnerung endet.",
+        "fehlt": "Vorläufig – es fehlen: 1 Kostenart.",
+        "fristen": [
+          {
+            "rechenweg": [
+              "Ende des Abrechnungszeitraums: 31.12.2025",
+              "Abrechnen bis zum Ablauf des zwölften Monats danach (§ 556 Abs. 3 Satz 2 BGB): 31.12.2026",
+              "Zugang am 20.10.2026: rechtzeitig"
+            ],
+            "text": "eingehalten (bis 31.12.2026)",
+            "titel": "Abrechnungsfrist",
+            "ton": "gut"
+          },
+          {
+            "rechenweg": [
+              "Zugang der Abrechnung: 20.10.2026",
+              "Einwände bis zum Ablauf des zwölften Monats danach (§ 556 Abs. 3 Satz 5 BGB): 20.10.2027",
+              "Vorsichtig gerechnet bis zum selben Kalendertag. Die Frist gilt für eine formell ordnungsgemäße Abrechnung."
+            ],
+            "text": "bis 20.10.2027 · noch 324 Tage",
+            "titel": "Einwandfrist",
+            "ton": "info"
+          }
+        ],
+        "hinweise": [
+          "1 Posten ohne erkannte Kostenart – bitte im Seitenpanel zuordnen. Bis dahin zählt er nicht zum möglichen Einwand.",
+          "Auffällig hoch: Gartenpflege mit 3,20 € je m² und Jahr (Orientierung 1,80 €). Belege einsehen lohnt sich – ein Einwand ist das allein noch nicht.",
+          "In den Buchungen sind keine Vorauszahlungen an Musterwohnen GmbH im Abrechnungszeitraum erkennbar – oft stecken sie in der Miete. Dann bitte selbst mit den Kontoauszügen vergleichen."
+        ],
+        "id": 1,
+        "kennzahlen": [
+          {
+            "betrag": {
+              "cent": 15250,
+              "negativ": false,
+              "text": "152,50 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 189250,
+                  "negativ": false,
+                  "text": "1.892,50 €"
+                },
+                "text": "Ihre Kosten laut Abrechnung"
+              },
+              {
+                "betrag": {
+                  "cent": -174000,
+                  "negativ": true,
+                  "text": "−1.740,00 €"
+                },
+                "text": "Vorauszahlungen laut Abrechnung"
+              },
+              {
+                "betrag": {
+                  "cent": 15250,
+                  "negativ": false,
+                  "text": "152,50 €"
+                },
+                "text": "Ergebnis laut Abrechnung"
+              }
+            ],
+            "schluessel": "nebenkosten_ergebnis:1",
+            "titel": "Nachzahlung laut Abrechnung"
+          },
+          {
+            "betrag": {
+              "cent": 37000,
+              "negativ": false,
+              "text": "370,00 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 25000,
+                  "negativ": false,
+                  "text": "250,00 €"
+                },
+                "text": "Verwaltungskosten: nicht umlagefähig"
+              },
+              {
+                "betrag": {
+                  "cent": 12000,
+                  "negativ": false,
+                  "text": "120,00 €"
+                },
+                "text": "Kabelanschluss (TV): nicht umlagefähig"
+              }
+            ],
+            "schluessel": "nebenkosten_einwand:1",
+            "titel": "Möglicher Einwand",
+            "untertitel": "vorläufig – es fehlen noch Angaben"
+          }
+        ],
+        "nur_lesen": false,
+        "posten": [
+          {
+            "anteil": {
+              "cent": 17400,
+              "negativ": false,
+              "text": "174,00 €"
+            },
+            "art": "grundsteuer",
+            "art_titel": "Grundsteuer",
+            "auffaellig": false,
+            "bezeichnung": "Grundsteuer",
+            "grund": "Laufende öffentliche Lasten des Grundstücks.",
+            "herkunft": "Kostenart am Text erkannt",
+            "id": 1,
+            "je_qm": "2,40 € je m² und Jahr · Orientierung 2,16 €",
+            "nicht_umlagefaehig": null,
+            "pille": {
+              "text": "umlagefähig",
+              "ton": "gut"
+            },
+            "quelle": "§ 2 Nr. 1 BetrKV",
+            "unter": "Haus gesamt 2.088,00 € · nach Wohnfläche · Grundsteuer",
+            "vorschlag": false
+          },
+          {
+            "anteil": {
+              "cent": 26100,
+              "negativ": false,
+              "text": "261,00 €"
+            },
+            "art": "wasser",
+            "art_titel": "Wasser und Abwasser",
+            "auffaellig": false,
+            "bezeichnung": "Wasser und Abwasser",
+            "grund": "Wasserversorgung und Entwässerung.",
+            "herkunft": "Kostenart am Text erkannt",
+            "id": 2,
+            "je_qm": "3,60 € je m² und Jahr · Orientierung 3,48 €",
+            "nicht_umlagefaehig": null,
+            "pille": {
+              "text": "umlagefähig",
+              "ton": "gut"
+            },
+            "quelle": "§ 2 Nr. 2 und 3 BetrKV",
+            "unter": "Haus gesamt 3.132,00 € · nach Wohnfläche · Wasser und Abwasser",
+            "vorschlag": false
+          },
+          {
+            "anteil": {
+              "cent": 11600,
+              "negativ": false,
+              "text": "116,00 €"
+            },
+            "art": "muell",
+            "art_titel": "Müllbeseitigung",
+            "auffaellig": false,
+            "bezeichnung": "Müllabfuhr",
+            "grund": "Müllbeseitigung.",
+            "herkunft": "Kostenart am Text erkannt",
+            "id": 3,
+            "je_qm": "1,60 € je m² und Jahr · Orientierung 1,92 €",
+            "nicht_umlagefaehig": null,
+            "pille": {
+              "text": "umlagefähig",
+              "ton": "gut"
+            },
+            "quelle": "§ 2 Nr. 8 BetrKV",
+            "unter": "Haus gesamt 1.392,00 € · nach Wohnfläche · Müllbeseitigung",
+            "vorschlag": false
+          },
+          {
+            "anteil": {
+              "cent": 14500,
+              "negativ": false,
+              "text": "145,00 €"
+            },
+            "art": "gebaeudereinigung",
+            "art_titel": "Gebäudereinigung",
+            "auffaellig": false,
+            "bezeichnung": "Treppenhausreinigung",
+            "grund": "Gebäudereinigung und Ungezieferbekämpfung.",
+            "herkunft": "Kostenart am Text erkannt",
+            "id": 4,
+            "je_qm": "2,00 € je m² und Jahr · Orientierung 2,52 €",
+            "nicht_umlagefaehig": null,
+            "pille": {
+              "text": "umlagefähig",
+              "ton": "gut"
+            },
+            "quelle": "§ 2 Nr. 9 BetrKV",
+            "unter": "Haus gesamt 1.740,00 € · nach Wohnfläche · Gebäudereinigung",
+            "vorschlag": false
+          },
+          {
+            "anteil": {
+              "cent": 23200,
+              "negativ": false,
+              "text": "232,00 €"
+            },
+            "art": "gartenpflege",
+            "art_titel": "Gartenpflege",
+            "auffaellig": true,
+            "bezeichnung": "Gartenpflege",
+            "grund": "Gartenpflege.",
+            "herkunft": "Kostenart am Text erkannt",
+            "id": 5,
+            "je_qm": "3,20 € je m² und Jahr · Orientierung 1,80 €",
+            "nicht_umlagefaehig": null,
+            "pille": {
+              "text": "umlagefähig",
+              "ton": "gut"
+            },
+            "quelle": "§ 2 Nr. 10 BetrKV",
+            "unter": "Haus gesamt 2.784,00 € · nach Wohnfläche · Gartenpflege",
+            "vorschlag": false
+          },
+          {
+            "anteil": {
+              "cent": 4350,
+              "negativ": false,
+              "text": "43,50 €"
+            },
+            "art": "beleuchtung",
+            "art_titel": "Beleuchtung (Allgemeinstrom)",
+            "auffaellig": false,
+            "bezeichnung": "Allgemeinstrom",
+            "grund": "Strom für gemeinsam genutzte Flächen.",
+            "herkunft": "Kostenart am Text erkannt",
+            "id": 6,
+            "je_qm": "0,60 € je m² und Jahr · Orientierung 0,72 €",
+            "nicht_umlagefaehig": null,
+            "pille": {
+              "text": "umlagefähig",
+              "ton": "gut"
+            },
+            "quelle": "§ 2 Nr. 11 BetrKV",
+            "unter": "Haus gesamt 522,00 € · nach Wohnfläche · Beleuchtung (Allgemeinstrom)",
+            "vorschlag": false
+          },
+          {
+            "anteil": {
+              "cent": 23200,
+              "negativ": false,
+              "text": "232,00 €"
+            },
+            "art": "versicherung",
+            "art_titel": "Sach- und Haftpflichtversicherung",
+            "auffaellig": false,
+            "bezeichnung": "Gebäudeversicherung",
+            "grund": "Gebäude- und Haftpflichtversicherungen des Hauses.",
+            "herkunft": "Kostenart am Text erkannt",
+            "id": 7,
+            "je_qm": "3,20 € je m² und Jahr · Orientierung 3,72 €",
+            "nicht_umlagefaehig": null,
+            "pille": {
+              "text": "umlagefähig",
+              "ton": "gut"
+            },
+            "quelle": "§ 2 Nr. 13 BetrKV",
+            "unter": "Haus gesamt 2.784,00 € · nach Wohnfläche · Sach- und Haftpflichtversicherung",
+            "vorschlag": false
+          },
+          {
+            "anteil": {
+              "cent": 29000,
+              "negativ": false,
+              "text": "290,00 €"
+            },
+            "art": "hauswart",
+            "art_titel": "Hauswart",
+            "auffaellig": false,
+            "bezeichnung": "Hausmeister",
+            "grund": "Hauswart – aber ohne Anteile für Verwaltung und Reparaturen.",
+            "herkunft": "Kostenart am Text erkannt",
+            "id": 8,
+            "je_qm": "4,00 € je m² und Jahr · Orientierung 4,44 €",
+            "nicht_umlagefaehig": null,
+            "pille": {
+              "text": "umlagefähig",
+              "ton": "gut"
+            },
+            "quelle": "§ 2 Nr. 14 BetrKV",
+            "unter": "Haus gesamt 3.480,00 € · nach Wohnfläche · Hauswart",
+            "vorschlag": false
+          },
+          {
+            "anteil": {
+              "cent": 25000,
+              "negativ": false,
+              "text": "250,00 €"
+            },
+            "art": "verwaltung",
+            "art_titel": "Verwaltungskosten",
+            "auffaellig": false,
+            "bezeichnung": "Verwaltungskosten",
+            "grund": "Verwaltungskosten sind keine Betriebskosten.",
+            "herkunft": "Kostenart am Text erkannt",
+            "id": 9,
+            "je_qm": "3,45 € je m² und Jahr",
+            "nicht_umlagefaehig": {
+              "cent": 25000,
+              "negativ": false,
+              "text": "250,00 €"
+            },
+            "pille": {
+              "text": "nicht umlagefähig",
+              "ton": "achtung"
+            },
+            "quelle": "§ 1 Abs. 2 Nr. 1 BetrKV",
+            "unter": "Haus gesamt 3.000,00 € · nach Wohnfläche · Verwaltungskosten",
+            "vorschlag": false
+          },
+          {
+            "anteil": {
+              "cent": 12000,
+              "negativ": false,
+              "text": "120,00 €"
+            },
+            "art": "kabel_tv",
+            "art_titel": "Kabel-TV und Breitbandanschluss",
+            "auffaellig": false,
+            "bezeichnung": "Kabelanschluss (TV)",
+            "grund": "Kabel-TV über das Breitbandnetz ist seit dem 01.07.2024 nicht mehr umlagefähig. Ausnahme: ein Bereitstellungsentgelt für einen neuen Glasfaseranschluss unter engen Bedingungen.",
+            "herkunft": "Kostenart am Text erkannt",
+            "id": 10,
+            "je_qm": "1,66 € je m² und Jahr · Orientierung 0,84 €",
+            "nicht_umlagefaehig": {
+              "cent": 12000,
+              "negativ": false,
+              "text": "120,00 €"
+            },
+            "pille": {
+              "text": "nicht umlagefähig",
+              "ton": "achtung"
+            },
+            "quelle": "§ 2 Nr. 15 BetrKV in der Fassung des Telekommunikationsmodernisierungsgesetzes; Übergang bis 30.06.2024 nach § 230 Abs. 4 TKG",
+            "unter": "Haus gesamt 1.440,00 € · nach Wohneinheiten · Kabel-TV und Breitbandanschluss",
+            "vorschlag": false
+          },
+          {
+            "anteil": {
+              "cent": 2900,
+              "negativ": false,
+              "text": "29,00 €"
+            },
+            "art": "",
+            "art_titel": "unbekannt",
+            "auffaellig": false,
+            "bezeichnung": "Rauchwarnmelder",
+            "grund": "Kostenart nicht erkannt – bitte zuordnen.",
+            "herkunft": "",
+            "id": 11,
+            "je_qm": "0,40 € je m² und Jahr",
+            "nicht_umlagefaehig": null,
+            "pille": {
+              "text": "Art unbekannt",
+              "ton": "neutral"
+            },
+            "quelle": "",
+            "unter": "Haus gesamt 348,00 € · nach Wohneinheiten",
+            "vorschlag": false
+          }
+        ],
+        "posten_hinweis": "Umlagefähig sind nur Betriebskosten nach § 2 Betriebskostenverordnung (BetrKV) – und nur, wenn der Mietvertrag sie vorsieht.",
+        "titel": "Nebenkosten 2025",
+        "vergleich_text": "Vergleich je m² und Jahr nur zur Orientierung: Betriebskostenspiegel des Deutschen Mieterbunds, Abrechnungsjahr 2024 (Durchschnitt Deutschland), Stand 18.12.2025. Höhere Kosten können berechtigt sein (Lage, Haus, Verbrauch)."
+      }
+    },
+    "uebersicht": {
+      "arten": [
+        {
+          "text": "– unbekannt –",
+          "wert": ""
+        },
+        {
+          "text": "Verwaltungskosten (nicht umlagefähig)",
+          "wert": "verwaltung"
+        },
+        {
+          "text": "Instandhaltungsrücklage (nicht umlagefähig)",
+          "wert": "ruecklage"
+        },
+        {
+          "text": "Kosten für Leerstand (nicht umlagefähig)",
+          "wert": "leerstand"
+        },
+        {
+          "text": "Bank- und Kontogebühren (nicht umlagefähig)",
+          "wert": "bankgebuehren"
+        },
+        {
+          "text": "Instandhaltung und Reparaturen (nicht umlagefähig)",
+          "wert": "instandhaltung"
+        },
+        {
+          "text": "Kabel-TV und Breitbandanschluss (bis 30.06.2024)",
+          "wert": "kabel_tv"
+        },
+        {
+          "text": "Gemeinschaftsantenne",
+          "wert": "antenne"
+        },
+        {
+          "text": "Sach- und Haftpflichtversicherung",
+          "wert": "versicherung"
+        },
+        {
+          "text": "Heizung und Warmwasser",
+          "wert": "heizung"
+        },
+        {
+          "text": "Wasser und Abwasser",
+          "wert": "wasser"
+        },
+        {
+          "text": "Grundsteuer",
+          "wert": "grundsteuer"
+        },
+        {
+          "text": "Aufzug",
+          "wert": "aufzug"
+        },
+        {
+          "text": "Straßenreinigung und Winterdienst",
+          "wert": "strassenreinigung"
+        },
+        {
+          "text": "Müllbeseitigung",
+          "wert": "muell"
+        },
+        {
+          "text": "Gebäudereinigung",
+          "wert": "gebaeudereinigung"
+        },
+        {
+          "text": "Gartenpflege",
+          "wert": "gartenpflege"
+        },
+        {
+          "text": "Beleuchtung (Allgemeinstrom)",
+          "wert": "beleuchtung"
+        },
+        {
+          "text": "Schornsteinreinigung",
+          "wert": "schornstein"
+        },
+        {
+          "text": "Hauswart",
+          "wert": "hauswart"
+        },
+        {
+          "text": "Einrichtungen für die Wäschepflege",
+          "wert": "waschraum"
+        },
+        {
+          "text": "Sonstige Betriebskosten",
+          "wert": "sonstige"
+        }
+      ],
+      "hinweis": "Für Mieter: Das Programm prüft Fristen, nicht umlagefähige Posten und Rechenfehler und entwirft einen Einwand. Verschickt wird nichts.",
+      "leer": "Noch keine Nebenkostenabrechnung. Abrechnungen kommen über den Eingang (als PDF mit Text) oder lassen sich hier erfassen.",
+      "neu": {
+        "bis": "",
+        "ergebnis": "",
+        "ergebnis_art": "nachzahlung",
+        "flaeche": "",
+        "gesamtflaeche": "",
+        "id": null,
+        "kosten": "",
+        "notiz": "",
+        "objekt": "",
+        "posten": [
+          {
+            "anteil": "",
+            "art": "",
+            "bezeichnung": "",
+            "gesamt": "",
+            "id": null,
+            "schluessel": ""
+          }
+        ],
+        "vermieter": "",
+        "vermieter_anschrift": "",
+        "von": "",
+        "vorauszahlungen": "",
+        "zugang": ""
+      },
+      "nur_lesen": false,
+      "vergleich": {
+        "abweichung_prozent": "50",
+        "quelle": "Betriebskostenspiegel des Deutschen Mieterbunds, Abrechnungsjahr 2024 (Durchschnitt Deutschland)",
+        "stand": "18.12.2025",
+        "vorlauf_tage": "30",
+        "werte": "grundsteuer=18; wasser=29; heizung=132; aufzug=20; strassenreinigung=4; muell=16; gebaeudereinigung=21; gartenpflege=15; beleuchtung=6; schornstein=4; versicherung=31; hauswart=37; antenne=7; sonstige=7"
+      },
+      "zeilen": [
+        {
+          "einwand": {
+            "cent": 37000,
+            "negativ": false,
+            "text": "370,00 €"
+          },
+          "einwand_schluessel": "nebenkosten_einwand:1",
+          "ergebnis": {
+            "cent": 15250,
+            "negativ": false,
+            "text": "152,50 €"
+          },
+          "ergebnis_schluessel": "nebenkosten_ergebnis:1",
+          "ergebnis_titel": "Nachzahlung",
+          "id": 1,
+          "pille": {
+            "text": "Einwand bis 20.10.2027",
+            "ton": "info"
+          },
+          "titel": "Nebenkosten 2025 · Musterwohnen GmbH",
+          "unter": "01.01.2025 – 31.12.2025 · angekommen 20.10.2026"
+        }
+      ]
+    },
+    "widerspruch": {
+      "1": {
+        "betreff": "Einwendungen gegen die Betriebskostenabrechnung 01.01.2025 bis 31.12.2025",
+        "brief": "[Ihr Name]\n[Ihre Anschrift]\n\nMusterwohnen GmbH\nBeispielweg 1\n12345 Musterstadt\n\n30.11.2026\n\nEinwendungen gegen die Betriebskostenabrechnung 01.01.2025 bis 31.12.2025\n\nSehr geehrte Damen und Herren,\n\ngegen Ihre Betriebskostenabrechnung für den Zeitraum 01.01.2025 bis 31.12.2025 (Mietobjekt: Lindenallee 5, 2. OG links), bei mir eingegangen am 20.10.2026, erhebe ich fristgerecht folgende Einwendungen:\n\n1. Der Posten „Verwaltungskosten“ (Ihr Anteil 250,00 €) ist nicht umlagefähig: Verwaltungskosten sind keine Betriebskosten (§ 1 Abs. 2 Nr. 1 BetrKV). Ich bitte, ihn herauszunehmen.\n\n2. Der Posten „Kabelanschluss (TV)“ (Ihr Anteil 120,00 €) ist nicht umlagefähig: Kabel-TV über das Breitbandnetz ist seit dem 01.07.2024 nicht mehr umlagefähig. Ausnahme: ein Bereitstellungsentgelt für einen neuen Glasfaseranschluss unter engen Bedingungen (§ 2 Nr. 15 BetrKV in der Fassung des Telekommunikationsmodernisierungsgesetzes; Übergang bis 30.06.2024 nach § 230 Abs. 4 TKG). Ich bitte, ihn herauszunehmen.\n\nNach meiner Prüfung ist die Abrechnung um 370,00 € zu meinen Lasten zu hoch. Bitte senden Sie mir eine berichtigte Abrechnung.\n\nAußerdem bitte ich um Einsicht in die Originalbelege zu den oben genannten Posten. Bis zur Klärung leiste ich eine Nachzahlung nur unter Vorbehalt.\n\nMit freundlichen Grüßen\n\n[Ihr Name]\n",
+        "dateiname": "Einwand Nebenkosten 2025 2026-11-30.txt",
+        "empfaenger": "Musterwohnen GmbH\nBeispielweg 1\n12345 Musterstadt",
+        "hinweis": "Einwände müssen bis 20.10.2027 beim Vermieter sein – am besten mit Nachweis des Zugangs (Einschreiben, Bote). Das Programm verschickt nichts.",
+        "text": "gegen Ihre Betriebskostenabrechnung für den Zeitraum 01.01.2025 bis 31.12.2025 (Mietobjekt: Lindenallee 5, 2. OG links), bei mir eingegangen am 20.10.2026, erhebe ich fristgerecht folgende Einwendungen:\n\n1. Der Posten „Verwaltungskosten“ (Ihr Anteil 250,00 €) ist nicht umlagefähig: Verwaltungskosten sind keine Betriebskosten (§ 1 Abs. 2 Nr. 1 BetrKV). Ich bitte, ihn herauszunehmen.\n\n2. Der Posten „Kabelanschluss (TV)“ (Ihr Anteil 120,00 €) ist nicht umlagefähig: Kabel-TV über das Breitbandnetz ist seit dem 01.07.2024 nicht mehr umlagefähig. Ausnahme: ein Bereitstellungsentgelt für einen neuen Glasfaseranschluss unter engen Bedingungen (§ 2 Nr. 15 BetrKV in der Fassung des Telekommunikationsmodernisierungsgesetzes; Übergang bis 30.06.2024 nach § 230 Abs. 4 TKG). Ich bitte, ihn herauszunehmen.\n\nNach meiner Prüfung ist die Abrechnung um 370,00 € zu meinen Lasten zu hoch. Bitte senden Sie mir eine berichtigte Abrechnung.\n\nAußerdem bitte ich um Einsicht in die Originalbelege zu den oben genannten Posten. Bis zur Klärung leiste ich eine Nachzahlung nur unter Vorbehalt.",
+        "titel": "Einwand Nebenkosten 2025"
+      }
+    }
   },
   "neu": {
     "eintraege": [
@@ -29227,6 +30358,172 @@
         "text": "Bargeld · Kasse zu Hause"
       }
     ]
+  },
+  "paperless_ansicht": {
+    "abstand_minuten": "15",
+    "adresse": "",
+    "aktiv": false,
+    "arten": [
+      {
+        "kennung": "kontoauszug",
+        "text": "Kontoauszug"
+      },
+      {
+        "kennung": "kassenbon",
+        "text": "Kassenbon"
+      },
+      {
+        "kennung": "rechnung",
+        "text": "Rechnung"
+      },
+      {
+        "kennung": "garantieschein",
+        "text": "Garantieschein"
+      },
+      {
+        "kennung": "vertrag",
+        "text": "Vertrag oder Versicherung"
+      },
+      {
+        "kennung": "steuer",
+        "text": "Steuerbeleg oder Bescheinigung"
+      },
+      {
+        "kennung": "nebenkosten",
+        "text": "Nebenkostenabrechnung"
+      },
+      {
+        "kennung": "sonstiges",
+        "text": "Sonstiges"
+      }
+    ],
+    "bereit": false,
+    "hinweis_adresse": null,
+    "letzte": [],
+    "melden_nach_tagen": "3",
+    "nur_lesen": false,
+    "seit": null,
+    "stand": "Das Abholen ist ausgeschaltet. Es wird nichts aus Paperless geholt.",
+    "token_eingetragen": false,
+    "ton": "neutral",
+    "typen": [],
+    "zusammenfassung": "Noch nichts abgeholt.",
+    "zustand": "aus"
+  },
+  "paperless_ansicht_ein": {
+    "abstand_minuten": "15",
+    "adresse": "https://paperless.beispiel.example",
+    "aktiv": true,
+    "arten": [
+      {
+        "kennung": "kontoauszug",
+        "text": "Kontoauszug"
+      },
+      {
+        "kennung": "kassenbon",
+        "text": "Kassenbon"
+      },
+      {
+        "kennung": "rechnung",
+        "text": "Rechnung"
+      },
+      {
+        "kennung": "garantieschein",
+        "text": "Garantieschein"
+      },
+      {
+        "kennung": "vertrag",
+        "text": "Vertrag oder Versicherung"
+      },
+      {
+        "kennung": "steuer",
+        "text": "Steuerbeleg oder Bescheinigung"
+      },
+      {
+        "kennung": "nebenkosten",
+        "text": "Nebenkostenabrechnung"
+      },
+      {
+        "kennung": "sonstiges",
+        "text": "Sonstiges"
+      }
+    ],
+    "bereit": true,
+    "hinweis_adresse": null,
+    "letzte": [
+      {
+        "dokument_id": null,
+        "ergebnis": "neue Fassung in den Eingang aufgenommen",
+        "titel": "Malerbetrieb Beispiel – Rechnung Flur (korrigiert)",
+        "ton": "gut",
+        "wann": "30.11.2026 um 10:45"
+      },
+      {
+        "dokument_id": null,
+        "ergebnis": "nicht aufgenommen: „urlaub.mp4“ ist größer als 50 MB und wurde nicht aufgenommen.",
+        "titel": "Urlaubsvideo",
+        "ton": "achtung",
+        "wann": "29.11.2026 um 14:50"
+      },
+      {
+        "dokument_id": null,
+        "ergebnis": "in den Eingang aufgenommen",
+        "titel": "Malerbetrieb Beispiel – Rechnung Flur",
+        "ton": "gut",
+        "wann": "29.11.2026 um 10:45"
+      },
+      {
+        "dokument_id": null,
+        "ergebnis": "nur Angaben geändert, Datei unverändert",
+        "titel": "Spendenquittung Tierheim Beispielstadt 2026",
+        "ton": "neutral",
+        "wann": "28.11.2026 um 10:30"
+      },
+      {
+        "dokument_id": null,
+        "ergebnis": "in den Eingang aufgenommen",
+        "titel": "Spendenquittung Tierheim Beispielstadt",
+        "ton": "gut",
+        "wann": "28.11.2026 um 10:15"
+      },
+      {
+        "dokument_id": null,
+        "ergebnis": "in den Eingang aufgenommen",
+        "titel": "Stadtwerke Beispielstadt – Abschlag Dezember",
+        "ton": "gut",
+        "wann": "27.11.2026 um 08:30"
+      }
+    ],
+    "melden_nach_tagen": "3",
+    "nur_lesen": false,
+    "seit": "Abgeholt wird, was seit dem 21.11.2026 um 10:15 in Paperless dazugekommen ist. Älteres bleibt dort.",
+    "stand": "Zuletzt erreicht am 30.11.2026 um 10:45. Nächster Versuch gegen 11:00.",
+    "token_eingetragen": true,
+    "ton": "gut",
+    "typen": [
+      {
+        "art": "",
+        "id": 4,
+        "name": "Brief"
+      },
+      {
+        "art": "kontoauszug",
+        "id": 1,
+        "name": "Kontoauszug"
+      },
+      {
+        "art": "rechnung",
+        "id": 2,
+        "name": "Rechnung"
+      },
+      {
+        "art": "steuer",
+        "id": 3,
+        "name": "Spendenquittung"
+      }
+    ],
+    "zusammenfassung": "4 Dokumente abgeholt.",
+    "zustand": "verbunden"
   },
   "plan": {
     "aktuell": "2026-11",
@@ -47024,6 +48321,938 @@
       ]
     }
   },
+  "psd2_vorschau": {
+    "1": {
+      "aus": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": false,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "",
+          "schluessel_eingetragen": false,
+          "vollstaendig": false
+        },
+        "eingeschaltet": false,
+        "gueltig": null,
+        "konto_id": 1,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "aus",
+        "stand": "Für dieses Konto ist kein PSD2-Dienst eingeschaltet. Umsätze kommen über Kontoauszüge und Exporte im Eingang.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "aus",
+        "zustimmung_adresse": null
+      },
+      "bank_fehlt": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 1,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "bank_fehlt",
+        "stand": "Bitte eintragen, wie die Bank beim Dienst heißt.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "Bank fehlt",
+        "zustimmung_adresse": null
+      },
+      "dienst_fehlt": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": false,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "",
+          "schluessel_eingetragen": false,
+          "vollstaendig": false
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 1,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "dienst_fehlt",
+        "stand": "Es fehlen noch Angaben zu Ihrer Anwendung beim Dienst.",
+        "ton": "achtung",
+        "zuletzt": null,
+        "zustand": "Angaben fehlen",
+        "zustimmung_adresse": null
+      },
+      "verbunden": {
+        "abrufbar": true,
+        "bank": "Sparkasse",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": "Zustimmung gültig bis 28.02.2027 (noch 90 Tage).",
+        "konto_id": 1,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": {
+          "betrag": {
+            "cent": 218437,
+            "negativ": false,
+            "text": "2.184,37 €"
+          },
+          "hinweis": null,
+          "schluessel": "psd2_saldo:1",
+          "titel": "Kontostand laut Bank am 30.11.2026"
+        },
+        "schritt": "verbunden",
+        "stand": "Umsätze und Kontostand lassen sich abrufen. Das Programm liest nur – Zahlungen löst es nie aus.",
+        "ton": "gut",
+        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
+        "zustand": "verbunden",
+        "zustimmung_adresse": null
+      },
+      "wartet_auf_code": {
+        "abrufbar": false,
+        "bank": "Sparkasse",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 1,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "wartet_auf_code",
+        "stand": "Bitte die Adresse der Bank im Browser öffnen und dort zustimmen. Danach die Adresse einfügen, auf der Sie landen.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "wartet auf Zustimmung",
+        "zustimmung_adresse": "https://bank.beispiel.example/zustimmung?vorgang=vorschau"
+      },
+      "zustimmung_fehlt": {
+        "abrufbar": false,
+        "bank": "Sparkasse",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 1,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "zustimmung_fehlt",
+        "stand": "Als Nächstes stimmen Sie bei Ihrer Bank zu, dass der Dienst Umsätze und Kontostand lesen darf.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "Zustimmung fehlt",
+        "zustimmung_adresse": null
+      }
+    },
+    "2": {
+      "aus": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": false,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "",
+          "schluessel_eingetragen": false,
+          "vollstaendig": false
+        },
+        "eingeschaltet": false,
+        "gueltig": null,
+        "konto_id": 2,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "aus",
+        "stand": "Für dieses Konto ist kein PSD2-Dienst eingeschaltet. Umsätze kommen über Kontoauszüge und Exporte im Eingang.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "aus",
+        "zustimmung_adresse": null
+      },
+      "bank_fehlt": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 2,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "bank_fehlt",
+        "stand": "Bitte eintragen, wie die Bank beim Dienst heißt.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "Bank fehlt",
+        "zustimmung_adresse": null
+      },
+      "dienst_fehlt": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": false,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "",
+          "schluessel_eingetragen": false,
+          "vollstaendig": false
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 2,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "dienst_fehlt",
+        "stand": "Es fehlen noch Angaben zu Ihrer Anwendung beim Dienst.",
+        "ton": "achtung",
+        "zuletzt": null,
+        "zustand": "Angaben fehlen",
+        "zustimmung_adresse": null
+      },
+      "verbunden": {
+        "abrufbar": true,
+        "bank": "DKB",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": "Zustimmung gültig bis 28.02.2027 (noch 90 Tage).",
+        "konto_id": 2,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": {
+          "betrag": {
+            "cent": 61240,
+            "negativ": false,
+            "text": "612,40 €"
+          },
+          "hinweis": null,
+          "schluessel": "psd2_saldo:2",
+          "titel": "Kontostand laut Bank am 30.11.2026"
+        },
+        "schritt": "verbunden",
+        "stand": "Umsätze und Kontostand lassen sich abrufen. Das Programm liest nur – Zahlungen löst es nie aus.",
+        "ton": "gut",
+        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
+        "zustand": "verbunden",
+        "zustimmung_adresse": null
+      },
+      "wartet_auf_code": {
+        "abrufbar": false,
+        "bank": "DKB",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 2,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "wartet_auf_code",
+        "stand": "Bitte die Adresse der Bank im Browser öffnen und dort zustimmen. Danach die Adresse einfügen, auf der Sie landen.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "wartet auf Zustimmung",
+        "zustimmung_adresse": "https://bank.beispiel.example/zustimmung?vorgang=vorschau"
+      },
+      "zustimmung_fehlt": {
+        "abrufbar": false,
+        "bank": "DKB",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 2,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "zustimmung_fehlt",
+        "stand": "Als Nächstes stimmen Sie bei Ihrer Bank zu, dass der Dienst Umsätze und Kontostand lesen darf.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "Zustimmung fehlt",
+        "zustimmung_adresse": null
+      }
+    },
+    "3": {
+      "aus": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": false,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "",
+          "schluessel_eingetragen": false,
+          "vollstaendig": false
+        },
+        "eingeschaltet": false,
+        "gueltig": null,
+        "konto_id": 3,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "aus",
+        "stand": "Für dieses Konto ist kein PSD2-Dienst eingeschaltet. Umsätze kommen über Kontoauszüge und Exporte im Eingang.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "aus",
+        "zustimmung_adresse": null
+      },
+      "bank_fehlt": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 3,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "bank_fehlt",
+        "stand": "Bitte eintragen, wie die Bank beim Dienst heißt.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "Bank fehlt",
+        "zustimmung_adresse": null
+      },
+      "dienst_fehlt": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": false,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "",
+          "schluessel_eingetragen": false,
+          "vollstaendig": false
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 3,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "dienst_fehlt",
+        "stand": "Es fehlen noch Angaben zu Ihrer Anwendung beim Dienst.",
+        "ton": "achtung",
+        "zuletzt": null,
+        "zustand": "Angaben fehlen",
+        "zustimmung_adresse": null
+      },
+      "verbunden": {
+        "abrufbar": true,
+        "bank": "Commerzbank",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": "Zustimmung gültig bis 28.02.2027 (noch 90 Tage).",
+        "konto_id": 3,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": {
+          "betrag": {
+            "cent": 104615,
+            "negativ": false,
+            "text": "1.046,15 €"
+          },
+          "hinweis": null,
+          "schluessel": "psd2_saldo:3",
+          "titel": "Kontostand laut Bank am 30.11.2026"
+        },
+        "schritt": "verbunden",
+        "stand": "Umsätze und Kontostand lassen sich abrufen. Das Programm liest nur – Zahlungen löst es nie aus.",
+        "ton": "gut",
+        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
+        "zustand": "verbunden",
+        "zustimmung_adresse": null
+      },
+      "wartet_auf_code": {
+        "abrufbar": false,
+        "bank": "Commerzbank",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 3,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "wartet_auf_code",
+        "stand": "Bitte die Adresse der Bank im Browser öffnen und dort zustimmen. Danach die Adresse einfügen, auf der Sie landen.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "wartet auf Zustimmung",
+        "zustimmung_adresse": "https://bank.beispiel.example/zustimmung?vorgang=vorschau"
+      },
+      "zustimmung_fehlt": {
+        "abrufbar": false,
+        "bank": "Commerzbank",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 3,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "zustimmung_fehlt",
+        "stand": "Als Nächstes stimmen Sie bei Ihrer Bank zu, dass der Dienst Umsätze und Kontostand lesen darf.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "Zustimmung fehlt",
+        "zustimmung_adresse": null
+      }
+    },
+    "4": {
+      "aus": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": false,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "",
+          "schluessel_eingetragen": false,
+          "vollstaendig": false
+        },
+        "eingeschaltet": false,
+        "gueltig": null,
+        "konto_id": 4,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "aus",
+        "stand": "Für dieses Konto ist kein PSD2-Dienst eingeschaltet. Umsätze kommen über Kontoauszüge und Exporte im Eingang.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "aus",
+        "zustimmung_adresse": null
+      },
+      "bank_fehlt": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 4,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "bank_fehlt",
+        "stand": "Bitte eintragen, wie die Bank beim Dienst heißt.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "Bank fehlt",
+        "zustimmung_adresse": null
+      },
+      "dienst_fehlt": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": false,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "",
+          "schluessel_eingetragen": false,
+          "vollstaendig": false
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 4,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "dienst_fehlt",
+        "stand": "Es fehlen noch Angaben zu Ihrer Anwendung beim Dienst.",
+        "ton": "achtung",
+        "zuletzt": null,
+        "zustand": "Angaben fehlen",
+        "zustimmung_adresse": null
+      },
+      "verbunden": {
+        "abrufbar": true,
+        "bank": "Openbank",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": "Zustimmung gültig bis 28.02.2027 (noch 90 Tage).",
+        "konto_id": 4,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": {
+          "betrag": {
+            "cent": 450000,
+            "negativ": false,
+            "text": "4.500,00 €"
+          },
+          "hinweis": null,
+          "schluessel": "psd2_saldo:4",
+          "titel": "Kontostand laut Bank am 30.11.2026"
+        },
+        "schritt": "verbunden",
+        "stand": "Umsätze und Kontostand lassen sich abrufen. Das Programm liest nur – Zahlungen löst es nie aus.",
+        "ton": "gut",
+        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
+        "zustand": "verbunden",
+        "zustimmung_adresse": null
+      },
+      "wartet_auf_code": {
+        "abrufbar": false,
+        "bank": "Openbank",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 4,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "wartet_auf_code",
+        "stand": "Bitte die Adresse der Bank im Browser öffnen und dort zustimmen. Danach die Adresse einfügen, auf der Sie landen.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "wartet auf Zustimmung",
+        "zustimmung_adresse": "https://bank.beispiel.example/zustimmung?vorgang=vorschau"
+      },
+      "zustimmung_fehlt": {
+        "abrufbar": false,
+        "bank": "Openbank",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 4,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "zustimmung_fehlt",
+        "stand": "Als Nächstes stimmen Sie bei Ihrer Bank zu, dass der Dienst Umsätze und Kontostand lesen darf.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "Zustimmung fehlt",
+        "zustimmung_adresse": null
+      }
+    },
+    "5": {
+      "aus": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": false,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "",
+          "schluessel_eingetragen": false,
+          "vollstaendig": false
+        },
+        "eingeschaltet": false,
+        "gueltig": null,
+        "konto_id": 5,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "aus",
+        "stand": "Für dieses Konto ist kein PSD2-Dienst eingeschaltet. Umsätze kommen über Kontoauszüge und Exporte im Eingang.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "aus",
+        "zustimmung_adresse": null
+      },
+      "bank_fehlt": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 5,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "bank_fehlt",
+        "stand": "Bitte eintragen, wie die Bank beim Dienst heißt.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "Bank fehlt",
+        "zustimmung_adresse": null
+      },
+      "dienst_fehlt": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": false,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "",
+          "schluessel_eingetragen": false,
+          "vollstaendig": false
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 5,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "dienst_fehlt",
+        "stand": "Es fehlen noch Angaben zu Ihrer Anwendung beim Dienst.",
+        "ton": "achtung",
+        "zuletzt": null,
+        "zustand": "Angaben fehlen",
+        "zustimmung_adresse": null
+      },
+      "verbunden": {
+        "abrufbar": true,
+        "bank": "Consors Finanz",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": "Zustimmung gültig bis 28.02.2027 (noch 90 Tage).",
+        "konto_id": 5,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": {
+          "betrag": {
+            "cent": -31822,
+            "negativ": true,
+            "text": "−318,22 €"
+          },
+          "hinweis": null,
+          "schluessel": "psd2_saldo:5",
+          "titel": "Kontostand laut Bank am 30.11.2026"
+        },
+        "schritt": "verbunden",
+        "stand": "Umsätze und Kontostand lassen sich abrufen. Das Programm liest nur – Zahlungen löst es nie aus.",
+        "ton": "gut",
+        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
+        "zustand": "verbunden",
+        "zustimmung_adresse": null
+      },
+      "wartet_auf_code": {
+        "abrufbar": false,
+        "bank": "Consors Finanz",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 5,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "wartet_auf_code",
+        "stand": "Bitte die Adresse der Bank im Browser öffnen und dort zustimmen. Danach die Adresse einfügen, auf der Sie landen.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "wartet auf Zustimmung",
+        "zustimmung_adresse": "https://bank.beispiel.example/zustimmung?vorgang=vorschau"
+      },
+      "zustimmung_fehlt": {
+        "abrufbar": false,
+        "bank": "Consors Finanz",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 5,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "zustimmung_fehlt",
+        "stand": "Als Nächstes stimmen Sie bei Ihrer Bank zu, dass der Dienst Umsätze und Kontostand lesen darf.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "Zustimmung fehlt",
+        "zustimmung_adresse": null
+      }
+    },
+    "6": {
+      "aus": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": false,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "",
+          "schluessel_eingetragen": false,
+          "vollstaendig": false
+        },
+        "eingeschaltet": false,
+        "gueltig": null,
+        "konto_id": 6,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "aus",
+        "stand": "Für dieses Konto ist kein PSD2-Dienst eingeschaltet. Umsätze kommen über Kontoauszüge und Exporte im Eingang.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "aus",
+        "zustimmung_adresse": null
+      },
+      "bank_fehlt": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 6,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "bank_fehlt",
+        "stand": "Bitte eintragen, wie die Bank beim Dienst heißt.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "Bank fehlt",
+        "zustimmung_adresse": null
+      },
+      "dienst_fehlt": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": false,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "",
+          "schluessel_eingetragen": false,
+          "vollstaendig": false
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 6,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "dienst_fehlt",
+        "stand": "Es fehlen noch Angaben zu Ihrer Anwendung beim Dienst.",
+        "ton": "achtung",
+        "zuletzt": null,
+        "zustand": "Angaben fehlen",
+        "zustimmung_adresse": null
+      },
+      "verbunden": {
+        "abrufbar": true,
+        "bank": "Kasse zu Hause",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": "Zustimmung gültig bis 28.02.2027 (noch 90 Tage).",
+        "konto_id": 6,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": {
+          "betrag": {
+            "cent": 8650,
+            "negativ": false,
+            "text": "86,50 €"
+          },
+          "hinweis": null,
+          "schluessel": "psd2_saldo:6",
+          "titel": "Kontostand laut Bank am 30.11.2026"
+        },
+        "schritt": "verbunden",
+        "stand": "Umsätze und Kontostand lassen sich abrufen. Das Programm liest nur – Zahlungen löst es nie aus.",
+        "ton": "gut",
+        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
+        "zustand": "verbunden",
+        "zustimmung_adresse": null
+      },
+      "wartet_auf_code": {
+        "abrufbar": false,
+        "bank": "Kasse zu Hause",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 6,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "wartet_auf_code",
+        "stand": "Bitte die Adresse der Bank im Browser öffnen und dort zustimmen. Danach die Adresse einfügen, auf der Sie landen.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "wartet auf Zustimmung",
+        "zustimmung_adresse": "https://bank.beispiel.example/zustimmung?vorgang=vorschau"
+      },
+      "zustimmung_fehlt": {
+        "abrufbar": false,
+        "bank": "Kasse zu Hause",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 6,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "zustimmung_fehlt",
+        "stand": "Als Nächstes stimmen Sie bei Ihrer Bank zu, dass der Dienst Umsätze und Kontostand lesen darf.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "Zustimmung fehlt",
+        "zustimmung_adresse": null
+      }
+    }
+  },
   "sicherung": {
     "aufbewahrung": "7 tägliche, 4 wöchentliche, 12 monatliche",
     "automatisch": "täglich, beim ersten Öffnen nach 03:00",
@@ -47059,7 +49288,7 @@
       {
         "geaendert": false,
         "geheim": true,
-        "hinweis": "Jeder Haushalt beantragt seine eigene Nummer bei der Deutschen Kreditwirtschaft.",
+        "hinweis": "Bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein.",
         "schluessel": "fints.produktnummer",
         "standard": "",
         "titel": "FinTS-Produktregistrierungsnummer",
@@ -47401,6 +49630,33 @@
       {
         "geaendert": false,
         "geheim": false,
+        "hinweis": "In Cent. Bis zu diesem Betrag gilt eine überwiesene Spende mit dem Kontoauszug als belegt (vereinfachter Nachweis, Stand 2026: 300 €). Darüber fehlt die Zuwendungsbestätigung.",
+        "schluessel": "steuermappe.spende_kontoauszug_bis_cent",
+        "standard": "30000",
+        "titel": "Steuermappe: Spende ohne Bescheinigung bis",
+        "wert": "30000"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Tage vor und nach dem Datum eines Falls, in denen eine Buchung als seine Zahlung gilt.",
+        "schluessel": "steuermappe.zahlung_tage",
+        "standard": "60",
+        "titel": "Steuermappe: Zahlung passt bis",
+        "wert": "60"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Monat (1 = Januar). Ab dann steht in „Zu erledigen“, wie viele Angaben in der Mappe des Vorjahres fehlen.",
+        "schluessel": "steuermappe.erinnern_ab_monat",
+        "standard": "1",
+        "titel": "Steuermappe: an das Vorjahr erinnern ab",
+        "wert": "1"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
         "hinweis": "Anschaffungen eines Betriebs bis zu diesem Betrag (ohne Umsatzsteuer) werden im Jahr des Kaufs ganz abgezogen statt über Jahre abgeschrieben.",
         "schluessel": "betrieb.gwg_grenze_cent",
         "standard": "80000",
@@ -47460,6 +49716,186 @@
         "standard": "14",
         "titel": "Steuerzahlung ankündigen",
         "wert": "14"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "So viele Tage reicht der erste Abruf eines Kontos zurück (nie vor das Anfangsdatum des Kontos). Viele Banken geben ohne TAN nur 90 Tage heraus.",
+        "schluessel": "fints.erster_abruf_tage",
+        "standard": "90",
+        "titel": "Bankabruf: beim ersten Mal zurück bis",
+        "wert": "90"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "So viele Tage vor dem Ende des letzten Abrufs beginnt der nächste, damit spät gebuchte Umsätze nicht fehlen. Doppelte erkennt das Programm.",
+        "schluessel": "fints.ueberlappung_tage",
+        "standard": "14",
+        "titel": "Bankabruf: Überlappung",
+        "wert": "14"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Minuten, die eine offene Rückfrage der Bank (TAN oder Freigabe in der App) gültig bleibt. Danach wird der Abruf verworfen und die PIN aus dem Speicher gelöscht.",
+        "schluessel": "fints.tan_warten_minuten",
+        "standard": "5",
+        "titel": "Bankabruf: auf TAN oder Freigabe warten",
+        "wert": "5"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Sekunden je Nachricht an die Bank, dann gilt sie als nicht erreichbar.",
+        "schluessel": "fints.zeitlimit_sekunden",
+        "standard": "60",
+        "titel": "Bankabruf: auf Antwort der Bank warten",
+        "wert": "60"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "„ja“ oder „nein“. Abgeholt wird nur, was nach dem Einschalten in Paperless dazukommt. Das Programm liest dort nur.",
+        "schluessel": "paperless.aktiv",
+        "standard": "nein",
+        "titel": "Dokumente aus Paperless abholen",
+        "wert": "nein"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "So, wie sie im Browser steht, z. B. https://paperless.beispiel.example oder http://192.168.178.20:8000 im Heimnetz.",
+        "schluessel": "paperless.adresse",
+        "standard": "",
+        "titel": "Adresse von Paperless",
+        "wert": ""
+      },
+      {
+        "geaendert": false,
+        "geheim": true,
+        "hinweis": "Token eines Paperless-Benutzers (dort unter „Mein Profil“). Empfohlen: ein eigener Benutzer, der nur ansehen darf.",
+        "schluessel": "paperless.token",
+        "standard": "",
+        "titel": "Paperless-Zugang (Token)",
+        "wert": ""
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Minuten zwischen zwei Abfragen, solange der Haushalt geöffnet ist.",
+        "schluessel": "paperless.abstand_minuten",
+        "standard": "15",
+        "titel": "Paperless: nachsehen alle",
+        "wert": "15"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Tage ohne Verbindung, bis „Zu erledigen“ darauf hinweist. Vorher wird still später nachgeholt.",
+        "schluessel": "paperless.melden_nach_tagen",
+        "standard": "3",
+        "titel": "Paperless nicht erreichbar: melden nach",
+        "wert": "3"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Adresse der Schnittstelle des Dienstes, bei dem Sie selbst eine Anwendung registriert haben (Enable Banking).",
+        "schluessel": "psd2.adresse",
+        "standard": "https://api.enablebanking.com",
+        "titel": "PSD2-Dienst: Adresse",
+        "wert": "https://api.enablebanking.com"
+      },
+      {
+        "geaendert": false,
+        "geheim": true,
+        "hinweis": "Die Kennung Ihrer eigenen, beim Dienst registrierten Anwendung.",
+        "schluessel": "psd2.anwendung",
+        "standard": "",
+        "titel": "PSD2-Dienst: Kennung der Anwendung",
+        "wert": ""
+      },
+      {
+        "geaendert": false,
+        "geheim": true,
+        "hinweis": "Inhalt der Schlüsseldatei (.pem) Ihrer Anwendung. Liegt nur verschlüsselt in Ihrer Haushaltsdatei.",
+        "schluessel": "psd2.schluessel",
+        "standard": "",
+        "titel": "PSD2-Dienst: privater Schlüssel",
+        "wert": ""
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Die Adresse, die Sie beim Dienst für Ihre Anwendung hinterlegt haben. Nach der Zustimmung bei der Bank steht dort der Code in der Adresszeile.",
+        "schluessel": "psd2.rueckkehr_adresse",
+        "standard": "",
+        "titel": "PSD2-Dienst: Rückkehr-Adresse",
+        "wert": ""
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Tage, für die die Zustimmung bei der Bank erbeten wird (üblich 90, manche Banken erlauben 180).",
+        "schluessel": "psd2.gueltigkeit_tage",
+        "standard": "90",
+        "titel": "PSD2: Zustimmung erbitten für",
+        "wert": "90"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "So viele Tage vor Ablauf der Zustimmung erinnert „Zu erledigen“ an die Erneuerung.",
+        "schluessel": "psd2.erinnern_tage_vorher",
+        "standard": "14",
+        "titel": "PSD2: erinnern vor Ablauf",
+        "wert": "14"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Grobe Orientierung in Cent je Quadratmeter und Monat, je Kostenart „kennung=Cent“, getrennt mit Semikolon. Standard: Betriebskostenspiegel des Deutschen Mieterbunds (Durchschnitt Deutschland). Eigene Werte (z. B. örtlicher Mietspiegel) dürfen sie ersetzen; dann Quelle und Stand mit ändern.",
+        "schluessel": "nebenkosten.vergleichswerte",
+        "standard": "grundsteuer=18; wasser=29; heizung=132; aufzug=20; strassenreinigung=4; muell=16; gebaeudereinigung=21; gartenpflege=15; beleuchtung=6; schornstein=4; versicherung=31; hauswart=37; antenne=7; sonstige=7",
+        "titel": "Nebenkosten: Vergleichswerte je m² und Monat",
+        "wert": "grundsteuer=18; wasser=29; heizung=132; aufzug=20; strassenreinigung=4; muell=16; gebaeudereinigung=21; gartenpflege=15; beleuchtung=6; schornstein=4; versicherung=31; hauswart=37; antenne=7; sonstige=7"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Wird bei jedem Vergleich genannt.",
+        "schluessel": "nebenkosten.vergleich_quelle",
+        "standard": "Betriebskostenspiegel des Deutschen Mieterbunds, Abrechnungsjahr 2024 (Durchschnitt Deutschland)",
+        "titel": "Nebenkosten: Quelle der Vergleichswerte",
+        "wert": "Betriebskostenspiegel des Deutschen Mieterbunds, Abrechnungsjahr 2024 (Durchschnitt Deutschland)"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Datum der Veröffentlichung der Vergleichswerte.",
+        "schluessel": "nebenkosten.vergleich_stand",
+        "standard": "18.12.2025",
+        "titel": "Nebenkosten: Stand der Vergleichswerte",
+        "wert": "18.12.2025"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Prozent über dem Vergleichswert, ab denen ein Posten als auffällig hoch gezeigt wird. Der Vergleich ist nur eine Orientierung, kein Einwand.",
+        "schluessel": "nebenkosten.abweichung_prozent",
+        "standard": "50",
+        "titel": "Nebenkosten: auffällig ab",
+        "wert": "50"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "So viele Tage vor Ablauf der Einwandfrist wird die Aufgabe als wichtig markiert.",
+        "schluessel": "nebenkosten.vorlauf_tage",
+        "standard": "30",
+        "titel": "Nebenkosten: Erinnerung vor Ende der Einwandfrist",
+        "wert": "30"
       }
     ],
     "letzte": "30.11.2026 um 03:00 · 96 KB",
@@ -47819,6 +50255,1943 @@
       }
     ]
   },
+  "steuermappe": {
+    "1:2025": {
+      "arten": [
+        {
+          "hinweis": "Es zählen nur Arbeits-, Fahrt- und Maschinenkosten laut Rechnung, kein Material. Bezahlt per Überweisung.",
+          "kennung": "handwerker",
+          "name": "Handwerkerleistungen",
+          "nur_arbeitskosten": true,
+          "ort": "Anlage Haushaltsnahe Aufwendungen · Handwerkerleistungen (nur Arbeitskosten)"
+        },
+        {
+          "hinweis": "Zum Beispiel Reinigung, Gartenpflege, Winterdienst. Es zählen nur die Arbeitskosten laut Rechnung.",
+          "kennung": "haushaltsnah",
+          "name": "Haushaltsnahe Dienstleistungen",
+          "nur_arbeitskosten": true,
+          "ort": "Anlage Haushaltsnahe Aufwendungen · Haushaltsnahe Dienstleistungen (nur Arbeitskosten)"
+        },
+        {
+          "hinweis": "Beleg ist die Zuwendungsbestätigung; bei kleinen Spenden genügt oft der Kontoauszug (Grenze in den Einstellungen).",
+          "kennung": "spende",
+          "name": "Spenden und Mitgliedsbeiträge",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage Sonderausgaben · Zuwendungen (Spenden und Mitgliedsbeiträge)"
+        },
+        {
+          "hinweis": "Kita, Tagesmutter, Hort. Ohne Essensgeld; per Überweisung bezahlt.",
+          "kennung": "kinderbetreuung",
+          "name": "Kinderbetreuung",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage Kind · Kinderbetreuungskosten"
+        },
+        {
+          "hinweis": "Dinge, die überwiegend für den Beruf genutzt werden, zum Beispiel Fachbücher oder Werkzeug.",
+          "kennung": "arbeitsmittel",
+          "name": "Arbeitsmittel",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage N · Werbungskosten · Arbeitsmittel"
+        },
+        {
+          "hinweis": "Beruflich veranlasste Fahrten und Reisen, die der Arbeitgeber nicht erstattet hat.",
+          "kennung": "fahrt",
+          "name": "Fahrt- und Reisekosten",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage N · Werbungskosten · Reisekosten"
+        },
+        {
+          "hinweis": "Beträge aus der Beitragsbescheinigung der Versicherung übernehmen; sie kommt meist Anfang des Folgejahres.",
+          "kennung": "versicherung",
+          "name": "Versicherungen",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage Vorsorgeaufwand · Versicherungsbeiträge laut Bescheinigung"
+        },
+        {
+          "hinweis": "Selbst bezahlte Kosten für Behandlung und verordnete Arznei, abzüglich Erstattungen.",
+          "kennung": "krankheit",
+          "name": "Krankheitskosten",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage Außergewöhnliche Belastungen · Krankheitskosten (selbst getragen)"
+        },
+        {
+          "hinweis": "Was Krankenkasse oder Versicherung zurückgezahlt hat. Mindert die Aufwendungen; in WISO an der passenden Stelle eintragen.",
+          "kennung": "erstattung",
+          "name": "Erstattungen",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage Vorsorgeaufwand · Erstattete Beiträge und Kosten"
+        },
+        {
+          "hinweis": "Für alles andere. Die passende Stelle in WISO bitte selbst wählen.",
+          "kennung": "sonstiges",
+          "name": "Sonstiges",
+          "nur_arbeitskosten": false,
+          "ort": "Zuordnung in WISO offen · Sonstiges (in WISO zuordnen)"
+        }
+      ],
+      "faelle": [],
+      "hinweis": "Gesammelt und summiert je Stelle in der Steuererklärung. Das Programm berechnet keine Steuer und keine Erstattung.",
+      "jahr": 2025,
+      "jahre": [
+        2026,
+        2025
+      ],
+      "leer": "Noch keine Fälle für Tom 2025. Steuerbelege im Eingang werden hier zu Fällen – oder oben von Hand anlegen.",
+      "neu": {
+        "art": "handwerker",
+        "aussteller": "",
+        "beschreibung": "",
+        "betrag": "",
+        "datum": "",
+        "id": null,
+        "jahr": "2025",
+        "person_id": 1,
+        "rechnung": "",
+        "zahlung": "offen"
+      },
+      "nur_lesen": false,
+      "person_id": 1,
+      "personen": [
+        {
+          "id": 1,
+          "name": "Tom"
+        },
+        {
+          "id": 2,
+          "name": "Lena"
+        }
+      ],
+      "pruefliste": [],
+      "summen": [],
+      "titel": "Steuermappe Tom 2025",
+      "vorschlaege": [],
+      "zaehler": [
+        {
+          "schluessel": "steuermappe:1:2025:faelle",
+          "titel": "Fälle 2025",
+          "ton": "neutral",
+          "unter": "0 vollständig",
+          "wert": "0"
+        },
+        {
+          "schluessel": "steuermappe:1:2025:offen",
+          "titel": "Angaben fehlen",
+          "ton": "gut",
+          "unter": "nichts offen",
+          "wert": "0"
+        },
+        {
+          "schluessel": "steuermappe:1:2025:vorschlaege",
+          "titel": "Vielleicht steuerlich?",
+          "ton": "neutral",
+          "unter": "0 Buchungen zu prüfen",
+          "wert": "0"
+        }
+      ]
+    },
+    "1:2026": {
+      "arten": [
+        {
+          "hinweis": "Es zählen nur Arbeits-, Fahrt- und Maschinenkosten laut Rechnung, kein Material. Bezahlt per Überweisung.",
+          "kennung": "handwerker",
+          "name": "Handwerkerleistungen",
+          "nur_arbeitskosten": true,
+          "ort": "Anlage Haushaltsnahe Aufwendungen · Handwerkerleistungen (nur Arbeitskosten)"
+        },
+        {
+          "hinweis": "Zum Beispiel Reinigung, Gartenpflege, Winterdienst. Es zählen nur die Arbeitskosten laut Rechnung.",
+          "kennung": "haushaltsnah",
+          "name": "Haushaltsnahe Dienstleistungen",
+          "nur_arbeitskosten": true,
+          "ort": "Anlage Haushaltsnahe Aufwendungen · Haushaltsnahe Dienstleistungen (nur Arbeitskosten)"
+        },
+        {
+          "hinweis": "Beleg ist die Zuwendungsbestätigung; bei kleinen Spenden genügt oft der Kontoauszug (Grenze in den Einstellungen).",
+          "kennung": "spende",
+          "name": "Spenden und Mitgliedsbeiträge",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage Sonderausgaben · Zuwendungen (Spenden und Mitgliedsbeiträge)"
+        },
+        {
+          "hinweis": "Kita, Tagesmutter, Hort. Ohne Essensgeld; per Überweisung bezahlt.",
+          "kennung": "kinderbetreuung",
+          "name": "Kinderbetreuung",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage Kind · Kinderbetreuungskosten"
+        },
+        {
+          "hinweis": "Dinge, die überwiegend für den Beruf genutzt werden, zum Beispiel Fachbücher oder Werkzeug.",
+          "kennung": "arbeitsmittel",
+          "name": "Arbeitsmittel",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage N · Werbungskosten · Arbeitsmittel"
+        },
+        {
+          "hinweis": "Beruflich veranlasste Fahrten und Reisen, die der Arbeitgeber nicht erstattet hat.",
+          "kennung": "fahrt",
+          "name": "Fahrt- und Reisekosten",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage N · Werbungskosten · Reisekosten"
+        },
+        {
+          "hinweis": "Beträge aus der Beitragsbescheinigung der Versicherung übernehmen; sie kommt meist Anfang des Folgejahres.",
+          "kennung": "versicherung",
+          "name": "Versicherungen",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage Vorsorgeaufwand · Versicherungsbeiträge laut Bescheinigung"
+        },
+        {
+          "hinweis": "Selbst bezahlte Kosten für Behandlung und verordnete Arznei, abzüglich Erstattungen.",
+          "kennung": "krankheit",
+          "name": "Krankheitskosten",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage Außergewöhnliche Belastungen · Krankheitskosten (selbst getragen)"
+        },
+        {
+          "hinweis": "Was Krankenkasse oder Versicherung zurückgezahlt hat. Mindert die Aufwendungen; in WISO an der passenden Stelle eintragen.",
+          "kennung": "erstattung",
+          "name": "Erstattungen",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage Vorsorgeaufwand · Erstattete Beiträge und Kosten"
+        },
+        {
+          "hinweis": "Für alles andere. Die passende Stelle in WISO bitte selbst wählen.",
+          "kennung": "sonstiges",
+          "name": "Sonstiges",
+          "nur_arbeitskosten": false,
+          "ort": "Zuordnung in WISO offen · Sonstiges (in WISO zuordnen)"
+        }
+      ],
+      "faelle": [
+        {
+          "betrag": {
+            "cent": 9647,
+            "negativ": false,
+            "text": "96,47 €"
+          },
+          "betrag_text": "96,47 €",
+          "id": 2,
+          "status": {
+            "text": "vollständig",
+            "ton": "gut"
+          },
+          "titel": "Buchhandlung Beispiel",
+          "unter": "Arbeitsmittel · 17.10.2026 · Überweisung"
+        },
+        {
+          "betrag": {
+            "cent": 18000,
+            "negativ": false,
+            "text": "180,00 €"
+          },
+          "betrag_text": "180,00 €",
+          "id": 1,
+          "status": {
+            "text": "Rechnung fehlt",
+            "ton": "achtung"
+          },
+          "titel": "Elektro Brandt GmbH",
+          "unter": "Handwerkerleistungen · 24.11.2026 · Überweisung"
+        }
+      ],
+      "hinweis": "Gesammelt und summiert je Stelle in der Steuererklärung. Das Programm berechnet keine Steuer und keine Erstattung.",
+      "jahr": 2026,
+      "jahre": [
+        2026,
+        2025
+      ],
+      "leer": "Noch keine Fälle für Tom 2026. Steuerbelege im Eingang werden hier zu Fällen – oder oben von Hand anlegen.",
+      "neu": {
+        "art": "handwerker",
+        "aussteller": "",
+        "beschreibung": "",
+        "betrag": "",
+        "datum": "",
+        "id": null,
+        "jahr": "2026",
+        "person_id": 1,
+        "rechnung": "",
+        "zahlung": "offen"
+      },
+      "nur_lesen": false,
+      "person_id": 1,
+      "personen": [
+        {
+          "id": 1,
+          "name": "Tom"
+        },
+        {
+          "id": 2,
+          "name": "Lena"
+        }
+      ],
+      "pruefliste": [
+        {
+          "fall_id": 1,
+          "nicht_steuerlich": null,
+          "schluessel": "fall:1:beleg",
+          "text": "„Elektro Brandt GmbH“: Es fehlt die Rechnung. In den Eingang legen und hier anhängen – oder „Beleg liegt auf Papier vor“ ankreuzen.",
+          "ton": "achtung",
+          "vorlage": null
+        },
+        {
+          "fall_id": null,
+          "nicht_steuerlich": "bescheinigung:2026:versicherung muster ag",
+          "schluessel": "bescheinigung:2026:versicherung muster ag",
+          "text": "Versicherung Muster AG: 2 Beiträge 2026 gebucht. Die Beitragsbescheinigung kommt meist Anfang 2027 – dann als Fall erfassen.",
+          "ton": "info",
+          "vorlage": {
+            "art": "versicherung",
+            "aussteller": "Versicherung Muster AG",
+            "beschreibung": "Beitragsbescheinigung 2026",
+            "betrag": "",
+            "datum": "",
+            "id": null,
+            "jahr": "2026",
+            "person_id": 1,
+            "rechnung": "",
+            "zahlung": "ohne"
+          }
+        }
+      ],
+      "summen": [
+        {
+          "anzahl": "1 Fall",
+          "art": "handwerker",
+          "formular": "Anlage Haushaltsnahe Aufwendungen",
+          "kennzahl": {
+            "betrag": {
+              "cent": 18000,
+              "negativ": false,
+              "text": "180,00 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 18000,
+                  "negativ": false,
+                  "text": "180,00 €"
+                },
+                "text": "24.11.2026 · Elektro Brandt GmbH · Arbeitskosten von 480,00 €"
+              }
+            ],
+            "schluessel": "steuermappe:1:2026:handwerker",
+            "titel": "Handwerkerleistungen (nur Arbeitskosten)",
+            "untertitel": "Anlage Haushaltsnahe Aufwendungen"
+          },
+          "vorlaeufig": null
+        },
+        {
+          "anzahl": "1 Fall",
+          "art": "arbeitsmittel",
+          "formular": "Anlage N",
+          "kennzahl": {
+            "betrag": {
+              "cent": 9647,
+              "negativ": false,
+              "text": "96,47 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 9647,
+                  "negativ": false,
+                  "text": "96,47 €"
+                },
+                "text": "17.10.2026 · Buchhandlung Beispiel"
+              }
+            ],
+            "schluessel": "steuermappe:1:2026:arbeitsmittel",
+            "titel": "Werbungskosten · Arbeitsmittel",
+            "untertitel": "Anlage N"
+          },
+          "vorlaeufig": null
+        }
+      ],
+      "titel": "Steuermappe Tom 2026",
+      "vorschlaege": [
+        {
+          "art": "Passt zu Kinderbetreuung (Anlage Kind)",
+          "betrag": {
+            "cent": -47020,
+            "negativ": true,
+            "text": "−470,20 €"
+          },
+          "schluessel": "umsatz:19",
+          "teil_id": null,
+          "titel": "Kita Sonnenschein",
+          "umsatz_id": 19,
+          "unter": "02.10.2026 · Girokonto Tom · Kategorie Kita und Schule"
+        },
+        {
+          "art": "Passt zu Kinderbetreuung (Anlage Kind)",
+          "betrag": {
+            "cent": -47020,
+            "negativ": true,
+            "text": "−470,20 €"
+          },
+          "schluessel": "umsatz:63",
+          "teil_id": null,
+          "titel": "Kita Sonnenschein",
+          "umsatz_id": 63,
+          "unter": "02.11.2026 · Girokonto Tom · Kategorie Kita und Schule"
+        }
+      ],
+      "zaehler": [
+        {
+          "schluessel": "steuermappe:1:2026:faelle",
+          "titel": "Fälle 2026",
+          "ton": "neutral",
+          "unter": "1 vollständig",
+          "wert": "2"
+        },
+        {
+          "schluessel": "steuermappe:1:2026:offen",
+          "titel": "Angaben fehlen",
+          "ton": "achtung",
+          "unter": "siehe Prüfliste",
+          "wert": "1"
+        },
+        {
+          "schluessel": "steuermappe:1:2026:vorschlaege",
+          "titel": "Vielleicht steuerlich?",
+          "ton": "neutral",
+          "unter": "2 Buchungen zu prüfen",
+          "wert": "2"
+        }
+      ]
+    },
+    "2:2025": {
+      "arten": [
+        {
+          "hinweis": "Es zählen nur Arbeits-, Fahrt- und Maschinenkosten laut Rechnung, kein Material. Bezahlt per Überweisung.",
+          "kennung": "handwerker",
+          "name": "Handwerkerleistungen",
+          "nur_arbeitskosten": true,
+          "ort": "Anlage Haushaltsnahe Aufwendungen · Handwerkerleistungen (nur Arbeitskosten)"
+        },
+        {
+          "hinweis": "Zum Beispiel Reinigung, Gartenpflege, Winterdienst. Es zählen nur die Arbeitskosten laut Rechnung.",
+          "kennung": "haushaltsnah",
+          "name": "Haushaltsnahe Dienstleistungen",
+          "nur_arbeitskosten": true,
+          "ort": "Anlage Haushaltsnahe Aufwendungen · Haushaltsnahe Dienstleistungen (nur Arbeitskosten)"
+        },
+        {
+          "hinweis": "Beleg ist die Zuwendungsbestätigung; bei kleinen Spenden genügt oft der Kontoauszug (Grenze in den Einstellungen).",
+          "kennung": "spende",
+          "name": "Spenden und Mitgliedsbeiträge",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage Sonderausgaben · Zuwendungen (Spenden und Mitgliedsbeiträge)"
+        },
+        {
+          "hinweis": "Kita, Tagesmutter, Hort. Ohne Essensgeld; per Überweisung bezahlt.",
+          "kennung": "kinderbetreuung",
+          "name": "Kinderbetreuung",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage Kind · Kinderbetreuungskosten"
+        },
+        {
+          "hinweis": "Dinge, die überwiegend für den Beruf genutzt werden, zum Beispiel Fachbücher oder Werkzeug.",
+          "kennung": "arbeitsmittel",
+          "name": "Arbeitsmittel",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage N · Werbungskosten · Arbeitsmittel"
+        },
+        {
+          "hinweis": "Beruflich veranlasste Fahrten und Reisen, die der Arbeitgeber nicht erstattet hat.",
+          "kennung": "fahrt",
+          "name": "Fahrt- und Reisekosten",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage N · Werbungskosten · Reisekosten"
+        },
+        {
+          "hinweis": "Beträge aus der Beitragsbescheinigung der Versicherung übernehmen; sie kommt meist Anfang des Folgejahres.",
+          "kennung": "versicherung",
+          "name": "Versicherungen",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage Vorsorgeaufwand · Versicherungsbeiträge laut Bescheinigung"
+        },
+        {
+          "hinweis": "Selbst bezahlte Kosten für Behandlung und verordnete Arznei, abzüglich Erstattungen.",
+          "kennung": "krankheit",
+          "name": "Krankheitskosten",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage Außergewöhnliche Belastungen · Krankheitskosten (selbst getragen)"
+        },
+        {
+          "hinweis": "Was Krankenkasse oder Versicherung zurückgezahlt hat. Mindert die Aufwendungen; in WISO an der passenden Stelle eintragen.",
+          "kennung": "erstattung",
+          "name": "Erstattungen",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage Vorsorgeaufwand · Erstattete Beiträge und Kosten"
+        },
+        {
+          "hinweis": "Für alles andere. Die passende Stelle in WISO bitte selbst wählen.",
+          "kennung": "sonstiges",
+          "name": "Sonstiges",
+          "nur_arbeitskosten": false,
+          "ort": "Zuordnung in WISO offen · Sonstiges (in WISO zuordnen)"
+        }
+      ],
+      "faelle": [],
+      "hinweis": "Gesammelt und summiert je Stelle in der Steuererklärung. Das Programm berechnet keine Steuer und keine Erstattung.",
+      "jahr": 2025,
+      "jahre": [
+        2026,
+        2025
+      ],
+      "leer": "Noch keine Fälle für Lena 2025. Steuerbelege im Eingang werden hier zu Fällen – oder oben von Hand anlegen.",
+      "neu": {
+        "art": "handwerker",
+        "aussteller": "",
+        "beschreibung": "",
+        "betrag": "",
+        "datum": "",
+        "id": null,
+        "jahr": "2025",
+        "person_id": 2,
+        "rechnung": "",
+        "zahlung": "offen"
+      },
+      "nur_lesen": false,
+      "person_id": 2,
+      "personen": [
+        {
+          "id": 1,
+          "name": "Tom"
+        },
+        {
+          "id": 2,
+          "name": "Lena"
+        }
+      ],
+      "pruefliste": [],
+      "summen": [],
+      "titel": "Steuermappe Lena 2025",
+      "vorschlaege": [],
+      "zaehler": [
+        {
+          "schluessel": "steuermappe:2:2025:faelle",
+          "titel": "Fälle 2025",
+          "ton": "neutral",
+          "unter": "0 vollständig",
+          "wert": "0"
+        },
+        {
+          "schluessel": "steuermappe:2:2025:offen",
+          "titel": "Angaben fehlen",
+          "ton": "gut",
+          "unter": "nichts offen",
+          "wert": "0"
+        },
+        {
+          "schluessel": "steuermappe:2:2025:vorschlaege",
+          "titel": "Vielleicht steuerlich?",
+          "ton": "neutral",
+          "unter": "0 Buchungen zu prüfen",
+          "wert": "0"
+        }
+      ]
+    },
+    "2:2026": {
+      "arten": [
+        {
+          "hinweis": "Es zählen nur Arbeits-, Fahrt- und Maschinenkosten laut Rechnung, kein Material. Bezahlt per Überweisung.",
+          "kennung": "handwerker",
+          "name": "Handwerkerleistungen",
+          "nur_arbeitskosten": true,
+          "ort": "Anlage Haushaltsnahe Aufwendungen · Handwerkerleistungen (nur Arbeitskosten)"
+        },
+        {
+          "hinweis": "Zum Beispiel Reinigung, Gartenpflege, Winterdienst. Es zählen nur die Arbeitskosten laut Rechnung.",
+          "kennung": "haushaltsnah",
+          "name": "Haushaltsnahe Dienstleistungen",
+          "nur_arbeitskosten": true,
+          "ort": "Anlage Haushaltsnahe Aufwendungen · Haushaltsnahe Dienstleistungen (nur Arbeitskosten)"
+        },
+        {
+          "hinweis": "Beleg ist die Zuwendungsbestätigung; bei kleinen Spenden genügt oft der Kontoauszug (Grenze in den Einstellungen).",
+          "kennung": "spende",
+          "name": "Spenden und Mitgliedsbeiträge",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage Sonderausgaben · Zuwendungen (Spenden und Mitgliedsbeiträge)"
+        },
+        {
+          "hinweis": "Kita, Tagesmutter, Hort. Ohne Essensgeld; per Überweisung bezahlt.",
+          "kennung": "kinderbetreuung",
+          "name": "Kinderbetreuung",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage Kind · Kinderbetreuungskosten"
+        },
+        {
+          "hinweis": "Dinge, die überwiegend für den Beruf genutzt werden, zum Beispiel Fachbücher oder Werkzeug.",
+          "kennung": "arbeitsmittel",
+          "name": "Arbeitsmittel",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage N · Werbungskosten · Arbeitsmittel"
+        },
+        {
+          "hinweis": "Beruflich veranlasste Fahrten und Reisen, die der Arbeitgeber nicht erstattet hat.",
+          "kennung": "fahrt",
+          "name": "Fahrt- und Reisekosten",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage N · Werbungskosten · Reisekosten"
+        },
+        {
+          "hinweis": "Beträge aus der Beitragsbescheinigung der Versicherung übernehmen; sie kommt meist Anfang des Folgejahres.",
+          "kennung": "versicherung",
+          "name": "Versicherungen",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage Vorsorgeaufwand · Versicherungsbeiträge laut Bescheinigung"
+        },
+        {
+          "hinweis": "Selbst bezahlte Kosten für Behandlung und verordnete Arznei, abzüglich Erstattungen.",
+          "kennung": "krankheit",
+          "name": "Krankheitskosten",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage Außergewöhnliche Belastungen · Krankheitskosten (selbst getragen)"
+        },
+        {
+          "hinweis": "Was Krankenkasse oder Versicherung zurückgezahlt hat. Mindert die Aufwendungen; in WISO an der passenden Stelle eintragen.",
+          "kennung": "erstattung",
+          "name": "Erstattungen",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage Vorsorgeaufwand · Erstattete Beiträge und Kosten"
+        },
+        {
+          "hinweis": "Für alles andere. Die passende Stelle in WISO bitte selbst wählen.",
+          "kennung": "sonstiges",
+          "name": "Sonstiges",
+          "nur_arbeitskosten": false,
+          "ort": "Zuordnung in WISO offen · Sonstiges (in WISO zuordnen)"
+        }
+      ],
+      "faelle": [
+        {
+          "betrag": null,
+          "betrag_text": "fehlt",
+          "id": 5,
+          "status": {
+            "text": "Arbeitskosten fehlen",
+            "ton": "achtung"
+          },
+          "titel": "Schornsteinfeger Beispiel",
+          "unter": "Handwerkerleistungen · 12.03.2026 · bar"
+        },
+        {
+          "betrag": {
+            "cent": 5000,
+            "negativ": false,
+            "text": "50,00 €"
+          },
+          "betrag_text": "50,00 €",
+          "id": 3,
+          "status": {
+            "text": "vollständig",
+            "ton": "gut"
+          },
+          "titel": "Tierheim Beispielstadt e. V.",
+          "unter": "Spenden und Mitgliedsbeiträge · 12.05.2026 · bar"
+        },
+        {
+          "betrag": {
+            "cent": 62400,
+            "negativ": false,
+            "text": "624,00 €"
+          },
+          "betrag_text": "624,00 €",
+          "id": 4,
+          "status": {
+            "text": "vollständig",
+            "ton": "gut"
+          },
+          "titel": "Vorsorge Beispiel Versicherung a. G.",
+          "unter": "Versicherungen · 02.11.2026 · ohne Bankbewegung"
+        }
+      ],
+      "hinweis": "Gesammelt und summiert je Stelle in der Steuererklärung. Das Programm berechnet keine Steuer und keine Erstattung.",
+      "jahr": 2026,
+      "jahre": [
+        2026,
+        2025
+      ],
+      "leer": "Noch keine Fälle für Lena 2026. Steuerbelege im Eingang werden hier zu Fällen – oder oben von Hand anlegen.",
+      "neu": {
+        "art": "handwerker",
+        "aussteller": "",
+        "beschreibung": "",
+        "betrag": "",
+        "datum": "",
+        "id": null,
+        "jahr": "2026",
+        "person_id": 2,
+        "rechnung": "",
+        "zahlung": "offen"
+      },
+      "nur_lesen": false,
+      "person_id": 2,
+      "personen": [
+        {
+          "id": 1,
+          "name": "Tom"
+        },
+        {
+          "id": 2,
+          "name": "Lena"
+        }
+      ],
+      "pruefliste": [
+        {
+          "fall_id": 5,
+          "nicht_steuerlich": null,
+          "schluessel": "fall:5:arbeitskosten",
+          "text": "„Schornsteinfeger Beispiel“: Arbeitskosten fehlen. Es zählt nur der Arbeitsanteil laut Rechnung – bitte von der Rechnung übernehmen. Geschätzt wird nichts.",
+          "ton": "achtung",
+          "vorlage": null
+        },
+        {
+          "fall_id": 5,
+          "nicht_steuerlich": null,
+          "schluessel": "fall:5:bar",
+          "text": "„Schornsteinfeger Beispiel“ wurde bar bezahlt. Für Handwerkerleistungen erkennt das Finanzamt in der Regel nur Überweisungen an. Bitte selbst prüfen – das Programm entscheidet das nicht.",
+          "ton": "info",
+          "vorlage": null
+        },
+        {
+          "fall_id": null,
+          "nicht_steuerlich": "bescheinigung:2026:versicherung muster ag",
+          "schluessel": "bescheinigung:2026:versicherung muster ag",
+          "text": "Versicherung Muster AG: 2 Beiträge 2026 gebucht. Die Beitragsbescheinigung kommt meist Anfang 2027 – dann als Fall erfassen.",
+          "ton": "info",
+          "vorlage": {
+            "art": "versicherung",
+            "aussteller": "Versicherung Muster AG",
+            "beschreibung": "Beitragsbescheinigung 2026",
+            "betrag": "",
+            "datum": "",
+            "id": null,
+            "jahr": "2026",
+            "person_id": 2,
+            "rechnung": "",
+            "zahlung": "ohne"
+          }
+        }
+      ],
+      "summen": [
+        {
+          "anzahl": "1 Fall",
+          "art": "handwerker",
+          "formular": "Anlage Haushaltsnahe Aufwendungen",
+          "kennzahl": {
+            "betrag": {
+              "cent": 0,
+              "negativ": false,
+              "text": "0,00 €"
+            },
+            "rechenweg": [],
+            "schluessel": "steuermappe:2:2026:handwerker",
+            "titel": "Handwerkerleistungen (nur Arbeitskosten)",
+            "untertitel": "Anlage Haushaltsnahe Aufwendungen · vorläufig: 1 Fall ohne Betrag nicht mitgezählt"
+          },
+          "vorlaeufig": "vorläufig"
+        },
+        {
+          "anzahl": "1 Fall",
+          "art": "spende",
+          "formular": "Anlage Sonderausgaben",
+          "kennzahl": {
+            "betrag": {
+              "cent": 5000,
+              "negativ": false,
+              "text": "50,00 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 5000,
+                  "negativ": false,
+                  "text": "50,00 €"
+                },
+                "text": "12.05.2026 · Tierheim Beispielstadt e. V."
+              }
+            ],
+            "schluessel": "steuermappe:2:2026:spende",
+            "titel": "Zuwendungen (Spenden und Mitgliedsbeiträge)",
+            "untertitel": "Anlage Sonderausgaben"
+          },
+          "vorlaeufig": null
+        },
+        {
+          "anzahl": "1 Fall",
+          "art": "versicherung",
+          "formular": "Anlage Vorsorgeaufwand",
+          "kennzahl": {
+            "betrag": {
+              "cent": 62400,
+              "negativ": false,
+              "text": "624,00 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 62400,
+                  "negativ": false,
+                  "text": "624,00 €"
+                },
+                "text": "02.11.2026 · Vorsorge Beispiel Versicherung a. G."
+              }
+            ],
+            "schluessel": "steuermappe:2:2026:versicherung",
+            "titel": "Versicherungsbeiträge laut Bescheinigung",
+            "untertitel": "Anlage Vorsorgeaufwand"
+          },
+          "vorlaeufig": null
+        }
+      ],
+      "titel": "Steuermappe Lena 2026",
+      "vorschlaege": [],
+      "zaehler": [
+        {
+          "schluessel": "steuermappe:2:2026:faelle",
+          "titel": "Fälle 2026",
+          "ton": "neutral",
+          "unter": "2 vollständig",
+          "wert": "3"
+        },
+        {
+          "schluessel": "steuermappe:2:2026:offen",
+          "titel": "Angaben fehlen",
+          "ton": "achtung",
+          "unter": "siehe Prüfliste",
+          "wert": "1"
+        },
+        {
+          "schluessel": "steuermappe:2:2026:vorschlaege",
+          "titel": "Vielleicht steuerlich?",
+          "ton": "neutral",
+          "unter": "0 Buchungen zu prüfen",
+          "wert": "0"
+        }
+      ]
+    }
+  },
+  "steuermappe_faelle": {
+    "1": {
+      "angaben": [
+        {
+          "name": "Steuermappe",
+          "wert": "Tom 2026"
+        },
+        {
+          "name": "Art",
+          "wert": "Handwerkerleistungen"
+        },
+        {
+          "name": "In WISO",
+          "wert": "Anlage Haushaltsnahe Aufwendungen · Handwerkerleistungen (nur Arbeitskosten)"
+        },
+        {
+          "name": "Datum",
+          "wert": "24.11.2026"
+        },
+        {
+          "name": "Aussteller",
+          "wert": "Elektro Brandt GmbH"
+        },
+        {
+          "name": "Beschreibung",
+          "wert": "Austausch Sicherungskasten"
+        },
+        {
+          "name": "Rechnungsbetrag",
+          "wert": "480,00 €"
+        },
+        {
+          "name": "Zählt (Arbeitskosten)",
+          "wert": "180,00 €"
+        }
+      ],
+      "art_hinweis": "Es zählen nur Arbeits-, Fahrt- und Maschinenkosten laut Rechnung, kein Material. Bezahlt per Überweisung.",
+      "beleg_auswahl": [
+        {
+          "text": "Rechnung Druckerei Nordlicht.pdf · 29.11.2026",
+          "wert": "dokument:3"
+        },
+        {
+          "text": "Garantieschein Wasserkocher.pdf · 27.11.2026",
+          "wert": "dokument:2"
+        }
+      ],
+      "beleg_papier": false,
+      "belege": [],
+      "eingabe": {
+        "art": "handwerker",
+        "aussteller": "Elektro Brandt GmbH",
+        "beschreibung": "Austausch Sicherungskasten",
+        "betrag": "180,00",
+        "datum": "24.11.2026",
+        "id": 1,
+        "jahr": "2026",
+        "person_id": 1,
+        "rechnung": "480,00",
+        "zahlung": "bank"
+      },
+      "id": 1,
+      "jahr": 2026,
+      "nur_lesen": false,
+      "person_id": 1,
+      "pruefpunkte": [
+        {
+          "fall_id": 1,
+          "nicht_steuerlich": null,
+          "schluessel": "fall:1:beleg",
+          "text": "„Elektro Brandt GmbH“: Es fehlt die Rechnung. In den Eingang legen und hier anhängen – oder „Beleg liegt auf Papier vor“ ankreuzen.",
+          "ton": "achtung",
+          "vorlage": null
+        }
+      ],
+      "status": {
+        "text": "Rechnung fehlt",
+        "ton": "achtung"
+      },
+      "titel": "Elektro Brandt GmbH",
+      "zahlung": {
+        "auswahl": [],
+        "sprung_text": "Zahlung 24.11.",
+        "text": "Überweisung vom 24.11.2026 · −480,00 € · Gemeinschaftskonto",
+        "umsatz_id": 56,
+        "vorschlaege": [],
+        "weitere": [
+          {
+            "text": "Bar bezahlt",
+            "wert": "bar"
+          },
+          {
+            "text": "Ohne Bankbewegung",
+            "wert": "ohne"
+          },
+          {
+            "text": "Zuordnung lösen",
+            "wert": "offen"
+          }
+        ]
+      }
+    },
+    "2": {
+      "angaben": [
+        {
+          "name": "Steuermappe",
+          "wert": "Tom 2026"
+        },
+        {
+          "name": "Art",
+          "wert": "Arbeitsmittel"
+        },
+        {
+          "name": "In WISO",
+          "wert": "Anlage N · Werbungskosten · Arbeitsmittel"
+        },
+        {
+          "name": "Datum",
+          "wert": "17.10.2026"
+        },
+        {
+          "name": "Aussteller",
+          "wert": "Buchhandlung Beispiel"
+        },
+        {
+          "name": "Beschreibung",
+          "wert": "Fachbücher für den Beruf"
+        },
+        {
+          "name": "Zählt",
+          "wert": "96,47 €"
+        }
+      ],
+      "art_hinweis": "Dinge, die überwiegend für den Beruf genutzt werden, zum Beispiel Fachbücher oder Werkzeug.",
+      "beleg_auswahl": [
+        {
+          "text": "Rechnung Druckerei Nordlicht.pdf · 29.11.2026",
+          "wert": "dokument:3"
+        },
+        {
+          "text": "Garantieschein Wasserkocher.pdf · 27.11.2026",
+          "wert": "dokument:2"
+        }
+      ],
+      "beleg_papier": true,
+      "belege": [],
+      "eingabe": {
+        "art": "arbeitsmittel",
+        "aussteller": "Buchhandlung Beispiel",
+        "beschreibung": "Fachbücher für den Beruf",
+        "betrag": "96,47",
+        "datum": "17.10.2026",
+        "id": 2,
+        "jahr": "2026",
+        "person_id": 1,
+        "rechnung": "",
+        "zahlung": "bank"
+      },
+      "id": 2,
+      "jahr": 2026,
+      "nur_lesen": false,
+      "person_id": 1,
+      "pruefpunkte": [],
+      "status": {
+        "text": "vollständig",
+        "ton": "gut"
+      },
+      "titel": "Buchhandlung Beispiel",
+      "zahlung": {
+        "auswahl": [],
+        "sprung_text": "Zahlung 17.10.",
+        "text": "Überweisung vom 17.10.2026 · −96,47 € · Kreditkarte",
+        "umsatz_id": 35,
+        "vorschlaege": [],
+        "weitere": [
+          {
+            "text": "Bar bezahlt",
+            "wert": "bar"
+          },
+          {
+            "text": "Ohne Bankbewegung",
+            "wert": "ohne"
+          },
+          {
+            "text": "Zuordnung lösen",
+            "wert": "offen"
+          }
+        ]
+      }
+    },
+    "3": {
+      "angaben": [
+        {
+          "name": "Steuermappe",
+          "wert": "Lena 2026"
+        },
+        {
+          "name": "Art",
+          "wert": "Spenden und Mitgliedsbeiträge"
+        },
+        {
+          "name": "In WISO",
+          "wert": "Anlage Sonderausgaben · Zuwendungen (Spenden und Mitgliedsbeiträge)"
+        },
+        {
+          "name": "Datum",
+          "wert": "12.05.2026"
+        },
+        {
+          "name": "Aussteller",
+          "wert": "Tierheim Beispielstadt e. V."
+        },
+        {
+          "name": "Beschreibung",
+          "wert": "Spende beim Sommerfest"
+        },
+        {
+          "name": "Zählt",
+          "wert": "50,00 €"
+        }
+      ],
+      "art_hinweis": "Beleg ist die Zuwendungsbestätigung; bei kleinen Spenden genügt oft der Kontoauszug (Grenze in den Einstellungen).",
+      "beleg_auswahl": [
+        {
+          "text": "Rechnung Druckerei Nordlicht.pdf · 29.11.2026",
+          "wert": "dokument:3"
+        },
+        {
+          "text": "Garantieschein Wasserkocher.pdf · 27.11.2026",
+          "wert": "dokument:2"
+        }
+      ],
+      "beleg_papier": true,
+      "belege": [],
+      "eingabe": {
+        "art": "spende",
+        "aussteller": "Tierheim Beispielstadt e. V.",
+        "beschreibung": "Spende beim Sommerfest",
+        "betrag": "50,00",
+        "datum": "12.05.2026",
+        "id": 3,
+        "jahr": "2026",
+        "person_id": 2,
+        "rechnung": "",
+        "zahlung": "bar"
+      },
+      "id": 3,
+      "jahr": 2026,
+      "nur_lesen": false,
+      "person_id": 2,
+      "pruefpunkte": [],
+      "status": {
+        "text": "vollständig",
+        "ton": "gut"
+      },
+      "titel": "Tierheim Beispielstadt e. V.",
+      "zahlung": {
+        "auswahl": [
+          {
+            "text": "30.11.2026 · Bäckerei Krume · −4,80 € · Gemeinschaftskonto",
+            "wert": "umsatz:60"
+          },
+          {
+            "text": "29.11.2026 · Tankstelle Nord · −62,40 € · Girokonto Lena",
+            "wert": "umsatz:74"
+          },
+          {
+            "text": "28.11.2026 · Kinderflohmarkt · −61,00 € · Bargeld",
+            "wert": "umsatz:86"
+          },
+          {
+            "text": "28.11.2026 · REWE Markt · −54,12 € · Gemeinschaftskonto",
+            "wert": "umsatz:59"
+          },
+          {
+            "text": "26.11.2026 · Fitnessstudio Hafenkante · −29,90 € · Gemeinschaftskonto",
+            "wert": "umsatz:57"
+          },
+          {
+            "text": "24.11.2026 · Bäckerei Krume · −6,40 € · Bargeld",
+            "wert": "umsatz:85"
+          },
+          {
+            "text": "23.11.2026 · Tankstelle Nord · −74,91 € · Girokonto Tom",
+            "wert": "umsatz:67"
+          },
+          {
+            "text": "21.11.2026 · Wochenmarkt · −48,60 € · Bargeld",
+            "wert": "umsatz:84"
+          },
+          {
+            "text": "21.11.2026 · Stadtwerke · −96,00 € · Gemeinschaftskonto",
+            "wert": "umsatz:54"
+          },
+          {
+            "text": "20.11.2026 · Onlineshop · −39,95 € · Kreditkarte",
+            "wert": "umsatz:79"
+          },
+          {
+            "text": "20.11.2026 · Spielwaren Beispiel · −330,00 € · Girokonto Tom",
+            "wert": "umsatz:66"
+          },
+          {
+            "text": "19.11.2026 · Kinderkleidung Beispiel · −120,00 € · Girokonto Lena",
+            "wert": "umsatz:73"
+          },
+          {
+            "text": "18.11.2026 · REWE Markt · −261,40 € · Gemeinschaftskonto",
+            "wert": "umsatz:53"
+          },
+          {
+            "text": "15.11.2026 · Restaurant Am Markt · −100,00 € · Kreditkarte",
+            "wert": "umsatz:78"
+          },
+          {
+            "text": "14.11.2026 · Wochenmarkt · −49,30 € · Bargeld",
+            "wert": "umsatz:83"
+          },
+          {
+            "text": "14.11.2026 · Kino und Essen · −46,00 € · Girokonto Tom",
+            "wert": "umsatz:65"
+          },
+          {
+            "text": "13.11.2026 · Drogerie Beispiel · −127,00 € · Gemeinschaftskonto",
+            "wert": "umsatz:52"
+          },
+          {
+            "text": "12.11.2026 · Drogerie Beispiel · −80,55 € · Girokonto Lena",
+            "wert": "umsatz:71"
+          },
+          {
+            "text": "11.11.2026 · REWE Markt · −213,10 € · Gemeinschaftskonto",
+            "wert": "umsatz:51"
+          },
+          {
+            "text": "09.11.2026 · Tankstelle Nord · −81,30 € · Girokonto Tom",
+            "wert": "umsatz:64"
+          },
+          {
+            "text": "08.11.2026 · Onlineshop · −178,27 € · Kreditkarte",
+            "wert": "umsatz:77"
+          },
+          {
+            "text": "07.11.2026 · Wochenmarkt · −51,00 € · Bargeld",
+            "wert": "umsatz:82"
+          },
+          {
+            "text": "04.11.2026 · REWE Markt · −248,55 € · Gemeinschaftskonto",
+            "wert": "umsatz:48"
+          },
+          {
+            "text": "03.11.2026 · Bäckerei Krume · −5,90 € · Bargeld",
+            "wert": "umsatz:80"
+          },
+          {
+            "text": "02.11.2026 · Kita Sonnenschein · −470,20 € · Girokonto Tom",
+            "wert": "umsatz:63"
+          },
+          {
+            "text": "01.11.2026 · Autobank Muster · −289,00 € · Girokonto Tom",
+            "wert": "umsatz:62"
+          },
+          {
+            "text": "01.11.2026 · Versicherung Muster AG · −186,40 € · Gemeinschaftskonto",
+            "wert": "umsatz:47"
+          },
+          {
+            "text": "01.11.2026 · Hausverwaltung Beispiel · −1.240,00 € · Gemeinschaftskonto",
+            "wert": "umsatz:46"
+          },
+          {
+            "text": "30.10.2026 · Sportverein Beispiel · −160,00 € · Girokonto Tom",
+            "wert": "umsatz:25"
+          },
+          {
+            "text": "30.10.2026 · Zeitung digital · −46,99 € · Gemeinschaftskonto",
+            "wert": "umsatz:16"
+          },
+          {
+            "text": "29.10.2026 · Friseur · −88,00 € · Bargeld",
+            "wert": "umsatz:43"
+          },
+          {
+            "text": "26.10.2026 · Tankstelle Nord · −76,00 € · Girokonto Tom",
+            "wert": "umsatz:23"
+          },
+          {
+            "text": "25.10.2026 · Mobilfunk Anbieter · −39,99 € · Girokonto Tom",
+            "wert": "umsatz:22"
+          },
+          {
+            "text": "25.10.2026 · REWE Markt · −246,12 € · Gemeinschaftskonto",
+            "wert": "umsatz:14"
+          },
+          {
+            "text": "24.10.2026 · Wochenmarkt · −52,00 € · Bargeld",
+            "wert": "umsatz:42"
+          },
+          {
+            "text": "23.10.2026 · Restaurant Am Markt · −80,00 € · Kreditkarte",
+            "wert": "umsatz:36"
+          },
+          {
+            "text": "21.10.2026 · Stadtwerke · −96,00 € · Gemeinschaftskonto",
+            "wert": "umsatz:12"
+          },
+          {
+            "text": "19.10.2026 · Kino und Essen · −120,00 € · Girokonto Tom",
+            "wert": "umsatz:21"
+          },
+          {
+            "text": "18.10.2026 · Eisdiele · −11,80 € · Bargeld",
+            "wert": "umsatz:41"
+          },
+          {
+            "text": "18.10.2026 · REWE Markt · −312,77 € · Gemeinschaftskonto",
+            "wert": "umsatz:11"
+          },
+          {
+            "text": "17.10.2026 · Bäckerei Krume · −7,20 € · Bargeld",
+            "wert": "umsatz:40"
+          },
+          {
+            "text": "16.10.2026 · Schuhhaus Beispiel · −100,00 € · Girokonto Lena",
+            "wert": "umsatz:29"
+          },
+          {
+            "text": "14.10.2026 · Drogerie Beispiel · −91,30 € · Gemeinschaftskonto",
+            "wert": "umsatz:10"
+          },
+          {
+            "text": "12.10.2026 · Tankstelle Nord · −84,96 € · Girokonto Tom",
+            "wert": "umsatz:20"
+          },
+          {
+            "text": "11.10.2026 · REWE Markt · −281,45 € · Gemeinschaftskonto",
+            "wert": "umsatz:9"
+          },
+          {
+            "text": "10.10.2026 · Wochenmarkt · −45,90 € · Bargeld",
+            "wert": "umsatz:39"
+          },
+          {
+            "text": "09.10.2026 · Onlineshop · −120,00 € · Kreditkarte",
+            "wert": "umsatz:34"
+          },
+          {
+            "text": "08.10.2026 · Drogerie Beispiel · −69,30 € · Girokonto Lena",
+            "wert": "umsatz:27"
+          },
+          {
+            "text": "04.10.2026 · REWE Markt · −234,88 € · Gemeinschaftskonto",
+            "wert": "umsatz:5"
+          },
+          {
+            "text": "03.10.2026 · Bäckerei Krume · −6,40 € · Bargeld",
+            "wert": "umsatz:37"
+          },
+          {
+            "text": "02.10.2026 · Kita Sonnenschein · −470,20 € · Girokonto Tom",
+            "wert": "umsatz:19"
+          },
+          {
+            "text": "01.10.2026 · Autobank Muster · −289,00 € · Girokonto Tom",
+            "wert": "umsatz:18"
+          },
+          {
+            "text": "01.10.2026 · Versicherung Muster AG · −186,40 € · Gemeinschaftskonto",
+            "wert": "umsatz:4"
+          },
+          {
+            "text": "01.10.2026 · Hausverwaltung Beispiel · −1.240,00 € · Gemeinschaftskonto",
+            "wert": "umsatz:3"
+          }
+        ],
+        "sprung_text": null,
+        "text": "Bar bezahlt.",
+        "umsatz_id": null,
+        "vorschlaege": [],
+        "weitere": [
+          {
+            "text": "Ohne Bankbewegung",
+            "wert": "ohne"
+          },
+          {
+            "text": "Wartet auf Zahlung",
+            "wert": "offen"
+          }
+        ]
+      }
+    },
+    "4": {
+      "angaben": [
+        {
+          "name": "Steuermappe",
+          "wert": "Lena 2026"
+        },
+        {
+          "name": "Art",
+          "wert": "Versicherungen"
+        },
+        {
+          "name": "In WISO",
+          "wert": "Anlage Vorsorgeaufwand · Versicherungsbeiträge laut Bescheinigung"
+        },
+        {
+          "name": "Datum",
+          "wert": "02.11.2026"
+        },
+        {
+          "name": "Aussteller",
+          "wert": "Vorsorge Beispiel Versicherung a. G."
+        },
+        {
+          "name": "Beschreibung",
+          "wert": "Beitragsbescheinigung Berufsunfähigkeit 2026"
+        },
+        {
+          "name": "Zählt",
+          "wert": "624,00 €"
+        }
+      ],
+      "art_hinweis": "Beträge aus der Beitragsbescheinigung der Versicherung übernehmen; sie kommt meist Anfang des Folgejahres.",
+      "beleg_auswahl": [
+        {
+          "text": "Rechnung Druckerei Nordlicht.pdf · 29.11.2026",
+          "wert": "dokument:3"
+        },
+        {
+          "text": "Garantieschein Wasserkocher.pdf · 27.11.2026",
+          "wert": "dokument:2"
+        }
+      ],
+      "beleg_papier": true,
+      "belege": [],
+      "eingabe": {
+        "art": "versicherung",
+        "aussteller": "Vorsorge Beispiel Versicherung a. G.",
+        "beschreibung": "Beitragsbescheinigung Berufsunfähigkeit 2026",
+        "betrag": "624,00",
+        "datum": "02.11.2026",
+        "id": 4,
+        "jahr": "2026",
+        "person_id": 2,
+        "rechnung": "",
+        "zahlung": "ohne"
+      },
+      "id": 4,
+      "jahr": 2026,
+      "nur_lesen": false,
+      "person_id": 2,
+      "pruefpunkte": [],
+      "status": {
+        "text": "vollständig",
+        "ton": "gut"
+      },
+      "titel": "Vorsorge Beispiel Versicherung a. G.",
+      "zahlung": {
+        "auswahl": [
+          {
+            "text": "01.11.2026 · Versicherung Muster AG · −186,40 € · Gemeinschaftskonto (passt)",
+            "wert": "umsatz:47"
+          },
+          {
+            "text": "01.10.2026 · Versicherung Muster AG · −186,40 € · Gemeinschaftskonto (passt)",
+            "wert": "umsatz:4"
+          },
+          {
+            "text": "30.11.2026 · Bäckerei Krume · −4,80 € · Gemeinschaftskonto",
+            "wert": "umsatz:60"
+          },
+          {
+            "text": "29.11.2026 · Tankstelle Nord · −62,40 € · Girokonto Lena",
+            "wert": "umsatz:74"
+          },
+          {
+            "text": "28.11.2026 · Kinderflohmarkt · −61,00 € · Bargeld",
+            "wert": "umsatz:86"
+          },
+          {
+            "text": "28.11.2026 · REWE Markt · −54,12 € · Gemeinschaftskonto",
+            "wert": "umsatz:59"
+          },
+          {
+            "text": "26.11.2026 · Fitnessstudio Hafenkante · −29,90 € · Gemeinschaftskonto",
+            "wert": "umsatz:57"
+          },
+          {
+            "text": "24.11.2026 · Bäckerei Krume · −6,40 € · Bargeld",
+            "wert": "umsatz:85"
+          },
+          {
+            "text": "23.11.2026 · Tankstelle Nord · −74,91 € · Girokonto Tom",
+            "wert": "umsatz:67"
+          },
+          {
+            "text": "21.11.2026 · Wochenmarkt · −48,60 € · Bargeld",
+            "wert": "umsatz:84"
+          },
+          {
+            "text": "21.11.2026 · Stadtwerke · −96,00 € · Gemeinschaftskonto",
+            "wert": "umsatz:54"
+          },
+          {
+            "text": "20.11.2026 · Onlineshop · −39,95 € · Kreditkarte",
+            "wert": "umsatz:79"
+          },
+          {
+            "text": "20.11.2026 · Spielwaren Beispiel · −330,00 € · Girokonto Tom",
+            "wert": "umsatz:66"
+          },
+          {
+            "text": "19.11.2026 · Kinderkleidung Beispiel · −120,00 € · Girokonto Lena",
+            "wert": "umsatz:73"
+          },
+          {
+            "text": "18.11.2026 · REWE Markt · −261,40 € · Gemeinschaftskonto",
+            "wert": "umsatz:53"
+          },
+          {
+            "text": "15.11.2026 · Restaurant Am Markt · −100,00 € · Kreditkarte",
+            "wert": "umsatz:78"
+          },
+          {
+            "text": "14.11.2026 · Wochenmarkt · −49,30 € · Bargeld",
+            "wert": "umsatz:83"
+          },
+          {
+            "text": "14.11.2026 · Kino und Essen · −46,00 € · Girokonto Tom",
+            "wert": "umsatz:65"
+          },
+          {
+            "text": "13.11.2026 · Drogerie Beispiel · −127,00 € · Gemeinschaftskonto",
+            "wert": "umsatz:52"
+          },
+          {
+            "text": "12.11.2026 · Drogerie Beispiel · −80,55 € · Girokonto Lena",
+            "wert": "umsatz:71"
+          },
+          {
+            "text": "11.11.2026 · REWE Markt · −213,10 € · Gemeinschaftskonto",
+            "wert": "umsatz:51"
+          },
+          {
+            "text": "09.11.2026 · Tankstelle Nord · −81,30 € · Girokonto Tom",
+            "wert": "umsatz:64"
+          },
+          {
+            "text": "08.11.2026 · Onlineshop · −178,27 € · Kreditkarte",
+            "wert": "umsatz:77"
+          },
+          {
+            "text": "07.11.2026 · Wochenmarkt · −51,00 € · Bargeld",
+            "wert": "umsatz:82"
+          },
+          {
+            "text": "04.11.2026 · REWE Markt · −248,55 € · Gemeinschaftskonto",
+            "wert": "umsatz:48"
+          },
+          {
+            "text": "03.11.2026 · Bäckerei Krume · −5,90 € · Bargeld",
+            "wert": "umsatz:80"
+          },
+          {
+            "text": "02.11.2026 · Kita Sonnenschein · −470,20 € · Girokonto Tom",
+            "wert": "umsatz:63"
+          },
+          {
+            "text": "01.11.2026 · Autobank Muster · −289,00 € · Girokonto Tom",
+            "wert": "umsatz:62"
+          },
+          {
+            "text": "01.11.2026 · Hausverwaltung Beispiel · −1.240,00 € · Gemeinschaftskonto",
+            "wert": "umsatz:46"
+          },
+          {
+            "text": "30.10.2026 · Sportverein Beispiel · −160,00 € · Girokonto Tom",
+            "wert": "umsatz:25"
+          },
+          {
+            "text": "30.10.2026 · Zeitung digital · −46,99 € · Gemeinschaftskonto",
+            "wert": "umsatz:16"
+          },
+          {
+            "text": "29.10.2026 · Friseur · −88,00 € · Bargeld",
+            "wert": "umsatz:43"
+          },
+          {
+            "text": "26.10.2026 · Tankstelle Nord · −76,00 € · Girokonto Tom",
+            "wert": "umsatz:23"
+          },
+          {
+            "text": "25.10.2026 · Mobilfunk Anbieter · −39,99 € · Girokonto Tom",
+            "wert": "umsatz:22"
+          },
+          {
+            "text": "25.10.2026 · REWE Markt · −246,12 € · Gemeinschaftskonto",
+            "wert": "umsatz:14"
+          },
+          {
+            "text": "24.10.2026 · Wochenmarkt · −52,00 € · Bargeld",
+            "wert": "umsatz:42"
+          },
+          {
+            "text": "23.10.2026 · Restaurant Am Markt · −80,00 € · Kreditkarte",
+            "wert": "umsatz:36"
+          },
+          {
+            "text": "21.10.2026 · Stadtwerke · −96,00 € · Gemeinschaftskonto",
+            "wert": "umsatz:12"
+          },
+          {
+            "text": "19.10.2026 · Kino und Essen · −120,00 € · Girokonto Tom",
+            "wert": "umsatz:21"
+          },
+          {
+            "text": "18.10.2026 · Eisdiele · −11,80 € · Bargeld",
+            "wert": "umsatz:41"
+          },
+          {
+            "text": "18.10.2026 · REWE Markt · −312,77 € · Gemeinschaftskonto",
+            "wert": "umsatz:11"
+          },
+          {
+            "text": "17.10.2026 · Bäckerei Krume · −7,20 € · Bargeld",
+            "wert": "umsatz:40"
+          },
+          {
+            "text": "16.10.2026 · Schuhhaus Beispiel · −100,00 € · Girokonto Lena",
+            "wert": "umsatz:29"
+          },
+          {
+            "text": "14.10.2026 · Drogerie Beispiel · −91,30 € · Gemeinschaftskonto",
+            "wert": "umsatz:10"
+          },
+          {
+            "text": "12.10.2026 · Tankstelle Nord · −84,96 € · Girokonto Tom",
+            "wert": "umsatz:20"
+          },
+          {
+            "text": "11.10.2026 · REWE Markt · −281,45 € · Gemeinschaftskonto",
+            "wert": "umsatz:9"
+          },
+          {
+            "text": "10.10.2026 · Wochenmarkt · −45,90 € · Bargeld",
+            "wert": "umsatz:39"
+          },
+          {
+            "text": "09.10.2026 · Onlineshop · −120,00 € · Kreditkarte",
+            "wert": "umsatz:34"
+          },
+          {
+            "text": "08.10.2026 · Drogerie Beispiel · −69,30 € · Girokonto Lena",
+            "wert": "umsatz:27"
+          },
+          {
+            "text": "04.10.2026 · REWE Markt · −234,88 € · Gemeinschaftskonto",
+            "wert": "umsatz:5"
+          },
+          {
+            "text": "03.10.2026 · Bäckerei Krume · −6,40 € · Bargeld",
+            "wert": "umsatz:37"
+          },
+          {
+            "text": "02.10.2026 · Kita Sonnenschein · −470,20 € · Girokonto Tom",
+            "wert": "umsatz:19"
+          },
+          {
+            "text": "01.10.2026 · Autobank Muster · −289,00 € · Girokonto Tom",
+            "wert": "umsatz:18"
+          },
+          {
+            "text": "01.10.2026 · Hausverwaltung Beispiel · −1.240,00 € · Gemeinschaftskonto",
+            "wert": "umsatz:3"
+          }
+        ],
+        "sprung_text": null,
+        "text": "Ohne Bankbewegung (Bescheinigung oder anders bezahlt).",
+        "umsatz_id": null,
+        "vorschlaege": [],
+        "weitere": [
+          {
+            "text": "Bar bezahlt",
+            "wert": "bar"
+          },
+          {
+            "text": "Wartet auf Zahlung",
+            "wert": "offen"
+          }
+        ]
+      }
+    },
+    "5": {
+      "angaben": [
+        {
+          "name": "Steuermappe",
+          "wert": "Lena 2026"
+        },
+        {
+          "name": "Art",
+          "wert": "Handwerkerleistungen"
+        },
+        {
+          "name": "In WISO",
+          "wert": "Anlage Haushaltsnahe Aufwendungen · Handwerkerleistungen (nur Arbeitskosten)"
+        },
+        {
+          "name": "Datum",
+          "wert": "12.03.2026"
+        },
+        {
+          "name": "Aussteller",
+          "wert": "Schornsteinfeger Beispiel"
+        },
+        {
+          "name": "Beschreibung",
+          "wert": "Kehren und Messen"
+        },
+        {
+          "name": "Rechnungsbetrag",
+          "wert": "98,50 €"
+        },
+        {
+          "name": "Zählt (Arbeitskosten)",
+          "wert": "fehlt – wird nicht geschätzt"
+        }
+      ],
+      "art_hinweis": "Es zählen nur Arbeits-, Fahrt- und Maschinenkosten laut Rechnung, kein Material. Bezahlt per Überweisung.",
+      "beleg_auswahl": [
+        {
+          "text": "Rechnung Druckerei Nordlicht.pdf · 29.11.2026",
+          "wert": "dokument:3"
+        },
+        {
+          "text": "Garantieschein Wasserkocher.pdf · 27.11.2026",
+          "wert": "dokument:2"
+        }
+      ],
+      "beleg_papier": true,
+      "belege": [],
+      "eingabe": {
+        "art": "handwerker",
+        "aussteller": "Schornsteinfeger Beispiel",
+        "beschreibung": "Kehren und Messen",
+        "betrag": "",
+        "datum": "12.03.2026",
+        "id": 5,
+        "jahr": "2026",
+        "person_id": 2,
+        "rechnung": "98,50",
+        "zahlung": "bar"
+      },
+      "id": 5,
+      "jahr": 2026,
+      "nur_lesen": false,
+      "person_id": 2,
+      "pruefpunkte": [
+        {
+          "fall_id": 5,
+          "nicht_steuerlich": null,
+          "schluessel": "fall:5:arbeitskosten",
+          "text": "„Schornsteinfeger Beispiel“: Arbeitskosten fehlen. Es zählt nur der Arbeitsanteil laut Rechnung – bitte von der Rechnung übernehmen. Geschätzt wird nichts.",
+          "ton": "achtung",
+          "vorlage": null
+        },
+        {
+          "fall_id": 5,
+          "nicht_steuerlich": null,
+          "schluessel": "fall:5:bar",
+          "text": "„Schornsteinfeger Beispiel“ wurde bar bezahlt. Für Handwerkerleistungen erkennt das Finanzamt in der Regel nur Überweisungen an. Bitte selbst prüfen – das Programm entscheidet das nicht.",
+          "ton": "info",
+          "vorlage": null
+        }
+      ],
+      "status": {
+        "text": "Arbeitskosten fehlen",
+        "ton": "achtung"
+      },
+      "titel": "Schornsteinfeger Beispiel",
+      "zahlung": {
+        "auswahl": [
+          {
+            "text": "30.11.2026 · Bäckerei Krume · −4,80 € · Gemeinschaftskonto",
+            "wert": "umsatz:60"
+          },
+          {
+            "text": "29.11.2026 · Tankstelle Nord · −62,40 € · Girokonto Lena",
+            "wert": "umsatz:74"
+          },
+          {
+            "text": "28.11.2026 · Kinderflohmarkt · −61,00 € · Bargeld",
+            "wert": "umsatz:86"
+          },
+          {
+            "text": "28.11.2026 · REWE Markt · −54,12 € · Gemeinschaftskonto",
+            "wert": "umsatz:59"
+          },
+          {
+            "text": "26.11.2026 · Fitnessstudio Hafenkante · −29,90 € · Gemeinschaftskonto",
+            "wert": "umsatz:57"
+          },
+          {
+            "text": "24.11.2026 · Bäckerei Krume · −6,40 € · Bargeld",
+            "wert": "umsatz:85"
+          },
+          {
+            "text": "23.11.2026 · Tankstelle Nord · −74,91 € · Girokonto Tom",
+            "wert": "umsatz:67"
+          },
+          {
+            "text": "21.11.2026 · Wochenmarkt · −48,60 € · Bargeld",
+            "wert": "umsatz:84"
+          },
+          {
+            "text": "21.11.2026 · Stadtwerke · −96,00 € · Gemeinschaftskonto",
+            "wert": "umsatz:54"
+          },
+          {
+            "text": "20.11.2026 · Onlineshop · −39,95 € · Kreditkarte",
+            "wert": "umsatz:79"
+          },
+          {
+            "text": "20.11.2026 · Spielwaren Beispiel · −330,00 € · Girokonto Tom",
+            "wert": "umsatz:66"
+          },
+          {
+            "text": "19.11.2026 · Kinderkleidung Beispiel · −120,00 € · Girokonto Lena",
+            "wert": "umsatz:73"
+          },
+          {
+            "text": "18.11.2026 · REWE Markt · −261,40 € · Gemeinschaftskonto",
+            "wert": "umsatz:53"
+          },
+          {
+            "text": "15.11.2026 · Restaurant Am Markt · −100,00 € · Kreditkarte",
+            "wert": "umsatz:78"
+          },
+          {
+            "text": "14.11.2026 · Wochenmarkt · −49,30 € · Bargeld",
+            "wert": "umsatz:83"
+          },
+          {
+            "text": "14.11.2026 · Kino und Essen · −46,00 € · Girokonto Tom",
+            "wert": "umsatz:65"
+          },
+          {
+            "text": "13.11.2026 · Drogerie Beispiel · −127,00 € · Gemeinschaftskonto",
+            "wert": "umsatz:52"
+          },
+          {
+            "text": "12.11.2026 · Drogerie Beispiel · −80,55 € · Girokonto Lena",
+            "wert": "umsatz:71"
+          },
+          {
+            "text": "11.11.2026 · REWE Markt · −213,10 € · Gemeinschaftskonto",
+            "wert": "umsatz:51"
+          },
+          {
+            "text": "09.11.2026 · Tankstelle Nord · −81,30 € · Girokonto Tom",
+            "wert": "umsatz:64"
+          },
+          {
+            "text": "08.11.2026 · Onlineshop · −178,27 € · Kreditkarte",
+            "wert": "umsatz:77"
+          },
+          {
+            "text": "07.11.2026 · Wochenmarkt · −51,00 € · Bargeld",
+            "wert": "umsatz:82"
+          },
+          {
+            "text": "04.11.2026 · REWE Markt · −248,55 € · Gemeinschaftskonto",
+            "wert": "umsatz:48"
+          },
+          {
+            "text": "03.11.2026 · Bäckerei Krume · −5,90 € · Bargeld",
+            "wert": "umsatz:80"
+          },
+          {
+            "text": "02.11.2026 · Kita Sonnenschein · −470,20 € · Girokonto Tom",
+            "wert": "umsatz:63"
+          },
+          {
+            "text": "01.11.2026 · Autobank Muster · −289,00 € · Girokonto Tom",
+            "wert": "umsatz:62"
+          },
+          {
+            "text": "01.11.2026 · Versicherung Muster AG · −186,40 € · Gemeinschaftskonto",
+            "wert": "umsatz:47"
+          },
+          {
+            "text": "01.11.2026 · Hausverwaltung Beispiel · −1.240,00 € · Gemeinschaftskonto",
+            "wert": "umsatz:46"
+          },
+          {
+            "text": "30.10.2026 · Sportverein Beispiel · −160,00 € · Girokonto Tom",
+            "wert": "umsatz:25"
+          },
+          {
+            "text": "30.10.2026 · Zeitung digital · −46,99 € · Gemeinschaftskonto",
+            "wert": "umsatz:16"
+          },
+          {
+            "text": "29.10.2026 · Friseur · −88,00 € · Bargeld",
+            "wert": "umsatz:43"
+          },
+          {
+            "text": "26.10.2026 · Tankstelle Nord · −76,00 € · Girokonto Tom",
+            "wert": "umsatz:23"
+          },
+          {
+            "text": "25.10.2026 · Mobilfunk Anbieter · −39,99 € · Girokonto Tom",
+            "wert": "umsatz:22"
+          },
+          {
+            "text": "25.10.2026 · REWE Markt · −246,12 € · Gemeinschaftskonto",
+            "wert": "umsatz:14"
+          },
+          {
+            "text": "24.10.2026 · Wochenmarkt · −52,00 € · Bargeld",
+            "wert": "umsatz:42"
+          },
+          {
+            "text": "23.10.2026 · Restaurant Am Markt · −80,00 € · Kreditkarte",
+            "wert": "umsatz:36"
+          },
+          {
+            "text": "21.10.2026 · Stadtwerke · −96,00 € · Gemeinschaftskonto",
+            "wert": "umsatz:12"
+          },
+          {
+            "text": "19.10.2026 · Kino und Essen · −120,00 € · Girokonto Tom",
+            "wert": "umsatz:21"
+          },
+          {
+            "text": "18.10.2026 · Eisdiele · −11,80 € · Bargeld",
+            "wert": "umsatz:41"
+          },
+          {
+            "text": "18.10.2026 · REWE Markt · −312,77 € · Gemeinschaftskonto",
+            "wert": "umsatz:11"
+          },
+          {
+            "text": "17.10.2026 · Bäckerei Krume · −7,20 € · Bargeld",
+            "wert": "umsatz:40"
+          },
+          {
+            "text": "16.10.2026 · Schuhhaus Beispiel · −100,00 € · Girokonto Lena",
+            "wert": "umsatz:29"
+          },
+          {
+            "text": "14.10.2026 · Drogerie Beispiel · −91,30 € · Gemeinschaftskonto",
+            "wert": "umsatz:10"
+          },
+          {
+            "text": "12.10.2026 · Tankstelle Nord · −84,96 € · Girokonto Tom",
+            "wert": "umsatz:20"
+          },
+          {
+            "text": "11.10.2026 · REWE Markt · −281,45 € · Gemeinschaftskonto",
+            "wert": "umsatz:9"
+          },
+          {
+            "text": "10.10.2026 · Wochenmarkt · −45,90 € · Bargeld",
+            "wert": "umsatz:39"
+          },
+          {
+            "text": "09.10.2026 · Onlineshop · −120,00 € · Kreditkarte",
+            "wert": "umsatz:34"
+          },
+          {
+            "text": "08.10.2026 · Drogerie Beispiel · −69,30 € · Girokonto Lena",
+            "wert": "umsatz:27"
+          },
+          {
+            "text": "04.10.2026 · REWE Markt · −234,88 € · Gemeinschaftskonto",
+            "wert": "umsatz:5"
+          },
+          {
+            "text": "03.10.2026 · Bäckerei Krume · −6,40 € · Bargeld",
+            "wert": "umsatz:37"
+          },
+          {
+            "text": "02.10.2026 · Kita Sonnenschein · −470,20 € · Girokonto Tom",
+            "wert": "umsatz:19"
+          },
+          {
+            "text": "01.10.2026 · Autobank Muster · −289,00 € · Girokonto Tom",
+            "wert": "umsatz:18"
+          },
+          {
+            "text": "01.10.2026 · Versicherung Muster AG · −186,40 € · Gemeinschaftskonto",
+            "wert": "umsatz:4"
+          },
+          {
+            "text": "01.10.2026 · Hausverwaltung Beispiel · −1.240,00 € · Gemeinschaftskonto",
+            "wert": "umsatz:3"
+          }
+        ],
+        "sprung_text": null,
+        "text": "Bar bezahlt.",
+        "umsatz_id": null,
+        "vorschlaege": [],
+        "weitere": [
+          {
+            "text": "Ohne Bankbewegung",
+            "wert": "ohne"
+          },
+          {
+            "text": "Wartet auf Zahlung",
+            "wert": "offen"
+          }
+        ]
+      }
+    }
+  },
+  "steuermappe_start": "1:2026",
   "suche_index": [
     {
       "gruppe": "Seiten",
@@ -49521,6 +53894,78 @@
       }
     },
     {
+      "gruppe": "Verträge",
+      "text": "autokredit autobank muster ak-2024-218 ak2024218 kredit vertrag",
+      "treffer": {
+        "betrag": null,
+        "id": 1,
+        "reiter": null,
+        "seite": "vertraege",
+        "titel": "Autokredit",
+        "unter": "Kredit · Autobank Muster · AK-2024-218"
+      }
+    },
+    {
+      "gruppe": "Verträge",
+      "text": "hausrat und haftpflicht versicherung muster ag vs-1001 vs1001 versicherung vertrag",
+      "treffer": {
+        "betrag": null,
+        "id": 4,
+        "reiter": null,
+        "seite": "vertraege",
+        "titel": "Hausrat und Haftpflicht",
+        "unter": "Versicherung · Versicherung Muster AG · VS-1001"
+      }
+    },
+    {
+      "gruppe": "Verträge",
+      "text": "kfz-versicherung kfz-versicherung beispiel kfz-55-2031 kfz552031 versicherung vertrag",
+      "treffer": {
+        "betrag": null,
+        "id": 3,
+        "reiter": null,
+        "seite": "vertraege",
+        "titel": "Kfz-Versicherung",
+        "unter": "Versicherung · Kfz-Versicherung Beispiel · KFZ-55-2031"
+      }
+    },
+    {
+      "gruppe": "Verträge",
+      "text": "mobilfunk mobilfunk anbieter mob-4711 mob4711 abo vertrag",
+      "treffer": {
+        "betrag": null,
+        "id": 5,
+        "reiter": null,
+        "seite": "vertraege",
+        "titel": "Mobilfunk",
+        "unter": "Abo · Mobilfunk Anbieter · MOB-4711"
+      }
+    },
+    {
+      "gruppe": "Verträge",
+      "text": "ratenkauf waschtrockner 0 % elektrohaus beispiel rk-77120 rk77120 ratenkauf vertrag",
+      "treffer": {
+        "betrag": null,
+        "id": 2,
+        "reiter": null,
+        "seite": "vertraege",
+        "titel": "Ratenkauf Waschtrockner 0 %",
+        "unter": "Ratenkauf · Elektrohaus Beispiel · RK-77120"
+      }
+    },
+    {
+      "gruppe": "Verträge",
+      "text": "zeitung digital zeitung digital   abo vertrag",
+      "treffer": {
+        "betrag": null,
+        "id": 6,
+        "reiter": null,
+        "seite": "vertraege",
+        "titel": "Zeitung digital",
+        "unter": "Abo · Zeitung digital"
+      }
+    },
+    {
       "gruppe": "Konten",
       "text": "gemeinschaftskonto sparkasse de00 2505 0180 0000 1111 01 de00250501800000111101",
       "treffer": {
@@ -49612,7 +54057,7 @@
           "anlagen": [],
           "belege": [],
           "betrieb": false,
-          "hinweis": "Die private Erfassungsliste folgt mit der Steuermappe. Bis dahin steht hier nichts.",
+          "hinweis": "Für dieses Jahr steht nichts in der Steuermappe.",
           "journal": [],
           "kurz": "privat-tom",
           "posten": [],
@@ -49624,7 +54069,7 @@
           "anlagen": [],
           "belege": [],
           "betrieb": false,
-          "hinweis": "Die private Erfassungsliste folgt mit der Steuermappe. Bis dahin steht hier nichts.",
+          "hinweis": "Für dieses Jahr steht nichts in der Steuermappe.",
           "journal": [],
           "kurz": "privat-lena",
           "posten": [],
@@ -49806,10 +54251,59 @@
           "anlagen": [],
           "belege": [],
           "betrieb": false,
-          "hinweis": "Die private Erfassungsliste folgt mit der Steuermappe. Bis dahin steht hier nichts.",
+          "hinweis": "Offen in der Steuermappe: „Elektro Brandt GmbH“: Es fehlt die Rechnung. In den Eingang legen und hier anhängen – oder „Beleg liegt auf Papier vor“ ankreuzen. Versicherung Muster AG: 2 Beiträge 2026 gebucht, aber keine Beitragsbescheinigung in der Mappe.",
           "journal": [],
           "kurz": "privat-tom",
-          "posten": [],
+          "posten": [
+            {
+              "betrag": {
+                "cent": 18000,
+                "negativ": false,
+                "text": "180,00 €"
+              },
+              "einzel": [
+                {
+                  "betrag": {
+                    "cent": 18000,
+                    "negativ": false,
+                    "text": "180,00 €"
+                  },
+                  "datum": "24.11.2026",
+                  "text": "Elektro Brandt GmbH · Austausch Sicherungskasten"
+                }
+              ],
+              "kennzahl": "steuermappe:1:2026:handwerker",
+              "schluessel": "privat:1:handwerker",
+              "status": "offen",
+              "status_text": "offen",
+              "text": "Handwerkerleistungen (nur Arbeitskosten)",
+              "unter": "Anlage Haushaltsnahe Aufwendungen"
+            },
+            {
+              "betrag": {
+                "cent": 9647,
+                "negativ": false,
+                "text": "96,47 €"
+              },
+              "einzel": [
+                {
+                  "betrag": {
+                    "cent": 9647,
+                    "negativ": false,
+                    "text": "96,47 €"
+                  },
+                  "datum": "17.10.2026",
+                  "text": "Buchhandlung Beispiel · Fachbücher für den Beruf"
+                }
+              ],
+              "kennzahl": "steuermappe:1:2026:arbeitsmittel",
+              "schluessel": "privat:1:arbeitsmittel",
+              "status": "offen",
+              "status_text": "offen",
+              "text": "Werbungskosten · Arbeitsmittel",
+              "unter": "Anlage N"
+            }
+          ],
           "summen": [],
           "titel": "Privat · Tom",
           "unter": "Einkommensteuererklärung 2026"
@@ -49818,10 +54312,83 @@
           "anlagen": [],
           "belege": [],
           "betrieb": false,
-          "hinweis": "Die private Erfassungsliste folgt mit der Steuermappe. Bis dahin steht hier nichts.",
+          "hinweis": "Offen in der Steuermappe: „Schornsteinfeger Beispiel“: Arbeitskosten fehlen. Es zählt nur der Arbeitsanteil laut Rechnung – bitte von der Rechnung übernehmen. Geschätzt wird nichts. Versicherung Muster AG: 2 Beiträge 2026 gebucht, aber keine Beitragsbescheinigung in der Mappe. „Schornsteinfeger Beispiel“ wurde bar bezahlt. Für Handwerkerleistungen erkennt das Finanzamt in der Regel nur Überweisungen an. Bitte selbst prüfen – das Programm entscheidet das nicht.",
           "journal": [],
           "kurz": "privat-lena",
-          "posten": [],
+          "posten": [
+            {
+              "betrag": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "einzel": [
+                {
+                  "betrag": {
+                    "cent": 0,
+                    "negativ": false,
+                    "text": "fehlt"
+                  },
+                  "datum": "12.03.2026",
+                  "text": "Schornsteinfeger Beispiel · Kehren und Messen"
+                }
+              ],
+              "kennzahl": "steuermappe:2:2026:handwerker",
+              "schluessel": "privat:2:handwerker",
+              "status": "offen",
+              "status_text": "offen",
+              "text": "Handwerkerleistungen (nur Arbeitskosten) (vorläufig)",
+              "unter": "Anlage Haushaltsnahe Aufwendungen"
+            },
+            {
+              "betrag": {
+                "cent": 5000,
+                "negativ": false,
+                "text": "50,00 €"
+              },
+              "einzel": [
+                {
+                  "betrag": {
+                    "cent": 5000,
+                    "negativ": false,
+                    "text": "50,00 €"
+                  },
+                  "datum": "12.05.2026",
+                  "text": "Tierheim Beispielstadt e. V. · Spende beim Sommerfest"
+                }
+              ],
+              "kennzahl": "steuermappe:2:2026:spende",
+              "schluessel": "privat:2:spende",
+              "status": "offen",
+              "status_text": "offen",
+              "text": "Zuwendungen (Spenden und Mitgliedsbeiträge)",
+              "unter": "Anlage Sonderausgaben"
+            },
+            {
+              "betrag": {
+                "cent": 62400,
+                "negativ": false,
+                "text": "624,00 €"
+              },
+              "einzel": [
+                {
+                  "betrag": {
+                    "cent": 62400,
+                    "negativ": false,
+                    "text": "624,00 €"
+                  },
+                  "datum": "02.11.2026",
+                  "text": "Vorsorge Beispiel Versicherung a. G. · Beitragsbescheinigung Berufsunfähigkeit 2026"
+                }
+              ],
+              "kennzahl": "steuermappe:2:2026:versicherung",
+              "schluessel": "privat:2:versicherung",
+              "status": "offen",
+              "status_text": "offen",
+              "text": "Versicherungsbeiträge laut Bescheinigung",
+              "unter": "Anlage Vorsorgeaufwand"
+            }
+          ],
           "summen": [],
           "titel": "Privat · Lena",
           "unter": "Einkommensteuererklärung 2026"
@@ -50348,8 +54915,8 @@
       ],
       "leer": "Für 2026 gibt es noch nichts zu übergeben.",
       "nur_lesen": false,
-      "pruefsumme": "e77ed353b621e777e651249ad86cbd8cddc26f29a9cddb575746279f4c7b8f96",
-      "pruefsumme_kurz": "e77e d353 b621",
+      "pruefsumme": "c90524acb2f7ddf5a13d33ba083f937a98fd17e13d5d9c2fcc4ae970e43f53b7",
+      "pruefsumme_kurz": "c905 24ac b2f7",
       "stand": "Stand 30.11.2026",
       "status_wahl": [
         {
@@ -50365,7 +54932,7 @@
           "wert": "abgeglichen"
         }
       ],
-      "zusammenfassung": "11 Posten · 9 offen · 1 in WISO vorhanden · 1 abgeglichen"
+      "zusammenfassung": "16 Posten · 14 offen · 1 in WISO vorhanden · 1 abgeglichen"
     }
   },
   "vertraege": {
@@ -67858,8 +72425,8 @@
     "sicher_titel": "Mit Sicherheit (Gehälter zu 90 %)"
   },
   "zu_erledigen": {
-    "alle_zeigen": "Alle 8 zeigen",
-    "anzahl": 8,
+    "alle_zeigen": "Alle 9 zeigen",
+    "anzahl": 9,
     "aufgaben": [
       {
         "antworten": [
@@ -67968,6 +72535,34 @@
         },
         "text": "Am 26.11.2026 erstmals von Gemeinschaftskonto abgebucht (Mandat FIT-0815, Gläubiger-ID DE00ZZZ00000012345). Eine Lastschrift lässt sich acht Wochen lang bei der Bank zurückgeben – hier bis 21.01.2027.",
         "titel": "Neue Lastschrift: Fitnessstudio Hafenkante 29,90 €",
+        "ton": "neutral",
+        "ueberfaellig": false,
+        "von_selbst": false,
+        "wichtig": false
+      },
+      {
+        "antworten": [
+          {
+            "kennung": "erhoben",
+            "text": "Einwand verschickt"
+          },
+          {
+            "kennung": "verzichtet",
+            "text": "Kein Einwand"
+          }
+        ],
+        "art": "nebenkosten.einwand",
+        "etikett": "Einwand",
+        "faellig": "bis 20.10.2027",
+        "id": 11,
+        "sprung": {
+          "id": 1,
+          "reiter": "nebenkosten",
+          "seite": "besitz",
+          "text": "Abrechnung ansehen"
+        },
+        "text": "Die Abrechnung von Musterwohnen GmbH enthält wohl Posten, die nicht umgelegt werden dürfen, oder Rechenfehler. Einwände sind bis 20.10.2027 möglich (12 Monate nach Zugang). Unter Besitz › Nebenkosten steht der Rechenweg und ein Entwurf für den Widerspruch – verschickt wird nichts.",
+        "titel": "Nebenkosten 2025: möglicher Einwand 370,00 € bis 20.10.2027",
         "ton": "neutral",
         "ueberfaellig": false,
         "von_selbst": false,
@@ -68099,7 +72694,7 @@
     ],
     "leer": "Noch nichts zu entscheiden.",
     "sofort_sichtbar": 6,
-    "titel": "8 Entscheidungen",
+    "titel": "9 Entscheidungen",
     "wichtige": 1
   }
 }

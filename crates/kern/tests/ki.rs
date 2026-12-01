@@ -1722,3 +1722,56 @@ fn ki_aktionen_schwaerzen_vor_dem_senden() {
     let frage = offen(&h, &format!("besitz:kauf:{dok}")).unwrap();
     assert!(frage.text.starts_with("Die KI meint: eher kein Gegenstand"));
 }
+
+#[test]
+fn erkannte_forderung_landet_einmal_im_betrieb() {
+    let (_o, h) = beispielhaushalt();
+    let betrieb_id = ki::betriebe_lesen(&h)
+        .unwrap()
+        .into_iter()
+        .find(|b| b.taetigkeit.contains("Fotografie") || b.name.contains("Fotografie"))
+        .expect("Beispielbetrieb Fotografie")
+        .id;
+    let dok = ablegen(
+        &h,
+        &[
+            "Hochzeitsreportage fuer Agentur Beispiel",
+            "Rechnung Nr. FT-2026-031 vom 25.11.2026",
+            "Gesamt 1.200,00 EUR",
+            "Zahlbar bis 09.12.2026",
+        ],
+        "ausgang.pdf",
+        "sonstiges",
+    );
+    ki_einschalten(&h);
+    let antwort = format!(
+        r#"{{"ausgangsrechnung":true,"betrieb":"b{betrieb_id}","kunde":"Agentur Beispiel","rechnungsnummer":"FT-2026-031","rechnungsdatum":"2026-11-25","faellig":"2026-12-09","brutto":"1.200,00","netto":null,"umsatzsteuer":null,"sicherheit":97}}"#
+    );
+    let attrappe = Attrappe::mit(&[antwort.as_str()]);
+    let betriebe = ki::betriebe_lesen(&h).unwrap();
+    let e = mit(&attrappe, || {
+        ki::forderung_einschaetzen(&h, HEUTE, dok, &betriebe).unwrap()
+    })
+    .unwrap();
+    // Im Beispiel steht der Betriebsname nicht im Beleg: die KI fragt nach. Die Antwort
+    // übernimmt die Forderung gleich in den Betrieb (aufgaben → ki → betrieb::ki_uebernehmen).
+    assert_eq!(e.status, "offen");
+    let frage = offen(&h, &format!("ki:forderung:{dok}")).expect("Forderung?");
+    aufgaben::beantworten(
+        &h,
+        frage.id,
+        Some(&format!("betrieb:{betrieb_id}")),
+        Quelle::Hand,
+    )
+    .unwrap();
+    assert!(ki::forderungen_bereit(&h).unwrap().is_empty());
+    assert!(kern::betrieb::ki_uebernehmen(&h).unwrap().is_empty());
+    let aus_dem_beleg: Vec<_> = kern::betrieb::rechnungen::alle(&h, betrieb_id)
+        .unwrap()
+        .into_iter()
+        .filter(|r| r.dokument_id == Some(dok))
+        .collect();
+    assert_eq!(aus_dem_beleg.len(), 1);
+    assert_eq!(aus_dem_beleg[0].betrag, Cent::new(120_000));
+    assert_eq!(aus_dem_beleg[0].faellig, date!(2026 - 12 - 09));
+}
