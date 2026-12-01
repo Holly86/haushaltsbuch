@@ -9,6 +9,11 @@ use kern::vertraege::ansicht::{
     self, ForderungEingabe, FristEingabe, VariantenAnsicht, VariantenEingabe, VertraegeAnsicht,
     VertragDetail, VertragEingabe,
 };
+use kern::vertraege::markt::{self, Gelesen, MarktArt, MarktEingabe};
+use kern::vertraege::massnahmen::{
+    self, MassnahmeEingabe, MassnahmenAnsicht, MassnahmenErgebnis, UmgesetztEingabe,
+};
+use kern::vertraege::vergleich::{self, AngabenEingabe, VergleichAnsicht};
 use kern::vertraege::{self, Status, briefe, forderungen, fristen, zahlungen};
 use kern::{Fehler, waechter};
 use tauri::State;
@@ -261,5 +266,131 @@ pub async fn forderung_eingang_loesen(
     Ok(forderungen::eingang_loesen(
         &stand.offen()?.haushalt,
         umsatz_id,
+    )?)
+}
+
+// ── Schritt 4 · T2: Vergleichen, Markt, Maßnahmen (docs/PLAN-SCHRITT-4.md) ──
+// Auch hier wird nur gerechnet und festgehalten. Kein Befehl wechselt, kündigt oder zahlt etwas.
+
+/// Reiter „Vergleichen“: Versicherungen neben ihren Angeboten, Kredite neben dem Markt.
+#[tauri::command]
+pub async fn vergleich_ansicht(programm: State<'_, Programm>) -> Antwort<VergleichAnsicht> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(vergleich::ansicht(&offen.haushalt, offen.heute())?)
+}
+
+/// Leistung, Selbstbehalt und Ausschlüsse der eigenen Versicherung.
+#[tauri::command]
+pub async fn versicherung_angaben_speichern(
+    programm: State<'_, Programm>,
+    angaben: AngabenEingabe,
+) -> Antwort<()> {
+    let stand = programm.stand();
+    Ok(vergleich::angaben_eingabe_speichern(
+        &stand.offen()?.haushalt,
+        &angaben,
+    )?)
+}
+
+/// Angebot oder Marktkondition von Hand – nur mit Quelle, Abrufdatum und „gültig bis“.
+#[tauri::command]
+pub async fn markt_speichern(
+    programm: State<'_, Programm>,
+    kondition: MarktEingabe,
+) -> Antwort<i64> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(markt::eingabe_speichern(
+        &offen.haushalt,
+        &kondition,
+        offen.heute(),
+    )?)
+}
+
+#[tauri::command]
+pub async fn markt_loeschen(programm: State<'_, Programm>, id: i64) -> Antwort<()> {
+    let stand = programm.stand();
+    Ok(markt::loeschen(&stand.offen()?.haushalt, id)?)
+}
+
+/// Der Mensch bestätigt (oder widerruft), dass die Leistung eines Angebots vergleichbar ist.
+#[tauri::command]
+pub async fn markt_vergleichbar_setzen(
+    programm: State<'_, Programm>,
+    id: i64,
+    vergleichbar: bool,
+) -> Antwort<()> {
+    let stand = programm.stand();
+    Ok(markt::vergleichbar_setzen(
+        &stand.offen()?.haushalt,
+        id,
+        vergleichbar,
+    )?)
+}
+
+/// „Aus Text lesen“: Die KI schlägt Felder vor (nur wenn sie eingeschaltet ist). Gespeichert wird nichts.
+#[tauri::command]
+pub async fn markt_aus_text(
+    programm: State<'_, Programm>,
+    art: MarktArt,
+    vertrag_id: Option<i64>,
+    text: String,
+) -> Antwort<Gelesen> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(markt::aus_text_lesen(
+        &offen.haushalt,
+        offen.heute(),
+        art,
+        vertrag_id,
+        &text,
+    )?)
+}
+
+/// Reiter „Maßnahmen“: was sich rechnen lässt und was umgesetzte Maßnahmen gebracht haben.
+#[tauri::command]
+pub async fn massnahmen_ansicht(programm: State<'_, Programm>) -> Antwort<MassnahmenAnsicht> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(massnahmen::ansicht(&offen.haushalt, offen.heute())?)
+}
+
+/// Rechnet die gewählten Maßnahmen gemeinsam über die Vorschau aller Konten. Ändert nichts.
+#[tauri::command]
+pub async fn massnahmen_rechnen(
+    programm: State<'_, Programm>,
+    massnahmen: Vec<MassnahmeEingabe>,
+) -> Antwort<MassnahmenErgebnis> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(kern::vertraege::massnahmen::rechnen(
+        &offen.haushalt,
+        &massnahmen,
+        offen.heute(),
+    )?)
+}
+
+/// Hält eine umgesetzte Maßnahme fest, damit ihre Wirkung gemessen wird.
+#[tauri::command]
+pub async fn massnahme_umgesetzt_speichern(
+    programm: State<'_, Programm>,
+    massnahme: UmgesetztEingabe,
+) -> Antwort<i64> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(massnahmen::umgesetzt_eingabe_speichern(
+        &offen.haushalt,
+        &massnahme,
+        offen.heute(),
+    )?)
+}
+
+#[tauri::command]
+pub async fn massnahme_umgesetzt_loeschen(programm: State<'_, Programm>, id: i64) -> Antwort<()> {
+    let stand = programm.stand();
+    Ok(massnahmen::umgesetzt_loeschen(
+        &stand.offen()?.haushalt,
+        id,
     )?)
 }

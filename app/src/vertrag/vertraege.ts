@@ -5,7 +5,7 @@
 
 import type { BetragAnzeige, Kennzahl } from '../vertrag';
 import type { Antwort } from './aufgaben';
-import type { Rhythmus } from './plan';
+import type { Rhythmus, SzenarioErgebnis } from './plan';
 import type { Schreiben } from './schreiben';
 
 export type VertragArt = 'kredit' | 'ratenkauf' | 'versicherung' | 'abo' | 'sonstiges';
@@ -271,6 +271,218 @@ export interface VertragDetail {
   neue_frist: FristEingabe;
 }
 
+// ── Schritt 4 · T2: Vergleichen, Markt, Maßnahmen (kern::vertraege::{markt, vergleich, massnahmen}) ──
+
+export type MarktArt = 'kredit' | 'tarif';
+
+/** Formular für ein Angebot (Tarif) oder eine Marktkondition (Kredit). Alles Text; gelesen wird im Kern. */
+export interface MarktEingabe {
+  /** null = neu */
+  id: number | null;
+  art: MarktArt;
+  /** Tarif: die Versicherung, zu der das Angebot gehört. */
+  vertrag_id: number | null;
+  anbieter: string;
+  bezeichnung: string;
+  /** „3,89“ */
+  zins_effektiv: string;
+  zins_nominal: string;
+  /** Monate */
+  laufzeit_von: string;
+  laufzeit_bis: string;
+  betrag_von: string;
+  betrag_bis: string;
+  /** Leer = „Angebot erforderlich“. */
+  beitrag: string;
+  rhythmus: Rhythmus;
+  leistung: string;
+  selbstbehalt: string;
+  ausschluesse: string;
+  kuendigungsfrist: string;
+  vergleichbar: boolean;
+  wechselkosten: string;
+  quelle: string;
+  quelle_adresse: string;
+  /** „12.11.2026“ */
+  abgerufen: string;
+  gueltig_bis: string;
+  notiz: string;
+}
+
+/** Vorschlag der KI für das Formular. Gespeichert ist damit nichts. */
+export interface MarktGelesen {
+  eingabe: MarktEingabe;
+  hinweise: string[];
+}
+
+export interface VersicherungAngabenEingabe {
+  vertrag_id: number;
+  leistung: string;
+  selbstbehalt: string;
+  ausschluesse: string;
+}
+
+/** Eine Spalte im Nebeneinander: der eigene Vertrag oder ein Angebot. */
+export interface VergleichSpalte {
+  art: 'eigen' | 'angebot';
+  kondition_id: number | null;
+  titel: string;
+  status: Pille;
+  im_jahr: Kennzahl | null;
+  /** „186,40 € je Monat“ oder „Angebot erforderlich“ */
+  beitrag: string;
+  leistung: string;
+  selbstbehalt: string;
+  ausschluesse: string;
+  kuendigungsfrist: string;
+  beleg: string;
+  quelle_adresse: string;
+  ersparnis: Kennzahl | null;
+  /** Warum keine Ersparnis dasteht – oder leer. */
+  ersparnis_text: string;
+  im_vergleich: boolean;
+  vergleichbar: boolean;
+  bestaetigbar: boolean;
+  eingabe: MarktEingabe | null;
+}
+
+export interface VersicherungVergleich {
+  vertrag_id: number;
+  name: string;
+  unter: string;
+  spalten: VergleichSpalte[];
+  satz: string;
+  angaben: VersicherungAngabenEingabe;
+  neu: MarktEingabe;
+}
+
+export interface KreditMarktZeile {
+  kondition_id: number;
+  titel: string;
+  zins: string;
+  bewertung: Pille;
+  /** Zinsersparnis = Grenze der Wechselkosten. */
+  grenze: Kennzahl | null;
+  kosten: BetragAnzeige | null;
+  ersparnis: Kennzahl | null;
+  satz: string;
+}
+
+export interface KreditVergleich {
+  vertrag_id: number;
+  name: string;
+  unter: string;
+  zeilen: KreditMarktZeile[];
+  satz: string;
+}
+
+export interface MarktZeile {
+  id: number;
+  art: MarktArt;
+  titel: string;
+  unter: string;
+  status: Pille;
+  beleg: string;
+  quelle_adresse: string;
+  eingabe: MarktEingabe;
+}
+
+export interface VergleichAnsicht {
+  versicherungen: VersicherungVergleich[];
+  kredite: KreditVergleich[];
+  markt: MarktZeile[];
+  neu_kredit: MarktEingabe;
+  versicherungen_wahl: Wahl[];
+  /** Die KI ist eingeschaltet: „Aus Text lesen“ wird angeboten. */
+  ki_bereit: boolean;
+  hinweis: string;
+  leer_versicherungen: string;
+  leer_markt: string;
+}
+
+export type MassnahmeArt = 'jahreszahlung' | 'sondertilgung' | 'abloesen' | 'umschulden';
+export type MassnahmeFeld = 'betrag' | 'datum' | 'zins' | 'kosten';
+
+export interface MassnahmeEingabe {
+  art: MassnahmeArt;
+  vertrag_id: number;
+  betrag: string;
+  /** Nur Jahreszahlung: „15.12.2026“ */
+  datum: string;
+  /** Nur Umschulden: neuer Sollzins, „3,82“ */
+  zins: string;
+  /** Leer = gesetzliche Obergrenze annehmen (Kredit) bzw. keine. */
+  kosten: string;
+}
+
+export interface MassnahmeMoeglich {
+  /** „sondertilgung:3“ */
+  kennung: string;
+  titel: string;
+  unter: string;
+  /** Maßnahmen mit derselben Gruppe schließen sich aus. */
+  gruppe: string;
+  ausschluss: string;
+  felder: MassnahmeFeld[];
+  eingabe: MassnahmeEingabe;
+}
+
+export interface GerechneteMassnahme {
+  kennung: string;
+  titel: string;
+  satz: string;
+  ersparnis: Kennzahl;
+  bewertung: Pille;
+}
+
+export interface MassnahmenErgebnis {
+  massnahmen: GerechneteMassnahme[];
+  ersparnis: Kennzahl;
+  /** Niedrigster Stand der belasteten Konten mit allen Maßnahmen. */
+  tiefster: Kennzahl;
+  tiefster_konto: string;
+  tiefster_satz: string;
+  wirkung: SzenarioErgebnis;
+}
+
+export interface UmgesetztEingabe {
+  id: number | null;
+  name: string;
+  vertrag_id: number | null;
+  umgesetzt_am: string;
+  vorher: string;
+  geplant: string;
+  wechselkosten_geplant: string;
+  /** Leer = noch nicht bekannt. */
+  wechselkosten_ist: string;
+  notiz: string;
+}
+
+export interface WirkungZeile {
+  id: number;
+  name: string;
+  unter: string;
+  status: Pille;
+  geplant_im_jahr: Kennzahl;
+  geplant: Kennzahl | null;
+  /** null = noch zu früh */
+  realisiert: Kennzahl | null;
+  prognosefehler: Kennzahl | null;
+  satz: string;
+  eingabe: UmgesetztEingabe;
+}
+
+export interface MassnahmenAnsicht {
+  moeglich: MassnahmeMoeglich[];
+  im_plan: string[];
+  umgesetzt: WirkungZeile[];
+  neu_umgesetzt: UmgesetztEingabe;
+  vertraege: Wahl[];
+  hinweis: string;
+  leer_moeglich: string;
+  leer_umgesetzt: string;
+}
+
 export interface VertraegeBefehle {
   vertraege_ansicht: { args: undefined; antwort: VertraegeAnsicht };
   /** jahr = Jahressicht Soll/Ist; null = laufendes Jahr. */
@@ -297,4 +509,19 @@ export interface VertraegeBefehle {
   forderung_aufgeben: { args: { id: number; aufgegeben: boolean }; antwort: null };
   forderung_eingang_zuordnen: { args: { id: number; umsatzId: number }; antwort: null };
   forderung_eingang_loesen: { args: { umsatzId: number }; antwort: null };
+  // Schritt 4 · T2
+  vergleich_ansicht: { args: undefined; antwort: VergleichAnsicht };
+  versicherung_angaben_speichern: { args: { angaben: VersicherungAngabenEingabe }; antwort: null };
+  /** Angebot oder Marktkondition – nur mit Quelle, Abrufdatum und „gültig bis“. */
+  markt_speichern: { args: { kondition: MarktEingabe }; antwort: number };
+  markt_loeschen: { args: { id: number }; antwort: null };
+  /** Der Mensch bestätigt, dass die Leistung vergleichbar ist. */
+  markt_vergleichbar_setzen: { args: { id: number; vergleichbar: boolean }; antwort: null };
+  /** Die KI schlägt Felder vor (nur wenn eingeschaltet). Gespeichert wird nichts. */
+  markt_aus_text: { args: { art: MarktArt; vertragId: number | null; text: string }; antwort: MarktGelesen };
+  massnahmen_ansicht: { args: undefined; antwort: MassnahmenAnsicht };
+  /** Rechnet die gewählten Maßnahmen gemeinsam. Ändert nichts. */
+  massnahmen_rechnen: { args: { massnahmen: MassnahmeEingabe[] }; antwort: MassnahmenErgebnis };
+  massnahme_umgesetzt_speichern: { args: { massnahme: UmgesetztEingabe }; antwort: number };
+  massnahme_umgesetzt_loeschen: { args: { id: number }; antwort: null };
 }

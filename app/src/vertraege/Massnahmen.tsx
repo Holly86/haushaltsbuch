@@ -1,0 +1,447 @@
+// T2 · Reiter „Maßnahmen“: mehrere Maßnahmen gemeinsam über die Vorschau aller Konten rechnen und die
+// Wirkung umgesetzter Maßnahmen messen. Gerechnet wird nur im Kern (kern::vertraege::massnahmen);
+// das Programm überweist, kündigt und ändert dabei nichts.
+import { useCallback, useState, type FormEvent } from 'react';
+import { useAnsicht } from '../ansicht';
+import { aufrufen, fehlertext, imProgramm } from '../api';
+import { Seitenpanel } from '../teile/Seitenpanel';
+import type { Kennzahl } from '../vertrag';
+import type {
+  MassnahmeEingabe,
+  MassnahmeFeld,
+  MassnahmeMoeglich,
+  MassnahmenAnsicht,
+  MassnahmenErgebnis,
+  Ton,
+  UmgesetztEingabe,
+} from '../vertrag/vertraege';
+import { ZahlKnopf } from './Vergleichen';
+import { Feld, Meldung, Pille, ausfuehren, type Rueckmeldung } from './teile';
+
+const FELD_TITEL: Record<MassnahmeFeld, { titel: string; platz: string }> = {
+  betrag: { titel: 'Betrag in €', platz: '0,00' },
+  datum: { titel: 'Zahlung am', platz: 'TT.MM.JJJJ' },
+  zins: { titel: 'Neuer Sollzins in %', platz: 'z. B. 3,82' },
+  kosten: { titel: 'Wechselkosten in €', platz: 'leer = keine' },
+};
+
+/** Zustand der Vorschau („Was wäre wenn“) → Farbe des Etiketts. */
+const TON: Record<string, Ton> = { engpass: 'wichtig', achtung: 'achtung', gut: 'gut', neutral: 'neutral' };
+
+function UmgesetztFormular({
+  ansicht,
+  start,
+  onSchliessen,
+}: {
+  ansicht: MassnahmenAnsicht;
+  start: UmgesetztEingabe;
+  onSchliessen: () => void;
+}) {
+  const [e, setE] = useState(start);
+  const [meldung, setMeldung] = useState<Rueckmeldung | null>(null);
+  const setze = (teil: Partial<UmgesetztEingabe>) => setE({ ...e, ...teil });
+  const speichern = (ereignis: FormEvent) => {
+    ereignis.preventDefault();
+    ausfuehren('massnahme_umgesetzt_speichern', { massnahme: e }, setMeldung, () => {
+      if (imProgramm) onSchliessen();
+    });
+  };
+  const feld = (
+    name: Exclude<keyof UmgesetztEingabe, 'id' | 'vertrag_id'>,
+    titel: string,
+    platz = '',
+    hilfe?: string,
+    zahl = false,
+    pflicht = false,
+  ) => (
+    <Feld titel={titel} hilfe={hilfe}>
+      {(id) => (
+        <input
+          id={id}
+          className={zahl ? 'eingabe zahl' : 'eingabe'}
+          inputMode={zahl ? 'decimal' : undefined}
+          value={e[name]}
+          placeholder={platz}
+          required={pflicht}
+          onChange={(x) => setze({ [name]: x.target.value })}
+        />
+      )}
+    </Feld>
+  );
+  return (
+    <Seitenpanel titel={e.id === null ? 'Umgesetzte Maßnahme' : 'Maßnahme bearbeiten'} onSchliessen={onSchliessen} schwebend>
+      <form className="vt-formular" onSubmit={speichern} data-umgesetzt-formular>
+        <Meldung meldung={meldung} />
+        {feld('name', 'Was wurde umgesetzt', 'z. B. Stromtarif gewechselt', undefined, false, true)}
+        <Feld titel="Gemessen an den Abbuchungen von" hilfe="Nach einem Wechsel: der neue Vertrag.">
+          {(id) => (
+            <select
+              id={id}
+              className="auswahl"
+              required
+              value={e.vertrag_id ?? ''}
+              onChange={(x) => setze({ vertrag_id: x.target.value === '' ? null : Number(x.target.value) })}
+            >
+              <option value="">bitte wählen</option>
+              {ansicht.vertraege.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.name}
+                </option>
+              ))}
+            </select>
+          )}
+        </Feld>
+        {feld('umgesetzt_am', 'Umgesetzt am', 'TT.MM.JJJJ', 'Abbuchungen ab diesem Tag zählen.', false, true)}
+        <div className="vt-formular__paar">
+          {feld('vorher', 'Zahlung vorher in €', '0,00', 'je Abbuchung', true, true)}
+          {feld('geplant', 'Geplant danach in €', '0,00', 'je Abbuchung', true, true)}
+        </div>
+        <div className="vt-formular__paar">
+          {feld('wechselkosten_geplant', 'Wechselkosten geplant in €', 'leer = keine', undefined, true)}
+          {feld('wechselkosten_ist', 'Wechselkosten tatsächlich in €', 'leer = noch nicht bekannt', undefined, true)}
+        </div>
+        {feld('notiz', 'Notiz')}
+        <span className="vt-hilfe">
+          Festgehalten wird nur, was geplant war. Am Vertrag und am Plan ändert das nichts; die realisierte Ersparnis
+          rechnet das Programm aus den gebuchten Abbuchungen.
+        </span>
+        <div className="vt-knoepfe">
+          <button type="submit" className="knopf knopf--dunkel">
+            Speichern
+          </button>
+          {e.id !== null && (
+            <button
+              type="button"
+              className="knopf"
+              onClick={() =>
+                e.id !== null &&
+                ausfuehren('massnahme_umgesetzt_loeschen', { id: e.id }, setMeldung, () => {
+                  if (imProgramm) onSchliessen();
+                })
+              }
+            >
+              Löschen
+            </button>
+          )}
+        </div>
+      </form>
+    </Seitenpanel>
+  );
+}
+
+function Ergebnis({ e, onRechenweg }: { e: MassnahmenErgebnis; onRechenweg: (k: Kennzahl) => void }) {
+  const betroffen = e.wirkung.wirkung.filter((w) => w.konto_id === null || w.geaendert);
+  return (
+    <div data-massnahmen-ergebnis>
+      <section className="kennzahlen vt-kennzahlen vt-kennzahlen--innen" aria-label="Ergebnis der gemeinsamen Rechnung">
+        <div className="karte kennzahl">
+          <span className="kennzahl__titel">Niedrigster Stand · {e.tiefster_konto}</span>
+          <span className="kennzahl__wert zahl" data-kennzahl={e.tiefster.schluessel}>
+            {e.tiefster.betrag.text}
+          </span>
+          <span className="kennzahl__titel">{e.tiefster.untertitel} · mit Sicherheit gerechnet</span>
+          <button type="button" className="knopf knopf--klein" onClick={() => onRechenweg(e.tiefster)}>
+            Wie gerechnet?
+          </button>
+        </div>
+        <div className="karte kennzahl">
+          <span className="kennzahl__titel">Ersparnis zusammen</span>
+          <span className="kennzahl__wert zahl" data-kennzahl={e.ersparnis.schluessel}>
+            {e.ersparnis.betrag.text}
+          </span>
+          <span className="kennzahl__titel">{e.ersparnis.untertitel}</span>
+          <button type="button" className="knopf knopf--klein" onClick={() => onRechenweg(e.ersparnis)}>
+            Wie gerechnet?
+          </button>
+        </div>
+      </section>
+      <p className={`vt-satz vt-satz--${e.wirkung.zustand === 'engpass' ? 'wichtig' : 'neutral'}`} data-tiefster-satz>
+        <Pille pille={{ text: e.wirkung.bewertung, ton: TON[e.wirkung.zustand] ?? 'neutral' }} />{' '}
+        <Pille pille={{ text: 'simuliert', ton: 'info' }} /> {e.tiefster_satz}
+      </p>
+      <div className="schiebekasten">
+        <table className="vt-tabelle">
+          <thead>
+            <tr>
+              <th scope="col">Maßnahme</th>
+              <th scope="col" className="rechts">
+                Ersparnis
+              </th>
+              <th scope="col">Bewertung</th>
+            </tr>
+          </thead>
+          <tbody>
+            {e.massnahmen.map((m) => (
+              <tr key={m.kennung} data-gerechnet={m.kennung}>
+                <td>
+                  <span className="vt-tabelle__stark">{m.titel}</span>
+                  <span className="vt-buchung">{m.satz}</span>
+                </td>
+                <td className="rechts">
+                  <ZahlKnopf kennzahl={m.ersparnis} onRechenweg={onRechenweg} />
+                </td>
+                <td>
+                  <Pille pille={m.bewertung} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="schiebekasten">
+        <table className="vt-tabelle" data-wirkung-konten>
+          <thead>
+            <tr>
+              <th scope="col">Konto</th>
+              <th scope="col" className="rechts">
+                Niedrigster Stand bisher
+              </th>
+              <th scope="col" className="rechts">
+                mit den Maßnahmen
+              </th>
+              <th scope="col" className="rechts">
+                Frei bis zum Eingang bisher
+              </th>
+              <th scope="col" className="rechts">
+                mit den Maßnahmen
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {betroffen.map((w) => (
+              <tr key={w.konto_id ?? 'gesamt'}>
+                <td>
+                  <span className="vt-tabelle__stark">{w.name}</span>
+                  {w.engpass_nachher && <span className="vt-buchung">{w.engpass_nachher}</span>}
+                </td>
+                <td className="rechts">
+                  <span className="zahl" data-kennzahl={w.niedrigster_vorher.schluessel}>
+                    {w.niedrigster_vorher.betrag.text}
+                  </span>
+                  <span className="vt-buchung">{w.niedrigster_vorher.untertitel}</span>
+                </td>
+                <td className="rechts">
+                  <ZahlKnopf kennzahl={w.niedrigster_nachher} onRechenweg={onRechenweg} />
+                  <span className="vt-buchung">{w.niedrigster_nachher.untertitel}</span>
+                </td>
+                <td className="rechts">
+                  <span className="zahl" data-kennzahl={w.frei_vorher.schluessel}>
+                    {w.frei_vorher.betrag.text}
+                  </span>
+                </td>
+                <td className="rechts">
+                  <ZahlKnopf kennzahl={w.frei_nachher} onRechenweg={onRechenweg} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ul className="vt-saetze">
+        {e.wirkung.saetze.map((satz) => (
+          <li key={satz}>{satz}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Gemeinsam({ ansicht, onRechenweg }: { ansicht: MassnahmenAnsicht; onRechenweg: (k: Kennzahl) => void }) {
+  const [gewaehlt, setGewaehlt] = useState<Record<string, MassnahmeEingabe>>({});
+  const [ergebnis, setErgebnis] = useState<MassnahmenErgebnis | null>(null);
+  const [fehler, setFehler] = useState<string | null>(null);
+  const anzahl = Object.keys(gewaehlt).length;
+
+  const waehlen = (m: MassnahmeMoeglich, an: boolean) => {
+    const neu = { ...gewaehlt };
+    if (an) neu[m.kennung] = m.eingabe;
+    else delete neu[m.kennung];
+    setGewaehlt(neu);
+    setErgebnis(null);
+    setFehler(null);
+  };
+  const aendern = (kennung: string, teil: Partial<MassnahmeEingabe>) => {
+    const alt = gewaehlt[kennung];
+    if (!alt) return;
+    setGewaehlt({ ...gewaehlt, [kennung]: { ...alt, ...teil } });
+    setErgebnis(null);
+  };
+  const rechnen = (ereignis: FormEvent) => {
+    ereignis.preventDefault();
+    setFehler(null);
+    aufrufen('massnahmen_rechnen', { massnahmen: Object.values(gewaehlt) })
+      .then(setErgebnis)
+      .catch((grund: unknown) => {
+        setErgebnis(null);
+        setFehler(fehlertext(grund));
+      });
+  };
+
+  return (
+    <section className="karte" aria-label="Maßnahmen gemeinsam rechnen" data-massnahmen>
+      <div className="karte__kopf">
+        <h3 className="karte__titel">
+          Maßnahmen gemeinsam rechnen
+          <span className="vt-unter"> · über die Vorschau aller Konten, mit dem niedrigsten Stand und seinem Tag</span>
+        </h3>
+      </div>
+      {ansicht.moeglich.length === 0 ? (
+        <p className="karte__leer">{ansicht.leer_moeglich}</p>
+      ) : (
+        <form onSubmit={rechnen}>
+          <ul className="vt-wahl">
+            {ansicht.moeglich.map((m) => {
+              const an = m.kennung in gewaehlt;
+              // Sich ausschließende Varianten: Ist eine der Gruppe gewählt, sind die anderen gesperrt.
+              const gesperrt =
+                !an && ansicht.moeglich.some((x) => x.gruppe === m.gruppe && x.kennung !== m.kennung && x.kennung in gewaehlt);
+              const e = gewaehlt[m.kennung];
+              return (
+                <li key={m.kennung} className="vt-wahl__zeile" data-massnahme={m.kennung} data-gruppe={m.gruppe}>
+                  <label className="vt-wahl__kopf">
+                    <input type="checkbox" checked={an} disabled={gesperrt} onChange={(x) => waehlen(m, x.target.checked)} />
+                    <span>
+                      <span className="vt-tabelle__stark">{m.titel}</span>
+                      <span className="vt-buchung">{m.unter}</span>
+                      {m.ausschluss && (
+                        <span className={`vt-buchung${gesperrt ? ' vt-wahl__gesperrt' : ''}`}>
+                          {gesperrt ? 'Gesperrt: ' : ''}
+                          {m.ausschluss}
+                        </span>
+                      )}
+                    </span>
+                  </label>
+                  {an && e && (
+                    <div className="vt-eingabezeile vt-wahl__felder">
+                      {m.felder.map((f) => (
+                        <Feld key={f} titel={FELD_TITEL[f].titel}>
+                          {(id) => (
+                            <input
+                              id={id}
+                              className={f === 'datum' ? 'eingabe' : 'eingabe zahl'}
+                              inputMode={f === 'datum' ? undefined : 'decimal'}
+                              placeholder={f === 'kosten' && m.gruppe.startsWith('kredit') ? 'leer = Obergrenze' : FELD_TITEL[f].platz}
+                              value={e[f]}
+                              onChange={(x) => aendern(m.kennung, { [f]: x.target.value })}
+                            />
+                          )}
+                        </Feld>
+                      ))}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {ansicht.im_plan.length > 0 && (
+            <ul className="vt-saetze">
+              {ansicht.im_plan.map((satz) => (
+                <li key={satz}>{satz}</li>
+              ))}
+            </ul>
+          )}
+          <div className="vt-karte__fuss">
+            <button type="submit" className="knopf knopf--dunkel" disabled={anzahl === 0}>
+              Gemeinsam rechnen
+            </button>
+            <span>{anzahl === 0 ? 'Bitte mindestens eine Maßnahme wählen.' : `${anzahl} gewählt. ${ansicht.hinweis}`}</span>
+          </div>
+        </form>
+      )}
+      {fehler && (
+        <div className="karte__inhalt">
+          <div className="hinweis hinweis--fehler" role="alert">
+            {fehler}
+          </div>
+        </div>
+      )}
+      {ergebnis && <Ergebnis e={ergebnis} onRechenweg={onRechenweg} />}
+    </section>
+  );
+}
+
+export function Massnahmen({ onRechenweg }: { onRechenweg: (k: Kennzahl) => void }) {
+  const { daten, fehler } = useAnsicht('massnahmen_ansicht');
+  const [formular, setFormular] = useState<UmgesetztEingabe | null>(null);
+  const schliessen = useCallback(() => setFormular(null), []);
+
+  if (!daten) {
+    return fehler ? (
+      <div className="hinweis hinweis--fehler" role="alert">
+        {fehler}
+      </div>
+    ) : null;
+  }
+
+  const zahl = (k: Kennzahl | null) => (k ? <ZahlKnopf kennzahl={k} onRechenweg={onRechenweg} /> : 'noch zu früh');
+
+  return (
+    <div className="vt-stapel">
+      <Gemeinsam ansicht={daten} onRechenweg={onRechenweg} />
+
+      <div className="vt-kopfzeile">
+        <span className="vt-kopfzeile__text">
+          Wirkung messen: Was war geplant, was haben die Abbuchungen seitdem wirklich gebracht – und wie weit lag die
+          Prognose daneben?
+        </span>
+        <button type="button" className="knopf" onClick={() => setFormular(daten.neu_umgesetzt)}>
+          Umgesetzte Maßnahme festhalten
+        </button>
+      </div>
+      <section className="karte schiebekasten" aria-label="Wirkung umgesetzter Maßnahmen" data-wirkung>
+        {daten.umgesetzt.length === 0 ? (
+          <p className="karte__leer">{daten.leer_umgesetzt}</p>
+        ) : (
+          <table className="vt-tabelle">
+            <thead>
+              <tr>
+                <th scope="col">Umgesetzt</th>
+                <th scope="col" className="rechts">
+                  Geplant im ersten Jahr
+                </th>
+                <th scope="col" className="rechts">
+                  Geplant bis heute
+                </th>
+                <th scope="col" className="rechts">
+                  Realisiert bis heute
+                </th>
+                <th scope="col" className="rechts">
+                  Prognosefehler
+                </th>
+                <th scope="col">Stand</th>
+                <th scope="col" />
+              </tr>
+            </thead>
+            <tbody>
+              {daten.umgesetzt.map((w) => (
+                <tr key={w.id} data-wirkung-zeile={w.id}>
+                  <td>
+                    <span className="vt-tabelle__stark">{w.name}</span>
+                    <span className="vt-buchung">{w.unter}</span>
+                    <span className="vt-buchung">{w.satz}</span>
+                  </td>
+                  <td className="rechts">{zahl(w.geplant_im_jahr)}</td>
+                  <td className="rechts">{w.geplant ? zahl(w.geplant) : '–'}</td>
+                  <td className="rechts">{zahl(w.realisiert)}</td>
+                  <td className="rechts">{zahl(w.prognosefehler)}</td>
+                  <td>
+                    <Pille pille={w.status} />
+                  </td>
+                  <td className="rechts">
+                    <button type="button" className="knopf knopf--klein" onClick={() => setFormular(w.eingabe)}>
+                      Bearbeiten<span className="nur-vorlesen"> {w.name}</span>
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+
+      {formular && (
+        <UmgesetztFormular key={formular.id ?? 'neu'} ansicht={daten} start={formular} onSchliessen={schliessen} />
+      )}
+    </div>
+  );
+}

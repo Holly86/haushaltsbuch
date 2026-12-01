@@ -12,7 +12,10 @@ pub mod ansicht;
 pub mod briefe;
 pub mod forderungen;
 pub mod fristen;
+pub mod markt;
+pub mod massnahmen;
 pub mod tilgung;
+pub mod vergleich;
 pub mod zahlungen;
 
 use crate::aufgaben::{self, Antwort, Aufgabe, Bezug, NeueAufgabe};

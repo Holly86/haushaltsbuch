@@ -49896,6 +49896,24 @@
         "standard": "30",
         "titel": "Nebenkosten: Erinnerung vor Ende der Einwandfrist",
         "wert": "30"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "So viele Tage vor „gültig bis“ wird ein Angebot oder eine Marktkondition als bald ablaufend markiert. Nach Ablauf gilt der Eintrag als veraltet und wird nicht mehr verglichen.",
+        "schluessel": "markt.bald_tage",
+        "standard": "14",
+        "titel": "Markt: Hinweis vor Ablauf",
+        "wert": "14"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Erst ab so vielen gebuchten Abbuchungen seit der Umsetzung nennt das Programm eine realisierte Ersparnis. Davor heißt es „noch zu früh“.",
+        "schluessel": "massnahmen.wirkung_ab_zahlungen",
+        "standard": "2",
+        "titel": "Wirkung messen: ab so vielen Abbuchungen",
+        "wert": "2"
       }
     ],
     "letzte": "30.11.2026 um 03:00 · 96 KB",
@@ -60953,6 +60971,1493 @@
         "titel": "Kündigung Zeitung digital"
       }
     },
+    "massnahmen": {
+      "hinweis": "Hier wird nur gerechnet. Das Programm überweist, kündigt und ändert nichts – am Plan und an den Verträgen bleibt alles, wie es ist.",
+      "im_plan": [
+        "Kfz-Versicherung: 412,80 € am 15.12.2026 von Gemeinschaftskonto – steht schon im Plan und ist in jeder Rechnung enthalten."
+      ],
+      "leer_moeglich": "Für die laufenden Verträge gibt es nichts zu rechnen. Maßnahmen gibt es für Kredite mit Tilgungsplan und für Verträge, die in Teilbeträgen gezahlt werden.",
+      "leer_umgesetzt": "Noch keine umgesetzte Maßnahme festgehalten. Nach einem Wechsel oder einer Umstellung lässt sich hier messen, was sie wirklich gebracht hat.",
+      "moeglich": [
+        {
+          "ausschluss": "Nicht zusammen mit Ablösen oder Umschulden desselben Kredits – nur eine der drei ist wählbar.",
+          "eingabe": {
+            "art": "sondertilgung",
+            "betrag": "1.000,00",
+            "datum": "",
+            "kosten": "",
+            "vertrag_id": 1,
+            "zins": ""
+          },
+          "felder": [
+            "betrag",
+            "kosten"
+          ],
+          "gruppe": "kredit:1",
+          "kennung": "sondertilgung:1",
+          "titel": "Sondertilgung Autokredit",
+          "unter": "am 01.12.2026 zusätzlich zur Rate; die Laufzeit wird kürzer"
+        },
+        {
+          "ausschluss": "Nicht zusammen mit Sondertilgung oder Umschulden desselben Kredits – nur eine der drei ist wählbar.",
+          "eingabe": {
+            "art": "abloesen",
+            "betrag": "",
+            "datum": "",
+            "kosten": "",
+            "vertrag_id": 1,
+            "zins": ""
+          },
+          "felder": [
+            "kosten"
+          ],
+          "gruppe": "kredit:1",
+          "kennung": "abloesen:1",
+          "titel": "Ablösen Autokredit",
+          "unter": "Restschuld 6.526,72 € am 01.12.2026 auf einmal zahlen"
+        },
+        {
+          "ausschluss": "Nicht zusammen mit Sondertilgung oder Ablösen desselben Kredits – nur eine der drei ist wählbar.",
+          "eingabe": {
+            "art": "umschulden",
+            "betrag": "",
+            "datum": "",
+            "kosten": "",
+            "vertrag_id": 1,
+            "zins": "3,82"
+          },
+          "felder": [
+            "zins",
+            "kosten"
+          ],
+          "gruppe": "kredit:1",
+          "kennung": "umschulden:1",
+          "titel": "Umschulden Autokredit",
+          "unter": "Restschuld zum 01.12.2026 in einen neuen Kredit, Rate bleibt gleich – vorbelegt mit dem niedrigsten gültigen Zins am Markt (Onlinebank Beispiel · Ratenkredit)"
+        },
+        {
+          "ausschluss": "",
+          "eingabe": {
+            "art": "jahreszahlung",
+            "betrag": "2.236,80",
+            "datum": "01.12.2026",
+            "kosten": "",
+            "vertrag_id": 4,
+            "zins": ""
+          },
+          "felder": [
+            "betrag",
+            "datum",
+            "kosten"
+          ],
+          "gruppe": "beitrag:4",
+          "kennung": "jahreszahlung:4",
+          "titel": "Jahreszahlung Hausrat und Haftpflicht",
+          "unter": "einmal im Jahr statt 186,40 € je Monat – Betrag laut Angebot des Anbieters eintragen"
+        },
+        {
+          "ausschluss": "",
+          "eingabe": {
+            "art": "jahreszahlung",
+            "betrag": "479,88",
+            "datum": "25.12.2026",
+            "kosten": "",
+            "vertrag_id": 5,
+            "zins": ""
+          },
+          "felder": [
+            "betrag",
+            "datum",
+            "kosten"
+          ],
+          "gruppe": "beitrag:5",
+          "kennung": "jahreszahlung:5",
+          "titel": "Jahreszahlung Mobilfunk",
+          "unter": "einmal im Jahr statt 39,99 € je Monat – Betrag laut Angebot des Anbieters eintragen"
+        },
+        {
+          "ausschluss": "",
+          "eingabe": {
+            "art": "jahreszahlung",
+            "betrag": "563,88",
+            "datum": "30.11.2026",
+            "kosten": "",
+            "vertrag_id": 6,
+            "zins": ""
+          },
+          "felder": [
+            "betrag",
+            "datum",
+            "kosten"
+          ],
+          "gruppe": "beitrag:6",
+          "kennung": "jahreszahlung:6",
+          "titel": "Jahreszahlung Zeitung digital",
+          "unter": "einmal im Jahr statt 46,99 € je Monat – Betrag laut Angebot des Anbieters eintragen"
+        }
+      ],
+      "neu_umgesetzt": {
+        "geplant": "",
+        "id": null,
+        "name": "",
+        "notiz": "",
+        "umgesetzt_am": "30.11.2026",
+        "vertrag_id": null,
+        "vorher": "",
+        "wechselkosten_geplant": "",
+        "wechselkosten_ist": ""
+      },
+      "umgesetzt": [
+        {
+          "eingabe": {
+            "geplant": "184,40",
+            "id": 1,
+            "name": "Hausrat: Selbstbehalt auf 150 € erhöht",
+            "notiz": "Umstellung ohne Gebühr.",
+            "umgesetzt_am": "01.10.2026",
+            "vertrag_id": 4,
+            "vorher": "198,40",
+            "wechselkosten_geplant": "0,00",
+            "wechselkosten_ist": "0,00"
+          },
+          "geplant": {
+            "betrag": {
+              "cent": 2800,
+              "negativ": false,
+              "text": "28,00 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 2800,
+                  "negativ": false,
+                  "text": "28,00 €"
+                },
+                "text": "(198,40 € vorher − 184,40 € geplant) × 2 Zahlungen seit dem 01.10.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 0,
+                  "negativ": false,
+                  "text": "0,00 €"
+                },
+                "text": "Geplante Wechselkosten"
+              }
+            ],
+            "schluessel": "massnahme_geplant:1",
+            "titel": "Hausrat: Selbstbehalt auf 150 € erhöht: geplante Ersparnis bis heute",
+            "untertitel": "für 2 Zahlungen"
+          },
+          "geplant_im_jahr": {
+            "betrag": {
+              "cent": 16800,
+              "negativ": false,
+              "text": "168,00 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 16800,
+                  "negativ": false,
+                  "text": "168,00 €"
+                },
+                "text": "(198,40 € vorher − 184,40 € geplant) × 12 Zahlungen im Jahr"
+              },
+              {
+                "betrag": {
+                  "cent": 0,
+                  "negativ": false,
+                  "text": "0,00 €"
+                },
+                "text": "Geplante Wechselkosten"
+              }
+            ],
+            "schluessel": "massnahme_geplant_im_jahr:1",
+            "titel": "Hausrat: Selbstbehalt auf 150 € erhöht: geplante Ersparnis im ersten Jahr",
+            "untertitel": "Wechselkosten sind abgezogen"
+          },
+          "id": 1,
+          "name": "Hausrat: Selbstbehalt auf 150 € erhöht",
+          "prognosefehler": {
+            "betrag": {
+              "cent": -400,
+              "negativ": true,
+              "text": "−4,00 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": -400,
+                  "negativ": true,
+                  "text": "−4,00 €"
+                },
+                "text": "Aus den Zahlungen: realisiert − geplant"
+              },
+              {
+                "betrag": {
+                  "cent": 0,
+                  "negativ": false,
+                  "text": "0,00 €"
+                },
+                "text": "Aus den Wechselkosten: geplant − tatsächlich"
+              }
+            ],
+            "schluessel": "massnahme_prognosefehler:1",
+            "titel": "Hausrat: Selbstbehalt auf 150 € erhöht: Prognosefehler",
+            "untertitel": "weniger gespart als geplant"
+          },
+          "realisiert": {
+            "betrag": {
+              "cent": 2400,
+              "negativ": false,
+              "text": "24,00 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 1200,
+                  "negativ": false,
+                  "text": "12,00 €"
+                },
+                "text": "01.10.2026: 198,40 € vorher − 186,40 € abgebucht"
+              },
+              {
+                "betrag": {
+                  "cent": 1200,
+                  "negativ": false,
+                  "text": "12,00 €"
+                },
+                "text": "01.11.2026: 198,40 € vorher − 186,40 € abgebucht"
+              },
+              {
+                "betrag": {
+                  "cent": 0,
+                  "negativ": false,
+                  "text": "0,00 €"
+                },
+                "text": "Wechselkosten laut Eingabe"
+              }
+            ],
+            "schluessel": "massnahme_realisiert:1",
+            "titel": "Hausrat: Selbstbehalt auf 150 € erhöht: realisierte Ersparnis bis heute",
+            "untertitel": "aus 2 Abbuchungen"
+          },
+          "satz": "Bis heute 24,00 € gespart, geplant waren 28,00 €. Prognosefehler: −4,00 €.",
+          "status": {
+            "text": "unter Plan",
+            "ton": "achtung"
+          },
+          "unter": "Hausrat und Haftpflicht · seit 01.10.2026 · 2 Abbuchungen"
+        }
+      ],
+      "vertraege": [
+        {
+          "id": 1,
+          "name": "Autokredit"
+        },
+        {
+          "id": 4,
+          "name": "Hausrat und Haftpflicht"
+        },
+        {
+          "id": 3,
+          "name": "Kfz-Versicherung"
+        },
+        {
+          "id": 5,
+          "name": "Mobilfunk"
+        },
+        {
+          "id": 2,
+          "name": "Ratenkauf Waschtrockner 0 %"
+        },
+        {
+          "id": 6,
+          "name": "Zeitung digital"
+        }
+      ]
+    },
+    "massnahmen_gerechnet": {
+      "eingaben": [
+        {
+          "art": "sondertilgung",
+          "betrag": "1.000,00",
+          "datum": "",
+          "kosten": "",
+          "vertrag_id": 1,
+          "zins": ""
+        },
+        {
+          "art": "jahreszahlung",
+          "betrag": "2.236,80",
+          "datum": "01.12.2026",
+          "kosten": "",
+          "vertrag_id": 4,
+          "zins": ""
+        }
+      ],
+      "ergebnis": {
+        "ersparnis": {
+          "betrag": {
+            "cent": 8309,
+            "negativ": false,
+            "text": "83,09 €"
+          },
+          "rechenweg": [
+            {
+              "betrag": {
+                "cent": 8309,
+                "negativ": false,
+                "text": "83,09 €"
+              },
+              "text": "Sondertilgung Autokredit: Ersparnis"
+            },
+            {
+              "betrag": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "text": "Jahreszahlung Hausrat und Haftpflicht: Ersparnis im Jahr"
+            }
+          ],
+          "schluessel": "massnahmen_ersparnis",
+          "titel": "Ersparnis aller gewählten Maßnahmen",
+          "untertitel": "Wechselkosten sind abgezogen"
+        },
+        "massnahmen": [
+          {
+            "bewertung": {
+              "text": "spart",
+              "ton": "gut"
+            },
+            "ersparnis": {
+              "betrag": {
+                "cent": 8309,
+                "negativ": false,
+                "text": "83,09 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 32692,
+                    "negativ": false,
+                    "text": "326,92 €"
+                  },
+                  "text": "Zinsen und Gebühren, wenn alles bleibt"
+                },
+                {
+                  "betrag": {
+                    "cent": -23383,
+                    "negativ": true,
+                    "text": "−233,83 €"
+                  },
+                  "text": "Zinsen und Gebühren mit dieser Maßnahme"
+                },
+                {
+                  "betrag": {
+                    "cent": -1000,
+                    "negativ": true,
+                    "text": "−10,00 €"
+                  },
+                  "text": "Wechselkosten (gesetzliche Obergrenze angenommen)"
+                }
+              ],
+              "schluessel": "massnahme:sondertilgung:1:ersparnis",
+              "titel": "Sondertilgung Autokredit: Ersparnis",
+              "untertitel": "lohnt sich bis zu Wechselkosten von 93,09 €"
+            },
+            "kennung": "sondertilgung:1",
+            "satz": "1.010,00 € am 01.12.2026 von Girokonto Tom einschließlich 10,00 € Wechselkosten (gesetzliche Obergrenze angenommen), zusätzlich zur Rate. Die letzte Rate ist dann 08/2028.",
+            "titel": "Sondertilgung 1.000,00 € · Autokredit"
+          },
+          {
+            "bewertung": {
+              "text": "spart nichts",
+              "ton": "neutral"
+            },
+            "ersparnis": {
+              "betrag": {
+                "cent": 0,
+                "negativ": false,
+                "text": "0,00 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 223680,
+                    "negativ": false,
+                    "text": "2.236,80 €"
+                  },
+                  "text": "Bisher: 186,40 € × 12"
+                },
+                {
+                  "betrag": {
+                    "cent": -223680,
+                    "negativ": true,
+                    "text": "−2.236,80 €"
+                  },
+                  "text": "Jahreszahlung laut Eingabe"
+                },
+                {
+                  "betrag": {
+                    "cent": 0,
+                    "negativ": false,
+                    "text": "0,00 €"
+                  },
+                  "text": "Kosten der Umstellung laut Eingabe"
+                }
+              ],
+              "schluessel": "massnahme:jahreszahlung:4:ersparnis",
+              "titel": "Jahreszahlung Hausrat und Haftpflicht: Ersparnis im Jahr"
+            },
+            "kennung": "jahreszahlung:4",
+            "satz": "2.236,80 € am 01.12.2026 von Gemeinschaftskonto statt 186,40 € je Monat. Ab Dezember 2026 entfallen die bisherigen Zahlungen.",
+            "titel": "Jahreszahlung Hausrat und Haftpflicht"
+          }
+        ],
+        "tiefster": {
+          "betrag": {
+            "cent": -192404,
+            "negativ": true,
+            "text": "−1.924,04 €"
+          },
+          "rechenweg": [
+            {
+              "betrag": {
+                "cent": 218437,
+                "negativ": false,
+                "text": "2.184,37 €"
+              },
+              "text": "Stand heute, 30.11.2026"
+            },
+            {
+              "betrag": {
+                "cent": -460841,
+                "negativ": true,
+                "text": "−4.608,41 €"
+              },
+              "text": "Geplante und geschätzte Ausgaben bis 21.12.2026"
+            },
+            {
+              "betrag": {
+                "cent": 50000,
+                "negativ": false,
+                "text": "500,00 €"
+              },
+              "text": "Umbuchungen zwischen eigenen Konten bis 21.12.2026"
+            }
+          ],
+          "schluessel": "szenario:massnahmen:niedrigster_stand:1",
+          "titel": "Niedrigster Stand in 90 Tagen",
+          "untertitel": "am 21.12.2026"
+        },
+        "tiefster_konto": "Gemeinschaftskonto",
+        "tiefster_satz": "Niedrigster Stand mit allen 2 Maßnahmen: −1.924,04 € am 21.12.2026 auf Gemeinschaftskonto.",
+        "wirkung": {
+          "aenderungen": [
+            "Sondertilgung 1.000,00 € · Autokredit: 1.010,00 € am 01.12.2026 von Girokonto Tom einschließlich 10,00 € Wechselkosten (gesetzliche Obergrenze angenommen), zusätzlich zur Rate. Die letzte Rate ist dann 08/2028.",
+            "Jahreszahlung Hausrat und Haftpflicht: 2.236,80 € am 01.12.2026 von Gemeinschaftskonto statt 186,40 € je Monat. Ab Dezember 2026 entfallen die bisherigen Zahlungen."
+          ],
+          "bewertung": "Engpass entsteht",
+          "saetze": [
+            "„Frei bis zum nächsten Eingang“ sinkt von 656,41 € auf −2.403,99 €.",
+            "Gemeinschaftskonto fällt am 21.12. auf −1.924,04 € statt 126,36 € (am 21.12.).",
+            "Engpass entsteht: Gemeinschaftskonto fällt am 01.12. auf −366,84 €.",
+            "Girokonto Tom fällt am 25.12. auf −1.196,79 € statt −186,79 € (am 25.12.).",
+            "Der Engpass auf Girokonto Tom wird tiefer: −1.196,79 € statt −186,79 €."
+          ],
+          "wirkung": [
+            {
+              "engpass_nachher": "",
+              "engpass_vorher": "",
+              "frei_nachher": {
+                "betrag": {
+                  "cent": -240399,
+                  "negativ": true,
+                  "text": "−2.403,99 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 811120,
+                      "negativ": false,
+                      "text": "8.111,20 €"
+                    },
+                    "text": "Stand heute, 30.11.2026 (Haushaltskonten zusammen)"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -581239,
+                      "negativ": true,
+                      "text": "−5.812,39 €"
+                    },
+                    "text": "Geplante und geschätzte Ausgaben bis 14.12.2026"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -41280,
+                      "negativ": true,
+                      "text": "−412,80 €"
+                    },
+                    "text": "zweckgebunden: Kfz-Versicherung"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -75000,
+                      "negativ": true,
+                      "text": "−750,00 €"
+                    },
+                    "text": "zweckgebunden: Urlaub Sommer 2027"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -210000,
+                      "negativ": true,
+                      "text": "−2.100,00 €"
+                    },
+                    "text": "zweckgebunden: Notgroschen"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -44000,
+                      "negativ": true,
+                      "text": "−440,00 €"
+                    },
+                    "text": "zweckgebunden: Neue Waschmaschine"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -100000,
+                      "negativ": true,
+                      "text": "−1.000,00 €"
+                    },
+                    "text": "Mindestreserve"
+                  }
+                ],
+                "schluessel": "szenario:massnahmen:frei_bis_eingang",
+                "titel": "Frei bis zum nächsten Eingang",
+                "untertitel": "bis Gehalt Lena am 15.12. · am wenigsten frei am 14.12."
+              },
+              "frei_vorher": {
+                "betrag": {
+                  "cent": 65641,
+                  "negativ": false,
+                  "text": "656,41 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 811120,
+                      "negativ": false,
+                      "text": "8.111,20 €"
+                    },
+                    "text": "Stand heute, 30.11.2026 (Haushaltskonten zusammen)"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -275199,
+                      "negativ": true,
+                      "text": "−2.751,99 €"
+                    },
+                    "text": "Geplante und geschätzte Ausgaben bis 14.12.2026"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -41280,
+                      "negativ": true,
+                      "text": "−412,80 €"
+                    },
+                    "text": "zweckgebunden: Kfz-Versicherung"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -75000,
+                      "negativ": true,
+                      "text": "−750,00 €"
+                    },
+                    "text": "zweckgebunden: Urlaub Sommer 2027"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -210000,
+                      "negativ": true,
+                      "text": "−2.100,00 €"
+                    },
+                    "text": "zweckgebunden: Notgroschen"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -44000,
+                      "negativ": true,
+                      "text": "−440,00 €"
+                    },
+                    "text": "zweckgebunden: Neue Waschmaschine"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -100000,
+                      "negativ": true,
+                      "text": "−1.000,00 €"
+                    },
+                    "text": "Mindestreserve"
+                  }
+                ],
+                "schluessel": "frei_bis_eingang",
+                "titel": "Frei bis zum nächsten Eingang",
+                "untertitel": "bis Gehalt Lena am 15.12. · am wenigsten frei am 14.12."
+              },
+              "geaendert": true,
+              "konto_id": null,
+              "name": "Haushaltskonten zusammen",
+              "niedrigster_nachher": {
+                "betrag": {
+                  "cent": 229881,
+                  "negativ": false,
+                  "text": "2.298,81 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 811120,
+                      "negativ": false,
+                      "text": "8.111,20 €"
+                    },
+                    "text": "Stand heute, 30.11.2026 (Haushaltskonten zusammen)"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -581239,
+                      "negativ": true,
+                      "text": "−5.812,39 €"
+                    },
+                    "text": "Geplante und geschätzte Ausgaben bis 14.12.2026"
+                  }
+                ],
+                "schluessel": "szenario:massnahmen:niedrigster_stand",
+                "titel": "Niedrigster Stand in 90 Tagen",
+                "untertitel": "am 14.12.2026"
+              },
+              "niedrigster_vorher": {
+                "betrag": {
+                  "cent": 535921,
+                  "negativ": false,
+                  "text": "5.359,21 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 811120,
+                      "negativ": false,
+                      "text": "8.111,20 €"
+                    },
+                    "text": "Stand heute, 30.11.2026 (Haushaltskonten zusammen)"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -275199,
+                      "negativ": true,
+                      "text": "−2.751,99 €"
+                    },
+                    "text": "Geplante und geschätzte Ausgaben bis 14.12.2026"
+                  }
+                ],
+                "schluessel": "niedrigster_stand",
+                "titel": "Niedrigster Stand in 90 Tagen",
+                "untertitel": "am 14.12.2026"
+              }
+            },
+            {
+              "engpass_nachher": "Gemeinschaftskonto fällt am 01.12. auf −366,84 €",
+              "engpass_vorher": "",
+              "frei_nachher": {
+                "betrag": {
+                  "cent": 213738,
+                  "negativ": false,
+                  "text": "2.137,38 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 218437,
+                      "negativ": false,
+                      "text": "2.184,37 €"
+                    },
+                    "text": "Stand heute, 30.11.2026"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -4699,
+                      "negativ": true,
+                      "text": "−46,99 €"
+                    },
+                    "text": "Geplante und geschätzte Ausgaben bis 30.11.2026"
+                  }
+                ],
+                "schluessel": "szenario:massnahmen:frei_bis_eingang:1",
+                "titel": "Frei bis zum nächsten Eingang",
+                "untertitel": "bis Haushaltsgeld Lena am 01.12. · tiefster Stand am 30.11."
+              },
+              "frei_vorher": {
+                "betrag": {
+                  "cent": 213738,
+                  "negativ": false,
+                  "text": "2.137,38 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 218437,
+                      "negativ": false,
+                      "text": "2.184,37 €"
+                    },
+                    "text": "Stand heute, 30.11.2026"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -4699,
+                      "negativ": true,
+                      "text": "−46,99 €"
+                    },
+                    "text": "Geplante und geschätzte Ausgaben bis 30.11.2026"
+                  }
+                ],
+                "schluessel": "frei_bis_eingang:1",
+                "titel": "Frei bis zum nächsten Eingang",
+                "untertitel": "bis Haushaltsgeld Lena am 01.12. · tiefster Stand am 30.11."
+              },
+              "geaendert": true,
+              "konto_id": 1,
+              "name": "Gemeinschaftskonto",
+              "niedrigster_nachher": {
+                "betrag": {
+                  "cent": -192404,
+                  "negativ": true,
+                  "text": "−1.924,04 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 218437,
+                      "negativ": false,
+                      "text": "2.184,37 €"
+                    },
+                    "text": "Stand heute, 30.11.2026"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -460841,
+                      "negativ": true,
+                      "text": "−4.608,41 €"
+                    },
+                    "text": "Geplante und geschätzte Ausgaben bis 21.12.2026"
+                  },
+                  {
+                    "betrag": {
+                      "cent": 50000,
+                      "negativ": false,
+                      "text": "500,00 €"
+                    },
+                    "text": "Umbuchungen zwischen eigenen Konten bis 21.12.2026"
+                  }
+                ],
+                "schluessel": "szenario:massnahmen:niedrigster_stand:1",
+                "titel": "Niedrigster Stand in 90 Tagen",
+                "untertitel": "am 21.12.2026"
+              },
+              "niedrigster_vorher": {
+                "betrag": {
+                  "cent": 12636,
+                  "negativ": false,
+                  "text": "126,36 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 218437,
+                      "negativ": false,
+                      "text": "2.184,37 €"
+                    },
+                    "text": "Stand heute, 30.11.2026"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -255801,
+                      "negativ": true,
+                      "text": "−2.558,01 €"
+                    },
+                    "text": "Geplante und geschätzte Ausgaben bis 21.12.2026"
+                  },
+                  {
+                    "betrag": {
+                      "cent": 50000,
+                      "negativ": false,
+                      "text": "500,00 €"
+                    },
+                    "text": "Umbuchungen zwischen eigenen Konten bis 21.12.2026"
+                  }
+                ],
+                "schluessel": "niedrigster_stand:1",
+                "titel": "Niedrigster Stand in 90 Tagen",
+                "untertitel": "am 21.12.2026"
+              }
+            },
+            {
+              "engpass_nachher": "Girokonto Tom fällt am 01.12. auf −686,60 €",
+              "engpass_vorher": "Girokonto Tom fällt am 02.12. auf −146,80 €",
+              "frei_nachher": {
+                "betrag": {
+                  "cent": -119679,
+                  "negativ": true,
+                  "text": "−1.196,79 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 61240,
+                      "negativ": false,
+                      "text": "612,40 €"
+                    },
+                    "text": "Stand heute, 30.11.2026"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -180919,
+                      "negativ": true,
+                      "text": "−1.809,19 €"
+                    },
+                    "text": "Geplante und geschätzte Ausgaben bis 25.12.2026"
+                  }
+                ],
+                "schluessel": "szenario:massnahmen:frei_bis_eingang:2",
+                "titel": "Frei bis zum nächsten Eingang",
+                "untertitel": "bis Gehalt Tom am 27.12. · tiefster Stand am 25.12."
+              },
+              "frei_vorher": {
+                "betrag": {
+                  "cent": -18679,
+                  "negativ": true,
+                  "text": "−186,79 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 61240,
+                      "negativ": false,
+                      "text": "612,40 €"
+                    },
+                    "text": "Stand heute, 30.11.2026"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -79919,
+                      "negativ": true,
+                      "text": "−799,19 €"
+                    },
+                    "text": "Geplante und geschätzte Ausgaben bis 25.12.2026"
+                  }
+                ],
+                "schluessel": "frei_bis_eingang:2",
+                "titel": "Frei bis zum nächsten Eingang",
+                "untertitel": "bis Gehalt Tom am 27.12. · tiefster Stand am 25.12."
+              },
+              "geaendert": true,
+              "konto_id": 2,
+              "name": "Girokonto Tom",
+              "niedrigster_nachher": {
+                "betrag": {
+                  "cent": -119679,
+                  "negativ": true,
+                  "text": "−1.196,79 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 61240,
+                      "negativ": false,
+                      "text": "612,40 €"
+                    },
+                    "text": "Stand heute, 30.11.2026"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -180919,
+                      "negativ": true,
+                      "text": "−1.809,19 €"
+                    },
+                    "text": "Geplante und geschätzte Ausgaben bis 25.12.2026"
+                  }
+                ],
+                "schluessel": "szenario:massnahmen:niedrigster_stand:2",
+                "titel": "Niedrigster Stand in 90 Tagen",
+                "untertitel": "am 25.12.2026"
+              },
+              "niedrigster_vorher": {
+                "betrag": {
+                  "cent": -18679,
+                  "negativ": true,
+                  "text": "−186,79 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 61240,
+                      "negativ": false,
+                      "text": "612,40 €"
+                    },
+                    "text": "Stand heute, 30.11.2026"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -79919,
+                      "negativ": true,
+                      "text": "−799,19 €"
+                    },
+                    "text": "Geplante und geschätzte Ausgaben bis 25.12.2026"
+                  }
+                ],
+                "schluessel": "niedrigster_stand:2",
+                "titel": "Niedrigster Stand in 90 Tagen",
+                "untertitel": "am 25.12.2026"
+              }
+            },
+            {
+              "engpass_nachher": "",
+              "engpass_vorher": "",
+              "frei_nachher": {
+                "betrag": {
+                  "cent": 4615,
+                  "negativ": false,
+                  "text": "46,15 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 104615,
+                      "negativ": false,
+                      "text": "1.046,15 €"
+                    },
+                    "text": "Stand heute, 30.11.2026"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -100000,
+                      "negativ": true,
+                      "text": "−1.000,00 €"
+                    },
+                    "text": "Umbuchungen zwischen eigenen Konten bis 01.12.2026"
+                  }
+                ],
+                "schluessel": "szenario:massnahmen:frei_bis_eingang:3",
+                "titel": "Frei bis zum nächsten Eingang",
+                "untertitel": "bis Gehalt Lena am 15.12. · tiefster Stand am 01.12."
+              },
+              "frei_vorher": {
+                "betrag": {
+                  "cent": 4615,
+                  "negativ": false,
+                  "text": "46,15 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 104615,
+                      "negativ": false,
+                      "text": "1.046,15 €"
+                    },
+                    "text": "Stand heute, 30.11.2026"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -100000,
+                      "negativ": true,
+                      "text": "−1.000,00 €"
+                    },
+                    "text": "Umbuchungen zwischen eigenen Konten bis 01.12.2026"
+                  }
+                ],
+                "schluessel": "frei_bis_eingang:3",
+                "titel": "Frei bis zum nächsten Eingang",
+                "untertitel": "bis Gehalt Lena am 15.12. · tiefster Stand am 01.12."
+              },
+              "geaendert": false,
+              "konto_id": 3,
+              "name": "Girokonto Lena",
+              "niedrigster_nachher": {
+                "betrag": {
+                  "cent": 4615,
+                  "negativ": false,
+                  "text": "46,15 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 104615,
+                      "negativ": false,
+                      "text": "1.046,15 €"
+                    },
+                    "text": "Stand heute, 30.11.2026"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -100000,
+                      "negativ": true,
+                      "text": "−1.000,00 €"
+                    },
+                    "text": "Umbuchungen zwischen eigenen Konten bis 01.12.2026"
+                  }
+                ],
+                "schluessel": "szenario:massnahmen:niedrigster_stand:3",
+                "titel": "Niedrigster Stand in 90 Tagen",
+                "untertitel": "am 01.12.2026"
+              },
+              "niedrigster_vorher": {
+                "betrag": {
+                  "cent": 4615,
+                  "negativ": false,
+                  "text": "46,15 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 104615,
+                      "negativ": false,
+                      "text": "1.046,15 €"
+                    },
+                    "text": "Stand heute, 30.11.2026"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -100000,
+                      "negativ": true,
+                      "text": "−1.000,00 €"
+                    },
+                    "text": "Umbuchungen zwischen eigenen Konten bis 01.12.2026"
+                  }
+                ],
+                "schluessel": "niedrigster_stand:3",
+                "titel": "Niedrigster Stand in 90 Tagen",
+                "untertitel": "am 01.12.2026"
+              }
+            },
+            {
+              "engpass_nachher": "",
+              "engpass_vorher": "",
+              "frei_nachher": {
+                "betrag": {
+                  "cent": 79720,
+                  "negativ": false,
+                  "text": "797,20 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 450000,
+                      "negativ": false,
+                      "text": "4.500,00 €"
+                    },
+                    "text": "Stand heute, 30.11.2026"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -41280,
+                      "negativ": true,
+                      "text": "−412,80 €"
+                    },
+                    "text": "zweckgebunden: Kfz-Versicherung"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -75000,
+                      "negativ": true,
+                      "text": "−750,00 €"
+                    },
+                    "text": "zweckgebunden: Urlaub Sommer 2027"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -210000,
+                      "negativ": true,
+                      "text": "−2.100,00 €"
+                    },
+                    "text": "zweckgebunden: Notgroschen"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -44000,
+                      "negativ": true,
+                      "text": "−440,00 €"
+                    },
+                    "text": "zweckgebunden: Neue Waschmaschine"
+                  }
+                ],
+                "schluessel": "szenario:massnahmen:frei_bis_eingang:4",
+                "titel": "Frei bis zum nächsten Eingang",
+                "untertitel": "bis Sparen am 27.12. · am wenigsten frei am 01.12."
+              },
+              "frei_vorher": {
+                "betrag": {
+                  "cent": 79720,
+                  "negativ": false,
+                  "text": "797,20 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 450000,
+                      "negativ": false,
+                      "text": "4.500,00 €"
+                    },
+                    "text": "Stand heute, 30.11.2026"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -41280,
+                      "negativ": true,
+                      "text": "−412,80 €"
+                    },
+                    "text": "zweckgebunden: Kfz-Versicherung"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -75000,
+                      "negativ": true,
+                      "text": "−750,00 €"
+                    },
+                    "text": "zweckgebunden: Urlaub Sommer 2027"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -210000,
+                      "negativ": true,
+                      "text": "−2.100,00 €"
+                    },
+                    "text": "zweckgebunden: Notgroschen"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -44000,
+                      "negativ": true,
+                      "text": "−440,00 €"
+                    },
+                    "text": "zweckgebunden: Neue Waschmaschine"
+                  }
+                ],
+                "schluessel": "frei_bis_eingang:4",
+                "titel": "Frei bis zum nächsten Eingang",
+                "untertitel": "bis Sparen am 27.12. · am wenigsten frei am 01.12."
+              },
+              "geaendert": false,
+              "konto_id": 4,
+              "name": "Tagesgeld",
+              "niedrigster_nachher": {
+                "betrag": {
+                  "cent": 450000,
+                  "negativ": false,
+                  "text": "4.500,00 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 450000,
+                      "negativ": false,
+                      "text": "4.500,00 €"
+                    },
+                    "text": "Stand heute, 30.11.2026"
+                  }
+                ],
+                "schluessel": "szenario:massnahmen:niedrigster_stand:4",
+                "titel": "Niedrigster Stand in 90 Tagen",
+                "untertitel": "heute"
+              },
+              "niedrigster_vorher": {
+                "betrag": {
+                  "cent": 450000,
+                  "negativ": false,
+                  "text": "4.500,00 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 450000,
+                      "negativ": false,
+                      "text": "4.500,00 €"
+                    },
+                    "text": "Stand heute, 30.11.2026"
+                  }
+                ],
+                "schluessel": "niedrigster_stand:4",
+                "titel": "Niedrigster Stand in 90 Tagen",
+                "untertitel": "heute"
+              }
+            },
+            {
+              "engpass_nachher": "",
+              "engpass_vorher": "",
+              "frei_nachher": {
+                "betrag": {
+                  "cent": -33758,
+                  "negativ": true,
+                  "text": "−337,58 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": -31822,
+                      "negativ": true,
+                      "text": "−318,22 €"
+                    },
+                    "text": "Stand heute, 30.11.2026"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -1936,
+                      "negativ": true,
+                      "text": "−19,36 €"
+                    },
+                    "text": "Geplante und geschätzte Ausgaben bis 04.12.2026"
+                  }
+                ],
+                "schluessel": "szenario:massnahmen:frei_bis_eingang:5",
+                "titel": "Frei bis zum nächsten Eingang",
+                "untertitel": "bis Kreditkarte ausgleichen am 05.12. · tiefster Stand am 04.12."
+              },
+              "frei_vorher": {
+                "betrag": {
+                  "cent": -33758,
+                  "negativ": true,
+                  "text": "−337,58 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": -31822,
+                      "negativ": true,
+                      "text": "−318,22 €"
+                    },
+                    "text": "Stand heute, 30.11.2026"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -1936,
+                      "negativ": true,
+                      "text": "−19,36 €"
+                    },
+                    "text": "Geplante und geschätzte Ausgaben bis 04.12.2026"
+                  }
+                ],
+                "schluessel": "frei_bis_eingang:5",
+                "titel": "Frei bis zum nächsten Eingang",
+                "untertitel": "bis Kreditkarte ausgleichen am 05.12. · tiefster Stand am 04.12."
+              },
+              "geaendert": false,
+              "konto_id": 5,
+              "name": "Kreditkarte",
+              "niedrigster_nachher": {
+                "betrag": {
+                  "cent": -33758,
+                  "negativ": true,
+                  "text": "−337,58 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": -31822,
+                      "negativ": true,
+                      "text": "−318,22 €"
+                    },
+                    "text": "Stand heute, 30.11.2026"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -1936,
+                      "negativ": true,
+                      "text": "−19,36 €"
+                    },
+                    "text": "Geplante und geschätzte Ausgaben bis 04.12.2026"
+                  }
+                ],
+                "schluessel": "szenario:massnahmen:niedrigster_stand:5",
+                "titel": "Niedrigster Stand in 90 Tagen",
+                "untertitel": "am 04.12.2026"
+              },
+              "niedrigster_vorher": {
+                "betrag": {
+                  "cent": -33758,
+                  "negativ": true,
+                  "text": "−337,58 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": -31822,
+                      "negativ": true,
+                      "text": "−318,22 €"
+                    },
+                    "text": "Stand heute, 30.11.2026"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -1936,
+                      "negativ": true,
+                      "text": "−19,36 €"
+                    },
+                    "text": "Geplante und geschätzte Ausgaben bis 04.12.2026"
+                  }
+                ],
+                "schluessel": "niedrigster_stand:5",
+                "titel": "Niedrigster Stand in 90 Tagen",
+                "untertitel": "am 04.12.2026"
+              }
+            },
+            {
+              "engpass_nachher": "",
+              "engpass_vorher": "",
+              "frei_nachher": {
+                "betrag": {
+                  "cent": 6230,
+                  "negativ": false,
+                  "text": "62,30 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 8650,
+                      "negativ": false,
+                      "text": "86,50 €"
+                    },
+                    "text": "Stand heute, 30.11.2026"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -2420,
+                      "negativ": true,
+                      "text": "−24,20 €"
+                    },
+                    "text": "Geplante und geschätzte Ausgaben bis 05.12.2026"
+                  }
+                ],
+                "schluessel": "szenario:massnahmen:frei_bis_eingang:6",
+                "titel": "Frei bis zum nächsten Eingang",
+                "untertitel": "bis Bargeld holen am 06.12. · tiefster Stand am 05.12."
+              },
+              "frei_vorher": {
+                "betrag": {
+                  "cent": 6230,
+                  "negativ": false,
+                  "text": "62,30 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 8650,
+                      "negativ": false,
+                      "text": "86,50 €"
+                    },
+                    "text": "Stand heute, 30.11.2026"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -2420,
+                      "negativ": true,
+                      "text": "−24,20 €"
+                    },
+                    "text": "Geplante und geschätzte Ausgaben bis 05.12.2026"
+                  }
+                ],
+                "schluessel": "frei_bis_eingang:6",
+                "titel": "Frei bis zum nächsten Eingang",
+                "untertitel": "bis Bargeld holen am 06.12. · tiefster Stand am 05.12."
+              },
+              "geaendert": false,
+              "konto_id": 6,
+              "name": "Bargeld",
+              "niedrigster_nachher": {
+                "betrag": {
+                  "cent": 6230,
+                  "negativ": false,
+                  "text": "62,30 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 8650,
+                      "negativ": false,
+                      "text": "86,50 €"
+                    },
+                    "text": "Stand heute, 30.11.2026"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -2420,
+                      "negativ": true,
+                      "text": "−24,20 €"
+                    },
+                    "text": "Geplante und geschätzte Ausgaben bis 05.12.2026"
+                  }
+                ],
+                "schluessel": "szenario:massnahmen:niedrigster_stand:6",
+                "titel": "Niedrigster Stand in 90 Tagen",
+                "untertitel": "am 05.12.2026"
+              },
+              "niedrigster_vorher": {
+                "betrag": {
+                  "cent": 6230,
+                  "negativ": false,
+                  "text": "62,30 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 8650,
+                      "negativ": false,
+                      "text": "86,50 €"
+                    },
+                    "text": "Stand heute, 30.11.2026"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -2420,
+                      "negativ": true,
+                      "text": "−24,20 €"
+                    },
+                    "text": "Geplante und geschätzte Ausgaben bis 05.12.2026"
+                  }
+                ],
+                "schluessel": "niedrigster_stand:6",
+                "titel": "Niedrigster Stand in 90 Tagen",
+                "untertitel": "am 05.12.2026"
+              }
+            }
+          ],
+          "zahlungen": [
+            {
+              "betrag": {
+                "cent": -223680,
+                "negativ": true,
+                "text": "−2.236,80 €"
+              },
+              "datum": "01.12.",
+              "herkunft": "simuliert",
+              "konto": "Gemeinschaftskonto",
+              "text": "Jahreszahlung Hausrat und Haftpflicht"
+            },
+            {
+              "betrag": {
+                "cent": -101000,
+                "negativ": true,
+                "text": "−1.010,00 €"
+              },
+              "datum": "01.12.",
+              "herkunft": "simuliert",
+              "konto": "Girokonto Tom",
+              "text": "Sondertilgung Autokredit"
+            }
+          ],
+          "zustand": "engpass"
+        }
+      }
+    },
     "schreiben": {
       "1": {
         "betreff": "Widerspruch gegen die Preiserhöhung ab 25.11.2026",
@@ -60972,6 +62477,607 @@
         "text": "am 26.11.2026 haben Sie 29,90 € von meinem Konto eingezogen.\n\nMandatsreferenz: FIT-0815\nGläubiger-ID: DE00ZZZ00000012345\nVerwendungszweck: Lastschrift Mitgliedsbeitrag\nMein Konto: DE00 2505 0180 0000 1111 01\n\nMir ist kein Vertrag und kein Lastschriftmandat bekannt, auf das sich dieser Einzug stützt. Ich widerspreche der Lastschrift. Bitte teilen Sie mir innerhalb von 14 Tagen mit, auf welcher Grundlage Sie abgebucht haben, und senden Sie mir eine Kopie des Mandats. Andernfalls erstatten Sie mir bitte den Betrag auf das genannte Konto.\n\nBis zur Klärung widerrufe ich vorsorglich ein etwa erteiltes Lastschriftmandat.",
         "titel": "Widerspruch Lastschrift"
       }
+    },
+    "vergleich": {
+      "hinweis": "Angebote und Marktdaten werden von Hand eingetragen – immer mit Quelle, Abrufdatum und „gültig bis“. Das Programm sucht nicht selbst im Netz und schätzt keine Beiträge. Nach Ablauf gilt ein Eintrag als veraltet und wird nicht mehr verglichen.",
+      "ki_bereit": false,
+      "kredite": [
+        {
+          "name": "Autokredit",
+          "satz": "Verglichen wird: Restschuld zur nächsten Rate umschulden, Rate bleibt gleich. Die Zinsersparnis ist die Grenze der Wechselkosten.",
+          "unter": "Restschuld 6.526,72 € nach der Rate am 01.12.2026 · Sollzins 4,79 % · noch 24 Raten",
+          "vertrag_id": 1,
+          "zeilen": [
+            {
+              "bewertung": {
+                "text": "lohnt sich",
+                "ton": "gut"
+              },
+              "ersparnis": {
+                "betrag": {
+                  "cent": 428,
+                  "negativ": false,
+                  "text": "4,28 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 6955,
+                      "negativ": false,
+                      "text": "69,55 €"
+                    },
+                    "text": "Zinsersparnis"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -6527,
+                      "negativ": true,
+                      "text": "−65,27 €"
+                    },
+                    "text": "Wechselkosten (gesetzliche Obergrenze angenommen)"
+                  }
+                ],
+                "schluessel": "markt_umschulden:1:4:ersparnis",
+                "titel": "Autokredit: Umschulden zu Onlinebank Beispiel · Ratenkredit – Ersparnis"
+              },
+              "grenze": {
+                "betrag": {
+                  "cent": 6955,
+                  "negativ": false,
+                  "text": "69,55 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 32692,
+                      "negativ": false,
+                      "text": "326,92 €"
+                    },
+                    "text": "Zinsen und Gebühren von 24 Raten nach dem 01.12.2026, wenn alles bleibt"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -25737,
+                      "negativ": true,
+                      "text": "−257,37 €"
+                    },
+                    "text": "Zinsen von 24 Raten bei 3,82 % Sollzins, gleiche Rate"
+                  }
+                ],
+                "schluessel": "markt_umschulden:1:4:grenze",
+                "titel": "Autokredit: Umschulden zu Onlinebank Beispiel · Ratenkredit – Zinsersparnis",
+                "untertitel": "bis zu diesen Wechselkosten lohnt es sich"
+              },
+              "kondition_id": 4,
+              "kosten": {
+                "cent": 6527,
+                "negativ": false,
+                "text": "65,27 €"
+              },
+              "satz": "Umschulden lohnt sich, solange die Wechselkosten unter 69,55 € bleiben.",
+              "titel": "Onlinebank Beispiel · Ratenkredit",
+              "zins": "3,89 % effektiv · 3,82 % Sollzins"
+            },
+            {
+              "bewertung": {
+                "text": "kein Vorteil",
+                "ton": "neutral"
+              },
+              "ersparnis": {
+                "betrag": {
+                  "cent": -18853,
+                  "negativ": true,
+                  "text": "−188,53 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": -12326,
+                      "negativ": true,
+                      "text": "−123,26 €"
+                    },
+                    "text": "Zinsersparnis"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -6527,
+                      "negativ": true,
+                      "text": "−65,27 €"
+                    },
+                    "text": "Wechselkosten (gesetzliche Obergrenze angenommen)"
+                  }
+                ],
+                "schluessel": "markt_umschulden:1:3:ersparnis",
+                "titel": "Autokredit: Umschulden zu Durchschnitt Ratenkredite, 1 bis 5 Jahre – Ersparnis"
+              },
+              "grenze": {
+                "betrag": {
+                  "cent": -12326,
+                  "negativ": true,
+                  "text": "−123,26 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 32692,
+                      "negativ": false,
+                      "text": "326,92 €"
+                    },
+                    "text": "Zinsen und Gebühren von 24 Raten nach dem 01.12.2026, wenn alles bleibt"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -45018,
+                      "negativ": true,
+                      "text": "−450,18 €"
+                    },
+                    "text": "Zinsen von 25 Raten bei 6,45 % (effektiver Jahreszins), gleiche Rate"
+                  }
+                ],
+                "schluessel": "markt_umschulden:1:3:grenze",
+                "titel": "Autokredit: Umschulden zu Durchschnitt Ratenkredite, 1 bis 5 Jahre – Zinsersparnis",
+                "untertitel": "bis zu diesen Wechselkosten lohnt es sich"
+              },
+              "kondition_id": 3,
+              "kosten": {
+                "cent": 6527,
+                "negativ": false,
+                "text": "65,27 €"
+              },
+              "satz": "Zu diesem Zins spart Umschulden keine Zinsen. Gerechnet mit dem effektiven Jahreszins, weil der Sollzins fehlt – das ist vorsichtig.",
+              "titel": "Durchschnitt Ratenkredite, 1 bis 5 Jahre",
+              "zins": "6,45 % effektiv"
+            }
+          ]
+        }
+      ],
+      "leer_markt": "Noch keine Marktkondition. Mit „Marktkondition eintragen“ kommt ein Kreditzins mit Quelle dazu.",
+      "leer_versicherungen": "Noch keine laufende Versicherung. Versicherungen werden im Reiter „Verträge“ angelegt.",
+      "markt": [
+        {
+          "art": "kredit",
+          "beleg": "Quelle: Zinsstatistik der Bundesbank (Beispielwert) · abgerufen 05.11.2026 · gültig bis 31.12.2026",
+          "eingabe": {
+            "abgerufen": "05.11.2026",
+            "anbieter": "",
+            "art": "kredit",
+            "ausschluesse": "",
+            "beitrag": "",
+            "betrag_bis": "",
+            "betrag_von": "",
+            "bezeichnung": "Durchschnitt Ratenkredite, 1 bis 5 Jahre",
+            "gueltig_bis": "31.12.2026",
+            "id": 3,
+            "kuendigungsfrist": "",
+            "laufzeit_bis": "60",
+            "laufzeit_von": "12",
+            "leistung": "",
+            "notiz": "Beispielwert, erfunden.",
+            "quelle": "Zinsstatistik der Bundesbank (Beispielwert)",
+            "quelle_adresse": "www.zinsstatistik.example/ratenkredite",
+            "rhythmus": "jaehrlich",
+            "selbstbehalt": "",
+            "vergleichbar": false,
+            "vertrag_id": null,
+            "wechselkosten": "",
+            "zins_effektiv": "6,45",
+            "zins_nominal": ""
+          },
+          "id": 3,
+          "quelle_adresse": "www.zinsstatistik.example/ratenkredite",
+          "status": {
+            "text": "gültig bis 31.12.2026",
+            "ton": "gut"
+          },
+          "titel": "Durchschnitt Ratenkredite, 1 bis 5 Jahre",
+          "unter": "6,45 % effektiv · 12 bis 60 Monate"
+        },
+        {
+          "art": "kredit",
+          "beleg": "Quelle: Produktseite der Onlinebank Beispiel · abgerufen 12.11.2026 · gültig bis 31.12.2026",
+          "eingabe": {
+            "abgerufen": "12.11.2026",
+            "anbieter": "Onlinebank Beispiel",
+            "art": "kredit",
+            "ausschluesse": "",
+            "beitrag": "",
+            "betrag_bis": "50.000,00",
+            "betrag_von": "2.500,00",
+            "bezeichnung": "Ratenkredit",
+            "gueltig_bis": "31.12.2026",
+            "id": 4,
+            "kuendigungsfrist": "",
+            "laufzeit_bis": "84",
+            "laufzeit_von": "12",
+            "leistung": "",
+            "notiz": "",
+            "quelle": "Produktseite der Onlinebank Beispiel",
+            "quelle_adresse": "www.onlinebank-beispiel.example/ratenkredit",
+            "rhythmus": "jaehrlich",
+            "selbstbehalt": "",
+            "vergleichbar": false,
+            "vertrag_id": null,
+            "wechselkosten": "",
+            "zins_effektiv": "3,89",
+            "zins_nominal": "3,82"
+          },
+          "id": 4,
+          "quelle_adresse": "www.onlinebank-beispiel.example/ratenkredit",
+          "status": {
+            "text": "gültig bis 31.12.2026",
+            "ton": "gut"
+          },
+          "titel": "Onlinebank Beispiel · Ratenkredit",
+          "unter": "3,89 % effektiv · 3,82 % Sollzins · 12 bis 84 Monate · 2.500,00 € bis 50.000,00 €"
+        }
+      ],
+      "neu_kredit": {
+        "abgerufen": "30.11.2026",
+        "anbieter": "",
+        "art": "kredit",
+        "ausschluesse": "",
+        "beitrag": "",
+        "betrag_bis": "",
+        "betrag_von": "",
+        "bezeichnung": "",
+        "gueltig_bis": "",
+        "id": null,
+        "kuendigungsfrist": "",
+        "laufzeit_bis": "",
+        "laufzeit_von": "",
+        "leistung": "",
+        "notiz": "",
+        "quelle": "",
+        "quelle_adresse": "",
+        "rhythmus": "jaehrlich",
+        "selbstbehalt": "",
+        "vergleichbar": false,
+        "vertrag_id": null,
+        "wechselkosten": "",
+        "zins_effektiv": "",
+        "zins_nominal": ""
+      },
+      "versicherungen": [
+        {
+          "angaben": {
+            "ausschluesse": "",
+            "leistung": "",
+            "selbstbehalt": "",
+            "vertrag_id": 3
+          },
+          "name": "Kfz-Versicherung",
+          "neu": {
+            "abgerufen": "30.11.2026",
+            "anbieter": "",
+            "art": "tarif",
+            "ausschluesse": "",
+            "beitrag": "",
+            "betrag_bis": "",
+            "betrag_von": "",
+            "bezeichnung": "",
+            "gueltig_bis": "",
+            "id": null,
+            "kuendigungsfrist": "",
+            "laufzeit_bis": "",
+            "laufzeit_von": "",
+            "leistung": "",
+            "notiz": "",
+            "quelle": "",
+            "quelle_adresse": "",
+            "rhythmus": "jaehrlich",
+            "selbstbehalt": "",
+            "vergleichbar": false,
+            "vertrag_id": 3,
+            "wechselkosten": "",
+            "zins_effektiv": "",
+            "zins_nominal": ""
+          },
+          "satz": "Angebot erforderlich: Ohne ein Angebot mit Beitrag und Quelle gibt es nichts zu vergleichen.",
+          "spalten": [
+            {
+              "art": "eigen",
+              "ausschluesse": "nicht angegeben",
+              "beitrag": "412,80 € im Jahr",
+              "beleg": "laut Vertrag",
+              "bestaetigbar": false,
+              "eingabe": null,
+              "ersparnis": null,
+              "ersparnis_text": "",
+              "im_jahr": {
+                "betrag": {
+                  "cent": 41280,
+                  "negativ": false,
+                  "text": "412,80 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 41280,
+                      "negativ": false,
+                      "text": "412,80 €"
+                    },
+                    "text": "412,80 € × 1"
+                  }
+                ],
+                "schluessel": "vertrag_im_jahr:3",
+                "titel": "Kfz-Versicherung im Jahr"
+              },
+              "im_vergleich": true,
+              "kondition_id": null,
+              "kuendigungsfrist": "1 Monat zum Ablauf",
+              "leistung": "nicht angegeben",
+              "quelle_adresse": "",
+              "selbstbehalt": "nicht angegeben",
+              "status": {
+                "text": "läuft",
+                "ton": "neutral"
+              },
+              "titel": "Eigener Vertrag · Kfz-Versicherung Beispiel",
+              "vergleichbar": true
+            }
+          ],
+          "unter": "Kfz-Versicherung Beispiel · 412,80 € im Jahr",
+          "vertrag_id": 3
+        },
+        {
+          "angaben": {
+            "ausschluesse": "Fahrraddiebstahl, Elementarschäden",
+            "leistung": "Hausrat bis 65.000 €, Haftpflicht bis 10 Mio. €",
+            "selbstbehalt": "150,00",
+            "vertrag_id": 4
+          },
+          "name": "Hausrat und Haftpflicht",
+          "neu": {
+            "abgerufen": "30.11.2026",
+            "anbieter": "",
+            "art": "tarif",
+            "ausschluesse": "",
+            "beitrag": "",
+            "betrag_bis": "",
+            "betrag_von": "",
+            "bezeichnung": "",
+            "gueltig_bis": "",
+            "id": null,
+            "kuendigungsfrist": "",
+            "laufzeit_bis": "",
+            "laufzeit_von": "",
+            "leistung": "",
+            "notiz": "",
+            "quelle": "",
+            "quelle_adresse": "",
+            "rhythmus": "jaehrlich",
+            "selbstbehalt": "",
+            "vergleichbar": false,
+            "vertrag_id": 4,
+            "wechselkosten": "",
+            "zins_effektiv": "",
+            "zins_nominal": ""
+          },
+          "satz": "Bei vergleichbarer Leistung spart Versicherung Nordlicht · Kombi Plus im ersten Jahr 172,80 €. 1 veraltetes Angebot wird nicht mehr mitgerechnet.",
+          "spalten": [
+            {
+              "art": "eigen",
+              "ausschluesse": "Fahrraddiebstahl, Elementarschäden",
+              "beitrag": "186,40 € je Monat",
+              "beleg": "laut Vertrag",
+              "bestaetigbar": false,
+              "eingabe": null,
+              "ersparnis": null,
+              "ersparnis_text": "",
+              "im_jahr": {
+                "betrag": {
+                  "cent": 223680,
+                  "negativ": false,
+                  "text": "2.236,80 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 223680,
+                      "negativ": false,
+                      "text": "2.236,80 €"
+                    },
+                    "text": "186,40 € × 12"
+                  }
+                ],
+                "schluessel": "vertrag_im_jahr:4",
+                "titel": "Hausrat und Haftpflicht im Jahr"
+              },
+              "im_vergleich": true,
+              "kondition_id": null,
+              "kuendigungsfrist": "3 Monate zum Ablauf",
+              "leistung": "Hausrat bis 65.000 €, Haftpflicht bis 10 Mio. €",
+              "quelle_adresse": "",
+              "selbstbehalt": "150,00 €",
+              "status": {
+                "text": "läuft",
+                "ton": "neutral"
+              },
+              "titel": "Eigener Vertrag · Versicherung Muster AG",
+              "vergleichbar": true
+            },
+            {
+              "art": "angebot",
+              "ausschluesse": "Elementarschäden",
+              "beitrag": "2.064,00 € im Jahr",
+              "beleg": "Quelle: Angebot per E-Mail · abgerufen 18.11.2026 · gültig bis 18.12.2026",
+              "bestaetigbar": true,
+              "eingabe": {
+                "abgerufen": "18.11.2026",
+                "anbieter": "Versicherung Nordlicht",
+                "art": "tarif",
+                "ausschluesse": "Elementarschäden",
+                "beitrag": "2.064,00",
+                "betrag_bis": "",
+                "betrag_von": "",
+                "bezeichnung": "Kombi Plus",
+                "gueltig_bis": "18.12.2026",
+                "id": 1,
+                "kuendigungsfrist": "3 Monate zum Ablauf",
+                "laufzeit_bis": "",
+                "laufzeit_von": "",
+                "leistung": "Hausrat bis 65.000 €, Haftpflicht bis 10 Mio. €, Fahrraddiebstahl bis 1.000 €",
+                "notiz": "",
+                "quelle": "Angebot per E-Mail",
+                "quelle_adresse": "www.versicherung-nordlicht.example/angebot",
+                "rhythmus": "jaehrlich",
+                "selbstbehalt": "150,00",
+                "vergleichbar": true,
+                "vertrag_id": 4,
+                "wechselkosten": "",
+                "zins_effektiv": "",
+                "zins_nominal": ""
+              },
+              "ersparnis": {
+                "betrag": {
+                  "cent": 17280,
+                  "negativ": false,
+                  "text": "172,80 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 223680,
+                      "negativ": false,
+                      "text": "2.236,80 €"
+                    },
+                    "text": "Hausrat und Haftpflicht im Jahr (eigener Vertrag)"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -206400,
+                      "negativ": true,
+                      "text": "−2.064,00 €"
+                    },
+                    "text": "Versicherung Nordlicht · Kombi Plus im Jahr"
+                  },
+                  {
+                    "betrag": {
+                      "cent": 0,
+                      "negativ": false,
+                      "text": "0,00 €"
+                    },
+                    "text": "Einmalige Kosten des Wechsels"
+                  }
+                ],
+                "schluessel": "angebot_ersparnis:1",
+                "titel": "Versicherung Nordlicht · Kombi Plus: Ersparnis im ersten Jahr",
+                "untertitel": "bei vergleichbarer Leistung, laut Bestätigung"
+              },
+              "ersparnis_text": "",
+              "im_jahr": {
+                "betrag": {
+                  "cent": 206400,
+                  "negativ": false,
+                  "text": "2.064,00 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 206400,
+                      "negativ": false,
+                      "text": "2.064,00 €"
+                    },
+                    "text": "2.064,00 € × 1"
+                  }
+                ],
+                "schluessel": "angebot_im_jahr:1",
+                "titel": "Versicherung Nordlicht · Kombi Plus im Jahr"
+              },
+              "im_vergleich": true,
+              "kondition_id": 1,
+              "kuendigungsfrist": "3 Monate zum Ablauf",
+              "leistung": "Hausrat bis 65.000 €, Haftpflicht bis 10 Mio. €, Fahrraddiebstahl bis 1.000 €",
+              "quelle_adresse": "www.versicherung-nordlicht.example/angebot",
+              "selbstbehalt": "150,00 €",
+              "status": {
+                "text": "gültig bis 18.12.2026",
+                "ton": "gut"
+              },
+              "titel": "Versicherung Nordlicht · Kombi Plus",
+              "vergleichbar": true
+            },
+            {
+              "art": "angebot",
+              "ausschluesse": "Fahrraddiebstahl, Elementarschäden, grobe Fahrlässigkeit",
+              "beitrag": "163,50 € je Monat",
+              "beleg": "Quelle: Vergleichsrechner (Ausdruck) · abgerufen 02.10.2026 · gültig bis 31.10.2026",
+              "bestaetigbar": false,
+              "eingabe": {
+                "abgerufen": "02.10.2026",
+                "anbieter": "Direktversicherung Beispiel",
+                "art": "tarif",
+                "ausschluesse": "Fahrraddiebstahl, Elementarschäden, grobe Fahrlässigkeit",
+                "beitrag": "163,50",
+                "betrag_bis": "",
+                "betrag_von": "",
+                "bezeichnung": "Basis",
+                "gueltig_bis": "31.10.2026",
+                "id": 2,
+                "kuendigungsfrist": "1 Monat zum Ablauf",
+                "laufzeit_bis": "",
+                "laufzeit_von": "",
+                "leistung": "Hausrat bis 50.000 €, Haftpflicht bis 5 Mio. €",
+                "notiz": "",
+                "quelle": "Vergleichsrechner (Ausdruck)",
+                "quelle_adresse": "",
+                "rhythmus": "monatlich",
+                "selbstbehalt": "250,00",
+                "vergleichbar": false,
+                "vertrag_id": 4,
+                "wechselkosten": "",
+                "zins_effektiv": "",
+                "zins_nominal": ""
+              },
+              "ersparnis": null,
+              "ersparnis_text": "Veraltet seit 31.10.2026 – nicht mehr im Vergleich. Bitte ein neues Angebot einholen.",
+              "im_jahr": {
+                "betrag": {
+                  "cent": 196200,
+                  "negativ": false,
+                  "text": "1.962,00 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 196200,
+                      "negativ": false,
+                      "text": "1.962,00 €"
+                    },
+                    "text": "163,50 € × 12"
+                  }
+                ],
+                "schluessel": "angebot_im_jahr:2",
+                "titel": "Direktversicherung Beispiel · Basis im Jahr"
+              },
+              "im_vergleich": false,
+              "kondition_id": 2,
+              "kuendigungsfrist": "1 Monat zum Ablauf",
+              "leistung": "Hausrat bis 50.000 €, Haftpflicht bis 5 Mio. €",
+              "quelle_adresse": "",
+              "selbstbehalt": "250,00 €",
+              "status": {
+                "text": "veraltet",
+                "ton": "achtung"
+              },
+              "titel": "Direktversicherung Beispiel · Basis",
+              "vergleichbar": false
+            }
+          ],
+          "unter": "Versicherung Muster AG · 186,40 € je Monat",
+          "vertrag_id": 4
+        }
+      ],
+      "versicherungen_wahl": [
+        {
+          "id": 4,
+          "name": "Hausrat und Haftpflicht"
+        },
+        {
+          "id": 3,
+          "name": "Kfz-Versicherung"
+        }
+      ]
     }
   },
   "vorschau_ansicht": {

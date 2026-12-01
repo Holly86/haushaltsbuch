@@ -622,7 +622,22 @@ pub const DEFINITIONEN: &[Definition] = &[
         art: Art::Zahl("Tage"),
     },
     // ── Schritt 4: T2 Verträge, Versicherungen, Markt ──
-
+    Definition {
+        schluessel: "markt.bald_tage",
+        titel: "Markt: Hinweis vor Ablauf",
+        hinweis: "So viele Tage vor „gültig bis“ wird ein Angebot oder eine Marktkondition als bald ablaufend markiert. Nach Ablauf gilt der Eintrag als veraltet und wird nicht mehr verglichen.",
+        standard: "14",
+        geheim: false,
+        art: Art::Zahl("Tage"),
+    },
+    Definition {
+        schluessel: "massnahmen.wirkung_ab_zahlungen",
+        titel: "Wirkung messen: ab so vielen Abbuchungen",
+        hinweis: "Erst ab so vielen gebuchten Abbuchungen seit der Umsetzung nennt das Programm eine realisierte Ersparnis. Davor heißt es „noch zu früh“.",
+        standard: "2",
+        geheim: false,
+        art: Art::Zahl("Abbuchungen"),
+    },
     // ── T3 KI erklärt, Rückgängig ──
 
     // ── T4 Fremdwährung, Bank, Suche ──
