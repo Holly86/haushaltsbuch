@@ -90,6 +90,7 @@ pub fn aufgaben_aktualisieren(h: &Haushalt, heute: Tag) -> Ergebnis<()> {
     // Schritt 3
     crate::steuermappe::aufgaben_aktualisieren(h, heute)?;
     crate::paperless::aufgaben_aktualisieren(h, heute)?;
+    crate::ordner::aufgaben_aktualisieren(h, heute)?;
     crate::psd2::aufgaben_aktualisieren(h, heute)?;
     crate::nebenkosten::aufgaben_aktualisieren(h, heute)?;
     crate::betrieb::aufgaben_aktualisieren(h, heute)?; // ruft auch die Übergabe
@@ -273,6 +274,8 @@ fn etikett(a: &Aufgabe) -> (&'static str, &'static str) {
         "steuermappe.jahr" => ("Steuermappe", "neutral"),
         "bankabruf.saldo" => ("Kontostand", "neutral"),
         "paperless.nicht_erreichbar" => ("Paperless", "neutral"),
+        "ordner.nicht_erreichbar" => ("Ordner", "neutral"),
+        "energie.foto" => ("Zählerfoto", "info"),
         "psd2.zustimmung_ablauf" => ("Bankzugang", "neutral"),
         "nebenkosten.einwand" => ("Einwand", "neutral"),
         "betrieb.forderung_ueberfaellig" => ("Forderung", "neutral"),
@@ -299,6 +302,7 @@ fn sprung(a: &Aufgabe) -> Option<Sprung> {
         ("kategorien.ohne_kategorie", _) => {
             Some(ziel("Buchungen zuordnen", "geld", Some("buchungen"), None))
         }
+        ("ordner.nicht_erreichbar", _) => Some(ziel("Zum Ordner", "ki", Some("ordner"), None)),
         ("paperless.nicht_erreichbar", _) => {
             Some(ziel("Zu Paperless", "ki", Some("paperless"), None))
         }

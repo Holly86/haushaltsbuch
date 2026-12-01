@@ -167,6 +167,7 @@ fn jede_einstellung_hat_genau_einen_ort() {
             "Einstellungen › Daten und Sicherung",
             "KI und Automatik",
             "KI und Automatik › Paperless",
+            "KI und Automatik › Ordner",
             "Besitz › Nebenkosten",
         ]
     );

@@ -172,6 +172,7 @@ pub fn berechnung(h: &Haushalt) -> Ergebnis<BerechnungAnsicht> {
         Ort::DatenUndSicherung,
         Ort::Ki,
         Ort::Paperless,
+        Ort::Ordner,
         Ort::Nebenkosten,
     ];
     let mut anderswo = Vec::new();

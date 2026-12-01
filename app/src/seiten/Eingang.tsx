@@ -5,6 +5,7 @@ import { datenGeaendert, useAnsicht } from '../ansicht';
 import { aufrufen, fehlertext } from '../api';
 import { dateienWaehlen } from '../eingang/meldungen';
 import { Abruf } from '../bankabruf/Abruf';
+import { OrdnerStand } from '../ordner/OrdnerStand';
 import { PaperlessStand } from '../paperless/PaperlessStand';
 import { ImportZuordnung } from '../teile/ImportZuordnung';
 import type { DokumentZeile, EingangRueckfrage } from '../vertrag/eingang';
@@ -71,6 +72,7 @@ export function Eingang() {
       {/* Schritt 3: Bankabruf (S3) und Paperless (S4); zeigen nichts, solange nicht fertig. */}
       <Abruf />
       <PaperlessStand />
+      <OrdnerStand />
 
       {daten && (
         <section className="karte" aria-label="Dokumente">

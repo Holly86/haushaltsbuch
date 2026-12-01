@@ -158,6 +158,8 @@ fn medientyp(inhalt: &[u8], dateiname: &str) -> &'static str {
         "image/png"
     } else if klein.ends_with(".csv") {
         "text/csv"
+    } else if klein.ends_with(".xlsx") {
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     } else if klein.ends_with(".xml") {
         "application/xml"
     } else if klein.ends_with(".txt") {
@@ -1170,7 +1172,7 @@ pub fn ansicht(h: &Haushalt) -> Ergebnis<EingangAnsicht> {
         let rueckfragen: Vec<Rueckfrage> = offene
             .iter()
             .filter(|a| {
-                a.art.starts_with("eingang.")
+                (a.art.starts_with("eingang.") || a.art == crate::energie::ART_FOTO)
                     && a.bezug
                         .as_ref()
                         .is_some_and(|b| b.art == "dokument" && b.id == id)

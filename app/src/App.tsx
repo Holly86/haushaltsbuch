@@ -44,6 +44,7 @@ export function App() {
     let abmelden: (() => void) | undefined;
     let beendet = false;
     let abmeldenPaperless: (() => void) | undefined;
+    let abmeldenOrdner: (() => void) | undefined;
     void import('@tauri-apps/api/event').then(({ listen }) => {
       void listen<string>('haushalt-geschlossen', (ereignis) => {
         setMeldung(ereignis.payload);
@@ -57,11 +58,17 @@ export function App() {
         if (beendet) weg();
         else abmeldenPaperless = weg;
       });
+      // Ebenso, wenn aus dem beobachteten Ordner etwas in den Eingang kam.
+      void listen('ordner-abgeholt', () => datenGeaendert()).then((weg) => {
+        if (beendet) weg();
+        else abmeldenOrdner = weg;
+      });
     });
     return () => {
       beendet = true;
       abmelden?.();
       abmeldenPaperless?.();
+      abmeldenOrdner?.();
     };
   }, [zustandHolen]);
 

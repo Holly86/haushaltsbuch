@@ -10,6 +10,7 @@ import { kiZustandGeaendert } from '../ki/erklaerenZustand';
 import { Protokoll } from '../ki/Protokoll';
 import { Schritte } from '../ki/Schritte';
 import '../ki/ki.css';
+import { OrdnerEinstellungen, VERFUEGBAR as ORDNER_DA } from '../ordner/OrdnerEinstellungen';
 import { PaperlessEinstellungen, VERFUEGBAR as PAPERLESS_DA } from '../paperless/PaperlessEinstellungen';
 import { Reiter } from '../teile/Reiter';
 import type { KiAnsicht } from '../vertrag/ki';
@@ -18,7 +19,8 @@ import type { KiAnsicht } from '../vertrag/ki';
 export const VERFUEGBAR = true;
 
 // Schritt 3: Reiter Paperless (S4), sobald er Inhalt hat.
-const NAMEN = ['Automatik und Datenschutz', 'Anbindung und Kosten', 'Protokoll', ...(PAPERLESS_DA ? ['Paperless'] : [])];
+const NAMEN = ['Automatik und Datenschutz', 'Anbindung und Kosten', 'Protokoll', ...(PAPERLESS_DA ? ['Paperless'] : []),
+  ...(ORDNER_DA ? ['Ordner'] : [])];
 
 /** Was die Reiter gemeinsam brauchen: die Ansicht und ein Weg, sie zu ändern. */
 export interface KiTeil {
@@ -96,6 +98,7 @@ export function Ki() {
                 </>
               );
             if (reiter === 'Paperless') return <PaperlessEinstellungen />;
+            if (reiter === 'Ordner') return <OrdnerEinstellungen />;
             return <Automatik {...teil} />;
           })()}
         </>

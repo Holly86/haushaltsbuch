@@ -4,38 +4,16 @@ import { oeffneSeite } from './hilfen';
 // U3 · Beobachteter Ordner. Daten: Beispielhaushalt aus dem Kern (vorschau-daten.json).
 // Im Browser wird nie ein Ordner gelesen: Das Beobachten wird nur nachgespielt.
 //
-// Einbindung: Die Teile gehören in seiten/Ki.tsx (Reiter „Ordner“) und seiten/Eingang.tsx (Zeile
-// unter Paperless). Solange das noch nicht geschehen ist, hängt der Test sie über
-// ordner-probe.tsx selbst an dieselbe Stelle; ist es geschehen, benutzt er sie dort.
+// Die Teile stehen in seiten/Ki.tsx (Reiter „Ordner“) und seiten/Eingang.tsx (Zeile unter Paperless).
 
 const BEISPIEL_ORDNER = 'C:\\Users\\Lena\\OneDrive\\Bilder\\Eigene Aufnahmen';
-
-async function probeLaden(page: Page) {
-  await page.addScriptTag({ type: 'module', url: '/tests/ui/ordner-probe.tsx' });
-  await page.waitForFunction(() => typeof window.ordnerProbe === 'function');
-}
 
 /** Öffnet KI und Automatik › Ordner. `angaben` z. B. `&ordner=ein`. */
 async function oeffneOrdner(page: Page, angaben = '') {
   await oeffneSeite(page, `ki&reiter=ordner${angaben}`);
   const reiter = page.getByRole('tab', { name: 'Ordner', exact: true });
   await page.locator('.ki-reiter').waitFor();
-  if ((await reiter.count()) === 0) {
-    await probeLaden(page);
-    await page.evaluate(() => {
-      const leiste = document.querySelector('.ki-reiter');
-      if (!leiste?.parentElement) throw new Error('Reiterleiste fehlt');
-      // Der Inhalt des gezeigten Reiters weicht dem Teil „Ordner“.
-      let danach = leiste.nextElementSibling as HTMLElement | null;
-      while (danach) {
-        danach.style.display = 'none';
-        danach = danach.nextElementSibling as HTMLElement | null;
-      }
-      const platz = document.createElement('div');
-      leiste.parentElement.append(platz);
-      window.ordnerProbe?.('einstellungen', platz);
-    });
-  }
+  await expect(reiter).toHaveAttribute('aria-selected', 'true');
   await page.locator('[data-ordner-zustand]').waitFor();
 }
 
@@ -44,25 +22,7 @@ async function oeffneEingang(page: Page, angaben = '&ordner=ein') {
   await oeffneSeite(page, `eingang${angaben}`);
   const dokumente = page.locator('section[aria-label="Dokumente"]');
   await dokumente.waitFor();
-  const eingebunden = await page
-    .locator('[data-ordner-zeile]')
-    .waitFor({ timeout: 1500 })
-    .then(
-      () => true,
-      () => false,
-    );
-  if (!eingebunden && angaben.includes('ordner=ein')) {
-    await probeLaden(page);
-    await page.evaluate(() => {
-      const liste = document.querySelector('section[aria-label="Dokumente"]');
-      if (!liste?.parentElement) throw new Error('Dokumentliste fehlt');
-      const platz = document.createElement('div');
-      platz.style.display = 'contents';
-      liste.before(platz);
-      window.ordnerProbe?.('stand', platz);
-    });
-    await page.locator('[data-ordner-zeile]').waitFor();
-  }
+  if (angaben.includes('ordner=ein')) await page.locator('[data-ordner-zeile]').waitFor();
 }
 
 async function ohneUeberlauf(page: Page, was: string) {
