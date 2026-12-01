@@ -79,6 +79,8 @@ pub enum Ort {
     Ki,
     /// KI und Automatik › Paperless.
     Paperless,
+    /// KI und Automatik › Ordner (U3: beobachteter Ordner).
+    Ordner,
     /// Besitz › Nebenkosten.
     Nebenkosten,
 }
@@ -91,6 +93,7 @@ pub const ORTE: &[(&str, Ort)] = &[
     ("notfall.", Ort::DatenUndSicherung),
     ("ki.", Ort::Ki),
     ("paperless.", Ort::Paperless),
+    ("ordner.", Ort::Ordner),
     ("psd2.", Ort::Bankzugang),
     ("fints.produktnummer", Ort::Bankzugang),
     ("kategorien.", Ort::KategorienUndRegeln),
@@ -147,6 +150,7 @@ impl Ort {
             Ort::DatenUndSicherung => "Einstellungen › Daten und Sicherung".into(),
             Ort::Ki => "KI und Automatik".into(),
             Ort::Paperless => "KI und Automatik › Paperless".into(),
+            Ort::Ordner => "KI und Automatik › Ordner".into(),
             Ort::Nebenkosten => "Besitz › Nebenkosten".into(),
         }
     }
@@ -161,6 +165,7 @@ impl Ort {
             Ort::DatenUndSicherung => ("einstellungen", Some("daten-und-sicherung")),
             Ort::Ki => ("ki", None),
             Ort::Paperless => ("ki", Some("paperless")),
+            Ort::Ordner => ("ki", Some("ordner")),
             Ort::Nebenkosten => ("besitz", Some("nebenkosten")),
         }
     }

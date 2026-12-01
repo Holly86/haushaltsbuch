@@ -1,0 +1,109 @@
+/* U3 · Beobachteter Ordner. Nur Klassen dieses Teils; alles Allgemeine steht in stil/oberflaeche.css. */
+
+.od-felder {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.od-felder .feld small,
+.od-klein {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-leise);
+}
+
+.od-abschnitt {
+  padding: 14px 18px;
+  border-top: 1px solid var(--rand-innen);
+}
+
+.od-zeile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.od-zeile .eingabe {
+  flex: 1 1 220px;
+  width: auto;
+  min-width: 0;
+}
+
+.od-paar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.od-stand {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Zuletzt gelesen */
+.od-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.od-eintrag {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  padding: 10px 18px;
+  border-top: 1px solid var(--rand-innen);
+  font-size: 13px;
+}
+
+.od-eintrag__name {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.od-eintrag__wann {
+  font-size: 12px;
+  color: var(--text-leise);
+  white-space: nowrap;
+}
+
+.od-eintrag__ergebnis {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  color: var(--text-leise);
+  overflow-wrap: anywhere;
+}
+
+.od-eintrag__ergebnis--achtung {
+  color: var(--achtung);
+}
+
+/* Zeile im Eingang */
+.od-eingang {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 12px 18px;
+}
+
+.od-eingang__titel {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.od-eingang__text {
+  flex: 1 1 280px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-leise);
+  overflow-wrap: anywhere;
+}
+
+.od-eingang__meldung {
+  flex: 1 1 100%;
+}

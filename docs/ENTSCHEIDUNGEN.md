@@ -26,6 +26,19 @@ Getroffene Festlegungen mit Grund. Neue Einträge oben.
 - **KI** (`energie/foto_ki.rs`): nur wenn eingeschaltet und mehrere wählbare Stände gelesen wurden. Sie wählt einen der lokal gelesenen Stände; gilt nur, wenn er wörtlich im Text steht. Immer nur Vorschlag (erste Antwort „… (Vorschlag der KI)“), nie automatisch. Gesendet wird der geschwärzte Text (wie bei den anderen Aktionen), nicht das Bild. Ohne Eintrag in `ki/schwellen.rs` läuft sie ohne eigene Schwelle (wie „Marktkondition aus Text lesen“).
 - **Foto ansehen im Panel**: Bild als data-URL (JPEG/PNG bis 20 MB, die Sicherheitsregeln des Fensters erlauben `data:` für Bilder); sonst „Original öffnen“.
 
+## Schritt 5 · U3 Beobachteter Ordner (01.12.2026)
+
+- **Ein Ordner, eigener Ort „KI und Automatik › Ordner“** (neuer `Ort::Ordner`, Sprung `ki` / `ordner`), neben Paperless: beides sind Wege, auf denen Dokumente von selbst in den Eingang kommen, aber mit je eigenen Angaben. Standard: aus.
+- **„Neu“ richtet sich nach der Änderungszeit der Datei** (ab dem Zeitpunkt des Einschaltens, mit 2 Sekunden Spielraum für Laufwerke, die Zeiten runden). Die Erstellzeit zählt bewusst nicht: Synchronisiert ein Cloud-Speicher einen ganzen Ordner neu, käme sonst alles Alte in den Eingang. Wer eine alte Datei mit altem Datum hineinkopiert, nutzt „Auch vorhandene übernehmen“.
+- **„Auch vorhandene übernehmen“ gilt einmalig**: Der Wunsch wird vorgemerkt, die nächsten Blicke nehmen alles Passende mit (in Durchgängen zu 20 Dateien / 120 MB), danach gilt wieder nur Neues. Vorher eine Rückfrage in der Mitte.
+- **Je Fassung einmal:** vermerkt wird Ordner + Pfad darin + Größe + Änderungszeit (Nanosekunden) + Prüfsumme in `ordner_datei`. Neue Zeit, gleicher Inhalt = „unverändert“ (nichts kommt doppelt); anderer Inhalt = neue Fassung. Gleicher Inhalt unter anderem Namen erkennt der Eingang selbst („schon da“).
+- **Noch geschrieben wird eine Datei**, wenn sich Größe oder Änderungszeit zwischen zwei Blicken (im Programm 2 Sekunden Abstand) oder während des Lesens bewegt, wenn sie leer ist oder sich nicht öffnen lässt – sie folgt beim nächsten Blick, ohne Vermerk. Grenze: Legt ein Programm die volle Größe sofort an und schreibt länger als 2 Sekunden nichts, kann eine halbe Datei ankommen; die fertige kommt dann als neue Fassung nach.
+- **Dateitypen** nach Endung: PDF, JPG/JPEG, PNG, CSV, XLSX, XML, TXT (was der Eingang lesen kann). Anderes, versteckte Dateien (Punkt am Anfang) und Zwischendateien (`~…`) bleiben unbeachtet und unvermerkt. Über 50 MB: einmal als „nicht aufgenommen“ vermerkt. Verknüpfungen wird nicht gefolgt; Unterordner höchstens 8 Ebenen tief.
+- **Nur lesen:** Alle Zugriffe auf den Ordner stehen in `ordner/blick.rs` (auflisten, Größe/Zeit fragen, zum Lesen öffnen). Ein Test vergleicht Dateiliste, Größen, Änderungszeiten und Inhalte vorher und nachher.
+- **Ordner nicht erreichbar** (Netzlaufwerk aus, umbenannt) ist kein Fehler: Stand „nicht erreichbar, zuletzt erreicht am …“, Aufgabe erst nach `ordner.melden_nach_tagen` (Standard 3, Stichtag zählt mit), mit der Antwort „Beobachten ausschalten“. Beim Speichern des Pfads wird das Dateisystem nicht gefragt (ein Netzlaufwerk kann hängen) – geprüft wird nur die Schreibweise (voller Pfad).
+- **Anderer Ordner gewählt = neu beginnen** (auch dort nur, was ab dann dazukommt); die Vermerke des alten Ordners bleiben stehen.
+- **Der Beispielhaushalt liest nie einen Ordner dieses Rechners** – weder von selbst noch über „Jetzt nachsehen“ (anders als bei Paperless gäbe es sonst echte Dateien im Beispiel).
+
 ## Schritt 5 · AP0 Fundament (01.12.2026)
 
 - **Zwei Geräte gleichzeitig: bleibt bei der Sperre** (ein PC schreibt, ein zweiter sieht an oder übernimmt) – vom Nutzer am 01.12.2026 bestätigt. Keine Datenbank auf dem NAS.
