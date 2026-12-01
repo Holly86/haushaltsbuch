@@ -13,7 +13,7 @@ use kern::buchungen::{self, KontoArt, NeuesKonto, Zugang};
 use kern::kategorien::aufteilen::{self, TeilEingabe};
 use kern::plan::ruecklagen;
 use kern::plan::{self, NeuerPlanposten, Rhythmus, Richtung};
-use kern::{Cent, Haushalt, aufgaben, einstellungen, prognose, steuern};
+use kern::{Cent, Haushalt, aufgaben, einstellungen, prognose, steuern, uebergabe};
 use time::macros::date;
 
 const HEUTE: time::Date = date!(2026 - 11 - 30);
@@ -1108,4 +1108,289 @@ fn ueberfaellige_forderung_und_faellige_steuer_in_zu_erledigen() {
         .filter(|a| a.starts_with("betrieb."))
         .collect();
     assert_eq!(arten, vec![betrieb::AUFGABE_STEUER.to_string()]);
+}
+
+// ── Übergabe an WISO ─────────────────────────────────────────────────────────
+
+fn bar_ausgabe(h: &Haushalt, betrieb_id: i64, was: &str, am: &str, betrag: &str) -> i64 {
+    journal::posten_speichern(
+        h,
+        &PostenEingabe {
+            betrieb_id,
+            art: "ausgabe".into(),
+            zeile: "arbeitsmittel".into(),
+            text: was.into(),
+            zahlungsdatum: am.into(),
+            betrag: betrag.into(),
+            ..PostenEingabe::default()
+        },
+    )
+    .unwrap()
+}
+
+#[test]
+fn uebergabe_jahresstand_pruefsumme_und_nachtrag_mit_differenzliste() {
+    let t = haushalt();
+    let bid = betrieb(&t.h, "Grafikdesign", vec![]);
+    bar_ausgabe(&t.h, bid, "Papier", "03.11.2026", "20,00");
+    // Derselbe Inhalt ergibt dieselbe Prüfsumme.
+    let a = uebergabe::paket(&t.h, 2026, HEUTE).unwrap();
+    let b = uebergabe::paket(&t.h, 2026, HEUTE).unwrap();
+    assert_eq!(
+        uebergabe::pruefsumme(2026, &a.inhalt),
+        uebergabe::pruefsumme(2026, &b.inhalt)
+    );
+    assert_eq!(uebergabe::pruefsumme(2026, &a.inhalt).len(), 64);
+    let vorher = uebergabe::ansicht(&t.h, Some(2026), HEUTE).unwrap();
+    assert_eq!(vorher.fassung_text, "Noch nicht bestätigt");
+    assert!(vorher.bestaetigen_moeglich);
+
+    assert_eq!(uebergabe::bestaetigen(&t.h, 2026, HEUTE).unwrap(), 1);
+    // Ohne Änderung entsteht keine zweite Fassung.
+    assert_eq!(uebergabe::bestaetigen(&t.h, 2026, HEUTE).unwrap(), 1);
+    let bestaetigt = uebergabe::ansicht(&t.h, Some(2026), HEUTE).unwrap();
+    assert_eq!(
+        bestaetigt.fassung_text,
+        "Fassung 1 vom 30.11.2026 · seitdem unverändert"
+    );
+    assert!(!bestaetigt.bestaetigen_moeglich);
+    assert_eq!(bestaetigt.pruefsumme, vorher.pruefsumme);
+    uebergabe::aufgaben_aktualisieren(&t.h, HEUTE).unwrap();
+    assert!(aufgaben::offene(&t.h).unwrap().is_empty());
+
+    // Nachtrag: eine weitere Ausgabe.
+    bar_ausgabe(&t.h, bid, "Toner", "20.11.2026", "35,50");
+    let nachtrag = uebergabe::ansicht(&t.h, Some(2026), HEUTE).unwrap();
+    assert_eq!(
+        nachtrag.fassung_text,
+        "Fassung 1 vom 30.11.2026 · seitdem 2 Änderungen"
+    );
+    assert_ne!(nachtrag.pruefsumme, vorher.pruefsumme);
+    let d = &nachtrag.differenzen;
+    assert_eq!(d.len(), 2);
+    let neu = d.iter().find(|x| x.art == "neu").unwrap();
+    assert!(neu.text.contains("Toner"), "{}", neu.text);
+    assert_eq!(neu.jetzt.as_ref().unwrap().text, "−35,50 €");
+    let geaendert = d.iter().find(|x| x.art == "geaendert").unwrap();
+    assert_eq!(geaendert.vorher.as_ref().unwrap().text, "20,00 €");
+    assert_eq!(geaendert.jetzt.as_ref().unwrap().text, "55,50 €");
+    uebergabe::aufgaben_aktualisieren(&t.h, HEUTE).unwrap();
+    let offen = aufgaben::offene(&t.h).unwrap();
+    assert_eq!(offen.len(), 1);
+    assert_eq!(offen[0].art, uebergabe::AUFGABE_NACHTRAG);
+
+    assert_eq!(uebergabe::bestaetigen(&t.h, 2026, HEUTE).unwrap(), 2);
+    assert!(aufgaben::offene(&t.h).unwrap().is_empty());
+    let fassungen = uebergabe::fassungen(&t.h, 2026).unwrap();
+    assert_eq!(fassungen.len(), 2);
+    // Die Differenz zwischen den Fassungen lässt sich jederzeit wieder herleiten.
+    assert_eq!(
+        uebergabe::differenzen(&fassungen[0].inhalt, &fassungen[1].inhalt).len(),
+        2
+    );
+    // Ein leeres Jahr lässt sich nicht bestätigen.
+    assert!(uebergabe::bestaetigen(&t.h, 2024, HEUTE).is_err());
+}
+
+#[test]
+fn uebergabe_status_gilt_nur_fuer_den_betrag_bei_dem_er_gesetzt_wurde() {
+    let t = haushalt();
+    let bid = betrieb(&t.h, "Grafikdesign", vec![]);
+    bar_ausgabe(&t.h, bid, "Papier", "03.11.2026", "20,00");
+    let key = format!("betrieb:{bid}:zeile:arbeitsmittel");
+    let status = |h: &Haushalt| {
+        let a = uebergabe::ansicht(h, Some(2026), HEUTE).unwrap();
+        let p = a
+            .abschnitte
+            .iter()
+            .flat_map(|x| x.posten.iter())
+            .find(|p| p.schluessel == key)
+            .unwrap()
+            .clone();
+        (p.status, p.status_text, a.zusammenfassung)
+    };
+    assert_eq!(status(&t.h).0, uebergabe::Status::Offen);
+    uebergabe::status_setzen(&t.h, 2026, &key, uebergabe::Status::InWiso, HEUTE).unwrap();
+    let (s, text, summe) = status(&t.h);
+    assert_eq!(
+        (s, text.as_str()),
+        (uebergabe::Status::InWiso, "in WISO vorhanden")
+    );
+    assert_eq!(
+        summe,
+        "1 Posten · 0 offen · 1 in WISO vorhanden · 0 abgeglichen"
+    );
+    uebergabe::status_setzen(&t.h, 2026, &key, uebergabe::Status::Abgeglichen, HEUTE).unwrap();
+    assert_eq!(status(&t.h).0, uebergabe::Status::Abgeglichen);
+    // Der Posten ändert sich: wieder offen, mit Hinweis.
+    bar_ausgabe(&t.h, bid, "Toner", "20.11.2026", "35,50");
+    let (s, text, _) = status(&t.h);
+    assert_eq!(s, uebergabe::Status::Offen);
+    assert_eq!(text, "offen – geändert, war „abgeglichen“ mit 20,00 €");
+    assert!(
+        uebergabe::status_setzen(
+            &t.h,
+            2026,
+            "gibt:es:nicht",
+            uebergabe::Status::InWiso,
+            HEUTE
+        )
+        .is_err()
+    );
+}
+
+#[test]
+fn uebergabe_export_als_zip_mit_csv() {
+    use std::io::Read;
+    let t = haushalt();
+    let bid = betrieb(&t.h, "Grafikdesign", vec![]);
+    bar_ausgabe(&t.h, bid, "Rechner; gebraucht", "03.11.2026", "1.234,56");
+    let (name, inhalt) = uebergabe::zip_erstellen(&t.h, 2026, HEUTE).unwrap();
+    assert_eq!(name, "Uebergabe-WISO-2026.zip");
+    // Derselbe Stand ergibt dieselbe Datei.
+    assert_eq!(
+        uebergabe::zip_erstellen(&t.h, 2026, HEUTE).unwrap().1,
+        inhalt
+    );
+    let mut archiv = zip::ZipArchive::new(std::io::Cursor::new(inhalt)).unwrap();
+    let namen: Vec<String> = archiv
+        .file_names()
+        .map(|n| n.unwrap().to_string())
+        .collect();
+    for erwartet in [
+        "00-uebersicht.csv",
+        "01-jahresstand.csv",
+        "privat-lena-erfassungsliste.csv",
+        "betrieb-grafikdesign-euer.csv",
+        "betrieb-grafikdesign-einzelposten.csv",
+        "betrieb-grafikdesign-journal.csv",
+        "betrieb-grafikdesign-anlagen.csv",
+        "betrieb-grafikdesign-belege.csv",
+        "LIESMICH.txt",
+    ] {
+        assert!(
+            namen.iter().any(|n| n == erwartet),
+            "{erwartet} fehlt in {namen:?}"
+        );
+    }
+    let mut roh = Vec::new();
+    archiv
+        .by_name("betrieb-grafikdesign-journal.csv")
+        .unwrap()
+        .read_to_end(&mut roh)
+        .unwrap();
+    assert_eq!(&roh[..3], &[0xEF, 0xBB, 0xBF], "UTF-8 mit BOM");
+    let text = String::from_utf8(roh[3..].to_vec()).unwrap();
+    let zeilen: Vec<&str> = text.split("\r\n").collect();
+    assert_eq!(
+        zeilen[0],
+        "Datum;Text;Art;Zeile der Anlage EÜR;Zahlweg;Beleg;Betrag"
+    );
+    // Semikolon im Text wird in Anführungszeichen gesetzt; Betrag ohne Tausenderpunkt.
+    assert_eq!(
+        zeilen[1],
+        "03.11.2026;\"Rechner; gebraucht\";Ausgabe;Arbeitsmittel, Bürobedarf, Software;bar;kein Beleg;-1234,56"
+    );
+    assert_eq!(uebergabe::csv_betrag(5), "0,05");
+    assert_eq!(uebergabe::csv_betrag(-123_456), "-1234,56");
+}
+
+// ── Beispielhaushalt ─────────────────────────────────────────────────────────
+
+#[test]
+fn beispielhaushalt_zwei_betriebe_mit_stimmigen_zahlen() {
+    let ordner = tempfile::tempdir().unwrap();
+    let h = kern::beispiel::anlegen(&ordner.path().join("b.hhb")).unwrap();
+    let heute = kern::beispiel::HEUTE;
+    let alle = betrieb::alle(&h).unwrap();
+    assert_eq!(
+        alle.iter().map(|b| b.name.as_str()).collect::<Vec<_>>(),
+        vec!["Grafikdesign", "Fotografie"]
+    );
+    let zahl = |a: &kern::betrieb::ansicht::BetriebeAnsicht, ende: &str| {
+        a.gewaehlt
+            .as_ref()
+            .unwrap()
+            .kennzahlen
+            .iter()
+            .find(|k| k.schluessel.ends_with(ende))
+            .unwrap_or_else(|| panic!("{ende} fehlt"))
+            .betrag
+            .text
+            .clone()
+    };
+    // Grafikdesign (Regelbesteuerung ab 01.07.2026).
+    let grafik = kern::betrieb::ansicht::betriebe(&h, heute, Some(alle[0].id), None).unwrap();
+    let g = grafik.gewaehlt.as_ref().unwrap();
+    assert_eq!(g.jahr, 2026);
+    assert_eq!(
+        g.ust_text,
+        "Regelbesteuerung (mit Umsatzsteuer) ab 01.07.2026, davor Kleinunternehmer"
+    );
+    assert_eq!(zahl(&grafik, ":einnahmen"), "200,00 €");
+    assert_eq!(zahl(&grafik, ":ausgaben"), "320,90 €");
+    assert_eq!(zahl(&grafik, ":gewinn"), "−120,90 €");
+    assert_eq!(zahl(&grafik, ":ust_zahllast"), "22,97 €");
+    assert_eq!(g.forderungen.len(), 2);
+    assert_eq!(g.forderungen_offen.betrag.text, "1.190,00 €");
+    assert_eq!(g.anlagen.len(), 1);
+    assert_eq!(g.anlagen[0].afa.betrag.text, "240,00 €");
+    assert_eq!(g.anlagen[0].buchwert.betrag.text, "1.200,00 €");
+    // Fotografie (Kleinunternehmer).
+    let foto = kern::betrieb::ansicht::betriebe(&h, heute, Some(alle[1].id), None).unwrap();
+    let f = foto.gewaehlt.as_ref().unwrap();
+    assert_eq!(f.ust_text, "Kleinunternehmer (ohne Umsatzsteuer)");
+    assert_eq!(zahl(&foto, ":einnahmen"), "350,00 €");
+    assert_eq!(zahl(&foto, ":ausgaben"), "614,26 €");
+    assert_eq!(zahl(&foto, ":gewinn"), "−264,26 €");
+    assert!(
+        f.kennzahlen
+            .iter()
+            .all(|k| !k.schluessel.ends_with(":ust_zahllast"))
+    );
+    // Jede Kennzahl: Rechenweg der EÜR-Summen geht auf; dieselbe Zahl hat überall denselben Wert.
+    for sicht in [g, f] {
+        for k in sicht.kennzahlen.iter().take(2) {
+            let weg: i64 = k.rechenweg.iter().map(|z| z.betrag.cent).sum();
+            assert_eq!(weg, k.betrag.cent, "{}", k.titel);
+        }
+        for z in &sicht.euer {
+            let einzel: i64 = z.posten.iter().map(|p| p.betrag.cent).sum();
+            assert_eq!(einzel, z.betrag.cent, "{}", z.text);
+        }
+    }
+    let paket = uebergabe::ansicht(&h, Some(2026), heute).unwrap();
+    for abschnitt in paket.abschnitte.iter().filter(|a| a.betrieb) {
+        let sicht = if abschnitt.titel.contains("Grafik") {
+            g
+        } else {
+            f
+        };
+        for p in &abschnitt.posten {
+            let zeile = sicht
+                .euer
+                .iter()
+                .find(|z| Some(&z.schluessel) == p.kennzahl.as_ref())
+                .unwrap();
+            assert_eq!(zeile.betrag, p.betrag);
+        }
+    }
+    // Privat: Platz für die Erfassungsliste der Steuermappe, noch ohne Zahlen.
+    let privat: Vec<_> = paket.abschnitte.iter().filter(|a| !a.betrieb).collect();
+    assert_eq!(privat.len(), 2);
+    assert!(
+        privat
+            .iter()
+            .all(|a| a.posten.is_empty() && a.hinweis.is_some())
+    );
+    assert_eq!(
+        paket.zusammenfassung,
+        "11 Posten · 9 offen · 1 in WISO vorhanden · 1 abgeglichen"
+    );
+    // Die Betriebe ändern die Vorschau des Haushalts nicht (kein eigenes Konto).
+    assert!(
+        betrieb::prognose_ereignisse(&h, heute, date!(2027 - 11 - 30))
+            .unwrap()
+            .is_empty()
+    );
 }
