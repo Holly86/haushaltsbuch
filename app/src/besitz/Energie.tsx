@@ -3,11 +3,16 @@
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from 'react';
 import { aufrufen } from '../api';
 import { useAnsicht } from '../ansicht';
+import { Abschnitt } from '../teile/Abschnitt';
+import { Dialog } from '../teile/Dialog';
+import { Hilfe } from '../teile/Hilfe';
+import { Kennzahl as KennzahlKachel } from '../teile/Kennzahl';
 import { Rechenweg } from '../teile/Rechenweg';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { BesitzWahl, TarifEingabe, ZaehlerEingabe, ZaehlerKarte } from '../vertrag/besitz';
 import { useAktion } from './aktion';
 import { FotoAblesen, FotoBeleg } from './EnergieFoto';
+import { FussSpeichern } from './Fuss';
 
 type Panel =
   | { art: 'zaehler'; eingabe: ZaehlerEingabe }
@@ -15,6 +20,7 @@ type Panel =
   // U2: „Foto ablesen“ beim Zähler und das Foto einer Ablesung
   | { art: 'foto'; zaehlerId: number }
   | { art: 'bild'; dokumentId: number; titel: string }
+  | { art: 'rechenweg'; zaehlerId: number }
   | null;
 
 const NEUER_ZAEHLER: ZaehlerEingabe = {
@@ -41,6 +47,8 @@ function Feld({ titel, children }: { titel: string; children: (id: string) => Re
 export function Energie({ startId }: { startId: number | null }) {
   const { daten, fehler } = useAnsicht('energie_ansicht');
   const [panel, setPanel] = useState<Panel>(null);
+  const formId = useId();
+  const schliessen = () => setPanel(null);
 
   // Sprung auf einen Zähler (?id=…): dorthin scrollen.
   useEffect(() => {
@@ -60,10 +68,13 @@ export function Energie({ startId }: { startId: number | null }) {
         <>
           {!daten.nur_lesen && (
             <div className="bz-leiste">
-              <span className="klein leise">{daten.grenze}</span>
+              <span className="karte__hinweis">
+                Zähler anklicken klappt ihn auf.{' '}
+                <Hilfe titel="Hinweis in „Zu erledigen“">{daten.grenze}</Hilfe>
+              </span>
               <button
                 type="button"
-                className="knopf bz-leiste__rechts"
+                className="knopf knopf--haupt bz-leiste__rechts"
                 onClick={() => setPanel({ art: 'zaehler', eingabe: NEUER_ZAEHLER })}
               >
                 + Zähler anlegen
@@ -71,16 +82,18 @@ export function Energie({ startId }: { startId: number | null }) {
             </div>
           )}
           <div className="spalten">
-            <div className="spalten__breit" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div className="spalten__breit bz-zaehlerliste">
               {daten.zaehler.length === 0 && (
                 <section className="karte">
                   <p className="karte__leer">{daten.leer}</p>
                 </section>
               )}
-              {daten.zaehler.map((z) => (
+              {daten.zaehler.map((z, nummer) => (
                 <Zaehler
                   key={z.id}
                   z={z}
+                  offen={startId !== null ? startId === z.id : nummer === 0}
+                  onRechenweg={() => setPanel({ art: 'rechenweg', zaehlerId: z.id })}
                   nurLesen={daten.nur_lesen}
                   onAendern={() => setPanel({ art: 'zaehler', eingabe: z.eingabe })}
                   onTarif={() => setPanel({ art: 'tarif', eingabe: z.tarif_eingabe, name: z.titel })}
@@ -94,16 +107,46 @@ export function Energie({ startId }: { startId: number | null }) {
             {panel?.art === 'zaehler' && (
               <Seitenpanel
                 titel={panel.eingabe.id === null ? 'Zähler anlegen' : 'Zähler ändern'}
-                onSchliessen={() => setPanel(null)}
+                onSchliessen={schliessen}
+                fuss={<FussSpeichern formId={formId} onAbbrechen={schliessen} />}
               >
-                <ZaehlerFormular start={panel.eingabe} arten={daten.arten} onFertig={() => setPanel(null)} />
+                <ZaehlerFormular start={panel.eingabe} arten={daten.arten} formId={formId} onFertig={schliessen} />
               </Seitenpanel>
             )}
             {panel?.art === 'tarif' && (
-              <Seitenpanel titel={`Tarif · ${panel.name}`} onSchliessen={() => setPanel(null)}>
-                <TarifFormular start={panel.eingabe} onFertig={() => setPanel(null)} />
+              <Seitenpanel
+                titel={`Tarif · ${panel.name}`}
+                onSchliessen={schliessen}
+                fuss={<FussSpeichern formId={formId} onAbbrechen={schliessen} />}
+              >
+                <TarifFormular start={panel.eingabe} formId={formId} onFertig={schliessen} />
               </Seitenpanel>
             )}
+            {panel?.art === 'rechenweg' &&
+              (() => {
+                const z = daten.zaehler.find((x) => x.id === panel.zaehlerId);
+                const h = z?.hochrechnung;
+                return (
+                  z &&
+                  h && (
+                    <Dialog titel={h.titel} untertitel={z.titel} onSchliessen={schliessen} merkmale={{ 'data-seitenpanel': '' }}>
+                      <div className="seitenpanel__gross">
+                        <span className="kennzahl__titel">{h.untertitel ?? 'Ergebnis'}</span>
+                        <span className="kennzahl__wert zahl" data-kennzahl={h.schluessel}>
+                          {h.betrag.text}
+                        </span>
+                      </div>
+                      <h3 className="abschnitt-titel">Wie gerechnet?</h3>
+                      <Rechenweg zeilen={h.rechenweg} ergebnisTitel={h.titel} ergebnis={h.betrag} schluessel={h.schluessel} />
+                      <ul className="bz-annahmen" aria-label="Annahmen">
+                        {z.annahmen.map((a) => (
+                          <li key={a}>{a}</li>
+                        ))}
+                      </ul>
+                    </Dialog>
+                  )
+                );
+              })()}
             {panel?.art === 'foto' &&
               (() => {
                 const z = daten.zaehler.find((x) => x.id === panel.zaehlerId);
@@ -139,6 +182,8 @@ export function Energie({ startId }: { startId: number | null }) {
 
 function Zaehler({
   z,
+  offen,
+  onRechenweg,
   nurLesen,
   onAendern,
   onTarif,
@@ -146,6 +191,8 @@ function Zaehler({
   onBild,
 }: {
   z: ZaehlerKarte;
+  offen: boolean;
+  onRechenweg: () => void;
   nurLesen: boolean;
   onAendern: () => void;
   onTarif: () => void;
@@ -166,14 +213,25 @@ function Zaehler({
   };
 
   return (
-    <section className="karte" aria-label={z.titel} data-zaehler={z.id}>
-      <div className="karte__kopf">
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <h2 className="karte__titel">{z.titel}</h2>
-          <div className="klein leise">{z.unter}</div>
-        </div>
-        {!nurLesen && (
-          <div className="reihe">
+    <Abschnitt
+      titel={z.titel}
+      offen={offen}
+      merken={`energie.zaehler.${z.id}`}
+      status={z.bewertung && <span className={`pille pille--${z.bewertung.ton}`}>{z.bewertung.text}</span>}
+      kurz={z.hochrechnung?.untertitel ?? z.unter}
+      rechts={
+        z.hochrechnung ? (
+          <>
+            {z.hochrechnung.titel}{' '}
+            <span className="zahl" data-kennzahl={z.hochrechnung.schluessel}>
+              {z.hochrechnung.betrag.text}
+            </span>
+          </>
+        ) : undefined
+      }
+      aktionen={
+        !nurLesen && (
+          <>
             <button type="button" className="knopf knopf--klein" onClick={onFoto}>
               Foto ablesen
             </button>
@@ -183,33 +241,27 @@ function Zaehler({
             <button type="button" className="knopf knopf--klein" onClick={onAendern}>
               Zähler ändern
             </button>
-          </div>
-        )}
-      </div>
+          </>
+        )
+      }
+      merkmale={{ 'aria-label': z.titel, 'data-zaehler': String(z.id) }}
+    >
       <div className="bz-zaehler">
         <div className="bz-zaehler__teil">
           <p className="klein leise">{z.tarif}</p>
           <p className="klein leise" style={{ marginBottom: 12 }}>
             {z.zeitraum}
           </p>
+          <p className="klein leise">{z.unter}</p>
           {z.hochrechnung ? (
             <>
-              <div className="bz-kennzahl">
-                <span className="kennzahl__titel">{z.hochrechnung.titel}</span>
-                {z.bewertung && <span className={`pille pille--${z.bewertung.ton}`}>{z.bewertung.text}</span>}
-              </div>
-              <div className="kennzahl__wert zahl" data-kennzahl={z.hochrechnung.schluessel}>
-                {z.hochrechnung.betrag.text}
-              </div>
-              {z.hochrechnung.untertitel && <p className="klein leise">{z.hochrechnung.untertitel}</p>}
-              <h3 className="abschnitt-titel" style={{ paddingLeft: 0, paddingRight: 0 }}>
-                Wie gerechnet?
-              </h3>
-              <Rechenweg
-                zeilen={z.hochrechnung.rechenweg}
-                ergebnisTitel={z.hochrechnung.titel}
-                ergebnis={z.hochrechnung.betrag}
+              <KennzahlKachel
+                titel={z.hochrechnung.titel}
+                wert={z.hochrechnung.betrag}
                 schluessel={z.hochrechnung.schluessel}
+                untertitel={z.hochrechnung.untertitel}
+                marke={z.bewertung && <span className={`pille pille--${z.bewertung.ton}`}>{z.bewertung.text}</span>}
+                onRechenweg={onRechenweg}
               />
               <ul className="bz-annahmen" aria-label="Annahmen">
                 {z.annahmen.map((a) => (
@@ -294,11 +346,21 @@ function Zaehler({
           )}
         </div>
       </div>
-    </section>
+    </Abschnitt>
   );
 }
 
-function ZaehlerFormular({ start, arten, onFertig }: { start: ZaehlerEingabe; arten: BesitzWahl[]; onFertig: () => void }) {
+function ZaehlerFormular({
+  start,
+  arten,
+  formId,
+  onFertig,
+}: {
+  start: ZaehlerEingabe;
+  arten: BesitzWahl[];
+  formId: string;
+  onFertig: () => void;
+}) {
   const [e, setE] = useState(start);
   const aktion = useAktion();
   const setze = (teil: Partial<ZaehlerEingabe>) => setE((alt) => ({ ...alt, ...teil }));
@@ -307,7 +369,7 @@ function ZaehlerFormular({ start, arten, onFertig }: { start: ZaehlerEingabe; ar
     if (await aktion.ausfuehren(() => aufrufen('energie_zaehler_speichern', { eingabe: e }))) onFertig();
   };
   return (
-    <form className="bz-formular" onSubmit={(x) => void speichern(x)}>
+    <form id={formId} className="bz-formular" onSubmit={(x) => void speichern(x)}>
       <Feld titel="Art">
         {(id) => (
           <select id={id} className="auswahl" value={e.art} onChange={(x) => setze({ art: x.target.value, einheit: '' })}>
@@ -347,16 +409,11 @@ function ZaehlerFormular({ start, arten, onFertig }: { start: ZaehlerEingabe; ar
           {aktion.fehler}
         </div>
       )}
-      <div className="reihe">
-        <button type="submit" className="knopf knopf--dunkel" disabled={aktion.laeuft}>
-          Speichern
-        </button>
-      </div>
     </form>
   );
 }
 
-function TarifFormular({ start, onFertig }: { start: TarifEingabe; onFertig: () => void }) {
+function TarifFormular({ start, formId, onFertig }: { start: TarifEingabe; formId: string; onFertig: () => void }) {
   const [e, setE] = useState(start);
   const aktion = useAktion();
   const setze = (teil: Partial<TarifEingabe>) => setE((alt) => ({ ...alt, ...teil }));
@@ -365,7 +422,7 @@ function TarifFormular({ start, onFertig }: { start: TarifEingabe; onFertig: () 
     if (await aktion.ausfuehren(() => aufrufen('energie_tarif_speichern', { eingabe: e }))) onFertig();
   };
   return (
-    <form className="bz-formular" onSubmit={(x) => void speichern(x)}>
+    <form id={formId} className="bz-formular" onSubmit={(x) => void speichern(x)}>
       <p className="klein leise">
         Ein neuer Tarif gilt ab dem eingetragenen Tag; der alte bleibt für die Zeit davor. Gleicher Tag = Tarif wird ersetzt.
       </p>
@@ -396,11 +453,6 @@ function TarifFormular({ start, onFertig }: { start: TarifEingabe; onFertig: () 
           {aktion.fehler}
         </div>
       )}
-      <div className="reihe">
-        <button type="submit" className="knopf knopf--dunkel" disabled={aktion.laeuft}>
-          Speichern
-        </button>
-      </div>
     </form>
   );
 }

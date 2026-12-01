@@ -3200,6 +3200,7 @@
           "text": "Beweislastumkehr bis 23.11.2027",
           "ton": "neutral"
         },
+        "frist_bis": "2027-11-23",
         "gekauft": "23.11.2026",
         "id": 6,
         "name": "Sofa Lindholm 3-Sitzer",
@@ -3215,6 +3216,7 @@
           "text": "Rückgabe bis 04.12. · noch 4 Tage",
           "ton": "achtung"
         },
+        "frist_bis": "2026-12-04",
         "gekauft": "20.11.2026",
         "id": 5,
         "name": "Wasserkocher",
@@ -3230,6 +3232,7 @@
           "text": "Rückgabe bis 08.12.2026",
           "ton": "neutral"
         },
+        "frist_bis": "2026-12-08",
         "gekauft": "08.11.2026",
         "id": 4,
         "name": "Kopfhörer Funk",
@@ -3245,6 +3248,7 @@
           "text": "Beweislastumkehr bis 18.04.2027",
           "ton": "neutral"
         },
+        "frist_bis": "2027-04-18",
         "gekauft": "18.04.2026",
         "id": 3,
         "name": "Kinderfahrrad 20 Zoll",
@@ -3260,6 +3264,7 @@
           "text": "Beweislastumkehr bis 12.03.2027",
           "ton": "neutral"
         },
+        "frist_bis": "2027-03-12",
         "gekauft": "12.03.2026",
         "id": 2,
         "name": "Waschmaschine Frontlader 8 kg",
@@ -3275,6 +3280,7 @@
           "text": "Gewährleistung bis 02.02.2027",
           "ton": "neutral"
         },
+        "frist_bis": "2027-02-02",
         "gekauft": "02.02.2025",
         "id": 1,
         "name": "Kaffeemaschine",

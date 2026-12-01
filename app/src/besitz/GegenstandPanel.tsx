@@ -9,6 +9,7 @@ import { Seitenpanel } from '../teile/Seitenpanel';
 import type { GegenstandDetails } from '../vertrag/besitz';
 import type { Schreiben } from '../vertrag/schreiben';
 import { useAktion } from './aktion';
+import { FussSpeichern } from './Fuss';
 import { GegenstandFormular } from './GegenstandFormular';
 
 interface Eigenschaften {
@@ -21,9 +22,15 @@ type Modus = 'ansehen' | 'aendern' | 'schreiben';
 export function GegenstandPanel({ id, onSchliessen }: Eigenschaften) {
   const { daten, fehler } = useLaden('besitz_gegenstand', { id });
   const [modus, setModus] = useState<Modus>('ansehen');
+  const formId = useId();
 
   return (
-    <Seitenpanel titel={daten?.name ?? 'Gegenstand'} onSchliessen={onSchliessen}>
+    <Seitenpanel
+      titel={daten?.name ?? 'Gegenstand'}
+      untertitel={modus === 'aendern' ? 'Gegenstand ändern' : modus === 'schreiben' ? 'Mängel-Schreiben' : undefined}
+      onSchliessen={onSchliessen}
+      fuss={modus === 'aendern' ? <FussSpeichern formId={formId} onAbbrechen={() => setModus('ansehen')} /> : undefined}
+    >
       {fehler && (
         <div className="karte__inhalt">
           <div className="hinweis hinweis--fehler" role="alert">
@@ -33,7 +40,7 @@ export function GegenstandPanel({ id, onSchliessen }: Eigenschaften) {
       )}
       {daten && modus === 'ansehen' && <Ansehen d={daten} onModus={setModus} onEntfernt={onSchliessen} />}
       {daten && modus === 'aendern' && (
-        <GegenstandFormular start={daten.eingabe} onFertig={() => setModus('ansehen')} onAbbrechen={() => setModus('ansehen')} />
+        <GegenstandFormular start={daten.eingabe} formId={formId} onFertig={() => setModus('ansehen')} />
       )}
       {daten && modus === 'schreiben' && <Maengel d={daten} onZurueck={() => setModus('ansehen')} />}
     </Seitenpanel>

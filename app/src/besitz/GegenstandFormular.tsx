@@ -32,10 +32,11 @@ function Feld({ titel, hinweis, children }: { titel: string; hinweis?: string; c
 interface Eigenschaften {
   start: GegenstandEingabe;
   onFertig: (id: number) => void;
-  onAbbrechen: () => void;
+  /** „Speichern“ steht in der Fußleiste des Dialogs und gehört über diese Kennung zum Formular. */
+  formId: string;
 }
 
-export function GegenstandFormular({ start, onFertig, onAbbrechen }: Eigenschaften) {
+export function GegenstandFormular({ start, onFertig, formId }: Eigenschaften) {
   const [e, setE] = useState<GegenstandEingabe>(start);
   const aktion = useAktion();
   const setze = (teil: Partial<GegenstandEingabe>) => setE((alt) => ({ ...alt, ...teil }));
@@ -50,7 +51,7 @@ export function GegenstandFormular({ start, onFertig, onAbbrechen }: Eigenschaft
   };
 
   return (
-    <form className="bz-formular" onSubmit={(ereignis) => void speichern(ereignis)} aria-label="Gegenstand">
+    <form id={formId} className="bz-formular" onSubmit={(ereignis) => void speichern(ereignis)} aria-label="Gegenstand">
       <Feld titel="Gegenstand">
         {(id) => (
           <input id={id} className="eingabe" value={e.name} onChange={(x) => setze({ name: x.target.value })} required />
@@ -129,14 +130,6 @@ export function GegenstandFormular({ start, onFertig, onAbbrechen }: Eigenschaft
           {aktion.fehler}
         </div>
       )}
-      <div className="reihe">
-        <button type="submit" className="knopf knopf--dunkel" disabled={aktion.laeuft}>
-          Speichern
-        </button>
-        <button type="button" className="knopf" onClick={onAbbrechen}>
-          Abbrechen
-        </button>
-      </div>
     </form>
   );
 }

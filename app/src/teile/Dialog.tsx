@@ -42,6 +42,9 @@ export function Dialog({ titel, onSchliessen, untertitel, breite = 'mittel', fus
       aria-labelledby={titelId}
       tabIndex={-1}
       onCancel={(ereignis) => {
+        // Liegt ein Dialog in einem anderen (z. B. Rechenweg über einer Abrechnung), reicht React das
+        // Ereignis an den äußeren weiter. Esc schließt nur den obersten.
+        if (ereignis.target !== fenster.current) return;
         ereignis.preventDefault();
         schliessen.current();
       }}

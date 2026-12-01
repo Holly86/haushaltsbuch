@@ -21,10 +21,11 @@ interface Eigenschaften {
   start: NkAbrechnungEingabe;
   arten: NkWahl[];
   onFertig: (id: number) => void;
-  onAbbrechen: () => void;
+  /** „Speichern“ steht in der Fußleiste des Dialogs und gehört über diese Kennung zum Formular. */
+  formId: string;
 }
 
-export function AbrechnungFormular({ start, arten, onFertig, onAbbrechen }: Eigenschaften) {
+export function AbrechnungFormular({ start, arten, onFertig, formId }: Eigenschaften) {
   const [e, setE] = useState<NkAbrechnungEingabe>(start);
   const aktion = useAktion();
   const setze = (teil: Partial<NkAbrechnungEingabe>) => setE((alt) => ({ ...alt, ...teil }));
@@ -55,7 +56,7 @@ export function AbrechnungFormular({ start, arten, onFertig, onAbbrechen }: Eige
   );
 
   return (
-    <form className="bz-formular" onSubmit={(ereignis) => void speichern(ereignis)} aria-label="Nebenkostenabrechnung">
+    <form id={formId} className="bz-formular" onSubmit={(ereignis) => void speichern(ereignis)} aria-label="Nebenkostenabrechnung">
       {text('Abrechnung von', 'vermieter', 'Vermieter oder Hausverwaltung')}
       <Feld titel="Anschrift dafür" hinweis="für den Widerspruch; leer = Platzhalter">
         {(id) => (
@@ -166,14 +167,6 @@ export function AbrechnungFormular({ start, arten, onFertig, onAbbrechen }: Eige
           {aktion.fehler}
         </div>
       )}
-      <div className="reihe">
-        <button type="submit" className="knopf knopf--dunkel" disabled={aktion.laeuft}>
-          Speichern
-        </button>
-        <button type="button" className="knopf" onClick={onAbbrechen}>
-          Abbrechen
-        </button>
-      </div>
     </form>
   );
 }

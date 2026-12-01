@@ -7,7 +7,7 @@ import { oeffneSeite } from './hilfen';
 
 async function oeffneEnergie(page: Page, fall = '') {
   await oeffneSeite(page, `besitz&reiter=energie${fall ? `&zaehlerfoto=${fall}` : ''}`);
-  await page.locator('[data-zaehler]').first().waitFor();
+  await page.locator('section[data-zaehler]').first().waitFor();
 }
 
 async function fotoAblesen(page: Page) {
@@ -38,6 +38,8 @@ test.describe('Bildvergleich Zählerfoto', () => {
   test('energie-foto-beleg', async ({ page }) => {
     await oeffneEnergie(page);
     await fotoAblesen(page);
+    // Der Dialog liegt über der Liste: erst schließen, dann das Foto in der Ablesung öffnen.
+    await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Foto der Ablesung vom 30.11.2026 ansehen' }).click();
     const bild = page.locator('[data-seitenpanel] .ef-bild img');
     await expect(bild).toBeVisible();
@@ -120,5 +122,5 @@ test('Nur ansehen: kein „Foto ablesen“', async ({ page }) => {
 
 async function oeffne(page: Page) {
   await page.goto('/?zustand=offen&nurlesen=1&seite=besitz&reiter=energie');
-  await page.locator('[data-zaehler]').first().waitFor();
+  await page.locator('section[data-zaehler]').first().waitFor();
 }
