@@ -34,7 +34,15 @@ fn ansichtsfassung_ist_verschluesselt_und_mit_derselben_passphrase_lesbar() {
     // alles außer dem Geheimtext selbst: Zufälliges Base64 kann „Tom“ zufällig enthalten.
     assert!(html.starts_with("<!DOCTYPE html>"));
     assert!(html.contains("Stand: 30.11.2026, nur Ansicht"));
-    let ohne_geheimtext = html.replace(&notfall::umschlag_lesen(&html).unwrap().daten, "");
+    let mut ohne_geheimtext = html.replace(&notfall::umschlag_lesen(&html).unwrap().daten, "");
+    // Eingebettete Schrift (Base64) ebenso herausnehmen.
+    while let Some(start) = ohne_geheimtext.find("base64,") {
+        let rest = &ohne_geheimtext[start + 7..];
+        let ende = rest
+            .find(|c: char| !(c.is_ascii_alphanumeric() || c == '+' || c == '/' || c == '='))
+            .unwrap_or(rest.len());
+        ohne_geheimtext.replace_range(start..start + 7 + ende, "");
+    }
     for geheim in ["Gemeinschaftskonto", "Tom", "Lena", "2.184,37"] {
         assert!(
             !ohne_geheimtext.contains(geheim),

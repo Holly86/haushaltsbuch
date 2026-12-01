@@ -32,6 +32,25 @@ const META_LETZTE: &str = "notfall.letzte";
 const VORLAGE: &str = include_str!("notfall/vorlage.html");
 const PLATZ_STAND: &str = "{{STAND}}";
 const PLATZ_UMSCHLAG: &str = "{{UMSCHLAG}}";
+const PLATZ_SCHRIFT: &str = "{{SCHRIFT}}";
+/// Schrift Inter (SIL Open Font License, siehe `notfall/schrift/LICENSE-Inter-OFL.txt`), eingebettet,
+/// damit die Ansichtsfassung überall gleich aussieht und ohne Netz auskommt.
+const INTER_400: &[u8] = include_bytes!("notfall/schrift/inter-latin-400-normal.woff2");
+const INTER_600: &[u8] = include_bytes!("notfall/schrift/inter-latin-600-normal.woff2");
+
+fn schrift_css() -> String {
+    [(400, INTER_400), (600, INTER_600)]
+        .iter()
+        .map(|(gewicht, daten)| {
+            format!(
+                "@font-face {{ font-family: Inter; font-style: normal; font-weight: {gewicht}; \
+                 src: url(data:font/woff2;base64,{}) format('woff2'); }}",
+                verschluesseln::base64(daten)
+            )
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 struct Letzte {
@@ -109,6 +128,7 @@ fn einsetzen(stand: &str, u: &Umschlag) -> Ergebnis<String> {
     // Base64 und Zahlen enthalten nie „<“; sicher ist sicher.
     let json = json.replace('<', "\\u003c");
     Ok(VORLAGE
+        .replacen(PLATZ_SCHRIFT, &schrift_css(), 1)
         .replacen(PLATZ_STAND, &html_text(stand), 1)
         .replacen(PLATZ_UMSCHLAG, &json, 1))
 }
