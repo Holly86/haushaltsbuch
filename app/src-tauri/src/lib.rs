@@ -168,6 +168,14 @@ pub fn starten() {
             befehle::ki::ki_kategorien_vorschlagen,
             befehle::ki::ki_schwaerzen_probe,
             // ── S1 Steuermappe ──
+            befehle::steuermappe::steuermappe_ansicht,
+            befehle::steuermappe::steuermappe_fall,
+            befehle::steuermappe::steuermappe_fall_speichern,
+            befehle::steuermappe::steuermappe_fall_entfernen,
+            befehle::steuermappe::steuermappe_zahlung,
+            befehle::steuermappe::steuermappe_beleg,
+            befehle::steuermappe::steuermappe_uebernehmen,
+            befehle::steuermappe::steuermappe_nicht_steuerlich,
             // ── S2 Betriebe, EÜR und Übergabe an WISO ──
             // ── S3 Bankabruf (FinTS) ──
             // ── S4 Paperless-ngx und PSD2 ──

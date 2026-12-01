@@ -1,0 +1,283 @@
+/* S1 · Steuermappe (Steuern › Steuermappe).
+   Nur Variablen aus stil/farben-und-masse.css; allgemeine Bausteine kommen aus oberflaeche.css. */
+
+/* ---------- Leiste: Person, Jahr, Fall anlegen ---------- */
+
+.sm-leiste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: center;
+}
+
+.sm-leiste__rechts {
+  margin-left: auto;
+}
+
+.sm-schalter {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.sm-schalter__name {
+  font-size: 12px;
+  color: var(--text-leise);
+  margin-right: 4px;
+}
+
+.sm-schalter .knopf[aria-pressed='true'] {
+  background: var(--knopf-dunkel);
+  color: var(--knopf-dunkel-text);
+  border-color: var(--knopf-dunkel);
+  font-weight: 600;
+}
+
+.sm-hinweis {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-mittel);
+}
+
+.sm-zaehler .kennzahl__wert {
+  font-size: 26px;
+}
+
+.sm-zaehler__unter {
+  font-size: 12px;
+  color: var(--text-leise);
+}
+
+/* ---------- Listen in Karten ---------- */
+
+.sm-zeile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 14px;
+  align-items: center;
+  width: 100%;
+  padding: 12px 18px;
+  border: 0;
+  border-bottom: 1px solid var(--rand-innen);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+}
+
+button.sm-zeile {
+  cursor: pointer;
+}
+
+button.sm-zeile:hover {
+  background: var(--flaeche-zeile-drueber);
+}
+
+button.sm-zeile:focus-visible {
+  outline-offset: -2px;
+}
+
+.sm-zeile[aria-expanded='true'] {
+  background: var(--flaeche-gewaehlt);
+}
+
+.sm-zeile:last-child {
+  border-bottom: 0;
+}
+
+.sm-zeile__text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sm-zeile__name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.sm-zeile__unter {
+  font-size: 12px;
+  color: var(--text-leise);
+  overflow-wrap: anywhere;
+}
+
+.sm-zeile__rechts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  text-align: right;
+}
+
+.sm-zeile__betrag {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sm-zeile__betrag--fehlt {
+  color: var(--text-leise);
+  font-weight: 500;
+}
+
+.sm-zeile__knoepfe {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sm-pruef {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--rand-innen);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.sm-pruef:last-child {
+  border-bottom: 0;
+}
+
+.sm-pruef__inhalt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sm-pruef__knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sm-karte-fuss {
+  padding: 10px 18px 14px;
+  font-size: 12px;
+  color: var(--text-leise);
+  margin: 0;
+}
+
+/* ---------- Seitenpanel ---------- */
+
+.sm-angaben {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--rand-innen);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.sm-angaben__name {
+  color: var(--text-leise);
+}
+
+.sm-titel {
+  margin: 0;
+  padding: 14px 18px 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sm-klein {
+  margin: 0;
+  padding: 6px 18px 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-leise);
+}
+
+.sm-block {
+  padding: 0 18px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.sm-block__zeile {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.sm-block__zeile > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sm-waehlen {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.sm-waehlen .feld {
+  flex: 1 1 200px;
+  min-width: 0;
+  font-size: 12px;
+}
+
+.sm-waehlen .auswahl {
+  width: 100%;
+  min-width: 0;
+}
+
+.sm-knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 18px 12px;
+}
+
+.sm-haken {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.sm-formular {
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sm-formular__zeile {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.sm-formular__zeile > .feld {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
+.sm-formular .auswahl {
+  height: 40px;
+  width: 100%;
+}
+
+.sm-hilfe {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-leise);
+}
+
+.sm-gross {
+  padding: 14px 18px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

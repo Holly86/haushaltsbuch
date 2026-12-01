@@ -115,9 +115,10 @@ test('keine unterstrichenen Texte, höchstens ein roter Hauptknopf je Seite', as
 });
 
 test('Platzhalterseiten sind ehrlich und zeigen keine Zahlen', async ({ page }) => {
-  for (const seite of ['steuern']) {
+  // Schritt 3 (S1): Steuern hat Inhalt. Geprüft wird jede Seite, die noch Platzhalter ist.
+  for (const seite of ALLE_SEITEN) {
     await oeffneSeite(page, seite);
-    await expect(page.getByText('Dieser Bereich kommt in einem späteren Schritt.')).toBeVisible();
+    if ((await page.getByText('Dieser Bereich kommt in einem späteren Schritt.').count()) === 0) continue;
     await expect(page.locator('[data-kennzahl]')).toHaveCount(0);
   }
 });
