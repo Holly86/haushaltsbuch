@@ -160,7 +160,7 @@ pub fn bewerten(h: &Haushalt, heute: Tag, abrechnung_id: i64) -> Ergebnis<Option
             mehrzahl(a, "Kostenart", "Kostenarten")
         ),
         (0, v) => format!(
-            "Die KI schlägt {} vor – bitte im Seitenpanel bestätigen.",
+            "Die KI schlägt {} vor – bitte beim Posten bestätigen.",
             mehrzahl(v, "Kostenart", "Kostenarten")
         ),
         (a, v) => format!(

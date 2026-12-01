@@ -30,13 +30,17 @@ async function ohneUeberlauf(page: Page, was: string) {
 }
 
 async function zumTanDialog(page: Page, art: string) {
-  await oeffneMit(page, 'einstellungen', `tan=${art}`);
+  // Produktnummer unter System › Anbindungen › Bank, dann das TAN-Verfahren im Konto-Dialog.
+  await oeffneMit(page, 'ki&reiter=bank', `tan=${art}`);
+  const bank = page.locator('[data-anbindung="bank"]');
+  await bank.getByRole('button', { name: /^Eintragen FinTS-Produktnummer/ }).click();
+  const nummer = page.getByRole('dialog', { name: 'FinTS-Produktnummer' });
+  await nummer.getByLabel('FinTS-Produktnummer (für alle Konten)').fill('ERFUNDEN0001');
+  await nummer.getByRole('button', { name: 'Produktnummer speichern' }).click();
+  await expect(bank.locator('[data-meldung="gut"]')).toHaveText('Produktnummer gespeichert.');
   await unterseite(page, 'Konten und Banken').click();
   await page.getByRole('button', { name: /^Gemeinschaftskonto/ }).first().click();
   const panel = page.locator('[data-bankzugang="1"]');
-  await panel.getByLabel('FinTS-Produktnummer (für alle Konten)').fill('ERFUNDEN0001');
-  await panel.getByRole('button', { name: 'Produktnummer speichern' }).click();
-  await expect(panel.locator('[data-meldung="gut"]')).toHaveText('Produktnummer gespeichert.');
   await panel.getByRole('button', { name: 'Ändern', exact: true }).last().click();
   await panel.getByLabel('TAN-Verfahren').selectOption({ label: 'SMS-TAN' });
   await panel.getByRole('button', { name: 'Bankzugang speichern' }).click();
@@ -275,7 +279,8 @@ test('Suche findet Betrieb, Rechnung, Steuerfall und Nebenkostenabrechnung und s
   await expect(page.locator('.suche__gruppe')).toContainText(['Betriebe']);
   await page.getByRole('option', { name: /^Grafikdesign.*Betrieb von Lena/ }).click();
   await expect(unterseite(page, 'Betriebe')).toHaveAttribute('aria-current', 'page');
-  await expect(page.locator('main')).toContainText('Grafikdesign');
+  // Der Betrieb steht als Auswahl in der Kopfleiste.
+  await expect(page.locator('[data-betrieb-wahl] option:checked')).toContainText('Grafikdesign');
 
   await suche(page, 're2026014');
   await expect(page.locator('.suche__gruppe')).toHaveText(['Rechnungen']);
@@ -297,11 +302,15 @@ test('Suche findet Betrieb, Rechnung, Steuerfall und Nebenkostenabrechnung und s
 test('Steuermappe: fehlender Betrag heißt „fehlt“ – auch in der Übergabe an WISO', async ({ page }) => {
   await oeffne(page, 'zustand=offen&seite=steuern&reiter=steuermappe');
   await page.locator('.datenstand').waitFor();
-  await page.getByRole('group', { name: 'Person' }).getByRole('button', { name: 'Lena' }).click();
+  await page.locator('#kopf-kontext').getByLabel('Person').selectOption({ label: 'Lena' });
   const summe = page.locator('[data-kennzahl$=":2026:handwerker"]').first();
   await expect(summe).toHaveText('fehlt');
   await expect(page.locator('main')).toContainText('vorläufig');
   const schluessel = await summe.getAttribute('data-kennzahl');
   await unterseite(page, 'Übergabe an WISO').click();
+  // Die Teile der Übergabe sind aufklappbar: alle öffnen.
+  const zu = page.locator('main .abschnitt__knopf[aria-expanded="false"]');
+  await page.locator('main .abschnitt__knopf').first().waitFor();
+  while ((await zu.count()) > 0) await zu.first().click();
   await expect(page.locator(`[data-kennzahl="${schluessel}"]`).first()).toHaveText('fehlt');
 });

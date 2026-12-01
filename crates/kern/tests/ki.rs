@@ -1638,7 +1638,7 @@ fn nebenkosten_bewerten_ordnet_nur_unbekannte_posten_zu_heikel_heisst_fragen() {
         ki::nebenkosten_bewerten(&h, HEUTE, id).unwrap()
     })
     .unwrap();
-    assert!(satz.contains("bitte im Seitenpanel bestätigen"), "{satz}");
+    assert!(satz.contains("bitte beim Posten bestätigen"), "{satz}");
     // Nur der unbekannte Posten geht hinaus, ohne Beträge.
     assert!(attrappe.text(0).contains("1 | Rauchwarnmelder"));
     assert!(!attrappe.text(0).contains("Grundsteuer"));

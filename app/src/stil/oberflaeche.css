@@ -380,7 +380,7 @@ select {
 }
 
 .kopfpille--beispiel {
-  color: var(--rot);
+  color: var(--fehler);
   background: var(--fehler-flaeche);
   border: 1px solid color-mix(in srgb, var(--rot) 35%, transparent);
 }
@@ -881,6 +881,8 @@ select {
 /* Breite Tabellen bekommen ihren eigenen Kasten zum seitlichen Schieben. */
 .schiebekasten {
   overflow-x: auto;
+  /* Versteckte Vorlesetexte (position: absolute) bleiben im Kasten statt die Seite zu verbreitern. */
+  position: relative;
 }
 
 .tabelle {

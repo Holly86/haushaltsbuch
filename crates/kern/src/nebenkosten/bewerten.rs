@@ -463,7 +463,7 @@ pub fn berechnen(
     if unbekannt > 0 {
         fehlt.push(mehrzahl(unbekannt, "Kostenart", "Kostenarten"));
         hinweise.push(format!(
-            "{} ohne erkannte Kostenart – bitte im Seitenpanel zuordnen. Bis dahin zählt {} nicht zum möglichen Einwand.",
+            "{} ohne erkannte Kostenart – bitte beim Posten zuordnen. Bis dahin zählt {} nicht zum möglichen Einwand.",
             mehrzahl(unbekannt, "Posten", "Posten"),
             if unbekannt == 1 { "er" } else { "keiner davon" }
         ));
