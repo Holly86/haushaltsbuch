@@ -35,6 +35,16 @@ impl PositionSumme {
     }
 }
 
+/// T4: Anzeige für einen fehlenden zählenden Betrag. Die Oberfläche zeigt den Text („fehlt“);
+/// gerechnet wird damit nichts (0 Cent, der Fall zählt nicht mit, die Summe heißt „vorläufig“).
+pub fn betrag_fehlt() -> BetragAnzeige {
+    BetragAnzeige {
+        cent: 0,
+        text: "fehlt".into(),
+        negativ: false,
+    }
+}
+
 /// Text eines Falls im Rechenweg: „24.11.2026 · Elektro Brandt GmbH · Arbeitskosten von 480,00 €“.
 pub fn posten_text(f: &Fall) -> String {
     let mut teile = Vec::new();
@@ -78,9 +88,22 @@ pub fn summen(h: &Haushalt, person_id: i64, jahr: i32) -> Ergebnis<Vec<PositionS
                         betrag: b.into(),
                     });
                 }
-                None => ohne_betrag += 1,
+                None => {
+                    ohne_betrag += 1;
+                    // T4: Die Lücke steht sichtbar im Rechenweg – als „fehlt“, nicht als 0,00 €.
+                    rechenweg.push(RechenZeile {
+                        text: format!("{} – nicht mitgezählt", posten_text(f)),
+                        betrag: betrag_fehlt(),
+                    });
+                }
             }
         }
+        // T4: Zählt kein einziger Fall, gibt es keine Summe: „fehlt“ statt „0,00 €“.
+        let betrag = if ohne_betrag == eigene.len() {
+            betrag_fehlt()
+        } else {
+            summe.into()
+        };
         let mut untertitel = art.formular.to_string();
         if ohne_betrag > 0 {
             untertitel.push_str(&format!(
@@ -97,7 +120,7 @@ pub fn summen(h: &Haushalt, person_id: i64, jahr: i32) -> Ergebnis<Vec<PositionS
             kennzahl: Kennzahl {
                 schluessel: schluessel(person_id, jahr, art.kennung),
                 titel: art.position.to_string(),
-                betrag: summe.into(),
+                betrag,
                 rechenweg,
                 untertitel: Some(untertitel),
             },

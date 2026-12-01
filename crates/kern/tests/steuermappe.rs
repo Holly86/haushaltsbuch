@@ -1006,7 +1006,8 @@ fn beispielhaushalt_hat_eine_gefuellte_mappe_mit_offenem_pruefpunkt() {
     assert_eq!(
         summen,
         vec![
-            ("handwerker", "0,00 €"),
+            // T4: kein zählender Betrag in der Position → „fehlt“, nicht „0,00 €“.
+            ("handwerker", "fehlt"),
             ("spende", "50,00 €"),
             ("versicherung", "624,00 €")
         ]
@@ -1072,4 +1073,98 @@ fn gleicher_betrag_allein_fragt_nicht_nach() {
             .iter()
             .any(|w| w.wert == format!("umsatz:{u}"))
     );
+}
+
+/// T4: Ein fehlender zählender Betrag steht als „fehlt“ da – in der Summe, im Rechenweg und in
+/// der Übergabe an WISO –, nie als „0,00 €“. Die Summe bleibt „vorläufig“.
+#[test]
+fn t4_fehlender_betrag_heisst_fehlt_statt_null_euro() {
+    let ordner = tempfile::tempdir().unwrap();
+    let h = beispiel::anlegen(&ordner.path().join("b.hhb")).unwrap();
+    let lena: i64 = ansicht::steuermappe(&h, None, Some(2026), None, beispiel::HEUTE)
+        .unwrap()
+        .personen
+        .iter()
+        .find(|p| p.name == "Lena")
+        .unwrap()
+        .id;
+    // Lenas Schornsteinfeger-Rechnung: Arbeitskosten unbekannt.
+    let summen = steuermappe::summen::summen(&h, lena, 2026).unwrap();
+    let s = summen
+        .iter()
+        .find(|s| s.art.kennung == "handwerker")
+        .unwrap();
+    assert!(s.vorlaeufig());
+    assert_eq!(s.kennzahl.betrag.text, "fehlt");
+    assert_eq!(s.kennzahl.betrag.cent, 0, "gerechnet wird mit nichts");
+    assert_eq!(s.kennzahl.rechenweg.len(), 1);
+    assert_eq!(s.kennzahl.rechenweg[0].betrag.text, "fehlt");
+    assert!(s.kennzahl.rechenweg[0].text.ends_with("– nicht mitgezählt"));
+    assert!(
+        s.kennzahl
+            .untertitel
+            .as_deref()
+            .unwrap()
+            .contains("vorläufig")
+    );
+
+    // Übergabe an WISO: dieselbe Kennzahl, derselbe Text.
+    let u = kern::uebergabe::ansicht(&h, Some(2026), beispiel::HEUTE).unwrap();
+    let json = serde_json::to_value(&u).unwrap().to_string();
+    let schluessel = steuermappe::summen::schluessel(lena, 2026, "handwerker");
+    let posten = u
+        .abschnitte
+        .iter()
+        .flat_map(|a| a.posten.iter())
+        .find(|p| p.kennzahl.as_deref() == Some(schluessel.as_str()))
+        .unwrap();
+    assert_eq!(posten.betrag.text, "fehlt");
+    assert!(posten.text.contains("vorläufig"));
+    assert_eq!(posten.einzel[0].betrag.text, "fehlt");
+    assert!(json.contains("\"fehlt\""));
+    // … und in der Tabelle für WISO.
+    let tabellen = kern::uebergabe::tabellen(&h, 2026, beispiel::HEUTE).unwrap();
+    let zeilen: Vec<&Vec<String>> = tabellen
+        .iter()
+        .flat_map(|(_, z)| z.iter())
+        .filter(|z| z.iter().any(|c| c.contains("Schornsteinfeger")))
+        .collect();
+    assert!(!zeilen.is_empty());
+    for z in zeilen {
+        assert!(z.contains(&"fehlt".to_string()), "{z:?}");
+        assert!(!z.contains(&"0,00".to_string()), "{z:?}");
+    }
+
+    // Kommt ein Betrag dazu, zählt die Position: Summe aus dem, was da ist, weiter „vorläufig“
+    // solange ein anderer fehlt.
+    let m = steuermappe::fall_speichern(
+        &h,
+        &steuermappe::FallEingabe {
+            id: None,
+            person_id: lena,
+            jahr: "2026".into(),
+            art: "handwerker".into(),
+            datum: "10.11.2026".into(),
+            aussteller: "Malerbetrieb Beispiel".into(),
+            beschreibung: "Flur gestrichen".into(),
+            betrag: "120,00".into(),
+            rechnung: "200,00".into(),
+            zahlung: "bar".into(),
+        },
+    );
+    m.unwrap();
+    let summen = steuermappe::summen::summen(&h, lena, 2026).unwrap();
+    let s = summen
+        .iter()
+        .find(|s| s.art.kennung == "handwerker")
+        .unwrap();
+    assert_eq!(s.kennzahl.betrag.text, "120,00 €");
+    assert!(s.vorlaeufig());
+    let texte: Vec<&str> = s
+        .kennzahl
+        .rechenweg
+        .iter()
+        .map(|z| z.betrag.text.as_str())
+        .collect();
+    assert!(texte.contains(&"fehlt") && texte.contains(&"120,00 €"));
 }

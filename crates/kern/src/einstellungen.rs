@@ -626,7 +626,14 @@ pub const DEFINITIONEN: &[Definition] = &[
     // ── T3 KI erklärt, Rückgängig ──
 
     // ── T4 Fremdwährung, Bank, Suche ──
-
+    Definition {
+        schluessel: "kurse.vorlaeufig_ab_tagen",
+        titel: "Fremdwährung: Kurs gilt als alt nach",
+        hinweis: "Ist der jüngste Kurs einer Fremdwährung älter als so viele Tage, gilt der Euro-Gegenwert des Kontos und die Summe „Auf allen Konten“ als vorläufig, bis ein neuerer Kurs eingetragen ist.",
+        standard: "7",
+        geheim: false,
+        art: Art::Zahl("Tage"),
+    },
     // ── T5 Notfallfassung ──
 ];
 

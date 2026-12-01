@@ -120,6 +120,101 @@ pub struct TanFrage {
     pub entkoppelt: bool,
     /// Wartezeit bis zur nächsten Abfrage (nur bei Freigabe in der App).
     pub abstand_ms: u64,
+    /// T4: Grafik der Bank für die TAN-App (photoTAN, QR-Code), geprüft; sonst `None`.
+    pub bild: Option<TanBild>,
+    /// T4: Ehrlicher Satz, wenn die Bank etwas schickt, das das Programm nicht zeigen kann
+    /// (Flickercode für chipTAN, unbekanntes Bildformat).
+    pub hinweis: Option<String>,
+}
+
+// ── T4: TAN-Grafik ──────────────────────────────────────────────────────────
+
+/// Bild für den TAN-Dialog. `medientyp` ist geprüft (nur PNG, JPEG, GIF), die Daten sind Base64.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct TanBild {
+    pub medientyp: String,
+    pub base64: String,
+}
+
+/// Was die Bank neben dem Text zur TAN mitschickt.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Grafik {
+    Keine,
+    Bild(TanBild),
+    /// Flickercode (chipTAN optisch) oder ein Bild, das nicht gezeigt werden darf; fertiger Satz.
+    NichtGezeigt(String),
+}
+
+/// Größer wird keine TAN-Grafik; alles darüber wird nicht angezeigt.
+const BILD_HOECHSTENS: usize = 512 * 1024;
+
+pub const FLICKER_SATZ: &str = "Dieses Verfahren zeigt das Programm noch nicht – bitte ein anderes TAN-Verfahren wählen (im Bankzugang des Kontos).";
+const BILD_SATZ: &str = "Die Bank hat eine Grafik geschickt, die das Programm nicht anzeigen kann – bitte ein anderes TAN-Verfahren wählen (im Bankzugang des Kontos).";
+
+/// Medientyp nach dem Anfang der Datei – nur PNG, JPEG und GIF.
+fn bildart(daten: &[u8]) -> Option<&'static str> {
+    if daten.starts_with(b"\x89PNG\r\n\x1a\n") {
+        Some("image/png")
+    } else if daten.starts_with(&[0xff, 0xd8, 0xff]) {
+        Some("image/jpeg")
+    } else if daten.starts_with(b"GIF87a") || daten.starts_with(b"GIF89a") {
+        Some("image/gif")
+    } else {
+        None
+    }
+}
+
+/// Liest die Grafik aus „Challenge HHD_UC“ (HITAN) bzw. erkennt einen Flickercode.
+///
+/// photoTAN und QR-Code kommen als Binärfeld: 2 Byte Länge des Medientyps, Medientyp,
+/// 2 Byte Länge des Bilds, Bild. Gezeigt wird nur, wenn der genannte Medientyp PNG, JPEG oder GIF
+/// ist **und** die Datei auch so beginnt. Alles andere im Feld (Ziffernfolge des Flickercodes)
+/// und ein Text, der mit „CHLGUC“ beginnt, gilt als Flickercode.
+pub fn grafik_lesen(hhd_uc: Option<&[u8]>, challenge: &str) -> Grafik {
+    let daten = hhd_uc.unwrap_or(&[]);
+    if daten.is_empty() {
+        return if challenge.trim_start().starts_with("CHLGUC") {
+            Grafik::NichtGezeigt(FLICKER_SATZ.into())
+        } else {
+            Grafik::Keine
+        };
+    }
+    let laenge = |ab: usize| {
+        daten
+            .get(ab..ab + 2)
+            .map(|b| usize::from(u16::from_be_bytes([b[0], b[1]])))
+    };
+    let matrix = (|| {
+        let n = laenge(0)?;
+        let typ = std::str::from_utf8(daten.get(2..2 + n)?).ok()?;
+        let m = laenge(2 + n)?;
+        let bild = daten.get(4 + n..4 + n + m)?;
+        Some((typ.trim().to_ascii_lowercase(), bild))
+    })();
+    let Some((typ, bild)) = matrix else {
+        // Kein Bildaufbau: Flickercode (Ziffern) – oder etwas Unbekanntes.
+        return Grafik::NichtGezeigt(
+            if daten.iter().all(|b| b.is_ascii_alphanumeric()) {
+                FLICKER_SATZ
+            } else {
+                BILD_SATZ
+            }
+            .into(),
+        );
+    };
+    let genannt = match typ.as_str() {
+        "image/png" => "image/png",
+        "image/jpeg" | "image/jpg" => "image/jpeg",
+        "image/gif" => "image/gif",
+        _ => return Grafik::NichtGezeigt(BILD_SATZ.into()),
+    };
+    if bildart(bild) != Some(genannt) || bild.len() > BILD_HOECHSTENS {
+        return Grafik::NichtGezeigt(BILD_SATZ.into());
+    }
+    Grafik::Bild(TanBild {
+        medientyp: genannt.into(),
+        base64: String::from_utf8(super::nachricht::base64_kodieren(bild)).unwrap_or_default(),
+    })
 }
 
 /// Text der Bank ohne HTML-artige Auszeichnungen (`<br>`, `<b>` …).
@@ -181,6 +276,55 @@ mod tests {
         assert!(tan_pflicht(&s, "HKKAZ"));
         assert!(!tan_pflicht(&s, "HKSAL"));
         assert!(!tan_pflicht(&s, "HKCAZ"));
+    }
+
+    fn matrix(typ: &str, bild: &[u8]) -> Vec<u8> {
+        let mut d = (typ.len() as u16).to_be_bytes().to_vec();
+        d.extend_from_slice(typ.as_bytes());
+        d.extend_from_slice(&(bild.len() as u16).to_be_bytes());
+        d.extend_from_slice(bild);
+        d
+    }
+
+    #[test]
+    fn grafik_nur_gepruefte_bilder() {
+        let png = b"\x89PNG\r\n\x1a\nbild";
+        let Grafik::Bild(b) = grafik_lesen(Some(&matrix("image/png", png)), "Bitte scannen") else {
+            panic!("PNG wird gezeigt");
+        };
+        assert_eq!(b.medientyp, "image/png");
+        assert_eq!(
+            super::super::nachricht::base64_lesen(b.base64.as_bytes()).unwrap(),
+            png
+        );
+        assert!(matches!(
+            grafik_lesen(Some(&matrix("IMAGE/JPG", &[0xff, 0xd8, 0xff, 0xe0])), ""),
+            Grafik::Bild(TanBild { medientyp, .. }) if medientyp == "image/jpeg"
+        ));
+        assert!(matches!(
+            grafik_lesen(Some(&matrix("image/gif", b"GIF89a...")), ""),
+            Grafik::Bild(_)
+        ));
+        // Medientyp und Inhalt passen nicht zusammen, fremder Typ, abgeschnitten: kein Bild.
+        for kaputt in [
+            matrix("image/png", b"GIF89a..."),
+            matrix("image/svg+xml", b"<svg onload='x'/>"),
+            matrix("text/html", png),
+            matrix("image/png", png)[..12].to_vec(),
+        ] {
+            assert!(
+                matches!(grafik_lesen(Some(&kaputt), ""), Grafik::NichtGezeigt(s) if s.contains("nicht anzeigen")),
+            );
+        }
+        // Flickercode: Ziffernfolge im Feld oder „CHLGUC“ im Text.
+        for g in [
+            grafik_lesen(Some(b"0388A01239230124622DE00123456780000001"), ""),
+            grafik_lesen(None, "CHLGUC  00260388A0CHLGTEXT0050Bitte TAN erzeugen"),
+        ] {
+            assert_eq!(g, Grafik::NichtGezeigt(FLICKER_SATZ.into()));
+        }
+        assert_eq!(grafik_lesen(None, "Bitte TAN eingeben"), Grafik::Keine);
+        assert_eq!(grafik_lesen(Some(&[]), ""), Grafik::Keine);
     }
 
     #[test]

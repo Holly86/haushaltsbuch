@@ -27,7 +27,7 @@ pub mod tan;
 pub use dialog::{
     Abrufergebnis, BankKonto, Format, KontoErgebnis, KontoWunsch, Zugangsdaten, adresse_pruefen,
 };
-pub use tan::{Geheim, TanFrage, TanVerfahren};
+pub use tan::{Geheim, TanBild, TanFrage, TanVerfahren};
 
 use crate::aufgaben::{self, Antwort, Bezug, NeueAufgabe};
 use crate::auszug::{self, Auszug, HerkunftArt, Herkunftsangabe, KontoHinweis, iban_normal};
@@ -842,6 +842,10 @@ pub enum AbrufSchritt {
         text: String,
         entkoppelt: bool,
         abstand_ms: u64,
+        /// T4: Grafik der Bank (photoTAN, QR-Code) als geprüftes Bild, sonst `None`.
+        bild: Option<TanBild>,
+        /// T4: Satz, wenn die Bank etwas schickt, das das Programm nicht zeigt (Flickercode).
+        hinweis: Option<String>,
     },
     Fertig {
         bericht: AbrufBericht,
@@ -860,6 +864,8 @@ impl AbrufSchritt {
             text: f.text.clone(),
             entkoppelt: f.entkoppelt,
             abstand_ms: f.abstand_ms,
+            bild: f.bild.clone(),
+            hinweis: f.hinweis.clone(),
         }
     }
 }
