@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { AbschlussAnsicht, NachtragEingabe } from '../vertrag/abschluss';
 
@@ -19,10 +19,25 @@ export function NachtragPanel({ ansicht, fehler, onSchliessen, onBuchen }: Eigen
     text: '',
     grund: '',
   });
+  const formId = useId();
   const setzen = (teil: Partial<NachtragEingabe>) => setEingabe((e) => ({ ...e, ...teil }));
   return (
-    <Seitenpanel titel={`Nachtrag im ${ansicht.titel}`} onSchliessen={onSchliessen} schwebend>
+    <Seitenpanel
+      titel={`Nachtrag im ${ansicht.titel}`}
+      onSchliessen={onSchliessen}
+      fuss={
+        <>
+          <button type="button" className="knopf" onClick={onSchliessen}>
+            Abbrechen
+          </button>
+          <button type="submit" form={formId} className="knopf knopf--haupt" disabled={eingabe.grund.trim() === ''}>
+            Nachtrag buchen
+          </button>
+        </>
+      }
+    >
       <form
+        id={formId}
         className="abschluss-panel__form abschluss-panel__form--spalte"
         onSubmit={(e) => {
           e.preventDefault();
@@ -103,9 +118,6 @@ export function NachtragPanel({ ansicht, fehler, onSchliessen, onBuchen }: Eigen
             {fehler}
           </div>
         )}
-        <button type="submit" className="knopf knopf--dunkel" disabled={eingabe.grund.trim() === ''}>
-          Nachtrag buchen
-        </button>
       </form>
     </Seitenpanel>
   );

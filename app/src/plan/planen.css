@@ -251,3 +251,8 @@
 .legende i.verlauf-farbe--schulden {
   background: var(--plan-linie-real);
 }
+
+/* V4 · Ziele: Hinweis unter dem Verlauf im Abschnitt */
+.ziele-hinweis {
+  padding-top: 10px;
+}

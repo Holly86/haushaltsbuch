@@ -366,3 +366,36 @@
 .abschluss .tabelle__fuss {
   padding-top: 10px;
 }
+
+/* ---------- V4: Abschnitte, dichtere Zeilen ---------- */
+
+.abschluss-hinweis {
+  padding: 8px 18px 6px;
+}
+
+.abschluss-tabelle__eintrag {
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+
+.abschluss-tabelle__kopf {
+  background: var(--flaeche-tabellenkopf);
+}
+
+.abschluss-schritt {
+  padding: 10px 14px;
+}
+
+[data-abschluss-gruppe] {
+  border-top: 1px solid var(--rand-innen);
+}
+
+[data-abschluss-gruppe] .abschnitt__knopf {
+  padding-top: 9px;
+  padding-bottom: 9px;
+}
+
+.abschluss-gruppe__erklaerung--auf {
+  display: block;
+  padding: 8px 18px 2px;
+}

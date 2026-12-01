@@ -2,7 +2,7 @@
 // Abschnitt „In Euro“ im Seitenpanel eines Kontos in Fremdwährung (Geld › Konten): Euro-Gegenwert
 // mit Rechenweg, die hinterlegten Kurse und „Kurs eintragen“. Das ist der eine Ort für Kurse.
 // Alle Zahlen und Texte kommen fertig aus dem Kern; hier wird nichts gerechnet.
-import { useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { aufrufen, fehlertext } from '../api';
 import { datenGeaendert } from '../ansicht';
 import { springen } from '../springen';
@@ -20,6 +20,14 @@ interface Eigenschaften {
 export function Umrechnung({ konto, ansicht, onGeaendert }: Eigenschaften) {
   const [formular, setFormular] = useState(false);
   const [meldung, setMeldung] = useState<{ art: 'gut' | 'fehler'; text: string } | null>(null);
+  // Nach dem Speichern zurück auf „Kurs eintragen“ – erst, wenn der Knopf wieder da ist.
+  const fokusZurueck = useRef(false);
+  useEffect(() => {
+    if (!formular && fokusZurueck.current) {
+      fokusZurueck.current = false;
+      document.querySelector<HTMLElement>('[data-kurs-neu]')?.focus();
+    }
+  }, [formular]);
   const g = konto.gegenwert;
 
   const entfernen = (id: number) => {
@@ -72,7 +80,7 @@ export function Umrechnung({ konto, ansicht, onGeaendert }: Eigenschaften) {
             setMeldung({ art: 'gut', text });
             onGeaendert(neu);
             datenGeaendert();
-            requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-kurs-neu]')?.focus());
+            fokusZurueck.current = true;
           }}
         />
       ) : (

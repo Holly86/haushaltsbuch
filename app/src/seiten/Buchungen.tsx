@@ -1,13 +1,16 @@
-// AP3 · Geld › Buchungen (docs/PLAN-SCHRITT-1.md). Nur dieses Arbeitspaket ändert diese Datei.
+// AP3 · Geld › Buchungen (docs/PLAN-SCHRITT-1.md); V4: Monat und Person in der Kopfleiste, weitere Filter
+// hinter „Filter ▾“, Tabelle in voller Breite, Summen je Kategorie als aufklappbarer Abschnitt.
 import { useCallback, useEffect, useState } from 'react';
 import { reiterAusAdresse } from '../bereiche';
 import { idAusAdresse } from '../springen';
 import '../buchungen/buchungen.css';
+import '../plan/plan.css';
 import { BuchungPanel } from '../buchungen/BuchungPanel';
 import { Buchungsliste } from '../buchungen/Buchungsliste';
-import { Filterleiste } from '../buchungen/Filterleiste';
+import { BuchungenKopf, Filterleiste } from '../buchungen/Filterleiste';
 import { Kategoriesummen } from '../buchungen/Kategoriesummen';
 import { useLaden } from '../buchungen/laden';
+import { kontextLesen, kontextSetzen } from '../teile/ImKopf';
 import { Rechenweg } from '../teile/Rechenweg';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { Kennzahl } from '../vertrag';
@@ -16,14 +19,25 @@ import type { BuchungsAnfrage } from '../vertrag/buchungen';
 /** Hat dieser Teil schon Inhalt? Erst auf true setzen, wenn er fertig ist. */
 export const VERFUEGBAR = true;
 
-const LEER: BuchungsAnfrage = { monat: null, konto: null, kategorie: '', person: '', text: '', seite: null };
-
 type Panel = { art: 'buchung'; id: number } | { art: 'rechenweg'; kennzahl: Kennzahl } | null;
 
+/** Start mit Monat und Person, die in dieser Sitzung zuletzt gewählt waren (z. B. im Monatsblatt). */
+function anfang(): BuchungsAnfrage {
+  return {
+    monat: kontextLesen('zeitraum'),
+    konto: null,
+    kategorie: '',
+    person: kontextLesen('person') ?? '',
+    text: '',
+    seite: null,
+  };
+}
+
 export function Buchungen() {
-  const [anfrage, setAnfrage] = useState<BuchungsAnfrage>(LEER);
+  const [anfrage, setAnfrage] = useState<BuchungsAnfrage>(anfang);
   const [textEingabe, setTextEingabe] = useState('');
-  // Sprung „→“ auf eine bestimmte Buchung (?reiter=buchungen&id=…) öffnet sie gleich im Seitenpanel.
+  const [filterOffen, setFilterOffen] = useState(false);
+  // Sprung „→“ auf eine bestimmte Buchung (?reiter=buchungen&id=…) öffnet sie gleich im Dialog.
   const [panel, setPanel] = useState<Panel>(() => {
     const id = idAusAdresse();
     return id !== null && reiterAusAdresse() === 'buchungen' ? { art: 'buchung', id } : null;
@@ -38,7 +52,23 @@ export function Buchungen() {
     return () => window.clearTimeout(zeit);
   }, [textEingabe]);
 
+  // Monat und Person für die Sitzung merken, damit Monatsblatt und Monatsabschluss denselben Monat zeigen.
+  useEffect(() => {
+    if (!daten) return;
+    kontextSetzen('zeitraum', daten.monat);
+    // Eine gemerkte Person, die es hier nicht gibt (z. B. von einer anderen Seite), gilt nicht.
+    if (anfrage.person !== '' && !daten.personen.some((p) => p.wert === anfrage.person)) {
+      setAnfrage((alt) => ({ ...alt, person: '', seite: null }));
+    }
+  }, [daten, anfrage.person]);
+
+  // Kennt der Kern den gemerkten Monat nicht, zurück zum Monat von heute statt eines Fehlers.
+  useEffect(() => {
+    if (fehler && anfrage.monat !== null && !daten) setAnfrage((alt) => ({ ...alt, monat: null, seite: null }));
+  }, [fehler, anfrage.monat, daten]);
+
   const filtern = useCallback((teil: Partial<BuchungsAnfrage>) => {
+    if (teil.person !== undefined) kontextSetzen('person', teil.person);
     setAnfrage((alt) => ({ ...alt, seite: null, ...teil }));
   }, []);
 
@@ -54,6 +84,8 @@ export function Buchungen() {
     }
   }, [gewaehlteBuchung]);
 
+  const weitereFilter = (anfrage.konto !== null ? 1 : 0) + (anfrage.kategorie !== '' ? 1 : 0) + (anfrage.text !== '' ? 1 : 0);
+
   return (
     <>
       {fehler && (
@@ -64,13 +96,7 @@ export function Buchungen() {
 
       {daten && (
         <>
-          <Filterleiste
-            ansicht={daten}
-            anfrage={anfrage}
-            text={textEingabe}
-            onText={setTextEingabe}
-            onFilter={filtern}
-          />
+          <BuchungenKopf ansicht={daten} anfrage={anfrage} onFilter={filtern} />
 
           {daten.hinweis && (
             <div className="hinweis hinweis--info" role="status">
@@ -78,37 +104,59 @@ export function Buchungen() {
             </div>
           )}
 
-          <div className="spalten">
-            <section className="karte spalten__breit schiebekasten" aria-label="Buchungen">
-              <Buchungsliste
-                ansicht={daten}
-                gewaehlt={gewaehlteBuchung}
-                onWahl={(id) => setPanel({ art: 'buchung', id })}
-                onRechenweg={(kennzahl) => setPanel({ art: 'rechenweg', kennzahl })}
-                onSeite={(seite) => setAnfrage((alt) => ({ ...alt, seite }))}
-              />
-            </section>
+          <Kategoriesummen ansicht={daten} onWahl={(wert) => filtern({ kategorie: wert })} />
 
-            {panel?.art === 'buchung' && <BuchungPanel key={panel.id} id={panel.id} onSchliessen={schliessen} />}
-            {panel?.art === 'rechenweg' && (
-              <Seitenpanel titel={panel.kennzahl.titel} onSchliessen={schliessen}>
-                <div className="seitenpanel__gross">
-                  <span className="kennzahl__titel">Summe</span>
-                  <span className="kennzahl__wert zahl" data-kennzahl={panel.kennzahl.schluessel}>
-                    {panel.kennzahl.betrag.text}
-                  </span>
-                </div>
-                <h3 className="abschnitt-titel">Wie gerechnet?</h3>
-                <Rechenweg
-                  zeilen={panel.kennzahl.rechenweg}
-                  ergebnisTitel="Summe"
-                  ergebnis={panel.kennzahl.betrag}
-                  schluessel={panel.kennzahl.schluessel}
-                />
-              </Seitenpanel>
-            )}
-            {panel === null && <Kategoriesummen ansicht={daten} onWahl={(wert) => filtern({ kategorie: wert })} />}
-          </div>
+          <section className="karte" aria-label="Buchungen">
+            <Buchungsliste
+              ansicht={daten}
+              gewaehlt={gewaehlteBuchung}
+              onWahl={(id) => setPanel({ art: 'buchung', id })}
+              onRechenweg={(kennzahl) => setPanel({ art: 'rechenweg', kennzahl })}
+              onSeite={(seite) => setAnfrage((alt) => ({ ...alt, seite }))}
+              aktionen={
+                <button
+                  type="button"
+                  className="knopf knopf--klein"
+                  aria-expanded={filterOffen}
+                  aria-controls="bu-filter"
+                  onClick={() => setFilterOffen(!filterOffen)}
+                >
+                  Filter {filterOffen ? '▴' : '▾'}
+                  {weitereFilter > 0 && <span className="pille pille--info bu-filter__zahl">{weitereFilter}</span>}
+                </button>
+              }
+              zusatz={
+                filterOffen && (
+                  <Filterleiste
+                    ansicht={daten}
+                    anfrage={anfrage}
+                    text={textEingabe}
+                    onText={setTextEingabe}
+                    onFilter={filtern}
+                  />
+                )
+              }
+            />
+          </section>
+
+          {panel?.art === 'buchung' && <BuchungPanel key={panel.id} id={panel.id} onSchliessen={schliessen} />}
+          {panel?.art === 'rechenweg' && (
+            <Seitenpanel titel={panel.kennzahl.titel} onSchliessen={schliessen}>
+              <div className="seitenpanel__gross">
+                <span className="kennzahl__titel">Summe</span>
+                <span className="kennzahl__wert zahl" data-kennzahl={panel.kennzahl.schluessel}>
+                  {panel.kennzahl.betrag.text}
+                </span>
+              </div>
+              <h3 className="abschnitt-titel">Wie gerechnet?</h3>
+              <Rechenweg
+                zeilen={panel.kennzahl.rechenweg}
+                ergebnisTitel="Summe"
+                ergebnis={panel.kennzahl.betrag}
+                schluessel={panel.kennzahl.schluessel}
+              />
+            </Seitenpanel>
+          )}
         </>
       )}
     </>

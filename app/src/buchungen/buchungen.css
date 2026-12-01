@@ -8,6 +8,9 @@
   flex-wrap: wrap;
   gap: 8px;
   align-items: flex-end;
+  padding: 10px 16px;
+  background: var(--flaeche-leise);
+  border-bottom: 1px solid var(--rand-innen);
 }
 
 .bu-filter__feld {
@@ -49,8 +52,7 @@
 }
 
 .bu-summen__fuss {
-  padding-top: 12px;
-  border-top: 1px solid var(--rand-innen);
+  padding-top: 10px;
 }
 
 /* ---------- Liste ---------- */
@@ -59,11 +61,50 @@
   min-width: 640px;
 }
 
+/* V4: volle Breite, dichte Zeilen. Kategorie und Konto bleiben einzeilig (gekürzt mit „…“). */
 .bu-tabelle .tabelle__kopf,
 .bu-tabelle .tabellenzeile {
-  grid-template-columns: 52px minmax(170px, 2fr) minmax(120px, 1.1fr) minmax(110px, 1fr) 108px;
-  gap: 10px;
-  padding: 10px 16px;
+  grid-template-columns: 52px minmax(200px, 2.2fr) minmax(140px, 1.1fr) minmax(170px, 1.2fr) 108px;
+  gap: 12px;
+  padding: 6px 16px;
+}
+
+.bu-tabelle .tabelle__kopf {
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+
+.bu-text,
+.bu-konto-zelle {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.bu-text .tabellenzeile__name,
+.bu-konto {
+  flex: 0 1 auto;
+}
+
+.bu-text .bu-zweck,
+.bu-konto-zelle .tabellenzeile__unter {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.bu-text .tabellenzeile__name,
+.bu-konto,
+.bu-konto-zelle .tabellenzeile__unter {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bu-konto {
+  display: block;
+  min-width: 0;
 }
 
 .bu-datum {
@@ -81,7 +122,9 @@
 
 .bu-pille {
   justify-self: start;
-  white-space: normal;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   max-width: 100%;
 }
 
@@ -123,10 +166,38 @@
   flex-wrap: wrap;
   gap: 4px 10px;
   align-items: center;
-  padding: 12px 16px;
+  padding: 10px 16px;
   font-size: 12px;
   color: var(--text-leise);
+  border-bottom: 1px solid var(--rand-innen);
 }
+
+.bu-fuss__aktionen {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bu-filter__zahl {
+  margin-left: 6px;
+  padding: 0 6px;
+}
+
+.bu-person {
+  max-width: 170px;
+}
+
+
+.bu-summen {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+.bu-summen .bu-summen__zeile {
+  border-right: 1px solid var(--rand-innen);
+}
+
 
 .bu-summe-knopf {
   font: inherit;
@@ -148,7 +219,7 @@
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
-  padding: 0 16px 14px;
+  padding: 10px 16px 4px;
   font-size: 12px;
   color: var(--text-leise);
 }
@@ -171,10 +242,7 @@
   cursor: pointer;
 }
 
-.bu-summen__zeile:last-child {
-  border-bottom: 0;
-  border-radius: 0 0 var(--radius-karte) var(--radius-karte);
-}
+
 
 .bu-summen__zeile:hover {
   background: var(--flaeche-zeile-drueber);

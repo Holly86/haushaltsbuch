@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { datenGeaendert } from '../ansicht';
 import { aufrufen, fehlertext, imProgramm } from '../api';
+import { Abschnitt } from '../teile/Abschnitt';
 import { Rechenweg } from '../teile/Rechenweg';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { Kennzahl } from '../vertrag';
@@ -209,8 +210,31 @@ export function SzenarioPanel({ ansicht, start, onSchliessen }: Eigenschaften) {
 
   const betroffen = ergebnis?.wirkung.filter((w) => w.konto_id === null || w.geaendert) ?? [];
 
+  const fuss = (
+    <>
+      {szenario.id !== null && (
+        <>
+          <button type="button" className="knopf" onClick={() => setFrage('loeschen')}>
+            Löschen
+          </button>
+          <button type="button" className="knopf" onClick={() => setFrage('uebernehmen')}>
+            In den Plan übernehmen
+          </button>
+        </>
+      )}
+      <button type="button" className="knopf knopf--haupt" disabled={szenario.aenderungen.length === 0} onClick={speichern}>
+        Szenario speichern
+      </button>
+    </>
+  );
+
   return (
-    <Seitenpanel titel={start.id === null ? 'Neues Szenario' : szenario.name || 'Szenario'} onSchliessen={onSchliessen} schwebend>
+    <Seitenpanel
+      titel={start.id === null ? 'Neues Szenario' : szenario.name || 'Szenario'}
+      untertitel="Was wäre wenn · simuliert, der Plan bleibt unverändert"
+      onSchliessen={onSchliessen}
+      fuss={fuss}
+    >
       <div className="plan-formular">
         <div className="feld">
           <label htmlFor={`${feld}-name`}>Name des Szenarios</label>
@@ -224,7 +248,12 @@ export function SzenarioPanel({ ansicht, start, onSchliessen }: Eigenschaften) {
         </div>
       </div>
 
-      <h3 className="abschnitt-titel">Was wäre, wenn …</h3>
+      <Abschnitt
+        flach
+        offen
+        titel="Was wäre, wenn …"
+        status={<span className="pille pille--neutral">{szenario.aenderungen.length}</span>}
+      >
       {szenario.aenderungen.length === 0 && <p className="karte__leer">Noch keine Änderung. Fügen Sie unten eine hinzu.</p>}
       {szenario.aenderungen.map((_, nummer) => (
         <div key={nummer} className="plan-buchung">
@@ -362,6 +391,7 @@ export function SzenarioPanel({ ansicht, start, onSchliessen }: Eigenschaften) {
           </button>
         </div>
       )}
+      </Abschnitt>
 
       {fehler && (
         <div className="karte__inhalt">
@@ -373,12 +403,19 @@ export function SzenarioPanel({ ansicht, start, onSchliessen }: Eigenschaften) {
 
       {ergebnis && szenario.aenderungen.length > 0 && (
         <>
-          <div className="plan-abschnitt" data-szenario-wirkung>
-            <h3>Wirkung</h3>
-            <span>
-              <span className={`pille pille--${ergebnis.zustand}`}>{ergebnis.bewertung}</span>{' '}
-              <span className="pille pille--info">simuliert</span>
-            </span>
+          <Abschnitt
+            flach
+            offen
+            titel="Wirkung"
+            status={
+              <>
+                <span className={`pille pille--${ergebnis.zustand}`}>{ergebnis.bewertung}</span>
+                <span className="pille pille--info">simuliert</span>
+              </>
+            }
+            merkmale={{ 'data-szenario-wirkung': '' }}
+          >
+          <div className="plan-abschnitt">
             {ergebnis.saetze.map((satz, nummer) => (
               <span key={nummer}>{satz}</span>
             ))}
@@ -414,9 +451,13 @@ export function SzenarioPanel({ ansicht, start, onSchliessen }: Eigenschaften) {
               </div>
             );
           })}
+          </Abschnitt>
           {ergebnis.zahlungen.length > 0 && (
-            <>
-              <h3 className="abschnitt-titel">Geänderte Zahlungen der nächsten 90 Tage</h3>
+            <Abschnitt
+              flach
+              titel="Geänderte Zahlungen der nächsten 90 Tage"
+              status={<span className="pille pille--neutral">{ergebnis.zahlungen.length}</span>}
+            >
               {ergebnis.zahlungen.map((z, nummer) => (
                 <div key={nummer} className="plan-buchung">
                   <div>
@@ -428,7 +469,7 @@ export function SzenarioPanel({ ansicht, start, onSchliessen }: Eigenschaften) {
                   <span className="zahl fett">{z.betrag.text}</span>
                 </div>
               ))}
-            </>
+            </Abschnitt>
           )}
         </>
       )}
@@ -441,21 +482,6 @@ export function SzenarioPanel({ ansicht, start, onSchliessen }: Eigenschaften) {
         </div>
       )}
       <div className="plan-abschnitt">
-        <div className="reihe">
-          <button type="button" className="knopf knopf--dunkel" disabled={szenario.aenderungen.length === 0} onClick={speichern}>
-            Szenario speichern
-          </button>
-          {szenario.id !== null && (
-            <>
-              <button type="button" className="knopf" onClick={() => setFrage('uebernehmen')}>
-                In den Plan übernehmen
-              </button>
-              <button type="button" className="knopf" onClick={() => setFrage('loeschen')}>
-                Löschen
-              </button>
-            </>
-          )}
-        </div>
         <span className="leise">{ansicht.hinweis}</span>
       </div>
 

@@ -124,3 +124,39 @@
 .kurse-summe-hinweis {
   font-weight: 400;
 }
+
+/* ---------- Geld › Konten (V4): dichte Tabelle, Konto im Dialog ---------- */
+
+.konten-tabelle .tabelle__kopf,
+.konten-tabelle .tabellenzeile,
+.konten-tabelle .tabelle__summe {
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+
+.konto-dialog__kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.konto-dialog__kopf > span {
+  display: flex;
+  flex-direction: column;
+}
+
+.konto-dialog__kopf > .konto-dialog__angaben {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  font-size: 13px;
+}
+
+.konto-dialog__angaben > span {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}

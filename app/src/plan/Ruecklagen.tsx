@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useAnsicht } from '../ansicht';
 import type { Kennzahl } from '../vertrag';
+import { Hilfe } from '../teile/Hilfe';
 import { KennzahlKarte, RechenwegPanel } from './RechenwegPanel';
 import { TopfPanel } from './TopfPanel';
 
@@ -35,18 +36,18 @@ export function Ruecklagen() {
 
   return (
     <>
-      <div className="plan-leiste">
-        <span className="plan-leiste__hinweis">
-          Wofür ist das Geld auf den Konten gedacht? Reserviertes zählt nicht als frei.
-        </span>
-        <button type="button" className="knopf knopf--dunkel" onClick={() => setPanel({ art: 'topf', id: null })}>
-          + Rücklage
-        </button>
-      </div>
-
-      <section className="kennzahlen" aria-label="Kennzahlen">
+      <section className="blatt-oben" aria-label="Kennzahlen">
         <KennzahlKarte kennzahl={daten.gebunden} onWeg={zeigeWeg} />
         {daten.frei && <KennzahlKarte kennzahl={daten.frei} onWeg={zeigeWeg} />}
+        <span className="blatt-oben__aktionen">
+          <Hilfe titel="Rücklagen">
+            Wofür ist das Geld auf den Konten gedacht? Reserviertes zählt nicht als frei. Zeile anklicken öffnet die
+            Rücklage zum Ansehen und Ändern.
+          </Hilfe>
+          <button type="button" className="knopf knopf--dunkel" onClick={() => setPanel({ art: 'topf', id: null })}>
+            + Rücklage
+          </button>
+        </span>
       </section>
 
       {daten.konten
@@ -61,7 +62,7 @@ export function Ruecklagen() {
       <section className="karte schiebekasten" aria-label="Rücklagen">
         <div className="karte__kopf">
           <h2 className="karte__titel">Rücklagen</h2>
-          <span className="leise klein">Stand {daten.heute}</span>
+          <span className="karte__hinweis">Stand {daten.heute} · Name anklicken öffnet die Rücklage</span>
         </div>
         {daten.leer ? (
           <p className="karte__leer">

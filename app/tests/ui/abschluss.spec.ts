@@ -4,6 +4,8 @@ import { kennzahlen, oeffne, oeffneSeite, unterseite } from './hilfen';
 // P2 · Geld › Monatsabschluss mit dem Beispielhaushalt: Oktober abgeschlossen, November läuft noch
 // (Bargeld gezählt 2,50 € weniger als gebucht).
 
+const monatImKopf = (page: Page) => page.locator('#kopf-kontext [data-monat-titel]');
+
 async function oeffneAbschluss(page: Page, zusatz = ''): Promise<void> {
   await oeffne(page, `zustand=offen&seite=geld&reiter=monatsabschluss${zusatz}`);
   await page.locator('[data-abschluss-zeile]').first().waitFor();
@@ -12,7 +14,7 @@ async function oeffneAbschluss(page: Page, zusatz = ''): Promise<void> {
 test.describe('Bildvergleich Monatsabschluss', () => {
   test('monatsabschluss', async ({ page }) => {
     await oeffneAbschluss(page);
-    await expect(page.getByRole('heading', { name: 'November 2026' })).toBeVisible();
+    await expect(monatImKopf(page)).toHaveText('November 2026');
     await page.mouse.move(700, 5);
     await expect(page).toHaveScreenshot('monatsabschluss.png');
   });
@@ -40,7 +42,15 @@ test('November: Schritte, Differenz und offene Punkte getrennt', async ({ page }
   for (const kennung of ['zeitraeume', 'ohne_kategorie', 'vorschlaege', 'belege', 'vormerkungen']) {
     await expect(page.locator(`[data-abschluss-gruppe="${kennung}"]`)).toBeVisible();
   }
-  await expect(page.locator('[data-abschluss-gruppe="zeitraeume"]')).toContainText('Girokonto Lena · 01.11.–30.11.');
+  // Gruppen sind zu und zeigen ihre Erklärung als Kurzzeile; „vorläufig“ bleibt sichtbar.
+  const zeitraeume = page.locator('[data-abschluss-gruppe="zeitraeume"]');
+  await expect(zeitraeume).toContainText('Der Stand dort ist vorläufig.');
+  await zeitraeume.locator('.abschnitt__knopf').click();
+  await expect(zeitraeume).toContainText('Girokonto Lena · 01.11.–30.11.');
+  // Die Saldenprobe nennt die Differenz schon in der Kopfzeile.
+  await expect(page.getByRole('region', { name: 'Saldenprobe je Konto' }).locator('.abschnitt__kopf')).toContainText(
+    'Bargeld: Differenz −2,50 €',
+  );
   // Rückfrage abbrechen ändert nichts
   await page.getByRole('button', { name: 'Kontrollbuchung anlegen' }).click();
   await page.getByRole('button', { name: 'Abbrechen' }).click();
@@ -56,7 +66,7 @@ test('November: Schritte, Differenz und offene Punkte getrennt', async ({ page }
 test('Oktober ist abgeschlossen und stimmt; Konto zeigt den Rechenweg', async ({ page }) => {
   await oeffneAbschluss(page);
   await page.getByRole('button', { name: 'Monat zurück' }).click();
-  await expect(page.getByRole('heading', { name: 'Oktober 2026' })).toBeVisible();
+  await expect(monatImKopf(page)).toHaveText('Oktober 2026');
   await expect(page.getByText('abgeschlossen', { exact: true })).toBeVisible();
   await expect(page.getByText('abgeschlossen am 03.11.2026')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Oktober wieder öffnen' })).toBeVisible();
@@ -90,7 +100,7 @@ test('gleiche Zahl = gleicher Wert: Ende im laufenden Monat = Kontostand in Kont
   }
   // Ende Oktober = Anfang November (gleiche Kennzahl, gleicher Wert)
   await page.getByRole('button', { name: 'Monat zurück' }).click();
-  await expect(page.getByRole('heading', { name: 'Oktober 2026' })).toBeVisible();
+  await expect(monatImKopf(page)).toHaveText('Oktober 2026');
   const oktober = await kennzahlen(page);
   const gemeinsam = Object.keys(oktober).filter((name) => name in november);
   expect(gemeinsam.length).toBeGreaterThanOrEqual(6);
@@ -110,4 +120,16 @@ test('schmales Fenster: kein seitliches Überlaufen der Seite', async ({ page })
   await oeffneAbschluss(page);
   const breiter = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(breiter).toBe(false);
+});
+
+test('Der Monat in Zahlen: Klick auf den Wert zeigt den Rechenweg im Dialog', async ({ page }) => {
+  await oeffneAbschluss(page);
+  const knopf = page.getByRole('button', { name: /^Einnahmen: .* – Wie gerechnet\?$/ });
+  const text = (await knopf.textContent()) ?? '';
+  await knopf.click();
+  const panel = page.locator('[data-seitenpanel]');
+  await expect(panel.locator('.rechenweg li')).not.toHaveCount(0);
+  await expect(panel.locator('.rechenweg__ergebnis [data-kennzahl]')).toHaveText(text);
+  await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
 });

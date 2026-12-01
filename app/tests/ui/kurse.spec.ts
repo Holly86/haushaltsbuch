@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { kennzahlen, oeffne, oeffneSeite, unterseite } from './hilfen';
+import { gruppeOeffnen, kennzahlen, oeffne, oeffneSeite, unterseite } from './hilfen';
 
 // T4 · Fremdwährung, Bank, Suche. Daten: Beispielhaushalt aus dem Kern (vorschau-daten.json).
 // Der Beispielhaushalt führt nur Euro; mit `&fremdwaehrung=mit|ohne|alt` zeigt die Vorschau
@@ -41,6 +41,8 @@ async function zumTanDialog(page: Page, art: string) {
   await panel.getByLabel('TAN-Verfahren').selectOption({ label: 'SMS-TAN' });
   await panel.getByRole('button', { name: 'Bankzugang speichern' }).click();
   await expect(panel.locator('[data-meldung="gut"]')).toContainText('gespeichert');
+
+  // Der Konto-Dialog ist modal: erst schließen, dann in die Seitenleiste.
   await page.keyboard.press('Escape');
   await page.getByRole('navigation', { name: 'Bereiche' }).getByRole('button', { name: 'Eingang' }).click();
   await page.locator('[data-bankabruf]').waitFor();
@@ -152,7 +154,8 @@ test('Start und Konten zeigen dieselbe Summe; der Rechenweg nennt Kurs, Datum un
     'Reisekonto US-Dollar: 250,00 USD × 0,919963 € (Kurs vom 27.11.2026, EZB-Referenzkurs)',
   );
   await page.keyboard.press('Escape');
-  await page.getByRole('navigation', { name: 'Bereiche' }).getByRole('button', { name: 'Geld' }).click();
+  await gruppeOeffnen(page, 'geld');
+  await unterseite(page, 'Konten').click();
   await expect(page.locator('.tabelle__summe [data-kennzahl]')).toHaveText('8.341,19 €');
 });
 
@@ -254,6 +257,8 @@ test('PSD2 im Konto eingerichtet: Zeile erscheint im Eingang, noch nicht fertige
   const psd2 = page.locator('[data-psd2]');
   await psd2.getByLabel('Umsätze für dieses Konto über einen PSD2-Dienst abrufen').click();
   await expect(psd2).toHaveAttribute('data-psd2', 'dienst_fehlt');
+
+  // Der Konto-Dialog ist modal: erst schließen, dann in die Seitenleiste.
   await page.keyboard.press('Escape');
   await page.getByRole('navigation', { name: 'Bereiche' }).getByRole('button', { name: 'Eingang' }).click();
   await quellenOeffnen(page);

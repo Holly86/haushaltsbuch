@@ -1,4 +1,5 @@
 import { springen } from '../springen';
+import { Abschnitt } from '../teile/Abschnitt';
 import type { Sprung } from '../vertrag/aufgaben';
 import type { PunktGruppe } from '../vertrag/abschluss';
 
@@ -21,27 +22,34 @@ interface Eigenschaften {
   onKeinBeleg: (umsatzId: number) => void;
 }
 
-/** Offene Punkte des Monats, je Art getrennt. Gruppen ohne offene Punkte stehen kurz darunter. */
+/**
+ * Offene Punkte des Monats als aufklappbarer Abschnitt; darin je Art eine Gruppe, die zu eine Kurzzeile
+ * mit Anzahl und Sprung zeigt. Gruppen ohne offene Punkte stehen kurz darunter.
+ */
 export function OffenePunkte({ gruppen, aendern, onKeinBeleg }: Eigenschaften) {
   const offen = gruppen.filter((g) => g.anzahl > 0);
   const erledigt = gruppen.filter((g) => g.anzahl === 0);
   return (
-    <section className="karte" aria-labelledby="abschluss-punkte">
-      <div className="karte__kopf">
-        <h2 className="karte__titel" id="abschluss-punkte">
-          Offene Punkte
-        </h2>
-      </div>
+    <Abschnitt
+      titel="Offene Punkte"
+      offen
+      merken="abschluss.offene-punkte"
+      status={offen.length === 0 ? <span className="pille pille--gut">nichts offen</span> : undefined}
+      merkmale={{ 'aria-label': 'Offene Punkte' }}
+    >
       {offen.length === 0 && <p className="karte__leer">In diesem Monat ist nichts mehr offen.</p>}
       {offen.map((g) => (
-        <div key={g.kennung} className="abschluss-gruppe" data-abschluss-gruppe={g.kennung}>
-          <div className="abschluss-gruppe__kopf">
-            <h3 className="abschluss-gruppe__titel">
-              {g.titel} <span className="pille pille--neutral">{g.anzahl}</span>
-            </h3>
-            <span className="abschluss-gruppe__erklaerung">{g.erklaerung}</span>
-            {g.sprung && <SprungKnopf sprung={g.sprung} klein />}
-          </div>
+        <Abschnitt
+          key={g.kennung}
+          flach
+          titel={g.titel}
+          merken={`abschluss.gruppe.${g.kennung}`}
+          status={<span className="pille pille--neutral">{g.anzahl}</span>}
+          kurz={g.erklaerung}
+          aktionen={g.sprung ? <SprungKnopf sprung={g.sprung} klein /> : undefined}
+          merkmale={{ 'data-abschluss-gruppe': g.kennung }}
+        >
+          <p className="abschluss-gruppe__erklaerung abschluss-gruppe__erklaerung--auf">{g.erklaerung}</p>
           <ul className="abschluss-gruppe__liste">
             {g.punkte.map((p, i) => (
               <li key={p.umsatz_id ?? `${g.kennung}-${i}`} className="abschluss-punkt">
@@ -70,7 +78,7 @@ export function OffenePunkte({ gruppen, aendern, onKeinBeleg }: Eigenschaften) {
             ))}
           </ul>
           {g.weitere && <p className="abschluss-gruppe__weitere">{g.weitere}</p>}
-        </div>
+        </Abschnitt>
       ))}
       {erledigt.length > 0 && (
         <p className="abschluss-gruppe__erledigt">
@@ -78,6 +86,6 @@ export function OffenePunkte({ gruppen, aendern, onKeinBeleg }: Eigenschaften) {
           Nichts offen bei: {erledigt.map((g) => g.titel).join(' · ')}
         </p>
       )}
-    </section>
+    </Abschnitt>
   );
 }

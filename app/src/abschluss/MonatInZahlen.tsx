@@ -1,3 +1,4 @@
+import { Kennzahl as KennzahlKachel } from '../teile/Kennzahl';
 import type { Kennzahl } from '../vertrag';
 import type { MonatsZahlen } from '../vertrag/abschluss';
 
@@ -6,7 +7,7 @@ interface Eigenschaften {
   onRechenweg: (kennzahl: Kennzahl) => void;
 }
 
-/** Einnahmen, Ausgaben, Gespart und Sparquote des Monats – aus den Kategoriesummen des Kerns. */
+/** Einnahmen, Ausgaben, Gespart und Sparquote des Monats – aus den Kategoriesummen des Kerns. Der Wert öffnet den Rechenweg. */
 export function MonatInZahlen({ zahlen, onRechenweg }: Eigenschaften) {
   const karten = [zahlen.einnahmen, zahlen.ausgaben, zahlen.gespart];
   return (
@@ -16,23 +17,14 @@ export function MonatInZahlen({ zahlen, onRechenweg }: Eigenschaften) {
       </h2>
       <div className="kennzahlen">
         {karten.map((k) => (
-          <div key={k.schluessel} className="karte kennzahl">
-            <span className="kennzahl__titel">{k.titel}</span>
-            <span className="kennzahl__wert zahl" data-kennzahl={k.schluessel}>
-              {k.betrag.text}
-            </span>
-            <button type="button" className="knopf knopf--klein" onClick={() => onRechenweg(k)}>
-              Wie gerechnet?
-            </button>
-          </div>
+          <KennzahlKachel key={k.schluessel} titel={k.titel} wert={k.betrag} schluessel={k.schluessel} onRechenweg={() => onRechenweg(k)} />
         ))}
-        <div className="karte kennzahl">
-          <span className="kennzahl__titel">{zahlen.sparquote.titel}</span>
-          <span className="kennzahl__wert zahl" data-kennzahl={zahlen.sparquote.schluessel}>
-            {zahlen.sparquote.text}
-          </span>
-          <span className="abschluss-zahlen__erklaerung">{zahlen.sparquote.erklaerung}</span>
-        </div>
+        <KennzahlKachel
+          titel={zahlen.sparquote.titel}
+          wert={zahlen.sparquote.text}
+          schluessel={zahlen.sparquote.schluessel}
+          untertitel={zahlen.sparquote.erklaerung}
+        />
       </div>
       {zahlen.hinweis && <div className="hinweis hinweis--achtung">{zahlen.hinweis}</div>}
     </section>

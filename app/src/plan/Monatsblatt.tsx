@@ -1,8 +1,13 @@
-import { Fragment, useCallback, useState, type KeyboardEvent } from 'react';
+import { Fragment, useCallback, useEffect, useState, type KeyboardEvent } from 'react';
 import { datenGeaendert } from '../ansicht';
 import { aufrufen, fehlertext, imProgramm } from '../api';
 import type { BetragFrage, Blattzeile } from '../vertrag/plan';
+import { Abschnitt } from '../teile/Abschnitt';
+import { Hilfe } from '../teile/Hilfe';
+import { kontextLesen, kontextSetzen } from '../teile/ImKopf';
+import { Kennzahl } from '../teile/Kennzahl';
 import { BuchungenPanel } from './BuchungenPanel';
+import { KopfKontext, MonatWahl } from './MonatImKopf';
 import { useGeladen } from './laden';
 import { PostenPanel } from './PostenPanel';
 
@@ -14,17 +19,62 @@ interface Frage {
   frage: BetragFrage;
 }
 
+const SPALTEN = [
+  { titel: 'Posten', rechts: false },
+  { titel: 'Konto', rechts: false },
+  { titel: 'Fällig', rechts: false },
+  { titel: 'Plan', rechts: true },
+  { titel: 'Ist', rechts: true },
+  { titel: 'Offen', rechts: true },
+  { titel: 'Abweichung', rechts: true },
+  { titel: 'Stand', rechts: false },
+];
+
+/** Gleiche Spaltenbreiten in Kopf und allen Gruppen, damit die Spalten untereinander stehen. */
+function Spalten() {
+  return (
+    <colgroup>
+      <col />
+      <col className="blatt__spalte-konto" />
+      <col className="blatt__spalte-faellig" />
+      <col className="blatt__spalte-betrag" />
+      <col className="blatt__spalte-betrag" />
+      <col className="blatt__spalte-betrag" />
+      <col className="blatt__spalte-betrag" />
+      <col className="blatt__spalte-stand" />
+    </colgroup>
+  );
+}
+
+/**
+ * Erledigt = so gebucht wie geplant (der Kern schreibt dann genau „erledigt“). Solche Zeilen sind
+ * eingeklappt; Abweichungen, Offenes und Budgets bleiben sichtbar.
+ */
+function erledigt(zeile: Blattzeile): boolean {
+  return zeile.stand === 'erledigt' && !zeile.ausnahme;
+}
+
 /**
  * Das Monatsblatt: Plan, Ist, offen und Abweichung je Planposten. Sieht aus wie eine ruhige Ansicht;
  * ein Klick auf den Planbetrag macht daraus ein Eingabefeld. Alle Zahlen kommen fertig aus dem Kern.
  */
 export function Monatsblatt() {
-  const [monat, setMonat] = useState<string | null>(null);
+  // Gleicher Monat wie zuletzt in Buchungen oder Monatsabschluss (nur für diese Sitzung).
+  const [monat, setMonat] = useState<string | null>(() => kontextLesen('zeitraum'));
+  const [erledigteZeigen, setErledigteZeigen] = useState<string[]>([]);
   const { daten: blatt, fehler: ladefehler } = useGeladen(
     () => aufrufen('plan_monatsblatt', { monat }),
     monat ?? 'laufend',
   );
   const [panel, setPanel] = useState<Panel>(null);
+
+  useEffect(() => {
+    if (blatt) kontextSetzen('zeitraum', blatt.monat);
+  }, [blatt]);
+  // Kennt der Kern den gemerkten Monat nicht, gilt der laufende.
+  useEffect(() => {
+    if (ladefehler && !blatt && monat !== null) setMonat(null);
+  }, [ladefehler, blatt, monat]);
   const [bearbeiten, setBearbeiten] = useState<{ id: number; wert: string } | null>(null);
   const [frage, setFrage] = useState<Frage | null>(null);
   const [fehler, setFehler] = useState<string | null>(null);
@@ -95,49 +145,123 @@ export function Monatsblatt() {
     }
   };
 
+  /** Zeile mit Plan, Ist, Offen, Abweichung, Stand – und darunter ggf. die Rückfrage zum Planbetrag. */
+  const zeileZeigen = (zeile: Blattzeile) => (
+    <Fragment key={zeile.posten_id}>
+      <tr className="blatt__zeile" data-gewaehlt={panel?.id === zeile.posten_id}>
+        <td>
+          <button
+            type="button"
+            className="blatt__knopf blatt__name"
+            data-plan-posten={zeile.posten_id}
+            title="Planposten ansehen und ändern"
+            onClick={() => setPanel({ art: 'posten', id: zeile.posten_id })}
+          >
+            {zeile.name}
+          </button>
+          {zeile.ausnahme && <span className="pille pille--info plan-marke">nur dieser Monat</span>}
+        </td>
+        <td className="blatt__leise">{zeile.konto}</td>
+        <td className="blatt__leise zahl">{zeile.faellig}</td>
+        <td className="rechts">
+          {bearbeiten?.id === zeile.posten_id ? (
+            <input
+              className="eingabe blatt__eingabe"
+              aria-label={`Planbetrag ${zeile.name} in Euro`}
+              inputMode="decimal"
+              autoFocus
+              value={bearbeiten.wert}
+              onFocus={(e) => e.target.select()}
+              onChange={(e) => setBearbeiten({ id: zeile.posten_id, wert: e.target.value })}
+              onKeyDown={(e) => beiTaste(e, zeile)}
+              onBlur={() => eingabeFertig(zeile)}
+            />
+          ) : (
+            <button
+              type="button"
+              className="blatt__knopf zahl"
+              title="Planbetrag ändern"
+              aria-label={`Planbetrag ${zeile.name} ändern, bisher ${zeile.plan.text}`}
+              onClick={() => {
+                setFrage(null);
+                setFehler(null);
+                setBearbeiten({ id: zeile.posten_id, wert: zeile.plan_eingabe });
+              }}
+            >
+              <span data-kennzahl={`${zeile.schluessel}:plan`}>{zeile.plan.text}</span>
+            </button>
+          )}
+        </td>
+        <td className="rechts">
+          {zeile.ist ? (
+            <button
+              type="button"
+              className="blatt__knopf zahl"
+              data-plan-buchungen={zeile.posten_id}
+              title="Zugehörige Buchungen zeigen"
+              aria-label={`Ist ${zeile.name}: ${zeile.ist.text}, Buchungen zeigen`}
+              onClick={() => setPanel({ art: 'buchungen', id: zeile.posten_id })}
+            >
+              <span data-kennzahl={`${zeile.schluessel}:ist`}>{zeile.ist.text}</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="blatt__knopf blatt__leise"
+              data-plan-buchungen={zeile.posten_id}
+              title="Noch nichts gebucht – Buchung von Hand zuordnen"
+              aria-label={`Ist ${zeile.name}: noch nichts gebucht, Buchung zuordnen`}
+              onClick={() => setPanel({ art: 'buchungen', id: zeile.posten_id })}
+            >
+              –
+            </button>
+          )}
+        </td>
+        <td className="rechts zahl">
+          {zeile.offen && <span data-kennzahl={`${zeile.schluessel}:offen`}>{zeile.offen.text}</span>}
+        </td>
+        <td className="rechts zahl">
+          {zeile.abweichung && <span data-kennzahl={`${zeile.schluessel}:abweichung`}>{zeile.abweichung.text}</span>}
+        </td>
+        <td>
+          <span className={`pille pille--${zeile.zustand}`}>{zeile.stand}</span>
+        </td>
+      </tr>
+      {frage?.zeile.posten_id === zeile.posten_id && (
+        <tr className="blatt__frage">
+          <td colSpan={8}>
+            <div className="blatt__frage-inhalt" role="group" aria-label="Planbetrag ändern">
+              <span>{frage.frage.text}</span>
+              <button type="button" className="knopf knopf--dunkel" autoFocus onClick={() => aendern(false)}>
+                {frage.frage.nur_monat}
+              </button>
+              <button type="button" className="knopf" onClick={() => aendern(true)}>
+                {frage.frage.dauerhaft}
+              </button>
+              <button type="button" className="knopf" onClick={() => setFrage(null)}>
+                Abbrechen
+              </button>
+            </div>
+          </td>
+        </tr>
+      )}
+    </Fragment>
+  );
+
   return (
     <>
-      <div className="plan-leiste">
-        <button
-          type="button"
-          className="knopf plan-knopf-eckig"
-          aria-label="Monat zurück"
-          title="Monat zurück"
-          disabled={!blatt}
-          onClick={() => blatt && wechseln(blatt.vorher)}
-        >
-          ‹
-        </button>
-        <h2 className="plan-leiste__monat" aria-live="polite">
-          {blatt?.titel ?? ''}
-        </h2>
-        <button
-          type="button"
-          className="knopf plan-knopf-eckig"
-          aria-label="Monat vor"
-          title="Monat vor"
-          disabled={!blatt}
-          onClick={() => blatt && wechseln(blatt.nachher)}
-        >
-          ›
-        </button>
+      <KopfKontext>
+        <MonatWahl onVorher={blatt ? () => wechseln(blatt.vorher) : null} onNachher={blatt ? () => wechseln(blatt.nachher) : null}>
+          <span className="monat-wahl__name" aria-live="polite" data-monat-titel>
+            {blatt?.titel ?? ''}
+          </span>
+        </MonatWahl>
         {blatt && !blatt.laufend && (
-          <button type="button" className="knopf" onClick={() => wechseln(null)}>
+          <button type="button" className="knopf knopf--klein" onClick={() => wechseln(null)}>
             Laufender Monat
           </button>
         )}
-        <span className="plan-leiste__hinweis">
-          Planbeträge ändern Sie mit einem Klick auf den Betrag. Ist-Werte kommen nur aus Buchungen.
-        </span>
-        <button
-          type="button"
-          className="knopf knopf--dunkel"
-          disabled={!blatt}
-          onClick={() => setPanel({ art: 'posten', id: null })}
-        >
-          + Planposten
-        </button>
-      </div>
+      </KopfKontext>
 
       {(ladefehler || fehler) && (
         <div className="hinweis hinweis--fehler" role="alert">
@@ -151,6 +275,41 @@ export function Monatsblatt() {
       )}
 
       {blatt && (
+        <div className="blatt-oben">
+          {!blatt.leer && (
+            <>
+              <Kennzahl
+                titel="Bleibt übrig laut Plan"
+                wert={blatt.uebrig_plan}
+                schluessel={`${blatt.uebrig_schluessel}:plan`}
+                hilfe={blatt.uebrig_hinweis}
+              />
+              <Kennzahl
+                titel="Bleibt übrig bisher"
+                wert={blatt.uebrig_ist}
+                schluessel={`${blatt.uebrig_schluessel}:ist`}
+                untertitel="aus den Buchungen"
+                hilfe={blatt.uebrig_hinweis}
+              />
+            </>
+          )}
+          <span className="blatt-oben__aktionen">
+            <Hilfe titel="Planbeträge ändern">
+              Planbeträge ändern Sie mit einem Klick auf den Betrag. Ist-Werte kommen nur aus Buchungen; ein Klick
+              darauf zeigt sie. Erledigte Posten (wie geplant gebucht) sind in jeder Gruppe eingeklappt.
+            </Hilfe>
+            <button
+              type="button"
+              className="knopf knopf--dunkel"
+              onClick={() => setPanel({ art: 'posten', id: null })}
+            >
+              + Planposten
+            </button>
+          </span>
+        </div>
+      )}
+
+      {blatt && (
         <section className="karte schiebekasten" aria-label={`Monatsblatt ${blatt.titel}`}>
           {blatt.leer ? (
             <p className="karte__leer">
@@ -158,161 +317,87 @@ export function Monatsblatt() {
               Budgets und Umbuchungen an.
             </p>
           ) : (
-            <table className="blatt">
-              <thead>
-                <tr>
-                  <th scope="col">Posten</th>
-                  <th scope="col">Konto</th>
-                  <th scope="col">Fällig</th>
-                  <th scope="col" className="rechts">
-                    Plan
-                  </th>
-                  <th scope="col" className="rechts">
-                    Ist
-                  </th>
-                  <th scope="col" className="rechts">
-                    Offen
-                  </th>
-                  <th scope="col" className="rechts">
-                    Abweichung
-                  </th>
-                  <th scope="col">Stand</th>
-                </tr>
-              </thead>
-              <tbody>
-                {blatt.gruppen.map((gruppe) => (
-                  <Fragment key={gruppe.kennung}>
-                    <tr className="blatt__gruppe">
-                      <th scope="rowgroup" colSpan={3}>
-                        {gruppe.titel}
+            <div className="blatt-gruppen">
+              <table className="blatt blatt--kopf" aria-hidden="true">
+                <Spalten />
+                <thead>
+                  <tr>
+                    {SPALTEN.map((s) => (
+                      <th key={s.titel} className={s.rechts ? 'rechts' : undefined}>
+                        {s.titel}
                       </th>
-                      <td className="rechts zahl" data-kennzahl={`${gruppe.schluessel}:plan`}>
-                        {gruppe.plan.text}
-                      </td>
-                      <td className="rechts zahl" data-kennzahl={`${gruppe.schluessel}:ist`}>
-                        {gruppe.ist.text}
-                      </td>
-                      <td colSpan={3} />
-                    </tr>
-                    {gruppe.zeilen.map((zeile) => (
-                      <Fragment key={zeile.posten_id}>
-                        <tr className="blatt__zeile" data-gewaehlt={panel?.id === zeile.posten_id}>
-                          <td>
-                            <button
-                              type="button"
-                              className="blatt__knopf blatt__name"
-                              data-plan-posten={zeile.posten_id}
-                              title="Planposten ansehen und ändern"
-                              onClick={() => setPanel({ art: 'posten', id: zeile.posten_id })}
-                            >
-                              {zeile.name}
-                            </button>
-                            {zeile.ausnahme && <span className="pille pille--info plan-marke">nur dieser Monat</span>}
-                          </td>
-                          <td className="blatt__leise">{zeile.konto}</td>
-                          <td className="blatt__leise zahl">{zeile.faellig}</td>
-                          <td className="rechts">
-                            {bearbeiten?.id === zeile.posten_id ? (
-                              <input
-                                className="eingabe blatt__eingabe"
-                                aria-label={`Planbetrag ${zeile.name} in Euro`}
-                                inputMode="decimal"
-                                autoFocus
-                                value={bearbeiten.wert}
-                                onFocus={(e) => e.target.select()}
-                                onChange={(e) => setBearbeiten({ id: zeile.posten_id, wert: e.target.value })}
-                                onKeyDown={(e) => beiTaste(e, zeile)}
-                                onBlur={() => eingabeFertig(zeile)}
-                              />
-                            ) : (
-                              <button
-                                type="button"
-                                className="blatt__knopf zahl"
-                                title="Planbetrag ändern"
-                                aria-label={`Planbetrag ${zeile.name} ändern, bisher ${zeile.plan.text}`}
-                                onClick={() => {
-                                  setFrage(null);
-                                  setFehler(null);
-                                  setBearbeiten({ id: zeile.posten_id, wert: zeile.plan_eingabe });
-                                }}
-                              >
-                                <span data-kennzahl={`${zeile.schluessel}:plan`}>{zeile.plan.text}</span>
-                              </button>
-                            )}
-                          </td>
-                          <td className="rechts">
-                            {zeile.ist ? (
-                              <button
-                                type="button"
-                                className="blatt__knopf zahl"
-                                data-plan-buchungen={zeile.posten_id}
-                                title="Zugehörige Buchungen zeigen"
-                                aria-label={`Ist ${zeile.name}: ${zeile.ist.text}, Buchungen zeigen`}
-                                onClick={() => setPanel({ art: 'buchungen', id: zeile.posten_id })}
-                              >
-                                <span data-kennzahl={`${zeile.schluessel}:ist`}>{zeile.ist.text}</span>
-                              </button>
-                            ) : (
+                    ))}
+                  </tr>
+                </thead>
+              </table>
+              {blatt.gruppen.map((gruppe) => {
+                const offen = gruppe.zeilen.filter((z) => !erledigt(z) || z.posten_id === bearbeiten?.id || z.posten_id === frage?.zeile.posten_id);
+                const fertig = gruppe.zeilen.filter(erledigt).length;
+                const alleZeigen = erledigteZeigen.includes(gruppe.kennung);
+                return (
+                  <Abschnitt
+                    key={`${blatt.monat}-${gruppe.kennung}`}
+                    flach
+                    titel={gruppe.titel}
+                    offen={offen.length > 0}
+                    merkmale={{ 'data-blatt-gruppe': gruppe.kennung }}
+                    status={
+                      offen.length === 0 ? (
+                        <span className="pille pille--gut">alles erledigt</span>
+                      ) : fertig > 0 ? (
+                        <span className="pille pille--neutral">{`${fertig} erledigt`}</span>
+                      ) : undefined
+                    }
+                    rechts={
+                      <span className="blatt-gruppe__summe">
+                        <span className="leise">Plan</span>{' '}
+                        <span className="zahl" data-kennzahl={`${gruppe.schluessel}:plan`}>
+                          {gruppe.plan.text}
+                        </span>
+                        <span className="leise"> · Ist</span>{' '}
+                        <span className="zahl" data-kennzahl={`${gruppe.schluessel}:ist`}>
+                          {gruppe.ist.text}
+                        </span>
+                      </span>
+                    }
+                  >
+                    <table className="blatt blatt--gruppe">
+                      <Spalten />
+                      <thead>
+                        <tr>
+                          {SPALTEN.map((s) => (
+                            <th key={s.titel} scope="col">
+                              <span className="nur-vorlesen">{s.titel}</span>
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(alleZeigen ? gruppe.zeilen : offen).map(zeileZeigen)}
+                        {fertig > 0 && (
+                          <tr className="blatt__mehr">
+                            <td colSpan={8}>
                               <button
                                 type="button"
                                 className="blatt__knopf blatt__leise"
-                                data-plan-buchungen={zeile.posten_id}
-                                title="Noch nichts gebucht – Buchung von Hand zuordnen"
-                                aria-label={`Ist ${zeile.name}: noch nichts gebucht, Buchung zuordnen`}
-                                onClick={() => setPanel({ art: 'buchungen', id: zeile.posten_id })}
+                                aria-expanded={alleZeigen}
+                                onClick={() =>
+                                  setErledigteZeigen((alt) =>
+                                    alt.includes(gruppe.kennung) ? alt.filter((k) => k !== gruppe.kennung) : [...alt, gruppe.kennung],
+                                  )
+                                }
                               >
-                                –
+                                {alleZeigen ? `▴ Erledigte ausblenden` : `▸ ${fertig} erledigte zeigen`}
                               </button>
-                            )}
-                          </td>
-                          <td className="rechts zahl">
-                            {zeile.offen && <span data-kennzahl={`${zeile.schluessel}:offen`}>{zeile.offen.text}</span>}
-                          </td>
-                          <td className="rechts zahl">
-                            {zeile.abweichung && (
-                              <span data-kennzahl={`${zeile.schluessel}:abweichung`}>{zeile.abweichung.text}</span>
-                            )}
-                          </td>
-                          <td>
-                            <span className={`pille pille--${zeile.zustand}`}>{zeile.stand}</span>
-                          </td>
-                        </tr>
-                        {frage?.zeile.posten_id === zeile.posten_id && (
-                          <tr className="blatt__frage">
-                            <td colSpan={8}>
-                              <div className="blatt__frage-inhalt" role="group" aria-label="Planbetrag ändern">
-                                <span>{frage.frage.text}</span>
-                                <button type="button" className="knopf knopf--dunkel" autoFocus onClick={() => aendern(false)}>
-                                  {frage.frage.nur_monat}
-                                </button>
-                                <button type="button" className="knopf" onClick={() => aendern(true)}>
-                                  {frage.frage.dauerhaft}
-                                </button>
-                                <button type="button" className="knopf" onClick={() => setFrage(null)}>
-                                  Abbrechen
-                                </button>
-                              </div>
                             </td>
                           </tr>
                         )}
-                      </Fragment>
-                    ))}
-                  </Fragment>
-                ))}
-                <tr className="blatt__summe">
-                  <td colSpan={3}>Bleibt übrig</td>
-                  <td className="rechts zahl" data-kennzahl={`${blatt.uebrig_schluessel}:plan`}>
-                    {blatt.uebrig_plan.text}
-                  </td>
-                  <td className="rechts zahl" data-kennzahl={`${blatt.uebrig_schluessel}:ist`}>
-                    {blatt.uebrig_ist.text}
-                  </td>
-                  <td colSpan={3} className="blatt__hinweis">
-                    {blatt.uebrig_hinweis}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+                      </tbody>
+                    </table>
+                  </Abschnitt>
+                );
+              })}
+            </div>
           )}
         </section>
       )}

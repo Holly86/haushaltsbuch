@@ -1,3 +1,5 @@
+import { Abschnitt } from '../teile/Abschnitt';
+import { Hilfe } from '../teile/Hilfe';
 import type { AbschlussAnsicht, ZeilenTon } from '../vertrag/abschluss';
 
 /** Farbe der Ergebnis-Pille. Rot nur für eine Differenz (Achtung). */
@@ -11,15 +13,30 @@ interface Eigenschaften {
   onWahl: (kontoId: number) => void;
 }
 
-/** „Saldenprobe je Konto: Anfang + Eingänge − Ausgänge = Ende“. Ganze Zeile öffnet das Seitenpanel. */
+/** „Saldenprobe je Konto: Anfang + Eingänge − Ausgänge = Ende“ als Abschnitt. Ganze Zeile öffnet das Konto im Dialog. */
 export function Saldentabelle({ ansicht, gewaehlt, onWahl }: Eigenschaften) {
   return (
-    <section className="karte" aria-labelledby="abschluss-saldenprobe">
-      <div className="karte__kopf">
-        <h2 className="karte__titel" id="abschluss-saldenprobe">
-          Saldenprobe je Konto: Anfang + Eingänge − Ausgänge = Ende
-        </h2>
-      </div>
+    <Abschnitt
+      titel="Saldenprobe je Konto"
+      offen
+      merken="abschluss.saldenprobe"
+      kurz="Anfang + Eingänge − Ausgänge = Ende, verglichen mit dem Nachweis"
+      status={ansicht.zeilen
+        .filter((z) => z.ton === 'differenz')
+        .map((z) => (
+          <span key={z.konto_id} className={pillenKlasse(z.ton)}>
+            {z.name}: {z.status_text}
+          </span>
+        ))}
+      aktionen={
+        <Hilfe titel="Saldenprobe">
+          Je Konto: Anfang + Eingänge − Ausgänge = Ende. Nachweis ist der Endsaldo eines Kontoauszugs oder ein
+          gezählter Bestand.
+        </Hilfe>
+      }
+      merkmale={{ 'aria-label': 'Saldenprobe je Konto' }}
+    >
+      <p className="karte__hinweis abschluss-hinweis">Zeile anklicken zeigt, wie gerechnet wurde.</p>
       <div className="schiebekasten">
         <div className="abschluss-tabelle">
           <div className="abschluss-tabelle__zeile abschluss-tabelle__kopf" aria-hidden="true">
@@ -84,10 +101,6 @@ export function Saldentabelle({ ansicht, gewaehlt, onWahl }: Eigenschaften) {
           ))}
         </div>
       </div>
-      <p className="tabelle__fuss">
-        Nachweis ist der Endsaldo eines Kontoauszugs oder ein gezählter Bestand. Ein Klick auf ein Konto zeigt, wie
-        gerechnet wurde.
-      </p>
-    </section>
+    </Abschnitt>
   );
 }
