@@ -520,6 +520,36 @@ fn token_steht_in_keiner_ansicht_und_keinem_protokoll() {
     assert!(protokoll.contains("1 Dokument aus Paperless abgeholt"));
 }
 
+#[test]
+fn auf_anderem_weg_eingeschaltet_gilt_der_erste_versuch_als_beginn() {
+    let a = aufbau(vec![dok(
+        1,
+        "Vorher",
+        "2026-11-30T12:00:00+01:00",
+        b"vorher",
+    )]);
+    let h = &a.t.h;
+    paperless::einstellung_setzen(h, "paperless.aktiv", "nein", EIN).unwrap();
+    // Über die allgemeinen Einstellungen eingeschaltet – ohne gemerkten Zeitpunkt.
+    db(h).execute("DELETE FROM paperless_stand", []).unwrap();
+    einstellungen::setzen(h, "paperless.aktiv", "ja").unwrap();
+    let beginn = datetime!(2026-12-01 09:00 UTC);
+    assert_eq!(
+        paperless::jetzt_abholen(h, beginn, false)
+            .unwrap()
+            .unwrap()
+            .neu,
+        0
+    );
+    a.sim
+        .lock()
+        .unwrap()
+        .doks
+        .push(dok(2, "Nachher", "2026-12-01T11:00:00+01:00", b"nachher"));
+    assert_eq!(holen(&a, beginn + Duration::hours(2)).neu, 1);
+    assert_eq!(dokumente(h).len(), 1);
+}
+
 // ── Ohne Netz ────────────────────────────────────────────────────────────────
 
 #[test]

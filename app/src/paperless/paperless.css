@@ -1,0 +1,224 @@
+/* S4 · Paperless-ngx und PSD2. Nur Klassen dieser Teile; alles Allgemeine steht in stil/oberflaeche.css. */
+
+.pl-felder {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pl-felder .feld small,
+.pl-klein {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-leise);
+}
+
+.pl-abschnitt {
+  padding: 14px 18px;
+  border-top: 1px solid var(--rand-innen);
+}
+
+.pl-zeile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.pl-zeile .eingabe {
+  flex: 1 1 180px;
+  width: auto;
+}
+
+.pl-paar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.pl-stand {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Dokumenttyp → Art */
+.pl-typen {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pl-typ {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 9px 18px;
+  border-top: 1px solid var(--rand-innen);
+  font-size: 13px;
+}
+
+.pl-typ__name {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.pl-typ .auswahl {
+  flex: 0 1 220px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Zuletzt abgeholt */
+.pl-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pl-eintrag {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  padding: 10px 18px;
+  border-top: 1px solid var(--rand-innen);
+  font-size: 13px;
+}
+
+.pl-eintrag__titel {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.pl-eintrag__wann {
+  font-size: 12px;
+  color: var(--text-leise);
+  white-space: nowrap;
+}
+
+.pl-eintrag__ergebnis {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  color: var(--text-leise);
+  overflow-wrap: anywhere;
+}
+
+.pl-eintrag__ergebnis--achtung {
+  color: var(--achtung);
+}
+
+/* Zeile im Eingang */
+.pl-eingang {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 12px 18px;
+}
+
+.pl-eingang__titel {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pl-eingang__text {
+  flex: 1 1 280px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-leise);
+}
+
+.pl-eingang__meldung {
+  flex: 1 1 100%;
+}
+
+/* Abschnitt PSD2 im Seitenpanel eines Kontos */
+.psd2 {
+  border-top: 1px solid var(--rand-innen);
+  padding: 14px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.psd2__kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.psd2__kopf h3 {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-leise);
+}
+
+.psd2__schalter {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.psd2__schalter input {
+  margin-top: 3px;
+  accent-color: var(--text);
+}
+
+.psd2__text {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.psd2__adresse {
+  font-family: var(--schrift-fest);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  background: var(--flaeche-leise);
+  border-radius: 8px;
+  padding: 8px 10px;
+  user-select: all;
+}
+
+.psd2__saldo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-size: 13px;
+}
+
+.psd2__saldo .zahl {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.psd2__schluessel {
+  height: auto;
+  min-height: 84px;
+  padding: 8px 10px;
+  font-family: var(--schrift-fest);
+  font-size: 12px;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.psd2 details > summary {
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.psd2 details[open] > summary {
+  margin-bottom: 12px;
+}

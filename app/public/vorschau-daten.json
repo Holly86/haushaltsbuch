@@ -24353,6 +24353,172 @@
       }
     ]
   },
+  "paperless_ansicht": {
+    "abstand_minuten": "15",
+    "adresse": "",
+    "aktiv": false,
+    "arten": [
+      {
+        "kennung": "kontoauszug",
+        "text": "Kontoauszug"
+      },
+      {
+        "kennung": "kassenbon",
+        "text": "Kassenbon"
+      },
+      {
+        "kennung": "rechnung",
+        "text": "Rechnung"
+      },
+      {
+        "kennung": "garantieschein",
+        "text": "Garantieschein"
+      },
+      {
+        "kennung": "vertrag",
+        "text": "Vertrag oder Versicherung"
+      },
+      {
+        "kennung": "steuer",
+        "text": "Steuerbeleg oder Bescheinigung"
+      },
+      {
+        "kennung": "nebenkosten",
+        "text": "Nebenkostenabrechnung"
+      },
+      {
+        "kennung": "sonstiges",
+        "text": "Sonstiges"
+      }
+    ],
+    "bereit": false,
+    "hinweis_adresse": null,
+    "letzte": [],
+    "melden_nach_tagen": "3",
+    "nur_lesen": false,
+    "seit": null,
+    "stand": "Das Abholen ist ausgeschaltet. Es wird nichts aus Paperless geholt.",
+    "token_eingetragen": false,
+    "ton": "neutral",
+    "typen": [],
+    "zusammenfassung": "Noch nichts abgeholt.",
+    "zustand": "aus"
+  },
+  "paperless_ansicht_ein": {
+    "abstand_minuten": "15",
+    "adresse": "https://paperless.beispiel.example",
+    "aktiv": true,
+    "arten": [
+      {
+        "kennung": "kontoauszug",
+        "text": "Kontoauszug"
+      },
+      {
+        "kennung": "kassenbon",
+        "text": "Kassenbon"
+      },
+      {
+        "kennung": "rechnung",
+        "text": "Rechnung"
+      },
+      {
+        "kennung": "garantieschein",
+        "text": "Garantieschein"
+      },
+      {
+        "kennung": "vertrag",
+        "text": "Vertrag oder Versicherung"
+      },
+      {
+        "kennung": "steuer",
+        "text": "Steuerbeleg oder Bescheinigung"
+      },
+      {
+        "kennung": "nebenkosten",
+        "text": "Nebenkostenabrechnung"
+      },
+      {
+        "kennung": "sonstiges",
+        "text": "Sonstiges"
+      }
+    ],
+    "bereit": true,
+    "hinweis_adresse": null,
+    "letzte": [
+      {
+        "dokument_id": null,
+        "ergebnis": "neue Fassung in den Eingang aufgenommen",
+        "titel": "Malerbetrieb Beispiel – Rechnung Flur (korrigiert)",
+        "ton": "gut",
+        "wann": "30.11.2026 um 10:45"
+      },
+      {
+        "dokument_id": null,
+        "ergebnis": "nicht aufgenommen: „urlaub.mp4“ ist größer als 50 MB und wurde nicht aufgenommen.",
+        "titel": "Urlaubsvideo",
+        "ton": "achtung",
+        "wann": "29.11.2026 um 14:50"
+      },
+      {
+        "dokument_id": null,
+        "ergebnis": "in den Eingang aufgenommen",
+        "titel": "Malerbetrieb Beispiel – Rechnung Flur",
+        "ton": "gut",
+        "wann": "29.11.2026 um 10:45"
+      },
+      {
+        "dokument_id": null,
+        "ergebnis": "nur Angaben geändert, Datei unverändert",
+        "titel": "Spendenquittung Tierheim Beispielstadt 2026",
+        "ton": "neutral",
+        "wann": "28.11.2026 um 10:30"
+      },
+      {
+        "dokument_id": null,
+        "ergebnis": "in den Eingang aufgenommen",
+        "titel": "Spendenquittung Tierheim Beispielstadt",
+        "ton": "gut",
+        "wann": "28.11.2026 um 10:15"
+      },
+      {
+        "dokument_id": null,
+        "ergebnis": "in den Eingang aufgenommen",
+        "titel": "Stadtwerke Beispielstadt – Abschlag Dezember",
+        "ton": "gut",
+        "wann": "27.11.2026 um 08:30"
+      }
+    ],
+    "melden_nach_tagen": "3",
+    "nur_lesen": false,
+    "seit": "Abgeholt wird, was seit dem 21.11.2026 um 10:15 in Paperless dazugekommen ist. Älteres bleibt dort.",
+    "stand": "Zuletzt erreicht am 30.11.2026 um 10:45. Nächster Versuch gegen 11:00.",
+    "token_eingetragen": true,
+    "ton": "gut",
+    "typen": [
+      {
+        "art": "",
+        "id": 4,
+        "name": "Brief"
+      },
+      {
+        "art": "kontoauszug",
+        "id": 1,
+        "name": "Kontoauszug"
+      },
+      {
+        "art": "rechnung",
+        "id": 2,
+        "name": "Rechnung"
+      },
+      {
+        "art": "steuer",
+        "id": 3,
+        "name": "Spendenquittung"
+      }
+    ],
+    "zusammenfassung": "4 Dokumente abgeholt.",
+    "zustand": "verbunden"
+  },
   "plan": {
     "aktuell": "2026-11",
     "blaetter": {
@@ -42149,6 +42315,938 @@
       ]
     }
   },
+  "psd2_vorschau": {
+    "1": {
+      "aus": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": false,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "",
+          "schluessel_eingetragen": false,
+          "vollstaendig": false
+        },
+        "eingeschaltet": false,
+        "gueltig": null,
+        "konto_id": 1,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "aus",
+        "stand": "Für dieses Konto ist kein PSD2-Dienst eingeschaltet. Umsätze kommen über Kontoauszüge und Exporte im Eingang.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "aus",
+        "zustimmung_adresse": null
+      },
+      "bank_fehlt": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 1,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "bank_fehlt",
+        "stand": "Bitte eintragen, wie die Bank beim Dienst heißt.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "Bank fehlt",
+        "zustimmung_adresse": null
+      },
+      "dienst_fehlt": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": false,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "",
+          "schluessel_eingetragen": false,
+          "vollstaendig": false
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 1,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "dienst_fehlt",
+        "stand": "Es fehlen noch Angaben zu Ihrer Anwendung beim Dienst.",
+        "ton": "achtung",
+        "zuletzt": null,
+        "zustand": "Angaben fehlen",
+        "zustimmung_adresse": null
+      },
+      "verbunden": {
+        "abrufbar": true,
+        "bank": "Sparkasse",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": "Zustimmung gültig bis 28.02.2027 (noch 90 Tage).",
+        "konto_id": 1,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": {
+          "betrag": {
+            "cent": 218437,
+            "negativ": false,
+            "text": "2.184,37 €"
+          },
+          "hinweis": null,
+          "schluessel": "psd2_saldo:1",
+          "titel": "Kontostand laut Bank am 30.11.2026"
+        },
+        "schritt": "verbunden",
+        "stand": "Umsätze und Kontostand lassen sich abrufen. Das Programm liest nur – Zahlungen löst es nie aus.",
+        "ton": "gut",
+        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
+        "zustand": "verbunden",
+        "zustimmung_adresse": null
+      },
+      "wartet_auf_code": {
+        "abrufbar": false,
+        "bank": "Sparkasse",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 1,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "wartet_auf_code",
+        "stand": "Bitte die Adresse der Bank im Browser öffnen und dort zustimmen. Danach die Adresse einfügen, auf der Sie landen.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "wartet auf Zustimmung",
+        "zustimmung_adresse": "https://bank.beispiel.example/zustimmung?vorgang=vorschau"
+      },
+      "zustimmung_fehlt": {
+        "abrufbar": false,
+        "bank": "Sparkasse",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 1,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "zustimmung_fehlt",
+        "stand": "Als Nächstes stimmen Sie bei Ihrer Bank zu, dass der Dienst Umsätze und Kontostand lesen darf.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "Zustimmung fehlt",
+        "zustimmung_adresse": null
+      }
+    },
+    "2": {
+      "aus": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": false,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "",
+          "schluessel_eingetragen": false,
+          "vollstaendig": false
+        },
+        "eingeschaltet": false,
+        "gueltig": null,
+        "konto_id": 2,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "aus",
+        "stand": "Für dieses Konto ist kein PSD2-Dienst eingeschaltet. Umsätze kommen über Kontoauszüge und Exporte im Eingang.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "aus",
+        "zustimmung_adresse": null
+      },
+      "bank_fehlt": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 2,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "bank_fehlt",
+        "stand": "Bitte eintragen, wie die Bank beim Dienst heißt.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "Bank fehlt",
+        "zustimmung_adresse": null
+      },
+      "dienst_fehlt": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": false,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "",
+          "schluessel_eingetragen": false,
+          "vollstaendig": false
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 2,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "dienst_fehlt",
+        "stand": "Es fehlen noch Angaben zu Ihrer Anwendung beim Dienst.",
+        "ton": "achtung",
+        "zuletzt": null,
+        "zustand": "Angaben fehlen",
+        "zustimmung_adresse": null
+      },
+      "verbunden": {
+        "abrufbar": true,
+        "bank": "DKB",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": "Zustimmung gültig bis 28.02.2027 (noch 90 Tage).",
+        "konto_id": 2,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": {
+          "betrag": {
+            "cent": 61240,
+            "negativ": false,
+            "text": "612,40 €"
+          },
+          "hinweis": null,
+          "schluessel": "psd2_saldo:2",
+          "titel": "Kontostand laut Bank am 30.11.2026"
+        },
+        "schritt": "verbunden",
+        "stand": "Umsätze und Kontostand lassen sich abrufen. Das Programm liest nur – Zahlungen löst es nie aus.",
+        "ton": "gut",
+        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
+        "zustand": "verbunden",
+        "zustimmung_adresse": null
+      },
+      "wartet_auf_code": {
+        "abrufbar": false,
+        "bank": "DKB",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 2,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "wartet_auf_code",
+        "stand": "Bitte die Adresse der Bank im Browser öffnen und dort zustimmen. Danach die Adresse einfügen, auf der Sie landen.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "wartet auf Zustimmung",
+        "zustimmung_adresse": "https://bank.beispiel.example/zustimmung?vorgang=vorschau"
+      },
+      "zustimmung_fehlt": {
+        "abrufbar": false,
+        "bank": "DKB",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 2,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "zustimmung_fehlt",
+        "stand": "Als Nächstes stimmen Sie bei Ihrer Bank zu, dass der Dienst Umsätze und Kontostand lesen darf.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "Zustimmung fehlt",
+        "zustimmung_adresse": null
+      }
+    },
+    "3": {
+      "aus": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": false,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "",
+          "schluessel_eingetragen": false,
+          "vollstaendig": false
+        },
+        "eingeschaltet": false,
+        "gueltig": null,
+        "konto_id": 3,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "aus",
+        "stand": "Für dieses Konto ist kein PSD2-Dienst eingeschaltet. Umsätze kommen über Kontoauszüge und Exporte im Eingang.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "aus",
+        "zustimmung_adresse": null
+      },
+      "bank_fehlt": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 3,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "bank_fehlt",
+        "stand": "Bitte eintragen, wie die Bank beim Dienst heißt.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "Bank fehlt",
+        "zustimmung_adresse": null
+      },
+      "dienst_fehlt": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": false,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "",
+          "schluessel_eingetragen": false,
+          "vollstaendig": false
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 3,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "dienst_fehlt",
+        "stand": "Es fehlen noch Angaben zu Ihrer Anwendung beim Dienst.",
+        "ton": "achtung",
+        "zuletzt": null,
+        "zustand": "Angaben fehlen",
+        "zustimmung_adresse": null
+      },
+      "verbunden": {
+        "abrufbar": true,
+        "bank": "Commerzbank",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": "Zustimmung gültig bis 28.02.2027 (noch 90 Tage).",
+        "konto_id": 3,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": {
+          "betrag": {
+            "cent": 104615,
+            "negativ": false,
+            "text": "1.046,15 €"
+          },
+          "hinweis": null,
+          "schluessel": "psd2_saldo:3",
+          "titel": "Kontostand laut Bank am 30.11.2026"
+        },
+        "schritt": "verbunden",
+        "stand": "Umsätze und Kontostand lassen sich abrufen. Das Programm liest nur – Zahlungen löst es nie aus.",
+        "ton": "gut",
+        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
+        "zustand": "verbunden",
+        "zustimmung_adresse": null
+      },
+      "wartet_auf_code": {
+        "abrufbar": false,
+        "bank": "Commerzbank",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 3,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "wartet_auf_code",
+        "stand": "Bitte die Adresse der Bank im Browser öffnen und dort zustimmen. Danach die Adresse einfügen, auf der Sie landen.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "wartet auf Zustimmung",
+        "zustimmung_adresse": "https://bank.beispiel.example/zustimmung?vorgang=vorschau"
+      },
+      "zustimmung_fehlt": {
+        "abrufbar": false,
+        "bank": "Commerzbank",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 3,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "zustimmung_fehlt",
+        "stand": "Als Nächstes stimmen Sie bei Ihrer Bank zu, dass der Dienst Umsätze und Kontostand lesen darf.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "Zustimmung fehlt",
+        "zustimmung_adresse": null
+      }
+    },
+    "4": {
+      "aus": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": false,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "",
+          "schluessel_eingetragen": false,
+          "vollstaendig": false
+        },
+        "eingeschaltet": false,
+        "gueltig": null,
+        "konto_id": 4,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "aus",
+        "stand": "Für dieses Konto ist kein PSD2-Dienst eingeschaltet. Umsätze kommen über Kontoauszüge und Exporte im Eingang.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "aus",
+        "zustimmung_adresse": null
+      },
+      "bank_fehlt": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 4,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "bank_fehlt",
+        "stand": "Bitte eintragen, wie die Bank beim Dienst heißt.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "Bank fehlt",
+        "zustimmung_adresse": null
+      },
+      "dienst_fehlt": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": false,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "",
+          "schluessel_eingetragen": false,
+          "vollstaendig": false
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 4,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "dienst_fehlt",
+        "stand": "Es fehlen noch Angaben zu Ihrer Anwendung beim Dienst.",
+        "ton": "achtung",
+        "zuletzt": null,
+        "zustand": "Angaben fehlen",
+        "zustimmung_adresse": null
+      },
+      "verbunden": {
+        "abrufbar": true,
+        "bank": "Openbank",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": "Zustimmung gültig bis 28.02.2027 (noch 90 Tage).",
+        "konto_id": 4,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": {
+          "betrag": {
+            "cent": 450000,
+            "negativ": false,
+            "text": "4.500,00 €"
+          },
+          "hinweis": null,
+          "schluessel": "psd2_saldo:4",
+          "titel": "Kontostand laut Bank am 30.11.2026"
+        },
+        "schritt": "verbunden",
+        "stand": "Umsätze und Kontostand lassen sich abrufen. Das Programm liest nur – Zahlungen löst es nie aus.",
+        "ton": "gut",
+        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
+        "zustand": "verbunden",
+        "zustimmung_adresse": null
+      },
+      "wartet_auf_code": {
+        "abrufbar": false,
+        "bank": "Openbank",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 4,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "wartet_auf_code",
+        "stand": "Bitte die Adresse der Bank im Browser öffnen und dort zustimmen. Danach die Adresse einfügen, auf der Sie landen.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "wartet auf Zustimmung",
+        "zustimmung_adresse": "https://bank.beispiel.example/zustimmung?vorgang=vorschau"
+      },
+      "zustimmung_fehlt": {
+        "abrufbar": false,
+        "bank": "Openbank",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 4,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "zustimmung_fehlt",
+        "stand": "Als Nächstes stimmen Sie bei Ihrer Bank zu, dass der Dienst Umsätze und Kontostand lesen darf.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "Zustimmung fehlt",
+        "zustimmung_adresse": null
+      }
+    },
+    "5": {
+      "aus": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": false,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "",
+          "schluessel_eingetragen": false,
+          "vollstaendig": false
+        },
+        "eingeschaltet": false,
+        "gueltig": null,
+        "konto_id": 5,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "aus",
+        "stand": "Für dieses Konto ist kein PSD2-Dienst eingeschaltet. Umsätze kommen über Kontoauszüge und Exporte im Eingang.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "aus",
+        "zustimmung_adresse": null
+      },
+      "bank_fehlt": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 5,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "bank_fehlt",
+        "stand": "Bitte eintragen, wie die Bank beim Dienst heißt.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "Bank fehlt",
+        "zustimmung_adresse": null
+      },
+      "dienst_fehlt": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": false,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "",
+          "schluessel_eingetragen": false,
+          "vollstaendig": false
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 5,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "dienst_fehlt",
+        "stand": "Es fehlen noch Angaben zu Ihrer Anwendung beim Dienst.",
+        "ton": "achtung",
+        "zuletzt": null,
+        "zustand": "Angaben fehlen",
+        "zustimmung_adresse": null
+      },
+      "verbunden": {
+        "abrufbar": true,
+        "bank": "Consors Finanz",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": "Zustimmung gültig bis 28.02.2027 (noch 90 Tage).",
+        "konto_id": 5,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": {
+          "betrag": {
+            "cent": -31822,
+            "negativ": true,
+            "text": "−318,22 €"
+          },
+          "hinweis": null,
+          "schluessel": "psd2_saldo:5",
+          "titel": "Kontostand laut Bank am 30.11.2026"
+        },
+        "schritt": "verbunden",
+        "stand": "Umsätze und Kontostand lassen sich abrufen. Das Programm liest nur – Zahlungen löst es nie aus.",
+        "ton": "gut",
+        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
+        "zustand": "verbunden",
+        "zustimmung_adresse": null
+      },
+      "wartet_auf_code": {
+        "abrufbar": false,
+        "bank": "Consors Finanz",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 5,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "wartet_auf_code",
+        "stand": "Bitte die Adresse der Bank im Browser öffnen und dort zustimmen. Danach die Adresse einfügen, auf der Sie landen.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "wartet auf Zustimmung",
+        "zustimmung_adresse": "https://bank.beispiel.example/zustimmung?vorgang=vorschau"
+      },
+      "zustimmung_fehlt": {
+        "abrufbar": false,
+        "bank": "Consors Finanz",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 5,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "zustimmung_fehlt",
+        "stand": "Als Nächstes stimmen Sie bei Ihrer Bank zu, dass der Dienst Umsätze und Kontostand lesen darf.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "Zustimmung fehlt",
+        "zustimmung_adresse": null
+      }
+    },
+    "6": {
+      "aus": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": false,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "",
+          "schluessel_eingetragen": false,
+          "vollstaendig": false
+        },
+        "eingeschaltet": false,
+        "gueltig": null,
+        "konto_id": 6,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "aus",
+        "stand": "Für dieses Konto ist kein PSD2-Dienst eingeschaltet. Umsätze kommen über Kontoauszüge und Exporte im Eingang.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "aus",
+        "zustimmung_adresse": null
+      },
+      "bank_fehlt": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 6,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "bank_fehlt",
+        "stand": "Bitte eintragen, wie die Bank beim Dienst heißt.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "Bank fehlt",
+        "zustimmung_adresse": null
+      },
+      "dienst_fehlt": {
+        "abrufbar": false,
+        "bank": "",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": false,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "",
+          "schluessel_eingetragen": false,
+          "vollstaendig": false
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 6,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "dienst_fehlt",
+        "stand": "Es fehlen noch Angaben zu Ihrer Anwendung beim Dienst.",
+        "ton": "achtung",
+        "zuletzt": null,
+        "zustand": "Angaben fehlen",
+        "zustimmung_adresse": null
+      },
+      "verbunden": {
+        "abrufbar": true,
+        "bank": "Kasse zu Hause",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": "Zustimmung gültig bis 28.02.2027 (noch 90 Tage).",
+        "konto_id": 6,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": {
+          "betrag": {
+            "cent": 8650,
+            "negativ": false,
+            "text": "86,50 €"
+          },
+          "hinweis": null,
+          "schluessel": "psd2_saldo:6",
+          "titel": "Kontostand laut Bank am 30.11.2026"
+        },
+        "schritt": "verbunden",
+        "stand": "Umsätze und Kontostand lassen sich abrufen. Das Programm liest nur – Zahlungen löst es nie aus.",
+        "ton": "gut",
+        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
+        "zustand": "verbunden",
+        "zustimmung_adresse": null
+      },
+      "wartet_auf_code": {
+        "abrufbar": false,
+        "bank": "Kasse zu Hause",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 6,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "wartet_auf_code",
+        "stand": "Bitte die Adresse der Bank im Browser öffnen und dort zustimmen. Danach die Adresse einfügen, auf der Sie landen.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "wartet auf Zustimmung",
+        "zustimmung_adresse": "https://bank.beispiel.example/zustimmung?vorgang=vorschau"
+      },
+      "zustimmung_fehlt": {
+        "abrufbar": false,
+        "bank": "Kasse zu Hause",
+        "dienst": {
+          "adresse": "https://api.enablebanking.com",
+          "anwendung_eingetragen": true,
+          "gueltigkeit_tage": "90",
+          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
+          "schluessel_eingetragen": true,
+          "vollstaendig": true
+        },
+        "eingeschaltet": true,
+        "gueltig": null,
+        "konto_id": 6,
+        "land": "DE",
+        "nur_lesen": false,
+        "saldo": null,
+        "schritt": "zustimmung_fehlt",
+        "stand": "Als Nächstes stimmen Sie bei Ihrer Bank zu, dass der Dienst Umsätze und Kontostand lesen darf.",
+        "ton": "neutral",
+        "zuletzt": null,
+        "zustand": "Zustimmung fehlt",
+        "zustimmung_adresse": null
+      }
+    }
+  },
   "sicherung": {
     "aufbewahrung": "7 tägliche, 4 wöchentliche, 12 monatliche",
     "automatisch": "täglich, beim ersten Öffnen nach 03:00",
@@ -42522,6 +43620,105 @@
         "standard": "",
         "titel": "Weitere Begriffe schwärzen",
         "wert": ""
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "„ja“ oder „nein“. Abgeholt wird nur, was nach dem Einschalten in Paperless dazukommt. Das Programm liest dort nur.",
+        "schluessel": "paperless.aktiv",
+        "standard": "nein",
+        "titel": "Dokumente aus Paperless abholen",
+        "wert": "nein"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "So, wie sie im Browser steht, z. B. https://paperless.beispiel.example oder http://192.168.178.20:8000 im Heimnetz.",
+        "schluessel": "paperless.adresse",
+        "standard": "",
+        "titel": "Adresse von Paperless",
+        "wert": ""
+      },
+      {
+        "geaendert": false,
+        "geheim": true,
+        "hinweis": "Token eines Paperless-Benutzers (dort unter „Mein Profil“). Empfohlen: ein eigener Benutzer, der nur ansehen darf.",
+        "schluessel": "paperless.token",
+        "standard": "",
+        "titel": "Paperless-Zugang (Token)",
+        "wert": ""
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Minuten zwischen zwei Abfragen, solange der Haushalt geöffnet ist.",
+        "schluessel": "paperless.abstand_minuten",
+        "standard": "15",
+        "titel": "Paperless: nachsehen alle",
+        "wert": "15"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Tage ohne Verbindung, bis „Zu erledigen“ darauf hinweist. Vorher wird still später nachgeholt.",
+        "schluessel": "paperless.melden_nach_tagen",
+        "standard": "3",
+        "titel": "Paperless nicht erreichbar: melden nach",
+        "wert": "3"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Adresse der Schnittstelle des Dienstes, bei dem Sie selbst eine Anwendung registriert haben (Enable Banking).",
+        "schluessel": "psd2.adresse",
+        "standard": "https://api.enablebanking.com",
+        "titel": "PSD2-Dienst: Adresse",
+        "wert": "https://api.enablebanking.com"
+      },
+      {
+        "geaendert": false,
+        "geheim": true,
+        "hinweis": "Die Kennung Ihrer eigenen, beim Dienst registrierten Anwendung.",
+        "schluessel": "psd2.anwendung",
+        "standard": "",
+        "titel": "PSD2-Dienst: Kennung der Anwendung",
+        "wert": ""
+      },
+      {
+        "geaendert": false,
+        "geheim": true,
+        "hinweis": "Inhalt der Schlüsseldatei (.pem) Ihrer Anwendung. Liegt nur verschlüsselt in Ihrer Haushaltsdatei.",
+        "schluessel": "psd2.schluessel",
+        "standard": "",
+        "titel": "PSD2-Dienst: privater Schlüssel",
+        "wert": ""
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Die Adresse, die Sie beim Dienst für Ihre Anwendung hinterlegt haben. Nach der Zustimmung bei der Bank steht dort der Code in der Adresszeile.",
+        "schluessel": "psd2.rueckkehr_adresse",
+        "standard": "",
+        "titel": "PSD2-Dienst: Rückkehr-Adresse",
+        "wert": ""
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Tage, für die die Zustimmung bei der Bank erbeten wird (üblich 90, manche Banken erlauben 180).",
+        "schluessel": "psd2.gueltigkeit_tage",
+        "standard": "90",
+        "titel": "PSD2: Zustimmung erbitten für",
+        "wert": "90"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "So viele Tage vor Ablauf der Zustimmung erinnert „Zu erledigen“ an die Erneuerung.",
+        "schluessel": "psd2.erinnern_tage_vorher",
+        "standard": "14",
+        "titel": "PSD2: erinnern vor Ablauf",
+        "wert": "14"
       }
     ],
     "letzte": "30.11.2026 um 03:00 · 96 KB",

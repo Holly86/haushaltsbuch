@@ -270,7 +270,13 @@ pub fn auftrag(h: &Haushalt, jetzt: OffsetDateTime, sofort: bool) -> Ergebnis<Op
     let Ok(zugang) = zugang_lesen(h)? else {
         return Ok(None);
     };
-    let stand = stand_lesen(h)?;
+    let mut stand = stand_lesen(h)?;
+    if stand.eingeschaltet_seit.is_none() {
+        // Eingeschaltet, ohne dass der Zeitpunkt gemerkt wurde (Einstellung auf anderem Weg
+        // gesetzt): Dann gilt jetzt – nie rückwirkend alles holen.
+        neu_beginnen(h, jetzt)?;
+        stand = stand_lesen(h)?;
+    }
     let Some(seit) = stand.eingeschaltet_seit else {
         return Ok(None);
     };
