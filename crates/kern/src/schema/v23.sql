@@ -1,2 +1,4 @@
 -- Stand 23: reserviert für T5 (Notfallfassung), siehe docs/PLAN-SCHRITT-4.md.
 -- Nur dieses Arbeitspaket ändert diese Datei. Leer lassen, wenn nichts nötig ist.
+-- T5 braucht keine Tabelle: Der Zeitpunkt der letzten Ansichtsfassung steht in `meta`
+-- (Schlüssel `notfall.letzte`), die Einstellung `notfall.mit_sicherung` in `einstellung`.

@@ -628,6 +628,14 @@ pub const DEFINITIONEN: &[Definition] = &[
     // ── T4 Fremdwährung, Bank, Suche ──
 
     // ── T5 Notfallfassung ──
+    Definition {
+        schluessel: "notfall.mit_sicherung",
+        titel: "Ansichtsfassung mit jeder Sicherung",
+        hinweis: "Legt bei jeder Sicherung zusätzlich eine Ansichtsfassung (eine HTML-Datei, mit der Passphrase verschlüsselt) neben die Sicherung. Sie lässt sich ohne Programm in jedem Browser lesen und wird jedes Mal durch die neueste ersetzt.",
+        standard: "nein",
+        geheim: false,
+        art: Art::JaNein,
+    },
 ];
 
 pub fn definition(schluessel: &str) -> Ergebnis<&'static Definition> {
