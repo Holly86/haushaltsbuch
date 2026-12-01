@@ -8,7 +8,7 @@ async function oeffneBesitz(page: Page, reiter = 'gegenstaende') {
   await oeffneSeite(page, `besitz&reiter=${reiter}`);
   if (reiter === 'gegenstaende') await page.locator('[data-gegenstand-zeile]').first().waitFor();
   if (reiter === 'belege') await page.locator('[data-beleg-zeile]').first().waitFor();
-  if (reiter === 'energie') await page.locator('[data-zaehler]').first().waitFor();
+  if (reiter === 'energie') await page.locator('section[data-zaehler]').first().waitFor();
 }
 
 async function ohneUeberlauf(page: Page, was: string) {
@@ -56,7 +56,10 @@ test('Gegenstände: Liste wie im Mockup, Fristen mit Rechenweg, Zahlung als Spru
   await expect(zeilen).toHaveCount(6);
   await expect(zeilen.nth(1)).toContainText('Rückgabe bis 04.12. · noch 4 Tage');
   await expect(zeilen.nth(1).locator('.pille')).toHaveClass(/pille--achtung/);
+  // Der Satz zu den Fristen steht hinter dem „?“.
+  await page.getByRole('button', { name: 'Erklärung: Fristen' }).click();
   await expect(page.getByText('6 Gegenstände · Fristen erscheinen 30 Tage vorher')).toBeVisible();
+  await page.keyboard.press('Escape');
   await zeilen.nth(1).click();
   const panel = page.locator('[data-seitenpanel]');
   await expect(panel.locator('[data-frist]')).toHaveCount(4);
@@ -89,9 +92,26 @@ test('Mängel-Schreiben: Beschreibung rein, Entwurf mit Fakten raus', async ({ p
   await expect(panel.locator('[data-schreiben]')).toContainText('verschickt nichts');
 });
 
-test('Belege: Filter nach Art und Volltext', async ({ page }) => {
+test('Gegenstände: nach Name, Preis und Frist sortierbar', async ({ page }) => {
+  await oeffneBesitz(page);
+  const namen = page.locator('[data-gegenstand-zeile] .tabellenzeile__name');
+  await page.getByRole('button', { name: /^Nächste Frist/ }).click();
+  await expect(page.getByRole('columnheader', { name: /Nächste Frist/ })).toHaveAttribute('aria-sort', 'ascending');
+  // Früheste offene Frist zuerst: Rückgabe Wasserkocher (04.12.2026), dann Kopfhörer (08.12.2026).
+  await expect(namen.nth(0)).toHaveText('Wasserkocher');
+  await expect(namen.nth(1)).toHaveText('Kopfhörer Funk');
+  await page.getByRole('button', { name: /^Gegenstand/ }).click();
+  await expect(namen.nth(0)).toHaveText('Kaffeemaschine');
+  await page.getByRole('button', { name: /^Preis/ }).click();
+  await page.getByRole('button', { name: /^Preis/ }).click();
+  await expect(page.getByRole('columnheader', { name: /Preis/ })).toHaveAttribute('aria-sort', 'descending');
+  await expect(namen.nth(0)).toHaveText('Sofa Lindholm 3-Sitzer');
+});
+
+test('Belege: Filter nach Art, Jahr in der Kopfleiste und Volltext', async ({ page }) => {
   await oeffneBesitz(page, 'belege');
   await expect(page.locator('[data-beleg-zeile]')).toHaveCount(3);
+  await expect(page.locator('#kopf-kontext').getByLabel('Jahr')).toBeVisible();
   await page.getByLabel('Art', { exact: true }).selectOption({ label: 'Garantieschein' });
   await expect(page.locator('[data-beleg-zeile]')).toHaveCount(1);
   await page.getByLabel('Art', { exact: true }).selectOption({ label: 'Alle Arten' });
@@ -113,7 +133,20 @@ test('Energie: Hochrechnung als Kennzahl mit Rechenweg und Annahmen', async ({ p
   expect(werte[0]).toBe('47,84 €');
   await expect(page.getByText('Voraussichtliche Erstattung').first()).toBeVisible();
   await expect(page.getByText(/Jahreszeiten sind nicht berücksichtigt/)).toBeVisible();
-  await expect(page.getByText('im Rahmen (4 %)')).toBeVisible();
+  await expect(page.getByText('im Rahmen (4 %)').first()).toBeVisible();
+  // Der Wert öffnet den Rechenweg im Dialog; dort steht dieselbe Zahl.
+  await page.getByRole('button', { name: /Voraussichtliche Erstattung: 47,84 €/ }).click();
+  const dialog = page.locator('[data-seitenpanel]');
+  await expect(dialog).toContainText('Arbeitspreis');
+  const imDialog = await kennzahlen(page);
+  expect(new Set(imDialog[schluessel ?? ''])).toEqual(new Set(['47,84 €']));
+  await page.keyboard.press('Escape');
+  // Zugeklappt zeigt der Zähler Ergebnis, Bewertung und „vorläufig“ in der Kopfzeile.
+  const zaehler = page.locator('section[data-zaehler]').first();
+  await zaehler.locator('.abschnitt__knopf').click();
+  await expect(zaehler.locator('.abschnitt__knopf')).toContainText('47,84 €');
+  await expect(zaehler.locator('.abschnitt__knopf')).toContainText('im Rahmen (4 %)');
+  await expect(zaehler.locator('.abschnitt__knopf')).toContainText('vorläufig');
 });
 
 test('Suche: Tastatur wählt, Enter springt zum Gegenstand, Esc schließt', async ({ page }) => {
@@ -141,7 +174,7 @@ test('Suche: Tastatur wählt, Enter springt zum Gegenstand, Esc schließt', asyn
   await page.keyboard.press('ArrowUp');
   await expect(page.locator('.suche__treffer').first()).toHaveAttribute('aria-selected', 'true');
   await page.keyboard.press('Enter');
-  await expect(page.locator('[data-zaehler]').first()).toBeVisible();
+  await expect(page.locator('section[data-zaehler]').first()).toBeVisible();
   await page.keyboard.press('Control+k');
   await feld.fill('Quokka');
   await expect(page.getByText('Nichts gefunden zu „Quokka“.')).toBeVisible();

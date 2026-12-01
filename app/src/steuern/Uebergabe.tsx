@@ -1,12 +1,14 @@
 // S2 · Übergabe an WISO (docs/PLAN-SCHRITT-3.md). Nur dieses Arbeitspaket ändert diese Datei.
 // Reiter Steuern › Übergabe an WISO: Paket je Jahr, Status je Posten, Fassungen mit Prüfsumme.
 // Die Seite ist zugleich die Druckfassung (Drucken über das Fenster, Druck-Regeln in betrieb.css).
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { aufrufen } from '../api';
 import '../betrieb/betrieb.css';
 import { useAktion } from '../besitz/aktion';
 import { Fehler } from '../betrieb/teile';
 import { useGeladen } from '../plan/laden';
+import { Abschnitt } from '../teile/Abschnitt';
+import { ImKopf } from '../teile/ImKopf';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { UebergabeAbschnitt, UebergabeAnsicht, UebergabePosten, UebergabeStatus } from '../vertrag/betrieb';
 
@@ -46,7 +48,8 @@ function Drucktabelle({ titel, kopf, zeilen }: { titel: string; kopf: string[]; 
   );
 }
 
-function Abschnitt({
+/** Ein Teil der Übergabe (Privat je Person, je Betrieb) als aufklappbarer Abschnitt auf dem Bildschirm. */
+function Teil({
   a,
   gewaehlt,
   onWahl,
@@ -55,73 +58,108 @@ function Abschnitt({
   gewaehlt: string | null;
   onWahl: (schluessel: string) => void;
 }) {
+  const letzte = a.summen[a.summen.length - 1];
   return (
-    <section className="karte schiebekasten ub-abschnitt" aria-label={a.titel}>
+    <div className="ub-nicht-drucken">
+      <Abschnitt
+        titel={a.titel}
+        merken={`uebergabe.${a.titel}`}
+        status={<span className="bt-summe">{a.unter}</span>}
+        kurz={a.hinweis ?? undefined}
+        rechts={
+          letzte ? (
+            <>
+              {letzte.text}{' '}
+              <span className="zahl" data-kennzahl={letzte.kennzahl ?? undefined}>
+                {letzte.betrag.text}
+              </span>
+            </>
+          ) : a.posten.length === 1 ? (
+            '1 Posten'
+          ) : (
+            `${a.posten.length} Posten`
+          )
+        }
+        merkmale={{ 'aria-label': a.titel, 'data-uebergabe-teil': '' }}
+      >
+        {a.hinweis && <p className="bt-klein">{a.hinweis}</p>}
+        {a.posten.length > 0 && (
+          <div className="schiebekasten">
+            <div className="tabelle bt-tabelle ub-posten">
+              <div className="tabelle__kopf" aria-hidden="true">
+                <span>Posten</span>
+                <span className="rechts">Betrag</span>
+                <span>Status</span>
+              </div>
+              {a.posten.map((p) => (
+                <button
+                  key={p.schluessel}
+                  type="button"
+                  className="tabellenzeile"
+                  data-uebergabe-posten={p.schluessel}
+                  aria-expanded={p.schluessel === gewaehlt}
+                  onClick={() => onWahl(p.schluessel)}
+                >
+                  <span>
+                    <span className="tabellenzeile__name">{p.text}</span>
+                    <span className="tabellenzeile__unter">{p.unter}</span>
+                  </span>
+                  <span className="zahl rechts fett" data-kennzahl={p.kennzahl ?? undefined}>
+                    {p.betrag.text}
+                  </span>
+                  <span className={`pille pille--${TON[p.status]}`}>{p.status_text}</span>
+                </button>
+              ))}
+              {a.summen.map((s) => (
+                <div key={s.text} className="tabelle__summe">
+                  <span>{s.text}</span>
+                  <span className="zahl rechts" data-kennzahl={s.kennzahl ?? undefined}>
+                    {s.betrag.text}
+                  </span>
+                  <span />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </Abschnitt>
+    </div>
+  );
+}
+
+/** Derselbe Teil vollständig für den Druck (auf dem Bildschirm verborgen): Posten, Summen und Anhänge. */
+function TeilDruck({ a }: { a: UebergabeAbschnitt }) {
+  return (
+    <section className="karte ub-abschnitt ub-nur-druck">
       <div className="karte__kopf">
         <h2 className="karte__titel">{a.titel}</h2>
         <span className="bt-summe">{a.unter}</span>
       </div>
       {a.hinweis && <p className="bt-klein">{a.hinweis}</p>}
-      {a.posten.length > 0 && (
-        <div className="tabelle bt-tabelle ub-posten">
-          <div className="tabelle__kopf" aria-hidden="true">
-            <span>Posten</span>
-            <span className="rechts">Betrag</span>
-            <span>Status</span>
-          </div>
-          {a.posten.map((p) => (
-            <button
-              key={p.schluessel}
-              type="button"
-              className="tabellenzeile"
-              data-uebergabe-posten={p.schluessel}
-              aria-expanded={p.schluessel === gewaehlt}
-              onClick={() => onWahl(p.schluessel)}
-            >
-              <span>
-                <span className="tabellenzeile__name">{p.text}</span>
-                <span className="tabellenzeile__unter">{p.unter}</span>
-              </span>
-              <span className="zahl rechts fett" data-kennzahl={p.kennzahl ?? undefined}>
-                {p.betrag.text}
-              </span>
-              <span className={`pille pille--${TON[p.status]}`}>{p.status_text}</span>
-            </button>
-          ))}
-          {a.summen.map((s) => (
-            <div key={s.text} className="tabelle__summe">
-              <span>{s.text}</span>
-              <span className="zahl rechts" data-kennzahl={s.kennzahl ?? undefined}>
-                {s.betrag.text}
-              </span>
-              <span />
-            </div>
-          ))}
-        </div>
-      )}
-      {/* Nur im Druck: Einzelposten, Journal, Anlagenverzeichnis, Belegindex. */}
-      <div className="ub-nur-druck">
-        <Drucktabelle
-          titel="Einzelposten"
-          kopf={['Posten', 'Datum', 'Text', 'Betrag']}
-          zeilen={a.posten.flatMap((p) => p.einzel.map((e) => [p.text, e.datum, e.text, e.betrag.text]))}
-        />
-        <Drucktabelle
-          titel="Journal"
-          kopf={['Datum', 'Text', 'Art', 'Zeile', 'Zahlweg', 'Beleg', 'Betrag']}
-          zeilen={a.journal.map((j) => [j.datum, j.text, j.art, j.zeile, j.zahlweg, j.beleg, j.betrag.text])}
-        />
-        <Drucktabelle
-          titel="Anlagenverzeichnis"
-          kopf={['Anlage', 'Gekauft am', 'Kosten', 'Nutzung', 'Abgang', 'Abzug im Jahr', 'Buchwert am Ende']}
-          zeilen={a.anlagen.map((x) => [x.name, x.angeschafft, x.kosten.text, x.nutzung, x.abgang, x.afa.text, x.buchwert.text])}
-        />
-        <Drucktabelle
-          titel="Belegindex"
-          kopf={['Nr.', 'Datei', 'Gehört zu']}
-          zeilen={a.belege.map((x) => [String(x.nr), x.dateiname, x.wozu])}
-        />
-      </div>
+      <Drucktabelle
+        titel="Posten"
+        kopf={['Posten', 'Stelle', 'Status', 'Betrag']}
+        zeilen={[
+          ...a.posten.map((p) => [p.text, p.unter, p.status_text, p.betrag.text]),
+          ...a.summen.map((s) => [s.text, '', '', s.betrag.text]),
+        ]}
+      />
+      <Drucktabelle
+        titel="Einzelposten"
+        kopf={['Posten', 'Datum', 'Text', 'Betrag']}
+        zeilen={a.posten.flatMap((p) => p.einzel.map((e) => [p.text, e.datum, e.text, e.betrag.text]))}
+      />
+      <Drucktabelle
+        titel="Journal"
+        kopf={['Datum', 'Text', 'Art', 'Zeile', 'Zahlweg', 'Beleg', 'Betrag']}
+        zeilen={a.journal.map((j) => [j.datum, j.text, j.art, j.zeile, j.zahlweg, j.beleg, j.betrag.text])}
+      />
+      <Drucktabelle
+        titel="Anlagenverzeichnis"
+        kopf={['Anlage', 'Gekauft am', 'Kosten', 'Nutzung', 'Abgang', 'Abzug im Jahr', 'Buchwert am Ende']}
+        zeilen={a.anlagen.map((x) => [x.name, x.angeschafft, x.kosten.text, x.nutzung, x.abgang, x.afa.text, x.buchwert.text])}
+      />
+      <Drucktabelle titel="Belegindex" kopf={['Nr.', 'Datei', 'Gehört zu']} zeilen={a.belege.map((x) => [String(x.nr), x.dateiname, x.wozu])} />
     </section>
   );
 }
@@ -207,6 +245,7 @@ export function Uebergabe() {
   const [meldung, setMeldung] = useState<string | null>(null);
   const { daten, fehler } = useGeladen(() => aufrufen('uebergabe_ansicht', { jahr }), String(jahr));
   const aktion = useAktion();
+  const jahrId = useId();
 
   const abschnitt = daten?.abschnitte.find((a) => a.posten.some((p) => p.schluessel === gewaehlt));
   const posten = abschnitt?.posten.find((p) => p.schluessel === gewaehlt);
@@ -237,11 +276,12 @@ export function Uebergabe() {
               {daten.stand} · {daten.fassung_text} · Prüfsumme {daten.pruefsumme}
             </span>
           </div>
-          <div className="bt-leiste ub-nicht-drucken">
-            <label className="bt-jahr">
-              <span>Jahr</span>
+          <ImKopf>
+            <label htmlFor={jahrId}>
+              <span className="v5-kopftext">Jahr</span>
               <select
-                className="eingabe"
+                id={jahrId}
+                className="auswahl"
                 value={daten.jahr}
                 onChange={(x) => {
                   setGewaehlt(null);
@@ -256,6 +296,9 @@ export function Uebergabe() {
                 ))}
               </select>
             </label>
+          </ImKopf>
+          <div className="bt-leiste ub-nicht-drucken">
+            <span className="karte__hinweis">Teil aufklappen zeigt die Posten; Zeile anklicken setzt den Stand in WISO.</span>
             <div className="reihe bt-leiste__rechts">
               <button type="button" className="knopf" onClick={() => window.print()}>
                 Drucken
@@ -332,7 +375,10 @@ export function Uebergabe() {
             <div className="spalten__breit">
               {daten.abschnitte.length === 0 && <p className="karte karte__leer">{daten.leer}</p>}
               {daten.abschnitte.map((a) => (
-                <Abschnitt key={a.titel} a={a} gewaehlt={gewaehlt} onWahl={setGewaehlt} />
+                <Teil key={a.titel} a={a} gewaehlt={gewaehlt} onWahl={setGewaehlt} />
+              ))}
+              {daten.abschnitte.map((a) => (
+                <TeilDruck key={`druck:${a.titel}`} a={a} />
               ))}
             </div>
             {abschnitt && posten && (

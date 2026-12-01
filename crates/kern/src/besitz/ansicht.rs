@@ -55,6 +55,8 @@ pub struct GegenstandZeile {
     pub preis: Option<BetragAnzeige>,
     /// Nächste Frist als Pille, z. B. „Rückgabe bis 04.12. · noch 4 Tage“.
     pub frist: Pille,
+    /// Tag dieser Frist als „2026-12-04“, nur zum Sortieren der Liste; `None` ohne offene Frist.
+    pub frist_bis: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -99,12 +101,16 @@ fn tag_kurz_oder_lang(tag: Tag, heute: Tag) -> String {
 }
 
 /// Die nächste Frist eines Kaufs als Pille.
-fn naechste_frist(k: &Kauf, heute: Tag, v: &Vorlauf) -> Pille {
+/// Nächste offene Frist als Pille und ihr Tag (zum Sortieren).
+fn naechste_frist(k: &Kauf, heute: Tag, v: &Vorlauf) -> (Pille, Option<Tag>) {
     if k.rueckgabe.as_deref() == Some("zurueckgegeben") {
-        return Pille {
-            text: "zurückgegeben".into(),
-            ton: "neutral",
-        };
+        return (
+            Pille {
+                text: "zurückgegeben".into(),
+                ton: "neutral",
+            },
+            None,
+        );
     }
     let mut offen: Vec<_> = k
         .fristen(&v.land)
@@ -117,10 +123,13 @@ fn naechste_frist(k: &Kauf, heute: Tag, v: &Vorlauf) -> Pille {
         .collect();
     offen.sort_by_key(|f| f.ende);
     let Some(f) = offen.first() else {
-        return Pille {
-            text: "Fristen abgelaufen".into(),
-            ton: "neutral",
-        };
+        return (
+            Pille {
+                text: "Fristen abgelaufen".into(),
+                ton: "neutral",
+            },
+            None,
+        );
     };
     let ende = f.ende.expect("gefiltert");
     let (stand, achtung) = fristen::stand(f, heute, v.fuer(f.art));
@@ -129,7 +138,7 @@ fn naechste_frist(k: &Kauf, heute: Tag, v: &Vorlauf) -> Pille {
     } else {
         f.art.kurz()
     };
-    if achtung {
+    let pille = if achtung {
         Pille {
             text: format!("{name} bis {} · {stand}", tag_kurz_oder_lang(ende, heute)),
             ton: "achtung",
@@ -139,7 +148,8 @@ fn naechste_frist(k: &Kauf, heute: Tag, v: &Vorlauf) -> Pille {
             text: format!("{name} bis {}", datum::anzeigen(ende)),
             ton: "neutral",
         }
-    }
+    };
+    (pille, Some(ende))
 }
 
 fn unter(k: &Kauf) -> String {
@@ -174,13 +184,17 @@ pub fn besitz(h: &Haushalt, heute: Tag) -> Ergebnis<BesitzAnsicht> {
     let kaeufe = super::kaeufe(h)?;
     let gegenstaende: Vec<GegenstandZeile> = kaeufe
         .iter()
-        .map(|k| GegenstandZeile {
-            id: k.id,
-            name: k.name.clone(),
-            unter: unter(k),
-            gekauft: datum::anzeigen(k.kaufdatum),
-            preis: k.preis.map(Into::into),
-            frist: naechste_frist(k, heute, &v),
+        .map(|k| {
+            let (frist, bis) = naechste_frist(k, heute, &v);
+            GegenstandZeile {
+                id: k.id,
+                name: k.name.clone(),
+                unter: unter(k),
+                gekauft: datum::anzeigen(k.kaufdatum),
+                preis: k.preis.map(Into::into),
+                frist,
+                frist_bis: bis.map(datum::iso),
+            }
         })
         .collect();
     let anzahl = match gegenstaende.len() {

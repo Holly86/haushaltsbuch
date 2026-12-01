@@ -5,7 +5,8 @@ import { idAusAdresse } from '../springen';
 import { useUnterseite } from '../unterseite';
 import { SchreibenEntwurf } from '../teile/SchreibenEntwurf';
 import { Seitenpanel } from '../teile/Seitenpanel';
-import type { Kennzahl } from '../vertrag';
+import { Kennzahl } from '../teile/Kennzahl';
+import type { Kennzahl as KennzahlDaten } from '../vertrag';
 import type { Schreiben } from '../vertrag/schreiben';
 import type { VertragEingabe } from '../vertrag/vertraege';
 import { Einzelheiten } from '../vertraege/Einzelheiten';
@@ -24,7 +25,7 @@ export const VERFUEGBAR = true;
 const NAMEN = ['Verträge', 'Vergleichen', 'Maßnahmen', 'Wächter', 'Erstattungen'];
 
 type Panel =
-  | { art: 'rechenweg'; kennzahl: Kennzahl }
+  | { art: 'rechenweg'; kennzahl: KennzahlDaten }
   | { art: 'formular'; eingabe: VertragEingabe }
   | { art: 'schreiben'; schreiben: Schreiben };
 
@@ -63,28 +64,23 @@ export function Vertraege() {
 
       {reiter === 'Verträge' && (
         <>
+<div className="vt-oben">
           {daten.kennzahlen.length > 0 && (
             <section className="kennzahlen vt-kennzahlen" aria-label="Kennzahlen">
               {daten.kennzahlen.map((kennzahl) => (
-                <div key={kennzahl.schluessel} className="karte kennzahl">
-                  <span className="kennzahl__titel">{kennzahl.titel}</span>
-                  <span className="kennzahl__wert zahl" data-kennzahl={kennzahl.schluessel}>
-                    {kennzahl.betrag.text}
-                  </span>
-                  {kennzahl.untertitel && <span className="kennzahl__titel">{kennzahl.untertitel}</span>}
-                  <button
-                    type="button"
-                    className="knopf knopf--klein"
-                    onClick={() => setPanel({ art: 'rechenweg', kennzahl })}
-                  >
-                    Wie gerechnet?
-                  </button>
-                </div>
+                <Kennzahl
+                  key={kennzahl.schluessel}
+                  titel={kennzahl.titel}
+                  wert={kennzahl.betrag}
+                  schluessel={kennzahl.schluessel}
+                  untertitel={kennzahl.untertitel}
+                  onRechenweg={() => setPanel({ art: 'rechenweg', kennzahl })}
+                />
               ))}
             </section>
           )}
 
-          <div className="vt-kopfzeile">
+          <div className="vt-kopfzeile vt-kopfzeile--seite">
             <span className="vt-kopfzeile__text">
               {offeneHinweise > 0 &&
                 (offeneHinweise === 1 ? '1 Hinweis des Wächters wartet. ' : `${offeneHinweise} Hinweise des Wächters warten. `)}
@@ -96,11 +92,13 @@ export function Vertraege() {
             )}
             <button
               type="button"
-              className="knopf knopf--dunkel"
+              className="knopf knopf--haupt"
               onClick={() => setPanel({ art: 'formular', eingabe: daten.neu })}
             >
               Vertrag anlegen
             </button>
+          </div>
+
           </div>
 
           {alle.length === 0 ? (
@@ -143,7 +141,7 @@ export function Vertraege() {
               </nav>
 
               {aktiv !== null && (
-                <div className="vt-einzel" data-seitenpanel="vertrag">
+                <div className="vt-einzel" data-vertrag-einzel>
                   <Einzelheiten
                     ansicht={daten}
                     id={aktiv}

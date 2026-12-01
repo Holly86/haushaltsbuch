@@ -20,10 +20,11 @@ interface Eigenschaften {
   personen: MappePerson[];
   arten: MappeArt[];
   onFertig: (id: number) => void;
-  onAbbrechen: () => void;
+  /** „Speichern“ steht in der Fußleiste des Dialogs und gehört über diese Kennung zum Formular. */
+  formId: string;
 }
 
-export function FallFormular({ start, personen, arten, onFertig, onAbbrechen }: Eigenschaften) {
+export function FallFormular({ start, personen, arten, onFertig, formId }: Eigenschaften) {
   const [e, setE] = useState<FallEingabe>(start);
   const aktion = useAktion();
   const setze = (teil: Partial<FallEingabe>) => setE((alt) => ({ ...alt, ...teil }));
@@ -39,7 +40,7 @@ export function FallFormular({ start, personen, arten, onFertig, onAbbrechen }: 
   };
 
   return (
-    <form className="sm-formular" onSubmit={(ereignis) => void speichern(ereignis)} aria-label="Fall">
+    <form id={formId} className="sm-formular" onSubmit={(ereignis) => void speichern(ereignis)} aria-label="Fall">
       <Feld titel="Art" hilfe={art ? `${art.ort}. ${art.hinweis}` : undefined}>
         {(id) => (
           <select id={id} className="auswahl" value={e.art} onChange={(x) => setze({ art: x.target.value })}>
@@ -140,14 +141,6 @@ export function FallFormular({ start, personen, arten, onFertig, onAbbrechen }: 
           {aktion.fehler}
         </div>
       )}
-      <div className="reihe">
-        <button type="submit" className="knopf knopf--haupt" disabled={aktion.laeuft}>
-          Speichern
-        </button>
-        <button type="button" className="knopf" onClick={onAbbrechen}>
-          Abbrechen
-        </button>
-      </div>
     </form>
   );
 }

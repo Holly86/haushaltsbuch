@@ -9,8 +9,8 @@ interface Eigenschaften {
   titel: string;
   /** Fertiger Wert aus dem Kern (Betrag oder Text wie „2 von 5“). */
   wert: BetragAnzeige | string;
-  /** Kennzahl-Name für `data-kennzahl`. */
-  schluessel: string;
+  /** Kennzahl-Name für `data-kennzahl`. Ohne Angabe (Wert ohne eigene Kennzahl, z. B. „4,79 %“) kein Merkmal. */
+  schluessel?: string;
   untertitel?: ReactNode;
   /** Erklärung hinter dem „?“ an der Beschriftung. */
   hilfe?: ReactNode;

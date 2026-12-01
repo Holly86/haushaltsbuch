@@ -10,9 +10,11 @@ interface Eigenschaften {
   auswahl: Auswahl;
   onFertig: () => void;
   onAbbrechen: () => void;
+  /** Mit Kennung steht „Speichern“ in der Fußleiste des Dialogs (ohne eigene Knöpfe im Formular). */
+  formId?: string;
 }
 
-export function PostenFormular({ start, auswahl, onFertig, onAbbrechen }: Eigenschaften) {
+export function PostenFormular({ start, auswahl, onFertig, onAbbrechen, formId }: Eigenschaften) {
   const [e, setE] = useState<PostenEingabe>(start);
   const aktion = useAktion();
   const setze = (teil: Partial<PostenEingabe>) => setE((alt) => ({ ...alt, ...teil }));
@@ -28,7 +30,7 @@ export function PostenFormular({ start, auswahl, onFertig, onAbbrechen }: Eigens
   };
 
   return (
-    <form className="bt-formular" onSubmit={(x) => void speichern(x)} aria-label="Journalzeile">
+    <form id={formId} className="bt-formular" onSubmit={(x) => void speichern(x)} aria-label="Journalzeile">
       <WahlFeld titel="Was ist das?" wert={e.art} onWert={(art) => setze({ art })} punkte={arten} />
       {e.art === 'ausgabe' && (
         <WahlFeld
@@ -99,14 +101,16 @@ export function PostenFormular({ start, auswahl, onFertig, onAbbrechen }: Eigens
       </label>
       <TextFeld titel="Notiz" wert={e.notiz} onWert={(notiz) => setze({ notiz })} />
       <Fehler text={aktion.fehler} />
-      <div className="reihe">
-        <button type="submit" className="knopf knopf--dunkel" disabled={aktion.laeuft}>
-          Speichern
-        </button>
-        <button type="button" className="knopf" onClick={onAbbrechen}>
-          Abbrechen
-        </button>
-      </div>
+      {!formId && (
+        <div className="reihe">
+          <button type="submit" className="knopf knopf--dunkel" disabled={aktion.laeuft}>
+            Speichern
+          </button>
+          <button type="button" className="knopf" onClick={onAbbrechen}>
+            Abbrechen
+          </button>
+        </div>
+      )}
     </form>
   );
 }

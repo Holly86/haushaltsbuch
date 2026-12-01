@@ -1,11 +1,14 @@
 // S5 · Nebenkostenabrechnung prüfen (docs/PLAN-SCHRITT-3.md). Nur dieses Arbeitspaket ändert diese Datei.
 // Reiter Besitz › Nebenkosten: Abrechnungen mit Bewertung, Fristen, Einwand als Entwurf.
 // Alle Zahlen und Sätze kommen fertig aus kern::nebenkosten; hier wird nichts gerechnet.
-import { useCallback, useState } from 'react';
+import { useCallback, useId, useState } from 'react';
 import { useAnsicht } from '../ansicht';
 import { aufrufen } from '../api';
 import { useAktion } from '../besitz/aktion';
 import { idAusAdresse } from '../springen';
+import { FussSpeichern } from '../besitz/Fuss';
+import { Abschnitt } from '../teile/Abschnitt';
+import { Hilfe } from '../teile/Hilfe';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { NkUebersicht } from '../vertrag/nebenkosten';
 import { AbrechnungFormular } from './AbrechnungFormular';
@@ -30,6 +33,7 @@ export function Nebenkosten() {
     return id !== null ? { art: 'abrechnung', id } : null;
   });
   const gewaehlt = panel?.art === 'abrechnung' ? panel.id : null;
+  const formId = useId();
 
   const schliessen = useCallback(() => {
     const zurueck = gewaehlt;
@@ -51,9 +55,12 @@ export function Nebenkosten() {
       {daten && (
         <>
           <div className="bz-leiste">
-            <span className="klein leise nk-leiste__text">{daten.hinweis}</span>
+            <span className="karte__hinweis nk-leiste__text">
+              Zeile anklicken öffnet die Prüfung.{' '}
+              <Hilfe titel="Nebenkosten prüfen">{daten.hinweis}</Hilfe>
+            </span>
             {!daten.nur_lesen && (
-              <button type="button" className="knopf bz-leiste__rechts" onClick={() => setPanel({ art: 'neu' })}>
+              <button type="button" className="knopf knopf--haupt bz-leiste__rechts" onClick={() => setPanel({ art: 'neu' })}>
                 + Abrechnung erfassen
               </button>
             )}
@@ -105,18 +112,27 @@ export function Nebenkosten() {
               <AbrechnungPanel key={panel.id} id={panel.id} onSchliessen={schliessen} />
             )}
             {panel?.art === 'neu' && (
-              <Seitenpanel titel="Abrechnung erfassen" onSchliessen={schliessen}>
+              <Seitenpanel
+                titel="Abrechnung erfassen"
+                breite="breit"
+                onSchliessen={schliessen}
+                fuss={<FussSpeichern formId={formId} onAbbrechen={schliessen} />}
+              >
                 <AbrechnungFormular
                   start={daten.neu}
                   arten={daten.arten}
+                  formId={formId}
                   onFertig={(id) => setPanel({ art: 'abrechnung', id })}
-                  onAbbrechen={schliessen}
                 />
               </Seitenpanel>
             )}
             {panel?.art === 'vergleich' && (
-              <Seitenpanel titel="Vergleichswerte" onSchliessen={schliessen}>
-                <VergleichFormular daten={daten} onFertig={(neu) => setzen(neu)} onSchliessen={schliessen} />
+              <Seitenpanel
+                titel="Vergleichswerte"
+                onSchliessen={schliessen}
+                fuss={<FussSpeichern formId={formId} onAbbrechen={schliessen} />}
+              >
+                <VergleichFormular daten={daten} formId={formId} onFertig={(neu) => setzen(neu)} onSchliessen={schliessen} />
               </Seitenpanel>
             )}
           </div>
@@ -128,22 +144,26 @@ export function Nebenkosten() {
 
 function Vergleich({ daten, onAendern }: { daten: NkUebersicht; onAendern: () => void }) {
   return (
-    <section className="karte" aria-label="Vergleichswerte">
-      <div className="karte__kopf">
-        <h2 className="karte__titel">Vergleich je m²</h2>
-        {!daten.nur_lesen && (
+    <Abschnitt
+      titel="Vergleich je m²"
+      merken="nebenkosten.vergleich"
+      kurz={`${daten.vergleich.quelle}, Stand ${daten.vergleich.stand}`}
+      aktionen={
+        !daten.nur_lesen && (
           <button type="button" className="knopf knopf--klein" onClick={onAendern}>
             Ändern
           </button>
-        )}
-      </div>
+        )
+      }
+      merkmale={{ 'aria-label': 'Vergleichswerte' }}
+    >
       <div className="karte__inhalt">
         <p className="klein">
           Orientierung: {daten.vergleich.quelle}, Stand {daten.vergleich.stand}. Auffällig ab {daten.vergleich.abweichung_prozent} % über
           dem Vergleichswert; Erinnerung {daten.vergleich.vorlauf_tage} Tage vor Ende der Einwandfrist.
         </p>
       </div>
-    </section>
+    </Abschnitt>
   );
 }
 
@@ -163,10 +183,12 @@ const FELDER: { schluessel: string; titel: string; wert: (d: NkUebersicht) => st
 
 function VergleichFormular({
   daten,
+  formId,
   onFertig,
   onSchliessen,
 }: {
   daten: NkUebersicht;
+  formId: string;
   onFertig: (neu: NkUebersicht) => void;
   onSchliessen: () => void;
 }) {
@@ -192,6 +214,7 @@ function VergleichFormular({
 
   return (
     <form
+      id={formId}
       className="bz-formular"
       aria-label="Vergleichswerte"
       onSubmit={(e) => {
@@ -228,14 +251,6 @@ function VergleichFormular({
           {aktion.fehler}
         </div>
       )}
-      <div className="reihe">
-        <button type="submit" className="knopf knopf--dunkel" disabled={aktion.laeuft}>
-          Speichern
-        </button>
-        <button type="button" className="knopf" onClick={onSchliessen}>
-          Abbrechen
-        </button>
-      </div>
     </form>
   );
 }

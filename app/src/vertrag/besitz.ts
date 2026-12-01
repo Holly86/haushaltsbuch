@@ -34,6 +34,8 @@ export interface GegenstandZeile {
   preis: BetragAnzeige | null;
   /** Nächste Frist, z. B. „Rückgabe bis 04.12. · noch 4 Tage“. */
   frist: BesitzPille;
+  /** Tag dieser Frist als „2026-12-04“, nur zum Sortieren; null ohne offene Frist. */
+  frist_bis: string | null;
 }
 
 export interface BesitzAnsicht {

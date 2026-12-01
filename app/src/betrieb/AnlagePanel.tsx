@@ -1,7 +1,8 @@
 // Seitenpanel einer Anlage: Abschreibung und Buchwert mit Rechenweg, Verlauf über die Jahre, Ändern.
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { aufrufen } from '../api';
 import { useAktion } from '../besitz/aktion';
+import { FussSpeichern } from '../besitz/Fuss';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { AnlageEingabe, AnlageZeile } from '../vertrag/betrieb';
 import { Fehler, KennzahlBlock, TextFeld, WahlFeld } from './teile';
@@ -32,11 +33,13 @@ function AnlageFormular({
   gwgText,
   onFertig,
   onAbbrechen,
+  formId,
 }: {
   start: AnlageEingabe;
   gwgText: string;
   onFertig: () => void;
   onAbbrechen: () => void;
+  formId?: string;
 }) {
   const [e, setE] = useState<AnlageEingabe>(start);
   const aktion = useAktion();
@@ -49,7 +52,7 @@ function AnlageFormular({
   };
 
   return (
-    <form className="bt-formular" onSubmit={(x) => void speichern(x)} aria-label="Anlage">
+    <form id={formId} className="bt-formular" onSubmit={(x) => void speichern(x)} aria-label="Anlage">
       <TextFeld titel="Anlage" wert={e.name} onWert={(name) => setze({ name })} />
       <div className="bt-formular__zeile">
         <TextFeld titel="Gekauft am" wert={e.angeschafft} onWert={(angeschafft) => setze({ angeschafft })} platzhalter="TT.MM.JJJJ" />
@@ -79,14 +82,16 @@ function AnlageFormular({
       />
       <TextFeld titel="Notiz" wert={e.notiz} onWert={(notiz) => setze({ notiz })} />
       <Fehler text={aktion.fehler} />
-      <div className="reihe">
-        <button type="submit" className="knopf knopf--dunkel" disabled={aktion.laeuft}>
-          Speichern
-        </button>
-        <button type="button" className="knopf" onClick={onAbbrechen}>
-          Abbrechen
-        </button>
-      </div>
+      {!formId && (
+        <div className="reihe">
+          <button type="submit" className="knopf knopf--dunkel" disabled={aktion.laeuft}>
+            Speichern
+          </button>
+          <button type="button" className="knopf" onClick={onAbbrechen}>
+            Abbrechen
+          </button>
+        </div>
+      )}
     </form>
   );
 }
@@ -101,23 +106,29 @@ interface Eigenschaften {
 
 export function AnlagePanel({ zeile, neu, gwgText, nurLesen, onSchliessen }: Eigenschaften) {
   const [aendern, setAendern] = useState(false);
+  const formId = useId();
   const aktion = useAktion();
 
   if (!zeile) {
     if (!neu) return null;
     return (
-      <Seitenpanel titel="Anlage erfassen" onSchliessen={onSchliessen}>
-        <AnlageFormular start={neu} gwgText={gwgText} onFertig={onSchliessen} onAbbrechen={onSchliessen} />
+      <Seitenpanel titel="Anlage erfassen" onSchliessen={onSchliessen} fuss={<FussSpeichern formId={formId} onAbbrechen={onSchliessen} />}>
+        <AnlageFormular start={neu} gwgText={gwgText} formId={formId} onFertig={onSchliessen} onAbbrechen={onSchliessen} />
       </Seitenpanel>
     );
   }
 
   return (
-    <Seitenpanel titel={zeile.name} onSchliessen={onSchliessen}>
+    <Seitenpanel
+      titel={zeile.name}
+      onSchliessen={onSchliessen}
+      fuss={aendern ? <FussSpeichern formId={formId} onAbbrechen={() => setAendern(false)} /> : undefined}
+    >
       {aendern ? (
         <AnlageFormular
           start={zeile.eingabe}
           gwgText={gwgText}
+          formId={formId}
           onFertig={() => setAendern(false)}
           onAbbrechen={() => setAendern(false)}
         />

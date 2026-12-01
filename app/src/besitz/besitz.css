@@ -381,3 +381,27 @@
   font-size: 12px;
   color: var(--text-leise);
 }
+
+/* ---------- Oberfläche nach KITTEN (V5) ---------- */
+
+.bz-leiste {
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+/* Nebenaktionen in der Fußleiste eines Dialogs stehen links. */
+.bz-fuss-links {
+  margin-right: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Dichte Tabellen: Zeilen etwa 40 px. */
+.bz-tabelle .tabellenzeile,
+.bz-belege .tabellenzeile,
+.nk-tabelle .tabellenzeile {
+  padding-top: 7px;
+  padding-bottom: 7px;
+}

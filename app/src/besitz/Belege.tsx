@@ -3,7 +3,10 @@ import { useCallback, useEffect, useId, useState } from 'react';
 import { aufrufen } from '../api';
 import { useLaden } from '../buchungen/laden';
 import { springen } from '../springen';
+import { ImKopf } from '../teile/ImKopf';
 import { Seitenpanel } from '../teile/Seitenpanel';
+import { SortKopf, useSortierung } from '../teile/Sortieren';
+import type { BelegZeile } from '../vertrag/besitz';
 import type { BelegAnfrage } from '../vertrag/besitz';
 import { useAktion } from './aktion';
 
@@ -15,6 +18,11 @@ export function Belege({ startId }: { startId: number | null }) {
   const artId = useId();
   const jahrId = useId();
   const textId = useId();
+  const { sortiert, sortierung, waehlen } = useSortierung<BelegZeile>(daten?.belege ?? [], {
+    titel: (b) => b.titel,
+    art: (b) => b.art.text,
+    gegenstand: (b) => b.gegenstand,
+  });
 
   // Der Volltext wartet kurz, bis nicht mehr getippt wird.
   useEffect(() => {
@@ -39,6 +47,23 @@ export function Belege({ startId }: { startId: number | null }) {
       )}
       {daten && (
         <>
+          <ImKopf>
+            <label htmlFor={jahrId}>
+              <span className="v5-kopftext">Jahr</span>
+              <select
+                id={jahrId}
+                className="auswahl"
+                value={anfrage.jahr}
+                onChange={(x) => setAnfrage({ ...anfrage, jahr: x.target.value })}
+              >
+                {daten.jahre.map((j) => (
+                  <option key={j.wert} value={j.wert}>
+                    {j.text}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </ImKopf>
           <div className="bz-leiste" role="search" aria-label="Belege filtern">
             <div className="reihe">
               <div className="bz-filter__feld">
@@ -52,21 +77,6 @@ export function Belege({ startId }: { startId: number | null }) {
                   {daten.arten.map((a) => (
                     <option key={a.wert} value={a.wert}>
                       {a.text}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="bz-filter__feld">
-                <label htmlFor={jahrId}>Jahr</label>
-                <select
-                  id={jahrId}
-                  className="auswahl"
-                  value={anfrage.jahr}
-                  onChange={(x) => setAnfrage({ ...anfrage, jahr: x.target.value })}
-                >
-                  {daten.jahre.map((j) => (
-                    <option key={j.wert} value={j.wert}>
-                      {j.text}
                     </option>
                   ))}
                 </select>
@@ -88,13 +98,19 @@ export function Belege({ startId }: { startId: number | null }) {
           <div className="spalten">
             <section className="karte spalten__breit schiebekasten" aria-label="Belege">
               <div className="tabelle bz-belege">
-                <div className="tabelle__kopf" aria-hidden="true">
-                  <span>Beleg</span>
-                  <span>Art</span>
-                  <span>Gehört zu</span>
+                <div className="tabelle__kopf">
+                  <SortKopf spalte="titel" sortierung={sortierung} onWahl={waehlen}>
+                    Beleg
+                  </SortKopf>
+                  <SortKopf spalte="art" sortierung={sortierung} onWahl={waehlen}>
+                    Art
+                  </SortKopf>
+                  <SortKopf spalte="gegenstand" sortierung={sortierung} onWahl={waehlen}>
+                    Gehört zu
+                  </SortKopf>
                 </div>
                 {daten.belege.length === 0 && <p className="karte__leer">{daten.leer}</p>}
-                {daten.belege.map((b) => (
+                {sortiert.map((b) => (
                   <button
                     key={b.id}
                     type="button"

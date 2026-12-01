@@ -1,6 +1,7 @@
 // „Buchung zuordnen“: Buchungen aller Konten suchen (auch privat bezahlte) und eine davon ins Journal nehmen.
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { aufrufen, fehlertext } from '../api';
+import { FussSpeichern } from '../besitz/Fuss';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { Auswahl, BuchungZeile } from '../vertrag/betrieb';
 import { PostenFormular } from './PostenFormular';
@@ -20,6 +21,7 @@ export function SuchePanel({ betriebId, jahr, auswahl, start, onSchliessen }: Ei
   const [treffer, setTreffer] = useState<BuchungZeile[] | null>(null);
   const [fehler, setFehler] = useState<string | null>(null);
   const [gewaehlt, setGewaehlt] = useState<BuchungZeile | null>(start);
+  const formId = useId();
 
   useEffect(() => {
     let aktuell = true;
@@ -41,7 +43,11 @@ export function SuchePanel({ betriebId, jahr, auswahl, start, onSchliessen }: Ei
 
   if (gewaehlt) {
     return (
-      <Seitenpanel titel="Buchung zuordnen" onSchliessen={onSchliessen}>
+      <Seitenpanel
+        titel="Buchung zuordnen"
+        onSchliessen={onSchliessen}
+        fuss={<FussSpeichern formId={formId} onAbbrechen={() => (start ? onSchliessen() : setGewaehlt(null))} />}
+      >
         <div className="bt-kopfzeile">
           <span>
             <span className="tabellenzeile__name">{gewaehlt.titel}</span>
@@ -52,6 +58,7 @@ export function SuchePanel({ betriebId, jahr, auswahl, start, onSchliessen }: Ei
         <PostenFormular
           start={gewaehlt.eingabe}
           auswahl={auswahl}
+          formId={formId}
           onFertig={onSchliessen}
           onAbbrechen={() => (start ? onSchliessen() : setGewaehlt(null))}
         />

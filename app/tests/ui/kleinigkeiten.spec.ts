@@ -36,6 +36,10 @@ async function oeffneBudgets(page: Page) {
 async function oeffneMassnahmen(page: Page) {
   await oeffneSeite(page, 'vertraege');
   await page.locator('[data-vertragsliste]').waitFor();
+  // Im schmalen Fenster liegt die Seitenleiste hinter ☰.
+  if (!(await page.getByRole('navigation', { name: 'Bereiche' }).isVisible())) {
+    await page.getByRole('button', { name: 'Menü ausklappen' }).click();
+  }
   await unterseite(page, 'Maßnahmen').click();
   await page.locator('[data-wirkung]').waitFor();
 }
@@ -43,7 +47,7 @@ async function oeffneMassnahmen(page: Page) {
 /** Hält die vorbereitete Sondertilgung (2.000,00 € Autokredit, 01.11.2026) fest. */
 async function sondertilgungFesthalten(page: Page) {
   await page.getByRole('button', { name: 'Umgesetzte Maßnahme festhalten' }).click();
-  const panel = page.locator('aside[data-seitenpanel]');
+  const panel = page.locator('[data-seitenpanel]');
   await panel.getByLabel('Art der Maßnahme').selectOption('sondertilgung');
   await panel.getByLabel('Was wurde umgesetzt').fill('Sondertilgung Autokredit');
   await panel.getByLabel('Kredit', { exact: true }).selectOption({ label: 'Autokredit' });
@@ -83,7 +87,7 @@ test('Sicherung: „Automatisch“ an ihrem Ort ändern und zurücksetzen', asyn
   const zeile = amOrt(page, 'sicherung.automatisch');
   await expect(zeile).toContainText('täglich, beim ersten Öffnen nach 03:00');
   await zeile.getByRole('button', { name: 'Ändern Automatisch' }).click();
-  const panel = page.locator('aside[data-seitenpanel]');
+  const panel = page.locator('[data-seitenpanel]');
   await expect(panel).toContainText('Täglich, beim ersten Öffnen nach 03:00.');
   await panel.getByRole('radio', { name: 'aus' }).check();
   await panel.getByRole('button', { name: 'Speichern' }).click();
@@ -104,7 +108,7 @@ test('KI: „Höchstens warten“ an ihrem Ort, mit der Prüfung der KI (5 bis 6
   await expect(zeile).toContainText('Höchstens warten auf eine Antwort');
   await expect(zeile.locator('[data-am-ort-wert]')).toHaveText('60 Sekunden');
   await zeile.getByRole('button', { name: /^Ändern/ }).click();
-  const panel = page.locator('aside[data-seitenpanel]');
+  const panel = page.locator('[data-seitenpanel]');
   const feld = panel.getByLabel('KI: höchstens warten');
   await feld.fill('3');
   await panel.getByRole('button', { name: 'Speichern' }).click();
@@ -125,7 +129,7 @@ test('PSD2: „An die Erneuerung erinnern“ klappt im Konto-Panel auf', async (
   await expect(zeile.locator('[data-am-ort-wert]')).toHaveText('14 Tage');
   await zeile.getByRole('button', { name: /^Ändern/ }).click();
   // Kein zweites Seitenpanel: Die Eingabe klappt darunter auf.
-  await expect(page.locator('aside[data-seitenpanel]')).toHaveCount(1);
+  await expect(page.locator('[data-seitenpanel]')).toHaveCount(1);
   await zeile.getByRole('textbox', { name: /^PSD2: erinnern vor Ablauf/ }).fill('61');
   await zeile.getByRole('button', { name: 'Speichern' }).click();
   await expect(zeile.locator('[data-meldung="fehler"]')).toContainText('0 bis 60');
@@ -141,7 +145,7 @@ test('Notwendige Budgets: Kategorienamen, Kästchen, gespeichert als Kennungen',
   await oeffneBudgets(page);
   const zeile = page.locator('[data-einstellung="plan.notwendige_budgets"]');
   await expect(zeile).toContainText('Lebensmittel, Wohnen, Energie, Mobilität, Gesundheit, Kinder');
-  const panel = page.locator('aside[data-seitenpanel]');
+  const panel = page.locator('[data-seitenpanel]');
   const kaestchen = panel.getByRole('group', { name: 'Notwendige Budgets' });
   await expect(kaestchen.getByRole('checkbox', { name: 'Wohnen' })).toBeChecked();
   await expect(kaestchen.getByRole('checkbox', { name: 'Freizeit' })).not.toBeChecked();
@@ -163,7 +167,7 @@ test('Wirkung messen: Sondertilgung mit kürzerer Laufzeit und wegfallenden Rate
   await oeffneMassnahmen(page);
   // Formular: Bei einer Kreditmaßnahme gibt es keine Zahlung „vorher/geplant“, dafür den Betrag.
   await page.getByRole('button', { name: 'Umgesetzte Maßnahme festhalten' }).click();
-  const panel = page.locator('aside[data-seitenpanel]');
+  const panel = page.locator('[data-seitenpanel]');
   await expect(panel.getByLabel('Zahlung vorher in €')).toBeVisible();
   await panel.getByLabel('Art der Maßnahme').selectOption('umschulden');
   await expect(panel.getByLabel('Zahlung vorher in €')).toHaveCount(0);
@@ -187,7 +191,7 @@ test('Wirkung messen: Sondertilgung mit kürzerer Laufzeit und wegfallenden Rate
   await page.keyboard.press('Escape');
   // Wegfallende Raten mit Rechenweg vorher/nachher.
   await wirkung.locator('[data-tilgung-laufzeit]').getByRole('button').click();
-  const rechenweg = page.locator('aside[data-seitenpanel]');
+  const rechenweg = page.locator('[data-seitenpanel]');
   await expect(rechenweg).toContainText('25 Raten nach dem 01.11.2026 wie vereinbart');
   await expect(rechenweg).toContainText('18 Raten mit der Sondertilgung');
   await ohneUeberlauf(page, 'Wirkung einer Sondertilgung');

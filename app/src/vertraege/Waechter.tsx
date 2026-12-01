@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { aufrufen, fehlertext } from '../api';
 import { datenGeaendert } from '../ansicht';
 import { springen } from '../springen';
+import { Hilfe } from '../teile/Hilfe';
 import type { Schreiben } from '../vertrag/schreiben';
 import type { HinweisAnzeige, VertraegeAnsicht, VertragEingabe } from '../vertrag/vertraege';
 import { Meldung, ausfuehren, type Rueckmeldung } from './teile';
@@ -34,9 +35,15 @@ export function Waechter({ ansicht, onSchreiben, onVertrag, onAnlegen }: Eigensc
       <section className="karte" aria-label="Hinweise des Wächters" data-waechter>
         <div className="karte__kopf">
           <h2 className="karte__titel">
-            Wächter für Lastschriften und Preise
-            <span className="vt-unter"> · prüft jede neue Abbuchung</span>
+            Wächter für Lastschriften und Preise{' '}
+            <Hilfe titel="Wächter">
+              Der Wächter prüft jede neue Abbuchung: neue Lastschriften, doppelte Abbuchungen und Preiserhöhungen. Je
+              Hinweis: „Ist in Ordnung“ oder ein Schreiben entwerfen lassen – verschickt wird nichts.
+            </Hilfe>
           </h2>
+          <span className="karte__hinweis">
+            {ansicht.hinweise.length === 1 ? '1 Hinweis' : `${ansicht.hinweise.length} Hinweise`}
+          </span>
         </div>
         {ansicht.hinweise.length === 0 && (
           <p className="karte__leer">

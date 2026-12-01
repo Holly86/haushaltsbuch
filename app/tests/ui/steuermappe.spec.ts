@@ -36,8 +36,8 @@ test.describe('Bildvergleich Steuermappe', () => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.setViewportSize({ width: 900, height: 900 });
     await oeffneMappe(page);
-    await page.getByRole('group', { name: 'Person' }).getByRole('button', { name: 'Lena' }).click();
-    await expect(page.getByRole('heading', { name: 'Steuermappe Lena 2026' })).toBeVisible();
+    await page.locator('#kopf-kontext').getByLabel('Person').selectOption({ label: 'Lena' });
+    await expect(page.locator('#kopf-kontext').getByLabel('Person').locator('option:checked')).toHaveText('Lena');
     await ohneUeberlauf(page, 'Steuermappe dunkel schmal');
     await page.mouse.move(70, 160);
     await expect(page).toHaveScreenshot('steuermappe-dunkel-900px.png', { fullPage: true });
@@ -47,7 +47,10 @@ test.describe('Bildvergleich Steuermappe', () => {
 test('Abnahmefall 14: Handwerkerrechnung 480 € zählt 180 € Arbeit, Einzelposten mit Rechenweg', async ({ page }) => {
   await oeffneMappe(page);
   await expect(unterseite(page, 'Steuermappe')).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByRole('heading', { name: 'Steuermappe Tom 2026' })).toBeVisible();
+  // Person und Jahr stehen in der Kopfleiste; der Titel der Mappe neben dem Hauptknopf.
+  await expect(page.locator('#kopf-kontext').getByLabel('Person').locator('option:checked')).toHaveText('Tom');
+  await expect(page.locator('#kopf-kontext').getByLabel('Jahr').locator('option:checked')).toHaveText('2026');
+  await expect(page.getByText('Steuermappe Tom 2026').first()).toBeVisible();
   const zeile = page.locator('[data-summe-zeile="handwerker"]');
   await expect(zeile).toContainText('Handwerkerleistungen (nur Arbeitskosten)');
   await expect(zeile.locator('[data-kennzahl]')).toHaveText('180,00 €');
@@ -71,10 +74,13 @@ test('Abnahmefall 14: Handwerkerrechnung 480 € zählt 180 € Arbeit, Einzelpo
 
 test('Prüfliste: Arbeitskosten fehlen, Barzahlung als Hinweis; keine Steuererstattung', async ({ page }) => {
   await oeffneMappe(page);
+  // Der Satz steht hinter dem „?“ neben dem Titel der Mappe.
+  await page.getByRole('button', { name: 'Erklärung: Was die Steuermappe tut' }).click();
   await expect(page.getByText('berechnet keine Steuer und keine Erstattung')).toBeVisible();
+  await page.keyboard.press('Escape');
   await expect(page.getByText(/Erstattung: \d/)).toHaveCount(0);
-  await page.getByRole('group', { name: 'Person' }).getByRole('button', { name: 'Lena' }).click();
-  await expect(page.getByRole('heading', { name: 'Steuermappe Lena 2026' })).toBeVisible();
+  await page.locator('#kopf-kontext').getByLabel('Person').selectOption({ label: 'Lena' });
+  await expect(page.locator('#kopf-kontext').getByLabel('Person').locator('option:checked')).toHaveText('Lena');
   const pruef = page.getByRole('region', { name: 'Prüfliste' });
   await expect(pruef.getByText(/Arbeitskosten fehlen/)).toBeVisible();
   await expect(pruef.getByText(/wurde bar bezahlt/)).toBeVisible();
@@ -92,7 +98,9 @@ test('Fall anlegen im Seitenpanel: ein roter Hauptknopf, Liste bleibt sichtbar',
   await expect(panel.getByLabel('Davon Arbeitskosten in €')).toBeVisible();
   await panel.getByLabel('Art').selectOption('spende');
   await expect(panel.getByLabel('Zählt in €')).toBeVisible();
-  await expect(page.locator('.knopf--haupt:visible')).toHaveCount(1);
+  // Genau ein roter Hauptknopf im Dialog (Speichern in der Fußleiste).
+  await expect(panel.locator('.knopf--haupt:visible')).toHaveCount(1);
+  await expect(panel.locator('.dialog__fuss .knopf--haupt')).toHaveText('Speichern');
   await expect(page.locator('[data-fall-zeile]').first()).toBeVisible();
   await panel.getByLabel('Jahr').fill('');
   await panel.getByRole('button', { name: 'Speichern' }).click();
@@ -102,6 +110,9 @@ test('Fall anlegen im Seitenpanel: ein roter Hauptknopf, Liste bleibt sichtbar',
 test('Vielleicht steuerlich? und Sprung über die Adresse', async ({ page }) => {
   await oeffneMappe(page);
   const karte = page.getByRole('region', { name: 'Vielleicht steuerlich?' });
+  // Zugeklappt nennt die Kopfzeile die Zahl der Buchungen; aufklappen zeigt sie.
+  await expect(karte.locator('.abschnitt__knopf')).toContainText('2 Buchungen');
+  await karte.locator('.abschnitt__knopf').click();
   await expect(karte.locator('[data-vorschlag]')).toHaveCount(2);
   await expect(karte.getByText('Passt zu Kinderbetreuung (Anlage Kind)').first()).toBeVisible();
   await expect(karte.getByRole('button', { name: 'Übernehmen' }).first()).toBeVisible();
@@ -114,7 +125,7 @@ test('Vielleicht steuerlich? und Sprung über die Adresse', async ({ page }) => 
     return Object.values(daten['steuermappe_faelle'] ?? {}).find((f) => f.titel === 'Schornsteinfeger Beispiel')?.id;
   });
   await oeffneMappe(page, `&id=${id}`);
-  await expect(page.getByRole('heading', { name: 'Steuermappe Lena 2026' })).toBeVisible();
+  await expect(page.locator('#kopf-kontext').getByLabel('Person').locator('option:checked')).toHaveText('Lena');
   await expect(page.locator('[data-seitenpanel]').getByRole('heading', { name: 'Schornsteinfeger Beispiel' })).toBeVisible();
 });
 

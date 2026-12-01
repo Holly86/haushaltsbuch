@@ -1,12 +1,17 @@
 // Seitenpanel einer Nebenkostenabrechnung: Angaben, Kennzahlen mit Rechenweg, Fristen, Posten
 // (umlagefähig ja/nein mit Grund und Quelle), Hinweise, Einwand und Widerspruch als Entwurf.
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { aufrufen } from '../api';
 import { useAktion } from '../besitz/aktion';
 import { useLaden } from '../buchungen/laden';
+import { FussSpeichern } from '../besitz/Fuss';
+import { Abschnitt } from '../teile/Abschnitt';
+import { Dialog } from '../teile/Dialog';
+import { Kennzahl as KennzahlKachel } from '../teile/Kennzahl';
 import { Rechenweg } from '../teile/Rechenweg';
 import { SchreibenEntwurf } from '../teile/SchreibenEntwurf';
 import { Seitenpanel } from '../teile/Seitenpanel';
+import type { Kennzahl } from '../vertrag';
 import type { NkDetails, NkPostenZeile, NkWahl } from '../vertrag/nebenkosten';
 import type { Schreiben } from '../vertrag/schreiben';
 import { AbrechnungFormular } from './AbrechnungFormular';
@@ -16,9 +21,71 @@ type Modus = 'ansehen' | 'aendern' | 'widerspruch';
 export function AbrechnungPanel({ id, onSchliessen }: { id: number; onSchliessen: () => void }) {
   const { daten, fehler } = useLaden('nebenkosten_details', { id });
   const [modus, setModus] = useState<Modus>('ansehen');
+  const [loeschen, setLoeschen] = useState(false);
+  const aktion = useAktion();
+  const formId = useId();
+
+  // Fußleiste je Modus: Ansehen = Nebenaktionen links, „Widerspruch entwerfen“ rechts;
+  // Ändern = Abbrechen und Speichern; Widerspruch = Zurück.
+  const fuss = !daten ? undefined : modus === 'aendern' ? (
+    <FussSpeichern formId={formId} onAbbrechen={() => setModus('ansehen')} />
+  ) : modus === 'widerspruch' ? (
+    <button type="button" className="knopf" onClick={() => setModus('ansehen')}>
+      Zurück
+    </button>
+  ) : daten.nur_lesen ? undefined : (
+    <>
+      <span className="bz-fuss-links">
+        {!loeschen ? (
+          <button type="button" className="knopf" onClick={() => setLoeschen(true)}>
+            Entfernen
+          </button>
+        ) : (
+          <>
+            <span className="klein">Entfernen? Das Dokument bleibt im Archiv.</span>
+            <button
+              type="button"
+              className="knopf"
+              onClick={() =>
+                void aktion.ausfuehren(() => aufrufen('nebenkosten_entfernen', { id: daten.id })).then((ok) => ok && onSchliessen())
+              }
+            >
+              Ja, entfernen
+            </button>
+            <button type="button" className="knopf" onClick={() => setLoeschen(false)}>
+              Nein
+            </button>
+          </>
+        )}
+      </span>
+      {daten.dokument_id !== null && (
+        <button
+          type="button"
+          className="knopf"
+          onClick={() =>
+            void aktion.ausfuehren(() => aufrufen('eingang_original_oeffnen', { dokumentId: daten.dokument_id ?? 0 }), false)
+          }
+        >
+          Abrechnung ansehen →
+        </button>
+      )}
+      <button type="button" className="knopf" onClick={() => setModus('aendern')}>
+        Ändern
+      </button>
+      <button type="button" className="knopf knopf--haupt" onClick={() => setModus('widerspruch')}>
+        Widerspruch entwerfen
+      </button>
+    </>
+  );
 
   return (
-    <Seitenpanel titel={daten?.titel ?? 'Nebenkostenabrechnung'} onSchliessen={onSchliessen}>
+    <Seitenpanel
+      titel={daten?.titel ?? 'Nebenkostenabrechnung'}
+      untertitel={modus === 'aendern' ? 'Abrechnung ändern' : modus === 'widerspruch' ? 'Widerspruch als Entwurf' : 'Prüfung der Abrechnung'}
+      breite="breit"
+      onSchliessen={onSchliessen}
+      fuss={fuss}
+    >
       {fehler && (
         <div className="karte__inhalt">
           <div className="hinweis hinweis--fehler" role="alert">
@@ -26,28 +93,31 @@ export function AbrechnungPanel({ id, onSchliessen }: { id: number; onSchliessen
           </div>
         </div>
       )}
-      {daten && modus === 'ansehen' && <Ansehen d={daten} onModus={setModus} onEntfernt={onSchliessen} />}
-      {daten && modus === 'aendern' && (
-        <AbrechnungFormular
-          start={daten.eingabe}
-          arten={daten.arten}
-          onFertig={() => setModus('ansehen')}
-          onAbbrechen={() => setModus('ansehen')}
-        />
+      {aktion.fehler && (
+        <div className="nk-abstand">
+          <div className="hinweis hinweis--fehler" role="alert">
+            {aktion.fehler}
+          </div>
+        </div>
       )}
-      {daten && modus === 'widerspruch' && <Widerspruch id={daten.id} onZurueck={() => setModus('ansehen')} />}
+      {daten && modus === 'ansehen' && <Ansehen d={daten} />}
+      {daten && modus === 'aendern' && (
+        <AbrechnungFormular start={daten.eingabe} arten={daten.arten} formId={formId} onFertig={() => setModus('ansehen')} />
+      )}
+      {daten && modus === 'widerspruch' && <Widerspruch id={daten.id} />}
     </Seitenpanel>
   );
 }
 
-function Ansehen({ d, onModus, onEntfernt }: { d: NkDetails; onModus: (m: Modus) => void; onEntfernt: () => void }) {
+function Ansehen({ d }: { d: NkDetails }) {
   const aktion = useAktion();
-  const [loeschen, setLoeschen] = useState(false);
+  const [rechenweg, setRechenweg] = useState<Kennzahl | null>(null);
   const einwand = (wert: string) => void aktion.ausfuehren(() => aufrufen('nebenkosten_einwand', { id: d.id, wert }));
+  const offeneFristen = d.fristen.filter((f) => f.ton !== 'neutral');
 
   return (
     <>
-      <div className="bz-angaben">
+      <div className="bz-angaben nk-angaben">
         {d.angaben.map((a) => (
           <div key={a.name}>
             <span className="bz-angaben__name">{a.name}</span> · {a.wert}
@@ -60,122 +130,121 @@ function Ansehen({ d, onModus, onEntfernt }: { d: NkDetails; onModus: (m: Modus)
         </div>
       )}
 
-      <div className="nk-kennzahlen">
+      <div className="kennzahlen nk-kennzahlen">
         {d.kennzahlen.map((k) => (
-          <div key={k.schluessel} className="nk-kennzahl">
-            <span className="kennzahl__titel">{k.titel}</span>
-            <span className="nk-kennzahl__wert zahl" data-kennzahl={k.schluessel}>
-              {k.betrag.text}
-            </span>
-            {k.untertitel && <span className="klein leise">{k.untertitel}</span>}
-            <details className="bz-rechenweg nk-rechenweg">
-              <summary>Wie gerechnet?</summary>
-              <Rechenweg zeilen={k.rechenweg} ergebnisTitel={k.titel} ergebnis={k.betrag} schluessel={k.schluessel} />
-            </details>
-          </div>
+          <KennzahlKachel
+            key={k.schluessel}
+            titel={k.titel}
+            wert={k.betrag}
+            schluessel={k.schluessel}
+            untertitel={k.untertitel}
+            onRechenweg={() => setRechenweg(k)}
+          />
         ))}
       </div>
 
-      <h3 className="bz-titel">Fristen</h3>
-      {d.fristen.map((f) => (
-        <div key={f.titel}>
-          <div className="bz-frist" data-nk-frist={f.titel}>
-            <span className="bz-frist__name">{f.titel}</span>
-            <span className={`pille pille--${f.ton}`}>{f.text}</span>
+      <Abschnitt
+        titel="Einwand"
+        flach
+        offen
+        kurz={d.einwand_text}
+        merkmale={{ 'data-nk-einwand': '' }}
+      >
+        <p className="bz-klein">{d.einwand_text}</p>
+        {!d.nur_lesen && d.einwand_knoepfe.length > 0 && (
+          <div className="bz-knoepfe">
+            {d.einwand_knoepfe.map((k) => (
+              <button key={k.wert} type="button" className="knopf knopf--klein" onClick={() => einwand(k.wert)}>
+                {k.text}
+              </button>
+            ))}
           </div>
-          <details className="bz-rechenweg">
-            <summary>Wie gerechnet?</summary>
-            <ul>
-              {f.rechenweg.map((satz) => (
-                <li key={satz}>{satz}</li>
-              ))}
-            </ul>
-          </details>
-        </div>
-      ))}
-
-      <h3 className="bz-titel">Posten</h3>
-      <ul className="nk-posten" aria-label="Posten">
-        {d.posten.map((p) => (
-          <Posten key={p.id} p={p} arten={d.arten} nurLesen={d.nur_lesen} />
-        ))}
-      </ul>
-      <p className="bz-klein">
-        {d.posten_hinweis} {d.vergleich_text}
-      </p>
+        )}
+        {aktion.fehler && (
+          <div className="nk-abstand">
+            <div className="hinweis hinweis--fehler" role="alert">
+              {aktion.fehler}
+            </div>
+          </div>
+        )}
+      </Abschnitt>
 
       {d.hinweise.length > 0 && (
-        <>
-          <h3 className="bz-titel">Hinweise</h3>
+        <Abschnitt
+          titel="Hinweise"
+          flach
+          offen
+          rechts={d.hinweise.length === 1 ? '1 Hinweis' : `${d.hinweise.length} Hinweise`}
+        >
           <ul className="nk-hinweise">
             {d.hinweise.map((h) => (
               <li key={h}>{h}</li>
             ))}
           </ul>
-        </>
+        </Abschnitt>
       )}
 
-      <h3 className="bz-titel">Einwand</h3>
-      <p className="bz-klein">{d.einwand_text}</p>
+      <Abschnitt
+        titel="Fristen"
+        flach
+        status={(offeneFristen.length > 0 ? offeneFristen : d.fristen.slice(0, 1)).map((f) => (
+          <span key={f.titel} className={`pille pille--${f.ton}`}>
+            {f.text}
+          </span>
+        ))}
+        rechts={d.fristen.length === 1 ? '1 Frist' : `${d.fristen.length} Fristen`}
+      >
+        {d.fristen.map((f) => (
+          <div key={f.titel}>
+            <div className="bz-frist" data-nk-frist={f.titel}>
+              <span className="bz-frist__name">{f.titel}</span>
+              <span className={`pille pille--${f.ton}`}>{f.text}</span>
+            </div>
+            <details className="bz-rechenweg">
+              <summary>Wie gerechnet?</summary>
+              <ul>
+                {f.rechenweg.map((satz) => (
+                  <li key={satz}>{satz}</li>
+                ))}
+              </ul>
+            </details>
+          </div>
+        ))}
+      </Abschnitt>
 
-      {aktion.fehler && (
-        <div className="nk-abstand">
-          <div className="hinweis hinweis--fehler" role="alert">
-            {aktion.fehler}
-          </div>
-        </div>
-      )}
+      <Abschnitt
+        titel="Posten"
+        flach
+        merken="nebenkosten.posten"
+        kurz={d.posten_hinweis}
+        rechts={d.posten.length === 1 ? '1 Posten' : `${d.posten.length} Posten`}
+      >
+        <ul className="nk-posten" aria-label="Posten">
+          {d.posten.map((p) => (
+            <Posten key={p.id} p={p} arten={d.arten} nurLesen={d.nur_lesen} />
+          ))}
+        </ul>
+        <p className="bz-klein">
+          {d.posten_hinweis} {d.vergleich_text}
+        </p>
+      </Abschnitt>
 
-      {!d.nur_lesen && (
-        <>
-          <div className="knopfreihe">
-            <button type="button" className="knopf knopf--dunkel" onClick={() => onModus('widerspruch')}>
-              Widerspruch entwerfen
-            </button>
-            {d.einwand_knoepfe.map((k) => (
-              <button key={k.wert} type="button" className="knopf" onClick={() => einwand(k.wert)}>
-                {k.text}
-              </button>
-            ))}
+      {rechenweg && (
+        <Dialog titel={rechenweg.titel} untertitel={d.titel} breite="schmal" onSchliessen={() => setRechenweg(null)}>
+          <div className="seitenpanel__gross">
+            <span className="kennzahl__titel">{rechenweg.untertitel ?? 'Ergebnis'}</span>
+            <span className="kennzahl__wert zahl" data-kennzahl={rechenweg.schluessel}>
+              {rechenweg.betrag.text}
+            </span>
           </div>
-          <div className="bz-knoepfe">
-            {d.dokument_id !== null && (
-              <button
-                type="button"
-                className="knopf knopf--klein"
-                onClick={() =>
-                  void aktion.ausfuehren(() => aufrufen('eingang_original_oeffnen', { dokumentId: d.dokument_id ?? 0 }), false)
-                }
-              >
-                Abrechnung ansehen →
-              </button>
-            )}
-            <button type="button" className="knopf knopf--klein" onClick={() => onModus('aendern')}>
-              Ändern
-            </button>
-            {!loeschen ? (
-              <button type="button" className="knopf knopf--klein" onClick={() => setLoeschen(true)}>
-                Entfernen
-              </button>
-            ) : (
-              <span className="reihe">
-                <span className="klein">Entfernen? Das Dokument bleibt im Archiv.</span>
-                <button
-                  type="button"
-                  className="knopf knopf--klein"
-                  onClick={() =>
-                    void aktion.ausfuehren(() => aufrufen('nebenkosten_entfernen', { id: d.id })).then((ok) => ok && onEntfernt())
-                  }
-                >
-                  Ja, entfernen
-                </button>
-                <button type="button" className="knopf knopf--klein" onClick={() => setLoeschen(false)}>
-                  Nein
-                </button>
-              </span>
-            )}
-          </div>
-        </>
+          <h3 className="abschnitt-titel">Wie gerechnet?</h3>
+          <Rechenweg
+            zeilen={rechenweg.rechenweg}
+            ergebnisTitel={rechenweg.titel}
+            ergebnis={rechenweg.betrag}
+            schluessel={rechenweg.schluessel}
+          />
+        </Dialog>
       )}
     </>
   );
@@ -236,7 +305,7 @@ function Posten({ p, arten, nurLesen }: { p: NkPostenZeile; arten: NkWahl[]; nur
   );
 }
 
-function Widerspruch({ id, onZurueck }: { id: number; onZurueck: () => void }) {
+function Widerspruch({ id }: { id: number }) {
   const { daten, fehler } = useLaden('nebenkosten_widerspruch', { id });
   return (
     <div className="bz-formular">
@@ -246,11 +315,6 @@ function Widerspruch({ id, onZurueck }: { id: number; onZurueck: () => void }) {
         </div>
       )}
       {daten && <SchreibenEntwurf schreiben={daten as Schreiben} />}
-      <div className="reihe">
-        <button type="button" className="knopf" onClick={onZurueck}>
-          Zurück
-        </button>
-      </div>
     </div>
   );
 }

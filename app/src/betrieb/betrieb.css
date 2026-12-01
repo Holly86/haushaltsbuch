@@ -489,3 +489,59 @@
     color: inherit;
   }
 }
+
+/* Oberfläche nach KITTEN (V5): fünf Kennzahlen in einer Reihe, Bereiche als Abschnitte. */
+.bt-leiste {
+  align-items: center;
+}
+
+.bt-kennzahlen.kennzahlen {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+.bt-kennzahlen .kennzahl__wert,
+.bt-kennzahlen .kennzahl__wert--knopf {
+  font-size: 21px;
+}
+
+.bt-offen {
+  border-bottom: 1px solid var(--rand-innen);
+}
+
+.bt-kennzahlen + .spalten {
+  margin-top: 0;
+}
+
+/* EÜR-Zeilen dicht: Einnahme/Ausgabe hinter dem Text statt darunter. */
+.bt-euer summary {
+  padding: 8px 18px;
+}
+
+.bt-euer__text .tabellenzeile__unter {
+  display: inline;
+  margin-left: 8px;
+}
+
+/* Oberfläche nach KITTEN (V5): Im Druck der Übergabe keine Kopfleiste (Jahr steht im Druckkopf). */
+@media print {
+  .kopfleiste {
+    display: none !important;
+  }
+
+  .ub-seite .abschnitt {
+    display: none;
+  }
+}
+
+/* Auswahl in der Kopfleiste (Steuern, Belege): im schmalen Fenster nur die Felder, die Beschriftung
+   bleibt für Vorleseprogramme erhalten. */
+@media (max-width: 1100px) {
+  .v5-kopftext {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}

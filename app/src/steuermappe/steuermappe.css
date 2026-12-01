@@ -281,3 +281,32 @@ button.sm-zeile:focus-visible {
   flex-direction: column;
   gap: 4px;
 }
+
+/* Oberfläche nach KITTEN (V5): Kennzahlen und die eine Aktionszeile nebeneinander, Abschnitte untereinander. */
+.sm-oben {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: stretch;
+  margin-bottom: 16px;
+}
+
+.sm-oben > .sm-zaehler {
+  flex: 3 1 560px;
+}
+
+.sm-oben > .sm-leiste {
+  flex: 1 1 220px;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.spalten__breit > .abschnitt + .abschnitt {
+  margin-top: 0;
+}
+
+.sm-oben > .sm-zaehler {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}

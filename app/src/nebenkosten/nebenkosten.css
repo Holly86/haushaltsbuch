@@ -147,3 +147,15 @@
 .nk-formular__posten-zeile .bz-formular__zeile {
   width: 100%;
 }
+
+/* Oberfläche nach KITTEN (V5): Angaben in zwei Spalten, Kennzahlen als Kacheln. */
+.nk-angaben {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 0 24px;
+}
+
+.nk-kennzahlen.kennzahlen {
+  padding: 0 18px 16px;
+  border-bottom: 1px solid var(--rand-innen);
+}

@@ -1,7 +1,8 @@
 // Seitenpanel der Steuerrücklage: eine eingetragene Steuer (ändern, Zahlung zuordnen) oder die Rücklage einrichten.
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { aufrufen } from '../api';
 import { useAktion } from '../besitz/aktion';
+import { FussSpeichern } from '../besitz/Fuss';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { SteuerEingabe, SteuerZeile, Wahl } from '../vertrag/betrieb';
 import { BuchungsListe, Fehler, TextFeld, WahlFeld } from './teile';
@@ -10,7 +11,17 @@ export function leereSteuer(betriebId: number): SteuerEingabe {
   return { id: null, betrieb_id: betriebId, bezeichnung: '', betrag: '', faellig: '', festgesetzt: false, notiz: '' };
 }
 
-function SteuerFormular({ start, onFertig, onAbbrechen }: { start: SteuerEingabe; onFertig: () => void; onAbbrechen: () => void }) {
+function SteuerFormular({
+  start,
+  onFertig,
+  onAbbrechen,
+  formId,
+}: {
+  start: SteuerEingabe;
+  onFertig: () => void;
+  onAbbrechen: () => void;
+  formId?: string;
+}) {
   const [e, setE] = useState<SteuerEingabe>(start);
   const aktion = useAktion();
   const setze = (teil: Partial<SteuerEingabe>) => setE((alt) => ({ ...alt, ...teil }));
@@ -22,7 +33,7 @@ function SteuerFormular({ start, onFertig, onAbbrechen }: { start: SteuerEingabe
   };
 
   return (
-    <form className="bt-formular" onSubmit={(x) => void speichern(x)} aria-label="Steuerzahlung">
+    <form id={formId} className="bt-formular" onSubmit={(x) => void speichern(x)} aria-label="Steuerzahlung">
       <TextFeld
         titel="Welche Steuer"
         hinweis="zum Beispiel „Einkommensteuer-Vorauszahlung 1. Quartal 2027“"
@@ -39,14 +50,16 @@ function SteuerFormular({ start, onFertig, onAbbrechen }: { start: SteuerEingabe
       </label>
       <TextFeld titel="Notiz" wert={e.notiz} onWert={(notiz) => setze({ notiz })} />
       <Fehler text={aktion.fehler} />
-      <div className="reihe">
-        <button type="submit" className="knopf knopf--dunkel" disabled={aktion.laeuft}>
-          Speichern
-        </button>
-        <button type="button" className="knopf" onClick={onAbbrechen}>
-          Abbrechen
-        </button>
-      </div>
+      {!formId && (
+        <div className="reihe">
+          <button type="submit" className="knopf knopf--dunkel" disabled={aktion.laeuft}>
+            Speichern
+          </button>
+          <button type="button" className="knopf" onClick={onAbbrechen}>
+            Abbrechen
+          </button>
+        </div>
+      )}
     </form>
   );
 }
@@ -60,28 +73,33 @@ interface Eigenschaften {
 
 export function SteuerPanel({ zeile, neu, nurLesen, onSchliessen }: Eigenschaften) {
   const [aendern, setAendern] = useState(false);
+  const formId = useId();
   const aktion = useAktion();
 
   if (!zeile) {
     if (!neu) return null;
     return (
-      <Seitenpanel titel="Steuerzahlung eintragen" onSchliessen={onSchliessen}>
+      <Seitenpanel titel="Steuerzahlung eintragen" onSchliessen={onSchliessen} fuss={<FussSpeichern formId={formId} onAbbrechen={onSchliessen} />}>
         <p className="bt-klein">
           Das Programm berechnet keine Steuer. Eingetragen wird, was im Bescheid steht oder was Sie selbst schätzen.
         </p>
-        <SteuerFormular start={neu} onFertig={onSchliessen} onAbbrechen={onSchliessen} />
+        <SteuerFormular start={neu} formId={formId} onFertig={onSchliessen} onAbbrechen={onSchliessen} />
       </Seitenpanel>
     );
   }
 
   return (
-    <Seitenpanel titel={zeile.titel} onSchliessen={onSchliessen}>
+    <Seitenpanel
+      titel={zeile.titel}
+      onSchliessen={onSchliessen}
+      fuss={aendern ? <FussSpeichern formId={formId} onAbbrechen={() => setAendern(false)} /> : undefined}
+    >
       <div className="bt-kopfzeile">
         <span className={`pille pille--${zeile.status.ton}`}>{zeile.status.text}</span>
         <span className="zahl fett">{zeile.betrag.text}</span>
       </div>
       {aendern ? (
-        <SteuerFormular start={zeile.eingabe} onFertig={() => setAendern(false)} onAbbrechen={() => setAendern(false)} />
+        <SteuerFormular start={zeile.eingabe} formId={formId} onFertig={() => setAendern(false)} onAbbrechen={() => setAendern(false)} />
       ) : (
         <>
           <p className="bt-klein">{zeile.unter}</p>
@@ -134,6 +152,7 @@ export function TopfPanel({ betriebId, konten, onSchliessen }: { betriebId: numb
   const [reserviert, setReserviert] = useState('');
   const [zufuehrung, setZufuehrung] = useState('');
   const aktion = useAktion();
+  const topfFormId = useId();
 
   const speichern = async (ereignis: FormEvent) => {
     ereignis.preventDefault();
@@ -144,12 +163,16 @@ export function TopfPanel({ betriebId, konten, onSchliessen }: { betriebId: numb
   };
 
   return (
-    <Seitenpanel titel="Steuerrücklage einrichten" onSchliessen={onSchliessen}>
+    <Seitenpanel
+      titel="Steuerrücklage einrichten"
+      onSchliessen={onSchliessen}
+      fuss={<FussSpeichern formId={topfFormId} onAbbrechen={onSchliessen} text="Einrichten" aus={aktion.laeuft || konto === ''} />}
+    >
       <p className="bt-klein">
         Die Rücklage merkt vor, wie viel Geld auf einem Konto für Steuern gedacht ist. Es wird nichts umgebucht; das Geld gilt
         dort nur nicht mehr als frei.
       </p>
-      <form className="bt-formular" onSubmit={(x) => void speichern(x)} aria-label="Steuerrücklage">
+      <form id={topfFormId} className="bt-formular" onSubmit={(x) => void speichern(x)} aria-label="Steuerrücklage">
         <WahlFeld
           titel="Auf welchem Konto liegt das Geld?"
           wert={konto}
@@ -161,14 +184,6 @@ export function TopfPanel({ betriebId, konten, onSchliessen }: { betriebId: numb
           <TextFeld titel="Jeden Monat dazu in €" wert={zufuehrung} onWert={setZufuehrung} zahl />
         </div>
         <Fehler text={aktion.fehler} />
-        <div className="reihe">
-          <button type="submit" className="knopf knopf--dunkel" disabled={aktion.laeuft || konto === ''}>
-            Einrichten
-          </button>
-          <button type="button" className="knopf" onClick={onSchliessen}>
-            Abbrechen
-          </button>
-        </div>
       </form>
     </Seitenpanel>
   );

@@ -1,7 +1,8 @@
 // Seitenpanel „Betrieb“: Stammdaten, Konten, geplante Entnahme, Umsatzsteuer-Status mit Wirksamkeitsdatum.
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { aufrufen } from '../api';
 import { useAktion } from '../besitz/aktion';
+import { FussSpeichern } from '../besitz/Fuss';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { Auswahl, BetriebEingabe, UstZeile } from '../vertrag/betrieb';
 import { Fehler, TextFeld, WahlFeld } from './teile';
@@ -40,6 +41,7 @@ export function BetriebPanel({ start, ust, auswahl, onFertig, onSchliessen }: Ei
   const [status, setStatus] = useState('regel');
   const aktion = useAktion();
   const ustAktion = useAktion();
+  const formId = useId();
   const setze = (teil: Partial<BetriebEingabe>) => setE((alt) => ({ ...alt, ...teil }));
   const kontoWahl = [{ wert: '', text: 'keine geplante Entnahme' }, ...auswahl.konten.map((k) => ({ wert: String(k.id), text: k.name }))];
 
@@ -53,8 +55,12 @@ export function BetriebPanel({ start, ust, auswahl, onFertig, onSchliessen }: Ei
   };
 
   return (
-    <Seitenpanel titel={start.id === null ? 'Betrieb anlegen' : 'Betrieb bearbeiten'} onSchliessen={onSchliessen}>
-      <form className="bt-formular" onSubmit={(x) => void speichern(x)} aria-label="Betrieb">
+    <Seitenpanel
+      titel={start.id === null ? 'Betrieb anlegen' : 'Betrieb bearbeiten'}
+      onSchliessen={onSchliessen}
+      fuss={<FussSpeichern formId={formId} onAbbrechen={onSchliessen} />}
+    >
+      <form id={formId} className="bt-formular" onSubmit={(x) => void speichern(x)} aria-label="Betrieb">
         <TextFeld
           titel="Name des Betriebs"
           hinweis="So, wie er auf den eigenen Rechnungen steht – daran erkennt das Programm Ausgangsrechnungen."
@@ -121,14 +127,6 @@ export function BetriebPanel({ start, ust, auswahl, onFertig, onSchliessen }: Ei
           />
         )}
         <Fehler text={aktion.fehler} />
-        <div className="reihe">
-          <button type="submit" className="knopf knopf--dunkel" disabled={aktion.laeuft}>
-            Speichern
-          </button>
-          <button type="button" className="knopf" onClick={onSchliessen}>
-            Abbrechen
-          </button>
-        </div>
       </form>
       {start.id !== null && (
         <div className="bt-block">

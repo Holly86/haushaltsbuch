@@ -1,8 +1,9 @@
 // Seitenpanel einer Rechnung (Forderung oder Verbindlichkeit): offener Rest mit Rechenweg, Zahlungen,
 // passende Buchungen zum Zuordnen, erwarteter Zahlungstag, Ändern. Auch zum Neuanlegen.
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { aufrufen } from '../api';
 import { useAktion } from '../besitz/aktion';
+import { FussSpeichern } from '../besitz/Fuss';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { Auswahl, RechnungEingabe, RechnungZeile } from '../vertrag/betrieb';
 import { BuchungsListe, Fakten, Fehler, KennzahlBlock, TextFeld, WahlFeld } from './teile';
@@ -31,11 +32,13 @@ function RechnungFormular({
   auswahl,
   onFertig,
   onAbbrechen,
+  formId,
 }: {
   start: RechnungEingabe;
   auswahl: Auswahl;
   onFertig: () => void;
   onAbbrechen: () => void;
+  formId?: string;
 }) {
   const [e, setE] = useState<RechnungEingabe>(start);
   const aktion = useAktion();
@@ -49,7 +52,7 @@ function RechnungFormular({
   };
 
   return (
-    <form className="bt-formular" onSubmit={(x) => void speichern(x)} aria-label="Rechnung">
+    <form id={formId} className="bt-formular" onSubmit={(x) => void speichern(x)} aria-label="Rechnung">
       <TextFeld titel={forderung ? 'Kunde' : 'Rechnung von'} wert={e.partner} onWert={(partner) => setze({ partner })} />
       <div className="bt-formular__zeile">
         <TextFeld titel="Rechnungsnummer" wert={e.nummer} onWert={(nummer) => setze({ nummer })} />
@@ -99,14 +102,16 @@ function RechnungFormular({
         Die Rechnung allein zählt noch nicht: Erst die Zahlung kommt in die EÜR, im Jahr der Zahlung.
       </p>
       <Fehler text={aktion.fehler} />
-      <div className="reihe">
-        <button type="submit" className="knopf knopf--dunkel" disabled={aktion.laeuft}>
-          Speichern
-        </button>
-        <button type="button" className="knopf" onClick={onAbbrechen}>
-          Abbrechen
-        </button>
-      </div>
+      {!formId && (
+        <div className="reihe">
+          <button type="submit" className="knopf knopf--dunkel" disabled={aktion.laeuft}>
+            Speichern
+          </button>
+          <button type="button" className="knopf" onClick={onAbbrechen}>
+            Abbrechen
+          </button>
+        </div>
+      )}
     </form>
   );
 }
@@ -122,6 +127,7 @@ interface Eigenschaften {
 
 export function RechnungPanel({ zeile, neu, auswahl, nurLesen, onSchliessen }: Eigenschaften) {
   const [aendern, setAendern] = useState(false);
+  const formId = useId();
   const [erwartet, setErwartet] = useState(zeile?.erwartet ?? '');
   const [bar, setBar] = useState({ tag: '', betrag: '' });
   const aktion = useAktion();
@@ -132,15 +138,20 @@ export function RechnungPanel({ zeile, neu, auswahl, nurLesen, onSchliessen }: E
       <Seitenpanel
         titel={neu.richtung === 'forderung' ? 'Rechnung an einen Kunden' : 'Rechnung an den Betrieb'}
         onSchliessen={onSchliessen}
+        fuss={<FussSpeichern formId={formId} onAbbrechen={onSchliessen} />}
       >
-        <RechnungFormular start={neu} auswahl={auswahl} onFertig={onSchliessen} onAbbrechen={onSchliessen} />
+        <RechnungFormular start={neu} auswahl={auswahl} formId={formId} onFertig={onSchliessen} onAbbrechen={onSchliessen} />
       </Seitenpanel>
     );
   }
   const forderung = zeile.eingabe.richtung === 'forderung';
 
   return (
-    <Seitenpanel titel={zeile.titel} onSchliessen={onSchliessen}>
+    <Seitenpanel
+      titel={zeile.titel}
+      onSchliessen={onSchliessen}
+      fuss={aendern ? <FussSpeichern formId={formId} onAbbrechen={() => setAendern(false)} /> : undefined}
+    >
       <div className="bt-kopfzeile">
         <span className={`pille pille--${zeile.status.ton}`}>{zeile.status.text}</span>
         <span className="zahl fett">{zeile.betrag.text}</span>
@@ -149,6 +160,7 @@ export function RechnungPanel({ zeile, neu, auswahl, nurLesen, onSchliessen }: E
         <RechnungFormular
           start={zeile.eingabe}
           auswahl={auswahl}
+          formId={formId}
           onFertig={() => setAendern(false)}
           onAbbrechen={() => setAendern(false)}
         />
