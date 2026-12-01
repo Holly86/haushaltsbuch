@@ -44,6 +44,8 @@ export function useTeilAusAdresse(): string | null {
   useEffect(() => {
     const neu = () => setTeil(lesen());
     window.addEventListener(TEIL_EREIGNIS, neu);
+    // Die Seite schreibt ihren Teil schon beim ersten Zeichnen (Effekte der Kinder laufen zuerst).
+    neu();
     return () => window.removeEventListener(TEIL_EREIGNIS, neu);
   }, []);
   return teil;
