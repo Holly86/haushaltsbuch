@@ -365,9 +365,10 @@ fn iban_anzeigen(iban: &str) -> String {
         .join(" ")
 }
 
-fn zeitpunkt_tag(text: &str) -> String {
-    crate::sperre::zeit_lesen(text)
-        .map(|t| datum::anzeigen(t.date()))
+/// „2026-11-28“ (oder ein Zeitpunkt) → „28.11.2026“.
+fn tag_anzeigen(text: &str) -> String {
+    datum::lesen(text.get(..10).unwrap_or(text))
+        .map(datum::anzeigen)
         .unwrap_or_default()
 }
 
@@ -398,7 +399,7 @@ pub fn bankzugang_ansicht(h: &Haushalt, konto_id: i64) -> Ergebnis<BankzugangAns
     let stand = match &z.geprueft {
         Some(t) => format!(
             "Verbindung geprüft am {} · {}",
-            zeitpunkt_tag(t),
+            tag_anzeigen(t),
             z.bank_text()
         ),
         None => {
@@ -413,11 +414,7 @@ pub fn bankzugang_ansicht(h: &Haushalt, konto_id: i64) -> Ergebnis<BankzugangAns
             .iter()
             .map(|v| Auswahl {
                 wert: v.code.clone(),
-                text: if v.entkoppelt {
-                    format!("{} (Freigabe in der App)", v.name)
-                } else {
-                    v.name.clone()
-                },
+                text: v.name.clone(),
                 medium_noetig: v.medium_noetig,
             })
             .collect(),
@@ -456,8 +453,10 @@ pub struct Vergleich {
     /// Kontostand im Haushaltsbuch am selben Tag, aus `rechnen::kontostand` (mit Rechenweg).
     pub buch: Kennzahl,
     pub stimmt: bool,
-    /// Satz dazu, z. B. „stimmt überein“ oder „Unterschied −12,50 €“.
+    /// Kurz, z. B. „stimmt überein“ oder „Unterschied −12,50 €“.
     pub urteil: String,
+    /// Fertiger Satz für den Eingang: „Bank meldet am 27.11.2026 1.234,56 €, im Haushaltsbuch 1.234,56 €.“
+    pub satz: String,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -539,6 +538,12 @@ pub fn vergleich(
         bank_text: format!("Bank meldet am {}", datum::anzeigen(tag)),
         bank: bank.into(),
         bank_schluessel: format!("bank_saldo:{konto_id}"),
+        satz: format!(
+            "Bank meldet am {} {}, im Haushaltsbuch {}.",
+            datum::anzeigen(tag),
+            bank.anzeigen(),
+            buch.betrag.text
+        ),
         buch,
         stimmt,
         urteil: if stimmt {
@@ -906,7 +911,7 @@ pub fn eintragen(
             !bank.konten.is_empty(),
             serde_json::to_string(&bank.konten)?,
             bank.benutzt.clone().unwrap_or_default(),
-            jetzt
+            datum::iso(heute)
         ],
     )?;
     let bankname = if bank.bankname.is_empty() {
@@ -1008,16 +1013,13 @@ pub fn eintragen(
         }
         if let Some((saldo, tag)) = k.saldo {
             let v = vergleich(h, k.konto_id, saldo, tag, heute)?;
-            text.push_str(&format!(
-                " {} {}, im Haushaltsbuch {}",
-                v.bank_text, v.bank.text, v.buch.betrag.text
-            ));
+            text.push(' ');
+            text.push_str(&v.satz);
             let schluessel = format!("bankabruf.saldo:konto:{}", k.konto_id);
             if v.stimmt {
-                text.push('.');
                 aufgaben::erledigen_per_schluessel(h, &schluessel, Quelle::Automatik)?;
             } else {
-                text.push_str(&format!(" ({}).", v.urteil));
+                text.push_str(&format!(" {}.", v.urteil));
                 aufgaben::melden(
                     h,
                     &NeueAufgabe {
@@ -1025,8 +1027,8 @@ pub fn eintragen(
                         art: "bankabruf.saldo",
                         titel: &format!("Kontostand weicht von der Bank ab: {name}"),
                         text: &format!(
-                            "{} {}, im Haushaltsbuch {} ({}). Fehlen Umsätze, oder stimmt der Anfangssaldo nicht? Den Nachweis bringt der nächste Kontoauszug.",
-                            v.bank_text, v.bank.text, v.buch.betrag.text, v.urteil
+                            "{} {}. Fehlen Umsätze, oder stimmt der Anfangssaldo nicht? Den Nachweis bringt der nächste Kontoauszug.",
+                            v.satz, v.urteil
                         ),
                         wichtig: false,
                         faellig: None,

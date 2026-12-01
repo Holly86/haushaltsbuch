@@ -2,6 +2,19 @@
 
 Getroffene Festlegungen mit Grund. Neue Einträge oben.
 
+## Schritt 3 · S3 Bankabruf per FinTS (01.12.2026)
+
+- **Nur lesend, im Code belegt:** Der Dialog kennt nur HKIDN, HKVVB, HKSYN, HKTAN, HKSAL, HKCAZ, HKKAZ und HKEND. Ein Test prüft, dass im Quelltext des Bankabrufs keine andere HK-Kennung vorkommt, und die simulierte Bank lehnt alles andere ab.
+- **Ablauf in drei Teilen:** `auftrag_lesen` (kurz mit dem Haushalt) → `starten`/`tan`/`weiter` (Netz ohne Haushaltssperre) → `eintragen` (kurz mit dem Haushalt). Eine offene TAN-Rückfrage hält das Programmfenster in einem eigenen Speicherplatz (`befehle/bankabruf.rs`), höchstens `fints.tan_warten_minuten` (Standard 5); danach wird sie verworfen und die PIN überschrieben.
+- **Anmeldung = Adresse + BLZ + Benutzerkennung.** Bankzugang je Konto; Konten mit derselben Anmeldung werden in einem Dialog mit einer PIN abgerufen. Die Kundensystem-ID wird einmal per HKSYN geholt und für alle Konten der Anmeldung gemerkt.
+- **TAN-Verfahren:** Prozessvariante 2 mit HKTAN Version 6/7. „Verbindung prüfen“ läuft ohne TAN (Sicherheitsfunktion 999, HKSYN) und holt Verfahren (nur die für den Benutzer zugelassenen, Rückmeldung 3920) und Konten der Bank. Bietet die Bank genau ein Verfahren an, wird es genommen; bei mehreren wählt der Mensch. Lässt die Bank das gewählte nicht mehr zu (9955 oder fehlt in 3920), steht das als Satz im Ergebnis und die neue Liste wird gemerkt. Freigabe in der App: Statusabfrage HKTAN Prozess S im Abstand laut Bank (Standard 2 s), höchstens so oft wie die Bank erlaubt (sonst 120). Den Namen des TAN-Geräts trägt der Mensch ein, wenn die Bank ihn verlangt (keine Abfrage der TAN-Medien).
+- **camt vor MT940:** Bietet die Bank HKCAZ mit camt.052 an, wird das genommen (Leser aus dem Import), sonst HKKAZ mit eigenem MT940-Leser (`:61:`/`:86:`, Storno RC/RD, SEPA-Angaben). Aufsetzpunkte (3040) werden im selben Dialog nachgeholt. Vormerkungen (MT942 bzw. „vorgemerkte“ camt-Liste) kommen als Vormerkung.
+- **Zeitraum:** seit dem Ende des letzten Abrufs minus `fints.ueberlappung_tage` (14), beim ersten Mal `fints.erster_abruf_tage` (90) – nie vor den Tag nach dem Anfangsdatum des Kontos (was davor liegt, steckt im Anfangssaldo; solche Umsätze werden auch beim Eintragen übergangen).
+- **Saldo der Bank ist kein Nachweis:** Abgerufene Umsätze sind „gebucht“ (Herkunft „abruf“, Format `fints-camt052`/`fints-mt940`); die Saldenprobe läuft nicht. Der gebuchte Saldo der Bank wird mit `rechnen::kontostand` am selben Tag verglichen und als Satz gezeigt; weicht er ab, kommt „Kontostand weicht von der Bank ab“ in „Zu erledigen“ (erledigt sich beim nächsten passenden Abruf). Der Eingang zeigt den Vergleich als fertigen Satz (keine Kennzahl, wie alles im Eingang).
+- **Produktnummer:** Eingetragen wird sie im Abschnitt „Bankzugang“ eines Kontos (gilt für alle Konten); die Karte im Eingang springt dorthin. Ohne Nummer kein Abruf und keine Prüfung.
+- **Adresse:** nur `https://`; `http://` ausschließlich an `127.0.0.1`/`localhost` (für die simulierte Bank in den Tests).
+- **Nicht umgesetzt:** photoTAN/chipTAN-Grafik (gezeigt wird nur der Text der Bank), Abfrage der TAN-Medien (HKTAB), Speichern von Bank- und Benutzerparametern zwischen Abrufen (sie werden jedes Mal neu geholt).
+
 ## Schritt 3 · AP0 Fundament (01.12.2026)
 
 Die Annahmen für Schritt 3 stehen in `docs/PLAN-SCHRITT-3.md` (Tabelle „Annahmen“). Zusätzlich:

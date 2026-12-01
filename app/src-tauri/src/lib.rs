@@ -170,6 +170,15 @@ pub fn starten() {
             // ── S1 Steuermappe ──
             // ── S2 Betriebe, EÜR und Übergabe an WISO ──
             // ── S3 Bankabruf (FinTS) ──
+            befehle::bankabruf::bankabruf_ansicht,
+            befehle::bankabruf::bankzugang_ansicht,
+            befehle::bankabruf::bankzugang_speichern,
+            befehle::bankabruf::bankzugang_entfernen,
+            befehle::bankabruf::bankabruf_produktnummer_setzen,
+            befehle::bankabruf::bankabruf_starten,
+            befehle::bankabruf::bankabruf_tan,
+            befehle::bankabruf::bankabruf_weiter,
+            befehle::bankabruf::bankabruf_abbrechen,
             // ── S4 Paperless-ngx und PSD2 ──
             // ── S5 Nebenkosten und KI-Aktionen ──
         ])

@@ -2831,6 +2831,367 @@
     },
     "standard": "2026-11"
   },
+  "bankabruf": {
+    "abruf": {
+      "ansicht": {
+        "einrichten_konto_id": 1,
+        "gruppen": [
+          {
+            "konto_id": 1,
+            "text": "Gemeinschaftskonto · Benutzerkennung tom-und-lena",
+            "titel": "PIN für Musterbank"
+          },
+          {
+            "konto_id": 2,
+            "text": "Girokonto Tom · Benutzerkennung tom-muster",
+            "titel": "PIN für DKB"
+          }
+        ],
+        "hinweis": "Für den Abruf fehlt noch die FinTS-Produktnummer. Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
+        "konten": [
+          {
+            "konto_id": 1,
+            "name": "Gemeinschaftskonto",
+            "unter": "Musterbank · DE00 2505 0180 0000 1111 01",
+            "vergleich": {
+              "bank": {
+                "cent": 218437,
+                "negativ": false,
+                "text": "2.184,37 €"
+              },
+              "bank_schluessel": "bank_saldo:1",
+              "bank_text": "Bank meldet am 30.11.2026",
+              "buch": {
+                "betrag": {
+                  "cent": 218437,
+                  "negativ": false,
+                  "text": "2.184,37 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 165520,
+                      "negativ": false,
+                      "text": "1.655,20 €"
+                    },
+                    "text": "Anfangssaldo am 30.09.2026"
+                  },
+                  {
+                    "betrag": {
+                      "cent": 52917,
+                      "negativ": false,
+                      "text": "529,17 €"
+                    },
+                    "text": "33 Umsätze bis 30.11.2026"
+                  },
+                  {
+                    "betrag": {
+                      "cent": -480,
+                      "negativ": true,
+                      "text": "−4,80 €"
+                    },
+                    "text": "davon vorgemerkt (schon enthalten)"
+                  }
+                ],
+                "schluessel": "kontostand:1",
+                "titel": "Gemeinschaftskonto"
+              },
+              "satz": "Bank meldet am 30.11.2026 2.184,37 €, im Haushaltsbuch 2.184,37 €.",
+              "stimmt": true,
+              "urteil": "stimmt überein"
+            },
+            "zuletzt": "Zuletzt abgerufen am 30.11.2026"
+          },
+          {
+            "konto_id": 2,
+            "name": "Girokonto Tom",
+            "unter": "DKB · DE00 1203 0000 0000 2222 02",
+            "vergleich": null,
+            "zuletzt": "Noch nie abgerufen"
+          }
+        ],
+        "nur_lesen": false,
+        "produktnummer_fehlt": true
+      },
+      "bericht": {
+        "erfolg": true,
+        "konten": [
+          {
+            "konto_id": 1,
+            "name": "Gemeinschaftskonto",
+            "neu": 0,
+            "schon_vorhanden": 8,
+            "text": "Gemeinschaftskonto: 0 neue Umsätze, 8 schon vorhanden. Bank meldet am 30.11.2026 2.184,37 €, im Haushaltsbuch 2.184,37 €."
+          }
+        ],
+        "text": "Gemeinschaftskonto: 0 neue Umsätze, 8 schon vorhanden. Bank meldet am 30.11.2026 2.184,37 €, im Haushaltsbuch 2.184,37 €."
+      },
+      "konto_id": 1
+    },
+    "ansicht": {
+      "einrichten_konto_id": 1,
+      "gruppen": [
+        {
+          "konto_id": 1,
+          "text": "Gemeinschaftskonto · Benutzerkennung tom-und-lena",
+          "titel": "PIN für Musterbank"
+        },
+        {
+          "konto_id": 2,
+          "text": "Girokonto Tom · Benutzerkennung tom-muster",
+          "titel": "PIN für DKB"
+        }
+      ],
+      "hinweis": "Für den Abruf fehlt noch die FinTS-Produktnummer. Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
+      "konten": [
+        {
+          "konto_id": 1,
+          "name": "Gemeinschaftskonto",
+          "unter": "Musterbank · DE00 2505 0180 0000 1111 01",
+          "vergleich": {
+            "bank": {
+              "cent": 224329,
+              "negativ": false,
+              "text": "2.243,29 €"
+            },
+            "bank_schluessel": "bank_saldo:1",
+            "bank_text": "Bank meldet am 27.11.2026",
+            "buch": {
+              "betrag": {
+                "cent": 224329,
+                "negativ": false,
+                "text": "2.243,29 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 165520,
+                    "negativ": false,
+                    "text": "1.655,20 €"
+                  },
+                  "text": "Anfangssaldo am 30.09.2026"
+                },
+                {
+                  "betrag": {
+                    "cent": 58809,
+                    "negativ": false,
+                    "text": "588,09 €"
+                  },
+                  "text": "31 Umsätze bis 27.11.2026"
+                }
+              ],
+              "schluessel": "kontostand:1:2026-11-27",
+              "titel": "Gemeinschaftskonto"
+            },
+            "satz": "Bank meldet am 27.11.2026 2.243,29 €, im Haushaltsbuch 2.243,29 €.",
+            "stimmt": true,
+            "urteil": "stimmt überein"
+          },
+          "zuletzt": "Zuletzt abgerufen am 28.11.2026"
+        },
+        {
+          "konto_id": 2,
+          "name": "Girokonto Tom",
+          "unter": "DKB · DE00 1203 0000 0000 2222 02",
+          "vergleich": null,
+          "zuletzt": "Noch nie abgerufen"
+        }
+      ],
+      "nur_lesen": false,
+      "produktnummer_fehlt": true
+    },
+    "produktnummer_erklaerung": "Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
+    "pruefung": {
+      "2": {
+        "bericht": {
+          "erfolg": true,
+          "konten": [],
+          "text": "Verbindung steht: Direktbank, 1 Konto bei der Bank. TAN-Verfahren: „SMS-TAN“ und „App-Freigabe“."
+        },
+        "zugang": {
+          "bank_konten": [
+            {
+              "medium_noetig": false,
+              "text": "DE00 1203 0000 0000 2222 02 · Girokonto",
+              "wert": "DE00120300000000222202"
+            }
+          ],
+          "eingabe": {
+            "adresse": "https://fints.example.invalid/direktbank",
+            "bank_iban": "",
+            "benutzerkennung": "tom-muster",
+            "blz": "09876543",
+            "tan_medium": "",
+            "tan_verfahren": ""
+          },
+          "eingerichtet": true,
+          "hinweis": "Das Programm liest nur Kontostand und Umsätze – Zahlungen löst es nie aus. Die PIN wird bei jedem Abruf abgefragt und nie gespeichert.",
+          "konto_id": 2,
+          "nur_lesen": false,
+          "produktnummer_eingetragen": false,
+          "produktnummer_erklaerung": "Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
+          "stand": "Verbindung geprüft am 30.11.2026 · Direktbank",
+          "verfahren": [
+            {
+              "medium_noetig": false,
+              "text": "SMS-TAN",
+              "wert": "912"
+            },
+            {
+              "medium_noetig": false,
+              "text": "App-Freigabe",
+              "wert": "946"
+            }
+          ],
+          "zuletzt": "Noch nie abgerufen."
+        }
+      }
+    },
+    "zugaenge": {
+      "1": {
+        "bank_konten": [
+          {
+            "medium_noetig": false,
+            "text": "DE00 2505 0180 0000 1111 01 · Girokonto",
+            "wert": "DE00250501800000111101"
+          },
+          {
+            "medium_noetig": false,
+            "text": "DE00 0123 4567 0000 0099 99 · Sparkonto",
+            "wert": "DE00012345670000009999"
+          }
+        ],
+        "eingabe": {
+          "adresse": "https://fints.example.invalid/musterbank",
+          "bank_iban": "DE00250501800000111101",
+          "benutzerkennung": "tom-und-lena",
+          "blz": "01234567",
+          "tan_medium": "",
+          "tan_verfahren": "946"
+        },
+        "eingerichtet": true,
+        "hinweis": "Das Programm liest nur Kontostand und Umsätze – Zahlungen löst es nie aus. Die PIN wird bei jedem Abruf abgefragt und nie gespeichert.",
+        "konto_id": 1,
+        "nur_lesen": false,
+        "produktnummer_eingetragen": false,
+        "produktnummer_erklaerung": "Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
+        "stand": "Verbindung geprüft am 28.11.2026 · Musterbank",
+        "verfahren": [
+          {
+            "medium_noetig": false,
+            "text": "App-Freigabe",
+            "wert": "946"
+          },
+          {
+            "medium_noetig": false,
+            "text": "SMS-TAN",
+            "wert": "912"
+          }
+        ],
+        "zuletzt": "Zuletzt abgerufen am 28.11.2026."
+      },
+      "2": {
+        "bank_konten": [],
+        "eingabe": {
+          "adresse": "https://fints.example.invalid/direktbank",
+          "bank_iban": "",
+          "benutzerkennung": "tom-muster",
+          "blz": "09876543",
+          "tan_medium": "",
+          "tan_verfahren": ""
+        },
+        "eingerichtet": true,
+        "hinweis": "Das Programm liest nur Kontostand und Umsätze – Zahlungen löst es nie aus. Die PIN wird bei jedem Abruf abgefragt und nie gespeichert.",
+        "konto_id": 2,
+        "nur_lesen": false,
+        "produktnummer_eingetragen": false,
+        "produktnummer_erklaerung": "Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
+        "stand": "Noch nicht geprüft. „Verbindung prüfen“ holt TAN-Verfahren und Konten der Bank.",
+        "verfahren": [],
+        "zuletzt": "Noch nie abgerufen."
+      },
+      "3": {
+        "bank_konten": [],
+        "eingabe": {
+          "adresse": "",
+          "bank_iban": "",
+          "benutzerkennung": "",
+          "blz": "",
+          "tan_medium": "",
+          "tan_verfahren": ""
+        },
+        "eingerichtet": false,
+        "hinweis": "Das Programm liest nur Kontostand und Umsätze – Zahlungen löst es nie aus. Die PIN wird bei jedem Abruf abgefragt und nie gespeichert.",
+        "konto_id": 3,
+        "nur_lesen": false,
+        "produktnummer_eingetragen": false,
+        "produktnummer_erklaerung": "Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
+        "stand": "Noch kein Bankzugang. Bankleitzahl, FinTS-Adresse und Benutzerkennung stehen in den Unterlagen der Bank zum Online-Banking mit Finanzsoftware.",
+        "verfahren": [],
+        "zuletzt": "Noch nie abgerufen."
+      },
+      "4": {
+        "bank_konten": [],
+        "eingabe": {
+          "adresse": "",
+          "bank_iban": "",
+          "benutzerkennung": "",
+          "blz": "",
+          "tan_medium": "",
+          "tan_verfahren": ""
+        },
+        "eingerichtet": false,
+        "hinweis": "Das Programm liest nur Kontostand und Umsätze – Zahlungen löst es nie aus. Die PIN wird bei jedem Abruf abgefragt und nie gespeichert.",
+        "konto_id": 4,
+        "nur_lesen": false,
+        "produktnummer_eingetragen": false,
+        "produktnummer_erklaerung": "Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
+        "stand": "Noch kein Bankzugang. Bankleitzahl, FinTS-Adresse und Benutzerkennung stehen in den Unterlagen der Bank zum Online-Banking mit Finanzsoftware.",
+        "verfahren": [],
+        "zuletzt": "Noch nie abgerufen."
+      },
+      "5": {
+        "bank_konten": [],
+        "eingabe": {
+          "adresse": "",
+          "bank_iban": "",
+          "benutzerkennung": "",
+          "blz": "",
+          "tan_medium": "",
+          "tan_verfahren": ""
+        },
+        "eingerichtet": false,
+        "hinweis": "Das Programm liest nur Kontostand und Umsätze – Zahlungen löst es nie aus. Die PIN wird bei jedem Abruf abgefragt und nie gespeichert.",
+        "konto_id": 5,
+        "nur_lesen": false,
+        "produktnummer_eingetragen": false,
+        "produktnummer_erklaerung": "Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
+        "stand": "Noch kein Bankzugang. Bankleitzahl, FinTS-Adresse und Benutzerkennung stehen in den Unterlagen der Bank zum Online-Banking mit Finanzsoftware.",
+        "verfahren": [],
+        "zuletzt": "Noch nie abgerufen."
+      },
+      "6": {
+        "bank_konten": [],
+        "eingabe": {
+          "adresse": "",
+          "bank_iban": "",
+          "benutzerkennung": "",
+          "blz": "",
+          "tan_medium": "",
+          "tan_verfahren": ""
+        },
+        "eingerichtet": false,
+        "hinweis": "Das Programm liest nur Kontostand und Umsätze – Zahlungen löst es nie aus. Die PIN wird bei jedem Abruf abgefragt und nie gespeichert.",
+        "konto_id": 6,
+        "nur_lesen": false,
+        "produktnummer_eingetragen": false,
+        "produktnummer_erklaerung": "Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
+        "stand": "Noch kein Bankzugang. Bankleitzahl, FinTS-Adresse und Benutzerkennung stehen in den Unterlagen der Bank zum Online-Banking mit Finanzsoftware.",
+        "verfahren": [],
+        "zuletzt": "Noch nie abgerufen."
+      }
+    }
+  },
   "besitz": {
     "fuss": "6 Gegenstände · Fristen erscheinen 30 Tage vorher in „Zu erledigen“, die Rückgabe 7 Tage vorher",
     "gegenstaende": [
@@ -42522,6 +42883,42 @@
         "standard": "",
         "titel": "Weitere Begriffe schwärzen",
         "wert": ""
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "So viele Tage reicht der erste Abruf eines Kontos zurück (nie vor das Anfangsdatum des Kontos). Viele Banken geben ohne TAN nur 90 Tage heraus.",
+        "schluessel": "fints.erster_abruf_tage",
+        "standard": "90",
+        "titel": "Bankabruf: beim ersten Mal zurück bis",
+        "wert": "90"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "So viele Tage vor dem Ende des letzten Abrufs beginnt der nächste, damit spät gebuchte Umsätze nicht fehlen. Doppelte erkennt das Programm.",
+        "schluessel": "fints.ueberlappung_tage",
+        "standard": "14",
+        "titel": "Bankabruf: Überlappung",
+        "wert": "14"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Minuten, die eine offene Rückfrage der Bank (TAN oder Freigabe in der App) gültig bleibt. Danach wird der Abruf verworfen und die PIN aus dem Speicher gelöscht.",
+        "schluessel": "fints.tan_warten_minuten",
+        "standard": "5",
+        "titel": "Bankabruf: auf TAN oder Freigabe warten",
+        "wert": "5"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Sekunden je Nachricht an die Bank, dann gilt sie als nicht erreichbar.",
+        "schluessel": "fints.zeitlimit_sekunden",
+        "standard": "60",
+        "titel": "Bankabruf: auf Antwort der Bank warten",
+        "wert": "60"
       }
     ],
     "letzte": "30.11.2026 um 03:00 · 96 KB",
