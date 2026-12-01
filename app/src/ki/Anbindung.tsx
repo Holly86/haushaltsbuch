@@ -1,11 +1,11 @@
 // Reiter „Anbindung und Kosten“: Anbieter, Schlüssel, Verbindungstest, Budget und Verbrauch,
-// gesammeltes Kategorisieren. Der Schlüssel wird nur hingeschickt und nie zurückgegeben.
+// Zeitraum kategorisieren (T3). Der Schlüssel wird nur hingeschickt und nie zurückgegeben.
 import { useState } from 'react';
 import { aufrufen } from '../api';
-import { datenGeaendert } from '../ansicht';
 import type { KiTeil } from '../seiten/Ki';
 import { Rechenweg } from '../teile/Rechenweg';
 import type { KiMeldung } from '../vertrag/ki';
+import { ZeitraumKategorisieren } from './ZeitraumKategorisieren';
 
 export function Anbindung({ ansicht, gesperrt, aendern, setzen }: KiTeil) {
   const a = ansicht.anbindung;
@@ -16,9 +16,6 @@ export function Anbindung({ ansicht, gesperrt, aendern, setzen }: KiTeil) {
   const [preisEin, setPreisEin] = useState(a.preis_eingabe);
   const [preisAus, setPreisAus] = useState(a.preis_ausgabe);
   const [test, setTest] = useState<KiMeldung | null>(null);
-  const [von, setVon] = useState('');
-  const [bis, setBis] = useState('');
-  const [lauf, setLauf] = useState<KiMeldung | null>(null);
 
   async function anbindungSpeichern() {
     setTest(null);
@@ -40,15 +37,6 @@ export function Anbindung({ ansicht, gesperrt, aendern, setzen }: KiTeil) {
     aendern(async () => {
       const antwort = await aufrufen('ki_verbindung_testen');
       setTest({ text: antwort.ergebnis.text, ton: antwort.ergebnis.in_ordnung ? 'gut' : 'achtung' });
-      return antwort.ansicht;
-    });
-
-  const vorschlagen = () =>
-    aendern(async () => {
-      setLauf(null);
-      const antwort = await aufrufen('ki_kategorien_vorschlagen', { von: von || null, bis: bis || null });
-      setLauf(antwort.ergebnis);
-      datenGeaendert();
       return antwort.ansicht;
     });
 
@@ -156,37 +144,7 @@ export function Anbindung({ ansicht, gesperrt, aendern, setzen }: KiTeil) {
           )}
         </section>
 
-        <section className="karte" aria-label="Buchungen ohne Kategorie">
-          <div className="karte__kopf">
-            <h2 className="karte__titel">Buchungen ohne Kategorie</h2>
-          </div>
-          <div className="karte__inhalt ki-felder">
-            <p className="klein">
-              {ansicht.ohne_kategorie_text} Alle gehen gesammelt in einem Auftrag an die KI. Sie wählt nur aus Ihren
-              Kategorien; was von Hand oder per Regel zugeordnet ist, bleibt unberührt.
-            </p>
-            <div className="ki-paar">
-              <label className="feld">
-                Von (leer = alle)
-                <input className="eingabe" type="date" value={von} onChange={(e) => setVon(e.target.value)} />
-              </label>
-              <label className="feld">
-                Bis
-                <input className="eingabe" type="date" value={bis} onChange={(e) => setBis(e.target.value)} />
-              </label>
-            </div>
-            <div className="ki-zeile">
-              <button type="button" className="knopf" disabled={gesperrt || ansicht.ohne_kategorie === 0} onClick={vorschlagen}>
-                Jetzt Buchungen ohne Kategorie vorschlagen lassen
-              </button>
-            </div>
-            {lauf && (
-              <div className={`hinweis hinweis--${lauf.ton}`} role="status" data-ki-lauf>
-                {lauf.text}
-              </div>
-            )}
-          </div>
-        </section>
+        <ZeitraumKategorisieren ansicht={ansicht} gesperrt={gesperrt} aendern={aendern} setzen={setzen} />
       </div>
 
       <div className="spalten__schmal">

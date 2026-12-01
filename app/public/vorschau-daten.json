@@ -28173,7 +28173,7 @@
         "abweichend": false,
         "angeschlossen": true,
         "auffaellig": false,
-        "automatisch": 31,
+        "automatisch": 32,
         "einstellung": "automatisch ab 90 %",
         "gefragt": 6,
         "kennung": "dokumentart",
@@ -28238,7 +28238,7 @@
         "abweichend": false,
         "angeschlossen": true,
         "auffaellig": false,
-        "automatisch": 0,
+        "automatisch": 1,
         "einstellung": "automatisch ab 90 %",
         "gefragt": 0,
         "kennung": "garantieschein",
@@ -28285,6 +28285,19 @@
         "modus": "fragen",
         "prozent": 95,
         "titel": "Nebenkostenabrechnung bewerten"
+      },
+      {
+        "abweichend": false,
+        "angeschlossen": true,
+        "auffaellig": false,
+        "automatisch": 0,
+        "einstellung": "immer fragen",
+        "gefragt": 0,
+        "kennung": "kontoauszug",
+        "korrigiert": 0,
+        "modus": "fragen",
+        "prozent": 95,
+        "titel": "Kontoauszug lesen (KI)"
       }
     ],
     "anbindung": {
@@ -28507,6 +28520,408 @@
       }
     ],
     "protokoll_hinweis": "Die letzten 100 Aufträge. Hier stehen nie Belegtexte, Namen oder Schlüssel – nur Aktion, Größe, Kosten und Ergebnis.",
+    "schritte": {
+      "hinweis": "Was KI, Regeln und Automatik in den letzten 90 Tagen von selbst getan haben. Zurückgenommenes geschieht nicht noch einmal von selbst und zählt bei der KI als „korrigiert“.",
+      "offen": 29,
+      "zeilen": [
+        {
+          "grund": "",
+          "knopf": "Verknüpfung lösen",
+          "korrektur": null,
+          "schluessel": "automatik:zahlung_verknuepfen:kauf:4",
+          "tag": "30.11.2026",
+          "ton": "gut",
+          "was": "Zahlung mit „Kopfhörer Funk“ verknüpft",
+          "wer": "Automatik",
+          "zustand": "automatisch"
+        },
+        {
+          "grund": "",
+          "knopf": "Verknüpfung lösen",
+          "korrektur": null,
+          "schluessel": "automatik:zahlung_verknuepfen:kauf:5",
+          "tag": "30.11.2026",
+          "ton": "gut",
+          "was": "Zahlung mit „Wasserkocher“ verknüpft",
+          "wer": "Automatik",
+          "zustand": "automatisch"
+        },
+        {
+          "grund": "",
+          "knopf": "Zuordnung lösen",
+          "korrektur": null,
+          "schluessel": "ki:garantieschein:dokument:2",
+          "tag": "29.11.2026",
+          "ton": "gut",
+          "was": "Garantieschein Wasserkocher.pdf als Garantieschein an „Wasserkocher“ gehängt",
+          "wer": "KI",
+          "zustand": "automatisch · 92 %"
+        },
+        {
+          "grund": "Eine Art lässt sich nicht weglassen – aber korrigieren. Dann laufen die abhängigen Schritte neu.",
+          "knopf": "",
+          "korrektur": {
+            "arten": [
+              {
+                "gewaehlt": false,
+                "kennung": "kontoauszug",
+                "text": "",
+                "titel": "Kontoauszug"
+              },
+              {
+                "gewaehlt": false,
+                "kennung": "kassenbon",
+                "text": "",
+                "titel": "Kassenbon"
+              },
+              {
+                "gewaehlt": false,
+                "kennung": "rechnung",
+                "text": "",
+                "titel": "Rechnung"
+              },
+              {
+                "gewaehlt": true,
+                "kennung": "garantieschein",
+                "text": "",
+                "titel": "Garantieschein"
+              },
+              {
+                "gewaehlt": false,
+                "kennung": "vertrag",
+                "text": "",
+                "titel": "Vertrag oder Versicherung"
+              },
+              {
+                "gewaehlt": false,
+                "kennung": "steuer",
+                "text": "",
+                "titel": "Steuerbeleg oder Bescheinigung"
+              },
+              {
+                "gewaehlt": false,
+                "kennung": "nebenkosten",
+                "text": "",
+                "titel": "Nebenkostenabrechnung"
+              },
+              {
+                "gewaehlt": false,
+                "kennung": "sonstiges",
+                "text": "",
+                "titel": "Sonstiges"
+              }
+            ],
+            "betrag": null,
+            "betriebe": [],
+            "datum": null,
+            "hinweis": "Nach dem Speichern legt das Programm das Dokument neu ab: Was aus der alten Art von selbst entstand, wird entfernt, die Schritte der neuen Art laufen neu."
+          },
+          "schluessel": "ki:dokumentart:dokument:2",
+          "tag": "29.11.2026",
+          "ton": "gut",
+          "was": "Dokumentart „Garantieschein“ · Garantieschein Wasserkocher.pdf",
+          "wer": "KI",
+          "zustand": "automatisch · 94 %"
+        },
+        {
+          "grund": "",
+          "knopf": "Zurücknehmen",
+          "korrektur": null,
+          "schluessel": "regel:kategorie:umsatz:74",
+          "tag": "29.11.2026",
+          "ton": "gut",
+          "was": "Kategorie „Mobilität › Tanken“ · Tankstelle Nord · −62,40 € vom 29.11.2026",
+          "wer": "Regel",
+          "zustand": "Regel „Tankstelle Nord“"
+        },
+        {
+          "grund": "",
+          "knopf": "Zurücknehmen",
+          "korrektur": null,
+          "schluessel": "regel:kategorie:umsatz:59",
+          "tag": "28.11.2026",
+          "ton": "gut",
+          "was": "Kategorie „Lebensmittel › Supermarkt“ · REWE Markt · −54,12 € vom 28.11.2026",
+          "wer": "Regel",
+          "zustand": "Regel „REWE“"
+        },
+        {
+          "grund": "",
+          "knopf": "",
+          "korrektur": null,
+          "schluessel": "ki:kategorie:umsatz:57",
+          "tag": "27.11.2026",
+          "ton": "neutral",
+          "was": "Kategorie „Freizeit › Restaurant“ der Buchung vom 26.11.2026 zurückgenommen – jetzt ohne Kategorie.",
+          "wer": "KI",
+          "zustand": "zurückgenommen"
+        },
+        {
+          "grund": "",
+          "knopf": "Zurücknehmen",
+          "korrektur": null,
+          "schluessel": "regel:kategorie:umsatz:68",
+          "tag": "25.11.2026",
+          "ton": "gut",
+          "was": "Kategorie „Abos › Telefon“ · Mobilfunk Anbieter · −44,99 € vom 25.11.2026",
+          "wer": "Regel",
+          "zustand": "Regel „Mobilfunk Anbieter“"
+        },
+        {
+          "grund": "",
+          "knopf": "Zurücknehmen",
+          "korrektur": null,
+          "schluessel": "regel:kategorie:umsatz:56",
+          "tag": "24.11.2026",
+          "ton": "gut",
+          "was": "Kategorie „Wohnen › Reparatur“ · Elektro Brandt GmbH · −480,00 € vom 24.11.2026",
+          "wer": "Regel",
+          "zustand": "Regel „Elektro Brandt“"
+        },
+        {
+          "grund": "",
+          "knopf": "Zurücknehmen",
+          "korrektur": null,
+          "schluessel": "regel:kategorie:umsatz:67",
+          "tag": "23.11.2026",
+          "ton": "gut",
+          "was": "Kategorie „Mobilität › Tanken“ · Tankstelle Nord · −74,91 € vom 23.11.2026",
+          "wer": "Regel",
+          "zustand": "Regel „Tankstelle Nord“"
+        },
+        {
+          "grund": "",
+          "knopf": "Zurücknehmen",
+          "korrektur": null,
+          "schluessel": "regel:kategorie:umsatz:54",
+          "tag": "21.11.2026",
+          "ton": "gut",
+          "was": "Kategorie „Energie › Strom“ · Stadtwerke · −96,00 € vom 21.11.2026",
+          "wer": "Regel",
+          "zustand": "Regel „Strom“"
+        },
+        {
+          "grund": "",
+          "knopf": "Zurücknehmen",
+          "korrektur": null,
+          "schluessel": "regel:kategorie:umsatz:53",
+          "tag": "18.11.2026",
+          "ton": "gut",
+          "was": "Kategorie „Lebensmittel › Supermarkt“ · REWE Markt · −261,40 € vom 18.11.2026",
+          "wer": "Regel",
+          "zustand": "Regel „REWE“"
+        },
+        {
+          "grund": "",
+          "knopf": "Zurücknehmen",
+          "korrektur": null,
+          "schluessel": "regel:kategorie:umsatz:52",
+          "tag": "13.11.2026",
+          "ton": "gut",
+          "was": "Kategorie „Haushalt › Drogerie“ · Drogerie Beispiel · −127,00 € vom 13.11.2026",
+          "wer": "Regel",
+          "zustand": "Regel „Drogerie Beispiel“"
+        },
+        {
+          "grund": "",
+          "knopf": "Zurücknehmen",
+          "korrektur": null,
+          "schluessel": "regel:kategorie:umsatz:71",
+          "tag": "12.11.2026",
+          "ton": "gut",
+          "was": "Kategorie „Haushalt › Drogerie“ · Drogerie Beispiel · −80,55 € vom 12.11.2026",
+          "wer": "Regel",
+          "zustand": "Regel „Drogerie Beispiel“"
+        },
+        {
+          "grund": "",
+          "knopf": "Zurücknehmen",
+          "korrektur": null,
+          "schluessel": "regel:kategorie:umsatz:51",
+          "tag": "11.11.2026",
+          "ton": "gut",
+          "was": "Kategorie „Lebensmittel › Supermarkt“ · REWE Markt · −213,10 € vom 11.11.2026",
+          "wer": "Regel",
+          "zustand": "Regel „REWE“"
+        },
+        {
+          "grund": "",
+          "knopf": "Zurücknehmen",
+          "korrektur": null,
+          "schluessel": "regel:kategorie:umsatz:64",
+          "tag": "09.11.2026",
+          "ton": "gut",
+          "was": "Kategorie „Mobilität › Tanken“ · Tankstelle Nord · −81,30 € vom 09.11.2026",
+          "wer": "Regel",
+          "zustand": "Regel „Tankstelle Nord“"
+        },
+        {
+          "grund": "",
+          "knopf": "Zurücknehmen",
+          "korrektur": null,
+          "schluessel": "regel:kategorie:umsatz:48",
+          "tag": "04.11.2026",
+          "ton": "gut",
+          "was": "Kategorie „Lebensmittel › Supermarkt“ · REWE Markt · −248,55 € vom 04.11.2026",
+          "wer": "Regel",
+          "zustand": "Regel „REWE“"
+        },
+        {
+          "grund": "",
+          "knopf": "Zurücknehmen",
+          "korrektur": null,
+          "schluessel": "regel:kategorie:umsatz:63",
+          "tag": "02.11.2026",
+          "ton": "gut",
+          "was": "Kategorie „Kinder › Kita und Schule“ · Kita Sonnenschein · −470,20 € vom 02.11.2026",
+          "wer": "Regel",
+          "zustand": "Regel „Kita Sonnenschein“"
+        },
+        {
+          "grund": "",
+          "knopf": "Zurücknehmen",
+          "korrektur": null,
+          "schluessel": "regel:kategorie:umsatz:46",
+          "tag": "01.11.2026",
+          "ton": "gut",
+          "was": "Kategorie „Wohnen › Miete“ · Hausverwaltung Beispiel · −1.240,00 € vom 01.11.2026",
+          "wer": "Regel",
+          "zustand": "Regel „Miete“"
+        },
+        {
+          "grund": "",
+          "knopf": "Zurücknehmen",
+          "korrektur": null,
+          "schluessel": "regel:kategorie:umsatz:23",
+          "tag": "26.10.2026",
+          "ton": "gut",
+          "was": "Kategorie „Mobilität › Tanken“ · Tankstelle Nord · −76,00 € vom 26.10.2026",
+          "wer": "Regel",
+          "zustand": "Regel „Tankstelle Nord“"
+        },
+        {
+          "grund": "",
+          "knopf": "Zurücknehmen",
+          "korrektur": null,
+          "schluessel": "regel:kategorie:umsatz:22",
+          "tag": "25.10.2026",
+          "ton": "gut",
+          "was": "Kategorie „Abos › Telefon“ · Mobilfunk Anbieter · −39,99 € vom 25.10.2026",
+          "wer": "Regel",
+          "zustand": "Regel „Mobilfunk Anbieter“"
+        },
+        {
+          "grund": "",
+          "knopf": "Zurücknehmen",
+          "korrektur": null,
+          "schluessel": "regel:kategorie:umsatz:14",
+          "tag": "25.10.2026",
+          "ton": "gut",
+          "was": "Kategorie „Lebensmittel › Supermarkt“ · REWE Markt · −246,12 € vom 25.10.2026",
+          "wer": "Regel",
+          "zustand": "Regel „REWE“"
+        },
+        {
+          "grund": "",
+          "knopf": "Zurücknehmen",
+          "korrektur": null,
+          "schluessel": "regel:kategorie:umsatz:12",
+          "tag": "21.10.2026",
+          "ton": "gut",
+          "was": "Kategorie „Energie › Strom“ · Stadtwerke · −96,00 € vom 21.10.2026",
+          "wer": "Regel",
+          "zustand": "Regel „Strom“"
+        },
+        {
+          "grund": "",
+          "knopf": "Zurücknehmen",
+          "korrektur": null,
+          "schluessel": "regel:kategorie:umsatz:11",
+          "tag": "18.10.2026",
+          "ton": "gut",
+          "was": "Kategorie „Lebensmittel › Supermarkt“ · REWE Markt · −312,77 € vom 18.10.2026",
+          "wer": "Regel",
+          "zustand": "Regel „REWE“"
+        },
+        {
+          "grund": "",
+          "knopf": "Zurücknehmen",
+          "korrektur": null,
+          "schluessel": "regel:kategorie:umsatz:10",
+          "tag": "14.10.2026",
+          "ton": "gut",
+          "was": "Kategorie „Haushalt › Drogerie“ · Drogerie Beispiel · −91,30 € vom 14.10.2026",
+          "wer": "Regel",
+          "zustand": "Regel „Drogerie Beispiel“"
+        },
+        {
+          "grund": "",
+          "knopf": "Zurücknehmen",
+          "korrektur": null,
+          "schluessel": "regel:kategorie:umsatz:20",
+          "tag": "12.10.2026",
+          "ton": "gut",
+          "was": "Kategorie „Mobilität › Tanken“ · Tankstelle Nord · −84,96 € vom 12.10.2026",
+          "wer": "Regel",
+          "zustand": "Regel „Tankstelle Nord“"
+        },
+        {
+          "grund": "",
+          "knopf": "Zurücknehmen",
+          "korrektur": null,
+          "schluessel": "regel:kategorie:umsatz:9",
+          "tag": "11.10.2026",
+          "ton": "gut",
+          "was": "Kategorie „Lebensmittel › Supermarkt“ · REWE Markt · −281,45 € vom 11.10.2026",
+          "wer": "Regel",
+          "zustand": "Regel „REWE“"
+        },
+        {
+          "grund": "",
+          "knopf": "Zurücknehmen",
+          "korrektur": null,
+          "schluessel": "regel:kategorie:umsatz:27",
+          "tag": "08.10.2026",
+          "ton": "gut",
+          "was": "Kategorie „Haushalt › Drogerie“ · Drogerie Beispiel · −69,30 € vom 08.10.2026",
+          "wer": "Regel",
+          "zustand": "Regel „Drogerie Beispiel“"
+        },
+        {
+          "grund": "",
+          "knopf": "Zurücknehmen",
+          "korrektur": null,
+          "schluessel": "regel:kategorie:umsatz:5",
+          "tag": "04.10.2026",
+          "ton": "gut",
+          "was": "Kategorie „Lebensmittel › Supermarkt“ · REWE Markt · −234,88 € vom 04.10.2026",
+          "wer": "Regel",
+          "zustand": "Regel „REWE“"
+        },
+        {
+          "grund": "",
+          "knopf": "Zurücknehmen",
+          "korrektur": null,
+          "schluessel": "regel:kategorie:umsatz:19",
+          "tag": "02.10.2026",
+          "ton": "gut",
+          "was": "Kategorie „Kinder › Kita und Schule“ · Kita Sonnenschein · −470,20 € vom 02.10.2026",
+          "wer": "Regel",
+          "zustand": "Regel „Kita Sonnenschein“"
+        },
+        {
+          "grund": "",
+          "knopf": "Zurücknehmen",
+          "korrektur": null,
+          "schluessel": "regel:kategorie:umsatz:3",
+          "tag": "01.10.2026",
+          "ton": "gut",
+          "was": "Kategorie „Wohnen › Miete“ · Hausverwaltung Beispiel · −1.240,00 € vom 01.10.2026",
+          "wer": "Regel",
+          "zustand": "Regel „Miete“"
+        }
+      ]
+    },
     "schwaerzen": {
       "anschrift": "",
       "begriffe": "",
@@ -28595,7 +29010,15 @@
         "text": "Automatisch ab 80 %; Steuerliches ab 90 %.",
         "titel": "mutig"
       }
-    ]
+    ],
+    "zeitraum": {
+      "auftraege": 1,
+      "kosten": "keine",
+      "moeglich": false,
+      "ohne": 0,
+      "text": "1 Buchung mit unbestätigtem Vorschlag. Die KI ist aus – bitte von Hand zuordnen (Geld › Buchungen). 1 Buchung bleibt außen vor, weil die Zuordnung der KI zurückgenommen wurde.",
+      "vorschlaege": 1
+    }
   },
   "ki_probe_unsicher": {
     "ersetzt": [],
@@ -28608,6 +29031,14 @@
     "saetze": [],
     "text": "Die KI ist aus. Alles Offene bleibt als Rückfrage in „Zu erledigen“.",
     "ton": "info"
+  },
+  "ki_zeitraum_bereit": {
+    "auftraege": 1,
+    "kosten": "höchstens 0,07 ct",
+    "moeglich": true,
+    "ohne": 0,
+    "text": "1 Buchung mit unbestätigtem Vorschlag geht gesammelt in 1 Auftrag an die KI. Geschätzte Kosten: höchstens 0,07 ct. 1 Buchung bleibt außen vor, weil die Zuordnung der KI zurückgenommen wurde. Danach gilt Ihre Schwelle für „Kategorie vergeben“ (automatisch ab 90 %): Was sicher genug ist, wird zugeordnet, der Rest bleibt Vorschlag.",
+    "vorschlaege": 1
   },
   "konten": {
     "konten": [
@@ -49896,6 +50327,15 @@
         "standard": "30",
         "titel": "Nebenkosten: Erinnerung vor Ende der Einwandfrist",
         "wert": "30"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "So viele Tage zurück zeigt KI und Automatik › Protokoll, was KI, Regeln und Automatik von selbst getan haben – mit „Zurücknehmen“, wo es fachlich geht.",
+        "schluessel": "ki.schritte_tage",
+        "standard": "90",
+        "titel": "Protokoll automatischer Schritte",
+        "wert": "90"
       }
     ],
     "letzte": "30.11.2026 um 03:00 · 96 KB",

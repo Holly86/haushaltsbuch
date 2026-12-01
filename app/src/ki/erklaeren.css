@@ -1,0 +1,13 @@
+/* T3 · „Erklären“ am Rechenweg. Nur Klassen dieses Teils; alles Allgemeine steht in stil/oberflaeche.css. */
+
+.ki-erklaeren {
+  padding: 8px 18px 12px;
+}
+
+.ki-erklaeren__text p {
+  margin: 0;
+}
+
+.ki-erklaeren__text p + p {
+  margin-top: 6px;
+}

@@ -148,8 +148,8 @@ fn zurueckgenommen(h: &Haushalt, aktion: &str, art: &str, id: i64) -> Ergebnis<b
     )?)
 }
 
-/// Alle automatischen Schritte seit `von` (Stichtag eingeschlossen), neueste zuerst.
-pub fn spuren(h: &Haushalt, von: Tag) -> Ergebnis<Vec<Schritt>> {
+/// Alle automatischen Schritte von `von` bis `heute` (beide eingeschlossen), neueste zuerst.
+pub fn spuren(h: &Haushalt, von: Tag, heute: Tag) -> Ergebnis<Vec<Schritt>> {
     let mut liste = Vec::new();
     let von_iso = datum::iso(von);
     // 1. Entscheidungen der KI mit Bezug.
@@ -233,9 +233,11 @@ pub fn spuren(h: &Haushalt, von: Tag) -> Ergebnis<Vec<Schritt>> {
         })?
         .collect::<Result<_, _>>()?;
     for (id, erstellt, kaufdatum, quelle, zahlung, zahlung_quelle, umsatz) in kaeufe {
+        // Angelegt wurde zur Uhrzeit des Rechners; im Beispiel und in Tests gilt ein fester Tag.
         let tag = datum::lesen(&erstellt)
             .or_else(|| datum::lesen(&kaufdatum))
-            .unwrap_or(von);
+            .unwrap_or(von)
+            .min(heute);
         if tag < von {
             continue;
         }
@@ -611,7 +613,7 @@ fn bewerten(h: &Haushalt, s: &Schritt) -> Ergebnis<Bewertung> {
                 .and_then(|k| besitz::kauf_laden(h, k).ok())
                 .map(|k| k.name)
                 .unwrap_or_default();
-            let was = format!("Garantieschein {name} an „{gegenstand}“ gehängt");
+            let was = format!("{name} als Garantieschein an „{gegenstand}“ gehängt");
             if kauf.map(|k| format!("kauf:{k}")).as_deref() == Some(&s.wert) {
                 Bewertung::mit(was, "Zuordnung lösen")
             } else {
@@ -778,7 +780,7 @@ pub fn ansicht(h: &Haushalt, heute: Tag) -> Ergebnis<SchritteAnsicht> {
     let tage = tage(h)?;
     let von = heute - Duration::days(tage - 1);
     let mut zeilen = Vec::new();
-    for s in spuren(h, von)? {
+    for s in spuren(h, von, heute)? {
         if zeilen.len() >= HOECHSTENS_ZEILEN {
             break;
         }
@@ -877,7 +879,7 @@ pub fn ansicht(h: &Haushalt, heute: Tag) -> Ergebnis<SchritteAnsicht> {
 
 fn schritt_finden(h: &Haushalt, heute: Tag, schluessel: &str) -> Ergebnis<Schritt> {
     let von = heute - Duration::days(tage(h)? - 1);
-    spuren(h, von)?
+    spuren(h, von, heute)?
         .into_iter()
         .find(|s| s.schluessel() == schluessel)
         .ok_or_else(|| {

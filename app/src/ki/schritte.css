@@ -1,0 +1,45 @@
+/* T3 · Protokoll automatischer Schritte, Zeitraum kategorisieren, Szenario-Frage.
+   Nur Klassen dieser Teile; alles Allgemeine steht in stil/oberflaeche.css und ki.css. */
+
+.ki-schritte__hinweis {
+  padding-top: 0;
+}
+
+.ki-schritte__was {
+  min-width: 220px;
+}
+
+.ki-schritte__tun {
+  min-width: 170px;
+}
+
+.ki-schritte__tun .knopf + .knopf {
+  margin-left: 6px;
+}
+
+.ki-schritte__tun .knopf {
+  white-space: nowrap;
+}
+
+.ki-haken {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 13px;
+}
+
+.ki-szenario__liste {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  font-size: 13px;
+}
+
+.ki-schritte__grund {
+  display: block;
+  margin-top: 4px;
+  max-width: 320px;
+}
+
+.ki-schritte__tun .knopf + .ki-schritte__grund {
+  margin-top: 6px;
+}

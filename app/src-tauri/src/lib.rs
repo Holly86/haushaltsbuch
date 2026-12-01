@@ -243,6 +243,14 @@ pub fn starten() {
             // ── T1 Einstellungen ──
             // ── T2 Verträge, Versicherungen, Markt ──
             // ── T3 KI erklärt, Rückgängig ──
+            befehle::ki::ki_erklaeren_bereit,
+            befehle::ki::ki_erklaeren,
+            befehle::ki::ki_szenario_vorschlagen,
+            befehle::ki::ki_szenario_uebernehmen,
+            befehle::ki::ki_zuruecknehmen,
+            befehle::ki::ki_korrigieren,
+            befehle::ki::ki_zeitraum_schaetzen,
+            befehle::ki::ki_zeitraum_kategorisieren,
             // ── T4 Fremdwährung, Bank, Suche ──
             // ── T5 Notfallfassung ──
         ])

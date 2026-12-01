@@ -216,6 +216,29 @@ pub fn zeitraum_schaetzen(
         ));
     }
     let liste = auswahl(h, von, bis, mit_vorschlaegen)?;
+    // Zurückgenommenes bleibt außen vor – das soll man sehen, nicht nur ahnen.
+    let mut zurueck_bedingung = String::from(
+        "u.kategorie_id IS NULL AND EXISTS(SELECT 1 FROM ki_zurueck z WHERE z.aktion = 'kategorie'
+           AND z.bezug_art = 'umsatz' AND z.bezug_id = u.id)",
+    );
+    let mut werte: Vec<rusqlite::types::Value> = Vec::new();
+    if let Some(von) = von {
+        werte.push(datum::iso(von).into());
+        zurueck_bedingung.push_str(&format!(" AND u.datum >= ?{}", werte.len()));
+    }
+    if let Some(bis) = bis {
+        werte.push(datum::iso(bis).into());
+        zurueck_bedingung.push_str(&format!(" AND u.datum <= ?{}", werte.len()));
+    }
+    let zurueckgenommen = kategorien::umsaetze(h, &zurueck_bedingung, &werte)?.len();
+    let ausser_vor = if zurueckgenommen > 0 {
+        format!(
+            " {} außen vor, weil die Zuordnung der KI zurückgenommen wurde.",
+            mehrzahl(zurueckgenommen, "Buchung bleibt", "Buchungen bleiben")
+        )
+    } else {
+        String::new()
+    };
     let vorschlaege = liste
         .iter()
         .filter(|u| u.herkunft == Some(Herkunft::Vorschlag))
@@ -237,6 +260,11 @@ pub fn zeitraum_schaetzen(
     };
     let was = match (ohne, vorschlaege) {
         (o, 0) => mehrzahl(o, "Buchung ohne Kategorie", "Buchungen ohne Kategorie"),
+        (0, v) => mehrzahl(
+            v,
+            "Buchung mit unbestätigtem Vorschlag",
+            "Buchungen mit unbestätigtem Vorschlag",
+        ),
         (o, v) => format!(
             "{} und {}",
             mehrzahl(o, "Buchung ohne Kategorie", "Buchungen ohne Kategorie"),
@@ -249,7 +277,7 @@ pub fn zeitraum_schaetzen(
     };
     if liste.is_empty() {
         s.text = format!(
-            "Im Zeitraum{zeitraum} gibt es nichts zu kategorisieren{}.",
+            "Im Zeitraum{zeitraum} gibt es nichts zu kategorisieren{}.{ausser_vor}",
             if mit_vorschlaegen {
                 ""
             } else {
@@ -260,7 +288,7 @@ pub fn zeitraum_schaetzen(
     }
     if !a.bereit() || h.ist_nur_lesend() {
         s.text = format!(
-            "{was}{zeitraum}. Die KI ist aus – bitte von Hand zuordnen (Geld › Buchungen)."
+            "{was}{zeitraum}. Die KI ist aus – bitte von Hand zuordnen (Geld › Buchungen).{ausser_vor}"
         );
         return Ok(s);
     }
@@ -301,7 +329,8 @@ pub fn zeitraum_schaetzen(
         ""
     };
     s.text = format!(
-        "{was}{zeitraum} gehen gesammelt in {} an die KI. Geschätzte Kosten: {}.{budget} Danach gilt Ihre Schwelle für „Kategorie vergeben“ ({}): Was sicher genug ist, wird zugeordnet, der Rest bleibt Vorschlag.",
+        "{was}{zeitraum} {} gesammelt in {} an die KI. Geschätzte Kosten: {}.{budget}{ausser_vor} Danach gilt Ihre Schwelle für „Kategorie vergeben“ ({}): Was sicher genug ist, wird zugeordnet, der Rest bleibt Vorschlag.",
+        if liste.len() == 1 { "geht" } else { "gehen" },
         mehrzahl(s.auftraege, "Auftrag", "Aufträgen"),
         s.kosten,
         modus.text()
