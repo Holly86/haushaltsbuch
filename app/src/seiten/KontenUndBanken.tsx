@@ -176,8 +176,8 @@ export function KontenUndBanken() {
               </div>
             </div>
             <p className="tabelle__fuss kontoliste__fuss">
-              Der direkte Abruf per FinTS oder PSD2-Dienst folgt in einem späteren Schritt. Bis dahin kommen Umsätze
-              über Kontoauszüge und Exporte im Eingang. Das Programm liest nur – Zahlungen löst es nie aus.
+              Umsätze kommen über Kontoauszüge und Exporte im Eingang oder – wenn im Konto eingerichtet – direkt per
+              FinTS oder PSD2-Dienst. Das Programm liest nur – Zahlungen löst es nie aus.
             </p>
           </section>
 

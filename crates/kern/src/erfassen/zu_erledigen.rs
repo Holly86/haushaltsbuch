@@ -87,6 +87,10 @@ pub fn aufgaben_aktualisieren(h: &Haushalt, heute: Tag) -> Ergebnis<()> {
     crate::besitz::aufgaben_aktualisieren(h, heute)?;
     crate::energie::aufgaben_aktualisieren(h, heute)?;
     crate::vertraege::fristen::aufgaben_aktualisieren(h, heute)?;
+    // Schritt 3
+    crate::steuermappe::aufgaben_aktualisieren(h, heute)?;
+    crate::paperless::aufgaben_aktualisieren(h, heute)?;
+    crate::psd2::aufgaben_aktualisieren(h, heute)?;
     Ok(())
 }
 
@@ -261,6 +265,12 @@ fn etikett(a: &Aufgabe) -> (&'static str, &'static str) {
         "waechter.neue_lastschrift" => ("Neue Lastschrift", "neutral"),
         "waechter.doppelt" => ("Doppelt abgebucht", "neutral"),
         "waechter.preis" => ("Preiserhöhung", "neutral"),
+        "steuermappe.person" => ("Steuerbeleg", "info"),
+        "steuermappe.zahlung" => ("Zahlung", "info"),
+        "steuermappe.jahr" => ("Steuermappe", "neutral"),
+        "bankabruf.saldo" => ("Kontostand", "neutral"),
+        "paperless.nicht_erreichbar" => ("Paperless", "neutral"),
+        "psd2.zustimmung_ablauf" => ("Bankzugang", "neutral"),
         _ if !a.antworten.is_empty() => ("Rückfrage", "info"),
         _ => ("Hinweis", "neutral"),
     };
@@ -280,6 +290,15 @@ fn sprung(a: &Aufgabe) -> Option<Sprung> {
         ("kategorien.ohne_kategorie", _) => {
             Some(ziel("Buchungen zuordnen", "geld", Some("buchungen"), None))
         }
+        ("paperless.nicht_erreichbar", _) => {
+            Some(ziel("Zu Paperless", "ki", Some("paperless"), None))
+        }
+        ("psd2.zustimmung_ablauf", Some(b)) => Some(ziel(
+            "Bankzugang ansehen",
+            "einstellungen",
+            Some("konten-und-banken"),
+            Some(b.id),
+        )),
         (ART_IBAN_FEHLT, Some(b)) => Some(ziel(
             "IBAN eintragen",
             "einstellungen",
@@ -308,6 +327,18 @@ fn sprung(a: &Aufgabe) -> Option<Sprung> {
                 "besitz",
                 Some("energie"),
                 Some(b.id),
+            )),
+            "steuerfall" => Some(ziel(
+                "Fall ansehen",
+                "steuern",
+                Some("steuermappe"),
+                Some(b.id),
+            )),
+            "steuermappe" => Some(ziel(
+                "Zur Steuermappe",
+                "steuern",
+                Some("steuermappe"),
+                None,
             )),
             "monat" => Some(ziel(
                 "Zum Monatsabschluss",

@@ -40,7 +40,7 @@ pub const DEFINITIONEN: &[Definition] = &[
     Definition {
         schluessel: "fints.produktnummer",
         titel: "FinTS-Produktregistrierungsnummer",
-        hinweis: "Jeder Haushalt beantragt seine eigene Nummer bei der Deutschen Kreditwirtschaft.",
+        hinweis: "Bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein.",
         standard: "",
         geheim: true,
     },

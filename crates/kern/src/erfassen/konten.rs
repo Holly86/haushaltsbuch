@@ -111,13 +111,13 @@ const ZUGAENGE: &[(&str, &str, bool)] = &[
     ),
     (
         "fints",
-        "Das Programm ruft die Umsätze selbst bei der Bank ab. Der Abruf folgt in einem späteren Schritt; bis dahin Auszüge oder Exporte in den Eingang legen.",
-        true,
+        "Das Programm ruft Kontostand und Umsätze selbst bei der Bank ab (Bankzugang unten im Konto einrichten).",
+        false,
     ),
     (
         "psd2",
-        "Abruf über einen zugelassenen Dienst. Folgt in einem späteren Schritt; bis dahin Auszüge oder Exporte in den Eingang legen.",
-        true,
+        "Abruf über einen zugelassenen Dienst, bei dem du selbst eine Anwendung registrierst (unten im Konto einschalten).",
+        false,
     ),
 ];
 
