@@ -178,10 +178,8 @@ export function Ziele() {
           </tbody>
         </table>
         </div>
+        <p className="tabelle__fuss ziele-hinweis">{daten.verlauf_hinweis}</p>
       </Abschnitt>
-      <p className="vorschau-fuss" style={{ borderTop: 0, padding: '0 2px' }}>
-        {daten.verlauf_hinweis}
-      </p>
 
       {panel && <RechenwegPanel titel={panel.titel} kennzahlen={panel.kennzahlen} onSchliessen={schliessen} />}
     </>

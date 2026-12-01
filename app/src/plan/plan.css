@@ -570,7 +570,7 @@
 }
 
 .blatt-gruppen {
-  min-width: 980px;
+  min-width: 1040px;
 }
 
 .blatt-gruppen .blatt {
@@ -579,7 +579,7 @@
 }
 
 .blatt__spalte-konto {
-  width: 20%;
+  width: 16%;
 }
 
 .blatt__spalte-faellig {
@@ -587,11 +587,11 @@
 }
 
 .blatt__spalte-betrag {
-  width: 104px;
+  width: 96px;
 }
 
 .blatt__spalte-stand {
-  width: 196px;
+  width: 206px;
 }
 
 .blatt--kopf thead th {
@@ -663,4 +663,11 @@
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 12px;
   align-items: start;
+}
+
+/* V4: Tabellenkopf hinterlegt (Vorlage KITTEN) */
+.vorschau-tabelle thead th {
+  background: var(--flaeche-tabellenkopf);
+  font-weight: 600;
+  color: var(--text-mittel);
 }

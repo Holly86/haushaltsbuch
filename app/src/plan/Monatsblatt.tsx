@@ -332,7 +332,7 @@ export function Monatsblatt() {
               </table>
               {blatt.gruppen.map((gruppe) => {
                 const offen = gruppe.zeilen.filter((z) => !erledigt(z) || z.posten_id === bearbeiten?.id || z.posten_id === frage?.zeile.posten_id);
-                const fertig = gruppe.zeilen.length - offen.length;
+                const fertig = gruppe.zeilen.filter(erledigt).length;
                 const alleZeigen = erledigteZeigen.includes(gruppe.kennung);
                 return (
                   <Abschnitt
