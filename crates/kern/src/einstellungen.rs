@@ -704,7 +704,54 @@ pub const DEFINITIONEN: &[Definition] = &[
     // ── U2 Zählerstand per Foto ──
 
     // ── U3 Beobachteter Ordner ──
-
+    Definition {
+        schluessel: "ordner.aktiv",
+        titel: "Ordner beobachten",
+        hinweis: "Übernimmt neue Dateien aus einem Ordner (z. B. Fotos vom Handy über OneDrive oder Dropbox, Scans auf einem Netzlaufwerk) von selbst in den Eingang. Im Ordner wird nur gelesen: nichts wird dort geändert, verschoben oder gelöscht. Standard: aus.",
+        standard: "nein",
+        geheim: false,
+        art: Art::JaNein,
+    },
+    Definition {
+        schluessel: "ordner.pfad",
+        titel: "Beobachteter Ordner",
+        hinweis: "Der Ordner, in dem neue Dateien gesucht werden – mit vollem Pfad, z. B. der Kamera-Upload von OneDrive oder ein Ordner auf dem Netzlaufwerk.",
+        standard: "",
+        geheim: false,
+        art: Art::Text,
+    },
+    Definition {
+        schluessel: "ordner.abstand_minuten",
+        titel: "Ordner: nachsehen alle",
+        hinweis: "So oft wird bei geöffnetem Haushalt im Ordner nach neuen Dateien gesehen.",
+        standard: "5",
+        geheim: false,
+        art: Art::Zahl("Minuten"),
+    },
+    Definition {
+        schluessel: "ordner.unterordner",
+        titel: "Ordner: Unterordner mitnehmen",
+        hinweis: "Sieht auch in den Unterordnern nach (z. B. wenn die Kamera je Monat einen Ordner anlegt). Standard: nur der Ordner selbst.",
+        standard: "nein",
+        geheim: false,
+        art: Art::JaNein,
+    },
+    Definition {
+        schluessel: "ordner.art",
+        titel: "Ordner: Art für alle Dateien",
+        hinweis: "Kennung einer Dokumentart (z. B. kassenbon), wenn in diesem Ordner immer dasselbe landet. Leer: Der Eingang erkennt die Art selbst oder fragt nach.",
+        standard: "",
+        geheim: false,
+        art: Art::Text,
+    },
+    Definition {
+        schluessel: "ordner.melden_nach_tagen",
+        titel: "Ordner: melden nach",
+        hinweis: "Ist der Ordner so viele Tage nicht erreichbar (z. B. Netzlaufwerk aus), erscheint ein Hinweis in „Zu erledigen“. Vorher gilt das nicht als Fehler – es wird später nachgeholt.",
+        standard: "3",
+        geheim: false,
+        art: Art::Zahl("Tage"),
+    },
     // ── U4 Kleinigkeiten ──
 ];
 
