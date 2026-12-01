@@ -98,6 +98,15 @@ export interface KiAnsicht {
   ohne_kategorie: number;
   ohne_kategorie_text: string;
   texterkennung: { verfuegbar: boolean; text: string };
+  /** S5: Was die KI an Offenem vorbereiten könnte (Rückfragen zu Belegen, Zahlungen, Nebenkosten). */
+  vorbereiten: { anzahl: number; text: string; moeglich: boolean };
+}
+
+/** S5: Ergebnis von „Offenes mit der KI vorbereiten“. */
+export interface KiVorbereitet {
+  saetze: string[];
+  text: string;
+  ton: 'gut' | 'info' | 'achtung';
 }
 
 export interface KiMeldung {
@@ -124,4 +133,6 @@ export interface KiBefehle {
     antwort: { ergebnis: KiMeldung; ansicht: KiAnsicht };
   };
   ki_schwaerzen_probe: { args: { text: string }; antwort: KiProbe };
+  /** S5: Rückfragen zu Belegen, wartende Zahlungen und unbekannte Nebenkosten-Posten an die KI geben. */
+  ki_offenes_vorbereiten: { args: undefined; antwort: { ergebnis: KiVorbereitet; ansicht: KiAnsicht } };
 }

@@ -1,5 +1,5 @@
 //! P4 · Suche über alles (Strg K): Seiten, Buchungen, Dokumente (auch im gelesenen Text),
-//! Gegenstände, Konten, Zähler. Siehe docs/PLAN-SCHRITT-2.md.
+//! Gegenstände, Verträge (S5), Konten, Zähler. Siehe docs/PLAN-SCHRITT-2.md.
 //!
 //! So bleibt sie bei vielen tausend Buchungen schnell, ohne eigenen Suchindex:
 //! 1. Jedes Suchwort wird normalisiert (klein, „ä“ → „ae“, „ß“ → „ss“ …).
@@ -474,6 +474,55 @@ fn konten(h: &Haushalt, woerter: &[Wort]) -> Ergebnis<Vec<Kandidat>> {
     Ok(treffer)
 }
 
+/// S5: Verträge nach Name, Anbieter und Referenz (Vertrags-, Kunden- oder Versicherungsnummer).
+fn vertraege(h: &Haushalt, woerter: &[Wort]) -> Ergebnis<Vec<Kandidat>> {
+    let mut stmt = h
+        .conn
+        .prepare("SELECT id, name, anbieter, referenz, art FROM vertrag ORDER BY name, id")?;
+    let mut zeilen = stmt.query([])?;
+    let mut treffer = Vec::new();
+    while let Some(z) = zeilen.next()? {
+        let name: String = z.get(1)?;
+        let anbieter: String = z.get(2)?;
+        let referenz: String = z.get(3)?;
+        let art: String = z.get(4)?;
+        let art_text = match art.as_str() {
+            "kredit" => "Kredit",
+            "ratenkauf" => "Ratenkauf",
+            "versicherung" => "Versicherung",
+            "abo" => "Abo",
+            _ => "Vertrag",
+        };
+        let normal = normalisieren(&format!(
+            "{name} {anbieter} {referenz} {} {art_text} vertrag",
+            // Nummern auch ohne Leer- und Trennzeichen („AK-2024-218“ ↔ „ak2024218“).
+            referenz
+                .chars()
+                .filter(|c| c.is_alphanumeric())
+                .collect::<String>()
+        ));
+        if !passt(&normal, woerter, None, None) {
+            continue;
+        }
+        treffer.push((
+            Treffer {
+                titel: name,
+                unter: [art_text.to_string(), anbieter, referenz]
+                    .into_iter()
+                    .filter(|t| !t.is_empty())
+                    .collect::<Vec<_>>()
+                    .join(" · "),
+                betrag: None,
+                seite: "vertraege".into(),
+                reiter: None,
+                id: Some(z.get(0)?),
+            },
+            normal,
+        ));
+    }
+    Ok(treffer)
+}
+
 fn zaehler(h: &Haushalt, woerter: &[Wort]) -> Ergebnis<Vec<Kandidat>> {
     let mut stmt = h
         .conn
@@ -551,6 +600,9 @@ pub fn suchen(h: &Haushalt, eingabe: &str) -> Ergebnis<SuchErgebnis> {
     gruppen.extend(gruppe("Buchungen", buchungen(h, &woerter)?));
     gruppen.extend(gruppe("Gegenstände", gegenstaende(h, &woerter)?));
     gruppen.extend(gruppe("Dokumente", dokumente(h, &woerter)?));
+    if tabelle_da(h, "vertrag")? {
+        gruppen.extend(gruppe("Verträge", vertraege(h, &woerter)?));
+    }
     gruppen.extend(gruppe("Konten", konten(h, &woerter)?));
     if tabelle_da(h, "zaehler")? {
         gruppen.extend(gruppe("Zähler", zaehler(h, &woerter)?));
@@ -576,6 +628,7 @@ pub fn vorschau_index(h: &Haushalt) -> Ergebnis<Vec<IndexEintrag>> {
         ("Buchungen", buchungen(h, &[])?),
         ("Gegenstände", gegenstaende(h, &[])?),
         ("Dokumente", dokumente(h, &[])?),
+        ("Verträge", vertraege(h, &[])?),
         ("Konten", konten(h, &[])?),
         ("Zähler", zaehler(h, &[])?),
     ] {

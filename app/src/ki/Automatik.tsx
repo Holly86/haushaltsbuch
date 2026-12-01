@@ -4,6 +4,7 @@ import { aufrufen } from '../api';
 import type { KiTeil } from '../seiten/Ki';
 import type { KiAktion } from '../vertrag/ki';
 import { SchwaerzenPanel } from './SchwaerzenPanel';
+import { Vorbereiten } from './Vorbereiten';
 
 /** Wählbare Schwellen. Eine abweichende eigene Schwelle wird zusätzlich angeboten. */
 const PROZENTE = [80, 85, 90, 95, 97];
@@ -104,6 +105,7 @@ export function Automatik({ ansicht, gesperrt, aendern, setzen }: KiTeil) {
             {ansicht.statistik_hinweis}
           </p>
         </section>
+        <Vorbereiten ansicht={ansicht} gesperrt={gesperrt} aendern={aendern} setzen={setzen} />
       </div>
 
       <div className="spalten__schmal">

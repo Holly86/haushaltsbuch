@@ -108,3 +108,22 @@ pub async fn ki_schwaerzen_probe(programm: State<'_, Programm>, text: String) ->
     let stand = programm.stand();
     Ok(ki::schwaerzen_probe(&stand.offen()?.haushalt, &text)?)
 }
+
+#[derive(Serialize)]
+pub struct KiVorbereitet {
+    ergebnis: ki::Vorbereitet,
+    ansicht: KiAnsicht,
+}
+
+/// S5: „Offenes mit der KI vorbereiten“ – Rückfragen zu Belegen, wartende Zahlungen, unbekannte
+/// Nebenkosten-Posten einmal an die KI geben. Ohne KI bleibt alles als Rückfrage.
+#[tauri::command]
+pub async fn ki_offenes_vorbereiten(programm: State<'_, Programm>) -> Antwort<KiVorbereitet> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    let ergebnis = ki::offenes_vorbereiten(&offen.haushalt, offen.heute())?;
+    Ok(KiVorbereitet {
+        ergebnis,
+        ansicht: ki::ansicht(&offen.haushalt, offen.heute())?,
+    })
+}

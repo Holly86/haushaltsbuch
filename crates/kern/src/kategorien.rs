@@ -42,7 +42,10 @@ pub enum Herkunft {
     /// Kategorie-Text aus einem Export oder einer älteren Datei.
     Uebernommen,
     /// Aus früheren Buchungen derselben Gegenpartei abgeleitet, noch nicht bestätigt.
+    /// Auch ein unbestätigter Vorschlag der KI (Nachweis in `ki_entscheidung`).
     Vorschlag,
+    /// Von der KI automatisch zugeordnet (Schwelle erreicht, S5 · Schema 18).
+    Ki,
 }
 
 impl Herkunft {
@@ -53,6 +56,7 @@ impl Herkunft {
             Herkunft::Automatik => "automatik",
             Herkunft::Uebernommen => "uebernommen",
             Herkunft::Vorschlag => "vorschlag",
+            Herkunft::Ki => "ki",
         }
     }
 
@@ -63,6 +67,7 @@ impl Herkunft {
             "automatik" => Herkunft::Automatik,
             "uebernommen" => Herkunft::Uebernommen,
             "vorschlag" => Herkunft::Vorschlag,
+            "ki" => Herkunft::Ki,
             _ => return None,
         })
     }
@@ -71,7 +76,9 @@ impl Herkunft {
     pub fn regel_darf_ersetzen(herkunft: Option<Herkunft>) -> bool {
         matches!(
             herkunft,
-            None | Some(Herkunft::Regel | Herkunft::Uebernommen | Herkunft::Vorschlag)
+            None | Some(
+                Herkunft::Regel | Herkunft::Uebernommen | Herkunft::Vorschlag | Herkunft::Ki
+            )
         )
     }
 }

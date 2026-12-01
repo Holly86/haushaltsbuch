@@ -75,10 +75,11 @@ pub fn wochentag(tag: Tag) -> &'static str {
 pub fn konten(h: &Haushalt, heute: Tag) -> Ergebnis<KontenAnsicht> {
     let mut stmt = h.conn.prepare(
         "SELECT k.id, k.name, k.bank, k.art, k.zugang,
-                (SELECT MAX(bis) FROM nachweis n WHERE n.konto_id = k.id)
+                (SELECT MAX(bis) FROM nachweis n WHERE n.konto_id = k.id), k.waehrung
          FROM konto k WHERE k.aktiv = 1 ORDER BY k.sortierung, k.id",
     )?;
-    let roh: Vec<(i64, String, String, String, String, Option<String>)> = stmt
+    type Roh = (i64, String, String, String, String, Option<String>, String);
+    let roh: Vec<Roh> = stmt
         .query_map([], |r| {
             Ok((
                 r.get(0)?,
@@ -87,12 +88,14 @@ pub fn konten(h: &Haushalt, heute: Tag) -> Ergebnis<KontenAnsicht> {
                 r.get(3)?,
                 r.get(4)?,
                 r.get(5)?,
+                r.get(6)?,
             ))
         })?
         .collect::<Result<_, _>>()?;
     let mut konten = Vec::new();
-    for (id, name, bank, art, zugang, nachweis) in roh {
-        let k = rechnen::kontostand(h, id, heute)?;
+    for (id, name, bank, art, zugang, nachweis, waehrung) in roh {
+        // S5: Konten in Fremdwährung zeigen ihre Währung statt „€“ (Kern formatiert).
+        let k = in_waehrung(rechnen::kontostand(h, id, heute)?, &waehrung);
         let nachweis = nachweis.as_deref().and_then(datum::lesen);
         let (aktualitaet, zustand) = match (zugang.as_str(), nachweis) {
             ("von_hand", _) => ("von Hand geführt".to_string(), "neutral"),
@@ -118,8 +121,84 @@ pub fn konten(h: &Haushalt, heute: Tag) -> Ergebnis<KontenAnsicht> {
     }
     Ok(KontenAnsicht {
         konten,
-        summe: rechnen::auf_allen_konten(h, heute)?,
+        summe: auf_allen_konten_in_euro(h, heute)?,
     })
+}
+
+// ── S5: Fremdwährung ────────────────────────────────────────────────────────
+
+/// Schreibt Stand und Rechenweg eines Kontostands in der Währung des Kontos („12,00 USD“).
+/// Die Zahlen selbst kommen unverändert aus `rechnen::kontostand`.
+fn in_waehrung(mut k: Kennzahl, waehrung: &str) -> Kennzahl {
+    if waehrung == "EUR" {
+        return k;
+    }
+    let neu =
+        |b: &BetragAnzeige| crate::abschluss::stand::betrag(crate::Cent::new(b.cent), waehrung);
+    k.betrag = neu(&k.betrag);
+    for z in &mut k.rechenweg {
+        z.betrag = neu(&z.betrag);
+    }
+    k
+}
+
+/// „Auf allen Konten“ ehrlich über Währungen hinweg: Es gibt keinen hinterlegten Kurs, darum
+/// werden Konten in Fremdwährung **nicht** addiert. Sie stehen mit ihrer Währung im Rechenweg
+/// („nicht enthalten“), und der Untertitel sagt es. Ohne Fremdwährung genau
+/// `rechnen::auf_allen_konten` – dieselbe Rechenstelle, derselbe Schlüssel.
+pub fn auf_allen_konten_in_euro(h: &Haushalt, heute: Tag) -> Ergebnis<Kennzahl> {
+    let mut stmt = h.conn.prepare(
+        "SELECT id, waehrung FROM konto WHERE aktiv = 1 AND waehrung <> 'EUR' ORDER BY sortierung, id",
+    )?;
+    let fremd: Vec<(i64, String)> = stmt
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+        .collect::<Result<_, _>>()?;
+    let mut summe = rechnen::auf_allen_konten(h, heute)?;
+    if fremd.is_empty() {
+        return Ok(summe);
+    }
+    let mut cent = summe.betrag.cent;
+    let mut rechenweg = Vec::new();
+    for zeile in summe.rechenweg {
+        rechenweg.push(zeile);
+    }
+    // Die Zeilen von `auf_allen_konten` stehen in derselben Reihenfolge wie die aktiven Konten.
+    let mut stmt = h
+        .conn
+        .prepare("SELECT id, waehrung FROM konto WHERE aktiv = 1 ORDER BY sortierung, id")?;
+    let alle: Vec<(i64, String)> = stmt
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+        .collect::<Result<_, _>>()?;
+    for (zeile, (_, waehrung)) in rechenweg.iter_mut().zip(&alle) {
+        if waehrung != "EUR" {
+            cent -= zeile.betrag.cent;
+            zeile.text = format!(
+                "{} – nicht enthalten (in {waehrung}, kein Kurs hinterlegt)",
+                zeile.text
+            );
+            zeile.betrag =
+                crate::abschluss::stand::betrag(crate::Cent::new(zeile.betrag.cent), waehrung);
+        }
+    }
+    let waehrungen: Vec<&str> = {
+        let mut w: Vec<&str> = fremd.iter().map(|(_, w)| w.as_str()).collect();
+        w.sort_unstable();
+        w.dedup();
+        w
+    };
+    summe.betrag = crate::Cent::new(cent).into();
+    summe.rechenweg = rechenweg;
+    summe.untertitel = Some(match fremd.len() {
+        1 => format!(
+            "ohne 1 Konto in {} (nicht umgerechnet)",
+            waehrungen.join(", ")
+        ),
+        n => format!(
+            "ohne {n} Konten in {} (nicht umgerechnet)",
+            waehrungen.join(", ")
+        ),
+    });
+    Ok(summe)
 }
 
 pub fn start(h: &Haushalt, heute: Tag) -> Ergebnis<StartAnsicht> {

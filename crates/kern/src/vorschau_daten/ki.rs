@@ -21,5 +21,10 @@ pub(super) fn eintraege(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>
             "Abbuchung von DE00.2505.0180.0000.1111.01"
         )?),
     );
+    // S5: Ergebnis von „Offenes mit der KI vorbereiten“ im Beispiel (KI aus).
+    m.insert(
+        "ki_vorbereitet".into(),
+        serde_json::to_value(ki::offenes_vorbereiten(h, heute)?)?,
+    );
     Ok(m)
 }

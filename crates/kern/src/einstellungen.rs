@@ -323,6 +323,41 @@ pub const DEFINITIONEN: &[Definition] = &[
     // ── S4 Paperless und PSD2 ──
 
     // ── S5 Nebenkosten und KI-Aktionen ──
+    Definition {
+        schluessel: "nebenkosten.vergleichswerte",
+        titel: "Nebenkosten: Vergleichswerte je m² und Monat",
+        hinweis: "Grobe Orientierung in Cent je Quadratmeter und Monat, je Kostenart „kennung=Cent“, getrennt mit Semikolon. Standard: Betriebskostenspiegel des Deutschen Mieterbunds (Durchschnitt Deutschland). Eigene Werte (z. B. örtlicher Mietspiegel) dürfen sie ersetzen; dann Quelle und Stand mit ändern.",
+        standard: "grundsteuer=18; wasser=29; heizung=132; aufzug=20; strassenreinigung=4; muell=16; gebaeudereinigung=21; gartenpflege=15; beleuchtung=6; schornstein=4; versicherung=31; hauswart=37; antenne=7; sonstige=7",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "nebenkosten.vergleich_quelle",
+        titel: "Nebenkosten: Quelle der Vergleichswerte",
+        hinweis: "Wird bei jedem Vergleich genannt.",
+        standard: "Betriebskostenspiegel des Deutschen Mieterbunds, Abrechnungsjahr 2024 (Durchschnitt Deutschland)",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "nebenkosten.vergleich_stand",
+        titel: "Nebenkosten: Stand der Vergleichswerte",
+        hinweis: "Datum der Veröffentlichung der Vergleichswerte.",
+        standard: "18.12.2025",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "nebenkosten.abweichung_prozent",
+        titel: "Nebenkosten: auffällig ab",
+        hinweis: "Prozent über dem Vergleichswert, ab denen ein Posten als auffällig hoch gezeigt wird. Der Vergleich ist nur eine Orientierung, kein Einwand.",
+        standard: "50",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "nebenkosten.vorlauf_tage",
+        titel: "Nebenkosten: Erinnerung vor Ende der Einwandfrist",
+        hinweis: "So viele Tage vor Ablauf der Einwandfrist wird die Aufgabe als wichtig markiert.",
+        standard: "30",
+        geheim: false,
+    },
 ];
 
 pub fn definition(schluessel: &str) -> Ergebnis<&'static Definition> {

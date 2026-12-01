@@ -592,10 +592,14 @@ pub fn detail(h: &Haushalt, id: i64) -> Ergebnis<BuchungDetail> {
                     Some(t) => format!("übernommen aus der Quelle („{t}“)"),
                     None => "übernommen aus der Quelle".into(),
                 },
+                Some(Herkunft::Vorschlag) if crate::ki::kategorie_von_der_ki(h, u.id)? => {
+                    "Vorschlag der KI – bitte bestätigen".into()
+                }
                 Some(Herkunft::Vorschlag) => {
                     "Vorschlag aus früheren Buchungen derselben Gegenpartei – bitte bestätigen"
                         .into()
                 }
+                Some(Herkunft::Ki) => "von der KI zugeordnet".into(),
                 None => "Noch keine Kategorie. Bitte zuordnen.".into(),
             },
         }

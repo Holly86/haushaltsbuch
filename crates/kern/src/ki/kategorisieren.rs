@@ -285,7 +285,7 @@ pub fn kategorien_vorschlagen(
                     u.id,
                     Some(k.id),
                     Some(if von_selbst {
-                        Herkunft::Automatik
+                        Herkunft::Ki
                     } else {
                         Herkunft::Vorschlag
                     }),

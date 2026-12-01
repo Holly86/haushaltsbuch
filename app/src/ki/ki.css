@@ -226,3 +226,9 @@
 .ki-protokoll td {
   white-space: nowrap;
 }
+
+/* S5: Ergebnisse von „Offenes mit der KI vorbereiten“ */
+.ki-saetze {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
