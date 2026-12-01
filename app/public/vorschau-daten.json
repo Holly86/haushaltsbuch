@@ -35882,6 +35882,25 @@
       "neuigkeiten": [
         {
           "punkte": [
+            "Feste Kopfleiste oben: Haushalt, Zeitraum und Person der Seite, Suche, „+ Neu“ und ein Menü mit Darstellung, Hilfe und Sperren.",
+            "Seitenleiste mit Menügruppen zum Auf- und Zuklappen; die früheren Reiter sind Unterseiten. Mit ☰ lässt sie sich einklappen.",
+            "Lange Seiten zeigen nur noch das Wichtigste; der Rest steht in aufklappbaren Abschnitten mit Kurzzeile.",
+            "Bearbeiten, Anlegen, Einstellungen und Rechenwege öffnen als Fenster in der Mitte. Ein Klick auf eine Kennzahl zeigt, wie sie gerechnet ist.",
+            "Erklärungen hinter einem kleinen „?“; Eingabefelder leicht getönt; neue Seite Hilfe.",
+            "Paperless, beobachteter Ordner, KI-Anbindung und Bank-Produktnummer an einem Ort: System › Anbindungen."
+          ],
+          "titel": "Übersichtlicher (nach der Vorlage KITTEN)"
+        },
+        {
+          "punkte": [
+            "Excel-Exporte der Bank (.xlsx) lassen sich wie CSV einlesen.",
+            "Zählerstand per Foto ablesen.",
+            "Ein beobachteter Ordner (z. B. Kamera-Upload vom Handy) bringt neue Dateien in den Eingang."
+          ],
+          "titel": "Schritt 5 · Lücken schließen"
+        },
+        {
+          "punkte": [
             "Ansichtsfassung: der Haushalt als eine verschlüsselte HTML-Datei, lesbar ohne Installation in jedem Browser – auf Wunsch mit jeder Sicherung.",
             "Programmversion und diese Neuigkeiten stehen unter Daten und Sicherung.",
             "Alle Einstellungen an einem Ort, mit Klartext und „Standard wiederherstellen“; hell, dunkel oder wie Windows.",

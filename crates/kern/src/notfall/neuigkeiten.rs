@@ -91,7 +91,10 @@ mod tests {
     fn eingebettete_liste_hat_alle_schritte() {
         let a = anzeige();
         assert!(a.neuigkeiten.len() >= 4, "{:?}", a.neuigkeiten);
-        assert!(a.neuigkeiten[0].titel.contains("Schritt 4"));
+        // Neuester Eintrag zuerst; die Schritte davor bleiben in der Liste.
+        assert!(a.neuigkeiten[0].titel.contains("Übersichtlicher"));
+        assert!(a.neuigkeiten.iter().any(|n| n.titel.contains("Schritt 5")));
+        assert!(a.neuigkeiten.iter().any(|n| n.titel.contains("Schritt 4")));
         assert_eq!(a.programm, format!("Version {VERSION}"));
     }
 

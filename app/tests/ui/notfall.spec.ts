@@ -65,9 +65,9 @@ test('Daten und Sicherung zeigt Ansichtsfassung, Programmversion und Neuigkeiten
   const version = page.locator('[data-programmversion]');
   await expect(version.locator('[data-version]')).toHaveText(/^Version \d+\.\d+\.\d+$/);
   await expect(version.locator('[data-neuigkeit]')).toHaveCount(1);
-  await expect(version.locator('[data-neuigkeit] h3')).toContainText('Schritt 4');
+  await expect(version.locator('[data-neuigkeit] h3')).toContainText('Übersichtlicher');
   await version.getByRole('button', { name: 'Frühere Schritte zeigen' }).click();
-  await expect(version.locator('[data-neuigkeit]')).toHaveCount(4);
+  await expect(version.locator('[data-neuigkeit]')).toHaveCount(6);
   await version.getByRole('button', { name: 'Nur das Neueste zeigen' }).click();
   await expect(version.locator('[data-neuigkeit]')).toHaveCount(1);
 
