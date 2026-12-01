@@ -12,6 +12,9 @@ use tauri::{Emitter, Manager, RunEvent};
 
 use sitzung::Programm;
 
+/// S4: Wie oft geprüft wird, ob der eingestellte Abstand für Paperless um ist.
+const PAPERLESS_PRUEFEN_ALLE: Duration = Duration::from_secs(30);
+
 /// Wie oft die Sperrdatei ein Lebenszeichen bekommt.
 const LEBENSZEICHEN_ALLE: Duration = Duration::from_secs(60);
 
@@ -23,6 +26,8 @@ pub fn starten() {
             let programm = Programm::neu(app.handle())?;
             app.manage(programm);
             lebenszeichen_starten(app.handle().clone());
+            // ── S4 Paperless-ngx: regelmäßig nachsehen ──
+            paperless_starten(app.handle().clone());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -188,6 +193,19 @@ pub fn starten() {
             befehle::bankabruf::bankabruf_weiter,
             befehle::bankabruf::bankabruf_abbrechen,
             // ── S4 Paperless-ngx und PSD2 ──
+            befehle::paperless::paperless_ansicht,
+            befehle::paperless::paperless_einstellung_setzen,
+            befehle::paperless::paperless_typ_zuordnen,
+            befehle::paperless::paperless_verbindung_pruefen,
+            befehle::paperless::paperless_jetzt_abholen,
+            befehle::paperless::psd2_ansicht,
+            befehle::paperless::psd2_schalten,
+            befehle::paperless::psd2_einstellung_setzen,
+            befehle::paperless::psd2_bank_setzen,
+            befehle::paperless::psd2_zustimmung_beginnen,
+            befehle::paperless::psd2_zustimmung_oeffnen,
+            befehle::paperless::psd2_code_eintragen,
+            befehle::paperless::psd2_abrufen,
             // ── S5 Nebenkosten und KI-Aktionen ──
         ])
         .build(tauri::generate_context!())
@@ -214,6 +232,23 @@ fn lebenszeichen_starten(app: tauri::AppHandle) {
             };
             if let Some(text) = programm.lebenszeichen() {
                 let _ = app.emit("haushalt-geschlossen", text);
+            }
+        }
+    });
+}
+
+/// S4 · Paperless-ngx: sieht bei geöffnetem Haushalt regelmäßig nach neuen Dokumenten
+/// (Abstand: Einstellung, Standard 15 Minuten). Das Gespräch mit Paperless läuft ohne die Sperre
+/// des Haushalts; siehe befehle/paperless.rs. Kommt etwas Neues, erfährt es die Oberfläche.
+fn paperless_starten(app: tauri::AppHandle) {
+    std::thread::spawn(move || {
+        loop {
+            std::thread::sleep(PAPERLESS_PRUEFEN_ALLE);
+            let Some(programm) = app.try_state::<Programm>() else {
+                continue;
+            };
+            if befehle::paperless::regelmaessig_abholen(&programm) {
+                let _ = app.emit("paperless-abgeholt", ());
             }
         }
     });
