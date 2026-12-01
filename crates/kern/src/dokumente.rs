@@ -9,6 +9,9 @@ pub fn abgelegt(h: &Haushalt, dokument_id: i64, art: &str) -> Ergebnis<Vec<Strin
     for satz in [
         crate::besitz::dokument_abgelegt(h, dokument_id, art)?,
         crate::vertraege::dokument_abgelegt(h, dokument_id, art)?,
+        crate::steuermappe::dokument_abgelegt(h, dokument_id, art)?,
+        crate::betrieb::dokument_abgelegt(h, dokument_id, art)?,
+        crate::nebenkosten::dokument_abgelegt(h, dokument_id, art)?,
     ]
     .into_iter()
     .flatten()

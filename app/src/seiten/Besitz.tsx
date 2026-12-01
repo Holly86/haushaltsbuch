@@ -7,12 +7,14 @@ import { Belege } from '../besitz/Belege';
 import { Energie } from '../besitz/Energie';
 import { Gegenstaende } from '../besitz/Gegenstaende';
 import { idAusAdresse } from '../springen';
+import { Nebenkosten, VERFUEGBAR as NEBENKOSTEN_DA } from '../nebenkosten/Nebenkosten';
 import { Reiter } from '../teile/Reiter';
 
 /** Hat dieser Teil schon Inhalt? Erst auf true setzen, wenn er fertig ist. */
 export const VERFUEGBAR = true;
 
-const NAMEN = ['Gegenstände', 'Belege', 'Energie'];
+// Schritt 3: Reiter Nebenkosten (S5), sobald er Inhalt hat.
+const NAMEN = ['Gegenstände', 'Belege', 'Energie', ...(NEBENKOSTEN_DA ? ['Nebenkosten'] : [])];
 
 /** Reiter aus der Adresse; „gegenstaende“ und „gegenstände“ meinen dasselbe. */
 function startReiter(): string {
@@ -22,6 +24,8 @@ function startReiter(): string {
       return 'Belege';
     case 'energie':
       return 'Energie';
+    case 'nebenkosten':
+      return NEBENKOSTEN_DA ? 'Nebenkosten' : 'Gegenstände';
     default:
       return 'Gegenstände';
   }
@@ -31,7 +35,7 @@ function startReiter(): string {
 function sprungId(): number | null {
   const adresse = new URLSearchParams(window.location.search);
   const reiter = adresse.get('reiter') ?? '';
-  const meins = ['gegenstaende', 'gegenstände', 'belege', 'energie'].includes(reiter);
+  const meins = ['gegenstaende', 'gegenstände', 'belege', 'energie', 'nebenkosten'].includes(reiter);
   return adresse.get('seite') === 'besitz' && meins ? idAusAdresse() : null;
 }
 
@@ -47,6 +51,7 @@ export function Besitz() {
       {reiter === 'Gegenstände' && <Gegenstaende startId={id} />}
       {reiter === 'Belege' && <Belege startId={id} />}
       {reiter === 'Energie' && <Energie startId={id} />}
+      {reiter === 'Nebenkosten' && <Nebenkosten />}
     </>
   );
 }

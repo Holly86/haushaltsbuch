@@ -2,6 +2,16 @@
 
 Getroffene Festlegungen mit Grund. Neue Einträge oben.
 
+## Schritt 3 · AP0 Fundament (01.12.2026)
+
+Die Annahmen für Schritt 3 stehen in `docs/PLAN-SCHRITT-3.md` (Tabelle „Annahmen“). Zusätzlich:
+
+- **Steuerlich zählt ein Betrag genau einmal:** gemeinsame Tabelle `steuer_zuordnung` für Steuermappe und Betriebe (statt je Bereich eigener Markierungen). Ganze Buchung und Teile derselben Buchung schließen sich aus; der zählende Betrag darf kleiner als die Buchung sein (Arbeitslohn einer Handwerkerrechnung), nie größer.
+- **PSD2 trotz Teil J:** Teil J schließt einen Bankdaten-Aggregator als Fremddienst aus; auf ausdrücklichen Wunsch gibt es PSD2 trotzdem als freiwillige Option je Konto, Standard aus, nur mit einer Anwendung, die jeder Nutzer selbst beim Dienst registriert.
+- **FinTS-PIN wird nicht gespeichert:** Sie wird bei jedem Abruf abgefragt. Benutzerkennung und Produktnummer liegen verschlüsselt in der Haushaltsdatei.
+- **Dokumente aus Anbindungen** (Paperless) laufen durch denselben Eingang wie gezogene Dateien (`eingang::aufnehmen_mit`), mit Herkunft in `dokument.quelle` und mitgegebenem Text; vorhandener Text geht der eigenen Texterkennung vor.
+- **Neue Dokumentarten:** „Steuerbeleg oder Bescheinigung“ und „Nebenkostenabrechnung“.
+
 ## Schritt 2 · P2 Monatsabschluss (30.11.2026)
 
 - **Rechnung je Konto und Monat:** Anfang = Kontostand am Vortag des Monats, Ende = Kontostand am Monatsende (im laufenden Monat: heute), beide aus `rechnen::kontostand`. Eingänge/Ausgänge sind alle Umsätze des Kontos im Monat – Umbuchungen und Vormerkungen eingeschlossen, damit Anfang + Eingänge − Ausgänge = Ende immer aufgeht. Einnahmen, Ausgaben und Sparquote des Haushalts kommen dagegen aus `kategorien::summen` (ohne Umbuchungen). Sparquote = (Einnahmen − Ausgaben) ÷ Einnahmen, auf eine Nachkommastelle gerundet, in ganzen Zahlen gerechnet.

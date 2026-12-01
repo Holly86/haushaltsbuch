@@ -1,0 +1,2 @@
+-- Stand 14: reserviert für S1 (Steuermappe), siehe docs/PLAN-SCHRITT-3.md.
+-- Nur dieses Arbeitspaket ändert diese Datei. Leer lassen, wenn nichts nötig ist.

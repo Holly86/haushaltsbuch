@@ -4,6 +4,8 @@ import { idAusAdresse } from '../springen';
 import { datenGeaendert, useAnsicht } from '../ansicht';
 import { aufrufen, fehlertext } from '../api';
 import { dateienWaehlen } from '../eingang/meldungen';
+import { Abruf } from '../bankabruf/Abruf';
+import { PaperlessStand } from '../paperless/PaperlessStand';
 import { ImportZuordnung } from '../teile/ImportZuordnung';
 import type { DokumentZeile, EingangRueckfrage } from '../vertrag/eingang';
 import '../eingang/eingang.css';
@@ -65,6 +67,10 @@ export function Eingang() {
           Dateien wählen
         </button>
       </section>
+
+      {/* Schritt 3: Bankabruf (S3) und Paperless (S4); zeigen nichts, solange nicht fertig. */}
+      <Abruf />
+      <PaperlessStand />
 
       {daten && (
         <section className="karte" aria-label="Dokumente">

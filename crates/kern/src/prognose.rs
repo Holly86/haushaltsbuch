@@ -322,6 +322,9 @@ impl Grundlage {
             });
         }
 
+        // S2 (Schritt 3): offene Forderungen und geplante Entnahmen der Betriebe (Abnahmefall 15).
+        vorgemerkt.extend(crate::betrieb::prognose_ereignisse(h, heute, ende)?);
+
         let posten = plan::alle_posten(h)?;
         let laufend = Monat::von(heute);
         let mut budget_ist = HashMap::new();

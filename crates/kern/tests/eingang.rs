@@ -372,6 +372,8 @@ fn abnahmefall_4_rueckfrage_dokumentart_mit_ein_klick_antwort() {
             "Rechnung",
             "Garantieschein",
             "Vertrag oder Versicherung",
+            "Steuerbeleg oder Bescheinigung",
+            "Nebenkostenabrechnung",
             "Sonstiges"
         ]
     );
@@ -645,4 +647,32 @@ fn datei_von_der_festplatte_und_liste_neueste_zuerst() {
             || ansicht.zusammenfassung.contains("warten auf eine Antwort")
     );
     let _ = Cent::new(0);
+}
+
+#[test]
+fn anbindung_gibt_quelle_text_und_art_mit() {
+    let (_ordner, h) = haushalt();
+    let mit = eingang::Mitgegeben {
+        quelle: "paperless".into(),
+        text: Some("Spendenbescheinigung über 50,00 € (erfunden)".into()),
+        art: Some("steuer".into()),
+    };
+    let zeit = time::macros::datetime!(2026-11-20 10:00 UTC);
+    let v = eingang::aufnehmen_mit(&h, b"erfundener Inhalt", "spende.txt", zeit, &mit).unwrap();
+    assert!(!v.schon_da);
+    let d = db(&h);
+    let (quelle, art, text): (String, String, String) = d
+        .query_row(
+            "SELECT quelle, art, text FROM dokument WHERE id = ?1",
+            [v.dokument_id],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )
+        .unwrap();
+    assert_eq!(quelle, "paperless");
+    assert_eq!(art, "steuer");
+    assert!(text.contains("Spendenbescheinigung"));
+    // Zweites Mal: nichts doppelt.
+    let noch = eingang::aufnehmen_mit(&h, b"erfundener Inhalt", "spende.txt", zeit, &mit).unwrap();
+    assert!(noch.schon_da);
+    assert_eq!(noch.dokument_id, v.dokument_id);
 }

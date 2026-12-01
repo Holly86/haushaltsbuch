@@ -85,6 +85,8 @@ test('Rückfrage direkt an der Zeile beantworten: ein Klick, dann ist sie erledi
     'Rechnung',
     'Garantieschein',
     'Vertrag oder Versicherung',
+    'Steuerbeleg oder Bescheinigung',
+    'Nebenkostenabrechnung',
     'Sonstiges',
   ]);
   await frage.getByRole('button', { name: 'Rechnung', exact: true }).click();

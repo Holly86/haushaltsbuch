@@ -1,0 +1,2 @@
+-- Stand 18: reserviert für S5 (Nebenkosten-KI), siehe docs/PLAN-SCHRITT-3.md.
+-- Nur dieses Arbeitspaket ändert diese Datei. Leer lassen, wenn nichts nötig ist.

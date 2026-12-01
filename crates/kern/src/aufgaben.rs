@@ -168,6 +168,13 @@ pub fn beantworten(h: &Haushalt, id: i64, antwort: Option<&str>, quelle: Quelle)
         "vertraege" | "waechter" => crate::vertraege::aufgabe_beantwortet(h, &aufgabe, antwort)?,
         "besitz" | "energie" => crate::besitz::aufgabe_beantwortet(h, &aufgabe, antwort)?,
         "ki" => crate::ki::aufgabe_beantwortet(h, &aufgabe, antwort)?,
+        "steuermappe" => crate::steuermappe::aufgabe_beantwortet(h, &aufgabe, antwort)?,
+        "betrieb" => crate::betrieb::aufgabe_beantwortet(h, &aufgabe, antwort)?,
+        "uebergabe" => crate::uebergabe::aufgabe_beantwortet(h, &aufgabe, antwort)?,
+        "bankabruf" => crate::bankabruf::aufgabe_beantwortet(h, &aufgabe, antwort)?,
+        "paperless" => crate::paperless::aufgabe_beantwortet(h, &aufgabe, antwort)?,
+        "psd2" => crate::psd2::aufgabe_beantwortet(h, &aufgabe, antwort)?,
+        "nebenkosten" => crate::nebenkosten::aufgabe_beantwortet(h, &aufgabe, antwort)?,
         _ => {}
     }
     erledigen(h, id, antwort, quelle)?;

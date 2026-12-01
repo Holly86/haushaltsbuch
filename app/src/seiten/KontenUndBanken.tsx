@@ -6,6 +6,8 @@ import { datenGeaendert, useAnsicht } from '../ansicht';
 import '../aufgaben/aufgaben.css';
 import { KontoFormular } from '../aufgaben/KontoFormular';
 import { Rueckfrage } from '../aufgaben/Rueckfrage';
+import { Bankzugang } from '../bankabruf/Bankzugang';
+import { Psd2Zugang } from '../psd2/Psd2Zugang';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import { SPRUNG_EREIGNIS, type SprungZiel } from '../springen';
 import type { KontoEintrag } from '../vertrag/aufgaben';
@@ -209,6 +211,9 @@ export function KontenUndBanken() {
                   onGespeichert={(text) => setMeldung({ art: 'gut', text })}
                 />
               </div>
+              {/* Schritt 3: Bankzugang per FinTS (S3) und PSD2 (S4); zeigen nichts, solange nicht fertig. */}
+              <Bankzugang kontoId={konto.id} />
+              <Psd2Zugang kontoId={konto.id} />
               <div className="konto-panel__verwalten">
                 <h3>Verwalten · {konto.buchungen_text}</h3>
                 {konto.aktiv && (

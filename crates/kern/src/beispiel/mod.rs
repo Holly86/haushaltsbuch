@@ -36,6 +36,12 @@ mod kategorien;
 mod ki;
 mod plan;
 mod vertraege;
+// Schritt 3
+mod bankabruf;
+mod betrieb;
+mod nebenkosten;
+mod paperless;
+mod steuermappe;
 
 use Stufe::{Gebucht as G, Nachgewiesen as N, Vorgemerkt as V};
 
@@ -961,6 +967,11 @@ fn fuellen(h: &Haushalt) -> Ergebnis<()> {
     besitz::ergaenzen(h)?;
     abschluss::ergaenzen(h)?;
     ki::ergaenzen(h)?;
+    steuermappe::ergaenzen(h)?; // S1
+    betrieb::ergaenzen(h)?; // S2
+    bankabruf::ergaenzen(h)?; // S3
+    paperless::ergaenzen(h)?; // S4
+    nebenkosten::ergaenzen(h)?; // S5
     aufgaben::ergaenzen(h)?;
     Ok(())
 }

@@ -8,13 +8,15 @@ import { Anbindung } from '../ki/Anbindung';
 import { Automatik } from '../ki/Automatik';
 import { Protokoll } from '../ki/Protokoll';
 import '../ki/ki.css';
+import { PaperlessEinstellungen, VERFUEGBAR as PAPERLESS_DA } from '../paperless/PaperlessEinstellungen';
 import { Reiter } from '../teile/Reiter';
 import type { KiAnsicht } from '../vertrag/ki';
 
 /** Hat dieser Teil schon Inhalt? Erst auf true setzen, wenn er fertig ist. */
 export const VERFUEGBAR = true;
 
-const NAMEN = ['Automatik und Datenschutz', 'Anbindung und Kosten', 'Protokoll'];
+// Schritt 3: Reiter Paperless (S4), sobald er Inhalt hat.
+const NAMEN = ['Automatik und Datenschutz', 'Anbindung und Kosten', 'Protokoll', ...(PAPERLESS_DA ? ['Paperless'] : [])];
 
 /** Was die Reiter gemeinsam brauchen: die Ansicht und ein Weg, sie zu ändern. */
 export interface KiTeil {
@@ -81,6 +83,7 @@ export function Ki() {
             const teil: KiTeil = { ansicht: daten, gesperrt: beschaeftigt || daten.nur_lesen, aendern, setzen };
             if (reiter === NAMEN[1]) return <Anbindung {...teil} />;
             if (reiter === NAMEN[2]) return <Protokoll ansicht={daten} />;
+            if (reiter === 'Paperless') return <PaperlessEinstellungen />;
             return <Automatik {...teil} />;
           })()}
         </>

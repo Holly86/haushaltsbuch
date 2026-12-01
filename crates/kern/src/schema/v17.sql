@@ -1,0 +1,2 @@
+-- Stand 17: reserviert für S4 (Paperless-PSD2), siehe docs/PLAN-SCHRITT-3.md.
+-- Nur dieses Arbeitspaket ändert diese Datei. Leer lassen, wenn nichts nötig ist.

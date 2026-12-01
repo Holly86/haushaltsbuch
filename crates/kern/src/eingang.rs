@@ -34,6 +34,9 @@ pub const DOKUMENTARTEN: &[(&str, &str)] = &[
     ("rechnung", "Rechnung"),
     ("garantieschein", "Garantieschein"),
     ("vertrag", "Vertrag oder Versicherung"),
+    // Schritt 3: Steuerbelege und Bescheinigungen (S1), Nebenkostenabrechnung (S5).
+    ("steuer", "Steuerbeleg oder Bescheinigung"),
+    ("nebenkosten", "Nebenkostenabrechnung"),
     ("sonstiges", "Sonstiges"),
 ];
 
@@ -103,27 +106,31 @@ struct Dokument {
     id: i64,
     dateiname: String,
     inhalt: Vec<u8>,
+    /// Gespeicherter Text (mitgegeben oder früher erkannt).
+    text: Option<String>,
     stand: Stand,
 }
 
 fn dokument_laden(h: &Haushalt, id: i64) -> Ergebnis<Dokument> {
     h.conn
         .query_row(
-            "SELECT dateiname, inhalt, ergebnis FROM dokument WHERE id = ?1",
+            "SELECT dateiname, inhalt, ergebnis, text FROM dokument WHERE id = ?1",
             params![id],
             |r| {
                 Ok((
                     r.get::<_, String>(0)?,
                     r.get::<_, Vec<u8>>(1)?,
                     r.get::<_, Option<String>>(2)?,
+                    r.get::<_, Option<String>>(3)?,
                 ))
             },
         )
         .optional()?
-        .map(|(dateiname, inhalt, ergebnis)| Dokument {
+        .map(|(dateiname, inhalt, ergebnis, text)| Dokument {
             id,
             dateiname,
             inhalt,
+            text,
             stand: ergebnis
                 .and_then(|e| serde_json::from_str(&e).ok())
                 .unwrap_or_default(),
@@ -170,12 +177,36 @@ pub fn aufnehmen(h: &Haushalt, inhalt: &[u8], dateiname: &str) -> Ergebnis<Verar
     aufnehmen_zum(h, inhalt, dateiname, OffsetDateTime::now_utc())
 }
 
+/// Was eine Anbindung (Paperless, S4) zu einer Datei mitgibt.
+#[derive(Clone, Debug, Default)]
+pub struct Mitgegeben {
+    /// Woher die Datei kommt, z. B. „paperless“ (Spalte `dokument.quelle`).
+    pub quelle: String,
+    /// Schon erkannter Text (z. B. Paperless-OCR); ersetzt die eigene Texterkennung bei Scans.
+    /// Seiten getrennt durch `\u{000C}`.
+    pub text: Option<String>,
+    /// Art aus `DOKUMENTARTEN`, wenn die Anbindung sie sicher kennt (wie von Hand gewählt).
+    pub art: Option<String>,
+}
+
 /// Wie [`aufnehmen`], mit festem Eingangszeitpunkt (Beispielhaushalt, Tests).
 pub fn aufnehmen_zum(
     h: &Haushalt,
     inhalt: &[u8],
     dateiname: &str,
     zeit: OffsetDateTime,
+) -> Ergebnis<Verarbeitung> {
+    aufnehmen_mit(h, inhalt, dateiname, zeit, &Mitgegeben::default())
+}
+
+/// Nimmt eine Datei aus einer Anbindung auf (Schritt 3, S4). Dieselbe Datei wird nur einmal
+/// aufgenommen; `schon_da` im Ergebnis sagt, ob sie schon im Eingang war.
+pub fn aufnehmen_mit(
+    h: &Haushalt,
+    inhalt: &[u8],
+    dateiname: &str,
+    zeit: OffsetDateTime,
+    mit: &Mitgegeben,
 ) -> Ergebnis<Verarbeitung> {
     h.schreibbar()?;
     if inhalt.is_empty() {
@@ -220,8 +251,38 @@ pub fn aufnehmen_zum(
         ],
     )?;
     let id = h.conn.last_insert_rowid();
+    if !mit.quelle.trim().is_empty() {
+        h.conn.execute(
+            "UPDATE dokument SET quelle = ?2 WHERE id = ?1",
+            params![id, mit.quelle.trim()],
+        )?;
+    }
+    if let Some(text) = mit.text.as_deref().filter(|t| !t.trim().is_empty()) {
+        h.conn.execute(
+            "UPDATE dokument SET text = ?2 WHERE id = ?1",
+            params![id, text],
+        )?;
+    }
+    if let Some(art) = mit
+        .art
+        .as_deref()
+        .filter(|a| DOKUMENTARTEN.iter().any(|(k, _)| k == a))
+    {
+        let stand = Stand {
+            art_gewaehlt: Some(art.to_string()),
+            ..Stand::default()
+        };
+        h.conn.execute(
+            "UPDATE dokument SET ergebnis = ?2 WHERE id = ?1",
+            params![id, serde_json::to_string(&stand)?],
+        )?;
+    }
     h.protokollieren(
-        Quelle::Hand,
+        if mit.quelle.trim().is_empty() {
+            Quelle::Hand
+        } else {
+            Quelle::Automatik
+        },
         "eingang",
         &format!("Dokument „{dateiname}“ aufgenommen"),
     )?;
@@ -361,7 +422,11 @@ fn ist_bild(inhalt: &[u8]) -> bool {
 /// Lokale Texterkennung (nur unter Windows verfügbar). Seiten getrennt durch Seitenvorschub.
 /// Fehler (z. B. Sprachpaket fehlt) gelten hier als „kein Text“ – dann fragt der Eingang nach.
 fn texterkennung(d: &Dokument) -> Option<Vec<pdf::Seite>> {
-    let text = crate::ki::text_erkennen(&d.inhalt).ok().flatten()?;
+    // Schon vorhandener Text (Anbindung wie Paperless, oder frühere Erkennung) geht vor.
+    let text = match d.text.as_deref().filter(|t| !t.trim().is_empty()) {
+        Some(t) => t.to_string(),
+        None => crate::ki::text_erkennen(&d.inhalt).ok().flatten()?,
+    };
     if text.trim().is_empty() {
         return None;
     }

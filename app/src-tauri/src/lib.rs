@@ -167,6 +167,11 @@ pub fn starten() {
             befehle::ki::ki_verbindung_testen,
             befehle::ki::ki_kategorien_vorschlagen,
             befehle::ki::ki_schwaerzen_probe,
+            // ── S1 Steuermappe ──
+            // ── S2 Betriebe, EÜR und Übergabe an WISO ──
+            // ── S3 Bankabruf (FinTS) ──
+            // ── S4 Paperless-ngx und PSD2 ──
+            // ── S5 Nebenkosten und KI-Aktionen ──
         ])
         .build(tauri::generate_context!())
         .expect("Das Programmfenster konnte nicht gestartet werden.");

@@ -314,6 +314,15 @@ pub const DEFINITIONEN: &[Definition] = &[
         standard: "",
         geheim: false,
     },
+    // ── S1 Steuermappe ──
+
+    // ── S2 Betriebe, EÜR, WISO ──
+
+    // ── S3 Bankabruf ──
+
+    // ── S4 Paperless und PSD2 ──
+
+    // ── S5 Nebenkosten und KI-Aktionen ──
 ];
 
 pub fn definition(schluessel: &str) -> Ergebnis<&'static Definition> {

@@ -153,6 +153,12 @@ import type { BesitzBefehle } from './vertrag/besitz';
 import type { KiBefehle } from './vertrag/ki';
 import type { SchreibenBefehle } from './vertrag/schreiben';
 import type { VertraegeBefehle } from './vertrag/vertraege';
+// Schritt 3 (docs/PLAN-SCHRITT-3.md)
+import type { BankabrufBefehle } from './vertrag/bankabruf';
+import type { BetriebBefehle } from './vertrag/betrieb';
+import type { NebenkostenBefehle } from './vertrag/nebenkosten';
+import type { PaperlessBefehle } from './vertrag/paperless';
+import type { SteuermappeBefehle } from './vertrag/steuermappe';
 
 /** Alle Befehle mit Argumenten und Rückgabe. */
 export interface Befehle
@@ -167,4 +173,9 @@ export interface Befehle
     AbschlussBefehle,
     VertraegeBefehle,
     BesitzBefehle,
-    KiBefehle {}
+    KiBefehle,
+    SteuermappeBefehle,
+    BetriebBefehle,
+    BankabrufBefehle,
+    PaperlessBefehle,
+    NebenkostenBefehle {}

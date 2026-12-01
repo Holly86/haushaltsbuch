@@ -1,0 +1,2 @@
+-- Stand 15: reserviert für S2 (Betriebe-EUeR-WISO), siehe docs/PLAN-SCHRITT-3.md.
+-- Nur dieses Arbeitspaket ändert diese Datei. Leer lassen, wenn nichts nötig ist.

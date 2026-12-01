@@ -22400,6 +22400,14 @@
                 "text": "Vertrag oder Versicherung"
               },
               {
+                "kennung": "steuer",
+                "text": "Steuerbeleg oder Bescheinigung"
+              },
+              {
+                "kennung": "nebenkosten",
+                "text": "Nebenkostenabrechnung"
+              },
+              {
                 "kennung": "sonstiges",
                 "text": "Sonstiges"
               }
@@ -62304,6 +62312,14 @@
           {
             "kennung": "vertrag",
             "text": "Vertrag oder Versicherung"
+          },
+          {
+            "kennung": "steuer",
+            "text": "Steuerbeleg oder Bescheinigung"
+          },
+          {
+            "kennung": "nebenkosten",
+            "text": "Nebenkostenabrechnung"
           },
           {
             "kennung": "sonstiges",

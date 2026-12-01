@@ -11,6 +11,8 @@ const ARTEN: [string, string][] = [
   ['rechnung', 'Rechnung'],
   ['garantieschein', 'Garantieschein'],
   ['vertrag', 'Vertrag oder Versicherung'],
+  ['steuer', 'Steuerbeleg oder Bescheinigung'],
+  ['nebenkosten', 'Nebenkostenabrechnung'],
   ['sonstiges', 'Sonstiges'],
 ];
 const FRAGE = 'Was für ein Dokument ist das? Nach der Antwort wird es passend abgelegt.';
