@@ -1,0 +1,2 @@
+-- Stand 19: reserviert für T1 (Einstellungen), siehe docs/PLAN-SCHRITT-4.md.
+-- Nur dieses Arbeitspaket ändert diese Datei. Leer lassen, wenn nichts nötig ist.

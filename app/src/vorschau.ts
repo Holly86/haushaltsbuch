@@ -23,6 +23,9 @@ import { antworten as betriebAntworten } from './vorschau/betrieb';
 import { antworten as nebenkostenAntworten } from './vorschau/nebenkosten';
 import { antworten as paperlessAntworten } from './vorschau/paperless';
 import { antworten as steuermappeAntworten } from './vorschau/steuermappe';
+import { antworten as einstellungenAntworten } from './vorschau/einstellungen';
+import { antworten as kurseAntworten } from './vorschau/kurse';
+import { antworten as notfallAntworten } from './vorschau/notfall';
 import type {
   BasisBefehle,
   Befehle,
@@ -277,6 +280,9 @@ const antworten = {
   ...bankabrufAntworten,
   ...paperlessAntworten,
   ...nebenkostenAntworten,
+  ...einstellungenAntworten,
+  ...kurseAntworten,
+  ...notfallAntworten,
 } satisfies TeilAntworten<Befehle>;
 
 export async function vorschauAufrufen<K extends keyof Befehle>(

@@ -1,0 +1,2 @@
+-- Stand 20: reserviert für T2 (Verträge, Versicherungen, Markt), siehe docs/PLAN-SCHRITT-4.md.
+-- Nur dieses Arbeitspaket ändert diese Datei. Leer lassen, wenn nichts nötig ist.

@@ -34,6 +34,11 @@ pub mod nebenkosten; // S5
 pub mod paperless; // S4
 pub mod steuermappe; // S1
 
+// Schritt 4 (docs/PLAN-SCHRITT-4.md)
+pub mod einstellungsseite; // T1 (Seite Einstellungen; `kern::einstellungen` ist schon importiert)
+pub mod kurse; // T4
+pub mod notfall; // T5
+
 /// So sieht ein Fehler für die Oberfläche aus. `text` ist immer verständlich formuliert.
 #[derive(Serialize)]
 pub struct Fehlermeldung {

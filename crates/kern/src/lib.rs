@@ -49,6 +49,10 @@ pub mod steuermappe; // S1
 pub mod steuern; // AP0: steuerliche Zuordnung (gemeinsam)
 pub mod uebergabe; // S2
 
+// Schritt 4 (docs/PLAN-SCHRITT-4.md)
+pub mod kurse; // T4
+pub mod notfall; // T5
+
 pub use datei::Haushalt;
 pub use fehler::{Ergebnis, Fehler};
 pub use geld::Cent;

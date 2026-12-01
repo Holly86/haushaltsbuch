@@ -42,6 +42,10 @@ mod betrieb;
 mod nebenkosten;
 mod paperless;
 mod steuermappe;
+// Schritt 4
+mod einstellungen;
+mod kurse;
+mod notfall;
 
 use Stufe::{Gebucht as G, Nachgewiesen as N, Vorgemerkt as V};
 
@@ -972,6 +976,9 @@ fn fuellen(h: &Haushalt) -> Ergebnis<()> {
     bankabruf::ergaenzen(h)?; // S3
     paperless::ergaenzen(h)?; // S4
     nebenkosten::ergaenzen(h)?; // S5
+    einstellungen::ergaenzen(h)?; // T1
+    kurse::ergaenzen(h)?; // T4
+    notfall::ergaenzen(h)?; // T5
     aufgaben::ergaenzen(h)?;
     Ok(())
 }

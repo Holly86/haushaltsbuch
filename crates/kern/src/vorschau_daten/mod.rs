@@ -22,6 +22,10 @@ mod betrieb;
 mod nebenkosten;
 mod paperless;
 mod steuermappe;
+// Schritt 4
+mod einstellungen;
+mod kurse;
+mod notfall;
 
 /// Alle Einträge zusammen. Ein Schlüssel darf nur einmal vorkommen.
 pub fn alle(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>> {
@@ -36,11 +40,14 @@ pub fn alle(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>> {
         vertraege::eintraege(h, heute)?,
         besitz::eintraege(h, heute)?,
         ki::eintraege(h, heute)?,
-        steuermappe::eintraege(h, heute)?, // S1
-        betrieb::eintraege(h, heute)?,     // S2
-        bankabruf::eintraege(h, heute)?,   // S3
-        paperless::eintraege(h, heute)?,   // S4
-        nebenkosten::eintraege(h, heute)?, // S5
+        steuermappe::eintraege(h, heute)?,   // S1
+        betrieb::eintraege(h, heute)?,       // S2
+        bankabruf::eintraege(h, heute)?,     // S3
+        paperless::eintraege(h, heute)?,     // S4
+        nebenkosten::eintraege(h, heute)?,   // S5
+        einstellungen::eintraege(h, heute)?, // T1
+        kurse::eintraege(h, heute)?,         // T4
+        notfall::eintraege(h, heute)?,       // T5
     ] {
         for (schluessel, wert) in teil {
             assert!(

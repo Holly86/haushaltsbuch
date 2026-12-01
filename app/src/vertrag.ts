@@ -159,6 +159,10 @@ import type { BetriebBefehle } from './vertrag/betrieb';
 import type { NebenkostenBefehle } from './vertrag/nebenkosten';
 import type { PaperlessBefehle } from './vertrag/paperless';
 import type { SteuermappeBefehle } from './vertrag/steuermappe';
+// Schritt 4 (docs/PLAN-SCHRITT-4.md)
+import type { EinstellungenBefehle } from './vertrag/einstellungen';
+import type { KurseBefehle } from './vertrag/kurse';
+import type { NotfallBefehle } from './vertrag/notfall';
 
 /** Alle Befehle mit Argumenten und Rückgabe. */
 export interface Befehle
@@ -178,4 +182,7 @@ export interface Befehle
     BetriebBefehle,
     BankabrufBefehle,
     PaperlessBefehle,
-    NebenkostenBefehle {}
+    NebenkostenBefehle,
+    EinstellungenBefehle,
+    KurseBefehle,
+    NotfallBefehle {}

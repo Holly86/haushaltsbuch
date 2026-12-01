@@ -240,6 +240,11 @@ pub fn starten() {
             befehle::nebenkosten::nebenkosten_widerspruch,
             befehle::nebenkosten::nebenkosten_einstellung_setzen,
             befehle::ki::ki_offenes_vorbereiten,
+            // ── T1 Einstellungen ──
+            // ── T2 Verträge, Versicherungen, Markt ──
+            // ── T3 KI erklärt, Rückgängig ──
+            // ── T4 Fremdwährung, Bank, Suche ──
+            // ── T5 Notfallfassung ──
         ])
         .build(tauri::generate_context!())
         .expect("Das Programmfenster konnte nicht gestartet werden.");

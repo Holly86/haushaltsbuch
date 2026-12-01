@@ -1,0 +1,2 @@
+-- Stand 21: reserviert für T3 (KI erklärt, Rückgängig), siehe docs/PLAN-SCHRITT-4.md.
+-- Nur dieses Arbeitspaket ändert diese Datei. Leer lassen, wenn nichts nötig ist.

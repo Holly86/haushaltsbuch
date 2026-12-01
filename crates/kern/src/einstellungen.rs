@@ -13,6 +13,27 @@ pub struct Definition {
     pub hinweis: &'static str,
     pub standard: &'static str,
     pub geheim: bool,
+    /// Wie der Wert gelesen, geprüft und angezeigt wird (Schritt 4: Seite Einstellungen › Berechnung).
+    pub art: Art,
+}
+
+/// Art eines Einstellungswerts. Gespeichert wird immer Text; Beträge in ganzen Cent.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Art {
+    /// Freier Text (einzeilig).
+    Text,
+    /// Mehrzeiliger Text oder Liste.
+    Mehrzeilig,
+    /// Ganze Zahl mit Einheit im Klartext, z. B. „Tage“, „Minuten“.
+    Zahl(&'static str),
+    /// Geldbetrag, gespeichert in ganzen Cent.
+    Betrag,
+    /// Prozent (ganze Zahl).
+    Prozent,
+    /// „ja“ oder „nein“.
+    JaNein,
+    /// Eine Auswahl: (gespeicherter Wert, Klartext).
+    Wahl(&'static [(&'static str, &'static str)]),
 }
 
 pub const DEFINITIONEN: &[Definition] = &[
@@ -22,6 +43,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Minuten ohne Eingabe, bis das Programm sperrt.",
         standard: "15",
         geheim: false,
+        art: Art::Zahl("Minuten"),
     },
     Definition {
         schluessel: "sicherung.ziel",
@@ -29,6 +51,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Ordner auf USB-Stick oder NAS. Leer heißt: noch kein Ziel.",
         standard: "",
         geheim: false,
+        art: Art::Text,
     },
     Definition {
         schluessel: "sicherung.automatisch",
@@ -36,6 +59,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Täglich, beim ersten Öffnen nach 03:00.",
         standard: "taeglich",
         geheim: false,
+        art: Art::Text,
     },
     Definition {
         schluessel: "fints.produktnummer",
@@ -43,6 +67,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein.",
         standard: "",
         geheim: true,
+        art: Art::Text,
     },
     Definition {
         schluessel: "ki.schluessel",
@@ -50,6 +75,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Eigener Schlüssel beim KI-Anbieter. Ohne Schlüssel bleibt die KI aus.",
         standard: "",
         geheim: true,
+        art: Art::Text,
     },
     Definition {
         schluessel: "rechnen.gehaelter_prozent",
@@ -57,6 +83,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Prozent für die Prognose „mit Sicherheit“.",
         standard: "90",
         geheim: false,
+        art: Art::Prozent,
     },
     Definition {
         schluessel: "rechnen.mindestreserve_cent",
@@ -64,6 +91,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Wird vom freien Betrag immer abgezogen.",
         standard: "100000",
         geheim: false,
+        art: Art::Betrag,
     },
     Definition {
         schluessel: "kalender.bundesland",
@@ -71,6 +99,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Bundesland, dessen Feiertage gelten.",
         standard: "NI",
         geheim: false,
+        art: Art::Text,
     },
     // ── AP1 Import ──
     Definition {
@@ -79,6 +108,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "So viele Tage dürfen Buchungstag oder Wertstellung abweichen, damit derselbe Betrag mit ähnlichem Text als dieselbe Buchung gilt.",
         standard: "3",
         geheim: false,
+        art: Art::Zahl("Tage"),
     },
     // ── AP2 Eingang ──
 
@@ -89,6 +119,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "So oft gleich von Hand zugeordnet, dann schlägt das Programm eine Regel vor.",
         standard: "3",
         geheim: false,
+        art: Art::Zahl("Korrekturen"),
     },
     Definition {
         schluessel: "kategorien.umbuchung_tage",
@@ -96,6 +127,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Tage Abstand, in denen das Gegenstück einer Umbuchung gesucht wird.",
         standard: "3",
         geheim: false,
+        art: Art::Zahl("Tage"),
     },
     // ── AP4 Aufgaben und Erfassen ──
     Definition {
@@ -104,6 +136,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Tage ohne neuen Kontoauszug, bis „Zu erledigen“ an den Auszug erinnert.",
         standard: "35",
         geheim: false,
+        art: Art::Text,
     },
     // ── AP5 Plan und Liquidität ──
     Definition {
@@ -112,6 +145,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Fällt ein Konto in der Vorschau unter diesen Betrag (in Cent), meldet das Programm einen Engpass. 0 heißt: erst im Minus.",
         standard: "0",
         geheim: false,
+        art: Art::Betrag,
     },
     // ── P1 Planen ──
     Definition {
@@ -120,6 +154,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Bleibt nach einer Anschaffung am knappsten Tag weniger als dieser Betrag (in Cent) frei, zeigt „Leisten wir uns das?“ Gelb statt Grün.",
         standard: "50000",
         geheim: false,
+        art: Art::Betrag,
     },
     Definition {
         schluessel: "plan.ruecklage_warnen_tage",
@@ -127,6 +162,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "So viele Tage vor der Fälligkeit erinnert „Zu erledigen“, wenn eine Rücklage mit ihrer Zuführung das Ziel nicht erreicht.",
         standard: "60",
         geheim: false,
+        art: Art::Zahl("Tage"),
     },
     Definition {
         schluessel: "plan.schaetzung_monate",
@@ -134,6 +170,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Durchschnitt der letzten vollen Monate (mindestens zwei müssen vorliegen) für wechselnde Ausgaben ohne Budget. 0 heißt: nicht schätzen.",
         standard: "3",
         geheim: false,
+        art: Art::Zahl("Monate"),
     },
     Definition {
         schluessel: "plan.notwendige_budgets",
@@ -141,6 +178,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Kennungen der Kategorien, deren Budgets zu den notwendigen Ausgaben zählen (für die Reichweite der Notfallreserve), mit Komma getrennt. Feste Ausgaben zählen immer.",
         standard: "lebensmittel,wohnen,energie,mobilitaet,gesundheit,kinder",
         geheim: false,
+        art: Art::Text,
     },
     Definition {
         schluessel: "plan.notfall_ziel_monate",
@@ -148,6 +186,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "So viele Monate soll die Notfallreserve die notwendigen Ausgaben decken.",
         standard: "3",
         geheim: false,
+        art: Art::Zahl("Monate"),
     },
     // ── P2 Monatsabschluss ──
     Definition {
@@ -156,6 +195,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Ausgaben ab diesem Betrag (in Cent) ohne Beleg zeigt der Monatsabschluss als „Beleg fehlt“. Lastschriften, geplante feste Zahlungen und Umbuchungen zählen nicht.",
         standard: "10000",
         geheim: false,
+        art: Art::Betrag,
     },
     Definition {
         schluessel: "abschluss.erinnern_nach_tagen",
@@ -163,6 +203,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Tage nach Monatsende, nach denen „Zu erledigen“ an den Abschluss erinnert, auch wenn noch Kontoauszüge fehlen. Sind alle da, erinnert es sofort.",
         standard: "10",
         geheim: false,
+        art: Art::Text,
     },
     // ── P3 Verträge und Wächter ──
     Definition {
@@ -171,6 +212,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "So viele Tage vor Ablauf erscheint eine Frist (Kündigung, Zinsbindung, 0-%-Phase, Angebot) in „Zu erledigen“.",
         standard: "30",
         geheim: false,
+        art: Art::Zahl("Tage"),
     },
     Definition {
         schluessel: "waechter.doppelt_tage",
@@ -178,6 +220,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Tage, in denen zwei gleiche Lastschriften desselben Gläubigers als doppelt gemeldet werden.",
         standard: "5",
         geheim: false,
+        art: Art::Zahl("Tage"),
     },
     Definition {
         schluessel: "waechter.rueckblick_tage",
@@ -185,6 +228,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Abbuchungen, die älter sind als so viele Tage, meldet der Wächter nicht mehr (z. B. beim Einlesen alter Auszüge).",
         standard: "60",
         geheim: false,
+        art: Art::Zahl("Tage"),
     },
     Definition {
         schluessel: "waechter.beobachtung_tage",
@@ -192,6 +236,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Erst wenn das Programm ein Konto so viele Tage kennt, meldet es eine Lastschrift als „erstmals“.",
         standard: "45",
         geheim: false,
+        art: Art::Zahl("Tage"),
     },
     // ── P4 Besitz und Energie ──
     Definition {
@@ -200,6 +245,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "So viele Tage vor dem Ende von Gewährleistung, Beweislastumkehr oder Herstellergarantie erscheint die Frist in „Zu erledigen“.",
         standard: "30",
         geheim: false,
+        art: Art::Zahl("Tage"),
     },
     Definition {
         schluessel: "besitz.widerruf_vorlauf_tage",
@@ -207,6 +253,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "So viele Tage vor dem Ende der Rückgabefrist (online gekauft, 14 Tage) fragt „Zu erledigen“: behalten oder zurückgeben?",
         standard: "7",
         geheim: false,
+        art: Art::Zahl("Tage"),
     },
     Definition {
         schluessel: "besitz.gegenstand_ab_cent",
@@ -214,6 +261,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Kassenbons und Rechnungen unter diesem Betrag (in Cent) werden nur abgelegt, ohne Gegenstand mit Fristen.",
         standard: "2500",
         geheim: false,
+        art: Art::Betrag,
     },
     Definition {
         schluessel: "besitz.zahlung_tage",
@@ -221,6 +269,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "So viele Tage vor und nach dem Kauf (bzw. der Lieferung) wird eine Zahlung mit gleichem Betrag und ähnlichem Händlernamen gesucht.",
         standard: "10",
         geheim: false,
+        art: Art::Zahl("Tage"),
     },
     Definition {
         schluessel: "energie.abweichung_prozent",
@@ -228,6 +277,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Prozent der Abschläge. Erst wenn die voraussichtliche Nachzahlung oder Erstattung mindestens so groß ist (und den Betrag unten erreicht), erscheint ein Hinweis.",
         standard: "15",
         geheim: false,
+        art: Art::Prozent,
     },
     Definition {
         schluessel: "energie.abweichung_cent",
@@ -235,6 +285,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Betrag in Cent, den die voraussichtliche Nachzahlung oder Erstattung mindestens erreichen muss, damit ein Hinweis erscheint.",
         standard: "5000",
         geheim: false,
+        art: Art::Betrag,
     },
     // ── P5 KI und Automatik ──
     Definition {
@@ -243,6 +294,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "„ja“ oder „nein“. Ohne KI rechnet alles weiter; Unklares wird zur Rückfrage.",
         standard: "nein",
         geheim: false,
+        art: Art::JaNein,
     },
     Definition {
         schluessel: "ki.adresse",
@@ -250,6 +302,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Basis-Adresse einer OpenAI-kompatiblen Schnittstelle, z. B. https://api.openai.com/v1.",
         standard: "https://api.openai.com/v1",
         geheim: false,
+        art: Art::Text,
     },
     Definition {
         schluessel: "ki.modell",
@@ -257,6 +310,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Name des Modells beim Anbieter. Ohne Modell bleibt die KI aus.",
         standard: "",
         geheim: false,
+        art: Art::Text,
     },
     Definition {
         schluessel: "ki.zeitlimit_sekunden",
@@ -264,6 +318,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Sekunden, nach denen ein Auftrag abgebrochen wird.",
         standard: "60",
         geheim: false,
+        art: Art::Zahl("Sekunden"),
     },
     Definition {
         schluessel: "ki.monatsbudget_cent",
@@ -271,6 +326,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "In Cent. Ist es erreicht, geht kein Auftrag mehr hinaus; Unklares wird zur Rückfrage.",
         standard: "500",
         geheim: false,
+        art: Art::Betrag,
     },
     Definition {
         schluessel: "ki.preis_eingabe_cent_je_million",
@@ -278,6 +334,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Cent je 1 Million Token Eingabe (Preisliste des Anbieters). Daraus werden die Kosten je Auftrag geschätzt.",
         standard: "50",
         geheim: false,
+        art: Art::Betrag,
     },
     Definition {
         schluessel: "ki.preis_ausgabe_cent_je_million",
@@ -285,6 +342,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Cent je 1 Million Token Ausgabe (Preisliste des Anbieters).",
         standard: "200",
         geheim: false,
+        art: Art::Betrag,
     },
     Definition {
         schluessel: "ki.voreinstellung",
@@ -292,6 +350,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "„vorsichtig“, „ausgewogen“ oder „mutig“. Einzelne Aktionen lassen sich abweichend einstellen.",
         standard: "ausgewogen",
         geheim: false,
+        art: Art::Text,
     },
     Definition {
         schluessel: "ki.schwaerzen_fallback",
@@ -299,6 +358,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "„abbrechen“ (Rückfrage, von Hand bearbeiten), „ungeschwaerzt“ (trotzdem senden, im Protokoll vermerkt) oder „nicht_verarbeiten“ (nur ablegen).",
         standard: "abbrechen",
         geheim: false,
+        art: Art::Text,
     },
     Definition {
         schluessel: "ki.anschrift",
@@ -306,6 +366,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Straße mit Hausnummer, Postleitzahl und Ort – je Zeile ein Teil. Wird vor dem Senden durch einen Platzhalter ersetzt.",
         standard: "",
         geheim: false,
+        art: Art::Mehrzeilig,
     },
     Definition {
         schluessel: "ki.schwaerzen_begriffe",
@@ -313,6 +374,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Je Zeile ein Begriff, z. B. Steuer-ID, Kundennummer, Geburtsdatum, Name eines Kindes.",
         standard: "",
         geheim: false,
+        art: Art::Mehrzeilig,
     },
     // ── S1 Steuermappe ──
     Definition {
@@ -321,6 +383,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "In Cent. Bis zu diesem Betrag gilt eine überwiesene Spende mit dem Kontoauszug als belegt (vereinfachter Nachweis, Stand 2026: 300 €). Darüber fehlt die Zuwendungsbestätigung.",
         standard: "30000",
         geheim: false,
+        art: Art::Betrag,
     },
     Definition {
         schluessel: "steuermappe.zahlung_tage",
@@ -328,6 +391,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Tage vor und nach dem Datum eines Falls, in denen eine Buchung als seine Zahlung gilt.",
         standard: "60",
         geheim: false,
+        art: Art::Zahl("Tage"),
     },
     Definition {
         schluessel: "steuermappe.erinnern_ab_monat",
@@ -335,6 +399,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Monat (1 = Januar). Ab dann steht in „Zu erledigen“, wie viele Angaben in der Mappe des Vorjahres fehlen.",
         standard: "1",
         geheim: false,
+        art: Art::Zahl("Monat"),
     },
     // ── S2 Betriebe, EÜR, WISO ──
     Definition {
@@ -343,6 +408,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Anschaffungen eines Betriebs bis zu diesem Betrag (ohne Umsatzsteuer) werden im Jahr des Kaufs ganz abgezogen statt über Jahre abgeschrieben.",
         standard: "80000",
         geheim: false,
+        art: Art::Betrag,
     },
     Definition {
         schluessel: "betrieb.reserve_cent",
@@ -350,6 +416,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "So viel bleibt auf dem Betriebskonto stehen. Nur was darüber liegt (und nicht für Steuern reserviert ist), schlägt das Programm als Entnahme vor.",
         standard: "50000",
         geheim: false,
+        art: Art::Betrag,
     },
     Definition {
         schluessel: "betrieb.zahlung_tage",
@@ -357,6 +424,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "So viele Tage nach der Fälligkeit wird ein passender Geldeingang noch von selbst der Rechnung zugeordnet.",
         standard: "30",
         geheim: false,
+        art: Art::Zahl("Tage"),
     },
     Definition {
         schluessel: "betrieb.jahreswechsel_tage",
@@ -364,6 +432,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Regelmäßige Zahlungen eines Betriebs, die so viele Tage vor oder nach dem Jahreswechsel fließen, zeigt das Programm zum Prüfen: Sie können zum anderen Jahr gehören.",
         standard: "10",
         geheim: false,
+        art: Art::Zahl("Tage"),
     },
     Definition {
         schluessel: "betrieb.ruecklage_prozent",
@@ -371,6 +440,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Prozent des Gewinns, die das Programm als Rücklage vorschlägt. 0 = kein Vorschlag. Das ist keine Steuerberechnung.",
         standard: "0",
         geheim: false,
+        art: Art::Prozent,
     },
     Definition {
         schluessel: "betrieb.forderung_erinnern_tage",
@@ -378,6 +448,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "So viele Tage nach der Fälligkeit erscheint eine unbezahlte Rechnung in „Zu erledigen“.",
         standard: "7",
         geheim: false,
+        art: Art::Zahl("Tage"),
     },
     Definition {
         schluessel: "betrieb.steuer_vorlauf_tage",
@@ -385,6 +456,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "So viele Tage vor der Fälligkeit erscheint eine eingetragene Steuerzahlung in „Zu erledigen“.",
         standard: "14",
         geheim: false,
+        art: Art::Zahl("Tage"),
     },
     // ── S3 Bankabruf ──
     Definition {
@@ -393,6 +465,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "So viele Tage reicht der erste Abruf eines Kontos zurück (nie vor das Anfangsdatum des Kontos). Viele Banken geben ohne TAN nur 90 Tage heraus.",
         standard: "90",
         geheim: false,
+        art: Art::Zahl("Tage"),
     },
     Definition {
         schluessel: "fints.ueberlappung_tage",
@@ -400,6 +473,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "So viele Tage vor dem Ende des letzten Abrufs beginnt der nächste, damit spät gebuchte Umsätze nicht fehlen. Doppelte erkennt das Programm.",
         standard: "14",
         geheim: false,
+        art: Art::Zahl("Tage"),
     },
     Definition {
         schluessel: "fints.tan_warten_minuten",
@@ -407,6 +481,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Minuten, die eine offene Rückfrage der Bank (TAN oder Freigabe in der App) gültig bleibt. Danach wird der Abruf verworfen und die PIN aus dem Speicher gelöscht.",
         standard: "5",
         geheim: false,
+        art: Art::Zahl("Minuten"),
     },
     Definition {
         schluessel: "fints.zeitlimit_sekunden",
@@ -414,6 +489,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Sekunden je Nachricht an die Bank, dann gilt sie als nicht erreichbar.",
         standard: "60",
         geheim: false,
+        art: Art::Zahl("Sekunden"),
     },
     // ── S4 Paperless und PSD2 ──
     Definition {
@@ -422,6 +498,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "„ja“ oder „nein“. Abgeholt wird nur, was nach dem Einschalten in Paperless dazukommt. Das Programm liest dort nur.",
         standard: "nein",
         geheim: false,
+        art: Art::JaNein,
     },
     Definition {
         schluessel: "paperless.adresse",
@@ -429,6 +506,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "So, wie sie im Browser steht, z. B. https://paperless.beispiel.example oder http://192.168.178.20:8000 im Heimnetz.",
         standard: "",
         geheim: false,
+        art: Art::Text,
     },
     Definition {
         schluessel: "paperless.token",
@@ -436,6 +514,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Token eines Paperless-Benutzers (dort unter „Mein Profil“). Empfohlen: ein eigener Benutzer, der nur ansehen darf.",
         standard: "",
         geheim: true,
+        art: Art::Text,
     },
     Definition {
         schluessel: "paperless.abstand_minuten",
@@ -443,6 +522,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Minuten zwischen zwei Abfragen, solange der Haushalt geöffnet ist.",
         standard: "15",
         geheim: false,
+        art: Art::Zahl("Minuten"),
     },
     Definition {
         schluessel: "paperless.melden_nach_tagen",
@@ -450,6 +530,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Tage ohne Verbindung, bis „Zu erledigen“ darauf hinweist. Vorher wird still später nachgeholt.",
         standard: "3",
         geheim: false,
+        art: Art::Text,
     },
     Definition {
         schluessel: "psd2.adresse",
@@ -457,6 +538,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Adresse der Schnittstelle des Dienstes, bei dem Sie selbst eine Anwendung registriert haben (Enable Banking).",
         standard: "https://api.enablebanking.com",
         geheim: false,
+        art: Art::Text,
     },
     Definition {
         schluessel: "psd2.anwendung",
@@ -464,6 +546,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Die Kennung Ihrer eigenen, beim Dienst registrierten Anwendung.",
         standard: "",
         geheim: true,
+        art: Art::Text,
     },
     Definition {
         schluessel: "psd2.schluessel",
@@ -471,6 +554,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Inhalt der Schlüsseldatei (.pem) Ihrer Anwendung. Liegt nur verschlüsselt in Ihrer Haushaltsdatei.",
         standard: "",
         geheim: true,
+        art: Art::Text,
     },
     Definition {
         schluessel: "psd2.rueckkehr_adresse",
@@ -478,6 +562,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Die Adresse, die Sie beim Dienst für Ihre Anwendung hinterlegt haben. Nach der Zustimmung bei der Bank steht dort der Code in der Adresszeile.",
         standard: "",
         geheim: false,
+        art: Art::Text,
     },
     Definition {
         schluessel: "psd2.gueltigkeit_tage",
@@ -485,6 +570,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Tage, für die die Zustimmung bei der Bank erbeten wird (üblich 90, manche Banken erlauben 180).",
         standard: "90",
         geheim: false,
+        art: Art::Zahl("Tage"),
     },
     Definition {
         schluessel: "psd2.erinnern_tage_vorher",
@@ -492,6 +578,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "So viele Tage vor Ablauf der Zustimmung erinnert „Zu erledigen“ an die Erneuerung.",
         standard: "14",
         geheim: false,
+        art: Art::Zahl("Tage"),
     },
     // ── S5 Nebenkosten und KI-Aktionen ──
     Definition {
@@ -500,6 +587,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Grobe Orientierung in Cent je Quadratmeter und Monat, je Kostenart „kennung=Cent“, getrennt mit Semikolon. Standard: Betriebskostenspiegel des Deutschen Mieterbunds (Durchschnitt Deutschland). Eigene Werte (z. B. örtlicher Mietspiegel) dürfen sie ersetzen; dann Quelle und Stand mit ändern.",
         standard: "grundsteuer=18; wasser=29; heizung=132; aufzug=20; strassenreinigung=4; muell=16; gebaeudereinigung=21; gartenpflege=15; beleuchtung=6; schornstein=4; versicherung=31; hauswart=37; antenne=7; sonstige=7",
         geheim: false,
+        art: Art::Mehrzeilig,
     },
     Definition {
         schluessel: "nebenkosten.vergleich_quelle",
@@ -507,6 +595,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Wird bei jedem Vergleich genannt.",
         standard: "Betriebskostenspiegel des Deutschen Mieterbunds, Abrechnungsjahr 2024 (Durchschnitt Deutschland)",
         geheim: false,
+        art: Art::Text,
     },
     Definition {
         schluessel: "nebenkosten.vergleich_stand",
@@ -514,6 +603,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Datum der Veröffentlichung der Vergleichswerte.",
         standard: "18.12.2025",
         geheim: false,
+        art: Art::Text,
     },
     Definition {
         schluessel: "nebenkosten.abweichung_prozent",
@@ -521,6 +611,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Prozent über dem Vergleichswert, ab denen ein Posten als auffällig hoch gezeigt wird. Der Vergleich ist nur eine Orientierung, kein Einwand.",
         standard: "50",
         geheim: false,
+        art: Art::Prozent,
     },
     Definition {
         schluessel: "nebenkosten.vorlauf_tage",
@@ -528,7 +619,15 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "So viele Tage vor Ablauf der Einwandfrist wird die Aufgabe als wichtig markiert.",
         standard: "30",
         geheim: false,
+        art: Art::Zahl("Tage"),
     },
+    // ── Schritt 4: T2 Verträge, Versicherungen, Markt ──
+
+    // ── T3 KI erklärt, Rückgängig ──
+
+    // ── T4 Fremdwährung, Bank, Suche ──
+
+    // ── T5 Notfallfassung ──
 ];
 
 pub fn definition(schluessel: &str) -> Ergebnis<&'static Definition> {

@@ -1,0 +1,2 @@
+-- Stand 22: reserviert für T4 (Fremdwährung, Bank, Suche), siehe docs/PLAN-SCHRITT-4.md.
+-- Nur dieses Arbeitspaket ändert diese Datei. Leer lassen, wenn nichts nötig ist.

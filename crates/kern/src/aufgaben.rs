@@ -178,6 +178,7 @@ pub fn beantworten(h: &Haushalt, id: i64, antwort: Option<&str>, quelle: Quelle)
         "paperless" => crate::paperless::aufgabe_beantwortet(h, &aufgabe, antwort)?,
         "psd2" => crate::psd2::aufgabe_beantwortet(h, &aufgabe, antwort)?,
         "nebenkosten" => crate::nebenkosten::aufgabe_beantwortet(h, &aufgabe, antwort)?,
+        "kurse" => crate::kurse::aufgabe_beantwortet(h, &aufgabe, antwort)?,
         _ => {}
     }
     erledigen(h, id, antwort, quelle)?;

@@ -2,6 +2,12 @@
 
 Getroffene Festlegungen mit Grund. Neue Einträge oben.
 
+## Schritt 4 · AP0 Fundament (01.12.2026)
+
+Die Annahmen für Schritt 4 stehen in `docs/PLAN-SCHRITT-4.md` (Tabelle „Annahmen“). Zusätzlich:
+
+- **Jede Einstellung kennt ihre Art** (Text, Zahl mit Einheit, Betrag in Cent, Prozent, ja/nein, Auswahl), damit die Seite Einstellungen Werte im Klartext zeigen und der Kern Eingaben prüfen kann – statt roher Cent-Zahlen.
+
 ## Schritt 3 · S1 Steuermappe (01.12.2026)
 
 Annahmen, die die Anforderungen offen lassen – bitte widersprechen, wenn falsch:

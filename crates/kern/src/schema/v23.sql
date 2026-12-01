@@ -1,0 +1,2 @@
+-- Stand 23: reserviert für T5 (Notfallfassung), siehe docs/PLAN-SCHRITT-4.md.
+-- Nur dieses Arbeitspaket ändert diese Datei. Leer lassen, wenn nichts nötig ist.
