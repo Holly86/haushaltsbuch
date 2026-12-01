@@ -29,6 +29,7 @@
     "active": true,
     "targets": ["nsis"],
     "category": "Finance",
+    "publisher": "Haushaltsbuch-Mitwirkende",
     "shortDescription": "Privates Haushaltsbuch",
     "copyright": "GPL-3.0-or-later",
     "icon": [
