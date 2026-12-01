@@ -315,7 +315,27 @@ pub const DEFINITIONEN: &[Definition] = &[
         geheim: false,
     },
     // ── S1 Steuermappe ──
-
+    Definition {
+        schluessel: "steuermappe.spende_kontoauszug_bis_cent",
+        titel: "Steuermappe: Spende ohne Bescheinigung bis",
+        hinweis: "In Cent. Bis zu diesem Betrag gilt eine überwiesene Spende mit dem Kontoauszug als belegt (vereinfachter Nachweis, Stand 2026: 300 €). Darüber fehlt die Zuwendungsbestätigung.",
+        standard: "30000",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "steuermappe.zahlung_tage",
+        titel: "Steuermappe: Zahlung passt bis",
+        hinweis: "Tage vor und nach dem Datum eines Falls, in denen eine Buchung als seine Zahlung gilt.",
+        standard: "60",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "steuermappe.erinnern_ab_monat",
+        titel: "Steuermappe: an das Vorjahr erinnern ab",
+        hinweis: "Monat (1 = Januar). Ab dann steht in „Zu erledigen“, wie viele Angaben in der Mappe des Vorjahres fehlen.",
+        standard: "1",
+        geheim: false,
+    },
     // ── S2 Betriebe, EÜR, WISO ──
 
     // ── S3 Bankabruf ──
