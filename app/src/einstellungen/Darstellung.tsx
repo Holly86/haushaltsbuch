@@ -9,7 +9,7 @@ import {
   STANDARD,
   THEMEN,
   type Darstellung as Wahl,
-} from './darstellung';
+} from './darstellungWahl';
 import './einstellungen.css';
 
 export function Darstellung() {

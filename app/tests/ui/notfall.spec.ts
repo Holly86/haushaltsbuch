@@ -185,9 +185,11 @@ test.describe('Bildvergleich Notfallfassung', () => {
     await oeffneAnsichtsfassung(page, info);
     await entsperren(page, BEISPIEL_PASSPHRASE);
     await expect(page.locator('body')).toHaveAttribute('data-ansicht', 'offen', { timeout: 15_000 });
-    await expect(page).toHaveScreenshot('notfall-ansicht-start.png', { fullPage: true });
+    // Lange Tabelle mit Fließtext: Die Kantenglättung der eingebetteten Schrift weicht zwischen Rechnern etwas
+    // mehr ab als bei den Seiten des Programms (gemessen 1 %). Inhalt prüfen die Tests oben.
+    await expect(page).toHaveScreenshot('notfall-ansicht-start.png', { fullPage: true, maxDiffPixelRatio: 0.02 });
     await page.getByRole('navigation', { name: 'Bereiche' }).getByRole('button', { name: 'Verträge' }).click();
-    await expect(page).toHaveScreenshot('notfall-ansicht-vertraege.png', { fullPage: true });
+    await expect(page).toHaveScreenshot('notfall-ansicht-vertraege.png', { fullPage: true, maxDiffPixelRatio: 0.02 });
   });
 
   test('ansichtsfassung-dunkel', async ({ page }, info) => {

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { aufrufen, fehlertext } from '../api';
 import type { BetragAnzeige, RechenZeile } from '../vertrag';
 import type { KiErklaerung } from '../vertrag/ki';
-import { useKiBereit } from './erklaeren';
+import { useKiBereit } from './erklaerenZustand';
 import './erklaeren.css';
 
 interface Eigenschaften {

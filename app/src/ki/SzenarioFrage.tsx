@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { aufrufen, fehlertext } from '../api';
 import { datenGeaendert } from '../ansicht';
 import type { KiSzenarioVorschlag } from '../vertrag/ki';
-import { useKiBereit } from './erklaeren';
+import { useKiBereit } from './erklaerenZustand';
 import './schritte.css';
 
 interface Eigenschaften {

@@ -6,7 +6,7 @@ import { useAnsicht } from '../ansicht';
 import { startReiter } from '../bereiche';
 import { Anbindung } from '../ki/Anbindung';
 import { Automatik } from '../ki/Automatik';
-import { kiZustandGeaendert } from '../ki/erklaeren';
+import { kiZustandGeaendert } from '../ki/erklaerenZustand';
 import { Protokoll } from '../ki/Protokoll';
 import { Schritte } from '../ki/Schritte';
 import '../ki/ki.css';
