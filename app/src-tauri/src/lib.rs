@@ -15,6 +15,9 @@ use sitzung::Programm;
 /// S4: Wie oft geprüft wird, ob der eingestellte Abstand für Paperless um ist.
 const PAPERLESS_PRUEFEN_ALLE: Duration = Duration::from_secs(30);
 
+/// U3: Wie oft geprüft wird, ob der eingestellte Abstand für den beobachteten Ordner um ist.
+const ORDNER_PRUEFEN_ALLE: Duration = Duration::from_secs(30);
+
 /// Wie oft die Sperrdatei ein Lebenszeichen bekommt.
 const LEBENSZEICHEN_ALLE: Duration = Duration::from_secs(60);
 
@@ -28,6 +31,8 @@ pub fn starten() {
             lebenszeichen_starten(app.handle().clone());
             // ── S4 Paperless-ngx: regelmäßig nachsehen ──
             paperless_starten(app.handle().clone());
+            // ── U3 Beobachteter Ordner: regelmäßig nachsehen ──
+            ordner_starten(app.handle().clone());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -281,6 +286,11 @@ pub fn starten() {
             // ── U1 Excel-Exporte ──
             // ── U2 Zählerstand per Foto ──
             // ── U3 Beobachteter Ordner ──
+            befehle::ordner::ordner_ansicht,
+            befehle::ordner::ordner_einstellung_setzen,
+            befehle::ordner::ordner_waehlen,
+            befehle::ordner::ordner_jetzt_nachsehen,
+            befehle::ordner::ordner_vorhandene_uebernehmen,
             // ── U4 Kleinigkeiten ──
         ])
         .build(tauri::generate_context!())
@@ -324,6 +334,23 @@ fn paperless_starten(app: tauri::AppHandle) {
             };
             if befehle::paperless::regelmaessig_abholen(&programm) {
                 let _ = app.emit("paperless-abgeholt", ());
+            }
+        }
+    });
+}
+
+/// U3 · Beobachteter Ordner: sieht bei geöffnetem Haushalt regelmäßig nach neuen Dateien
+/// (Abstand: Einstellung, Standard 5 Minuten). Der Ordner wird ohne die Sperre des Haushalts
+/// gelesen; siehe befehle/ordner.rs. Kommt etwas Neues, erfährt es die Oberfläche.
+fn ordner_starten(app: tauri::AppHandle) {
+    std::thread::spawn(move || {
+        loop {
+            std::thread::sleep(ORDNER_PRUEFEN_ALLE);
+            let Some(programm) = app.try_state::<Programm>() else {
+                continue;
+            };
+            if befehle::ordner::regelmaessig_nachsehen(&programm) {
+                let _ = app.emit("ordner-abgeholt", ());
             }
         }
     });
