@@ -17,6 +17,17 @@ function zeile(page: Page, schluessel: string) {
   return page.locator(`[data-einstellung="${schluessel}"]`);
 }
 
+/** V6: Gruppen unter Berechnung sind aufklappbare Abschnitte; nur die erste ist anfangs offen. */
+async function gruppeAuf(page: Page, kennung: string) {
+  const knopf = page.locator(`[data-es-gruppe="${kennung}"] > .abschnitt__kopf > .abschnitt__knopf`);
+  if ((await knopf.getAttribute('aria-expanded')) !== 'true') await knopf.click();
+}
+
+async function anderswoAuf(page: Page) {
+  const knopf = page.getByRole('region', { name: 'An ihrem eigenen Ort eingestellt' }).locator('.abschnitt__knopf');
+  if ((await knopf.getAttribute('aria-expanded')) !== 'true') await knopf.click();
+}
+
 async function ohneUeberlauf(page: Page, was: string) {
   const masse = await page.evaluate(() => ({
     inhalt: document.documentElement.scrollWidth,
@@ -58,6 +69,7 @@ test.describe('Bildvergleich Einstellungen', () => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.setViewportSize({ width: 900, height: 900 });
     await oeffneReiter(page, 'berechnung');
+    await gruppeAuf(page, 'eingang');
     await zeile(page, 'aufgaben.auszug_fehlt_nach_tagen').click();
     await page.locator('[data-seitenpanel]').waitFor();
     await page.mouse.move(450, 5);
@@ -67,7 +79,7 @@ test.describe('Bildvergleich Einstellungen', () => {
 
 test('Berechnung: Gruppen, Klartext und „geändert“; Einstellungen anderer Bereiche nur als Sprung', async ({ page }) => {
   await oeffneReiter(page, 'berechnung');
-  await expect(page.locator('[data-gruppe] .karte__titel')).toHaveText([
+  await expect(page.locator('[data-es-gruppe] .abschnitt__titel')).toHaveText([
     'Plan und Vorschau',
     'Monatsabschluss',
     'Verträge und Wächter',
@@ -79,20 +91,110 @@ test('Berechnung: Gruppen, Klartext und „geändert“; Einstellungen anderer B
   await expect(zeile(page, 'rechnen.mindestreserve_cent')).toContainText('Mindestreserve');
   await expect(zeile(page, 'rechnen.mindestreserve_cent').locator('.es-zeile__text')).toHaveText('1.000,00 €');
   await expect(zeile(page, 'rechnen.gehaelter_prozent').locator('.es-zeile__text')).toHaveText('90 %');
+  // Zugeklappte Gruppen zeigen „geändert“ schon in der Kopfzeile; ihre Zeilen erst nach dem Aufklappen.
+  await expect(zeile(page, 'steuermappe.erinnern_ab_monat')).toHaveCount(0);
+  await expect(page.locator('[data-es-gruppe="bankabruf"]')).toContainText('1 von 4 geändert');
+  for (const kennung of ['steuern', 'eingang', 'bankabruf']) await gruppeAuf(page, kennung);
   await expect(zeile(page, 'steuermappe.erinnern_ab_monat').locator('.es-zeile__text')).toHaveText('Januar');
   await expect(zeile(page, 'aufgaben.auszug_fehlt_nach_tagen')).toContainText('geändert');
   await expect(zeile(page, 'aufgaben.auszug_fehlt_nach_tagen').locator('.es-zeile__text')).toHaveText('28 Tage');
   await expect(zeile(page, 'fints.tan_warten_minuten').locator('.es-zeile__text')).toHaveText('10 Minuten');
   await expect(zeile(page, 'rechnen.mindestreserve_cent')).not.toContainText('geändert');
-  await expect(page.locator('[data-gruppe="bankabruf"]')).toContainText('1 von 4 geändert');
+  await expect(page.locator('[data-es-gruppe="bankabruf"]')).toContainText('1 von 4 geändert');
 
   // Einstellungen mit eigenem Ort stehen hier nicht, nur der Sprung dorthin.
   await expect(zeile(page, 'ki.modell')).toHaveCount(0);
   await expect(zeile(page, 'fints.produktnummer')).toHaveCount(0);
   await expect(zeile(page, 'kalender.bundesland')).toHaveCount(0);
-  await page.locator('[data-ort="KI und Automatik › Paperless"]').click();
-  await expect(page.getByRole('heading', { level: 1, name: 'KI und Automatik' })).toBeVisible();
-  await expect(unterseite(page, 'Paperless')).toHaveAttribute('aria-current', 'page');
+  await anderswoAuf(page);
+  await expect(page.locator('[data-ort]')).toHaveText([
+    /^System › Haushalt/,
+    /^System › Kategorien und Regeln/,
+    /^System › Konten und Banken › Bankzugang im Konto/,
+    /^System › Daten und Sicherung/,
+    /^System › KI und Automatik/,
+    /^System › Anbindungen › KI/,
+    /^System › Anbindungen › Paperless/,
+    /^System › Anbindungen › Ordner/,
+    /^System › Anbindungen › Bank/,
+    /^Besitz › Nebenkosten/,
+  ]);
+  await page.locator('[data-ort="System › Anbindungen › Paperless"]').click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Anbindungen' })).toBeVisible();
+  await expect(unterseite(page, 'Anbindungen')).toHaveAttribute('aria-current', 'page');
+  // Der Abschnitt Paperless ist offen.
+  await expect(page.locator('[data-anbindung="paperless"] > .abschnitt__kopf > .abschnitt__knopf')).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  );
+});
+
+test('Sprünge aus „An ihrem eigenen Ort“ landen am richtigen Ort und Abschnitt', async ({ page }) => {
+  const ziele: [string, string, string | null][] = [
+    ['System › Anbindungen › Bank', 'Anbindungen', 'bank'],
+    ['System › Anbindungen › Ordner', 'Anbindungen', 'ordner'],
+    ['System › Anbindungen › KI', 'Anbindungen', 'ki'],
+    ['System › KI und Automatik', 'KI und Automatik', null],
+    ['System › Haushalt', 'Haushalt', null],
+    ['System › Daten und Sicherung', 'Daten und Sicherung', null],
+    ['System › Konten und Banken › Bankzugang im Konto', 'Konten und Banken', null],
+    ['System › Kategorien und Regeln', 'Kategorien und Regeln', null],
+    ['Besitz › Nebenkosten', 'Nebenkosten', null],
+  ];
+  for (const [ort, ueberschrift, abschnitt] of ziele) {
+    await oeffneReiter(page, 'berechnung');
+    await anderswoAuf(page);
+    await page.locator(`[data-ort="${ort}"]`).click();
+    await expect(page.getByRole('heading', { level: 1, name: ueberschrift }), ort).toBeVisible();
+    if (abschnitt) {
+      await expect(
+        page.locator(`[data-anbindung="${abschnitt}"] > .abschnitt__kopf > .abschnitt__knopf`),
+        ort,
+      ).toHaveAttribute('aria-expanded', 'true');
+    }
+  }
+});
+
+test('alte Adressen führen zum neuen Ort', async ({ page }) => {
+  const ziele: [string, string, string | null][] = [
+    ['ki&reiter=paperless', 'Anbindungen', 'paperless'],
+    ['ki&reiter=ordner', 'Anbindungen', 'ordner'],
+    ['ki&reiter=bank', 'Anbindungen', 'bank'],
+    ['ki&reiter=anbindung-und-kosten', 'Anbindungen', 'ki'],
+    ['ki&reiter=automatik-und-datenschutz', 'KI und Automatik', null],
+    ['ki&reiter=protokoll', 'KI und Automatik', null],
+    ['ki', 'KI und Automatik', null],
+    ['einstellungen', 'Konten und Banken', null],
+    ['sicherung', 'Daten und Sicherung', null],
+  ];
+  for (const [adresse, ueberschrift, abschnitt] of ziele) {
+    await oeffne(page, `zustand=offen&seite=${adresse}`);
+    await expect(page.getByRole('heading', { level: 1, name: ueberschrift }), adresse).toBeVisible();
+    await expect(unterseite(page, ueberschrift), adresse).toHaveAttribute('aria-current', 'page');
+    if (abschnitt) {
+      await expect(
+        page.locator(`[data-anbindung="${abschnitt}"] > .abschnitt__kopf > .abschnitt__knopf`),
+        adresse,
+      ).toHaveAttribute('aria-expanded', 'true');
+    }
+  }
+  // Protokoll: automatische Schritte und Protokoll der Aufträge sind offen.
+  await oeffne(page, 'zustand=offen&seite=ki&reiter=protokoll');
+  await expect(page.locator('table.ki-protokoll')).toBeVisible();
+  await expect(page.locator('[data-ki-schritte] table')).toBeVisible();
+  // Darstellung: öffnet den Dialog aus dem Haushaltsmenü.
+  await oeffne(page, 'zustand=offen&seite=einstellungen&reiter=darstellung');
+  await expect(page.locator('[data-darstellung-dialog]')).toBeVisible();
+});
+
+test('Paperless und Ordner sind über die Seitenleiste erreichbar', async ({ page }) => {
+  await oeffne(page, 'zustand=offen&seite=start');
+  await page.locator('[data-gruppe="system"]').click();
+  await unterseite(page, 'Anbindungen').click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Anbindungen' })).toBeVisible();
+  for (const abschnitt of ['ki', 'paperless', 'ordner', 'bank']) {
+    await expect(page.locator(`[data-anbindung="${abschnitt}"]`)).toBeVisible();
+  }
 });
 
 test('Berechnung: Seitenpanel prüft im Kern, speichert und stellt den Standard wieder her; Liste bleibt sichtbar', async ({
@@ -104,15 +206,16 @@ test('Berechnung: Seitenpanel prüft im Kern, speichert und stellt den Standard 
   const panel = page.locator('[data-seitenpanel]');
   await expect(panel.getByRole('heading', { name: 'Mindestreserve' })).toBeVisible();
   await expect(reserve).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.locator('[data-gruppe="plan"]')).toBeVisible();
+  await expect(page.locator('[data-es-gruppe="plan"]')).toBeVisible();
   await expect(panel).toContainText('Wird vom freien Betrag immer abgezogen.');
   await expect(panel.locator('[data-standard]')).toHaveText('1.000,00 €');
   const feld = panel.getByLabel('Mindestreserve');
   await expect(feld).toHaveValue('1.000,00');
   await expect(panel.getByText('€', { exact: true })).toBeVisible();
-  // Weiß und genau ein roter Knopf.
-  expect(await feld.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(255, 255, 255)');
+  // Feld getönt (nicht weiß) und genau ein roter Knopf – unten in der Fußleiste.
+  expect(await feld.evaluate((e) => getComputedStyle(e).backgroundColor)).not.toBe('rgb(255, 255, 255)');
   await expect(page.locator('.knopf--haupt:visible')).toHaveCount(1);
+  await expect(panel.locator('.dialog__fuss .knopf--haupt')).toHaveText('Speichern');
   await expect(panel.locator('.knopf--haupt')).toHaveText('Speichern');
   await expect(panel.getByRole('button', { name: 'Standard wiederherstellen (1.000,00 €)' })).toBeDisabled();
 
@@ -135,7 +238,9 @@ test('Berechnung: Seitenpanel prüft im Kern, speichert und stellt den Standard 
   await expect(reserve.locator('.es-zeile__text')).toHaveText('1.000,00 €');
   await expect(reserve).not.toContainText('geändert');
 
-  // Prozent außerhalb 0–100: Satz aus dem Kern.
+  // Prozent außerhalb 0–100: Satz aus dem Kern. (Erst den Dialog schließen – er liegt über der Liste.)
+  await page.keyboard.press('Escape');
+  await expect(reserve).toBeFocused();
   await zeile(page, 'rechnen.gehaelter_prozent').click();
   const prozent = panel.getByLabel('Erwartete Gehälter zählen mit');
   await prozent.fill('120');
@@ -179,6 +284,7 @@ test('Haushalt: Name, Personen (entfernen nur ohne Bezüge), Bundesland als Wahl
   await expect(page.locator('[data-person="2"]')).toContainText('Lena Beispiel');
 
   // Neue Person, doppelt geht nicht, dann entfernen mit Rückfrage mittig.
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Person hinzufügen' }).click();
   await panel.getByLabel('Name').fill('Tom');
   await panel.getByRole('button', { name: 'Hinzufügen' }).click();
@@ -196,11 +302,11 @@ test('Haushalt: Name, Personen (entfernen nur ohne Bezüge), Bundesland als Wahl
   await expect(page.getByText('Mia wurde entfernt.')).toBeVisible();
   await expect(page.locator('[data-person]')).toHaveCount(2);
 
-  // Name des Haushalts: auch in der Seitenleiste.
+  // Name des Haushalts: auch in der Kopfleiste.
   await page.getByLabel('Name des Haushalts').fill('Tom und Lena');
   await page.getByRole('button', { name: 'Namen speichern' }).click();
   await expect(page.getByText('Der Haushalt heißt jetzt „Tom und Lena“.')).toBeVisible();
-  await expect(page.getByRole('navigation', { name: 'Bereiche' })).toContainText('Tom und Lena');
+  await expect(page.locator('.kopfleiste')).toContainText('Tom und Lena');
 });
 
 test('Darstellung: gilt sofort, je PC gespeichert, Standard wie Windows', async ({ page }) => {
@@ -248,15 +354,19 @@ test('große Schrift und schmales Fenster: kein seitliches Überlaufen', async (
   await oeffneReiter(page, 'berechnung');
   await zeile(page, 'rechnen.mindestreserve_cent').click();
   await ohneUeberlauf(page, 'berechnung mit Panel');
+  await page.keyboard.press('Escape');
   for (const breite of [900, 1000, 1440]) {
     await page.setViewportSize({ width: breite, height: 800 });
     for (const seite of ['start', 'konten', 'plan']) {
       await oeffne(page, `zustand=offen&seite=${seite}`);
       await page.locator('.datenstand').waitFor();
       await ohneUeberlauf(page, `${seite} bei ${breite} px`);
-      // Die Seitenleiste passt ins Fenster (vh wächst mit zoom und wird zurückgerechnet).
-      const leiste = await page.locator('.leiste').boundingBox();
-      expect(leiste?.height ?? 0, `Seitenleiste bei ${breite} px`).toBeLessThanOrEqual(801);
+      // Die Seitenleiste passt ins Fenster (vh wächst mit zoom und wird zurückgerechnet). Unter 1000 px
+      // liegt sie nur auf ☰ über der Seite.
+      if (breite >= 1000) {
+        const leiste = await page.locator('.leiste').boundingBox();
+        expect(leiste?.height ?? 0, `Seitenleiste bei ${breite} px`).toBeLessThanOrEqual(801);
+      }
     }
   }
 });

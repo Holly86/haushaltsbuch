@@ -743,7 +743,7 @@ pub fn aufgaben_aktualisieren(h: &Haushalt, heute: Tag) -> Ergebnis<()> {
             art: ART_NICHT_ERREICHBAR,
             titel: &titel,
             text: &format!(
-                "{} Neue Dateien werden nachgeholt, sobald der Ordner wieder da ist. Bitte prüfen, ob das Laufwerk verbunden ist und der Ordner noch so heißt (KI und Automatik › Ordner).",
+                "{} Neue Dateien werden nachgeholt, sobald der Ordner wieder da ist. Bitte prüfen, ob das Laufwerk verbunden ist und der Ordner noch so heißt (System › Anbindungen › Ordner).",
                 stand.letzter_fehler
             ),
             wichtig: false,

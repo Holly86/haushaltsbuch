@@ -1,5 +1,10 @@
-// Bereich Einstellungen: je Reiter eine Seite. Haushalt, Berechnung und Darstellung (T1),
-// Konten und Banken (AP4), Kategorien und Regeln (AP3), Daten und Sicherung.
+// Gruppe System, Teile der Seite „einstellungen“: Haushalt und Berechnung (T1), Konten und Banken (AP4),
+// Kategorien und Regeln (AP3), Daten und Sicherung. Die Darstellung steht im Haushaltsmenü (Dialog);
+// die alte Adresse …&reiter=darstellung öffnet denselben Dialog über Haushalt.
+import { useState } from 'react';
+import { reiterAusAdresse } from '../bereiche';
+import { Darstellung } from '../einstellungen/Darstellung';
+import { Dialog } from '../teile/Dialog';
 import { useUnterseite } from '../unterseite';
 import { Berechnung } from '../einstellungen/Berechnung';
 import { Haushalt } from '../einstellungen/Haushalt';
@@ -38,8 +43,20 @@ export function Einstellungen({ onGeaendert }: Eigenschaften) {
     new URLSearchParams(window.location.search).get('seite') === 'sicherung' ? 'Daten und Sicherung' : undefined,
   );
 
+  const [darstellung, setDarstellung] = useState(() => reiterAusAdresse() === 'darstellung');
+
   return (
     <>
+      {darstellung && (
+        <Dialog
+          titel="Darstellung auf diesem PC"
+          breite="schmal"
+          onSchliessen={() => setDarstellung(false)}
+          merkmale={{ 'data-darstellung-dialog': '' }}
+        >
+          <Darstellung />
+        </Dialog>
+      )}
       {reiter === 'Haushalt' && <Haushalt onGeaendert={onGeaendert} />}
       {reiter === 'Konten und Banken' && <KontenUndBanken />}
       {reiter === 'Kategorien und Regeln' && <KategorienUndRegeln />}

@@ -1,27 +1,32 @@
-// P5 · KI und Automatik (docs/PLAN-SCHRITT-2.md). Nur dieses Arbeitspaket ändert diese Datei.
+// System › KI und Automatik und System › Anbindungen (V6). Zwei Teile einer Seite:
+// - „Automatik und Datenschutz“ (Seitenleiste: KI und Automatik): Schwellen, Schwärzen, Vorbereiten,
+//   automatische Schritte, Protokoll – je als aufklappbarer Abschnitt.
+// - „Anbindungen“: KI, Paperless, Ordner, Bank – je als aufklappbarer Abschnitt, Ändern im Dialog.
+// Alte Adressen (…&reiter=protokoll, anbindung-und-kosten, paperless, ordner, bank) führen über
+// `WEITERLEITUNGEN` (bereiche.ts) zum Teil und klappen den passenden Abschnitt auf.
 // Die Seite zeigt nur an: Jede Zahl und jeder Satz kommt fertig aus dem Kern (kern::ki::ansicht).
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { aufrufen, fehlertext } from '../api';
 import { useAnsicht } from '../ansicht';
+import { reiterAusAdresse } from '../bereiche';
+import { BankAnbindung } from '../bankabruf/Produktnummer';
+import '../einstellungen/einstellungen.css';
 import { Anbindung } from '../ki/Anbindung';
 import { Automatik } from '../ki/Automatik';
 import { kiZustandGeaendert } from '../ki/erklaerenZustand';
-import { Protokoll } from '../ki/Protokoll';
-import { Schritte } from '../ki/Schritte';
 import '../ki/ki.css';
-import { OrdnerEinstellungen, VERFUEGBAR as ORDNER_DA } from '../ordner/OrdnerEinstellungen';
-import { PaperlessEinstellungen, VERFUEGBAR as PAPERLESS_DA } from '../paperless/PaperlessEinstellungen';
+import { OrdnerEinstellungen } from '../ordner/OrdnerEinstellungen';
+import { PaperlessEinstellungen } from '../paperless/PaperlessEinstellungen';
+import { Abschnitt } from '../teile/Abschnitt';
 import { useUnterseite } from '../unterseite';
 import type { KiAnsicht } from '../vertrag/ki';
 
 /** Hat dieser Teil schon Inhalt? Erst auf true setzen, wenn er fertig ist. */
 export const VERFUEGBAR = true;
 
-// Schritt 3: Reiter Paperless (S4), sobald er Inhalt hat.
-const NAMEN = ['Automatik und Datenschutz', 'Anbindung und Kosten', 'Protokoll', ...(PAPERLESS_DA ? ['Paperless'] : []),
-  ...(ORDNER_DA ? ['Ordner'] : [])];
+const NAMEN = ['Automatik und Datenschutz', 'Anbindungen'];
 
-/** Was die Reiter gemeinsam brauchen: die Ansicht und ein Weg, sie zu ändern. */
+/** Was die Teile gemeinsam brauchen: die Ansicht und ein Weg, sie zu ändern. */
 export interface KiTeil {
   ansicht: KiAnsicht;
   /** Nichts ändern: nur zum Ansehen geöffnet oder gerade beschäftigt. */
@@ -30,11 +35,20 @@ export interface KiTeil {
   aendern: (arbeit: () => Promise<KiAnsicht>) => Promise<boolean>;
   /** Setzt eine Einstellung `ki.…`. */
   setzen: (schluessel: string, wert: string) => Promise<boolean>;
+  /** Fehler der letzten Änderung (für Dialoge, die ihn selbst zeigen). */
+  fehler: string | null;
 }
 
 export function Ki() {
-  const { daten, fehler, setzen: ansichtSetzen } = useAnsicht('ki_ansicht');
+  // Die Kennung aus der Adresse beim Öffnen: alte Teile (protokoll, paperless …) wählen den Abschnitt.
+  const [ziel] = useState(reiterAusAdresse);
   const [reiter] = useUnterseite(NAMEN);
+  return reiter === 'Anbindungen' ? <Anbindungen ziel={ziel} /> : <KiUndAutomatik ziel={ziel} />;
+}
+
+/** Ansicht der KI laden und ändern (für beide Teile). */
+function useKi() {
+  const { daten, fehler, setzen: ansichtSetzen } = useAnsicht('ki_ansicht');
   const [beschaeftigt, setBeschaeftigt] = useState(false);
   const [aenderFehler, setAenderFehler] = useState<string | null>(null);
 
@@ -57,48 +71,77 @@ export function Ki() {
   const setzen = (schluessel: string, wert: string) =>
     aendern(() => aufrufen('ki_einstellung_setzen', { schluessel, wert }));
 
+  const teil: KiTeil | null = daten
+    ? { ansicht: daten, gesperrt: beschaeftigt || daten.nur_lesen, aendern, setzen, fehler: aenderFehler }
+    : null;
+  return { teil, fehler, aenderFehler };
+}
+
+function Fehler({ text }: { text: string | null }) {
+  return text ? (
+    <div className="hinweis hinweis--fehler" role="alert">
+      {text}
+    </div>
+  ) : null;
+}
+
+function KiUndAutomatik({ ziel }: { ziel: string | null }) {
+  const { teil, fehler, aenderFehler } = useKi();
   return (
     <>
-      {fehler && (
-        <div className="hinweis hinweis--fehler" role="alert">
-          {fehler}
-        </div>
-      )}
-      {daten && (
-        <>
-          <div className="ki-kopf">
-            <p className="ki-kopf__text">{daten.hinweis}</p>
-            <span className="ki-kopf__kosten">
-              {daten.kosten.titel}:{' '}
-              <span className="zahl" data-kennzahl={daten.kosten.schluessel}>
-                {daten.kosten.betrag.text}
-              </span>{' '}
-              von <span className="zahl">{daten.anbindung.budget_text}</span>
-            </span>
-          </div>
-          {aenderFehler && (
-            <div className="hinweis hinweis--fehler" role="alert" style={{ marginBottom: 16 }}>
-              {aenderFehler}
-            </div>
-          )}
-          {(() => {
-            const teil: KiTeil = { ansicht: daten, gesperrt: beschaeftigt || daten.nur_lesen, aendern, setzen };
-            if (reiter === NAMEN[1]) return <Anbindung {...teil} />;
-            if (reiter === NAMEN[2])
-              return (
-                <>
-                  <Schritte {...teil} />
-                  <div style={{ marginTop: 16 }}>
-                    <Protokoll ansicht={daten} />
-                  </div>
-                </>
-              );
-            if (reiter === 'Paperless') return <PaperlessEinstellungen />;
-            if (reiter === 'Ordner') return <OrdnerEinstellungen />;
-            return <Automatik {...teil} />;
-          })()}
-        </>
-      )}
+      <Fehler text={fehler} />
+      <Fehler text={aenderFehler} />
+      {teil && <Automatik {...teil} ziel={ziel} />}
     </>
+  );
+}
+
+function Anbindungen({ ziel }: { ziel: string | null }) {
+  const { teil, fehler } = useKi();
+  // Ohne Ziel aus der Adresse ist die KI offen (sonst wie zuletzt gemerkt); mit Ziel genau dieses.
+  const mitZiel = ziel === 'paperless' || ziel === 'ordner' || ziel === 'bank';
+  const kiOffen = !mitZiel;
+  // Sprung zu einem Abschnitt weiter unten: dorthin rollen.
+  useEffect(() => {
+    if (!mitZiel) return;
+    const uhr = window.setTimeout(
+      () => document.querySelector(`[data-anbindung="${ziel}"]`)?.scrollIntoView({ block: 'start' }),
+      50,
+    );
+    return () => window.clearTimeout(uhr);
+  }, [mitZiel, ziel]);
+  return (
+    <div className="sy-stapel">
+      <Fehler text={fehler} />
+      <Abschnitt
+        titel="KI"
+        merken={mitZiel ? undefined : 'anbindungen.ki'}
+        offen={kiOffen}
+        status={
+          teil && (
+            <span className={`pille pille--${teil.ansicht.anbindung.ton}`} data-ki-zustand>
+              {teil.ansicht.anbindung.zustand}
+            </span>
+          )
+        }
+        kurz="Anbieter, Schlüssel, Budget und Kosten der KI"
+        rechts={
+          teil && (
+            <span className="klein">
+              {teil.ansicht.kosten.titel}:{' '}
+              <span className="zahl" data-kennzahl={teil.ansicht.kosten.schluessel}>
+                {teil.ansicht.kosten.betrag.text}
+              </span>
+            </span>
+          )
+        }
+        merkmale={{ 'aria-label': 'KI', 'data-anbindung': 'ki' }}
+      >
+        {teil && <Anbindung {...teil} />}
+      </Abschnitt>
+      <PaperlessEinstellungen offen={ziel === 'paperless'} />
+      <OrdnerEinstellungen offen={ziel === 'ordner'} />
+      <BankAnbindung offen={ziel === 'bank'} />
+    </div>
   );
 }

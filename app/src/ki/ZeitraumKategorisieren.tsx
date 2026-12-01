@@ -44,10 +44,8 @@ export function ZeitraumKategorisieren({ ansicht, gesperrt, aendern }: KiTeil) {
     });
 
   return (
-    <section className="karte" aria-label="Zeitraum kategorisieren" data-ki-zeitraum>
-      <div className="karte__kopf">
-        <h2 className="karte__titel">Zeitraum kategorisieren</h2>
-      </div>
+    <section className="ki-teil" aria-label="Zeitraum kategorisieren" data-ki-zeitraum>
+      <h3 className="ki-teil__titel">Zeitraum kategorisieren</h3>
       <div className="karte__inhalt ki-felder">
         <p className="klein">
           {ansicht.ohne_kategorie_text} Die Buchungen gehen gesammelt in einem Auftrag an die KI. Sie wählt nur aus Ihren

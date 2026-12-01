@@ -11,6 +11,20 @@ async function oeffneKi(page: Page, reiter?: string) {
   await page.locator('[data-kennzahl="ki_kosten_monat"]').first().waitFor();
 }
 
+/** Klappt einen Abschnitt auf (Kopfzeile mit Titel), falls er zu ist. */
+async function aufklappen(page: Page, titel: string) {
+  const knopf = page.locator('.abschnitt__knopf').filter({ has: page.locator('.abschnitt__titel', { hasText: new RegExp(`^${titel}$`) }) });
+  if ((await knopf.getAttribute('aria-expanded')) !== 'true') await knopf.click();
+}
+
+/** Öffnet unter Anbindungen › KI den Dialog hinter einem Knopf (z. B. „Ändern Anbieter“). */
+async function kiDialog(page: Page, knopf: RegExp) {
+  await page.getByRole('region', { name: 'KI', exact: true }).getByRole('button', { name: knopf }).click();
+  const dialog = page.locator('dialog[open]');
+  await dialog.waitFor();
+  return dialog;
+}
+
 async function ohneUeberlauf(page: Page, was: string) {
   const masse = await page.evaluate(() => ({
     inhalt: document.documentElement.scrollWidth,
@@ -28,6 +42,7 @@ test.describe('Bildvergleich KI und Automatik', () => {
 
   test('ki-schwaerzen', async ({ page }) => {
     await oeffneKi(page);
+    await aufklappen(page, 'Bevor etwas an die KI geht');
     await page.getByRole('button', { name: 'Liste bearbeiten und ausprobieren' }).click();
     await page.locator('[data-seitenpanel]').waitFor();
     await page.mouse.move(400, 895);
@@ -37,21 +52,21 @@ test.describe('Bildvergleich KI und Automatik', () => {
 
 test('Schwellen: Voreinstellung und einzelne Aktion', async ({ page }) => {
   await oeffneKi(page);
-  await expect(page.getByRole('button', { name: 'ausgewogen' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'ausgewogen', exact: true })).toHaveAttribute('aria-pressed', 'true');
   const kategorie = page.getByLabel('Einstellung für Kategorie vergeben');
   const steuer = page.getByLabel('Einstellung für Betriebsausgabe (EÜR)');
   await expect(kategorie).toHaveValue('automatisch:90');
   await expect(steuer).toHaveValue('automatisch:95');
   await expect(page.getByLabel('Einstellung für Nebenkostenabrechnung bewerten')).toHaveValue('fragen');
 
-  await page.getByRole('button', { name: 'vorsichtig' }).click();
+  await page.getByRole('button', { name: 'vorsichtig', exact: true }).click();
   await expect(kategorie).toHaveValue('automatisch:97');
   await expect(steuer).toHaveValue('fragen');
 
   // Eine Aktion abweichend einstellen: Dann gilt keine Voreinstellung mehr als gewählt.
   await kategorie.selectOption('aus');
   await expect(kategorie).toHaveValue('aus');
-  await expect(page.getByRole('button', { name: 'vorsichtig' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByRole('button', { name: 'vorsichtig', exact: true })).toHaveAttribute('aria-pressed', 'false');
 
   // Statistik des Beispielhaushalts steht in der Zeile.
   const zeile = page.locator('tr[data-aktion="kategorie"]');
@@ -61,6 +76,7 @@ test('Schwellen: Voreinstellung und einzelne Aktion', async ({ page }) => {
 
 test('Schwärzen: Probe zeigt Platzhalter, Nachprüfung warnt bei anderer Schreibweise', async ({ page }) => {
   await oeffneKi(page);
+  await aufklappen(page, 'Bevor etwas an die KI geht');
   await page.getByRole('button', { name: 'Liste bearbeiten und ausprobieren' }).click();
   const probe = page.getByLabel('So würde gesendet', { exact: true });
   await expect(probe).toContainText('[Person 1]');
@@ -83,30 +99,43 @@ test('Schwärzen: Probe zeigt Platzhalter, Nachprüfung warnt bei anderer Schrei
 
 test('Anbindung: Der Schlüssel wird eingetragen, aber nie angezeigt', async ({ page }) => {
   await oeffneKi(page, 'anbindung-und-kosten');
+  // Alte Adresse führt zu Anbindungen, Abschnitt KI offen.
+  await expect(page.getByRole('heading', { level: 1, name: 'Anbindungen' })).toBeVisible();
   await expect(page.locator('[data-ki-zustand]')).toHaveText('aus');
   await expect(page.locator('[data-ki-schluessel]')).toHaveText('nicht eingetragen');
 
-  const feld = page.getByLabel('Schlüssel', { exact: true });
+  // Schlüssel im Dialog: Feld verdeckt, danach nur „eingetragen“.
+  let dialog = await kiDialog(page, /^Eintragen Schlüssel/);
+  const feld = dialog.getByLabel('Schlüssel', { exact: true });
   await expect(feld).toHaveAttribute('type', 'password');
   await feld.fill(AUSGEDACHT);
-  await page.getByRole('button', { name: 'Eintragen' }).click();
+  await dialog.locator('.knopf--haupt').click();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
   await expect(page.locator('[data-ki-schluessel]')).toHaveText('eingetragen');
-  await expect(feld).toHaveValue('');
   expect(await page.content()).not.toContain(AUSGEDACHT);
 
-  await page.getByLabel('Modell').fill('beispielmodell');
-  await page.getByRole('button', { name: 'Speichern' }).first().click();
+  dialog = await kiDialog(page, /^Ändern Anbieter/);
+  await dialog.getByLabel('Modell').fill('beispielmodell');
+  await dialog.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await expect(page.locator('[data-ki-anbieter]')).toContainText('Modell: beispielmodell');
   await page.getByLabel('KI verwenden').selectOption('ja');
   await expect(page.locator('[data-ki-zustand]')).toHaveText('bereit');
 
-  // Eine unverschlüsselte fremde Adresse wird abgelehnt.
-  await page.getByLabel('Adresse des Anbieters').fill('http://fremd.example/v1');
-  await page.getByRole('button', { name: 'Speichern' }).first().click();
-  await expect(page.getByRole('alert')).toContainText('https://');
+  // Eine unverschlüsselte fremde Adresse wird abgelehnt – der Satz steht im Dialog.
+  dialog = await kiDialog(page, /^Ändern Anbieter/);
+  await dialog.getByLabel('Adresse des Anbieters').fill('http://fremd.example/v1');
+  await dialog.getByRole('button', { name: 'Speichern' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('https://');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
 
   // In der Vorschau wird nichts gesendet.
   await page.getByRole('button', { name: 'Verbindung testen' }).click();
   await expect(page.locator('[data-ki-test]')).toContainText('nichts gesendet');
+  // „Zeitraum kategorisieren“ steht unter KI und Automatik › Mit der KI vorbereiten.
+  await page.getByRole('navigation', { name: 'Bereiche' }).getByRole('button', { name: 'KI und Automatik', exact: true }).click();
+  await aufklappen(page, 'Mit der KI vorbereiten');
   await page.getByRole('button', { name: 'Jetzt kategorisieren' }).click();
   await expect(page.locator('[data-ki-lauf]')).toContainText('nichts gesendet');
 });
@@ -118,11 +147,18 @@ test('Kosten des Monats: überall dieselbe Zahl, mit Rechenweg', async ({ page }
   expect(new Set(kosten).size).toBe(1);
   expect(kosten[0]).toBe('2,14 €');
   await expect(page.getByLabel('Budget und Verbrauch')).toContainText('von 8,00 € Monatsbudget');
-  await expect(page.getByLabel('Monatsbudget')).toHaveValue('8,00 €');
+  const dialog = await kiDialog(page, /^Ändern Monatsbudget/);
+  await expect(dialog.getByLabel('Monatsbudget')).toHaveValue('8,00 €');
+  await page.keyboard.press('Escape');
+  // Auf KI und Automatik steht dieselbe Zahl oben in der Zeile.
+  await oeffneKi(page);
+  expect((await kennzahlen(page))['ki_kosten_monat']).toEqual(['2,14 €']);
 });
 
 test('Protokoll zeigt Aufträge ohne Inhalte', async ({ page }) => {
+  // Alte Adresse „protokoll“: KI und Automatik, Schritte und Protokoll aufgeklappt.
   await oeffneKi(page, 'protokoll');
+  await expect(page.getByRole('heading', { level: 1, name: 'KI und Automatik' })).toBeVisible();
   const tabelle = page.locator('table.ki-protokoll');
   await expect(tabelle.locator('tbody tr').first()).toContainText('Kategorie vergeben');
   await expect(tabelle).toContainText('Nicht gesendet');
@@ -132,15 +168,16 @@ test('Protokoll zeigt Aufträge ohne Inhalte', async ({ page }) => {
 
 test('Nur ansehen: nichts lässt sich ändern', async ({ page }) => {
   await oeffneSeite(page, 'ki&nurlesen=1');
+  await aufklappen(page, 'Bevor etwas an die KI geht');
   await expect(page.getByLabel('Einstellung für Kategorie vergeben')).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'mutig' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'mutig', exact: true })).toBeDisabled();
   await expect(page.getByRole('radio', { name: /Anhalten/ })).toBeDisabled();
 });
 
 test('Dunkel und schmal: alle Reiter ohne seitliches Überlaufen', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.setViewportSize({ width: 900, height: 900 });
-  for (const reiter of ['automatik-und-datenschutz', 'anbindung-und-kosten', 'protokoll']) {
+  for (const reiter of ['automatik-und-datenschutz', 'anbindungen', 'protokoll', 'paperless', 'ordner', 'bank']) {
     await oeffneKi(page, reiter);
     await ohneUeberlauf(page, reiter);
   }
@@ -148,6 +185,9 @@ test('Dunkel und schmal: alle Reiter ohne seitliches Überlaufen', async ({ page
 
 test('S5: alle Aktionen angeschlossen; „Offenes vorbereiten“ ehrlich bei ausgeschalteter KI', async ({ page }) => {
   await oeffneKi(page);
+  // Zugeklappt sagt die Kurzzeile schon, was offen ist und dass die KI aus ist.
+  await expect(page.getByRole('region', { name: 'Mit der KI vorbereiten' })).toContainText('Die KI ist aus');
+  await aufklappen(page, 'Mit der KI vorbereiten');
   await expect(page.getByText('noch ohne Wirkung – folgt')).toHaveCount(0);
   await expect(page.locator('[data-aktion]')).toHaveCount(10);
   const karte = page.getByRole('region', { name: 'Offenes mit der KI vorbereiten' });
@@ -160,11 +200,15 @@ test('S5: alle Aktionen angeschlossen; „Offenes vorbereiten“ ehrlich bei aus
 
 /** Schaltet die KI in der Vorschau ein (es wird trotzdem nie etwas gesendet). */
 async function kiEinschalten(page: Page) {
-  await oeffneKi(page, 'anbindung-und-kosten');
-  await page.getByLabel('Schlüssel', { exact: true }).fill(AUSGEDACHT);
-  await page.getByRole('button', { name: 'Eintragen' }).click();
-  await page.getByLabel('Modell').fill('beispielmodell');
-  await page.getByRole('button', { name: 'Speichern' }).first().click();
+  await oeffneKi(page, 'anbindungen');
+  let dialog = await kiDialog(page, /^Eintragen Schlüssel/);
+  await dialog.getByLabel('Schlüssel', { exact: true }).fill(AUSGEDACHT);
+  await dialog.locator('.knopf--haupt').click();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  dialog = await kiDialog(page, /^Ändern Anbieter/);
+  await dialog.getByLabel('Modell').fill('beispielmodell');
+  await dialog.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
   await page.getByLabel('KI verwenden').selectOption('ja');
   await expect(page.locator('[data-ki-zustand]')).toHaveText('bereit');
 }
@@ -189,6 +233,8 @@ test.describe('Bildvergleich T3', () => {
 
   test('ki-zeitraum', async ({ page }) => {
     await kiEinschalten(page);
+    await page.getByRole('navigation', { name: 'Bereiche' }).getByRole('button', { name: 'KI und Automatik', exact: true }).click();
+    await aufklappen(page, 'Mit der KI vorbereiten');
     const karte = page.locator('[data-ki-zeitraum]');
     await expect(karte.locator('[data-ki-schaetzung]')).toContainText('Geschätzte Kosten');
     await page.mouse.move(700, 5);
@@ -197,7 +243,7 @@ test.describe('Bildvergleich T3', () => {
 });
 
 test('T3: Ohne KI gibt es keinen Knopf „Erklären“ – der Rechenweg bleibt wie bisher', async ({ page }) => {
-  await oeffneKi(page, 'anbindung-und-kosten');
+  await oeffneKi(page, 'anbindungen');
   await expect(page.locator('ul.rechenweg').first()).toBeVisible();
   await expect(page.locator('[data-ki-erklaeren]')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Erklären' })).toHaveCount(0);
@@ -249,7 +295,8 @@ test('T3: Protokoll – Zurücknehmen mit Rückfrage in der Mitte, Gründe, Korr
 });
 
 test('T3: Zeitraum kategorisieren – Schätzung vorher, ehrlich bei ausgeschalteter KI', async ({ page }) => {
-  await oeffneKi(page, 'anbindung-und-kosten');
+  await oeffneKi(page);
+  await aufklappen(page, 'Mit der KI vorbereiten');
   const karte = page.locator('[data-ki-zeitraum]');
   await expect(karte.locator('[data-ki-schaetzung]')).toContainText('Die KI ist aus');
   await expect(karte.getByRole('button', { name: 'Jetzt kategorisieren' })).toBeDisabled();

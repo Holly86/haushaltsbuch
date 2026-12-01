@@ -1,6 +1,7 @@
-// T5 · Einstellungen › Daten und Sicherung: Abschnitt „Programmversion und Neuigkeiten“.
+// T5 · System › Daten und Sicherung: Abschnitt „Programmversion und Neuigkeiten“ (V6: aufklappbar).
 // Version und Liste kommen aus dem Kern (eingebettet aus docs/WAS-IST-NEU.md).
 import { useState } from 'react';
+import { Abschnitt } from '../teile/Abschnitt';
 import type { VersionAnzeige } from '../vertrag/notfall';
 import './notfall.css';
 
@@ -10,11 +11,14 @@ export function Programmversion({ version }: { version: VersionAnzeige }) {
   const sichtbar = alle ? version.neuigkeiten : neueste ? [neueste] : [];
 
   return (
-    <section className="karte" aria-label="Programmversion und Neuigkeiten" data-programmversion>
-      <div className="karte__kopf">
-        <h2 className="karte__titel">Programmversion und Neuigkeiten</h2>
-      </div>
-      <div className="karte__inhalt" style={{ paddingTop: 0 }}>
+    <Abschnitt
+      titel="Programmversion und Neuigkeiten"
+      merken="sicherung.programmversion"
+      rechts={<span className="klein">{version.programm}</span>}
+      kurz={version.datenstand}
+      merkmale={{ 'aria-label': 'Programmversion und Neuigkeiten', 'data-programmversion': '' }}
+    >
+      <div className="karte__inhalt">
         <p style={{ margin: 0 }}>
           <strong data-version>{version.programm}</strong>
         </p>
@@ -42,6 +46,6 @@ export function Programmversion({ version }: { version: VersionAnzeige }) {
           </button>
         </div>
       )}
-    </section>
+    </Abschnitt>
   );
 }

@@ -5,6 +5,7 @@ import { aufrufen } from '../api';
 import { datenGeaendert } from '../ansicht';
 import { Rueckfrage } from '../plan/Rueckfrage';
 import type { KiTeil } from '../seiten/Ki';
+import { Abschnitt } from '../teile/Abschnitt';
 import type { KiMeldung, KiSchrittZeile } from '../vertrag/ki';
 import { KorrekturPanel } from './KorrekturPanel';
 import './schritte.css';
@@ -12,7 +13,7 @@ import './schritte.css';
 /** Wählbare Zeiträume (Einstellung `ki.schritte_tage`, geprüft im Kern). */
 const TAGE = ['30', '90', '180', '365'];
 
-export function Schritte({ ansicht, gesperrt, aendern, setzen }: KiTeil) {
+export function Schritte({ ansicht, gesperrt, aendern, setzen, offen = false }: KiTeil & { offen?: boolean }) {
   const s = ansicht.schritte;
   const [frage, setFrage] = useState<KiSchrittZeile | null>(null);
   const [panel, setPanel] = useState<KiSchrittZeile | null>(null);
@@ -29,12 +30,19 @@ export function Schritte({ ansicht, gesperrt, aendern, setzen }: KiTeil) {
     });
 
   return (
-    <section className="karte" aria-label="Automatische Schritte" data-ki-schritte>
-      <div className="karte__kopf">
-        <h2 className="karte__titel">Automatische Schritte</h2>
-        <div className="ki-zeile">
-          {s.offen > 0 && <span className="pille pille--neutral">{s.offen} zurücknehmbar</span>}
-          <select
+    <Abschnitt
+      titel="Automatische Schritte"
+      merken={offen ? undefined : 'ki.schritte'}
+      offen={offen}
+      status={s.offen > 0 && <span className="pille pille--neutral">{s.offen} zurücknehmbar</span>}
+      kurz="Was KI, Regeln und Automatik von selbst getan haben – mit „Zurücknehmen“"
+      merkmale={{ 'aria-label': 'Automatische Schritte', 'data-ki-schritte': '' }}
+    >
+      <div className="karte__inhalt ki-schritte__kopf">
+        <p className="klein leise">
+          {s.hinweis}
+        </p>
+        <select
             className="auswahl"
             aria-label="Zeitraum des Protokolls"
             value={TAGE.includes(s.tage) ? s.tage : ''}
@@ -47,10 +55,8 @@ export function Schritte({ ansicht, gesperrt, aendern, setzen }: KiTeil) {
                 letzte {t} Tage
               </option>
             ))}
-          </select>
-        </div>
+        </select>
       </div>
-      <p className="karte__inhalt klein leise ki-schritte__hinweis">{s.hinweis}</p>
       {meldung && (
         <div className="karte__inhalt" style={{ paddingTop: 0 }}>
           <div className={`hinweis hinweis--${meldung.ton}`} role="status" data-ki-schritt-meldung>
@@ -121,6 +127,6 @@ export function Schritte({ ansicht, gesperrt, aendern, setzen }: KiTeil) {
           onSchliessen={() => setPanel(null)}
         />
       )}
-    </section>
+    </Abschnitt>
   );
 }

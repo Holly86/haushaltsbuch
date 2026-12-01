@@ -1,5 +1,6 @@
-// T1 · Einstellungen › Darstellung: Thema und Schriftgröße. Gilt sofort und nur auf diesem PC
-// (nicht in der Haushaltsdatei), siehe darstellung.ts.
+// T1 · Darstellung: Thema und Schriftgröße. Gilt sofort und nur auf diesem PC (nicht in der
+// Haushaltsdatei), siehe darstellungWahl.ts. V6: steht im Haushaltsmenü als Dialog – darum ohne
+// eigene Karte und Spalten; der Dialog bringt Titel und Rahmen mit.
 import { useState } from 'react';
 import '../aufgaben/aufgaben.css';
 import {
@@ -25,14 +26,7 @@ export function Darstellung() {
   const schrift = SCHRIFTEN.find((s) => s.wert === wahl.schrift) ?? SCHRIFTEN[0];
 
   return (
-    <div className="spalten">
-      <section className="karte spalten__breit es-darstellung" aria-labelledby="es-darstellung">
-        <div className="karte__kopf">
-          <h2 id="es-darstellung" className="karte__titel">
-            Darstellung auf diesem PC
-          </h2>
-        </div>
-        <div className="karte__inhalt es-panel">
+    <div className="karte__inhalt es-panel es-darstellung">
           <fieldset className="umschalter" data-darstellung="thema">
             <legend>Farben</legend>
             <div className="umschalter__flaeche">
@@ -76,8 +70,7 @@ export function Darstellung() {
               Die Wahl gilt jetzt, ließ sich auf diesem PC aber nicht merken. Beim nächsten Start gilt wieder der Standard.
             </div>
           )}
-        </div>
-        <div className="knopfreihe">
+        <div className="es-darstellung__fuss">
           <button
             type="button"
             className="knopf"
@@ -90,7 +83,6 @@ export function Darstellung() {
             Gilt sofort und nur auf diesem PC. Die Haushaltsdatei bleibt unverändert – ein anderer PC darf anders aussehen.
           </span>
         </div>
-      </section>
     </div>
   );
 }

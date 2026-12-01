@@ -1,8 +1,12 @@
 //! Wo steht welche Einstellung? Jede Einstellung hat genau einen Ort.
 //!
 //! Was einen eigenen Bereich mit eigener Eingabe hat (KI, Paperless, Bankzugang, Sicherung,
-//! Kategorien, Nebenkosten), bleibt dort. Alle übrigen stehen unter Einstellungen › Berechnung,
+//! Kategorien, Nebenkosten), bleibt dort. Alle übrigen stehen unter System › Berechnung,
 //! gruppiert nach Bereich. Festgelegt wird das hier – nicht in der Oberfläche.
+//!
+//! V6 (Oberfläche nach KITTEN): Die Texte nennen den Weg in der Seitenleiste (Gruppe › Seite ›
+//! Abschnitt). Die Sprungziele behalten ihre Kennungen; alte Kennungen wie `paperless`, `ordner`
+//! oder `bank` leitet die Oberfläche zum richtigen Teil weiter und klappt den Abschnitt auf.
 //!
 //! Neue Einstellungen: Präfix (oder ganzen Schlüssel) in [`ORTE`] eintragen. Der Test
 //! `jede_einstellung_hat_genau_einen_ort` schlägt sonst fehl.
@@ -71,15 +75,20 @@ pub enum Ort {
     Haushalt,
     /// Einstellungen › Kategorien und Regeln (Karte „Automatik“).
     KategorienUndRegeln,
-    /// Einstellungen › Konten und Banken › Bankzugang im Konto (FinTS, PSD2).
+    /// System › Konten und Banken › Bankzugang im Konto (PSD2-Dienst).
     Bankzugang,
+    /// System › Anbindungen › Bank: Grundeinstellung für alle Konten (FinTS-Produktnummer).
+    Bank,
     /// Einstellungen › Daten und Sicherung.
     DatenUndSicherung,
-    /// KI und Automatik.
+    /// System › KI und Automatik (Schwellen, Schwärzen, Protokoll).
     Ki,
-    /// KI und Automatik › Paperless.
+    /// System › Anbindungen › KI (Anbieter, Schlüssel, Wartezeit, Budget). Gleiche Kennung wie
+    /// [`Ort::Ki`], damit „an ihrem Ort ändern“ für beide dieselben Prüfungen der KI nimmt.
+    KiAnbindung,
+    /// System › Anbindungen › Paperless.
     Paperless,
-    /// KI und Automatik › Ordner (U3: beobachteter Ordner).
+    /// System › Anbindungen › Ordner (U3: beobachteter Ordner).
     Ordner,
     /// Besitz › Nebenkosten.
     Nebenkosten,
@@ -92,10 +101,18 @@ pub const ORTE: &[(&str, Ort)] = &[
     ("sicherung.", Ort::DatenUndSicherung),
     ("notfall.", Ort::DatenUndSicherung),
     ("ki.", Ort::Ki),
+    ("ki.aktiv", Ort::KiAnbindung),
+    ("ki.adresse", Ort::KiAnbindung),
+    ("ki.modell", Ort::KiAnbindung),
+    ("ki.schluessel", Ort::KiAnbindung),
+    ("ki.zeitlimit_sekunden", Ort::KiAnbindung),
+    ("ki.monatsbudget_cent", Ort::KiAnbindung),
+    ("ki.preis_eingabe_cent_je_million", Ort::KiAnbindung),
+    ("ki.preis_ausgabe_cent_je_million", Ort::KiAnbindung),
     ("paperless.", Ort::Paperless),
     ("ordner.", Ort::Ordner),
     ("psd2.", Ort::Bankzugang),
-    ("fints.produktnummer", Ort::Bankzugang),
+    ("fints.produktnummer", Ort::Bank),
     ("kategorien.", Ort::KategorienUndRegeln),
     ("nebenkosten.", Ort::Nebenkosten),
     ("kalender.bundesland", Ort::Haushalt),
@@ -140,17 +157,19 @@ pub fn ort(schluessel: &str) -> Ort {
 }
 
 impl Ort {
-    /// Klartext mit Weg, z. B. „KI und Automatik › Paperless“.
+    /// Klartext mit Weg in der Seitenleiste, z. B. „System › Anbindungen › Paperless“.
     pub fn text(self) -> String {
         match self {
-            Ort::Berechnung(g) => format!("Einstellungen › Berechnung › {}", g.titel()),
-            Ort::Haushalt => "Einstellungen › Haushalt".into(),
-            Ort::KategorienUndRegeln => "Einstellungen › Kategorien und Regeln".into(),
-            Ort::Bankzugang => "Einstellungen › Konten und Banken › Bankzugang im Konto".into(),
-            Ort::DatenUndSicherung => "Einstellungen › Daten und Sicherung".into(),
-            Ort::Ki => "KI und Automatik".into(),
-            Ort::Paperless => "KI und Automatik › Paperless".into(),
-            Ort::Ordner => "KI und Automatik › Ordner".into(),
+            Ort::Berechnung(g) => format!("System › Berechnung › {}", g.titel()),
+            Ort::Haushalt => "System › Haushalt".into(),
+            Ort::KategorienUndRegeln => "System › Kategorien und Regeln".into(),
+            Ort::Bankzugang => "System › Konten und Banken › Bankzugang im Konto".into(),
+            Ort::Bank => "System › Anbindungen › Bank".into(),
+            Ort::DatenUndSicherung => "System › Daten und Sicherung".into(),
+            Ort::Ki => "System › KI und Automatik".into(),
+            Ort::KiAnbindung => "System › Anbindungen › KI".into(),
+            Ort::Paperless => "System › Anbindungen › Paperless".into(),
+            Ort::Ordner => "System › Anbindungen › Ordner".into(),
             Ort::Nebenkosten => "Besitz › Nebenkosten".into(),
         }
     }
@@ -162,8 +181,10 @@ impl Ort {
             Ort::Haushalt => ("einstellungen", Some("haushalt")),
             Ort::KategorienUndRegeln => ("einstellungen", Some("kategorien-und-regeln")),
             Ort::Bankzugang => ("einstellungen", Some("konten-und-banken")),
+            Ort::Bank => ("ki", Some("bank")),
             Ort::DatenUndSicherung => ("einstellungen", Some("daten-und-sicherung")),
-            Ort::Ki => ("ki", None),
+            Ort::Ki => ("ki", Some("automatik-und-datenschutz")),
+            Ort::KiAnbindung => ("ki", Some("anbindungen")),
             Ort::Paperless => ("ki", Some("paperless")),
             Ort::Ordner => ("ki", Some("ordner")),
             Ort::Nebenkosten => ("besitz", Some("nebenkosten")),
@@ -178,8 +199,9 @@ impl Ort {
             Ort::Haushalt => "haushalt",
             Ort::KategorienUndRegeln => "kategorien-und-regeln",
             Ort::Bankzugang => "bankzugang",
+            Ort::Bank => "bank",
             Ort::DatenUndSicherung => "daten-und-sicherung",
-            Ort::Ki => "ki",
+            Ort::Ki | Ort::KiAnbindung => "ki",
             Ort::Paperless => "paperless",
             Ort::Ordner => "ordner",
             Ort::Nebenkosten => "nebenkosten",
@@ -239,9 +261,10 @@ mod tests {
 
     #[test]
     fn beispiele_fuer_orte() {
-        assert_eq!(ort("ki.modell"), Ort::Ki);
+        assert_eq!(ort("ki.modell"), Ort::KiAnbindung);
+        assert_eq!(ort("ki.voreinstellung"), Ort::Ki);
         assert_eq!(ort("paperless.adresse"), Ort::Paperless);
-        assert_eq!(ort("fints.produktnummer"), Ort::Bankzugang);
+        assert_eq!(ort("fints.produktnummer"), Ort::Bank);
         assert_eq!(
             ort("fints.ueberlappung_tage"),
             Ort::Berechnung(Gruppe::Bankabruf)
@@ -254,6 +277,8 @@ mod tests {
             Ort::Berechnung(Gruppe::PlanUndVorschau)
         );
         assert_eq!(ort("gibt.es.nicht"), Ort::Berechnung(Gruppe::Weitere));
-        assert_eq!(Ort::Paperless.text(), "KI und Automatik › Paperless");
+        assert_eq!(Ort::Paperless.text(), "System › Anbindungen › Paperless");
+        assert_eq!(Ort::Paperless.sprung(), ("ki", Some("paperless")));
+        assert_eq!(Ort::Bank.sprung(), ("ki", Some("bank")));
     }
 }

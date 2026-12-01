@@ -1,8 +1,12 @@
-// AP3 · Einstellungen › Kategorien und Regeln (docs/PLAN-SCHRITT-1.md). Nur dieses Arbeitspaket ändert diese Datei.
+// AP3 · System › Kategorien und Regeln (V6: Abschnitte, Automatik-Einstellungen im Dialog).
 import { useCallback, useState } from 'react';
 import { datenGeaendert, useAnsicht } from '../ansicht';
 import { aufrufen, fehlertext } from '../api';
 import '../buchungen/buchungen.css';
+import { Angabe, FormDialog } from '../einstellungen/FormDialog';
+import '../einstellungen/einstellungen.css';
+import { Abschnitt } from '../teile/Abschnitt';
+import { Hilfe } from '../teile/Hilfe';
 import { KategoriePanel } from '../buchungen/KategoriePanel';
 import { RegelPanel } from '../buchungen/RegelPanel';
 import type { Aenderung, KategorienAnsicht } from '../vertrag/buchungen';
@@ -47,8 +51,11 @@ export function KategorienUndRegeln() {
       )}
       {daten && (
         <>
-          <div className="bu-einleitung">
-            <p>{daten.erklaerung}</p>
+          <div className="sy-kopfzeile">
+            <p className="klein leise">
+              Regeln ordnen neue Buchungen automatisch zu.{' '}
+              <Hilfe titel="Wie Regeln wirken">{daten.erklaerung}</Hilfe>
+            </p>
             <button type="button" className="knopf knopf--dunkel" onClick={() => setPanel({ art: 'neue_regel' })}>
               + Regel anlegen
             </button>
@@ -61,9 +68,12 @@ export function KategorienUndRegeln() {
 
           <div className="spalten">
             <div className="spalten__breit">
-              <section className="karte" aria-label="Kategorien">
-                <div className="karte__kopf">
-                  <h2 className="karte__titel">Kategorien</h2>
+              <Abschnitt
+                titel="Kategorien"
+                merken="kategorien.kategorien"
+                offen
+                kurz="Hauptkategorien mit ihren Unterkategorien"
+                aktionen={
                   <button
                     type="button"
                     className="knopf knopf--klein"
@@ -71,43 +81,50 @@ export function KategorienUndRegeln() {
                   >
                     + Kategorie
                   </button>
-                </div>
+                }
+                merkmale={{ 'aria-label': 'Kategorien' }}
+              >
+                <p className="karte__inhalt karte__hinweis sy-zeilenhinweis">Zeile anklicken öffnet die Kategorie.</p>
                 <div>
                   {daten.kategorien.map((k) => (
                     <button
                       key={k.id}
                       type="button"
-                      className={`bu-kat-zeile${k.aktiv ? '' : ' bu-ausgeblendet'}`}
+                      className={`bu-kat-zeile sy-kat${k.aktiv ? '' : ' bu-ausgeblendet'}`}
                       data-kategorie-zeile={k.id}
                       aria-expanded={panel?.art === 'kategorie' && panel.id === k.id}
+                      aria-haspopup="dialog"
                       onClick={() => setPanel({ art: 'kategorie', id: k.id })}
                     >
-                      <span>
+                      <span className="sy-kat__text">
                         <span className="bu-kat-zeile__name">{k.name}</span>
                         {!k.aktiv && <span className="leise"> · ausgeblendet</span>}
+                        {k.unter.length > 0 && (
+                          <span className="sy-kat__unter">
+                            {k.unter.map((u) => u.name + (u.aktiv ? '' : ' (ausgeblendet)')).join(' · ')}
+                          </span>
+                        )}
                       </span>
-                      <span className="reihe">
+                      <span className="reihe sy-kat__rechts">
                         <span className="leise klein">{k.buchungen_text}</span>
                         <span className={`pille ${k.richtung_text === 'Einnahme' ? 'pille--gut' : 'pille--neutral'}`}>
                           {k.richtung_text}
                         </span>
                       </span>
-                      {k.unter.length > 0 && (
-                        <span className="bu-kat-zeile__unter">
-                          {k.unter.map((u) => u.name + (u.aktiv ? '' : ' (ausgeblendet)')).join(' · ')}
-                        </span>
-                      )}
                     </button>
                   ))}
                 </div>
-              </section>
+              </Abschnitt>
             </div>
 
-            <div className="spalten__schmal">
-              <section className="karte" aria-label="Regeln">
-                <div className="karte__kopf">
-                  <h2 className="karte__titel">Regeln</h2>
-                </div>
+            <div className="spalten__schmal sy-stapel">
+              <Abschnitt
+                titel="Regeln"
+                merken="kategorien.regeln"
+                offen
+                kurz="Wenn Text, Gegenpartei oder IBAN passt, dann diese Kategorie"
+                merkmale={{ 'aria-label': 'Regeln' }}
+              >
                 {daten.regeln.length === 0 && (
                   <p className="karte__leer">
                     Noch keine Regeln. Beim Ändern einer Kategorie entsteht mit „künftig immer so“ eine.
@@ -118,9 +135,10 @@ export function KategorienUndRegeln() {
                     <button
                       key={r.id}
                       type="button"
-                      className="bu-regel-zeile"
+                      className="bu-regel-zeile sy-regel"
                       data-regel-zeile={r.id}
                       aria-expanded={panel?.art === 'regel' && panel.id === r.id}
+                      aria-haspopup="dialog"
                       onClick={() => setPanel({ art: 'regel', id: r.id })}
                     >
                       <span className="bu-regel-zeile__wenn">
@@ -133,7 +151,7 @@ export function KategorienUndRegeln() {
                     </button>
                   ))}
                 </div>
-              </section>
+              </Abschnitt>
 
               <Automatik ansicht={daten} />
             </div>
@@ -162,18 +180,21 @@ export function KategorienUndRegeln() {
   );
 }
 
-/** Einstellungen dieses Bereichs (Regelvorschlag ab, Tage für Umbuchungen). */
+/** Einstellungen dieses Bereichs (Regelvorschlag ab, Tage für Umbuchungen); Ändern im Dialog. */
 function Automatik({ ansicht }: { ansicht: KategorienAnsicht }) {
-  const [werte, setWerte] = useState<Record<string, string>>({});
+  const [offen, setOffen] = useState<string | null>(null);
+  const [wert, setWert] = useState('');
   const [fehler, setFehler] = useState<string | null>(null);
   const [gespeichert, setGespeichert] = useState<string | null>(null);
+  const e = ansicht.einstellungen.find((x) => x.schluessel === offen) ?? null;
 
   const speichern = async (schluessel: string) => {
     setFehler(null);
     setGespeichert(null);
     try {
-      await aufrufen('einstellung_setzen', { schluessel, wert: (werte[schluessel] ?? '').trim() });
+      await aufrufen('einstellung_setzen', { schluessel, wert: wert.trim() });
       setGespeichert(schluessel);
+      setOffen(null);
       datenGeaendert();
     } catch (grund) {
       setFehler(fehlertext(grund));
@@ -181,42 +202,63 @@ function Automatik({ ansicht }: { ansicht: KategorienAnsicht }) {
   };
 
   return (
-    <section className="karte" aria-label="Automatik">
-      <div className="karte__kopf">
-        <h2 className="karte__titel">Automatik</h2>
-      </div>
-      {ansicht.einstellungen.map((e) => (
-        <form
-          key={e.schluessel}
-          className="bu-einstellung-zeile"
-          onSubmit={(ereignis) => {
-            ereignis.preventDefault();
-            void speichern(e.schluessel);
-          }}
+    <Abschnitt
+      titel="Automatik"
+      merken="kategorien.automatik"
+      kurz={ansicht.einstellungen.map((x) => `${x.titel}: ${x.wert}`).join(' · ')}
+      merkmale={{ 'aria-label': 'Automatik' }}
+    >
+      {ansicht.einstellungen.map((x) => (
+        <Angabe
+          key={x.schluessel}
+          name={
+            <>
+              {x.titel}{' '}
+              <Hilfe titel={x.titel}>
+                {x.hinweis} Standard: {x.standard}.
+              </Hilfe>
+            </>
+          }
+          knopf={
+            <button
+              type="button"
+              className="knopf"
+              onClick={() => {
+                setFehler(null);
+                setWert(x.wert);
+                setOffen(x.schluessel);
+              }}
+            >
+              Ändern<span className="nur-vorlesen"> {x.titel}</span>
+            </button>
+          }
+          merkmale={{ 'data-kategorien-einstellung': x.schluessel }}
         >
-          <span>
-            <strong>{e.titel}</strong>
-            <span className="angabe__notiz">
-              {e.hinweis} Standard: {e.standard}.
-            </span>
-          </span>
-          <input
-            className="eingabe zahl"
-            inputMode="numeric"
-            aria-label={e.titel}
-            value={werte[e.schluessel] ?? e.wert}
-            onChange={(ereignis) => setWerte((alt) => ({ ...alt, [e.schluessel]: ereignis.target.value }))}
-          />
-          <button type="submit" className="knopf knopf--klein">
-            {gespeichert === e.schluessel ? 'Gespeichert' : 'Speichern'}
-          </button>
-        </form>
+          <strong className="zahl">{x.wert}</strong>
+          {gespeichert === x.schluessel && <span className="angabe__notiz">Gespeichert</span>}
+        </Angabe>
       ))}
-      {fehler && (
-        <div className="hinweis hinweis--fehler bu-meldung" role="alert">
-          {fehler}
-        </div>
+      {e && (
+        <FormDialog
+          titel={e.titel}
+          onSchliessen={() => setOffen(null)}
+          onSpeichern={() => void speichern(e.schluessel)}
+          fehler={fehler}
+        >
+          <p className="es-panel__hinweis">
+            {e.hinweis} Standard: {e.standard}.
+          </p>
+          <label className="feld">
+            {e.titel}
+            <input
+              className="eingabe zahl"
+              inputMode="numeric"
+              value={wert}
+              onChange={(ereignis) => setWert(ereignis.target.value)}
+            />
+          </label>
+        </FormDialog>
       )}
-    </section>
+    </Abschnitt>
   );
 }

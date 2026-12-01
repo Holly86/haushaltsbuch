@@ -6,9 +6,19 @@ import { oeffne, oeffneSeite } from './hilfen';
 
 const AUSGEDACHT = 'ausgedachtes-kennzeichen-nur-fuer-den-test';
 
+/** System › Anbindungen mit offenem Abschnitt Paperless (alte Adresse …&reiter=paperless). */
 async function oeffnePaperless(page: Page) {
   await oeffneSeite(page, 'ki&reiter=paperless');
   await page.locator('[data-paperless-zustand]').waitFor();
+  await page.locator('[data-paperless-stand]').waitFor();
+}
+
+/** Öffnet den Dialog hinter einem Knopf im Abschnitt Paperless. */
+async function dialogOeffnen(page: Page, knopf: RegExp) {
+  await page.locator('[data-anbindung="paperless"]').getByRole('button', { name: knopf }).click();
+  const dialog = page.locator('dialog[open]');
+  await dialog.waitFor();
+  return dialog;
 }
 
 async function einschalten(page: Page) {
@@ -105,11 +115,18 @@ test('Paperless: Standard ist aus, im Eingang steht dann keine Zeile', async ({ 
   await expect(page.getByLabel('Dokumente aus Paperless abholen')).toHaveValue('nein');
   await expect(page.locator('[data-paperless-stand]')).toContainText('ausgeschaltet');
   await expect(page.getByRole('button', { name: 'Jetzt nachsehen' })).toBeDisabled();
-  await expect(page.getByLabel('Nachsehen alle (Minuten)')).toHaveValue('15');
-  await expect(page.getByLabel('Melden nach (Tagen)')).toHaveValue('3');
-  // Der Hinweis auf den nur lesenden Zugang steht immer da.
+  await expect(page.getByRole('heading', { level: 1, name: 'Anbindungen' })).toBeVisible();
+  await expect(page.locator('[data-anbindung="paperless"]')).toContainText('Nachsehen alle (Minuten): 15');
+  await expect(page.locator('[data-anbindung="paperless"]')).toContainText('Melden nach (Tagen): 3');
+  const abstand = await dialogOeffnen(page, /^Ändern Abstand/);
+  await expect(abstand.getByLabel('Nachsehen alle (Minuten)')).toHaveValue('15');
+  await expect(abstand.getByLabel('Melden nach (Tagen)')).toHaveValue('3');
+  await page.keyboard.press('Escape');
+  // Der Hinweis auf den nur lesenden Zugang steht immer da; der zum Token beim Eintragen.
   await expect(page.getByText('Es ändert, verschiebt und löscht in Paperless nie etwas.')).toBeVisible();
-  await expect(page.getByText('der Dokumente nur ansehen darf')).toBeVisible();
+  const token = await dialogOeffnen(page, /^(Eintragen|Ändern) Zugang/);
+  await expect(token.getByText('der Dokumente nur ansehen darf')).toBeVisible();
+  await page.keyboard.press('Escape');
 
   await page.getByRole('navigation').getByRole('button', { name: /Eingang/ }).click();
   await page.locator('.dokumente').waitFor();
@@ -123,27 +140,35 @@ test('Paperless: einschalten, Stand, Token bleibt verborgen, Zeile im Eingang', 
   await expect(page.locator('[data-paperless-stand]')).toContainText('Nächster Versuch');
   await expect(page.getByText('Älteres bleibt dort.')).toBeVisible();
 
-  // Token eintragen: Danach steht nur „eingetragen“ da, das Feld ist leer.
-  await page.getByLabel('Zugang (Token)').fill(AUSGEDACHT);
-  await page.getByRole('button', { name: 'Eintragen' }).click();
+  // Token eintragen (Dialog, Feld verdeckt): Danach steht nur „eingetragen“ da.
+  let dialog = await dialogOeffnen(page, /^(Eintragen|Ändern) Zugang/);
+  await expect(dialog.getByLabel('Zugang (Token)')).toHaveAttribute('type', 'password');
+  await dialog.getByLabel('Zugang (Token)').fill(AUSGEDACHT);
+  await dialog.getByRole('button', { name: 'Eintragen' }).click();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
   await expect(page.locator('[data-paperless-token]')).toHaveText('eingetragen');
-  await expect(page.getByLabel('Zugang (Token)')).toHaveValue('');
   await expect(page.locator('body')).not.toContainText(AUSGEDACHT);
 
-  // Adresse: Unbrauchbares wird als Satz abgelehnt.
-  await page.getByLabel('Adresse von Paperless').fill('paperless im keller');
-  await page.getByRole('button', { name: 'Speichern' }).first().click();
-  await expect(page.getByRole('alert')).toContainText('Die Adresse muss mit https:// oder http:// beginnen');
+  // Adresse: Unbrauchbares wird als Satz abgelehnt (im Dialog).
+  dialog = await dialogOeffnen(page, /^Ändern Adresse/);
+  await dialog.getByLabel('Adresse von Paperless').fill('paperless im keller');
+  await dialog.getByRole('button', { name: 'Speichern' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('Die Adresse muss mit https:// oder http:// beginnen');
+  await page.keyboard.press('Escape');
 
   // Abstand: nur ganze Zahlen im erlaubten Bereich.
-  await page.getByLabel('Nachsehen alle (Minuten)').fill('0');
-  await page.getByRole('button', { name: 'Speichern' }).nth(1).click();
-  await expect(page.getByRole('alert')).toContainText('Bitte eine ganze Zahl von 1 bis 1440');
-  await page.getByLabel('Nachsehen alle (Minuten)').fill('30');
-  await page.getByRole('button', { name: 'Speichern' }).nth(1).click();
+  dialog = await dialogOeffnen(page, /^Ändern Abstand/);
+  await dialog.getByLabel('Nachsehen alle (Minuten)').fill('0');
+  await dialog.getByRole('button', { name: 'Speichern' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('Bitte eine ganze Zahl von 1 bis 1440');
+  await dialog.getByLabel('Nachsehen alle (Minuten)').fill('30');
+  await dialog.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
   await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(page.locator('[data-anbindung="paperless"]')).toContainText('Nachsehen alle (Minuten): 30');
 
-  // Dokumenttyp zuordnen.
+  // Dokumenttyp zuordnen (Unterabschnitt „Dokumenttypen“).
+  await page.getByRole('region', { name: 'Dokumenttypen' }).locator('.abschnitt__knopf').click();
   const brief = page.getByLabel('Art für Brief');
   await expect(brief).toHaveValue('');
   await brief.selectOption('sonstiges');
@@ -168,8 +193,8 @@ test('Paperless: nur zum Ansehen geöffnet lässt sich nichts ändern', async ({
   await oeffne(page, 'zustand=offen&nurlesen=1&seite=ki&reiter=paperless');
   await page.locator('[data-paperless-zustand]').waitFor();
   await expect(page.getByLabel('Dokumente aus Paperless abholen')).toBeDisabled();
-  await expect(page.getByLabel('Adresse von Paperless')).toBeDisabled();
-  await expect(page.getByLabel('Zugang (Token)')).toBeDisabled();
+  await expect(page.getByRole('button', { name: /^Ändern Adresse/ })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /^(Eintragen|Ändern) Zugang/ })).toBeDisabled();
 });
 
 test('PSD2: Standard ist aus, mit Erklärung zum fremden Dienst', async ({ page }) => {

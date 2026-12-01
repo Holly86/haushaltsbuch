@@ -670,7 +670,7 @@ pub fn auftrag_lesen(
     let produkt = produktnummer(h)?;
     if produkt.is_empty() {
         return Err(Fehler::Ungueltig(format!(
-            "Für den Bankabruf fehlt die FinTS-Produktnummer. Sie wird einmal im Bankzugang eines Kontos eingetragen (Einstellungen › Konten und Banken). {PRODUKTNUMMER_ERKLAERUNG}"
+            "Für den Bankabruf fehlt die FinTS-Produktnummer. Sie wird einmal für alle Konten unter System › Anbindungen › Bank eingetragen. {PRODUKTNUMMER_ERKLAERUNG}"
         )));
     }
     let eigener = zugang(h, konto_id)?.ok_or_else(|| {

@@ -1,11 +1,10 @@
 // U4 · Eine Einstellung an ihrem eigenen Ort ändern (Sicherung, KI, PSD2 …): Zeile mit Klartext
-// und „Ändern“; das Seitenpanel ist dasselbe wie unter Einstellungen › Berechnung. Der Kern nimmt
+// und „Ändern“; der Dialog ist derselbe wie unter System › Berechnung. Der Kern nimmt
 // nur Einstellungen dieses Orts an und prüft mit den Regeln des Orts (kern::einstellungen::seite).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { aufrufen, fehlertext } from '../api';
-import { Seitenpanel } from '../teile/Seitenpanel';
 import type { EinstellungAmOrt as Daten, EinstellungOrt } from '../vertrag/einstellungen';
-import { EinstellungPanel } from './Berechnung';
+import { EinstellungDialog, EinstellungPanel } from './Berechnung';
 import './einstellungen.css';
 
 interface Eigenschaften {
@@ -15,7 +14,7 @@ interface Eigenschaften {
   name?: string;
   /** „angabe“: wie die Angaben-Zeilen einer Karte (Sicherung); sonst eine schlichte Zeile. */
   darstellung?: 'angabe' | 'zeile';
-  /** Steht schon in einem Seitenpanel (z. B. Konto): Eingabe klappt darunter auf statt eines zweiten Panels. */
+  /** Steht schon in einem Dialog (z. B. Konto): Eingabe klappt darunter auf statt eines zweiten Dialogs. */
   eingebettet?: boolean;
 }
 
@@ -53,16 +52,7 @@ export function EinstellungAmOrt({ ort, schluessel, name, darstellung = 'zeile',
   const z = daten.zeile;
   const beschriftung = name ?? z.titel;
   const panelId = `es-am-ort-${schluessel.replaceAll('.', '-')}`;
-  const panel = (
-    <EinstellungPanel
-      key={z.schluessel}
-      zeile={z}
-      nurLesen={daten.nur_lesen}
-      ort={ort}
-      nachher={laden}
-      hauptknopf={!eingebettet}
-    />
-  );
+  const panel = <EinstellungPanel key={z.schluessel} zeile={z} nurLesen={daten.nur_lesen} ort={ort} nachher={laden} />;
   const wert = (
     <>
       <strong data-am-ort-wert>{z.wert_text}</strong>
@@ -106,9 +96,7 @@ export function EinstellungAmOrt({ ort, schluessel, name, darstellung = 'zeile',
         </div>
       )}
       {!eingebettet && offen && (
-        <Seitenpanel titel={z.titel} onSchliessen={schliessen} schwebend>
-          {panel}
-        </Seitenpanel>
+        <EinstellungDialog key={z.schluessel} zeile={z} nurLesen={daten.nur_lesen} ort={ort} nachher={laden} onSchliessen={schliessen} />
       )}
     </>
   );

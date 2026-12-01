@@ -199,8 +199,10 @@ pub fn berechnung(h: &Haushalt) -> Ergebnis<BerechnungAnsicht> {
         Ort::Bankzugang,
         Ort::DatenUndSicherung,
         Ort::Ki,
+        Ort::KiAnbindung,
         Ort::Paperless,
         Ort::Ordner,
+        Ort::Bank,
         Ort::Nebenkosten,
     ];
     let mut anderswo = Vec::new();
@@ -268,7 +270,7 @@ fn am_ort_eingebbar(ort: &str, schluessel: &str) -> Ergebnis<(&'static Definitio
 /// Schreibt einen schon nach der Art gelesenen Wert mit den Prüfungen und Folgen des Orts.
 fn am_ort_schreiben(h: &Haushalt, d: &Definition, ort: Ort, neu: &str) -> Ergebnis<()> {
     match ort {
-        Ort::Ki => crate::ki::einstellung_setzen(h, d.schluessel, neu),
+        Ort::Ki | Ort::KiAnbindung => crate::ki::einstellung_setzen(h, d.schluessel, neu),
         Ort::Bankzugang if d.schluessel.starts_with("psd2.") => {
             crate::psd2::einstellung_setzen(h, d.schluessel, neu)
         }
@@ -417,7 +419,7 @@ mod tests {
         let fehler = eingeben(&h, "ki.modell", "x").unwrap_err().to_string();
         assert_eq!(
             fehler,
-            "„KI-Modell“ wird unter KI und Automatik eingestellt."
+            "„KI-Modell“ wird unter System › Anbindungen › KI eingestellt."
         );
     }
 }

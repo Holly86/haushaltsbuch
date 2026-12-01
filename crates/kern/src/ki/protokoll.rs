@@ -199,7 +199,7 @@ pub(crate) fn budget_melden(h: &Haushalt, heute: Tag) -> Ergebnis<()> {
                 schluessel: &schluessel,
                 art: "ki.budget",
                 titel: &format!("KI-Monatsbudget für {} erreicht", monatsname(heute)),
-                text: "Bis zum Monatsende geht nichts mehr an die KI. Alles Rechnen läuft weiter; Unklares kommt als Rückfrage. Das Budget lässt sich unter KI und Automatik ändern.",
+                text: "Bis zum Monatsende geht nichts mehr an die KI. Alles Rechnen läuft weiter; Unklares kommt als Rückfrage. Das Budget lässt sich unter System › Anbindungen › KI ändern.",
                 wichtig: false,
                 faellig: None,
                 bezug: None,

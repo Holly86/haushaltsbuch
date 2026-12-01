@@ -350,7 +350,7 @@ pub(crate) fn aus_korrektur(h: &Haushalt, u: &Umsatz, kategorie_id: i64) -> Erge
     let gp = u.gegenpartei.trim();
     if normal(gp).is_empty() {
         return Err(Fehler::Ungueltig(
-            "Diese Buchung hat keine Gegenpartei. Eine Regel mit Stichwort lässt sich unter Einstellungen › Kategorien und Regeln anlegen."
+            "Diese Buchung hat keine Gegenpartei. Eine Regel mit Stichwort lässt sich unter System › Kategorien und Regeln anlegen."
                 .into(),
         ));
     }

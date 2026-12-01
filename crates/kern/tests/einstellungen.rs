@@ -161,13 +161,15 @@ fn jede_einstellung_hat_genau_einen_ort() {
     assert_eq!(
         anderswo,
         [
-            "Einstellungen › Haushalt",
-            "Einstellungen › Kategorien und Regeln",
-            "Einstellungen › Konten und Banken › Bankzugang im Konto",
-            "Einstellungen › Daten und Sicherung",
-            "KI und Automatik",
-            "KI und Automatik › Paperless",
-            "KI und Automatik › Ordner",
+            "System › Haushalt",
+            "System › Kategorien und Regeln",
+            "System › Konten und Banken › Bankzugang im Konto",
+            "System › Daten und Sicherung",
+            "System › KI und Automatik",
+            "System › Anbindungen › KI",
+            "System › Anbindungen › Paperless",
+            "System › Anbindungen › Ordner",
+            "System › Anbindungen › Bank",
             "Besitz › Nebenkosten",
         ]
     );

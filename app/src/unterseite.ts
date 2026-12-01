@@ -44,6 +44,9 @@ export function useTeilAusAdresse(): string | null {
   useEffect(() => {
     const neu = () => setTeil(lesen());
     window.addEventListener(TEIL_EREIGNIS, neu);
+    // Hat eine Seite die Adresse schon beim ersten Zeichnen umgeschrieben (Weiterleitung einer alten
+    // Adresse), kam ihr Ereignis vor diesem Zuhörer: einmal nachlesen.
+    neu();
     return () => window.removeEventListener(TEIL_EREIGNIS, neu);
   }, []);
   return teil;

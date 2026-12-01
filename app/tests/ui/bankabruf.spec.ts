@@ -10,21 +10,40 @@ async function oeffneEingang(page: Page) {
 }
 
 async function oeffneKontoPanel(page: Page, name: RegExp) {
-  await oeffneSeite(page, 'einstellungen');
-  await unterseite(page, 'Konten und Banken').click();
+  await oeffneSeite(page, 'einstellungen&reiter=konten-und-banken');
   await page.getByRole('button', { name }).first().click();
   await page.locator('[data-bankzugang]').waitFor();
 }
 
+/**
+ * V6: Die Produktnummer gilt für alle Konten und steht unter System › Anbindungen › Bank. Aus dem
+ * Konto-Dialog führt ein Sprung dorthin; danach geht es zurück in denselben Konto-Dialog.
+ */
 async function produktnummerEintragen(page: Page) {
   const panel = page.locator('[data-bankzugang]');
-  await panel.getByLabel('FinTS-Produktnummer (für alle Konten)').fill('ERFUNDEN0001');
-  await panel.getByRole('button', { name: 'Produktnummer speichern' }).click();
-  await expect(panel.locator('[data-meldung="gut"]')).toHaveText('Produktnummer gespeichert.');
-  await expect(panel.getByText('eingetragen', { exact: true })).toBeVisible();
+  const kontoId = await panel.getAttribute('data-bankzugang');
+  await panel.getByRole('button', { name: 'Eintragen unter Anbindungen › Bank →' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Anbindungen' })).toBeVisible();
+  const bank = page.locator('[data-anbindung="bank"]');
+  await bank.getByRole('button', { name: /^Eintragen FinTS-Produktnummer/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'FinTS-Produktnummer' });
+  const nummer = dialog.getByLabel('FinTS-Produktnummer (für alle Konten)');
+  await expect(nummer).toHaveAttribute('type', 'password');
+  await nummer.fill('ERFUNDEN0001');
+  await dialog.getByRole('button', { name: 'Produktnummer speichern' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(bank.locator('[data-meldung="gut"]')).toHaveText('Produktnummer gespeichert.');
+  await expect(bank.locator('[data-produktnummer-zustand]')).toHaveText('Produktnummer eingetragen');
+  // Zurück in den Konto-Dialog.
+  await unterseite(page, 'Konten und Banken').click();
+  await page.locator(`[data-konto-verwaltung="${kontoId}"]`).click();
+  await expect(page.locator('[data-bankzugang] [data-produktnummer]')).toContainText('eingetragen');
 }
 
 async function zumEingang(page: Page) {
+  // Der Konto-Dialog liegt über der Seite: erst schließen, dann in der Seitenleiste wählen.
+  if ((await page.locator('dialog[open]').count()) > 0) await page.keyboard.press('Escape');
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
   await page.getByRole('navigation', { name: 'Bereiche' }).getByRole('button', { name: 'Eingang' }).click();
   await page.locator('[data-bankabruf]').waitFor();
 }
@@ -68,8 +87,7 @@ test('ohne Produktnummer: ehrlicher Hinweis und Sprung zum Bankzugang', async ({
   await expect(page.getByRole('heading', { level: 1, name: 'Konten und Banken' })).toBeVisible();
   const panel = page.locator('[data-bankzugang="1"]');
   await expect(panel).toBeVisible();
-  const nummer = panel.getByLabel('FinTS-Produktnummer (für alle Konten)');
-  await expect(nummer).toHaveAttribute('type', 'password');
+  await expect(panel.locator('[data-produktnummer]')).toContainText('fehlt');
   await produktnummerEintragen(page);
 
   await zumEingang(page);
@@ -179,7 +197,7 @@ test('Bankzugang: Prüfungen, Verbindung prüfen holt Verfahren und Konten der B
   const dialog = page.getByRole('dialog', { name: 'Verbindung prüfen' });
   await dialog.getByLabel('PIN fürs Online-Banking').fill('12345');
   await dialog.getByRole('button', { name: 'Prüfen' }).click();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(dialog).toHaveCount(0);
   await expect(panel.locator('[data-meldung="gut"]')).toHaveText(
     'Verbindung steht: Direktbank, 1 Konto bei der Bank. TAN-Verfahren: „SMS-TAN“ und „App-Freigabe“.',
   );

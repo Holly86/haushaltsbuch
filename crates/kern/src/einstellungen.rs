@@ -682,7 +682,7 @@ pub const DEFINITIONEN: &[Definition] = &[
     Definition {
         schluessel: "ki.schritte_tage",
         titel: "Protokoll automatischer Schritte",
-        hinweis: "So viele Tage zurück zeigt KI und Automatik › Protokoll, was KI, Regeln und Automatik von selbst getan haben – mit „Zurücknehmen“, wo es fachlich geht.",
+        hinweis: "So viele Tage zurück zeigt System › KI und Automatik › Automatische Schritte, was KI, Regeln und Automatik von selbst getan haben – mit „Zurücknehmen“, wo es fachlich geht.",
         standard: "90",
         geheim: false,
         art: Art::Zahl("Tage"),

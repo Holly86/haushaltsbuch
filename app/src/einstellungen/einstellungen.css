@@ -275,3 +275,250 @@
   text-align: left;
   padding-block: 6px;
 }
+
+/* ---------- V6 · System: Abschnitte, Zeilen mit „Ändern“, Dialoge ---------- */
+
+/* Abschnitte und Karten einer Seite untereinander. */
+.sy-stapel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* Einleitender Satz in einem Abschnitt. */
+.sy-einleitung {
+  margin: 0;
+  padding-bottom: 10px;
+}
+
+.sy-angabe {
+  align-items: center;
+}
+
+.sy-angabe .angabe__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 0;
+}
+
+.sy-angabe__knopf {
+  flex: none;
+}
+
+.sy-knoepfe {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Ein/aus-Auswahl in einer Angabe-Zeile: nur so breit wie nötig. */
+.sy-schalter {
+  width: auto;
+  min-width: 90px;
+}
+
+.sy-oben {
+  margin-top: 8px;
+}
+
+.sy-stand {
+  border-top: 1px solid var(--rand-innen);
+}
+
+.sy-stand p {
+  margin: 0;
+}
+
+.sy-stand p + p {
+  margin-top: 4px;
+}
+
+/* Unterabschnitte (flach) innerhalb eines Abschnitts. */
+.sy-unter > .abschnitt {
+  border-top: 1px solid var(--rand-innen);
+}
+
+.sy-unter .abschnitt__knopf {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.sy-unter .abschnitt__titel {
+  font-size: 13px;
+}
+
+/* Teil innerhalb eines Abschnitts (z. B. „Budget und Verbrauch“). */
+.sy-teil {
+  border-top: 1px solid var(--rand-innen);
+}
+
+.sy-hinweis {
+  display: block;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--text-leise);
+}
+
+.sy-zeile-hinweis {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 18px;
+}
+
+/* Formular im Dialog: Felder untereinander. */
+.sy-formular {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sy-formular .feld small {
+  font-weight: 400;
+}
+
+/* Weitere Knöpfe in der Fußleiste stehen links, „Abbrechen“ und der Hauptknopf rechts. */
+.sy-fuss-links {
+  margin-right: auto;
+  display: inline-flex;
+  gap: 8px;
+}
+
+@media (max-width: 700px) {
+  .sy-angabe {
+    flex-wrap: wrap;
+  }
+}
+
+/* Kopfzeile einer Seite: ein Satz mit „?“ links, Aktionen rechts. */
+.sy-kopfzeile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.sy-kopfzeile p {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sy-zeilenhinweis {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rand-innen);
+}
+
+/* Kategorien und Regeln: eine Zeile je Kategorie (Unterkategorien gekürzt daneben). */
+.sy-kat {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.sy-kat__text {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sy-kat__text .bu-kat-zeile__name {
+  flex: none;
+}
+
+.sy-kat__unter {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--text-leise);
+}
+
+.sy-kat__rechts {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+.sy-regel {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+/* Darstellung im Dialog des Haushaltsmenüs: Standard-Knopf mit Satz darunter. */
+.es-darstellung__fuss {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding-top: 4px;
+}
+
+/* ---------- Hilfe: Fragen und Antworten ---------- */
+
+.sy-fragen {
+  margin: 0;
+}
+
+.sy-frage {
+  padding: 12px 18px;
+  border-top: 1px solid var(--rand-innen);
+}
+
+.sy-frage:first-child {
+  border-top: 0;
+}
+
+.sy-frage dt {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sy-frage dd {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-mittel);
+  max-width: 820px;
+}
+
+.sy-frage__ziel {
+  display: block;
+  margin-top: 8px;
+}
+
+.sy-tasten {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 4px 0 0;
+}
+
+.sy-tasten dt {
+  font-weight: 400;
+}
+
+.sy-tasten dd {
+  margin: 0;
+}
+
+.sy-tasten kbd {
+  display: inline-block;
+  min-width: 22px;
+  padding: 1px 6px;
+  border: 1px solid var(--rand-feld);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--flaeche-knopf);
+  font: 600 12px var(--schrift);
+  text-align: center;
+}

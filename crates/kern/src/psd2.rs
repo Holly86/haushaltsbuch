@@ -886,7 +886,7 @@ pub fn aufgaben_aktualisieren(h: &Haushalt, heute: Tag) -> Ergebnis<()> {
                         datum::anzeigen(bis)
                     )
                 },
-                text: "Ohne gültige Zustimmung lassen sich über den PSD2-Dienst keine Umsätze abrufen. Erneuern: Einstellungen › Konten und Banken, Konto öffnen, Abschnitt „PSD2-Dienst“.",
+                text: "Ohne gültige Zustimmung lassen sich über den PSD2-Dienst keine Umsätze abrufen. Erneuern: System › Konten und Banken, Konto öffnen, Abschnitt „PSD2-Dienst“.",
                 wichtig: false,
                 faellig: Some(bis),
                 bezug: Some(Bezug {

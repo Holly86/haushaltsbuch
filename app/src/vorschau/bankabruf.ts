@@ -191,7 +191,7 @@ export const antworten: TeilAntworten<BankabrufBefehle> = {
     if (!s.produktnummer) {
       throw fehler(
         'ungueltig',
-        `Für den Bankabruf fehlt die FinTS-Produktnummer. Sie wird einmal im Bankzugang eines Kontos eingetragen (Einstellungen › Konten und Banken). ${s.daten.produktnummer_erklaerung}`,
+        `Für den Bankabruf fehlt die FinTS-Produktnummer. Sie wird einmal für alle Konten unter System › Anbindungen › Bank eingetragen. ${s.daten.produktnummer_erklaerung}`,
       );
     }
     const z = zugang(s, args.kontoId);
