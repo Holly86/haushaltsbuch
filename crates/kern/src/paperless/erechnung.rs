@@ -435,8 +435,10 @@ fn pdf_anhaenge(inhalt: &[u8]) -> Vec<Vec<u8>> {
 fn pdf_text(bytes: &[u8]) -> String {
     if bytes.starts_with(&[0xFE, 0xFF]) {
         let worte: Vec<u16> = bytes[2..]
-            .chunks_exact(2)
-            .map(|p| u16::from_be_bytes([p[0], p[1]]))
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|p| u16::from_be_bytes(*p))
             .collect();
         String::from_utf16_lossy(&worte)
     } else {
