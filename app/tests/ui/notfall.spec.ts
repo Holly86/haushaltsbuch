@@ -15,6 +15,12 @@ async function oeffneSicherung(page: Page) {
   await page.locator('[data-programmversion]').waitFor();
 }
 
+/** V6: Ansichtsfassung und Programmversion sind aufklappbare Abschnitte (zu beim ersten Öffnen). */
+async function aufklappen(page: Page, merkmal: string) {
+  const knopf = page.locator(`[${merkmal}] > .abschnitt__kopf > .abschnitt__knopf`);
+  if ((await knopf.getAttribute('aria-expanded')) !== 'true') await knopf.click();
+}
+
 /** Schreibt die Ansichtsfassung des Beispielhaushalts in eine Datei und öffnet sie ohne Server. */
 async function oeffneAnsichtsfassung(page: Page, info: TestInfo): Promise<string[]> {
   const antwort = await page.request.get('/vorschau-daten.json');
@@ -47,7 +53,12 @@ async function ohneUeberlauf(page: Page, was: string) {
 test('Daten und Sicherung zeigt Ansichtsfassung, Programmversion und Neuigkeiten', async ({ page }) => {
   await oeffneSicherung(page);
   const karte = page.locator('[data-notfall]');
-  await expect(karte.getByRole('heading', { name: 'Ansichtsfassung' })).toBeVisible();
+  // Zugeklappt nennt die Kurzzeile schon den letzten Stand.
+  await expect(karte.getByRole('button', { name: /^Ansichtsfassung/ }).first()).toContainText(
+    'Zuletzt gespeichert: 30.11.2026 um 03:00 · Haushaltsbuch-Ansicht.html',
+  );
+  await aufklappen(page, 'data-notfall');
+  await aufklappen(page, 'data-programmversion');
   await expect(karte).toContainText('Buchungen der letzten 12 Monate');
   await expect(karte.locator('[data-notfall-letzte]')).toHaveText('30.11.2026 um 03:00 · Haushaltsbuch-Ansicht.html');
 
@@ -102,6 +113,7 @@ test('Ansichtsfassung speichern fragt die Passphrase mittig ab', async ({ page }
 test('nur ansehen: Haken gesperrt, speichern geht trotzdem', async ({ page }) => {
   await page.goto('/?zustand=offen&seite=sicherung&nurlesen=1');
   await page.locator('[data-notfall]').waitFor();
+  await aufklappen(page, 'data-notfall');
   await expect(page.getByLabel('Ansichtsfassung mit jeder Sicherung')).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Ansichtsfassung speichern …' })).toBeEnabled();
 });
@@ -166,6 +178,8 @@ test('die Ansichtsfassung läuft im schmalen Fenster nicht seitlich über', asyn
 test.describe('Bildvergleich Notfallfassung', () => {
   test('sicherung-mit-ansichtsfassung', async ({ page }) => {
     await oeffneSicherung(page);
+    await aufklappen(page, 'data-notfall');
+    await page.mouse.move(700, 5);
     await expect(page).toHaveScreenshot('notfall-sicherung.png', { fullPage: true });
   });
 

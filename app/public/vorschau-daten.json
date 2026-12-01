@@ -27702,7 +27702,7 @@
   "einstellungen_am_ort": {
     "bankzugang|psd2.adresse": {
       "nur_lesen": false,
-      "ort": "Einstellungen › Konten und Banken › Bankzugang im Konto",
+      "ort": "System › Konten und Banken › Bankzugang im Konto",
       "zeile": {
         "eingabe": {
           "art": "text",
@@ -27721,7 +27721,7 @@
     },
     "bankzugang|psd2.erinnern_tage_vorher": {
       "nur_lesen": false,
-      "ort": "Einstellungen › Konten und Banken › Bankzugang im Konto",
+      "ort": "System › Konten und Banken › Bankzugang im Konto",
       "zeile": {
         "eingabe": {
           "art": "zahl",
@@ -27740,7 +27740,7 @@
     },
     "bankzugang|psd2.gueltigkeit_tage": {
       "nur_lesen": false,
-      "ort": "Einstellungen › Konten und Banken › Bankzugang im Konto",
+      "ort": "System › Konten und Banken › Bankzugang im Konto",
       "zeile": {
         "eingabe": {
           "art": "zahl",
@@ -27759,7 +27759,7 @@
     },
     "bankzugang|psd2.rueckkehr_adresse": {
       "nur_lesen": false,
-      "ort": "Einstellungen › Konten und Banken › Bankzugang im Konto",
+      "ort": "System › Konten und Banken › Bankzugang im Konto",
       "zeile": {
         "eingabe": {
           "art": "text",
@@ -27778,7 +27778,7 @@
     },
     "daten-und-sicherung|notfall.mit_sicherung": {
       "nur_lesen": false,
-      "ort": "Einstellungen › Daten und Sicherung",
+      "ort": "System › Daten und Sicherung",
       "zeile": {
         "eingabe": {
           "art": "janein",
@@ -27806,7 +27806,7 @@
     },
     "daten-und-sicherung|sicherheit.sperren_nach_minuten": {
       "nur_lesen": false,
-      "ort": "Einstellungen › Daten und Sicherung",
+      "ort": "System › Daten und Sicherung",
       "zeile": {
         "eingabe": {
           "art": "zahl",
@@ -27825,7 +27825,7 @@
     },
     "daten-und-sicherung|sicherung.automatisch": {
       "nur_lesen": false,
-      "ort": "Einstellungen › Daten und Sicherung",
+      "ort": "System › Daten und Sicherung",
       "zeile": {
         "eingabe": {
           "art": "wahl",
@@ -27853,7 +27853,7 @@
     },
     "daten-und-sicherung|sicherung.ziel": {
       "nur_lesen": false,
-      "ort": "Einstellungen › Daten und Sicherung",
+      "ort": "System › Daten und Sicherung",
       "zeile": {
         "eingabe": {
           "art": "text",
@@ -27872,7 +27872,7 @@
     },
     "haushalt|kalender.bundesland": {
       "nur_lesen": false,
-      "ort": "Einstellungen › Haushalt",
+      "ort": "System › Haushalt",
       "zeile": {
         "eingabe": {
           "art": "wahl",
@@ -27956,7 +27956,7 @@
     },
     "kategorien-und-regeln|kategorien.regelvorschlag_ab": {
       "nur_lesen": false,
-      "ort": "Einstellungen › Kategorien und Regeln",
+      "ort": "System › Kategorien und Regeln",
       "zeile": {
         "eingabe": {
           "art": "zahl",
@@ -27975,7 +27975,7 @@
     },
     "kategorien-und-regeln|kategorien.umbuchung_tage": {
       "nur_lesen": false,
-      "ort": "Einstellungen › Kategorien und Regeln",
+      "ort": "System › Kategorien und Regeln",
       "zeile": {
         "eingabe": {
           "art": "zahl",
@@ -27994,7 +27994,7 @@
     },
     "ki|ki.adresse": {
       "nur_lesen": false,
-      "ort": "KI und Automatik",
+      "ort": "System › Anbindungen › KI",
       "zeile": {
         "eingabe": {
           "art": "text",
@@ -28013,7 +28013,7 @@
     },
     "ki|ki.aktiv": {
       "nur_lesen": false,
-      "ort": "KI und Automatik",
+      "ort": "System › Anbindungen › KI",
       "zeile": {
         "eingabe": {
           "art": "janein",
@@ -28041,7 +28041,7 @@
     },
     "ki|ki.anschrift": {
       "nur_lesen": false,
-      "ort": "KI und Automatik",
+      "ort": "System › KI und Automatik",
       "zeile": {
         "eingabe": {
           "art": "mehrzeilig",
@@ -28060,7 +28060,7 @@
     },
     "ki|ki.modell": {
       "nur_lesen": false,
-      "ort": "KI und Automatik",
+      "ort": "System › Anbindungen › KI",
       "zeile": {
         "eingabe": {
           "art": "text",
@@ -28079,7 +28079,7 @@
     },
     "ki|ki.monatsbudget_cent": {
       "nur_lesen": false,
-      "ort": "KI und Automatik",
+      "ort": "System › Anbindungen › KI",
       "zeile": {
         "eingabe": {
           "art": "betrag",
@@ -28098,7 +28098,7 @@
     },
     "ki|ki.preis_ausgabe_cent_je_million": {
       "nur_lesen": false,
-      "ort": "KI und Automatik",
+      "ort": "System › Anbindungen › KI",
       "zeile": {
         "eingabe": {
           "art": "betrag",
@@ -28117,7 +28117,7 @@
     },
     "ki|ki.preis_eingabe_cent_je_million": {
       "nur_lesen": false,
-      "ort": "KI und Automatik",
+      "ort": "System › Anbindungen › KI",
       "zeile": {
         "eingabe": {
           "art": "betrag",
@@ -28136,7 +28136,7 @@
     },
     "ki|ki.schritte_tage": {
       "nur_lesen": false,
-      "ort": "KI und Automatik",
+      "ort": "System › KI und Automatik",
       "zeile": {
         "eingabe": {
           "art": "zahl",
@@ -28146,7 +28146,7 @@
         },
         "geaendert": false,
         "geheim": false,
-        "hinweis": "So viele Tage zurück zeigt KI und Automatik › Protokoll, was KI, Regeln und Automatik von selbst getan haben – mit „Zurücknehmen“, wo es fachlich geht.",
+        "hinweis": "So viele Tage zurück zeigt System › KI und Automatik › Automatische Schritte, was KI, Regeln und Automatik von selbst getan haben – mit „Zurücknehmen“, wo es fachlich geht.",
         "schluessel": "ki.schritte_tage",
         "standard_text": "90 Tage",
         "titel": "Protokoll automatischer Schritte",
@@ -28155,7 +28155,7 @@
     },
     "ki|ki.schwaerzen_begriffe": {
       "nur_lesen": false,
-      "ort": "KI und Automatik",
+      "ort": "System › KI und Automatik",
       "zeile": {
         "eingabe": {
           "art": "mehrzeilig",
@@ -28174,7 +28174,7 @@
     },
     "ki|ki.schwaerzen_fallback": {
       "nur_lesen": false,
-      "ort": "KI und Automatik",
+      "ort": "System › KI und Automatik",
       "zeile": {
         "eingabe": {
           "art": "wahl",
@@ -28206,7 +28206,7 @@
     },
     "ki|ki.voreinstellung": {
       "nur_lesen": false,
-      "ort": "KI und Automatik",
+      "ort": "System › KI und Automatik",
       "zeile": {
         "eingabe": {
           "art": "wahl",
@@ -28238,7 +28238,7 @@
     },
     "ki|ki.zeitlimit_sekunden": {
       "nur_lesen": false,
-      "ort": "KI und Automatik",
+      "ort": "System › Anbindungen › KI",
       "zeile": {
         "eingabe": {
           "art": "zahl",
@@ -28352,7 +28352,7 @@
     },
     "ordner|ordner.abstand_minuten": {
       "nur_lesen": false,
-      "ort": "KI und Automatik › Ordner",
+      "ort": "System › Anbindungen › Ordner",
       "zeile": {
         "eingabe": {
           "art": "zahl",
@@ -28371,7 +28371,7 @@
     },
     "ordner|ordner.aktiv": {
       "nur_lesen": false,
-      "ort": "KI und Automatik › Ordner",
+      "ort": "System › Anbindungen › Ordner",
       "zeile": {
         "eingabe": {
           "art": "janein",
@@ -28399,7 +28399,7 @@
     },
     "ordner|ordner.art": {
       "nur_lesen": false,
-      "ort": "KI und Automatik › Ordner",
+      "ort": "System › Anbindungen › Ordner",
       "zeile": {
         "eingabe": {
           "art": "text",
@@ -28418,7 +28418,7 @@
     },
     "ordner|ordner.melden_nach_tagen": {
       "nur_lesen": false,
-      "ort": "KI und Automatik › Ordner",
+      "ort": "System › Anbindungen › Ordner",
       "zeile": {
         "eingabe": {
           "art": "zahl",
@@ -28437,7 +28437,7 @@
     },
     "ordner|ordner.pfad": {
       "nur_lesen": false,
-      "ort": "KI und Automatik › Ordner",
+      "ort": "System › Anbindungen › Ordner",
       "zeile": {
         "eingabe": {
           "art": "text",
@@ -28456,7 +28456,7 @@
     },
     "ordner|ordner.unterordner": {
       "nur_lesen": false,
-      "ort": "KI und Automatik › Ordner",
+      "ort": "System › Anbindungen › Ordner",
       "zeile": {
         "eingabe": {
           "art": "janein",
@@ -28490,49 +28490,63 @@
         "inhalt": "Feiertage für Bankarbeitstage",
         "reiter": "haushalt",
         "seite": "einstellungen",
-        "titel": "Einstellungen › Haushalt"
+        "titel": "System › Haushalt"
       },
       {
         "anzahl_text": "2 Einstellungen",
         "inhalt": "Regel vorschlagen ab, Umbuchung: Gegenstück bis",
         "reiter": "kategorien-und-regeln",
         "seite": "einstellungen",
-        "titel": "Einstellungen › Kategorien und Regeln"
+        "titel": "System › Kategorien und Regeln"
       },
       {
-        "anzahl_text": "7 Einstellungen",
-        "inhalt": "FinTS-Produktregistrierungsnummer, PSD2-Dienst: Adresse, PSD2-Dienst: Kennung der Anwendung, PSD2-Dienst: privater Schlüssel, PSD2-Dienst: Rückkehr-Adresse, PSD2: Zustimmung erbitten für, PSD2: erinnern vor Ablauf",
+        "anzahl_text": "6 Einstellungen",
+        "inhalt": "PSD2-Dienst: Adresse, PSD2-Dienst: Kennung der Anwendung, PSD2-Dienst: privater Schlüssel, PSD2-Dienst: Rückkehr-Adresse, PSD2: Zustimmung erbitten für, PSD2: erinnern vor Ablauf",
         "reiter": "konten-und-banken",
         "seite": "einstellungen",
-        "titel": "Einstellungen › Konten und Banken › Bankzugang im Konto"
+        "titel": "System › Konten und Banken › Bankzugang im Konto"
       },
       {
         "anzahl_text": "4 Einstellungen",
         "inhalt": "Automatisch sperren nach, Sicherungsziel, Automatisch sichern, Ansichtsfassung mit jeder Sicherung",
         "reiter": "daten-und-sicherung",
         "seite": "einstellungen",
-        "titel": "Einstellungen › Daten und Sicherung"
+        "titel": "System › Daten und Sicherung"
       },
       {
-        "anzahl_text": "13 Einstellungen",
-        "inhalt": "KI-Schlüssel, KI verwenden, Adresse des KI-Anbieters, KI-Modell, KI: höchstens warten, KI-Monatsbudget, KI-Preis Eingabe, KI-Preis Ausgabe, KI: Voreinstellung der Automatik, Wenn das Schwärzen nicht sicher gelingt, Eigene Anschrift (wird geschwärzt), Weitere Begriffe schwärzen, Protokoll automatischer Schritte",
-        "reiter": null,
+        "anzahl_text": "5 Einstellungen",
+        "inhalt": "KI: Voreinstellung der Automatik, Wenn das Schwärzen nicht sicher gelingt, Eigene Anschrift (wird geschwärzt), Weitere Begriffe schwärzen, Protokoll automatischer Schritte",
+        "reiter": "automatik-und-datenschutz",
         "seite": "ki",
-        "titel": "KI und Automatik"
+        "titel": "System › KI und Automatik"
+      },
+      {
+        "anzahl_text": "8 Einstellungen",
+        "inhalt": "KI-Schlüssel, KI verwenden, Adresse des KI-Anbieters, KI-Modell, KI: höchstens warten, KI-Monatsbudget, KI-Preis Eingabe, KI-Preis Ausgabe",
+        "reiter": "anbindungen",
+        "seite": "ki",
+        "titel": "System › Anbindungen › KI"
       },
       {
         "anzahl_text": "5 Einstellungen",
         "inhalt": "Dokumente aus Paperless abholen, Adresse von Paperless, Paperless-Zugang (Token), Paperless: nachsehen alle, Paperless nicht erreichbar: melden nach",
         "reiter": "paperless",
         "seite": "ki",
-        "titel": "KI und Automatik › Paperless"
+        "titel": "System › Anbindungen › Paperless"
       },
       {
         "anzahl_text": "6 Einstellungen",
         "inhalt": "Ordner beobachten, Beobachteter Ordner, Ordner: nachsehen alle, Ordner: Unterordner mitnehmen, Ordner: Art für alle Dateien, Ordner: melden nach",
         "reiter": "ordner",
         "seite": "ki",
-        "titel": "KI und Automatik › Ordner"
+        "titel": "System › Anbindungen › Ordner"
+      },
+      {
+        "anzahl_text": "1 Einstellung",
+        "inhalt": "FinTS-Produktregistrierungsnummer",
+        "reiter": "bank",
+        "seite": "ki",
+        "titel": "System › Anbindungen › Bank"
       },
       {
         "anzahl_text": "5 Einstellungen",
@@ -56047,7 +56061,7 @@
       {
         "geaendert": false,
         "geheim": false,
-        "hinweis": "So viele Tage zurück zeigt KI und Automatik › Protokoll, was KI, Regeln und Automatik von selbst getan haben – mit „Zurücknehmen“, wo es fachlich geht.",
+        "hinweis": "So viele Tage zurück zeigt System › KI und Automatik › Automatische Schritte, was KI, Regeln und Automatik von selbst getan haben – mit „Zurücknehmen“, wo es fachlich geht.",
         "schluessel": "ki.schritte_tage",
         "standard": "90",
         "titel": "Protokoll automatischer Schritte",
@@ -58585,49 +58599,49 @@
     },
     {
       "gruppe": "Seiten",
-      "text": "ki und automatik ki automatik budget",
+      "text": "system › ki und automatik ki automatik budget",
       "treffer": {
         "betrag": null,
         "id": null,
         "reiter": null,
         "seite": "ki",
-        "titel": "KI und Automatik",
+        "titel": "System › KI und Automatik",
         "unter": "Seite öffnen"
       }
     },
     {
       "gruppe": "Seiten",
-      "text": "einstellungen › konten und banken iban bank konto anlegen",
+      "text": "system › konten und banken iban bank konto anlegen",
       "treffer": {
         "betrag": null,
         "id": null,
         "reiter": "konten-und-banken",
         "seite": "einstellungen",
-        "titel": "Einstellungen › Konten und Banken",
+        "titel": "System › Konten und Banken",
         "unter": "Seite öffnen"
       }
     },
     {
       "gruppe": "Seiten",
-      "text": "einstellungen › kategorien und regeln kategorien regeln",
+      "text": "system › kategorien und regeln kategorien regeln",
       "treffer": {
         "betrag": null,
         "id": null,
         "reiter": "kategorien-und-regeln",
         "seite": "einstellungen",
-        "titel": "Einstellungen › Kategorien und Regeln",
+        "titel": "System › Kategorien und Regeln",
         "unter": "Seite öffnen"
       }
     },
     {
       "gruppe": "Seiten",
-      "text": "einstellungen › daten und sicherung sicherung passphrase sperren backup",
+      "text": "system › daten und sicherung sicherung passphrase sperren backup",
       "treffer": {
         "betrag": null,
         "id": null,
         "reiter": "daten-und-sicherung",
         "seite": "einstellungen",
-        "titel": "Einstellungen › Daten und Sicherung",
+        "titel": "System › Daten und Sicherung",
         "unter": "Seite öffnen"
       }
     },

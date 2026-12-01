@@ -5,6 +5,9 @@ import { Pfad } from '../teile/Pfad';
 import { Ansichtsfassung } from '../notfall/Ansichtsfassung';
 import { Programmversion } from '../notfall/Programmversion';
 import { EinstellungAmOrt } from '../einstellungen/EinstellungAmOrt';
+import '../einstellungen/einstellungen.css';
+import { Abschnitt } from '../teile/Abschnitt';
+import { Hilfe } from '../teile/Hilfe';
 
 const SCHLUESSEL_SPERREN = 'sicherheit.sperren_nach_minuten';
 const MINUTEN_AUSWAHL = ['5', '15', '30', '60'];
@@ -20,7 +23,7 @@ interface Eigenschaften {
   onGeaendert: () => void;
 }
 
-/** Einstellungen › Daten und Sicherung */
+/** System › Daten und Sicherung (V6: aufklappbare Abschnitte; Sicherung offen, der Rest zu). */
 export function Sicherung({ onGeaendert }: Eigenschaften) {
   const { daten, fehler, setzen } = useAnsicht('sicherung_ansicht');
   // T5: Ansichtsfassung, Programmversion und Neuigkeiten
@@ -84,7 +87,8 @@ export function Sicherung({ onGeaendert }: Eigenschaften) {
 
   const sperren = daten?.einstellungen.find((e) => e.schluessel === SCHLUESSEL_SPERREN) ?? null;
   const gesperrtFuerAenderung = daten?.nur_lesen ?? false;
-  const auswahl = sperren && !MINUTEN_AUSWAHL.includes(sperren.wert) ? [sperren.wert, ...MINUTEN_AUSWAHL] : MINUTEN_AUSWAHL;
+  const auswahl =
+    sperren && !MINUTEN_AUSWAHL.includes(sperren.wert) ? [sperren.wert, ...MINUTEN_AUSWAHL] : MINUTEN_AUSWAHL;
 
   return (
     <>
@@ -95,156 +99,149 @@ export function Sicherung({ onGeaendert }: Eigenschaften) {
       )}
 
       {daten && (
-        <div className="spalten">
-          <div className="spalten__breit">
-            <section className="karte" aria-label="Wo die Daten liegen">
-              <div className="karte__kopf">
-                <h2 className="karte__titel">Wo die Daten liegen</h2>
-              </div>
-              <div className="karte__inhalt reihe">
-                <div className="reihe__dehnen">
-                  <div className="pfad">
-                    <Pfad pfad={daten.ordner} />
-                  </div>
-                  <p className="klein leise" style={{ marginTop: 8 }}>
-                    Haushaltsdatei: <Pfad pfad={daten.speicherort} /> · verschlüsselt ·{' '}
-                    <span className="zahl">{daten.dateigroesse}</span>
-                  </p>
-                </div>
-                <button type="button" className="knopf" disabled={beschaeftigt} onClick={ordnerOeffnen}>
-                  Ordner öffnen
-                </button>
-              </div>
-              {ortFehler && (
-                <div className="karte__inhalt" style={{ paddingTop: 0 }}>
-                  <div className="hinweis hinweis--fehler" role="alert">
-                    {ortFehler}
-                  </div>
-                </div>
-              )}
-            </section>
+        <div className="sy-stapel">
+          <Abschnitt
+            titel="Sicherung"
+            merken="sicherung.sicherung"
+            offen
+            status={daten.ziel === '' ? <span className="pille pille--achtung">kein Ziel gewählt</span> : undefined}
+            kurz={`Letzte Sicherung: ${daten.letzte ?? 'Noch keine'}`}
+            aktionen={
+              <button
+                type="button"
+                className="knopf knopf--haupt"
+                disabled={beschaeftigt || gesperrtFuerAenderung}
+                onClick={jetztSichern}
+              >
+                Jetzt sichern
+              </button>
+            }
+            merkmale={{ 'aria-label': 'Sicherung' }}
+          >
+            <div className="angabe angabe--breit angabe--erste">
+              <span className="angabe__name">Ziel</span>
+              <span className="angabe__wert">
+                <strong>{daten.ziel === '' ? 'Noch kein Ziel gewählt' : <Pfad pfad={daten.ziel} />}</strong>
+                <span className="angabe__notiz">Ordner auf einem USB-Stick oder Netzlaufwerk</span>
+              </span>
+              <button
+                type="button"
+                className="knopf"
+                disabled={beschaeftigt || gesperrtFuerAenderung}
+                onClick={zielWaehlen}
+              >
+                Ziel wählen
+              </button>
+            </div>
+            {/* U4: an ihrem Ort änderbar (Dialog, geprüft im Kern). */}
+            <EinstellungAmOrt
+              ort="daten-und-sicherung"
+              schluessel="sicherung.automatisch"
+              name="Automatisch"
+              darstellung="angabe"
+            />
+            <div className="angabe angabe--breit">
+              <span className="angabe__name">Letzte Sicherung</span>
+              <span className="angabe__wert">
+                <strong>{daten.letzte ?? 'Noch keine'}</strong>
+              </span>
+            </div>
+            <div className="angabe angabe--breit">
+              <span className="angabe__name">Aufbewahrung</span>
+              <span className="angabe__wert">
+                <strong>{daten.aufbewahrung}</strong>
+                <span className="angabe__notiz">Ältere werden von selbst entfernt</span>
+              </span>
+            </div>
+            <div className="angabe angabe--breit">
+              <span className="angabe__name">Rücksicherung geprüft</span>
+              <span className="angabe__wert">
+                <strong>{daten.letzte_pruefung ?? 'Noch nie'}</strong>
+              </span>
+              <button type="button" className="knopf" disabled={beschaeftigt} onClick={pruefen}>
+                Sicherung prüfen
+              </button>
+            </div>
+            {gesperrtFuerAenderung && <p className="karte__inhalt klein leise">{NUR_ANSEHEN}</p>}
+          </Abschnitt>
 
-            <section className="karte" aria-label="Sicherung">
-              <div className="karte__kopf">
-                <h2 className="karte__titel">Sicherung</h2>
-                <button
-                  type="button"
-                  className="knopf knopf--haupt"
-                  disabled={beschaeftigt || gesperrtFuerAenderung}
-                  onClick={jetztSichern}
-                >
-                  Jetzt sichern
-                </button>
-              </div>
+          {meldung && (
+            <div
+              className={`hinweis hinweis--${meldung.art}`}
+              role={meldung.art === 'fehler' ? 'alert' : 'status'}
+              data-meldung={meldung.art}
+            >
+              {meldung.text}
+            </div>
+          )}
 
-              <div className="angabe angabe--breit angabe--erste">
-                <span className="angabe__name">Ziel</span>
-                <span className="angabe__wert">
-                  <strong>{daten.ziel === '' ? 'Noch kein Ziel gewählt' : <Pfad pfad={daten.ziel} />}</strong>
-                  <span className="angabe__notiz">Ordner auf einem USB-Stick oder Netzlaufwerk</span>
+          <Abschnitt titel="Schutz" merken="sicherung.schutz" offen merkmale={{ 'aria-label': 'Schutz' }}>
+            {sperren && (
+              <div className="angabe angabe--breit angabe--erste sy-angabe">
+                <span className="angabe__name">
+                  <label htmlFor="sicherung-sperren">{sperren.titel}</label>{' '}
+                  <Hilfe titel="Automatisch sperren">{sperren.hinweis}</Hilfe>
                 </span>
-                <button
-                  type="button"
-                  className="knopf"
-                  disabled={beschaeftigt || gesperrtFuerAenderung}
-                  onClick={zielWaehlen}
-                >
-                  Ziel wählen
-                </button>
-              </div>
-              {/* U4: an ihrem Ort änderbar (Seitenpanel, geprüft im Kern). */}
-              <EinstellungAmOrt
-                ort="daten-und-sicherung"
-                schluessel="sicherung.automatisch"
-                name="Automatisch"
-                darstellung="angabe"
-              />
-              <div className="angabe angabe--breit">
-                <span className="angabe__name">Letzte Sicherung</span>
                 <span className="angabe__wert">
-                  <strong>{daten.letzte ?? 'Noch keine'}</strong>
-                </span>
-              </div>
-              <div className="angabe angabe--breit">
-                <span className="angabe__name">Aufbewahrung</span>
-                <span className="angabe__wert">
-                  <strong>{daten.aufbewahrung}</strong>
-                  <span className="angabe__notiz">Ältere werden von selbst entfernt</span>
-                </span>
-              </div>
-              <div className="angabe angabe--breit">
-                <span className="angabe__name">Rücksicherung geprüft</span>
-                <span className="angabe__wert">
-                  <strong>{daten.letzte_pruefung ?? 'Noch nie'}</strong>
-                </span>
-              </div>
-
-              {meldung && (
-                <div className="karte__inhalt" style={{ paddingBottom: 0 }}>
-                  <div
-                    className={`hinweis hinweis--${meldung.art}`}
-                    role={meldung.art === 'fehler' ? 'alert' : 'status'}
-                    data-meldung={meldung.art}
+                  <select
+                    id="sicherung-sperren"
+                    className="auswahl sy-schalter"
+                    value={sperren.wert}
+                    disabled={beschaeftigt || gesperrtFuerAenderung}
+                    onChange={(ereignis) => sperrzeitSetzen(ereignis.target.value)}
                   >
-                    {meldung.text}
-                  </div>
-                </div>
-              )}
-
-              <div className="knopfreihe" style={meldung ? { borderTop: 0 } : undefined}>
-                <button type="button" className="knopf" disabled={beschaeftigt} onClick={pruefen}>
-                  Sicherung prüfen
-                </button>
-                {gesperrtFuerAenderung && <span className="klein leise">{NUR_ANSEHEN}</span>}
+                    {auswahl.map((minuten) => (
+                      <option key={minuten} value={minuten}>
+                        {minuten} Minuten
+                      </option>
+                    ))}
+                  </select>
+                </span>
               </div>
-            </section>
-
-            {notfall.daten && <Ansichtsfassung ansicht={notfall.daten} onNeu={notfall.setzen} />}
-          </div>
-
-          <div className="spalten__schmal">
-            <section className="karte" aria-label="Schutz">
-              <div className="karte__kopf">
-                <h2 className="karte__titel">Schutz</h2>
-              </div>
-              <div className="karte__inhalt">
-                {sperren && (
-                  <>
-                    <label className="einstellung">
-                      {sperren.titel}
-                      <select
-                        className="auswahl"
-                        value={sperren.wert}
-                        disabled={beschaeftigt || gesperrtFuerAenderung}
-                        onChange={(ereignis) => sperrzeitSetzen(ereignis.target.value)}
-                      >
-                        {auswahl.map((minuten) => (
-                          <option key={minuten} value={minuten}>
-                            {minuten} Minuten
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <p className="klein leise" style={{ marginTop: 6 }}>
-                      {sperren.hinweis}
-                    </p>
-                  </>
-                )}
-                {gesperrtFuerAenderung && (
-                  <p className="klein leise" style={{ marginTop: 6 }}>
-                    {NUR_ANSEHEN}
-                  </p>
-                )}
+            )}
+            {(gesperrtFuerAenderung || schutzFehler) && (
+              <div className="karte__inhalt" style={{ paddingTop: 0 }}>
+                {gesperrtFuerAenderung && <p className="klein leise">{NUR_ANSEHEN}</p>}
                 {schutzFehler && (
                   <div className="hinweis hinweis--fehler" role="alert" style={{ marginTop: 10 }}>
                     {schutzFehler}
                   </div>
                 )}
               </div>
-            </section>
+            )}
+          </Abschnitt>
 
-            {notfall.daten && <Programmversion version={notfall.daten.version} />}
-          </div>
+          <Abschnitt
+            titel="Wo die Daten liegen"
+            merken="sicherung.ort"
+            kurz={daten.ordner}
+            merkmale={{ 'aria-label': 'Wo die Daten liegen' }}
+          >
+            <div className="karte__inhalt reihe">
+              <div className="reihe__dehnen">
+                <div className="pfad">
+                  <Pfad pfad={daten.ordner} />
+                </div>
+                <p className="klein leise" style={{ marginTop: 8 }}>
+                  Haushaltsdatei: <Pfad pfad={daten.speicherort} /> · verschlüsselt ·{' '}
+                  <span className="zahl">{daten.dateigroesse}</span>
+                </p>
+              </div>
+              <button type="button" className="knopf" disabled={beschaeftigt} onClick={ordnerOeffnen}>
+                Ordner öffnen
+              </button>
+            </div>
+            {ortFehler && (
+              <div className="karte__inhalt" style={{ paddingTop: 0 }}>
+                <div className="hinweis hinweis--fehler" role="alert">
+                  {ortFehler}
+                </div>
+              </div>
+            )}
+          </Abschnitt>
+
+          {notfall.daten && <Ansichtsfassung ansicht={notfall.daten} onNeu={notfall.setzen} />}
+          {notfall.daten && <Programmversion version={notfall.daten.version} />}
         </div>
       )}
       {notfall.fehler && (

@@ -75,8 +75,7 @@ export const MENUE: Menuegruppe[] = [
     symbol: 'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M14 4v4M8 10v4M16 16v4',
     unterseiten: [
       u('KI und Automatik', 'ki', 'Automatik und Datenschutz'),
-      u('Anbindungen', 'ki', 'Anbindung und Kosten'),
-      u('Protokoll', 'ki'),
+      u('Anbindungen', 'ki'),
       u('Haushalt', 'einstellungen'),
       u('Konten und Banken', 'einstellungen'),
       u('Kategorien und Regeln', 'einstellungen'),
@@ -132,11 +131,29 @@ export function reiterAusAdresse(): string | null {
   return new URLSearchParams(window.location.search).get('reiter');
 }
 
+/**
+ * Weiterleitungen alter Adressen (V6): frühere Teile, die heute Abschnitt eines anderen Teils sind.
+ * Kennung in der Adresse → Name des Teils, der sie heute zeigt. Die Seite liest die alte Kennung
+ * selbst (`reiterAusAdresse()` beim Öffnen) und klappt den passenden Abschnitt auf.
+ * Sprünge aus dem Kern (`?seite=ki&reiter=paperless`, `…&reiter=ordner`, `…&reiter=bank`) landen so
+ * am richtigen Ort, ohne dass sich die Kennungen ändern.
+ */
+export const WEITERLEITUNGEN: Record<string, string> = {
+  protokoll: 'Automatik und Datenschutz',
+  'anbindung-und-kosten': 'Anbindungen',
+  paperless: 'Anbindungen',
+  ordner: 'Anbindungen',
+  bank: 'Anbindungen',
+  darstellung: 'Haushalt',
+};
+
 /** Wählt den Teil, dessen Name (klein, ohne Leerzeichen) zur Adresse passt; sonst den ersten verfügbaren. */
 export function startReiter(namen: string[], verfuegbar: string[]): string {
   const wunsch = reiterAusAdresse();
   const passend = namen.find((n) => teilKennung(n) === wunsch && verfuegbar.includes(n));
-  return passend ?? verfuegbar[0] ?? namen[0] ?? '';
+  const weiter = wunsch ? WEITERLEITUNGEN[wunsch] : undefined;
+  const umgeleitet = weiter !== undefined && namen.includes(weiter) && verfuegbar.includes(weiter) ? weiter : undefined;
+  return passend ?? umgeleitet ?? verfuegbar[0] ?? namen[0] ?? '';
 }
 
 /** Die Unterseite zu Seite und Teil (für Überschrift und Markierung in der Leiste). */

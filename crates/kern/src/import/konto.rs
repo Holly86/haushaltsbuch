@@ -311,7 +311,7 @@ fn konto_anlegen(h: &Haushalt, zeilen: &[Zeile]) -> Ergebnis<i64> {
                 titel: &format!("Kontostand für „{name}“ eintragen"),
                 text: &format!(
                     "Das Konto wurde aus einem Export ohne Kontostand angelegt. Bitte den Stand am {} \
-                     in Einstellungen › Konten und Banken eintragen – bis dahin ist der Kontostand vorläufig.",
+                     unter System › Konten und Banken eintragen – bis dahin ist der Kontostand vorläufig.",
                     datum::anzeigen(anfangsdatum)
                 ),
                 wichtig: true,

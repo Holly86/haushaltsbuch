@@ -16,7 +16,7 @@ import { Ki } from './seiten/Ki';
 import { Plan } from './seiten/Plan';
 import { Vertraege } from './seiten/Vertraege';
 import { Suche } from './teile/Suche';
-import { Platzhalter } from './seiten/Platzhalter';
+import { Hilfe } from './seiten/Hilfe';
 import { Steuern } from './seiten/Steuern';
 import { Start } from './seiten/Start';
 import { Ablage } from './teile/Ablage';
@@ -305,7 +305,7 @@ function Programm({ zustand, onSperren, onZustandNeu }: ProgrammEigenschaften) {
           {seite === 'steuern' && <Steuern key={sprung} />}
           {seite === 'ki' && <Ki key={sprung} />}
           {seite === 'einstellungen' && <Einstellungen key={sprung} onGeaendert={onZustandNeu} />}
-          {seite === 'hilfe' && <Platzhalter titel="Hilfe" />}
+          {seite === 'hilfe' && <Hilfe key={sprung} />}
         </main>
       </Ablage>
 

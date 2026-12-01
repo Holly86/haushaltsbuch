@@ -232,3 +232,46 @@
   margin: 6px 0 0;
   padding-left: 18px;
 }
+
+/* V6: Teile innerhalb eines Abschnitts (Vorbereiten, Zeitraum kategorisieren). */
+.ki-teil + .ki-teil {
+  border-top: 1px solid var(--rand-innen);
+}
+
+.ki-teil__titel {
+  margin: 0;
+  padding: 14px 18px 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Dichtere Tabelle (etwa 40 px je Zeile). */
+.ki-tabelle td {
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+
+.ki-tabelle th {
+  background: var(--flaeche-leise);
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.ki-tabelle .auswahl {
+  height: 30px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.ki-schritte__kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.ki-schritte__kopf p {
+  flex: 1 1 320px;
+  margin: 0;
+}

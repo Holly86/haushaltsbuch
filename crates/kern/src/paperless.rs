@@ -903,7 +903,7 @@ pub fn aufgaben_aktualisieren(h: &Haushalt, heute: Tag) -> Ergebnis<()> {
             art: ART_NICHT_ERREICHBAR,
             titel: &titel,
             text: &format!(
-                "{} Neue Dokumente werden nachgeholt, sobald die Verbindung wieder steht. Bitte prüfen, ob Paperless läuft und Adresse und Token noch stimmen (KI und Automatik › Paperless).",
+                "{} Neue Dokumente werden nachgeholt, sobald die Verbindung wieder steht. Bitte prüfen, ob Paperless läuft und Adresse und Token noch stimmen (System › Anbindungen › Paperless).",
                 stand.letzter_fehler
             ),
             wichtig: false,

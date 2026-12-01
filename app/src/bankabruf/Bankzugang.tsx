@@ -1,11 +1,13 @@
 // S3 · Bankabruf (FinTS) (docs/PLAN-SCHRITT-3.md). Nur dieses Arbeitspaket ändert diese Datei.
-// Abschnitt im Seitenpanel eines Kontos (Einstellungen › Konten und Banken): Bankzugang einrichten,
-// FinTS-Produktnummer eintragen (gilt für alle Konten), „Verbindung prüfen“. Geprüft wird nur im Kern.
+// Abschnitt im Konto-Dialog (System › Konten und Banken): Bankzugang einrichten, „Verbindung prüfen“.
+// Die FinTS-Produktnummer (gilt für alle Konten) steht unter System › Anbindungen › Bank; hier nur ihr Stand.
+// Geprüft wird nur im Kern.
 import { useCallback, useEffect, useId, useState, type FormEvent } from 'react';
 import { aufrufen, fehlertext } from '../api';
 import { datenGeaendert } from '../ansicht';
 import '../aufgaben/aufgaben.css';
 import type { BankzugangAnsicht, BankzugangEingabe, BankzugangGespeichert } from '../vertrag/bankabruf';
+import { springen } from '../springen';
 import { AbrufDialog } from './AbrufDialog';
 import './bankabruf.css';
 
@@ -19,8 +21,6 @@ export function Bankzugang({ kontoId }: { kontoId: number }) {
   const [ansicht, setAnsicht] = useState<BankzugangAnsicht | null>(null);
   const [werte, setWerte] = useState<BankzugangEingabe | null>(null);
   const [offen, setOffen] = useState(false);
-  const [nummer, setNummer] = useState('');
-  const [nummerAendern, setNummerAendern] = useState(false);
   const [meldung, setMeldung] = useState<Meldung | null>(null);
   const [pruefen, setPruefen] = useState(false);
   const [beschaeftigt, setBeschaeftigt] = useState(false);
@@ -76,13 +76,6 @@ export function Bankzugang({ kontoId }: { kontoId: number }) {
     ausfuehren(aufrufen('bankzugang_speichern', { kontoId, zugang: werte }), () => setOffen(false));
   };
 
-  const nummerSpeichern = (ereignis: FormEvent) => {
-    ereignis.preventDefault();
-    const wert = nummer;
-    setNummer('');
-    ausfuehren(aufrufen('bankabruf_produktnummer_setzen', { kontoId, wert }), () => setNummerAendern(false));
-  };
-
   const gewaehlt = ansicht.verfahren.find((v) => v.wert === werte.tan_verfahren) ?? null;
   const gesperrt = beschaeftigt || ansicht.nur_lesen;
   const bearbeiten = offen || !ansicht.eingerichtet;
@@ -115,45 +108,22 @@ export function Bankzugang({ kontoId }: { kontoId: number }) {
         {ansicht.eingerichtet && <> · {ansicht.zuletzt}</>}
       </p>
 
-      {/* Produktnummer: einmal je Haushalt, gilt für alle Konten. */}
-      {!ansicht.produktnummer_eingetragen || nummerAendern ? (
-        <form className="ba-zugang__nummer" onSubmit={nummerSpeichern} noValidate data-produktnummer>
-          {!ansicht.produktnummer_eingetragen && (
-            <p className="hinweis hinweis--info">{ansicht.produktnummer_erklaerung}</p>
-          )}
-          <label className="feld" htmlFor={`${k}-nummer`}>
-            FinTS-Produktnummer (für alle Konten)
-            <input
-              id={`${k}-nummer`}
-              className="eingabe"
-              type="password"
-              autoComplete="off"
-              spellCheck={false}
-              value={nummer}
-              onChange={(e) => setNummer(e.target.value)}
-            />
-          </label>
-          <div className="formular__knoepfe">
-            {nummerAendern && (
-              <button type="button" className="knopf" onClick={() => setNummerAendern(false)}>
-                Abbrechen
-              </button>
-            )}
-            <button type="submit" className="knopf knopf--dunkel" disabled={gesperrt}>
-              Produktnummer speichern
-            </button>
-          </div>
-        </form>
-      ) : (
-        <div className="ba-zugang__zeile">
-          <span>
-            FinTS-Produktnummer: <span className="pille pille--gut">eingetragen</span>
+      {/* V6: Die Produktnummer gilt für alle Konten und wird unter System › Anbindungen › Bank eingetragen. */}
+      <div className="ba-zugang__zeile" data-produktnummer>
+        <span>
+          FinTS-Produktnummer:{' '}
+          <span className={`pille pille--${ansicht.produktnummer_eingetragen ? 'gut' : 'neutral'}`}>
+            {ansicht.produktnummer_eingetragen ? 'eingetragen' : 'fehlt'}
           </span>
-          <button type="button" className="knopf knopf--klein" disabled={gesperrt} onClick={() => setNummerAendern(true)}>
-            Ändern
-          </button>
-        </div>
-      )}
+        </span>
+        <button
+          type="button"
+          className="knopf knopf--klein"
+          onClick={() => springen({ seite: 'ki', reiter: 'bank', id: null })}
+        >
+          {ansicht.produktnummer_eingetragen ? 'Anbindungen › Bank →' : 'Eintragen unter Anbindungen › Bank →'}
+        </button>
+      </div>
 
       {bearbeiten ? (
         <form className="formular" onSubmit={speichern} noValidate data-bankzugang-formular>
@@ -187,7 +157,11 @@ export function Bankzugang({ kontoId }: { kontoId: number }) {
             </select>
           </label>
           {gewaehlt?.medium_noetig &&
-            feld('tan_medium', 'Name des TAN-Geräts', 'Die Bank will wissen, welches Gerät die TAN bekommt – so, wie es in der Banking-App heißt.')}
+            feld(
+              'tan_medium',
+              'Name des TAN-Geräts',
+              'Die Bank will wissen, welches Gerät die TAN bekommt – so, wie es in der Banking-App heißt.',
+            )}
           <label className="feld" htmlFor={`${k}-konto`}>
             Konto bei der Bank
             <select

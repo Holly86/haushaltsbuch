@@ -4,16 +4,32 @@ import { oeffneSeite, unterseite } from './hilfen';
 // U3 · Beobachteter Ordner. Daten: Beispielhaushalt aus dem Kern (vorschau-daten.json).
 // Im Browser wird nie ein Ordner gelesen: Das Beobachten wird nur nachgespielt.
 //
-// Die Teile stehen in seiten/Ki.tsx (Reiter „Ordner“) und seiten/Eingang.tsx (Zeile unter Paperless).
+// Die Teile stehen unter System › Anbindungen (Abschnitt „Ordner“, ordner/OrdnerEinstellungen.tsx) und
+// in seiten/Eingang.tsx (Zeile unter Paperless). Die alte Adresse …&reiter=ordner führt dorthin.
 
 const BEISPIEL_ORDNER = 'C:\\Users\\Lena\\OneDrive\\Bilder\\Eigene Aufnahmen';
 
-/** Öffnet KI und Automatik › Ordner. `angaben` z. B. `&ordner=ein`. */
+/** Öffnet System › Anbindungen mit offenem Abschnitt Ordner (alte Adresse). `angaben` z. B. `&ordner=ein`. */
 async function oeffneOrdner(page: Page, angaben = '') {
   await oeffneSeite(page, `ki&reiter=ordner${angaben}`);
-  const reiter = unterseite(page, 'Ordner');
-  await expect(reiter).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('heading', { level: 1, name: 'Anbindungen' })).toBeVisible();
+  if ((page.viewportSize()?.width ?? 0) >= 1000) {
+    await expect(unterseite(page, 'Anbindungen')).toHaveAttribute('aria-current', 'page');
+  }
+  await expect(page.locator('[data-anbindung="ordner"] > .abschnitt__kopf > .abschnitt__knopf')).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  );
   await page.locator('[data-ordner-zustand]').waitFor();
+  await page.locator('[data-ordner-stand]').waitFor();
+}
+
+/** Öffnet den Dialog hinter einem Knopf im Abschnitt Ordner. */
+async function dialogOeffnen(page: Page, knopf: string | RegExp) {
+  await page.locator('[data-anbindung="ordner"]').getByRole('button', { name: knopf }).click();
+  const dialog = page.locator('dialog[open]');
+  await dialog.waitFor();
+  return dialog;
 }
 
 /** Öffnet den Eingang mit der Zeile „Ordner“. */
@@ -80,9 +96,11 @@ test.describe('Beobachteter Ordner', () => {
     const zustand = page.locator('[data-ordner-zustand]');
     await expect(zustand).toHaveText('aus');
     await expect(page.getByLabel('Neue Dateien aus dem Ordner übernehmen')).toHaveValue('nein');
-    await expect(page.getByLabel('Ordner', { exact: true })).toHaveValue('');
-    await expect(page.getByLabel('Nachsehen alle (Minuten)')).toHaveValue('5');
-    await expect(page.getByLabel('Melden nach (Tagen)')).toHaveValue('3');
+    await expect(page.locator('[data-ordner-pfad]')).toHaveText('Noch kein Ordner gewählt');
+    const abstand = await dialogOeffnen(page, /^Ändern Abstand/);
+    await expect(abstand.getByLabel('Nachsehen alle (Minuten)')).toHaveValue('5');
+    await expect(abstand.getByLabel('Melden nach (Tagen)')).toHaveValue('3');
+    await page.keyboard.press('Escape');
     await expect(page.getByLabel('Unterordner mitnehmen')).toHaveValue('nein');
     await expect(page.getByRole('button', { name: 'Jetzt nachsehen' })).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Auch vorhandene übernehmen' })).toBeDisabled();
@@ -96,11 +114,13 @@ test.describe('Beobachteter Ordner', () => {
 
     // „Ordner wählen“ (in der Vorschau nachgespielt) trägt den Ordner ein.
     await page.getByRole('button', { name: 'Ordner wählen' }).click();
-    await expect(page.getByLabel('Ordner', { exact: true })).toHaveValue(BEISPIEL_ORDNER);
+    await expect(page.locator('[data-ordner-pfad]')).toHaveText(BEISPIEL_ORDNER);
     await expect(zustand).toHaveText('beobachtet');
     await expect(page.locator('[data-ordner-stand]')).toContainText('Zuletzt nachgesehen am 30.11.2026');
     await expect(page.locator('[data-ordner-seit]')).toContainText('Älteres bleibt unberührt liegen.');
-    await expect(page.getByRole('region', { name: 'Zuletzt gelesen' })).toContainText('Zählerstand Strom.jpg');
+    const letzte = page.getByRole('region', { name: 'Zuletzt gelesen' });
+    await letzte.locator('.abschnitt__knopf').click();
+    await expect(letzte).toContainText('Zählerstand Strom.jpg');
 
     // „Jetzt nachsehen“ liest in der Vorschau nichts – und sagt das.
     await page.getByRole('button', { name: 'Jetzt nachsehen' }).click();
@@ -109,30 +129,35 @@ test.describe('Beobachteter Ordner', () => {
 
   test('Ordner von Hand eintragen: nur volle Pfade', async ({ page }) => {
     await oeffneOrdner(page);
-    const feld = page.getByLabel('Ordner', { exact: true });
-    const speichern = page.getByRole('button', { name: 'Speichern' }).first();
+    const dialog = await dialogOeffnen(page, 'Pfad eintragen');
+    const feld = dialog.getByLabel('Ordner', { exact: true });
+    const speichern = dialog.getByRole('button', { name: 'Speichern' });
     await expect(speichern).toBeDisabled();
     await feld.fill('Bilder');
     await speichern.click();
-    await expect(page.getByRole('alert')).toContainText('vollen Pfad');
+    await expect(dialog.getByRole('alert')).toContainText('vollen Pfad');
     await feld.fill('\\\\NAS\\Scans');
     await speichern.click();
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
     await expect(page.getByRole('alert')).toHaveCount(0);
-    await expect(speichern).toBeDisabled();
+    await expect(page.locator('[data-ordner-pfad]')).toHaveText('\\\\NAS\\Scans');
   });
 
   test('Abstand, Erinnerung, Unterordner und Art lassen sich einstellen', async ({ page }) => {
     await oeffneOrdner(page, '&ordner=ein');
-    const abstand = page.getByLabel('Nachsehen alle (Minuten)');
-    const speichern = page.getByRole('region', { name: 'Abstand und Erinnerung' }).getByRole('button', { name: 'Speichern' });
+    const dialog = await dialogOeffnen(page, /^Ändern Abstand/);
+    const abstand = dialog.getByLabel('Nachsehen alle (Minuten)');
+    const speichern = dialog.getByRole('button', { name: 'Speichern' });
     await abstand.fill('0');
     await speichern.click();
-    await expect(page.getByRole('alert')).toContainText('ganze Zahl von 1 bis 1440');
+    await expect(dialog.getByRole('alert')).toContainText('ganze Zahl von 1 bis 1440');
     await abstand.fill('30');
-    await page.getByLabel('Melden nach (Tagen)').fill('7');
+    await dialog.getByLabel('Melden nach (Tagen)').fill('7');
     await speichern.click();
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
     await expect(page.getByRole('alert')).toHaveCount(0);
-    await expect(speichern).toBeDisabled();
+    await expect(page.locator('[data-anbindung="ordner"]')).toContainText('Nachsehen alle (Minuten): 30');
+    await expect(page.locator('[data-anbindung="ordner"]')).toContainText('Melden nach (Tagen): 7');
     await page.getByLabel('Unterordner mitnehmen').selectOption('ja');
     await expect(page.getByLabel('Unterordner mitnehmen')).toHaveValue('ja');
     await page.getByLabel('Art für alle Dateien aus dem Ordner').selectOption({ label: 'Kassenbon' });
@@ -155,7 +180,7 @@ test.describe('Beobachteter Ordner', () => {
   test('Nur zum Ansehen geöffnet: nichts lässt sich ändern', async ({ page }) => {
     await oeffneOrdner(page, '&ordner=ein&nurlesen=1');
     await expect(page.getByLabel('Neue Dateien aus dem Ordner übernehmen')).toBeDisabled();
-    await expect(page.getByLabel('Ordner', { exact: true })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Pfad eintragen' })).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Ordner wählen' })).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Jetzt nachsehen' })).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Auch vorhandene übernehmen' })).toBeDisabled();

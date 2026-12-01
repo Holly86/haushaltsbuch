@@ -74,11 +74,11 @@ const WEGE: &[Weg] = &[
         "einstellung_setzen",
         Some("5"),
     ),
-    // Bankzugang im Konto
+    // System › Anbindungen › Bank (V6)
     (
         "fints.produktnummer",
         "bankabruf_produktnummer_setzen",
-        "bankabruf/Bankzugang.tsx",
+        "bankabruf/Produktnummer.tsx",
         "bankabruf_produktnummer_setzen",
         Some("ERFUNDEN-0001"),
     ),
@@ -439,7 +439,7 @@ fn an_ihrem_ort_nur_dort_ohne_geheimnisse_und_mit_den_pruefungen_des_orts() {
     let z = seite::am_ort(&h, "ki", "ki.zeitlimit_sekunden").unwrap();
     assert_eq!(z.zeile.wert_text, "60 Sekunden");
     assert_eq!(z.zeile.eingabe.art, "zahl");
-    assert_eq!(z.ort, "KI und Automatik");
+    assert_eq!(z.ort, "System › Anbindungen › KI");
     assert!(!z.zeile.geaendert);
 
     // Eingabe in deutscher Schreibweise, Meldung mit Klartext.
@@ -479,7 +479,7 @@ fn an_ihrem_ort_nur_dort_ohne_geheimnisse_und_mit_den_pruefungen_des_orts() {
         seite::am_ort_eingeben(&h, "ki", "sicherung.automatisch", "aus")
             .unwrap_err()
             .to_string(),
-        "„Automatisch sichern“ wird unter Einstellungen › Daten und Sicherung eingestellt."
+        "„Automatisch sichern“ wird unter System › Daten und Sicherung eingestellt."
     );
     assert!(seite::am_ort(&h, "daten-und-sicherung", "rechnen.mindestreserve_cent").is_err());
     // Geheimnisse nie – auch nicht an ihrem Ort, und nie als Wert in der Anzeige.

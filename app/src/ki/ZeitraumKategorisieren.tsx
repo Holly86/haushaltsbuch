@@ -37,30 +37,44 @@ export function ZeitraumKategorisieren({ ansicht, gesperrt, aendern }: KiTeil) {
   const starten = () =>
     aendern(async () => {
       setLauf(null);
-      const antwort = await aufrufen('ki_zeitraum_kategorisieren', { von: von || null, bis: bis || null, mitVorschlaegen });
+      const antwort = await aufrufen('ki_zeitraum_kategorisieren', {
+        von: von || null,
+        bis: bis || null,
+        mitVorschlaegen,
+      });
       setLauf({ text: antwort.ergebnis.text, ton: antwort.ergebnis.ton });
       datenGeaendert();
       return antwort.ansicht;
     });
 
   return (
-    <section className="karte" aria-label="Zeitraum kategorisieren" data-ki-zeitraum>
-      <div className="karte__kopf">
-        <h2 className="karte__titel">Zeitraum kategorisieren</h2>
-      </div>
+    <section className="ki-teil" aria-label="Zeitraum kategorisieren" data-ki-zeitraum>
+      <h3 className="ki-teil__titel">Zeitraum kategorisieren</h3>
       <div className="karte__inhalt ki-felder">
         <p className="klein">
-          {ansicht.ohne_kategorie_text} Die Buchungen gehen gesammelt in einem Auftrag an die KI. Sie wählt nur aus Ihren
-          Kategorien; was von Hand oder per Regel zugeordnet ist, bleibt unberührt.
+          {ansicht.ohne_kategorie_text} Die Buchungen gehen gesammelt in einem Auftrag an die KI. Sie wählt nur aus
+          Ihren Kategorien; was von Hand oder per Regel zugeordnet ist, bleibt unberührt.
         </p>
         <div className="ki-paar">
           <label className="feld">
             Von (leer = alle)
-            <input className="eingabe" type="date" value={von} disabled={gesperrt} onChange={(e) => setVon(e.target.value)} />
+            <input
+              className="eingabe"
+              type="date"
+              value={von}
+              disabled={gesperrt}
+              onChange={(e) => setVon(e.target.value)}
+            />
           </label>
           <label className="feld">
             Bis
-            <input className="eingabe" type="date" value={bis} disabled={gesperrt} onChange={(e) => setBis(e.target.value)} />
+            <input
+              className="eingabe"
+              type="date"
+              value={bis}
+              disabled={gesperrt}
+              onChange={(e) => setBis(e.target.value)}
+            />
           </label>
         </div>
         <label className="ki-haken">

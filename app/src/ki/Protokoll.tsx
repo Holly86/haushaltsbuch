@@ -1,12 +1,16 @@
-// Reiter „Protokoll“: alle Aufträge an die KI – ohne Inhalte.
+// Abschnitt „Protokoll der KI-Aufträge“ (System › KI und Automatik): alle Aufträge an die KI – ohne Inhalte.
+import { Abschnitt } from '../teile/Abschnitt';
 import type { KiAnsicht } from '../vertrag/ki';
 
-export function Protokoll({ ansicht }: { ansicht: KiAnsicht }) {
+export function Protokoll({ ansicht, offen = false }: { ansicht: KiAnsicht; offen?: boolean }) {
   return (
-    <section className="karte" aria-label="Protokoll der KI-Aufträge">
-      <div className="karte__kopf">
-        <h2 className="karte__titel">Protokoll der KI-Aufträge</h2>
-      </div>
+    <Abschnitt
+      titel="Protokoll der KI-Aufträge"
+      merken={offen ? undefined : 'ki.protokoll'}
+      offen={offen}
+      kurz="Jeder Auftrag an die KI mit Größe, Kosten und Ergebnis – nie mit Inhalten"
+      merkmale={{ 'aria-label': 'Protokoll der KI-Aufträge' }}
+    >
       {ansicht.protokoll.length === 0 ? (
         <p className="karte__leer">Noch kein Auftrag an die KI.</p>
       ) : (
@@ -46,6 +50,6 @@ export function Protokoll({ ansicht }: { ansicht: KiAnsicht }) {
       <p className="tabelle__fuss" style={{ paddingTop: 12 }}>
         {ansicht.protokoll_hinweis}
       </p>
-    </section>
+    </Abschnitt>
   );
 }

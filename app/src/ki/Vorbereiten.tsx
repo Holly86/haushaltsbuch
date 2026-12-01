@@ -20,10 +20,8 @@ export function Vorbereiten({ ansicht, gesperrt, aendern }: KiTeil) {
     });
 
   return (
-    <section className="karte" aria-label="Offenes mit der KI vorbereiten" style={{ marginTop: 16 }}>
-      <div className="karte__kopf">
-        <h2 className="karte__titel">Offenes mit der KI vorbereiten</h2>
-      </div>
+    <section className="ki-teil" aria-label="Offenes mit der KI vorbereiten">
+      <h3 className="ki-teil__titel">Offenes mit der KI vorbereiten</h3>
       <div className="karte__inhalt ki-felder">
         <p className="klein" data-ki-vorbereiten>
           {v.text}

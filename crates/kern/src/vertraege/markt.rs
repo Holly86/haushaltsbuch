@@ -685,7 +685,7 @@ pub fn aus_text_lesen(
     }
     if !ki_bereit(h)? {
         return ungueltig(
-            "Die KI ist aus. Die Angaben lassen sich von Hand eintragen; einschalten geht unter „KI und Automatik“.".into(),
+            "Die KI ist aus. Die Angaben lassen sich von Hand eintragen; einschalten geht unter System › Anbindungen › KI.".into(),
         );
     }
     let ausschnitt: String = text.chars().take(HOECHSTENS_ZEICHEN).collect();
