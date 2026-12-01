@@ -53,6 +53,10 @@ pub mod schluessel {
     pub fn prognosefehler(id: i64) -> String {
         format!("massnahme_prognosefehler:{id}")
     }
+    /// U4: wegfallende Raten einer Kreditmaßnahme (geplant).
+    pub fn raten(id: i64) -> String {
+        format!("massnahme_raten:{id}")
+    }
 }
 
 // ── Gemeinsam rechnen ───────────────────────────────────────────────────────────────────────
@@ -671,6 +675,253 @@ pub fn moegliche(h: &Haushalt, heute: Tag) -> Ergebnis<Vec<Moeglich>> {
 
 // ── Wirkung messen ──────────────────────────────────────────────────────────────────────────
 
+/// Welche Art von umgesetzter Maßnahme gemessen wird (Schritt 5 · U4: auch Kreditmaßnahmen).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WirkungArt {
+    /// Wechsel oder Umstellung: Die Zahlung je Termin ändert sich (Tarif, Beitrag, Anbieter).
+    Wechsel,
+    /// Sondertilgung eines Kredits: Rate bleibt, die Laufzeit wird kürzer.
+    Sondertilgung,
+    /// Kredit auf einmal abgelöst: Danach entfallen alle Raten.
+    Abloesen,
+    /// Restschuld zu einem neuen Zins umgeschuldet, gleiche Rate: Die Laufzeit wird kürzer.
+    Umschulden,
+}
+
+impl WirkungArt {
+    pub const ALLE: [WirkungArt; 4] = [
+        WirkungArt::Wechsel,
+        WirkungArt::Sondertilgung,
+        WirkungArt::Abloesen,
+        WirkungArt::Umschulden,
+    ];
+
+    pub fn als_text(self) -> &'static str {
+        match self {
+            WirkungArt::Wechsel => "wechsel",
+            WirkungArt::Sondertilgung => "sondertilgung",
+            WirkungArt::Abloesen => "abloesen",
+            WirkungArt::Umschulden => "umschulden",
+        }
+    }
+
+    pub fn lesen(text: &str) -> Option<WirkungArt> {
+        Self::ALLE.into_iter().find(|a| a.als_text() == text)
+    }
+
+    pub fn anzeige(self) -> &'static str {
+        match self {
+            WirkungArt::Wechsel => "Wechsel oder Umstellung (andere Zahlung je Termin)",
+            WirkungArt::Sondertilgung => "Sondertilgung eines Kredits",
+            WirkungArt::Abloesen => "Kredit abgelöst",
+            WirkungArt::Umschulden => "Kredit umgeschuldet",
+        }
+    }
+
+    /// Kurz für Sätze: „mit der Sondertilgung“.
+    fn mit(self) -> &'static str {
+        match self {
+            WirkungArt::Wechsel => "mit der Maßnahme",
+            WirkungArt::Sondertilgung => "mit der Sondertilgung",
+            WirkungArt::Abloesen => "nach dem Ablösen",
+            WirkungArt::Umschulden => "mit dem neuen Kredit",
+        }
+    }
+}
+
+/// Angaben einer Kreditmaßnahme (Sondertilgung, Ablösen, Umschulden).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct KreditMassnahme {
+    pub art: WirkungArt,
+    /// Nur Sondertilgung.
+    pub sondertilgung: Option<Cent>,
+    /// Nur Umschulden: neuer Sollzins in Tausendstel Prozent.
+    pub zins_neu: Option<i64>,
+    /// Nur Umschulden: der neue Kredit, falls angelegt (seine Abbuchungen zählen mit).
+    pub folge_vertrag_id: Option<i64>,
+}
+
+/// Tilgungsplan vorher und nachher ab dem Stichtag – beim Festhalten gerechnet und gespeichert.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TilgungVergleich {
+    /// Die Rate, mit der die Maßnahme wirkt: die erste an oder nach „umgesetzt am“.
+    pub stichtag: Tag,
+    /// Restschuld nach der Rate am Stichtag (vor der Maßnahme).
+    pub restschuld: Cent,
+    /// Was zusätzlich gezahlt wurde: Sondertilgung bzw. Restschuld beim Ablösen.
+    pub einmalig: Cent,
+    /// Raten nach dem Stichtag, wie vereinbart.
+    pub vorher: Vec<(Tag, Cent)>,
+    /// Raten nach dem Stichtag mit der Maßnahme.
+    pub nachher: Vec<(Tag, Cent)>,
+    /// Zinsen und Gebühren nach dem Stichtag.
+    pub zinsen_vorher: Cent,
+    pub zinsen_nachher: Cent,
+}
+
+impl TilgungVergleich {
+    fn als_json(&self) -> String {
+        let raten = |l: &[(Tag, Cent)]| {
+            l.iter()
+                .map(|(t, c)| serde_json::json!([datum::iso(*t), c.als_cent()]))
+                .collect::<Vec<_>>()
+        };
+        serde_json::json!({
+            "stichtag": datum::iso(self.stichtag),
+            "restschuld": self.restschuld.als_cent(),
+            "einmalig": self.einmalig.als_cent(),
+            "vorher": raten(&self.vorher),
+            "nachher": raten(&self.nachher),
+            "zinsen_vorher": self.zinsen_vorher.als_cent(),
+            "zinsen_nachher": self.zinsen_nachher.als_cent(),
+        })
+        .to_string()
+    }
+
+    fn aus_json(text: &str) -> Option<TilgungVergleich> {
+        let w: serde_json::Value = serde_json::from_str(text).ok()?;
+        let tag = |v: &serde_json::Value| v.as_str().and_then(datum::lesen);
+        let cent = |v: &serde_json::Value| v.as_i64().map(Cent::new);
+        let raten = |v: &serde_json::Value| -> Option<Vec<(Tag, Cent)>> {
+            v.as_array()?
+                .iter()
+                .map(|r| Some((tag(r.get(0)?)?, cent(r.get(1)?)?)))
+                .collect()
+        };
+        Some(TilgungVergleich {
+            stichtag: tag(&w["stichtag"])?,
+            restschuld: cent(&w["restschuld"])?,
+            einmalig: cent(&w["einmalig"])?,
+            vorher: raten(&w["vorher"])?,
+            nachher: raten(&w["nachher"])?,
+            zinsen_vorher: cent(&w["zinsen_vorher"])?,
+            zinsen_nachher: cent(&w["zinsen_nachher"])?,
+        })
+    }
+
+    /// Letzte Rate wie vereinbart (bzw. der Stichtag, wenn danach keine mehr kam).
+    pub fn letzte_vorher(&self) -> Tag {
+        self.vorher.last().map_or(self.stichtag, |r| r.0)
+    }
+
+    /// Letzte Rate mit der Maßnahme (beim Ablösen: der Stichtag).
+    pub fn letzte_nachher(&self) -> Tag {
+        self.nachher.last().map_or(self.stichtag, |r| r.0)
+    }
+
+    /// Um so viele Monate endet der Kredit früher.
+    pub fn monate_kuerzer(&self) -> i32 {
+        let m = |t: Tag| t.year() * 12 + t.month() as i32;
+        (m(self.letzte_vorher()) - m(self.letzte_nachher())).max(0)
+    }
+
+    /// Raten, die wegfallen oder kleiner werden: (Tag wie vereinbart, Rate vorher, Rate nachher).
+    /// Verglichen wird je Monat (der neue Kredit kann an einem anderen Tag abbuchen).
+    pub fn entfallend(&self) -> Vec<(Tag, Cent, Cent)> {
+        self.vorher
+            .iter()
+            .filter_map(|(tag, vorher)| {
+                let nachher = self
+                    .nachher
+                    .iter()
+                    .filter(|(t, _)| Monat::von(*t) == Monat::von(*tag))
+                    .map(|(_, c)| *c)
+                    .sum::<Cent>();
+                (nachher < *vorher).then_some((*tag, *vorher, nachher))
+            })
+            .collect()
+    }
+}
+
+/// Rate laut Vertrag am Tag (wie `tilgung::stand_am`).
+fn rate_am(d: &tilgung::Darlehen, tag: Tag) -> Cent {
+    d.staende
+        .iter()
+        .rfind(|s| s.ab <= tag)
+        .or_else(|| d.staende.first())
+        .map(|s| s.rate)
+        .unwrap_or_default()
+}
+
+/// **Tilgungsplan vorher und nachher** zum Stichtag – dieselbe Rechnung wie die Varianten am Vertrag
+/// ([`tilgung::varianten`]; ein Test prüft, dass Zinsersparnis, Zahl der Raten und letzte Rate gleich
+/// sind), nur mit allen einzelnen Raten.
+pub fn tilgung_vergleichen(
+    d: &tilgung::Darlehen,
+    k: &KreditMassnahme,
+    umgesetzt_am: Tag,
+) -> Ergebnis<TilgungVergleich> {
+    let basis = tilgung::plan(d)?;
+    let Some(stelle) = basis.iter().position(|z| z.datum >= umgesetzt_am) else {
+        return ungueltig(format!(
+            "Nach dem {} steht laut Vertrag keine Rate mehr aus – es fällt nichts weg.",
+            datum::anzeigen(umgesetzt_am)
+        ));
+    };
+    let tag = basis[stelle].datum;
+    let rest = basis[stelle].rest;
+    if rest == Cent::NULL {
+        return ungueltig(format!(
+            "Mit der Rate am {} ist der Kredit ohnehin bezahlt – es fällt nichts weg.",
+            datum::anzeigen(tag)
+        ));
+    }
+    let danach = |plan: &[tilgung::Rate]| -> (Vec<(Tag, Cent)>, Cent) {
+        let raten: Vec<&tilgung::Rate> = plan.iter().filter(|z| z.datum > tag).collect();
+        (
+            raten.iter().map(|z| (z.datum, z.rate)).collect(),
+            raten.iter().map(|z| z.zins + z.gebuehr).sum(),
+        )
+    };
+    let (vorher, zinsen_vorher) = danach(&basis);
+    let (einmalig, nachher, zinsen_nachher) = match k.art {
+        WirkungArt::Sondertilgung => {
+            let Some(sonder) = k.sondertilgung.filter(|s| *s > Cent::NULL) else {
+                return ungueltig("Bitte den Betrag der Sondertilgung eingeben.");
+            };
+            let sonder = sonder.min(rest);
+            let (nachher, zinsen) = danach(&tilgung::plan_mit(d, &[(tag, sonder)])?);
+            (sonder, nachher, zinsen)
+        }
+        WirkungArt::Abloesen => (rest, Vec::new(), Cent::NULL),
+        WirkungArt::Umschulden => {
+            let Some(zins) = k.zins_neu else {
+                return ungueltig("Zum Umschulden fehlt der neue Sollzins.");
+            };
+            // Wie die Variante „Umschulden“: neuer Kredit über die Restschuld, gleiche Rate,
+            // ohne laufende Gebühr, erste Rate eine Ratenlänge nach dem Stichtag.
+            let neu = tilgung::plan(&tilgung::Darlehen {
+                betrag: rest,
+                erste_rate: tilgung::ratentag(tag, d.abstand_monate, 1),
+                abstand_monate: d.abstand_monate,
+                staende: vec![tilgung::Stand {
+                    ab: tag,
+                    rate: rate_am(d, tag),
+                    zins,
+                    gebuehr: Cent::NULL,
+                }],
+                letzte_rate: None,
+            })?;
+            let zinsen = neu.iter().map(|z| z.zins).sum();
+            (
+                Cent::NULL,
+                neu.iter().map(|z| (z.datum, z.rate)).collect(),
+                zinsen,
+            )
+        }
+        WirkungArt::Wechsel => return ungueltig("Ein Wechsel hat keinen Tilgungsplan."),
+    };
+    Ok(TilgungVergleich {
+        stichtag: tag,
+        restschuld: rest,
+        einmalig,
+        vorher,
+        nachher,
+        zinsen_vorher,
+        zinsen_nachher,
+    })
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct NeueMassnahme {
     pub name: String,
@@ -691,9 +942,22 @@ pub struct NeueMassnahme {
 pub struct Massnahme {
     pub id: i64,
     pub angaben: NeueMassnahme,
+    /// U4: Bei Sondertilgung, Ablösen und Umschulden die Angaben dazu; `None` = Wechsel.
+    pub kredit: Option<KreditMassnahme>,
+    /// U4: Tilgungsplan vorher und nachher (nur bei Kreditmaßnahmen).
+    pub vergleich: Option<TilgungVergleich>,
 }
 
 fn massnahme_aus_zeile(r: &rusqlite::Row) -> rusqlite::Result<Massnahme> {
+    let art = WirkungArt::lesen(&r.get::<_, String>(9)?).unwrap_or(WirkungArt::Wechsel);
+    let kredit = (art != WirkungArt::Wechsel).then(|| -> rusqlite::Result<KreditMassnahme> {
+        Ok(KreditMassnahme {
+            art,
+            sondertilgung: r.get::<_, Option<i64>>(10)?.map(Cent::new),
+            zins_neu: r.get(11)?,
+            folge_vertrag_id: r.get(12)?,
+        })
+    });
     Ok(Massnahme {
         id: r.get(0)?,
         angaben: NeueMassnahme {
@@ -706,11 +970,17 @@ fn massnahme_aus_zeile(r: &rusqlite::Row) -> rusqlite::Result<Massnahme> {
             wechselkosten_ist: r.get::<_, Option<i64>>(7)?.map(Cent::new),
             notiz: r.get(8)?,
         },
+        kredit: kredit.transpose()?,
+        vergleich: r
+            .get::<_, Option<String>>(13)?
+            .as_deref()
+            .and_then(TilgungVergleich::aus_json),
     })
 }
 
 const SPALTEN: &str = "id, name, vertrag_id, umgesetzt_am, vorher_cent, geplant_cent,
-    wechselkosten_geplant_cent, wechselkosten_ist_cent, notiz";
+    wechselkosten_geplant_cent, wechselkosten_ist_cent, notiz,
+    art, sondertilgung_cent, zins_neu, folge_vertrag_id, tilgung_vergleich";
 
 pub fn umgesetzte(h: &Haushalt) -> Ergebnis<Vec<Massnahme>> {
     let mut stmt = h.conn.prepare(&format!(
@@ -740,7 +1010,18 @@ pub fn umgesetzt_speichern(
     m: &NeueMassnahme,
     heute: Tag,
 ) -> Ergebnis<i64> {
-    h.schreibbar()?;
+    umgesetzt_speichern_mit(h, id, m, None, heute)
+}
+
+/// Prüft die Angaben und rechnet bei Kreditmaßnahmen den Tilgungsplan vorher/nachher – ohne zu
+/// speichern (auch für die Vorschau).
+fn bauen(
+    h: &Haushalt,
+    id: i64,
+    m: &NeueMassnahme,
+    kredit: Option<&KreditMassnahme>,
+    heute: Tag,
+) -> Ergebnis<Massnahme> {
     if m.name.trim().is_empty() {
         return ungueltig("Die Maßnahme braucht einen Namen.");
     }
@@ -755,6 +1036,63 @@ pub fn umgesetzt_speichern(
             "„Umgesetzt am“ liegt in der Zukunft. Geplante Maßnahmen lassen sich oben gemeinsam rechnen.",
         );
     }
+    let kredit = kredit.filter(|k| k.art != WirkungArt::Wechsel);
+    let mut m = m.clone();
+    let mut vergleich = None;
+    if let Some(k) = kredit {
+        let Some(d) = v.darlehen_angaben() else {
+            return ungueltig(format!(
+                "{} hat keinen Tilgungsplan (Darlehensbetrag und regelmäßige Rate fehlen) – daran wird gemessen, welche Raten wegfallen.",
+                v.name
+            ));
+        };
+        if let Some(folge) = k.folge_vertrag_id {
+            if folge == v.id {
+                return ungueltig("Der neue Kredit muss ein anderer Vertrag sein als der alte.");
+            }
+            super::laden(h, folge)?;
+        }
+        let vg = tilgung_vergleichen(&d, k, m.umgesetzt_am)?;
+        m.vorher = rate_am(&d, vg.stichtag);
+        m.geplant = if k.art == WirkungArt::Abloesen {
+            Cent::NULL
+        } else {
+            m.vorher
+        };
+        vergleich = Some(vg);
+    }
+    Ok(Massnahme {
+        id,
+        angaben: m,
+        kredit: kredit.map(|k| KreditMassnahme {
+            art: k.art,
+            sondertilgung: k
+                .sondertilgung
+                .filter(|_| k.art == WirkungArt::Sondertilgung),
+            zins_neu: k.zins_neu.filter(|_| k.art == WirkungArt::Umschulden),
+            folge_vertrag_id: k
+                .folge_vertrag_id
+                .filter(|_| k.art == WirkungArt::Umschulden),
+        }),
+        vergleich,
+    })
+}
+
+/// Wie [`umgesetzt_speichern`], bei Kreditmaßnahmen mit ihren Angaben. Dann wird der Tilgungsplan
+/// vorher und nachher gerechnet und festgehalten; „vorher“ und „geplant“ je Termin setzt das
+/// Programm selbst (Rate laut Vertrag am Stichtag; beim Ablösen danach 0,00 €).
+pub fn umgesetzt_speichern_mit(
+    h: &Haushalt,
+    id: Option<i64>,
+    m: &NeueMassnahme,
+    kredit: Option<&KreditMassnahme>,
+    heute: Tag,
+) -> Ergebnis<i64> {
+    h.schreibbar()?;
+    let fertig = bauen(h, id.unwrap_or(0), m, kredit, heute)?;
+    let m = &fertig.angaben;
+    let kredit = fertig.kredit.as_ref();
+    let vergleich = fertig.vergleich;
     let werte = params![
         id,
         m.name.trim(),
@@ -765,12 +1103,19 @@ pub fn umgesetzt_speichern(
         m.wechselkosten_geplant.als_cent(),
         m.wechselkosten_ist.map(Cent::als_cent),
         m.notiz.trim(),
+        kredit.map_or(WirkungArt::Wechsel, |k| k.art).als_text(),
+        kredit.and_then(|k| k.sondertilgung).map(Cent::als_cent),
+        kredit.and_then(|k| k.zins_neu),
+        kredit.and_then(|k| k.folge_vertrag_id),
+        vergleich.as_ref().map(TilgungVergleich::als_json),
     ];
     match id {
         Some(nummer) => {
             let geaendert = h.conn.execute(
                 "UPDATE massnahme SET name = ?2, vertrag_id = ?3, umgesetzt_am = ?4, vorher_cent = ?5,
-                    geplant_cent = ?6, wechselkosten_geplant_cent = ?7, wechselkosten_ist_cent = ?8, notiz = ?9
+                    geplant_cent = ?6, wechselkosten_geplant_cent = ?7, wechselkosten_ist_cent = ?8, notiz = ?9,
+                    art = ?10, sondertilgung_cent = ?11, zins_neu = ?12, folge_vertrag_id = ?13,
+                    tilgung_vergleich = ?14
                  WHERE id = ?1",
                 werte,
             )?;
@@ -782,8 +1127,9 @@ pub fn umgesetzt_speichern(
         None => {
             h.conn.execute(
                 "INSERT INTO massnahme(id, name, vertrag_id, umgesetzt_am, vorher_cent, geplant_cent,
-                    wechselkosten_geplant_cent, wechselkosten_ist_cent, notiz)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+                    wechselkosten_geplant_cent, wechselkosten_ist_cent, notiz,
+                    art, sondertilgung_cent, zins_neu, folge_vertrag_id, tilgung_vergleich)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)",
                 werte,
             )?;
             Ok(h.conn.last_insert_rowid())
@@ -810,10 +1156,12 @@ pub fn ab_zahlungen(h: &Haushalt) -> Ergebnis<usize> {
 /// Die gemessene Wirkung einer umgesetzten Maßnahme.
 #[derive(Clone, Debug)]
 pub struct Wirkung {
-    /// Fälligkeiten seit der Umsetzung, zu denen eine Abbuchung gebucht ist.
+    /// Fälligkeiten seit der Umsetzung, zu denen eine Abbuchung gebucht ist. Bei Kreditmaßnahmen:
+    /// wegfallende Raten, die schon geklärt sind (ausgeblieben oder doch abgebucht).
     pub zahlungen: usize,
     pub mindestens: usize,
-    /// Geplante Ersparnis im ersten Jahr, Wechselkosten abgezogen.
+    /// Wechsel: geplante Ersparnis im ersten Jahr. Kreditmaßnahme: eingesparte Zinsen gesamt.
+    /// Wechselkosten jeweils abgezogen.
     pub geplant_im_jahr: Kennzahl,
     /// Geplante Ersparnis für die bisher gebuchten Zahlungen. `None` ohne Zahlung.
     pub geplant: Option<Kennzahl>,
@@ -823,14 +1171,54 @@ pub struct Wirkung {
     pub prognosefehler: Option<Kennzahl>,
     /// Die tatsächlichen Wechselkosten sind noch nicht eingetragen: realisiert ist vorläufig.
     pub vorlaeufig: bool,
+    /// U4, nur Kreditmaßnahmen: was sich am Tilgungsplan ändert.
+    pub tilgung: Option<TilgungWirkung>,
+}
+
+/// U4: Was eine Sondertilgung, ein Ablösen oder ein Umschulden am Tilgungsplan ändert.
+#[derive(Clone, Debug, Serialize)]
+pub struct TilgungWirkung {
+    /// „Letzte Rate am 01.06.2028 statt am 01.12.2028: 6 Monate kürzer (18 statt 24 Raten nach dem
+    /// 01.11.2026).“
+    pub laufzeit: String,
+    pub monate_kuerzer: i32,
+    /// Wegfallende (und kleinere) Raten gesamt, geplant – mit Rechenweg vorher/nachher.
+    pub raten: Kennzahl,
+    /// Wie viele Raten wegfallen oder kleiner werden.
+    pub entfallend: usize,
+    /// Die erste davon (ab da lässt sich messen).
+    pub erste: Option<Tag>,
+    /// Eine fällige wegfallende Rate, zu der noch Kontoauszüge fehlen: bis zu diesem Tag.
+    pub offen_bis: Option<Tag>,
+}
+
+/// Eine verglichene Fälligkeit: Zahlung vorher, geplant, tatsächlich abgebucht.
+struct Posten {
+    tag: Tag,
+    vorher: Cent,
+    geplant: Cent,
+    ist: Cent,
 }
 
 /// **Wirkung messen**: geplant, realisiert und Prognosefehler – die eine Rechenstelle dafür.
 ///
-/// Gezählt werden gebuchte (nicht vorgemerkte) Abbuchungen des Vertrags mit Fälligkeit ab dem Tag
-/// der Umsetzung. Je Fälligkeit: Zahlung vorher − tatsächlich abgebucht (Erstattungen mindern die
-/// Abbuchung). Buchungen ohne Fälligkeit zählen als zusätzliche Kosten.
+/// Wechsel: gezählt werden gebuchte (nicht vorgemerkte) Abbuchungen des Vertrags mit Fälligkeit ab
+/// dem Tag der Umsetzung. Je Fälligkeit: Zahlung vorher − tatsächlich abgebucht (Erstattungen
+/// mindern die Abbuchung). Buchungen ohne Fälligkeit zählen als zusätzliche Kosten.
+///
+/// Kreditmaßnahme (U4): verglichen werden die Raten, die laut Tilgungsplan wegfallen oder kleiner
+/// werden. Realisiert ist eine davon erst, wenn sie geklärt ist: abgebucht (dann zählt, was weniger
+/// abging) oder ausgeblieben – das heißt, die Kontoauszüge reichen mindestens
+/// [`zahlungen::NACHSICHT_TAGE`] Tage über den Termin hinaus und es gibt keine Abbuchung dazu.
+/// Vorher ist alles nur „geplant“.
 pub fn wirkung(h: &Haushalt, m: &Massnahme, heute: Tag) -> Ergebnis<Wirkung> {
+    match (&m.vergleich, &m.kredit) {
+        (Some(vg), Some(k)) => kredit_wirkung(h, m, k, vg, heute),
+        _ => wechsel_wirkung(h, m, heute),
+    }
+}
+
+fn wechsel_wirkung(h: &Haushalt, m: &Massnahme, heute: Tag) -> Ergebnis<Wirkung> {
     let a = &m.angaben;
     let v = super::laden(h, a.vertrag_id)?;
     let mindestens = ab_zahlungen(h)?;
@@ -872,67 +1260,110 @@ pub fn wirkung(h: &Haushalt, m: &Massnahme, heute: Tag) -> Ergebnis<Wirkung> {
         ],
         untertitel: Some("Wechselkosten sind abgezogen".into()),
     };
+    let leer = Wirkung {
+        zahlungen: n,
+        mindestens,
+        geplant_im_jahr,
+        geplant: None,
+        realisiert: None,
+        prognosefehler: None,
+        vorlaeufig: false,
+        tilgung: None,
+    };
     if n == 0 {
-        return Ok(Wirkung {
-            zahlungen: 0,
-            mindestens,
-            geplant_im_jahr,
-            geplant: None,
-            realisiert: None,
-            prognosefehler: None,
-            vorlaeufig: false,
-        });
+        return Ok(leer);
     }
-    let geplant_zahlungen = Cent::new(je_zahlung.als_cent() * n as i64);
+    let posten: Vec<Posten> = je_termin
+        .iter()
+        .map(|(tag, ist)| Posten {
+            tag: *tag,
+            vorher: a.vorher,
+            geplant: a.geplant,
+            ist: *ist,
+        })
+        .collect();
+    let geplant_zeile = RechenZeile {
+        text: format!(
+            "({} vorher − {} geplant) × {} seit dem {}",
+            a.vorher.anzeigen(),
+            a.geplant.anzeigen(),
+            mehrzahl(n, "Zahlung", "Zahlungen"),
+            datum::anzeigen(a.umgesetzt_am)
+        ),
+        betrag: Cent::new(je_zahlung.als_cent() * n as i64).into(),
+    };
+    Ok(messen(
+        m,
+        leer,
+        &posten,
+        ohne_termin,
+        geplant_zeile,
+        mehrzahl(n, "Zahlung", "Zahlungen"),
+        "Abbuchung",
+        "Abbuchungen",
+    ))
+}
+
+/// Geplant, realisiert und Prognosefehler aus den verglichenen Fälligkeiten (gemeinsam für Wechsel
+/// und Kreditmaßnahmen). Unter `w.mindestens` Fälligkeiten bleibt es bei „geplant“.
+#[allow(clippy::too_many_arguments)]
+fn messen(
+    m: &Massnahme,
+    mut w: Wirkung,
+    posten: &[Posten],
+    ohne_termin: Cent,
+    geplant_zeile: RechenZeile,
+    fuer: String,
+    eins: &str,
+    viele: &str,
+) -> Wirkung {
+    let a = &m.angaben;
+    let n = posten.len();
+    w.zahlungen = n;
+    if n == 0 {
+        return w;
+    }
+    let geplant_zahlungen: Cent = posten.iter().map(|p| p.vorher - p.geplant).sum();
     let geplant_cent = geplant_zahlungen - a.wechselkosten_geplant;
-    let seit = datum::anzeigen(a.umgesetzt_am);
-    let geplant = Kennzahl {
+    w.geplant = Some(Kennzahl {
         schluessel: schluessel::geplant(m.id),
         titel: format!("{}: geplante Ersparnis bis heute", a.name),
         betrag: geplant_cent.into(),
         rechenweg: vec![
-            RechenZeile {
-                text: format!(
-                    "({} vorher − {} geplant) × {} seit dem {seit}",
-                    a.vorher.anzeigen(),
-                    a.geplant.anzeigen(),
-                    mehrzahl(n, "Zahlung", "Zahlungen")
-                ),
-                betrag: geplant_zahlungen.into(),
-            },
+            geplant_zeile,
             RechenZeile {
                 text: "Geplante Wechselkosten".into(),
                 betrag: (-a.wechselkosten_geplant).into(),
             },
         ],
-        untertitel: Some(format!("für {}", mehrzahl(n, "Zahlung", "Zahlungen"))),
-    };
-    if n < mindestens {
-        return Ok(Wirkung {
-            zahlungen: n,
-            mindestens,
-            geplant_im_jahr,
-            geplant: Some(geplant),
-            realisiert: None,
-            prognosefehler: None,
-            vorlaeufig: false,
-        });
+        untertitel: Some(format!("für {fuer}")),
+    });
+    if n < w.mindestens {
+        return w;
     }
     let vorlaeufig = a.wechselkosten_ist.is_none();
     let wechselkosten = a.wechselkosten_ist.unwrap_or(a.wechselkosten_geplant);
-    let mut weg: Vec<RechenZeile> = je_termin
+    let mut weg: Vec<RechenZeile> = posten
         .iter()
-        .map(|(tag, ist)| RechenZeile {
-            text: format!(
-                "{}: {} vorher − {} abgebucht",
-                datum::anzeigen(*tag),
-                a.vorher.anzeigen(),
-                ist.anzeigen()
-            ),
-            betrag: (a.vorher - *ist).into(),
+        .map(|p| RechenZeile {
+            text: if p.ist == Cent::NULL && p.geplant < p.vorher && m.kredit.is_some() {
+                format!(
+                    "{}: Rate von {} ausgeblieben",
+                    datum::anzeigen(p.tag),
+                    p.vorher.anzeigen()
+                )
+            } else {
+                format!(
+                    "{}: {} vorher − {} abgebucht",
+                    datum::anzeigen(p.tag),
+                    p.vorher.anzeigen(),
+                    p.ist.anzeigen()
+                )
+            },
+            betrag: (p.vorher - p.ist).into(),
         })
         .collect();
-    let mut realisiert_zahlungen: Cent = je_termin.values().map(|ist| a.vorher - *ist).sum();
+    let mut realisiert_zahlungen: Cent = posten.iter().map(|p| p.vorher - p.ist).sum();
     if ohne_termin != Cent::NULL {
         weg.push(RechenZeile {
             text: "Weitere Abbuchungen des Vertrags ohne Fälligkeit".into(),
@@ -949,7 +1380,7 @@ pub fn wirkung(h: &Haushalt, m: &Massnahme, heute: Tag) -> Ergebnis<Wirkung> {
         betrag: (-wechselkosten).into(),
     });
     let realisiert_cent = realisiert_zahlungen - wechselkosten;
-    let realisiert = Kennzahl {
+    w.realisiert = Some(Kennzahl {
         schluessel: schluessel::realisiert(m.id),
         titel: format!("{}: realisierte Ersparnis bis heute", a.name),
         betrag: realisiert_cent.into(),
@@ -957,11 +1388,11 @@ pub fn wirkung(h: &Haushalt, m: &Massnahme, heute: Tag) -> Ergebnis<Wirkung> {
         untertitel: Some(if vorlaeufig {
             "vorläufig – Wechselkosten noch nicht eingetragen".into()
         } else {
-            format!("aus {}", mehrzahl(n, "Abbuchung", "Abbuchungen"))
+            format!("aus {}", mehrzahl(n, eins, viele))
         }),
-    };
+    });
     let fehler_cent = realisiert_cent - geplant_cent;
-    let prognosefehler = Kennzahl {
+    w.prognosefehler = Some(Kennzahl {
         schluessel: schluessel::prognosefehler(m.id),
         titel: format!("{}: Prognosefehler", a.name),
         betrag: fehler_cent.into(),
@@ -980,16 +1411,196 @@ pub fn wirkung(h: &Haushalt, m: &Massnahme, heute: Tag) -> Ergebnis<Wirkung> {
             c if c < 0 => "weniger gespart als geplant".to_string(),
             _ => "mehr gespart als geplant".to_string(),
         }),
+    });
+    w.vorlaeufig = vorlaeufig;
+    w
+}
+
+/// Bis zu welchem Tag die Kontoauszüge des Kontos reichen (jüngste gebuchte Buchung).
+fn auszuege_bis(h: &Haushalt, konto_id: i64) -> Ergebnis<Option<Tag>> {
+    let bis: Option<String> = h.conn.query_row(
+        "SELECT MAX(datum) FROM umsatz WHERE konto_id = ?1 AND stufe = 'gebucht'",
+        params![konto_id],
+        |r| r.get(0),
+    )?;
+    Ok(bis.as_deref().and_then(datum::lesen))
+}
+
+fn kredit_wirkung(
+    h: &Haushalt,
+    m: &Massnahme,
+    k: &KreditMassnahme,
+    vg: &TilgungVergleich,
+    heute: Tag,
+) -> Ergebnis<Wirkung> {
+    let a = &m.angaben;
+    let v = super::laden(h, a.vertrag_id)?;
+    let nachsicht = time::Duration::days(zahlungen::NACHSICHT_TAGE);
+    let stichtag = datum::anzeigen(vg.stichtag);
+
+    // Geplant gesamt: eingesparte Zinsen abzüglich Wechselkosten.
+    let zinsersparnis = vg.zinsen_vorher - vg.zinsen_nachher;
+    let geplant_im_jahr = Kennzahl {
+        schluessel: schluessel::geplant_im_jahr(m.id),
+        titel: format!("{}: eingesparte Zinsen gesamt", a.name),
+        betrag: (zinsersparnis - a.wechselkosten_geplant).into(),
+        rechenweg: vec![
+            RechenZeile {
+                text: format!("Zinsen und Gebühren nach dem {stichtag} wie vereinbart"),
+                betrag: vg.zinsen_vorher.into(),
+            },
+            RechenZeile {
+                text: format!("Zinsen und Gebühren {}", k.art.mit()),
+                betrag: (-vg.zinsen_nachher).into(),
+            },
+            RechenZeile {
+                text: "Geplante Wechselkosten".into(),
+                betrag: (-a.wechselkosten_geplant).into(),
+            },
+        ],
+        untertitel: Some("Wechselkosten sind abgezogen".into()),
     };
-    Ok(Wirkung {
+
+    // Was am Tilgungsplan wegfällt.
+    let summe = |l: &[(Tag, Cent)]| l.iter().map(|(_, c)| *c).sum::<Cent>();
+    let raten = Kennzahl {
+        schluessel: schluessel::raten(m.id),
+        titel: format!("{}: wegfallende Raten", a.name),
+        betrag: (summe(&vg.vorher) - summe(&vg.nachher)).into(),
+        rechenweg: vec![
+            RechenZeile {
+                text: format!(
+                    "{} nach dem {stichtag} wie vereinbart, letzte am {}",
+                    mehrzahl(vg.vorher.len(), "Rate", "Raten"),
+                    datum::anzeigen(vg.letzte_vorher())
+                ),
+                betrag: summe(&vg.vorher).into(),
+            },
+            RechenZeile {
+                text: if vg.nachher.is_empty() {
+                    format!("{}: keine Rate mehr", k.art.mit())
+                } else {
+                    format!(
+                        "{} {}, letzte am {}",
+                        mehrzahl(vg.nachher.len(), "Rate", "Raten"),
+                        k.art.mit(),
+                        datum::anzeigen(vg.letzte_nachher())
+                    )
+                },
+                betrag: (-summe(&vg.nachher)).into(),
+            },
+        ],
+        untertitel: Some(match k.art {
+            WirkungArt::Umschulden => format!("darin {} weniger Zinsen", zinsersparnis.anzeigen()),
+            _ => format!(
+                "darin {} {} zurück und {} weniger Zinsen",
+                vg.einmalig.anzeigen(),
+                if k.art == WirkungArt::Abloesen {
+                    "Restschuld"
+                } else {
+                    "Sondertilgung"
+                },
+                zinsersparnis.anzeigen()
+            ),
+        }),
+    };
+    let monate = vg.monate_kuerzer();
+    let laufzeit = match k.art {
+        WirkungArt::Abloesen => format!(
+            "Nach dem {stichtag} keine Rate mehr: {} entfallen, die letzte wäre am {} gewesen ({} früher fertig).",
+            mehrzahl(vg.vorher.len(), "Rate", "Raten"),
+            datum::anzeigen(vg.letzte_vorher()),
+            mehrzahl(monate as usize, "Monat", "Monate")
+        ),
+        _ if monate == 0 => format!(
+            "Die letzte Rate bleibt am {}; sie wird nur kleiner.",
+            datum::anzeigen(vg.letzte_nachher())
+        ),
+        _ => format!(
+            "Letzte Rate am {} statt am {}: {} kürzer ({} statt {} nach dem {stichtag}).",
+            datum::anzeigen(vg.letzte_nachher()),
+            datum::anzeigen(vg.letzte_vorher()),
+            mehrzahl(monate as usize, "Monat", "Monate"),
+            vg.nachher.len(),
+            mehrzahl(vg.vorher.len(), "Rate", "Raten"),
+        ),
+    };
+
+    // Geklärt ist eine wegfallende Rate, wenn sie abgebucht wurde oder sicher ausgeblieben ist.
+    let mut buchungen = zahlungen::zahlungen(h, v.id)?;
+    if let Some(folge) = k.folge_vertrag_id {
+        buchungen.extend(zahlungen::zahlungen(h, folge)?);
+    }
+    let bis = auszuege_bis(h, v.konto_id)?;
+    let entfallend = vg.entfallend();
+    let mut posten = Vec::new();
+    let mut offen_bis = None;
+    for (tag, vorher, nachher) in &entfallend {
+        if *tag > heute {
+            break;
+        }
+        let dazu: Vec<_> = buchungen
+            .iter()
+            .filter(|z| !z.vorgemerkt && z.datum <= heute)
+            .filter(|z| match z.faelligkeit {
+                Some(f) => f == *tag,
+                None => (z.datum - *tag).abs() <= nachsicht,
+            })
+            .collect();
+        let geklaert =
+            !dazu.is_empty() || (heute > *tag + nachsicht && bis >= Some(*tag + nachsicht));
+        if !geklaert {
+            offen_bis.get_or_insert(*tag + nachsicht);
+            continue;
+        }
+        posten.push(Posten {
+            tag: *tag,
+            vorher: *vorher,
+            geplant: *nachher,
+            ist: dazu.iter().map(|z| -z.betrag).sum(),
+        });
+    }
+    let n = posten.len();
+    let leer = Wirkung {
         zahlungen: n,
-        mindestens,
+        // Eine Kreditmaßnahme ist realisiert, sobald die erste Rate wirklich ausbleibt.
+        mindestens: 1,
         geplant_im_jahr,
-        geplant: Some(geplant),
-        realisiert: Some(realisiert),
-        prognosefehler: Some(prognosefehler),
-        vorlaeufig,
-    })
+        geplant: None,
+        realisiert: None,
+        prognosefehler: None,
+        vorlaeufig: false,
+        tilgung: Some(TilgungWirkung {
+            laufzeit,
+            monate_kuerzer: monate,
+            raten,
+            entfallend: entfallend.len(),
+            erste: entfallend.first().map(|e| e.0),
+            offen_bis,
+        }),
+    };
+    let geplant_zahlungen: Cent = posten.iter().map(|p| p.vorher - p.geplant).sum();
+    let geplant_zeile = RechenZeile {
+        text: format!(
+            "{} von {} geprüft, bis {}",
+            mehrzahl(n, "wegfallende Rate", "wegfallende Raten"),
+            entfallend.len(),
+            posten
+                .last()
+                .map_or(String::new(), |p| datum::anzeigen(p.tag))
+        ),
+        betrag: geplant_zahlungen.into(),
+    };
+    Ok(messen(
+        m,
+        leer,
+        &posten,
+        Cent::NULL,
+        geplant_zeile,
+        mehrzahl(n, "wegfallende Rate", "wegfallende Raten"),
+        "wegfallenden Rate",
+        "wegfallenden Raten",
+    ))
 }
 
 // ── Ansicht ─────────────────────────────────────────────────────────────────────────────────
@@ -1009,6 +1620,70 @@ pub struct UmgesetztEingabe {
     /// Leer = noch nicht bekannt.
     pub wechselkosten_ist: String,
     pub notiz: String,
+    /// U4: „wechsel“ (Standard), „sondertilgung“, „abloesen“ oder „umschulden“.
+    #[serde(default)]
+    pub art: String,
+    /// U4, nur Sondertilgung: Betrag, „2.000,00“.
+    #[serde(default)]
+    pub sondertilgung: String,
+    /// U4, nur Umschulden: neuer Sollzins, „3,82“.
+    #[serde(default)]
+    pub zins: String,
+    /// U4, nur Umschulden: der neue Kredit, falls angelegt.
+    #[serde(default)]
+    pub folge_vertrag_id: Option<i64>,
+}
+
+/// Liest das Formular: Angaben und (bei Kreditmaßnahmen) die Kreditangaben.
+fn eingabe_lesen(e: &UmgesetztEingabe) -> Ergebnis<(NeueMassnahme, Option<KreditMassnahme>)> {
+    let art = if e.art.trim().is_empty() {
+        WirkungArt::Wechsel
+    } else {
+        WirkungArt::lesen(e.art.trim())
+            .ok_or_else(|| Fehler::Ungueltig("Diese Art von Maßnahme gibt es nicht.".into()))?
+    };
+    let Some(vertrag_id) = e.vertrag_id else {
+        return ungueltig(if art == WirkungArt::Wechsel {
+            "Bitte den Vertrag wählen, an dessen Abbuchungen gemessen wird."
+        } else {
+            "Bitte den Kredit wählen, an dessen Tilgungsplan gemessen wird."
+        });
+    };
+    let kredit = match art {
+        WirkungArt::Wechsel => None,
+        _ => Some(KreditMassnahme {
+            art,
+            sondertilgung: match art {
+                WirkungArt::Sondertilgung => betrag_wenn(&e.sondertilgung)?,
+                _ => None,
+            },
+            zins_neu: match art {
+                WirkungArt::Umschulden if !e.zins.trim().is_empty() => {
+                    Some(tilgung::zins_lesen(&e.zins)?)
+                }
+                _ => None,
+            },
+            folge_vertrag_id: e.folge_vertrag_id.filter(|_| art == WirkungArt::Umschulden),
+        }),
+    };
+    // Bei Kreditmaßnahmen rechnet das Programm „vorher“ und „geplant“ selbst.
+    let (vorher, geplant) = match kredit {
+        None => (betrag_lesen(&e.vorher)?, betrag_lesen(&e.geplant)?),
+        Some(_) => (Cent::NULL, Cent::NULL),
+    };
+    Ok((
+        NeueMassnahme {
+            name: e.name.clone(),
+            vertrag_id,
+            umgesetzt_am: tag_lesen(&e.umgesetzt_am, "umgesetzt am")?,
+            vorher,
+            geplant,
+            wechselkosten_geplant: betrag_wenn(&e.wechselkosten_geplant)?.unwrap_or_default(),
+            wechselkosten_ist: betrag_wenn(&e.wechselkosten_ist)?,
+            notiz: e.notiz.clone(),
+        },
+        kredit,
+    ))
 }
 
 pub fn umgesetzt_eingabe_speichern(
@@ -1016,24 +1691,20 @@ pub fn umgesetzt_eingabe_speichern(
     e: &UmgesetztEingabe,
     heute: Tag,
 ) -> Ergebnis<i64> {
-    let Some(vertrag_id) = e.vertrag_id else {
-        return ungueltig("Bitte den Vertrag wählen, an dessen Abbuchungen gemessen wird.");
-    };
-    umgesetzt_speichern(
-        h,
-        e.id,
-        &NeueMassnahme {
-            name: e.name.clone(),
-            vertrag_id,
-            umgesetzt_am: tag_lesen(&e.umgesetzt_am, "umgesetzt am")?,
-            vorher: betrag_lesen(&e.vorher)?,
-            geplant: betrag_lesen(&e.geplant)?,
-            wechselkosten_geplant: betrag_wenn(&e.wechselkosten_geplant)?.unwrap_or_default(),
-            wechselkosten_ist: betrag_wenn(&e.wechselkosten_ist)?,
-            notiz: e.notiz.clone(),
-        },
-        heute,
-    )
+    let (m, kredit) = eingabe_lesen(e)?;
+    umgesetzt_speichern_mit(h, e.id, &m, kredit.as_ref(), heute)
+}
+
+/// Die Zeile, wie sie nach dem Speichern aussähe – ohne zu speichern (für die Vorschau im Browser,
+/// die nicht rechnen kann).
+pub fn umgesetzt_vorschau(
+    h: &Haushalt,
+    e: &UmgesetztEingabe,
+    heute: Tag,
+) -> Ergebnis<WirkungZeile> {
+    let (m, kredit) = eingabe_lesen(e)?;
+    let fertig = bauen(h, e.id.unwrap_or(0), &m, kredit.as_ref(), heute)?;
+    wirkung_zeile(h, &fertig, heute)
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -1043,7 +1714,12 @@ pub struct WirkungZeile {
     /// „Zeitung digital · seit 01.10.2026 · 2 Abbuchungen“
     pub unter: String,
     pub status: Pille,
+    /// Wechsel: geplante Ersparnis im ersten Jahr; Kreditmaßnahme: eingesparte Zinsen gesamt.
     pub geplant_im_jahr: Kennzahl,
+    /// U4: wofür „geplant“ steht: „im ersten Jahr“ oder „gesamt“.
+    pub geplant_text: String,
+    /// U4: Was eine Kreditmaßnahme am Tilgungsplan ändert (Laufzeit, wegfallende Raten).
+    pub tilgung: Option<TilgungWirkung>,
     pub geplant: Option<Kennzahl>,
     pub realisiert: Option<Kennzahl>,
     pub prognosefehler: Option<Kennzahl>,
@@ -1073,12 +1749,39 @@ fn wirkung_zeile(h: &Haushalt, m: &Massnahme, heute: Tag) -> Ergebnis<WirkungZei
                 w.geplant.as_ref().map_or("–", |g| g.betrag.text.as_str()),
                 f.betrag.text
             );
+            if let Some(t) = &w.tilgung {
+                satz.push_str(&format!(
+                    " {} von {} wegfallenden Raten geprüft.",
+                    w.zahlungen, t.entfallend
+                ));
+            }
             if w.vorlaeufig {
                 satz.push_str(
                     " Vorläufig: Die tatsächlichen Wechselkosten sind noch nicht eingetragen.",
                 );
             }
             (status, satz)
+        }
+        _ if w.tilgung.is_some() => {
+            let t = w.tilgung.as_ref().expect("geprüft");
+            // Die Laufzeit steht in `tilgung.laufzeit` daneben; hier nur, ab wann gemessen wird.
+            let mut satz = match t.erste {
+                Some(erste) if erste > heute => format!(
+                    "Geplant – gemessen wird ab dem {}: Erst die Abbuchungen zeigen, ob die Raten wirklich wegfallen.",
+                    datum::anzeigen(erste)
+                ),
+                Some(_) => {
+                    "Geplant – die fälligen wegfallenden Raten sind noch nicht geklärt.".into()
+                }
+                None => "Es fällt keine Rate weg.".into(),
+            };
+            if let Some(bis) = t.offen_bis {
+                satz.push_str(&format!(
+                    " Ob die fällige Rate ausgeblieben ist, zeigt sich mit den Kontoauszügen bis {}.",
+                    datum::anzeigen(bis)
+                ));
+            }
+            (pille("geplant", "info"), satz)
         }
         _ => (
             pille("noch zu früh", "info"),
@@ -1100,15 +1803,42 @@ fn wirkung_zeile(h: &Haushalt, m: &Massnahme, heute: Tag) -> Ergebnis<WirkungZei
             },
         ),
     };
-    Ok(WirkungZeile {
-        id: m.id,
-        name: a.name.clone(),
-        unter: format!(
+    let unter = match (&m.kredit, &m.vergleich) {
+        (Some(k), Some(vg)) => format!(
+            "{} · {} · zur Rate am {}{}",
+            v.name,
+            match k.art {
+                WirkungArt::Sondertilgung => format!("Sondertilgung {}", vg.einmalig.anzeigen()),
+                WirkungArt::Abloesen => format!("Restschuld {} abgelöst", vg.einmalig.anzeigen()),
+                _ => format!(
+                    "umgeschuldet zu {}",
+                    tilgung::zins_text(k.zins_neu.unwrap_or_default())
+                ),
+            },
+            datum::anzeigen(vg.stichtag),
+            match k.folge_vertrag_id {
+                Some(f) => format!(" · neuer Kredit: {}", super::laden(h, f)?.name),
+                None => String::new(),
+            }
+        ),
+        _ => format!(
             "{} · seit {seit} · {}",
             v.name,
             mehrzahl(w.zahlungen, "Abbuchung", "Abbuchungen")
         ),
+    };
+    let k = m.kredit.as_ref();
+    Ok(WirkungZeile {
+        id: m.id,
+        name: a.name.clone(),
+        unter,
         status,
+        geplant_text: if w.tilgung.is_some() {
+            "gesamt".into()
+        } else {
+            "im ersten Jahr".into()
+        },
+        tilgung: w.tilgung,
         geplant_im_jahr: w.geplant_im_jahr,
         geplant: w.geplant,
         realisiert: w.realisiert,
@@ -1124,6 +1854,16 @@ fn wirkung_zeile(h: &Haushalt, m: &Massnahme, heute: Tag) -> Ergebnis<WirkungZei
             wechselkosten_geplant: a.wechselkosten_geplant.zahl(),
             wechselkosten_ist: a.wechselkosten_ist.map(Cent::zahl).unwrap_or_default(),
             notiz: a.notiz.clone(),
+            art: k.map_or(WirkungArt::Wechsel, |k| k.art).als_text().into(),
+            sondertilgung: k
+                .and_then(|k| k.sondertilgung)
+                .map(Cent::zahl)
+                .unwrap_or_default(),
+            zins: k
+                .and_then(|k| k.zins_neu)
+                .map(|z| tilgung::zins_text(z).trim_end_matches(" %").to_string())
+                .unwrap_or_default(),
+            folge_vertrag_id: k.and_then(|k| k.folge_vertrag_id),
         },
     })
 }
@@ -1137,6 +1877,10 @@ pub struct MassnahmenAnsicht {
     pub neu_umgesetzt: UmgesetztEingabe,
     /// Verträge mit wiederkehrender Zahlung, zur Auswahl im Formular.
     pub vertraege: Vec<ansicht::Wahl>,
+    /// U4: Kredite mit Tilgungsplan (für Sondertilgung, Ablösen, Umschulden).
+    pub kredite: Vec<ansicht::Wahl>,
+    /// U4: Arten einer umgesetzten Maßnahme (Kennung und Klartext).
+    pub arten: Vec<crate::einstellungen::seite::Auswahlpunkt>,
     pub hinweis: String,
     pub leer_moeglich: String,
     pub leer_umgesetzt: String,
@@ -1177,7 +1921,26 @@ pub fn ansicht(h: &Haushalt, heute: Tag) -> Ergebnis<MassnahmenAnsicht> {
             wechselkosten_geplant: String::new(),
             wechselkosten_ist: String::new(),
             notiz: String::new(),
+            art: WirkungArt::Wechsel.als_text().into(),
+            sondertilgung: String::new(),
+            zins: String::new(),
+            folge_vertrag_id: None,
         },
+        kredite: super::alle(h)?
+            .into_iter()
+            .filter(|v| v.darlehen_angaben().is_some())
+            .map(|v| ansicht::Wahl {
+                id: v.id,
+                name: v.name,
+            })
+            .collect(),
+        arten: WirkungArt::ALLE
+            .iter()
+            .map(|a| crate::einstellungen::seite::Auswahlpunkt {
+                wert: a.als_text().into(),
+                text: a.anzeige().into(),
+            })
+            .collect(),
         vertraege: wahl_liste(
             h,
             "SELECT id, name FROM vertrag WHERE rhythmus != 'einmalig' ORDER BY name, id",

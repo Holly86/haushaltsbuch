@@ -1,7 +1,8 @@
 //! Vorschau-Daten von T1 · Einstellungen: Reiter Berechnung und Haushalt.
 
 use crate::datum::Tag;
-use crate::einstellungen::{haushalt, seite};
+use crate::einstellungen::orte::{self, Ort};
+use crate::einstellungen::{DEFINITIONEN, haushalt, seite};
 use crate::{Ergebnis, Haushalt};
 use serde_json::{Map, Value};
 
@@ -15,5 +16,18 @@ pub(super) fn eintraege(h: &Haushalt, _heute: Tag) -> Ergebnis<Map<String, Value
         "einstellungen_haushalt".into(),
         serde_json::to_value(haushalt::ansicht(h)?)?,
     );
+    // U4: Einstellungen an ihrem eigenen Ort, Schlüssel „ort|schluessel“ (ohne Geheimnisse).
+    let mut am_ort = Map::new();
+    for d in DEFINITIONEN.iter().filter(|d| !d.geheim) {
+        let ort = orte::ort(d.schluessel);
+        if matches!(ort, Ort::Berechnung(_) | Ort::Paperless) {
+            continue;
+        }
+        am_ort.insert(
+            format!("{}|{}", ort.kennung(), d.schluessel),
+            serde_json::to_value(seite::am_ort(h, ort.kennung(), d.schluessel)?)?,
+        );
+    }
+    m.insert("einstellungen_am_ort".into(), Value::Object(am_ort));
     Ok(m)
 }

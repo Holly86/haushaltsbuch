@@ -296,6 +296,9 @@ pub fn starten() {
             befehle::ordner::ordner_jetzt_nachsehen,
             befehle::ordner::ordner_vorhandene_uebernehmen,
             // ── U4 Kleinigkeiten ──
+            befehle::einstellungsseite::einstellung_am_ort,
+            befehle::einstellungsseite::einstellung_am_ort_eingeben,
+            befehle::einstellungsseite::einstellung_am_ort_standard,
         ])
         .build(tauri::generate_context!())
         .expect("Das Programmfenster konnte nicht gestartet werden.");

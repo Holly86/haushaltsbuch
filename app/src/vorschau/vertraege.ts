@@ -9,6 +9,7 @@ import type {
   MassnahmenAnsicht,
   MassnahmenErgebnis,
   VergleichAnsicht,
+  WirkungZeile,
   VertraegeAnsicht,
   VertraegeBefehle,
   VertragDetail,
@@ -24,6 +25,8 @@ interface VertraegeDaten {
   massnahmen: MassnahmenAnsicht;
   /** Eine fertig gerechnete Auswahl – die Vorschau selbst rechnet nicht. */
   massnahmen_gerechnet: { eingaben: MassnahmeEingabe[]; ergebnis: MassnahmenErgebnis } | null;
+  /** U4: „Wirkung messen“ einer Sondertilgung, fertig gerechnet (nicht gespeichert). */
+  massnahme_kredit_vorschau: WirkungZeile | null;
 }
 
 /** Dieselbe Maßnahme mit denselben Angaben? */
@@ -158,7 +161,7 @@ export const antworten: TeilAntworten<VertraegeBefehle> = {
   },
 
   async massnahmen_ansicht() {
-    return (await daten()).massnahmen;
+    return structuredClone((await daten()).massnahmen);
   },
 
   async massnahmen_rechnen(args) {
@@ -179,10 +182,35 @@ export const antworten: TeilAntworten<VertraegeBefehle> = {
 
   async massnahme_umgesetzt_speichern(args) {
     await vorschauOffen(true);
-    if (args.massnahme.name.trim() === '') {
+    const m = args.massnahme;
+    if (m.name.trim() === '') {
       throw fehler('ungueltig', 'Die Maßnahme braucht einen Namen.');
     }
-    return args.massnahme.id ?? 0;
+    // U4: Kreditmaßnahmen rechnet nur der Kern. Vorbereitet ist eine Sondertilgung.
+    if (m.art !== 'wechsel' && m.id === null) {
+      const d = await daten(true);
+      const vorbereitet = d.massnahme_kredit_vorschau;
+      const e = vorbereitet?.eingabe;
+      if (
+        !vorbereitet ||
+        !e ||
+        m.art !== e.art ||
+        m.vertrag_id !== e.vertrag_id ||
+        m.sondertilgung.trim() !== e.sondertilgung ||
+        m.umgesetzt_am.trim() !== e.umgesetzt_am
+      ) {
+        throw fehler(
+          'ungueltig',
+          `Vorschau: Gerechnet wird nur im Programm. Vorbereitet ist eine Sondertilgung von ${e?.sondertilgung ?? ''} € zur Rate nach dem ${e?.umgesetzt_am ?? ''}.`,
+        );
+      }
+      d.massnahmen.umgesetzt = [
+        ...d.massnahmen.umgesetzt.filter((z) => z.id !== vorbereitet.id),
+        { ...vorbereitet, name: m.name.trim(), eingabe: { ...e, name: m.name.trim() } },
+      ];
+      return vorbereitet.id;
+    }
+    return m.id ?? 0;
   },
 
   massnahme_umgesetzt_loeschen: nurNachgespielt,

@@ -8,7 +8,7 @@ import { datenGeaendert, useAnsicht } from '../ansicht';
 import '../aufgaben/aufgaben.css';
 import { springen } from '../springen';
 import { Seitenpanel } from '../teile/Seitenpanel';
-import type { EinstellungZeile } from '../vertrag/einstellungen';
+import type { EinstellungOrt, EinstellungZeile } from '../vertrag/einstellungen';
 import { EinstellungEingabe } from './EinstellungEingabe';
 import './einstellungen.css';
 
@@ -108,8 +108,19 @@ export function Berechnung() {
   );
 }
 
+interface PanelEigenschaften {
+  zeile: EinstellungZeile;
+  nurLesen: boolean;
+  /** U4: Ort der aufrufenden Seite – dann gelten dessen Befehle und Prüfungen. */
+  ort?: EinstellungOrt;
+  /** U4: nach erfolgreichem Speichern (z. B. die Zeile am Ort neu laden). */
+  nachher?: () => void;
+  /** U4: „Speichern“ als roter Hauptknopf (Standard). Eingebettet in ein anderes Panel: dunkel. */
+  hauptknopf?: boolean;
+}
+
 /** Inhalt des Seitenpanels: Erklärung, Eingabe, Speichern, Standard wiederherstellen. */
-export function EinstellungPanel({ zeile, nurLesen }: { zeile: EinstellungZeile; nurLesen: boolean }) {
+export function EinstellungPanel({ zeile, nurLesen, ort, nachher, hauptknopf = true }: PanelEigenschaften) {
   const [wert, setWert] = useState(zeile.eingabe.wert);
   const [meldung, setMeldung] = useState<{ art: 'gut' | 'fehler'; text: string } | null>(null);
   const [beschaeftigt, setBeschaeftigt] = useState(false);
@@ -121,15 +132,25 @@ export function EinstellungPanel({ zeile, nurLesen }: { zeile: EinstellungZeile;
       .then((text) => {
         setMeldung({ art: 'gut', text });
         datenGeaendert();
+        nachher?.();
       })
       .catch((grund: unknown) => setMeldung({ art: 'fehler', text: fehlertext(grund) }))
       .finally(() => setBeschaeftigt(false));
   };
 
   const speichern = () =>
-    ausfuehren(() => aufrufen('einstellung_eingeben', { schluessel: zeile.schluessel, eingabe: wert }));
+    ausfuehren(() =>
+      ort
+        ? aufrufen('einstellung_am_ort_eingeben', { ort, schluessel: zeile.schluessel, eingabe: wert })
+        : aufrufen('einstellung_eingeben', { schluessel: zeile.schluessel, eingabe: wert }),
+    );
 
-  const standard = () => ausfuehren(() => aufrufen('einstellung_standard', { schluessel: zeile.schluessel }));
+  const standard = () =>
+    ausfuehren(() =>
+      ort
+        ? aufrufen('einstellung_am_ort_standard', { ort, schluessel: zeile.schluessel })
+        : aufrufen('einstellung_standard', { schluessel: zeile.schluessel }),
+    );
 
   // Nach dem Speichern lädt die Liste neu; das Feld zeigt dann den Wert, wie der Kern ihn schreibt.
   useEffect(() => setWert(zeile.eingabe.wert), [zeile.eingabe.wert]);
@@ -179,7 +200,11 @@ export function EinstellungPanel({ zeile, nurLesen }: { zeile: EinstellungZeile;
       </div>
 
       <div className="formular__knoepfe formular__knoepfe--links">
-        <button type="submit" className="knopf knopf--haupt" disabled={nurLesen || beschaeftigt}>
+        <button
+          type="submit"
+          className={`knopf ${hauptknopf ? 'knopf--haupt' : 'knopf--dunkel'}`}
+          disabled={nurLesen || beschaeftigt}
+        >
           Speichern
         </button>
         <button

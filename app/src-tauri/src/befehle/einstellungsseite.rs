@@ -3,7 +3,7 @@
 //! Hier wird nichts berechnet: Jeder Befehl reicht nur an den Kern weiter.
 
 use kern::einstellungen::haushalt::{self, HaushaltAnsicht};
-use kern::einstellungen::seite::{self, BerechnungAnsicht};
+use kern::einstellungen::seite::{self, BerechnungAnsicht, EinstellungAmOrt};
 use tauri::State;
 
 use super::Antwort;
@@ -90,4 +90,50 @@ pub async fn haushalt_person_umbenennen(
 pub async fn haushalt_person_entfernen(programm: State<'_, Programm>, id: i64) -> Antwort<String> {
     let stand = programm.stand();
     Ok(haushalt::person_entfernen(&stand.offen()?.haushalt, id)?)
+}
+
+// ── U4 Kleinigkeiten: Einstellungen an ihrem eigenen Ort ändern ──
+
+/// Eine Einstellung an ihrem Ort (`ort`: „daten-und-sicherung“, „ki“, „bankzugang“ …).
+/// Andere Einstellungen und Geheimnisse lehnt der Kern ab.
+#[tauri::command]
+pub async fn einstellung_am_ort(
+    programm: State<'_, Programm>,
+    ort: String,
+    schluessel: String,
+) -> Antwort<EinstellungAmOrt> {
+    let stand = programm.stand();
+    Ok(seite::am_ort(&stand.offen()?.haushalt, &ort, &schluessel)?)
+}
+
+/// Eingabe an ihrem Ort, geprüft im Kern (Art und Prüfungen des Orts). Antwort: Meldungstext.
+#[tauri::command]
+pub async fn einstellung_am_ort_eingeben(
+    programm: State<'_, Programm>,
+    ort: String,
+    schluessel: String,
+    eingabe: String,
+) -> Antwort<String> {
+    let stand = programm.stand();
+    Ok(seite::am_ort_eingeben(
+        &stand.offen()?.haushalt,
+        &ort,
+        &schluessel,
+        &eingabe,
+    )?)
+}
+
+/// Standard wiederherstellen an ihrem Ort. Antwort: Meldungstext.
+#[tauri::command]
+pub async fn einstellung_am_ort_standard(
+    programm: State<'_, Programm>,
+    ort: String,
+    schluessel: String,
+) -> Antwort<String> {
+    let stand = programm.stand();
+    Ok(seite::am_ort_standard(
+        &stand.offen()?.haushalt,
+        &ort,
+        &schluessel,
+    )?)
 }

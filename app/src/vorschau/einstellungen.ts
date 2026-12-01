@@ -6,6 +6,7 @@
 
 import type {
   BerechnungAnsicht,
+  EinstellungAmOrt,
   EinstellungenBefehle,
   EinstellungZeile,
   HaushaltAnsicht,
@@ -14,6 +15,23 @@ import { fehler, vorschauOffen, type TeilAntworten } from '../vorschau';
 
 let berechnung: BerechnungAnsicht | null = null;
 let haushalt: HaushaltAnsicht | null = null;
+/** U4: Einstellungen an ihrem eigenen Ort, Schlüssel „ort|schluessel“. */
+let amOrt: Record<string, EinstellungAmOrt> | null = null;
+
+async function ortStand(ort: string, schluessel: string, aendern = false) {
+  const { daten, zustand } = await vorschauOffen(aendern);
+  amOrt ??= structuredClone((daten['einstellungen_am_ort'] ?? {}) as Record<string, EinstellungAmOrt>);
+  const e = amOrt[`${ort}|${schluessel}`];
+  if (!e) throw fehler('ungueltig', 'Diese Einstellung wird an einem anderen Ort eingestellt.');
+  e.nur_lesen = zustand.nur_lesen;
+  return e;
+}
+
+/** Nachgespielt: die eigenen Prüfungen der Orte (im Kern z. B. ki::einstellung_setzen). */
+const GRENZEN: Record<string, [number, number, string]> = {
+  'ki.zeitlimit_sekunden': [5, 600, 'Wartezeit in Sekunden: bitte eine ganze Zahl von 5 bis 600 eingeben.'],
+  'psd2.erinnern_tage_vorher': [0, 60, 'Tage vor Ablauf: Bitte eine ganze Zahl von 0 bis 60 eingeben.'],
+};
 
 async function stand(aendern = false) {
   const { daten, zustand } = await vorschauOffen(aendern);
@@ -81,10 +99,47 @@ function lesen(z: EinstellungZeile, eingabe: string): [string, string] {
       const feld = `${mitPunkten(euro)},${cent}`;
       return [feld, `${feld} €`];
     }
+    case 'kategorien': {
+      const kennungen = [...new Set(t.split(',').map((k) => k.trim().toLowerCase()).filter((k) => k !== ''))];
+      const texte = kennungen.map((k) => {
+        const punkt = e.wahl.find((p) => p.wert === k);
+        if (!punkt) throw falsch(`Eine Kategorie „${k}“ gibt es nicht.`);
+        return punkt.text;
+      });
+      return [kennungen.join(','), texte.length === 0 ? 'keine – nur feste Ausgaben' : texte.join(', ')];
+    }
     default:
       if (/[\n\r]/.test(t) && e.art === 'text') throw falsch('Bitte nur eine Zeile eingeben.');
       return [t, t === '' ? 'nicht festgelegt' : t];
   }
+}
+
+/** Nachgespielt wie seite::eingeben: Wert übernehmen, Meldungstext zurück. */
+function eingeben(z: EinstellungZeile, eingabe: string): string {
+  const [feld, text] = lesen(z, eingabe);
+  z.eingabe.wert = feld;
+  z.wert_text = text;
+  z.geaendert = text !== z.standard_text;
+  return `Gespeichert: ${z.titel} – ${text}.`;
+}
+
+/** Nachgespielt wie seite::standard_wiederherstellen. */
+function standard(z: EinstellungZeile): string {
+  z.wert_text = z.standard_text;
+  z.geaendert = false;
+  const e = z.eingabe;
+  if (e.art === 'wahl' || e.art === 'janein') {
+    e.wert = e.wahl.find((p) => p.text === z.standard_text)?.wert ?? e.wert;
+  } else if (e.art === 'kategorien') {
+    const namen = z.standard_text.split(', ');
+    e.wert = e.wahl
+      .filter((p) => namen.includes(p.text))
+      .map((p) => p.wert)
+      .join(',');
+  } else {
+    e.wert = z.standard_text.replace(/\s*(€|%|[A-Za-zäöü]+)$/, '');
+  }
+  return `${z.titel}: wieder der Standard – ${z.standard_text}.`;
 }
 
 function gruppenZaehlen(b: BerechnungAnsicht) {
@@ -114,27 +169,34 @@ export const antworten: TeilAntworten<EinstellungenBefehle> = {
 
   async einstellung_eingeben({ schluessel, eingabe }) {
     const { b, hh } = await stand(true);
-    const z = zeileSuchen(b, hh, schluessel);
-    const [feld, text] = lesen(z, eingabe);
-    z.eingabe.wert = feld;
-    z.wert_text = text;
-    z.geaendert = text !== z.standard_text;
+    const text = eingeben(zeileSuchen(b, hh, schluessel), eingabe);
     gruppenZaehlen(b);
-    return `Gespeichert: ${z.titel} – ${text}.`;
+    return text;
   },
 
   async einstellung_standard({ schluessel }) {
     const { b, hh } = await stand(true);
-    const z = zeileSuchen(b, hh, schluessel);
-    z.wert_text = z.standard_text;
-    z.geaendert = false;
-    if (z.eingabe.art === 'wahl' || z.eingabe.art === 'janein') {
-      z.eingabe.wert = z.eingabe.wahl.find((p) => p.text === z.standard_text)?.wert ?? z.eingabe.wert;
-    } else {
-      z.eingabe.wert = z.standard_text.replace(/\s*(€|%|[A-Za-zäöü]+)$/, '');
-    }
+    const text = standard(zeileSuchen(b, hh, schluessel));
     gruppenZaehlen(b);
-    return `${z.titel}: wieder der Standard – ${z.standard_text}.`;
+    return text;
+  },
+
+  async einstellung_am_ort({ ort, schluessel }) {
+    return structuredClone(await ortStand(ort, schluessel));
+  },
+
+  async einstellung_am_ort_eingeben({ ort, schluessel, eingabe }) {
+    const e = await ortStand(ort, schluessel, true);
+    const grenze = GRENZEN[schluessel];
+    if (grenze) {
+      const zahl = Number(eingabe.trim().replace(/\s*[A-Za-zäöü]+$/, ''));
+      if (!Number.isInteger(zahl) || zahl < grenze[0] || zahl > grenze[1]) throw fehler('ungueltig', grenze[2]);
+    }
+    return eingeben(e.zeile, eingabe);
+  },
+
+  async einstellung_am_ort_standard({ ort, schluessel }) {
+    return standard((await ortStand(ort, schluessel, true)).zeile);
   },
 
   async haushalt_ansicht() {

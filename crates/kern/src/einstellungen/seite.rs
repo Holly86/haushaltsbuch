@@ -1,8 +1,14 @@
 //! Einstellungen › Berechnung: alle Einstellungen ohne eigenen Bereich, gruppiert, mit Klartext,
 //! Eingabe nach Art, Prüfung im Kern und „Standard wiederherstellen“.
+//!
+//! Schritt 5 · U4: Dieselbe Anzeige und Eingabe gibt es für Einstellungen an ihrem eigenen Ort
+//! ([`am_ort`], [`am_ort_eingeben`], [`am_ort_standard`]): Die aufrufende Seite nennt ihren Ort, und
+//! nur Einstellungen dieses Orts werden angenommen. Geprüft wird erst nach der Art, dann mit den
+//! eigenen Prüfungen und Folgen des Orts (z. B. KI: 5 bis 600 Sekunden; PSD2: Erinnerungen neu).
+//! Geheimnisse gehen hier nie durch – sie haben an ihrem Ort ein eigenes Feld.
 
 use super::orte::{self, Gruppe, Ort};
-use super::{DEFINITIONEN, Definition, definition, wert};
+use super::{Art, DEFINITIONEN, Definition, definition, kategorien_wahl, wert};
 use crate::datei::Haushalt;
 use crate::fehler::{Ergebnis, Fehler};
 use rusqlite::{OptionalExtension, params};
@@ -18,11 +24,12 @@ pub struct Auswahlpunkt {
 /// Welche Eingabe zur Einstellung passt. Die Oberfläche zeigt nur an, was hier steht.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Eingabe {
-    /// „text“, „mehrzeilig“, „zahl“, „betrag“, „prozent“, „janein“ oder „wahl“.
+    /// „text“, „mehrzeilig“, „zahl“, „betrag“, „prozent“, „janein“, „wahl“ oder „kategorien“
+    /// (Kästchen, mehrere wählbar; `wert` ist dann die Liste der Kennungen mit Komma).
     pub art: &'static str,
     /// Einheit hinter dem Feld, z. B. „Tage“, „€“, „%“. Leer bei Text und Wahl.
     pub einheit: String,
-    /// Nur bei „wahl“ und „janein“: die Möglichkeiten.
+    /// Bei „wahl“, „janein“ und „kategorien“: die Möglichkeiten.
     pub wahl: Vec<Auswahlpunkt>,
     /// Inhalt des Felds beim Öffnen (Betrag „1.000,00“, Wahl als Kennung). Bei Geheimnissen leer.
     pub wert: String,
@@ -82,7 +89,6 @@ fn gesetzt(h: &Haushalt, schluessel: &str) -> Ergebnis<Option<String>> {
 }
 
 fn eingabe_art(d: &Definition) -> (&'static str, String, Vec<Auswahlpunkt>) {
-    use super::Art;
     let punkte = |liste: &[(&str, &str)]| {
         liste
             .iter()
@@ -104,6 +110,16 @@ fn eingabe_art(d: &Definition) -> (&'static str, String, Vec<Auswahlpunkt>) {
             punkte(&[("ja", "ja"), ("nein", "nein")]),
         ),
         Art::Wahl(liste) => ("wahl", String::new(), punkte(liste)),
+        // Die Kästchen hängen vom Haushalt ab: siehe `zeile`.
+        Art::Kategorien => ("kategorien", String::new(), Vec::new()),
+    }
+}
+
+/// Gleicher Wert? Bei Kategorien zählt die Auswahl, nicht die Reihenfolge.
+fn gleich(d: &Definition, a: &str, b: &str) -> bool {
+    match d.art {
+        Art::Kategorien => kategorien_wahl::gleich(a, b),
+        _ => a == b,
     }
 }
 
@@ -111,14 +127,26 @@ fn eingabe_art(d: &Definition) -> (&'static str, String, Vec<Auswahlpunkt>) {
 pub fn zeile(h: &Haushalt, d: &Definition) -> Ergebnis<EinstellungZeile> {
     let gesetzt = gesetzt(h, d.schluessel)?;
     let wert_jetzt = gesetzt.clone().unwrap_or_else(|| d.standard.to_string());
-    let (art, einheit, wahl) = eingabe_art(d);
+    let (art, einheit, mut wahl) = eingabe_art(d);
+    let (wert_text, standard_text) = if d.art == Art::Kategorien {
+        wahl = kategorien_wahl::auswahl(h, &wert_jetzt)?;
+        (
+            kategorien_wahl::anzeigen(h, &wert_jetzt)?,
+            kategorien_wahl::anzeigen(h, d.standard)?,
+        )
+    } else {
+        (
+            wert::anzeigen(d, &wert_jetzt),
+            wert::anzeigen(d, d.standard),
+        )
+    };
     Ok(EinstellungZeile {
         schluessel: d.schluessel.into(),
         titel: d.titel.into(),
         hinweis: wert::hinweis(d),
-        wert_text: wert::anzeigen(d, &wert_jetzt),
-        standard_text: wert::anzeigen(d, d.standard),
-        geaendert: gesetzt.is_some_and(|w| w != d.standard),
+        wert_text,
+        standard_text,
+        geaendert: gesetzt.is_some_and(|w| !gleich(d, &w, d.standard)),
         geheim: d.geheim,
         eingabe: Eingabe {
             art,
@@ -202,52 +230,164 @@ pub fn berechnung(h: &Haushalt) -> Ergebnis<BerechnungAnsicht> {
     })
 }
 
-/// Nur Einstellungen dieser Seite (Berechnung, Haushalt) werden hier eingegeben. Alle anderen
-/// haben an ihrem Ort eigene Prüfungen und Folgen (z. B. Paperless beginnt neu).
-fn hier_eingebbar(schluessel: &str) -> Ergebnis<&'static Definition> {
+/// Die Einstellung, wenn sie an diesem Ort eingegeben wird. Geheimnisse nie.
+fn eingebbar(
+    schluessel: &str,
+    passt: impl Fn(Ort) -> bool,
+) -> Ergebnis<(&'static Definition, Ort)> {
     let d = definition(schluessel)?;
     let ort = orte::ort(schluessel);
-    if !ort.auf_einstellungsseite() {
+    if !passt(ort) {
         return Err(Fehler::Ungueltig(format!(
             "„{}“ wird unter {} eingestellt.",
             d.titel,
             ort.text()
         )));
     }
-    Ok(d)
+    if d.geheim {
+        return Err(Fehler::Ungueltig(format!(
+            "„{}“ wird nur über sein eigenes Feld unter {} eingetragen.",
+            d.titel,
+            ort.text()
+        )));
+    }
+    Ok((d, ort))
+}
+
+/// Nur Einstellungen dieser Seite (Berechnung, Haushalt) werden hier eingegeben. Alle anderen
+/// haben an ihrem Ort eigene Prüfungen und Folgen (z. B. Paperless beginnt neu).
+fn hier_eingebbar(schluessel: &str) -> Ergebnis<(&'static Definition, Ort)> {
+    eingebbar(schluessel, Ort::auf_einstellungsseite)
+}
+
+/// Einstellung eines eigenen Orts (Kennung wie [`Ort::kennung`]).
+fn am_ort_eingebbar(ort: &str, schluessel: &str) -> Ergebnis<(&'static Definition, Ort)> {
+    eingebbar(schluessel, |o| o.hat_kennung(ort))
+}
+
+/// Schreibt einen schon nach der Art gelesenen Wert mit den Prüfungen und Folgen des Orts.
+fn am_ort_schreiben(h: &Haushalt, d: &Definition, ort: Ort, neu: &str) -> Ergebnis<()> {
+    match ort {
+        Ort::Ki => crate::ki::einstellung_setzen(h, d.schluessel, neu),
+        Ort::Bankzugang if d.schluessel.starts_with("psd2.") => {
+            crate::psd2::einstellung_setzen(h, d.schluessel, neu)
+        }
+        Ort::Nebenkosten => crate::nebenkosten::einstellung_setzen(h, d.schluessel, neu),
+        // Paperless beginnt bei manchen Änderungen neu und braucht dafür die Uhrzeit: nur dort.
+        Ort::Paperless => Err(Fehler::Ungueltig(format!(
+            "„{}“ wird unter {} eingestellt.",
+            d.titel,
+            ort.text()
+        ))),
+        _ => super::setzen(h, d.schluessel, neu),
+    }
+}
+
+/// Lesen, prüfen, speichern. Entspricht die Eingabe dem Standard, gilt wieder der Standard.
+fn speichern(h: &Haushalt, d: &Definition, ort: Ort, eingabe: &str) -> Ergebnis<String> {
+    h.schreibbar()?;
+    let bisher = gesetzt(h, d.schluessel)?;
+    let neu = match d.art {
+        Art::Kategorien => kategorien_wahl::eingabe_lesen(
+            h,
+            d.titel,
+            eingabe,
+            bisher.as_deref().unwrap_or(d.standard),
+        )?,
+        _ => wert::eingabe_lesen(d, eingabe)?,
+    };
+    let standard = wert::gespeichert_pruefen(d, d.standard)?;
+    let ist_standard = gleich(d, &neu, &standard);
+    if ort.auf_einstellungsseite() {
+        if ist_standard {
+            if bisher.is_some() {
+                super::zuruecksetzen(h, d.schluessel)?;
+            }
+        } else {
+            super::setzen(h, d.schluessel, &neu)?;
+        }
+    } else {
+        // Erst die Prüfungen und Folgen des Orts, dann ggf. zurück auf den Standard.
+        am_ort_schreiben(h, d, ort, &neu)?;
+        if ist_standard {
+            super::zuruecksetzen(h, d.schluessel)?;
+        }
+    }
+    let text = match d.art {
+        Art::Kategorien => kategorien_wahl::anzeigen(h, &neu)?,
+        _ => wert::anzeigen(d, &neu),
+    };
+    Ok(format!("Gespeichert: {} – {text}.", d.titel))
+}
+
+fn standard_setzen(h: &Haushalt, d: &Definition, ort: Ort) -> Ergebnis<String> {
+    h.schreibbar()?;
+    if !ort.auf_einstellungsseite() {
+        // Folgen des Orts (z. B. Erinnerungen neu) mit dem Standard auslösen.
+        am_ort_schreiben(h, d, ort, &wert::gespeichert_pruefen(d, d.standard)?)?;
+    }
+    super::zuruecksetzen(h, d.schluessel)?;
+    let text = match d.art {
+        Art::Kategorien => kategorien_wahl::anzeigen(h, d.standard)?,
+        _ => wert::anzeigen(d, d.standard),
+    };
+    Ok(format!("{}: wieder der Standard – {text}.", d.titel))
 }
 
 /// Eingabe in deutscher Schreibweise prüfen und speichern. Antwort: fertiger Meldungstext.
 /// Entspricht die Eingabe dem Standard, gilt wieder der Standard (nicht mehr „geändert“).
 pub fn eingeben(h: &Haushalt, schluessel: &str, eingabe: &str) -> Ergebnis<String> {
     h.schreibbar()?;
-    let d = hier_eingebbar(schluessel)?;
-    let neu = wert::eingabe_lesen(d, eingabe)?;
-    let standard = wert::gespeichert_pruefen(d, d.standard)?;
-    if neu == standard {
-        if gesetzt(h, schluessel)?.is_some() {
-            super::zuruecksetzen(h, schluessel)?;
-        }
-    } else {
-        super::setzen(h, schluessel, &neu)?;
-    }
-    Ok(format!(
-        "Gespeichert: {} – {}.",
-        d.titel,
-        wert::anzeigen(d, &neu)
-    ))
+    let (d, ort) = hier_eingebbar(schluessel)?;
+    speichern(h, d, ort, eingabe)
 }
 
 /// Standard wiederherstellen. Antwort: fertiger Meldungstext mit dem Standard im Klartext.
 pub fn standard_wiederherstellen(h: &Haushalt, schluessel: &str) -> Ergebnis<String> {
     h.schreibbar()?;
-    let d = hier_eingebbar(schluessel)?;
-    super::zuruecksetzen(h, schluessel)?;
-    Ok(format!(
-        "{}: wieder der Standard – {}.",
-        d.titel,
-        wert::anzeigen(d, d.standard)
-    ))
+    let (d, ort) = hier_eingebbar(schluessel)?;
+    standard_setzen(h, d, ort)
+}
+
+// ── Schritt 5 · U4: an ihrem eigenen Ort ändern ──────────────────────────────────────────────
+
+/// Eine Einstellung an ihrem eigenen Ort: Zeile wie unter Berechnung, dazu „nur ansehen“.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct EinstellungAmOrt {
+    pub zeile: EinstellungZeile,
+    /// „KI und Automatik“ – wo sie steht.
+    pub ort: String,
+    pub nur_lesen: bool,
+}
+
+/// Anzeige einer Einstellung an ihrem Ort. `ort` ist die Kennung der aufrufenden Seite
+/// (z. B. „ki“, „daten-und-sicherung“, „bankzugang“); andere Einstellungen gibt es hier nicht.
+pub fn am_ort(h: &Haushalt, ort: &str, schluessel: &str) -> Ergebnis<EinstellungAmOrt> {
+    let (d, o) = am_ort_eingebbar(ort, schluessel)?;
+    Ok(EinstellungAmOrt {
+        zeile: zeile(h, d)?,
+        ort: o.text(),
+        nur_lesen: h.ist_nur_lesend(),
+    })
+}
+
+/// Eingabe an ihrem Ort, geprüft nach der Art und mit den Prüfungen des Orts. Antwort: Meldungstext.
+pub fn am_ort_eingeben(
+    h: &Haushalt,
+    ort: &str,
+    schluessel: &str,
+    eingabe: &str,
+) -> Ergebnis<String> {
+    h.schreibbar()?;
+    let (d, o) = am_ort_eingebbar(ort, schluessel)?;
+    speichern(h, d, o, eingabe)
+}
+
+/// Standard wiederherstellen an ihrem Ort. Antwort: Meldungstext.
+pub fn am_ort_standard(h: &Haushalt, ort: &str, schluessel: &str) -> Ergebnis<String> {
+    h.schreibbar()?;
+    let (d, o) = am_ort_eingebbar(ort, schluessel)?;
+    standard_setzen(h, d, o)
 }
 
 #[cfg(test)]

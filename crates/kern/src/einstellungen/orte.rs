@@ -170,6 +170,26 @@ impl Ort {
         }
     }
 
+    /// Schritt 5 · U4: Kennung des Orts für die Befehle „an ihrem Ort ändern“
+    /// (`seite::am_ort…`). Berechnung steht für alle Gruppen.
+    pub fn kennung(self) -> &'static str {
+        match self {
+            Ort::Berechnung(_) => "berechnung",
+            Ort::Haushalt => "haushalt",
+            Ort::KategorienUndRegeln => "kategorien-und-regeln",
+            Ort::Bankzugang => "bankzugang",
+            Ort::DatenUndSicherung => "daten-und-sicherung",
+            Ort::Ki => "ki",
+            Ort::Paperless => "paperless",
+            Ort::Nebenkosten => "nebenkosten",
+        }
+    }
+
+    /// Passt die Einstellung zu dieser Kennung eines Orts?
+    pub fn hat_kennung(self, kennung: &str) -> bool {
+        self.kennung() == kennung
+    }
+
     /// Wird die Einstellung auf der Seite Einstellungen (Reiter Berechnung oder Haushalt) eingegeben?
     pub fn auf_einstellungsseite(self) -> bool {
         matches!(self, Ort::Berechnung(_) | Ort::Haushalt)

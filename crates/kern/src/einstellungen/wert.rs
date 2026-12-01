@@ -70,6 +70,15 @@ pub fn anzeigen(d: &Definition, wert: &str) -> String {
             .find(|(kennung, _)| kennung.eq_ignore_ascii_case(w))
             .map(|(_, text)| (*text).to_string())
             .unwrap_or_else(|| unlesbar(w)),
+        // Mit Namen nur mit dem Haushalt (`kategorien_wahl::anzeigen`); hier die Kennungen.
+        Art::Kategorien => {
+            let liste = super::kategorien_wahl::zerlegen(w);
+            if liste.is_empty() {
+                "keine – nur feste Ausgaben".into()
+            } else {
+                liste.join(", ")
+            }
+        }
     }
 }
 
@@ -90,6 +99,7 @@ pub fn eingabe_wert(d: &Definition, wert: &str) -> String {
             .map(|(kennung, _)| (*kennung).to_string())
             .unwrap_or_else(|| wert.trim().to_string()),
         Art::Zahl(_) | Art::Prozent | Art::JaNein | Art::Text => wert.trim().to_string(),
+        Art::Kategorien => super::kategorien_wahl::zerlegen(wert).join(","),
         Art::Mehrzeilig => wert.to_string(),
     }
 }
@@ -198,6 +208,10 @@ pub fn eingabe_lesen(d: &Definition, eingabe: &str) -> Ergebnis<String> {
                         .join(", ")
                 ))
             }),
+        // Ob es die Kategorien gibt, prüft `kategorien_wahl::eingabe_lesen` mit dem Haushalt.
+        Art::Kategorien => {
+            super::kategorien_wahl::form_pruefen(t).map_err(|s| falsch(format!("{s}.")))
+        }
     }
 }
 
@@ -216,6 +230,8 @@ pub fn gespeichert_pruefen(d: &Definition, wert: &str) -> Ergebnis<String> {
     };
     match d.art {
         Art::Text | Art::Mehrzeilig => Ok(wert.to_string()),
+        Art::Kategorien => super::kategorien_wahl::form_pruefen(w)
+            .map_err(|_| falsch("eine Liste von Kennungen mit Komma".into())),
         Art::Zahl(_) => ganze(0, GROESSTE_ZAHL)
             .map(|n| n.to_string())
             .ok_or_else(|| falsch("eine ganze Zahl ab 0".into())),
