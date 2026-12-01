@@ -278,7 +278,7 @@ export function Uebergabe() {
           </div>
           <ImKopf>
             <label htmlFor={jahrId}>
-              Jahr
+              <span className="v5-kopftext">Jahr</span>
               <select
                 id={jahrId}
                 className="auswahl"

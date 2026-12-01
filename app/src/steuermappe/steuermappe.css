@@ -306,3 +306,7 @@ button.sm-zeile:focus-visible {
 .spalten__breit > .abschnitt + .abschnitt {
   margin-top: 0;
 }
+
+.sm-oben > .sm-zaehler {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}

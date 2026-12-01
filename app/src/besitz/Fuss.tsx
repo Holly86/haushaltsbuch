@@ -7,11 +7,14 @@ export function FussSpeichern({
   onAbbrechen,
   text = 'Speichern',
   links,
+  aus = false,
 }: {
   formId: string;
   onAbbrechen: () => void;
   text?: string;
   links?: ReactNode;
+  /** Hauptknopf gesperrt (z. B. solange eine Pflichtwahl fehlt). */
+  aus?: boolean;
 }) {
   return (
     <>
@@ -19,7 +22,7 @@ export function FussSpeichern({
       <button type="button" className="knopf" onClick={onAbbrechen}>
         Abbrechen
       </button>
-      <button type="submit" form={formId} className="knopf knopf--haupt">
+      <button type="submit" form={formId} className="knopf knopf--haupt" disabled={aus}>
         {text}
       </button>
     </>

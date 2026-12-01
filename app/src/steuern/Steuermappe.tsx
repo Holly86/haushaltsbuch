@@ -79,7 +79,7 @@ export function Steuermappe() {
     <>
       <ImKopf>
         <label htmlFor={personId}>
-          Person
+          <span className="v5-kopftext">Person</span>
           <select
             id={personId}
             className="auswahl"
@@ -94,7 +94,7 @@ export function Steuermappe() {
           </select>
         </label>
         <label htmlFor={jahrId}>
-          Jahr
+          <span className="v5-kopftext">Jahr</span>
           <select
             id={jahrId}
             className="auswahl"

@@ -496,7 +496,7 @@
 }
 
 .bt-kennzahlen.kennzahlen {
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
 }
 
 .bt-kennzahlen .kennzahl__wert,
@@ -530,5 +530,18 @@
 
   .ub-seite .abschnitt {
     display: none;
+  }
+}
+
+/* Auswahl in der Kopfleiste (Steuern, Belege): im schmalen Fenster nur die Felder, die Beschriftung
+   bleibt für Vorleseprogramme erhalten. */
+@media (max-width: 1100px) {
+  .v5-kopftext {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 }

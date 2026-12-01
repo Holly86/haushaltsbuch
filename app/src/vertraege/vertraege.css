@@ -803,3 +803,7 @@
 .dialog .seitenpanel__gross + div + .abschnitt {
   border-top: 1px solid var(--rand-innen);
 }
+
+.vt-oben > .vt-kennzahlen {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}

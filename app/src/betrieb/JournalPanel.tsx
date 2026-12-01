@@ -1,7 +1,8 @@
 // Seitenpanel einer Journalzeile: Fakten, Prüffall am Jahreswechsel, Ändern, Entfernen.
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { aufrufen } from '../api';
 import { useAktion } from '../besitz/aktion';
+import { FussSpeichern } from '../besitz/Fuss';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { Auswahl, JournalZeile } from '../vertrag/betrieb';
 import { PostenFormular } from './PostenFormular';
@@ -16,10 +17,15 @@ interface Eigenschaften {
 
 export function JournalPanel({ zeile, auswahl, nurLesen, onSchliessen }: Eigenschaften) {
   const [aendern, setAendern] = useState(false);
+  const formId = useId();
   const aktion = useAktion();
 
   return (
-    <Seitenpanel titel={zeile.titel} onSchliessen={onSchliessen}>
+    <Seitenpanel
+      titel={zeile.titel}
+      onSchliessen={onSchliessen}
+      fuss={aendern ? <FussSpeichern formId={formId} onAbbrechen={() => setAendern(false)} /> : undefined}
+    >
       <div className="bt-kopfzeile">
         <span className={`pille pille--${zeile.art.ton}`}>{zeile.art.text}</span>
         <span className="zahl fett">{zeile.betrag.text}</span>
@@ -51,6 +57,7 @@ export function JournalPanel({ zeile, auswahl, nurLesen, onSchliessen }: Eigensc
         <PostenFormular
           start={zeile.eingabe}
           auswahl={auswahl}
+          formId={formId}
           onFertig={() => setAendern(false)}
           onAbbrechen={() => setAendern(false)}
         />

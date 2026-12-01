@@ -19,6 +19,7 @@ import { Abschnitt } from '../teile/Abschnitt';
 import { ImKopf } from '../teile/ImKopf';
 import { Kennzahl as KennzahlKachel } from '../teile/Kennzahl';
 import { Rechenweg } from '../teile/Rechenweg';
+import { FussSpeichern } from '../besitz/Fuss';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { Kennzahl } from '../vertrag';
 import type { BetriebSicht, BetriebeAnsicht, BuchungZeile, PostenEingabe, RechnungZeile } from '../vertrag/betrieb';
@@ -116,6 +117,7 @@ function Inhalt({ daten, b, onBetrieb, onJahr }: { daten: BetriebeAnsicht; b: Be
   const [panel, setPanel] = useState<Panel>(null);
   const nurLesen = daten.nur_lesen;
   const betriebId = useId();
+  const formId = useId();
   const jahrId = useId();
 
   const schliessen = useCallback(() => {
@@ -137,7 +139,7 @@ function Inhalt({ daten, b, onBetrieb, onJahr }: { daten: BetriebeAnsicht; b: Be
     <>
       <ImKopf>
         <label htmlFor={betriebId}>
-          Betrieb
+          <span className="v5-kopftext">Betrieb</span>
           <select
             id={betriebId}
             className="auswahl"
@@ -156,7 +158,7 @@ function Inhalt({ daten, b, onBetrieb, onJahr }: { daten: BetriebeAnsicht; b: Be
           </select>
         </label>
         <label htmlFor={jahrId}>
-          Jahr
+          <span className="v5-kopftext">Jahr</span>
           <select id={jahrId} className="auswahl" value={b.jahr} onChange={(x) => onJahr(Number(x.target.value))}>
             {b.jahre.map((j) => (
               <option key={j.jahr} value={j.jahr}>
@@ -505,9 +507,9 @@ function Inhalt({ daten, b, onBetrieb, onJahr }: { daten: BetriebeAnsicht; b: Be
           <JournalPanel key={postenZeile.id} zeile={postenZeile} auswahl={daten.auswahl} nurLesen={nurLesen} onSchliessen={schliessen} />
         )}
         {panel?.art === 'bar' && (
-          <Seitenpanel titel="Bar bezahlt oder eingenommen" onSchliessen={schliessen}>
+          <Seitenpanel titel="Bar bezahlt oder eingenommen" onSchliessen={schliessen} fuss={<FussSpeichern formId={formId} onAbbrechen={schliessen} />}>
             <p className="bt-klein">Ohne Bankbewegung: Die Zeile steht nur im Journal des Betriebs, kein Kontostand ändert sich.</p>
-            <PostenFormular start={barEingabe(b.id)} auswahl={daten.auswahl} onFertig={schliessen} onAbbrechen={schliessen} />
+            <PostenFormular start={barEingabe(b.id)} auswahl={daten.auswahl} formId={formId} onFertig={schliessen} onAbbrechen={schliessen} />
           </Seitenpanel>
         )}
         {panel?.art === 'suche' && (

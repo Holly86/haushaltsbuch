@@ -49,7 +49,7 @@ export function Belege({ startId }: { startId: number | null }) {
         <>
           <ImKopf>
             <label htmlFor={jahrId}>
-              Jahr
+              <span className="v5-kopftext">Jahr</span>
               <select
                 id={jahrId}
                 className="auswahl"
