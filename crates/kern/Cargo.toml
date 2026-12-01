@@ -21,6 +21,8 @@ thiserror = "2.0.21"
 time = { version = "0.3.55", features = ["macros", "serde", "formatting", "parsing", "local-offset"] }
 ureq = { version = "3.5.2", default-features = false, features = ["rustls"] }
 zip = { version = "9.9.0", default-features = false, features = ["aes-crypto", "deflate"] }
+# S3 Bankabruf: PIN und TAN nach Gebrauch im Speicher überschreiben (ohnehin über rustls im Baum).
+zeroize = "1.8"
 
 [dev-dependencies]
 tempfile = "3.27.0"

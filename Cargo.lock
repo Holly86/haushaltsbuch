@@ -2289,6 +2289,7 @@ dependencies = [
  "time",
  "ureq",
  "windows",
+ "zeroize",
  "zip",
 ]
 
