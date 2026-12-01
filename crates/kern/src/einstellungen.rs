@@ -321,7 +321,83 @@ pub const DEFINITIONEN: &[Definition] = &[
     // ── S3 Bankabruf ──
 
     // ── S4 Paperless und PSD2 ──
-
+    Definition {
+        schluessel: "paperless.aktiv",
+        titel: "Dokumente aus Paperless abholen",
+        hinweis: "„ja“ oder „nein“. Abgeholt wird nur, was nach dem Einschalten in Paperless dazukommt. Das Programm liest dort nur.",
+        standard: "nein",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "paperless.adresse",
+        titel: "Adresse von Paperless",
+        hinweis: "So, wie sie im Browser steht, z. B. https://paperless.beispiel.example oder http://192.168.178.20:8000 im Heimnetz.",
+        standard: "",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "paperless.token",
+        titel: "Paperless-Zugang (Token)",
+        hinweis: "Token eines Paperless-Benutzers (dort unter „Mein Profil“). Empfohlen: ein eigener Benutzer, der nur ansehen darf.",
+        standard: "",
+        geheim: true,
+    },
+    Definition {
+        schluessel: "paperless.abstand_minuten",
+        titel: "Paperless: nachsehen alle",
+        hinweis: "Minuten zwischen zwei Abfragen, solange der Haushalt geöffnet ist.",
+        standard: "15",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "paperless.melden_nach_tagen",
+        titel: "Paperless nicht erreichbar: melden nach",
+        hinweis: "Tage ohne Verbindung, bis „Zu erledigen“ darauf hinweist. Vorher wird still später nachgeholt.",
+        standard: "3",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "psd2.adresse",
+        titel: "PSD2-Dienst: Adresse",
+        hinweis: "Adresse der Schnittstelle des Dienstes, bei dem Sie selbst eine Anwendung registriert haben (Enable Banking).",
+        standard: "https://api.enablebanking.com",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "psd2.anwendung",
+        titel: "PSD2-Dienst: Kennung der Anwendung",
+        hinweis: "Die Kennung Ihrer eigenen, beim Dienst registrierten Anwendung.",
+        standard: "",
+        geheim: true,
+    },
+    Definition {
+        schluessel: "psd2.schluessel",
+        titel: "PSD2-Dienst: privater Schlüssel",
+        hinweis: "Inhalt der Schlüsseldatei (.pem) Ihrer Anwendung. Liegt nur verschlüsselt in Ihrer Haushaltsdatei.",
+        standard: "",
+        geheim: true,
+    },
+    Definition {
+        schluessel: "psd2.rueckkehr_adresse",
+        titel: "PSD2-Dienst: Rückkehr-Adresse",
+        hinweis: "Die Adresse, die Sie beim Dienst für Ihre Anwendung hinterlegt haben. Nach der Zustimmung bei der Bank steht dort der Code in der Adresszeile.",
+        standard: "",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "psd2.gueltigkeit_tage",
+        titel: "PSD2: Zustimmung erbitten für",
+        hinweis: "Tage, für die die Zustimmung bei der Bank erbeten wird (üblich 90, manche Banken erlauben 180).",
+        standard: "90",
+        geheim: false,
+    },
+    Definition {
+        schluessel: "psd2.erinnern_tage_vorher",
+        titel: "PSD2: erinnern vor Ablauf",
+        hinweis: "So viele Tage vor Ablauf der Zustimmung erinnert „Zu erledigen“ an die Erneuerung.",
+        standard: "14",
+        geheim: false,
+    },
     // ── S5 Nebenkosten und KI-Aktionen ──
 ];
 

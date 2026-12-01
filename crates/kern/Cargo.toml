@@ -13,6 +13,7 @@ path = "src/bin/hhb.rs"
 csv = "1.4.0"
 pdf-extract = "0.12.1"
 quick-xml = "0.42.0"
+ring = "0.17.14"
 rusqlite = { version = "0.43.0", features = ["bundled-sqlcipher-vendored-openssl", "serialize"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
@@ -23,6 +24,9 @@ ureq = { version = "3.5.2", default-features = false, features = ["rustls"] }
 zip = { version = "9.9.0", default-features = false, features = ["aes-crypto", "deflate"] }
 
 [dev-dependencies]
+# Nur für die Tests von S4 (PSD2): erzeugt zur Laufzeit einen RSA-Schlüssel, damit kein
+# Schlüssel im Repository liegen muss. Ohnehin vorhanden (SQLCipher bringt OpenSSL mit).
+openssl-sys = "0.9.118"
 tempfile = "3.27.0"
 
 [target."cfg(windows)".dependencies]

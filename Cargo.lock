@@ -2278,8 +2278,10 @@ name = "kern"
 version = "0.1.0"
 dependencies = [
  "csv",
+ "openssl-sys",
  "pdf-extract",
  "quick-xml",
+ "ring",
  "rusqlite",
  "serde",
  "serde_json",
