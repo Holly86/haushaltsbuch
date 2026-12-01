@@ -71,7 +71,11 @@ test.describe('Bildvergleich Betriebe', () => {
     await betriebWaehlen(page, 'Fotografie');
     await ohneUeberlauf(page, 'Betriebe schmal');
     await page.mouse.move(700, 895);
-    await expect(page).toHaveScreenshot('betriebe-dunkel-schmal.png', { fullPage: true });
+    await expect(page).toHaveScreenshot('betriebe-dunkel-schmal.png', {
+      fullPage: true,
+      // Auswahlfelder in der Kopfleiste zeichnet jede Chrome-Version etwas anders (gemessen 1 %).
+      maxDiffPixelRatio: 0.02,
+    });
   });
 });
 

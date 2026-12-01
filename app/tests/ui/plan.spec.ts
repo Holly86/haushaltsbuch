@@ -211,7 +211,10 @@ test('Monatsblatt: Planposten im Seitenpanel ansehen und neu anlegen', async ({ 
   await expect(page.locator('table.blatt--kopf')).toBeVisible();
   expect(await page.locator('.knopf--haupt:visible').count()).toBe(1);
   await page.mouse.move(400, 895);
-  await expect(page).toHaveScreenshot('monatsblatt-panel.png');
+  await expect(page).toHaveScreenshot('monatsblatt-panel.png', {
+    // Auswahlfelder im Dialog zeichnet jede Chrome-Version etwas anders (gemessen 1 %).
+    maxDiffPixelRatio: 0.02,
+  });
   await page.keyboard.press('Escape');
 
   await page.getByRole('button', { name: '+ Planposten' }).click();
