@@ -26,6 +26,8 @@ mod steuermappe;
 mod einstellungen;
 mod kurse;
 mod notfall;
+// Schritt 5
+mod ordner;
 
 /// Alle Einträge zusammen. Ein Schlüssel darf nur einmal vorkommen.
 pub fn alle(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>> {
@@ -48,6 +50,7 @@ pub fn alle(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>> {
         einstellungen::eintraege(h, heute)?, // T1
         kurse::eintraege(h, heute)?,         // T4
         notfall::eintraege(h, heute)?,       // T5
+        ordner::eintraege(h, heute)?,        // U3
     ] {
         for (schluessel, wert) in teil {
             assert!(

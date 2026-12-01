@@ -1,0 +1,2 @@
+-- Stand 25: reserviert für U2 (Zählerstand per Foto), siehe docs/PLAN-SCHRITT-5.md.
+-- Nur dieses Arbeitspaket ändert diese Datei. Leer lassen, wenn nichts nötig ist.

@@ -699,6 +699,13 @@ pub const DEFINITIONEN: &[Definition] = &[
         geheim: false,
         art: Art::JaNein,
     },
+    // ── Schritt 5: U1 Excel-Exporte ──
+
+    // ── U2 Zählerstand per Foto ──
+
+    // ── U3 Beobachteter Ordner ──
+
+    // ── U4 Kleinigkeiten ──
 ];
 
 pub fn definition(schluessel: &str) -> Ergebnis<&'static Definition> {

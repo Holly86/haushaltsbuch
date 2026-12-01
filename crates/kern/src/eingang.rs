@@ -37,6 +37,8 @@ pub const DOKUMENTARTEN: &[(&str, &str)] = &[
     // Schritt 3: Steuerbelege und Bescheinigungen (S1), Nebenkostenabrechnung (S5).
     ("steuer", "Steuerbeleg oder Bescheinigung"),
     ("nebenkosten", "Nebenkostenabrechnung"),
+    // Schritt 5: Foto eines Zählers (U2) – Stand wird gelesen und beim Zähler eingetragen.
+    ("zaehler", "Foto eines Zählerstands"),
     ("sonstiges", "Sonstiges"),
 ];
 

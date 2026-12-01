@@ -16,6 +16,7 @@ pub fn abgelegt(h: &Haushalt, dokument_id: i64, art: &str) -> Ergebnis<Vec<Strin
         crate::vertraege::dokument_abgelegt(h, dokument_id, art)?,
         crate::steuermappe::dokument_abgelegt(h, dokument_id, art)?,
         crate::nebenkosten::dokument_abgelegt(h, dokument_id, art)?,
+        crate::energie::dokument_abgelegt(h, dokument_id, art)?, // U2: Zählerfoto
     ]
     .into_iter()
     .flatten()

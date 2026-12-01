@@ -2,6 +2,12 @@
 
 Getroffene Festlegungen mit Grund. Neue Einträge oben.
 
+## Schritt 5 · AP0 Fundament (01.12.2026)
+
+- **Zwei Geräte gleichzeitig: bleibt bei der Sperre** (ein PC schreibt, ein zweiter sieht an oder übernimmt) – vom Nutzer am 01.12.2026 bestätigt. Keine Datenbank auf dem NAS.
+- **Handy → Eingang über einen beobachteten Ordner** (Kamera-Upload eines Cloud-Speichers oder Netzwerkordner) statt einer eigenen Handy-App; Paperless bleibt der zweite Weg.
+- Neue Dokumentart „Foto eines Zählerstands“; weitere Annahmen in `docs/PLAN-SCHRITT-5.md`.
+
 ## Schritt 4 · T1 Einstellungen (01.12.2026)
 
 - **Ein Ort je Einstellung, festgelegt im Kern** (`einstellungen/orte.rs`, Liste Präfix → Ort, längster Präfix gewinnt). Eigene Orte: `ki.*` → KI und Automatik, `paperless.*` → KI und Automatik › Paperless, `psd2.*` und `fints.produktnummer` → Bankzugang im Konto, `sicherung.*`/`sicherheit.*`/`notfall.*` → Daten und Sicherung, `kalender.bundesland` → Einstellungen › Haushalt. Zusätzlich zum Plan: **`kategorien.*` → Einstellungen › Kategorien und Regeln** und **`nebenkosten.*` → Besitz › Nebenkosten**, weil beide Seiten diese Einstellungen schon selbst mit Eingabe zeigen – sonst stünden sie doppelt. Die Gruppe „Nebenkosten“ entfällt deshalb unter Berechnung; „Eingang und Kategorien“ heißt „Eingang und Kontoauszüge“ (`import.*`, `aufgaben.*`). Alle übrigen stehen unter Einstellungen › Berechnung. Eine neue Einstellung ohne Eintrag in der Liste lässt den Test `jede_einstellung_hat_genau_einen_ort` fehlschlagen; zur Laufzeit erscheint sie unter „Weitere“.

@@ -1,0 +1,2 @@
+-- Stand 24: reserviert für U1 (Excel-Exporte), siehe docs/PLAN-SCHRITT-5.md.
+-- Nur dieses Arbeitspaket ändert diese Datei. Leer lassen, wenn nichts nötig ist.

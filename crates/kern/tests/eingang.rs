@@ -374,6 +374,7 @@ fn abnahmefall_4_rueckfrage_dokumentart_mit_ein_klick_antwort() {
             "Vertrag oder Versicherung",
             "Steuerbeleg oder Bescheinigung",
             "Nebenkostenabrechnung",
+            "Foto eines Zählerstands",
             "Sonstiges"
         ]
     );

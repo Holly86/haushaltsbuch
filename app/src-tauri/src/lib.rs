@@ -278,6 +278,10 @@ pub fn starten() {
             befehle::notfall::notfall_ansicht,
             befehle::notfall::notfall_mit_sicherung_setzen,
             befehle::notfall::notfall_speichern,
+            // ── U1 Excel-Exporte ──
+            // ── U2 Zählerstand per Foto ──
+            // ── U3 Beobachteter Ordner ──
+            // ── U4 Kleinigkeiten ──
         ])
         .build(tauri::generate_context!())
         .expect("Das Programmfenster konnte nicht gestartet werden.");

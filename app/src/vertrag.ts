@@ -163,6 +163,7 @@ import type { SteuermappeBefehle } from './vertrag/steuermappe';
 import type { EinstellungenBefehle } from './vertrag/einstellungen';
 import type { KurseBefehle } from './vertrag/kurse';
 import type { NotfallBefehle } from './vertrag/notfall';
+import type { OrdnerBefehle } from './vertrag/ordner';
 
 /** Alle Befehle mit Argumenten und Rückgabe. */
 export interface Befehle
@@ -185,4 +186,5 @@ export interface Befehle
     NebenkostenBefehle,
     EinstellungenBefehle,
     KurseBefehle,
-    NotfallBefehle {}
+    NotfallBefehle,
+    OrdnerBefehle {}

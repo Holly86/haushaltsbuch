@@ -1,0 +1,2 @@
+-- Stand 27: reserviert für U4 (Kleinigkeiten), siehe docs/PLAN-SCHRITT-5.md.
+-- Nur dieses Arbeitspaket ändert diese Datei. Leer lassen, wenn nichts nötig ist.

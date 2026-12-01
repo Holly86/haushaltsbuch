@@ -39,6 +39,9 @@ pub mod einstellungsseite; // T1 (Seite Einstellungen; `kern::einstellungen` ist
 pub mod kurse; // T4
 pub mod notfall; // T5
 
+// Schritt 5 (docs/PLAN-SCHRITT-5.md)
+pub mod ordner; // U3
+
 /// So sieht ein Fehler für die Oberfläche aus. `text` ist immer verständlich formuliert.
 #[derive(Serialize)]
 pub struct Fehlermeldung {

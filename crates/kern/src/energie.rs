@@ -1107,6 +1107,12 @@ pub fn ansicht(h: &Haushalt, heute: Tag) -> Ergebnis<EnergieAnsicht> {
     })
 }
 
+/// U2 (Schritt 5): Ein Dokument wurde im Eingang als „Foto eines Zählerstands“ abgelegt. Rückgabe: ein
+/// Satz für die Oberfläche, wenn daraus etwas entstanden ist. Mehrfach aufrufbar ohne Doppeltes.
+pub fn dokument_abgelegt(_h: &Haushalt, _dokument_id: i64, _art: &str) -> Ergebnis<Option<String>> {
+    Ok(None)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
