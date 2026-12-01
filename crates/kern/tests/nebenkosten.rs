@@ -424,12 +424,14 @@ fn beispielhaushalt_abrechnung_2025_mit_einwand_und_offener_frist() {
         ]
     );
     assert_eq!(d.fristen[1].text, "bis 20.10.2027 · noch 324 Tage");
-    // Keine Buchungen, keine Aufgaben aus dem Beispiel selbst: Kontostände bleiben.
-    assert!(
+    // Seit „Zu erledigen“ die Nebenkosten kennt: genau eine Aufgabe zur Einwandfrist.
+    assert_eq!(
         aufgaben::offene(&h)
             .unwrap()
             .iter()
-            .all(|x| !x.art.starts_with("nebenkosten"))
+            .filter(|x| x.art.starts_with("nebenkosten"))
+            .count(),
+        1
     );
 }
 
