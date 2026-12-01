@@ -456,6 +456,28 @@ export interface UmgesetztEingabe {
   /** Leer = noch nicht bekannt. */
   wechselkosten_ist: string;
   notiz: string;
+  /** U4: Art der umgesetzten Maßnahme. Bei Kreditmaßnahmen rechnet der Kern „vorher“ und „geplant“ selbst. */
+  art: WirkungArt;
+  /** U4, nur Sondertilgung: Betrag, „2.000,00“. */
+  sondertilgung: string;
+  /** U4, nur Umschulden: neuer Sollzins, „3,82“. */
+  zins: string;
+  /** U4, nur Umschulden: der neue Kredit, falls angelegt. */
+  folge_vertrag_id: number | null;
+}
+
+export type WirkungArt = 'wechsel' | 'sondertilgung' | 'abloesen' | 'umschulden';
+
+/** U4: Was eine Kreditmaßnahme am Tilgungsplan ändert. */
+export interface TilgungWirkung {
+  /** „Letzte Rate am … statt am …: 7 Monate kürzer (…).“ */
+  laufzeit: string;
+  monate_kuerzer: number;
+  /** Wegfallende (und kleinere) Raten gesamt, geplant. */
+  raten: Kennzahl;
+  entfallend: number;
+  erste: string | null;
+  offen_bis: string | null;
 }
 
 export interface WirkungZeile {
@@ -463,7 +485,12 @@ export interface WirkungZeile {
   name: string;
   unter: string;
   status: Pille;
+  /** Wechsel: geplant im ersten Jahr; Kreditmaßnahme: eingesparte Zinsen gesamt. */
   geplant_im_jahr: Kennzahl;
+  /** U4: „im ersten Jahr“ oder „gesamt“. */
+  geplant_text: string;
+  /** U4: nur bei Sondertilgung, Ablösen, Umschulden. */
+  tilgung: TilgungWirkung | null;
   geplant: Kennzahl | null;
   /** null = noch zu früh */
   realisiert: Kennzahl | null;
@@ -478,6 +505,10 @@ export interface MassnahmenAnsicht {
   umgesetzt: WirkungZeile[];
   neu_umgesetzt: UmgesetztEingabe;
   vertraege: Wahl[];
+  /** U4: Kredite mit Tilgungsplan. */
+  kredite: Wahl[];
+  /** U4: Arten einer umgesetzten Maßnahme. */
+  arten: { wert: WirkungArt; text: string }[];
   hinweis: string;
   leer_moeglich: string;
   leer_umgesetzt: string;

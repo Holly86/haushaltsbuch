@@ -165,7 +165,7 @@ fn sondertilgung_beziffert_wegfallende_raten_und_ist_erst_realisiert_wenn_sie_au
     assert_eq!(zeile.status.text, "geplant");
     assert_eq!(zeile.geplant_text, "gesamt");
     assert!(
-        zeile.satz.contains("wenn die erste wegfallende Rate am"),
+        zeile.satz.starts_with("Geplant – gemessen wird ab dem "),
         "{}",
         zeile.satz
     );

@@ -115,10 +115,12 @@ interface PanelEigenschaften {
   ort?: EinstellungOrt;
   /** U4: nach erfolgreichem Speichern (z. B. die Zeile am Ort neu laden). */
   nachher?: () => void;
+  /** U4: „Speichern“ als roter Hauptknopf (Standard). Eingebettet in ein anderes Panel: dunkel. */
+  hauptknopf?: boolean;
 }
 
 /** Inhalt des Seitenpanels: Erklärung, Eingabe, Speichern, Standard wiederherstellen. */
-export function EinstellungPanel({ zeile, nurLesen, ort, nachher }: PanelEigenschaften) {
+export function EinstellungPanel({ zeile, nurLesen, ort, nachher, hauptknopf = true }: PanelEigenschaften) {
   const [wert, setWert] = useState(zeile.eingabe.wert);
   const [meldung, setMeldung] = useState<{ art: 'gut' | 'fehler'; text: string } | null>(null);
   const [beschaeftigt, setBeschaeftigt] = useState(false);
@@ -198,7 +200,11 @@ export function EinstellungPanel({ zeile, nurLesen, ort, nachher }: PanelEigensc
       </div>
 
       <div className="formular__knoepfe formular__knoepfe--links">
-        <button type="submit" className="knopf knopf--haupt" disabled={nurLesen || beschaeftigt}>
+        <button
+          type="submit"
+          className={`knopf ${hauptknopf ? 'knopf--haupt' : 'knopf--dunkel'}`}
+          disabled={nurLesen || beschaeftigt}
+        >
           Speichern
         </button>
         <button

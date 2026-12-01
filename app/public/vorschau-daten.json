@@ -66681,10 +66681,141 @@
         "titel": "Kündigung Zeitung digital"
       }
     },
+    "massnahme_kredit_vorschau": {
+      "eingabe": {
+        "art": "sondertilgung",
+        "folge_vertrag_id": null,
+        "geplant": "289,00",
+        "id": 0,
+        "name": "Sondertilgung Autokredit",
+        "notiz": "",
+        "sondertilgung": "2.000,00",
+        "umgesetzt_am": "01.11.2026",
+        "vertrag_id": 1,
+        "vorher": "289,00",
+        "wechselkosten_geplant": "0,00",
+        "wechselkosten_ist": "",
+        "zins": ""
+      },
+      "geplant": null,
+      "geplant_im_jahr": {
+        "betrag": {
+          "cent": 17836,
+          "negativ": false,
+          "text": "178,36 €"
+        },
+        "rechenweg": [
+          {
+            "betrag": {
+              "cent": 35402,
+              "negativ": false,
+              "text": "354,02 €"
+            },
+            "text": "Zinsen und Gebühren nach dem 01.11.2026 wie vereinbart"
+          },
+          {
+            "betrag": {
+              "cent": -17566,
+              "negativ": true,
+              "text": "−175,66 €"
+            },
+            "text": "Zinsen und Gebühren mit der Sondertilgung"
+          },
+          {
+            "betrag": {
+              "cent": 0,
+              "negativ": false,
+              "text": "0,00 €"
+            },
+            "text": "Geplante Wechselkosten"
+          }
+        ],
+        "schluessel": "massnahme_geplant_im_jahr:0",
+        "titel": "Sondertilgung Autokredit: eingesparte Zinsen gesamt",
+        "untertitel": "Wechselkosten sind abgezogen"
+      },
+      "geplant_text": "gesamt",
+      "id": 0,
+      "name": "Sondertilgung Autokredit",
+      "prognosefehler": null,
+      "realisiert": null,
+      "satz": "Geplant – gemessen wird ab dem 01.05.2028: Erst die Abbuchungen zeigen, ob die Raten wirklich wegfallen.",
+      "status": {
+        "text": "geplant",
+        "ton": "info"
+      },
+      "tilgung": {
+        "entfallend": 8,
+        "erste": [
+          2028,
+          122
+        ],
+        "laufzeit": "Letzte Rate am 01.05.2028 statt am 01.12.2028: 7 Monate kürzer (18 statt 25 Raten nach dem 01.11.2026).",
+        "monate_kuerzer": 7,
+        "offen_bis": null,
+        "raten": {
+          "betrag": {
+            "cent": 217836,
+            "negativ": false,
+            "text": "2.178,36 €"
+          },
+          "rechenweg": [
+            {
+              "betrag": {
+                "cent": 714264,
+                "negativ": false,
+                "text": "7.142,64 €"
+              },
+              "text": "25 Raten nach dem 01.11.2026 wie vereinbart, letzte am 01.12.2028"
+            },
+            {
+              "betrag": {
+                "cent": -496428,
+                "negativ": true,
+                "text": "−4.964,28 €"
+              },
+              "text": "18 Raten mit der Sondertilgung, letzte am 01.05.2028"
+            }
+          ],
+          "schluessel": "massnahme_raten:0",
+          "titel": "Sondertilgung Autokredit: wegfallende Raten",
+          "untertitel": "darin 2.000,00 € Sondertilgung zurück und 178,36 € weniger Zinsen"
+        }
+      },
+      "unter": "Autokredit · Sondertilgung 2.000,00 € · zur Rate am 01.11.2026"
+    },
     "massnahmen": {
+      "arten": [
+        {
+          "text": "Wechsel oder Umstellung (andere Zahlung je Termin)",
+          "wert": "wechsel"
+        },
+        {
+          "text": "Sondertilgung eines Kredits",
+          "wert": "sondertilgung"
+        },
+        {
+          "text": "Kredit abgelöst",
+          "wert": "abloesen"
+        },
+        {
+          "text": "Kredit umgeschuldet",
+          "wert": "umschulden"
+        }
+      ],
       "hinweis": "Hier wird nur gerechnet. Das Programm überweist, kündigt und ändert nichts – am Plan und an den Verträgen bleibt alles, wie es ist.",
       "im_plan": [
         "Kfz-Versicherung: 412,80 € am 15.12.2026 von Gemeinschaftskonto – steht schon im Plan und ist in jeder Rechnung enthalten."
+      ],
+      "kredite": [
+        {
+          "id": 1,
+          "name": "Autokredit"
+        },
+        {
+          "id": 2,
+          "name": "Ratenkauf Waschtrockner 0 %"
+        }
       ],
       "leer_moeglich": "Für die laufenden Verträge gibt es nichts zu rechnen. Maßnahmen gibt es für Kredite mit Tilgungsplan und für Verträge, die in Teilbeträgen gezahlt werden.",
       "leer_umgesetzt": "Noch keine umgesetzte Maßnahme festgehalten. Nach einem Wechsel oder einer Umstellung lässt sich hier messen, was sie wirklich gebracht hat.",
@@ -66807,28 +66938,36 @@
         }
       ],
       "neu_umgesetzt": {
+        "art": "wechsel",
+        "folge_vertrag_id": null,
         "geplant": "",
         "id": null,
         "name": "",
         "notiz": "",
+        "sondertilgung": "",
         "umgesetzt_am": "30.11.2026",
         "vertrag_id": null,
         "vorher": "",
         "wechselkosten_geplant": "",
-        "wechselkosten_ist": ""
+        "wechselkosten_ist": "",
+        "zins": ""
       },
       "umgesetzt": [
         {
           "eingabe": {
+            "art": "wechsel",
+            "folge_vertrag_id": null,
             "geplant": "184,40",
             "id": 1,
             "name": "Hausrat: Selbstbehalt auf 150 € erhöht",
             "notiz": "Umstellung ohne Gebühr.",
+            "sondertilgung": "",
             "umgesetzt_am": "01.10.2026",
             "vertrag_id": 4,
             "vorher": "198,40",
             "wechselkosten_geplant": "0,00",
-            "wechselkosten_ist": "0,00"
+            "wechselkosten_ist": "0,00",
+            "zins": ""
           },
           "geplant": {
             "betrag": {
@@ -66886,6 +67025,7 @@
             "titel": "Hausrat: Selbstbehalt auf 150 € erhöht: geplante Ersparnis im ersten Jahr",
             "untertitel": "Wechselkosten sind abgezogen"
           },
+          "geplant_text": "im ersten Jahr",
           "id": 1,
           "name": "Hausrat: Selbstbehalt auf 150 € erhöht",
           "prognosefehler": {
@@ -66957,6 +67097,7 @@
             "text": "unter Plan",
             "ton": "achtung"
           },
+          "tilgung": null,
           "unter": "Hausrat und Haftpflicht · seit 01.10.2026 · 2 Abbuchungen"
         }
       ],

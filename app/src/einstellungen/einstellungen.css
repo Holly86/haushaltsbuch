@@ -262,5 +262,16 @@
 .es-ort__panel {
   flex: 1 1 100%;
   min-width: 0;
-  padding: 12px 0 0;
+}
+
+.es-ort__panel .es-panel {
+  padding: 8px 0 0;
+}
+
+/* U4: Lange Standardwerte („täglich, beim ersten Öffnen nach 03:00“) brechen um statt überzulaufen. */
+.es-panel .formular__knoepfe .knopf {
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+  padding-block: 6px;
 }

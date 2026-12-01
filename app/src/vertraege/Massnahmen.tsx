@@ -14,6 +14,7 @@ import type {
   MassnahmenErgebnis,
   Ton,
   UmgesetztEingabe,
+  WirkungArt,
 } from '../vertrag/vertraege';
 import { ZahlKnopf } from './Vergleichen';
 import { Feld, Meldung, Pille, ausfuehren, type Rueckmeldung } from './teile';
@@ -38,6 +39,7 @@ function UmgesetztFormular({
   onSchliessen: () => void;
 }) {
   const [e, setE] = useState(start);
+  const kredit = e.art !== 'wechsel';
   const [meldung, setMeldung] = useState<Rueckmeldung | null>(null);
   const setze = (teil: Partial<UmgesetztEingabe>) => setE({ ...e, ...teil });
   const speichern = (ereignis: FormEvent) => {
@@ -47,7 +49,7 @@ function UmgesetztFormular({
     });
   };
   const feld = (
-    name: Exclude<keyof UmgesetztEingabe, 'id' | 'vertrag_id'>,
+    name: Exclude<keyof UmgesetztEingabe, 'id' | 'vertrag_id' | 'folge_vertrag_id' | 'art'>,
     titel: string,
     platz = '',
     hilfe?: string,
@@ -73,7 +75,36 @@ function UmgesetztFormular({
       <form className="vt-formular" onSubmit={speichern} data-umgesetzt-formular>
         <Meldung meldung={meldung} />
         {feld('name', 'Was wurde umgesetzt', 'z. B. Stromtarif gewechselt', undefined, false, true)}
-        <Feld titel="Gemessen an den Abbuchungen von" hilfe="Nach einem Wechsel: der neue Vertrag.">
+        {/* U4: auch Sondertilgung, Ablösen und Umschulden – gemessen am Tilgungsplan. */}
+        <Feld titel="Art der Maßnahme">
+          {(id) => (
+            <select
+              id={id}
+              className="auswahl"
+              value={e.art}
+              onChange={(x) => {
+                const art = x.target.value as WirkungArt;
+                // Ein Kredit lässt sich nur für Kreditmaßnahmen wählen und umgekehrt.
+                const liste = art === 'wechsel' ? ansicht.vertraege : ansicht.kredite;
+                setze({ art, vertrag_id: liste.some((v) => v.id === e.vertrag_id) ? e.vertrag_id : null });
+              }}
+            >
+              {ansicht.arten.map((a) => (
+                <option key={a.wert} value={a.wert}>
+                  {a.text}
+                </option>
+              ))}
+            </select>
+          )}
+        </Feld>
+        <Feld
+          titel={kredit ? 'Kredit' : 'Gemessen an den Abbuchungen von'}
+          hilfe={
+            kredit
+              ? 'Grundlage ist sein Tilgungsplan, wie er jetzt eingetragen ist. Das Programm hält ihn beim Speichern fest.'
+              : 'Nach einem Wechsel: der neue Vertrag.'
+          }
+        >
           {(id) => (
             <select
               id={id}
@@ -83,7 +114,7 @@ function UmgesetztFormular({
               onChange={(x) => setze({ vertrag_id: x.target.value === '' ? null : Number(x.target.value) })}
             >
               <option value="">bitte wählen</option>
-              {ansicht.vertraege.map((v) => (
+              {(kredit ? ansicht.kredite : ansicht.vertraege).map((v) => (
                 <option key={v.id} value={v.id}>
                   {v.name}
                 </option>
@@ -91,19 +122,54 @@ function UmgesetztFormular({
             </select>
           )}
         </Feld>
-        {feld('umgesetzt_am', 'Umgesetzt am', 'TT.MM.JJJJ', 'Abbuchungen ab diesem Tag zählen.', false, true)}
-        <div className="vt-formular__paar">
-          {feld('vorher', 'Zahlung vorher in €', '0,00', 'je Abbuchung', true, true)}
-          {feld('geplant', 'Geplant danach in €', '0,00', 'je Abbuchung', true, true)}
-        </div>
+        {feld(
+          'umgesetzt_am',
+          'Umgesetzt am',
+          'TT.MM.JJJJ',
+          kredit ? 'Die Maßnahme wirkt mit der ersten Rate an oder nach diesem Tag.' : 'Abbuchungen ab diesem Tag zählen.',
+          false,
+          true,
+        )}
+        {e.art === 'sondertilgung' && feld('sondertilgung', 'Sondertilgung in €', '0,00', undefined, true, true)}
+        {e.art === 'umschulden' && (
+          <div className="vt-formular__paar">
+            {feld('zins', 'Neuer Sollzins in %', 'z. B. 3,82', undefined, true, true)}
+            <Feld titel="Neuer Kredit" hilfe="Falls angelegt: Seine Abbuchungen zählen mit.">
+              {(id) => (
+                <select
+                  id={id}
+                  className="auswahl"
+                  value={e.folge_vertrag_id ?? ''}
+                  onChange={(x) => setze({ folge_vertrag_id: x.target.value === '' ? null : Number(x.target.value) })}
+                >
+                  <option value="">nicht angelegt</option>
+                  {ansicht.kredite
+                    .filter((v) => v.id !== e.vertrag_id)
+                    .map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.name}
+                      </option>
+                    ))}
+                </select>
+              )}
+            </Feld>
+          </div>
+        )}
+        {!kredit && (
+          <div className="vt-formular__paar">
+            {feld('vorher', 'Zahlung vorher in €', '0,00', 'je Abbuchung', true, true)}
+            {feld('geplant', 'Geplant danach in €', '0,00', 'je Abbuchung', true, true)}
+          </div>
+        )}
         <div className="vt-formular__paar">
           {feld('wechselkosten_geplant', 'Wechselkosten geplant in €', 'leer = keine', undefined, true)}
           {feld('wechselkosten_ist', 'Wechselkosten tatsächlich in €', 'leer = noch nicht bekannt', undefined, true)}
         </div>
         {feld('notiz', 'Notiz')}
         <span className="vt-hilfe">
-          Festgehalten wird nur, was geplant war. Am Vertrag und am Plan ändert das nichts; die realisierte Ersparnis
-          rechnet das Programm aus den gebuchten Abbuchungen.
+          {kredit
+            ? 'Festgehalten wird der Tilgungsplan vorher und nachher: welche Raten wegfallen, wie viel kürzer der Kredit läuft und wie viel Zinsen er spart. Realisiert ist eine Rate erst, wenn sie laut Kontoauszug wirklich ausbleibt. Am Vertrag und am Plan ändert das nichts.'
+            : 'Festgehalten wird nur, was geplant war. Am Vertrag und am Plan ändert das nichts; die realisierte Ersparnis rechnet das Programm aus den gebuchten Abbuchungen.'}
         </span>
         <div className="vt-knoepfe">
           <button type="submit" className="knopf knopf--dunkel">
@@ -397,7 +463,7 @@ export function Massnahmen({ onRechenweg }: { onRechenweg: (k: Kennzahl) => void
               <tr>
                 <th scope="col">Umgesetzt</th>
                 <th scope="col" className="rechts">
-                  Geplant im ersten Jahr
+                  Geplant
                 </th>
                 <th scope="col" className="rechts">
                   Geplant bis heute
@@ -418,9 +484,18 @@ export function Massnahmen({ onRechenweg }: { onRechenweg: (k: Kennzahl) => void
                   <td>
                     <span className="vt-tabelle__stark">{w.name}</span>
                     <span className="vt-buchung">{w.unter}</span>
+                    {w.tilgung && (
+                      <span className="vt-buchung" data-tilgung-laufzeit>
+                        {w.tilgung.laufzeit} Wegfallende Raten:{' '}
+                        <ZahlKnopf kennzahl={w.tilgung.raten} onRechenweg={onRechenweg} />
+                      </span>
+                    )}
                     <span className="vt-buchung">{w.satz}</span>
                   </td>
-                  <td className="rechts">{zahl(w.geplant_im_jahr)}</td>
+                  <td className="rechts">
+                    {zahl(w.geplant_im_jahr)}
+                    <span className="vt-buchung">{w.geplant_text}</span>
+                  </td>
                   <td className="rechts">{w.geplant ? zahl(w.geplant) : '–'}</td>
                   <td className="rechts">{zahl(w.realisiert)}</td>
                   <td className="rechts">{zahl(w.prognosefehler)}</td>

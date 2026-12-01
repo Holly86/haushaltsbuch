@@ -54,7 +54,14 @@ export function EinstellungAmOrt({ ort, schluessel, name, darstellung = 'zeile',
   const beschriftung = name ?? z.titel;
   const panelId = `es-am-ort-${schluessel.replaceAll('.', '-')}`;
   const panel = (
-    <EinstellungPanel key={z.schluessel} zeile={z} nurLesen={daten.nur_lesen} ort={ort} nachher={laden} />
+    <EinstellungPanel
+      key={z.schluessel}
+      zeile={z}
+      nurLesen={daten.nur_lesen}
+      ort={ort}
+      nachher={laden}
+      hauptknopf={!eingebettet}
+    />
   );
   const wert = (
     <>

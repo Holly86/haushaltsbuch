@@ -1013,17 +1013,15 @@ pub fn umgesetzt_speichern(
     umgesetzt_speichern_mit(h, id, m, None, heute)
 }
 
-/// Wie [`umgesetzt_speichern`], bei Kreditmaßnahmen mit ihren Angaben. Dann wird der Tilgungsplan
-/// vorher und nachher gerechnet und festgehalten; „vorher“ und „geplant“ je Termin setzt das
-/// Programm selbst (Rate laut Vertrag am Stichtag; beim Ablösen danach 0,00 €).
-pub fn umgesetzt_speichern_mit(
+/// Prüft die Angaben und rechnet bei Kreditmaßnahmen den Tilgungsplan vorher/nachher – ohne zu
+/// speichern (auch für die Vorschau).
+fn bauen(
     h: &Haushalt,
-    id: Option<i64>,
+    id: i64,
     m: &NeueMassnahme,
     kredit: Option<&KreditMassnahme>,
     heute: Tag,
-) -> Ergebnis<i64> {
-    h.schreibbar()?;
+) -> Ergebnis<Massnahme> {
     if m.name.trim().is_empty() {
         return ungueltig("Die Maßnahme braucht einen Namen.");
     }
@@ -1063,6 +1061,38 @@ pub fn umgesetzt_speichern_mit(
         };
         vergleich = Some(vg);
     }
+    Ok(Massnahme {
+        id,
+        angaben: m,
+        kredit: kredit.map(|k| KreditMassnahme {
+            art: k.art,
+            sondertilgung: k
+                .sondertilgung
+                .filter(|_| k.art == WirkungArt::Sondertilgung),
+            zins_neu: k.zins_neu.filter(|_| k.art == WirkungArt::Umschulden),
+            folge_vertrag_id: k
+                .folge_vertrag_id
+                .filter(|_| k.art == WirkungArt::Umschulden),
+        }),
+        vergleich,
+    })
+}
+
+/// Wie [`umgesetzt_speichern`], bei Kreditmaßnahmen mit ihren Angaben. Dann wird der Tilgungsplan
+/// vorher und nachher gerechnet und festgehalten; „vorher“ und „geplant“ je Termin setzt das
+/// Programm selbst (Rate laut Vertrag am Stichtag; beim Ablösen danach 0,00 €).
+pub fn umgesetzt_speichern_mit(
+    h: &Haushalt,
+    id: Option<i64>,
+    m: &NeueMassnahme,
+    kredit: Option<&KreditMassnahme>,
+    heute: Tag,
+) -> Ergebnis<i64> {
+    h.schreibbar()?;
+    let fertig = bauen(h, id.unwrap_or(0), m, kredit, heute)?;
+    let m = &fertig.angaben;
+    let kredit = fertig.kredit.as_ref();
+    let vergleich = fertig.vergleich;
     let werte = params![
         id,
         m.name.trim(),
@@ -1074,16 +1104,9 @@ pub fn umgesetzt_speichern_mit(
         m.wechselkosten_ist.map(Cent::als_cent),
         m.notiz.trim(),
         kredit.map_or(WirkungArt::Wechsel, |k| k.art).als_text(),
-        kredit
-            .and_then(|k| k.sondertilgung)
-            .filter(|_| kredit.is_some_and(|k| k.art == WirkungArt::Sondertilgung))
-            .map(Cent::als_cent),
-        kredit
-            .and_then(|k| k.zins_neu)
-            .filter(|_| kredit.is_some_and(|k| k.art == WirkungArt::Umschulden)),
-        kredit
-            .and_then(|k| k.folge_vertrag_id)
-            .filter(|_| kredit.is_some_and(|k| k.art == WirkungArt::Umschulden)),
+        kredit.and_then(|k| k.sondertilgung).map(Cent::als_cent),
+        kredit.and_then(|k| k.zins_neu),
+        kredit.and_then(|k| k.folge_vertrag_id),
         vergleich.as_ref().map(TilgungVergleich::als_json),
     ];
     match id {
@@ -1611,11 +1634,8 @@ pub struct UmgesetztEingabe {
     pub folge_vertrag_id: Option<i64>,
 }
 
-pub fn umgesetzt_eingabe_speichern(
-    h: &Haushalt,
-    e: &UmgesetztEingabe,
-    heute: Tag,
-) -> Ergebnis<i64> {
+/// Liest das Formular: Angaben und (bei Kreditmaßnahmen) die Kreditangaben.
+fn eingabe_lesen(e: &UmgesetztEingabe) -> Ergebnis<(NeueMassnahme, Option<KreditMassnahme>)> {
     let art = if e.art.trim().is_empty() {
         WirkungArt::Wechsel
     } else {
@@ -1651,10 +1671,8 @@ pub fn umgesetzt_eingabe_speichern(
         None => (betrag_lesen(&e.vorher)?, betrag_lesen(&e.geplant)?),
         Some(_) => (Cent::NULL, Cent::NULL),
     };
-    umgesetzt_speichern_mit(
-        h,
-        e.id,
-        &NeueMassnahme {
+    Ok((
+        NeueMassnahme {
             name: e.name.clone(),
             vertrag_id,
             umgesetzt_am: tag_lesen(&e.umgesetzt_am, "umgesetzt am")?,
@@ -1664,9 +1682,29 @@ pub fn umgesetzt_eingabe_speichern(
             wechselkosten_ist: betrag_wenn(&e.wechselkosten_ist)?,
             notiz: e.notiz.clone(),
         },
-        kredit.as_ref(),
-        heute,
-    )
+        kredit,
+    ))
+}
+
+pub fn umgesetzt_eingabe_speichern(
+    h: &Haushalt,
+    e: &UmgesetztEingabe,
+    heute: Tag,
+) -> Ergebnis<i64> {
+    let (m, kredit) = eingabe_lesen(e)?;
+    umgesetzt_speichern_mit(h, e.id, &m, kredit.as_ref(), heute)
+}
+
+/// Die Zeile, wie sie nach dem Speichern aussähe – ohne zu speichern (für die Vorschau im Browser,
+/// die nicht rechnen kann).
+pub fn umgesetzt_vorschau(
+    h: &Haushalt,
+    e: &UmgesetztEingabe,
+    heute: Tag,
+) -> Ergebnis<WirkungZeile> {
+    let (m, kredit) = eingabe_lesen(e)?;
+    let fertig = bauen(h, e.id.unwrap_or(0), &m, kredit.as_ref(), heute)?;
+    wirkung_zeile(h, &fertig, heute)
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -1726,14 +1764,16 @@ fn wirkung_zeile(h: &Haushalt, m: &Massnahme, heute: Tag) -> Ergebnis<WirkungZei
         }
         _ if w.tilgung.is_some() => {
             let t = w.tilgung.as_ref().expect("geprüft");
+            // Die Laufzeit steht in `tilgung.laufzeit` daneben; hier nur, ab wann gemessen wird.
             let mut satz = match t.erste {
                 Some(erste) if erste > heute => format!(
-                    "Geplant: {} Realisiert ist das erst, wenn die erste wegfallende Rate am {} wirklich ausbleibt.",
-                    t.laufzeit,
+                    "Geplant – gemessen wird ab dem {}: Erst die Abbuchungen zeigen, ob die Raten wirklich wegfallen.",
                     datum::anzeigen(erste)
                 ),
-                Some(_) => format!("Geplant: {}", t.laufzeit),
-                None => format!("{} Es fällt keine Rate weg.", t.laufzeit),
+                Some(_) => {
+                    "Geplant – die fälligen wegfallenden Raten sind noch nicht geklärt.".into()
+                }
+                None => "Es fällt keine Rate weg.".into(),
             };
             if let Some(bis) = t.offen_bis {
                 satz.push_str(&format!(

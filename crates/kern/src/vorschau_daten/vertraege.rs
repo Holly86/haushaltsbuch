@@ -48,6 +48,23 @@ pub(super) fn eintraege(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>
             "ergebnis": massnahmen::rechnen(h, &wahl, heute)?,
         })
     };
+    // U4: Die Vorschau kann auch „Wirkung messen“ einer Sondertilgung nicht rechnen: Eine Zeile für
+    // 2.000,00 € Sondertilgung des ersten Kredits ist fertig gerechnet hinterlegt (nicht gespeichert).
+    let kredit_vorschau = match massnahmen_ansicht.kredite.first() {
+        Some(k) => serde_json::to_value(massnahmen::umgesetzt_vorschau(
+            h,
+            &massnahmen::UmgesetztEingabe {
+                name: format!("Sondertilgung {}", k.name),
+                vertrag_id: Some(k.id),
+                umgesetzt_am: "01.11.2026".into(),
+                art: "sondertilgung".into(),
+                sondertilgung: "2.000,00".into(),
+                ..massnahmen_ansicht.neu_umgesetzt.clone()
+            },
+            heute,
+        )?)?,
+        None => Value::Null,
+    };
     let mut alle = Map::new();
     alle.insert(
         "vertraege".into(),
@@ -59,6 +76,7 @@ pub(super) fn eintraege(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>
             "vergleich": vergleich::ansicht(h, heute)?,
             "massnahmen": massnahmen_ansicht,
             "massnahmen_gerechnet": gerechnet,
+            "massnahme_kredit_vorschau": kredit_vorschau,
         }),
     );
     Ok(alle)
