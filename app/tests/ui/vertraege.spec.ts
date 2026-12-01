@@ -47,6 +47,162 @@ test.describe('Bildvergleich Verträge', () => {
   });
 });
 
+// ── Schritt 4 · T2: Vergleichen und Maßnahmen ──
+
+async function oeffneReiter(page: Page, reiter: string, warten: string) {
+  await oeffneVertraege(page);
+  await page.getByRole('tab', { name: reiter }).click();
+  await page.locator(warten).first().waitFor();
+}
+
+/** Wählt die vorbereitete Auswahl (Sondertilgung + Jahreszahlung Hausrat) und rechnet gemeinsam. */
+async function gemeinsamRechnen(page: Page) {
+  const karte = page.locator('[data-massnahmen]');
+  await karte.getByRole('checkbox', { name: /^Sondertilgung Autokredit/ }).check();
+  await karte.getByRole('checkbox', { name: /^Jahreszahlung Hausrat und Haftpflicht/ }).check();
+  await karte.getByRole('button', { name: 'Gemeinsam rechnen' }).click();
+  await page.locator('[data-massnahmen-ergebnis]').waitFor();
+}
+
+test.describe('Bildvergleich Vergleichen und Maßnahmen', () => {
+  test('vertraege-vergleichen', async ({ page }) => {
+    await oeffneReiter(page, 'Vergleichen', '[data-vergleich]');
+    await page.mouse.move(700, 5);
+    await expect(page).toHaveScreenshot('vertraege-vergleichen.png', { fullPage: true });
+  });
+
+  test('vertraege-massnahmen', async ({ page }) => {
+    await oeffneReiter(page, 'Maßnahmen', '[data-massnahmen]');
+    await gemeinsamRechnen(page);
+    await page.mouse.move(700, 5);
+    await expect(page).toHaveScreenshot('vertraege-massnahmen.png', { fullPage: true });
+  });
+
+  test('vertraege-angebot-panel', async ({ page }) => {
+    await oeffneReiter(page, 'Vergleichen', '[data-vergleich]');
+    await page.getByRole('button', { name: 'Bearbeiten Versicherung Nordlicht · Kombi Plus' }).click();
+    await page.locator('aside[data-seitenpanel]').waitFor();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.mouse.move(700, 5);
+    await expect(page).toHaveScreenshot('vertraege-angebot-panel.png');
+  });
+
+  test('vertraege-vergleichen-dunkel-schmal', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.setViewportSize({ width: 900, height: 1000 });
+    await oeffneReiter(page, 'Vergleichen', '[data-vergleich]');
+    await page.mouse.move(700, 5);
+    await expect(page).toHaveScreenshot('vertraege-vergleichen-dunkel-schmal.png', { fullPage: true });
+  });
+});
+
+test('Vergleichen: Beitrag im Jahr, Angebot erforderlich, veraltet zählt nicht', async ({ page }) => {
+  await oeffneReiter(page, 'Vergleichen', '[data-vergleich]');
+  const hausrat = page.getByRole('region', { name: 'Vergleich Hausrat und Haftpflicht' });
+  // Eigener Vertrag: 186,40 € × 12; Angebot jährlich; beides auf ein Jahr gebracht.
+  await expect(hausrat).toContainText('2.236,80 €');
+  await expect(hausrat).toContainText('2.064,00 €');
+  await expect(hausrat).toContainText('Quelle: Angebot per E-Mail · abgerufen 18.11.2026 · gültig bis 18.12.2026');
+  await expect(hausrat.locator('[data-vergleich-satz]')).toContainText(
+    'Bei vergleichbarer Leistung spart Versicherung Nordlicht · Kombi Plus im ersten Jahr 172,80 €.',
+  );
+  // Das abgelaufene Angebot ist sichtbar, aber ohne Ersparnis.
+  await expect(hausrat).toContainText('veraltet');
+  await expect(hausrat).toContainText('Veraltet seit 31.10.2026 – nicht mehr im Vergleich');
+  await expect(hausrat.locator('[data-vergleich-satz]')).toContainText('1 veraltetes Angebot wird nicht mehr mitgerechnet');
+  // Ohne Angebot: kein geschätzter Beitrag.
+  const kfz = page.getByRole('region', { name: 'Vergleich Kfz-Versicherung' });
+  await expect(kfz.locator('[data-vergleich-satz]')).toContainText('Angebot erforderlich');
+  // Kredit gegen den Markt: Grenze der Wechselkosten.
+  const kredit = page.getByRole('region', { name: 'Autokredit gegen den Markt' });
+  await expect(kredit).toContainText('Umschulden lohnt sich, solange die Wechselkosten unter 69,55 € bleiben.');
+  await expect(kredit).toContainText('kein Vorteil');
+  await expect(page.locator('[data-markt] tbody tr')).toHaveCount(2);
+  await expect(page.locator('[data-markt]')).toContainText('Zinsstatistik der Bundesbank (Beispielwert)');
+
+  // Rechenweg der Ersparnis: gleiche Zahl = gleicher Wert.
+  await hausrat.getByRole('button', { name: /172,80 €/ }).click();
+  const panel = page.locator('aside[data-seitenpanel]');
+  await expect(panel).toContainText('Einmalige Kosten des Wechsels');
+  const alle = await kennzahlen(page);
+  for (const [name, texte] of Object.entries(alle)) {
+    expect([...new Set(texte)], `Kennzahl ${name}`).toHaveLength(1);
+  }
+  await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+});
+
+test('Angebot und Marktkondition im Seitenpanel; ohne Quelle wird nichts gespeichert', async ({ page }) => {
+  await oeffneReiter(page, 'Vergleichen', '[data-vergleich]');
+  const hausrat = page.getByRole('region', { name: 'Vergleich Hausrat und Haftpflicht' });
+  await hausrat.getByRole('button', { name: 'Angebot eintragen' }).click();
+  const panel = page.locator('aside[data-seitenpanel]');
+  await expect(panel).toContainText('Neues Angebot');
+  // Die Liste bleibt sichtbar; die KI ist im Beispiel aus → kein „Aus Text lesen“.
+  await expect(hausrat).toBeVisible();
+  await expect(panel.locator('[data-aus-text]')).toHaveCount(0);
+  await expect(panel.getByLabel('Beitrag je Zahlung in €')).toHaveAttribute('placeholder', 'leer = Angebot erforderlich');
+  await panel.getByLabel('Anbieter').fill('Versicherung Beispiel');
+  await panel.getByLabel('Quelle', { exact: true }).fill('Angebot per Brief');
+  await panel.getByLabel('Gültig bis').fill('31.01.2027');
+  await panel.getByRole('button', { name: 'Speichern' }).click();
+  await expect(panel.locator('[data-meldung="gut"]')).toContainText('Vorschau');
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: 'Marktkondition eintragen' }).click();
+  await expect(panel).toContainText('Neue Marktkondition');
+  await expect(panel.getByLabel('Effektiver Jahreszins in %')).toBeVisible();
+  await expect(panel.getByLabel('Quelle', { exact: true })).toHaveAttribute('required', '');
+  await ohneUeberlauf(page, 'Marktkondition');
+});
+
+test('Maßnahmen: gemeinsam rechnen, Ausschluss, Wirkung messen', async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 1000 });
+  await oeffneReiter(page, 'Maßnahmen', '[data-massnahmen]');
+  const karte = page.locator('[data-massnahmen]');
+  await expect(karte).toContainText('Kfz-Versicherung: 412,80 € am 15.12.2026 von Gemeinschaftskonto – steht schon im Plan');
+  // Sich ausschließende Varianten: Mit der Sondertilgung sind Ablösen und Umschulden gesperrt.
+  await karte.getByRole('checkbox', { name: /^Sondertilgung Autokredit/ }).check();
+  await expect(karte.getByRole('checkbox', { name: /^Ablösen Autokredit/ })).toBeDisabled();
+  await expect(karte.getByRole('checkbox', { name: /^Umschulden Autokredit/ })).toBeDisabled();
+  await expect(karte.locator('[data-massnahme^="abloesen"]')).toContainText('Gesperrt: Nicht zusammen mit');
+  await expect(karte.getByRole('checkbox', { name: /^Jahreszahlung Mobilfunk/ })).toBeEnabled();
+  await karte.getByRole('checkbox', { name: /^Sondertilgung Autokredit/ }).uncheck();
+  await expect(karte.getByRole('checkbox', { name: /^Ablösen Autokredit/ })).toBeEnabled();
+
+  await gemeinsamRechnen(page);
+  const ergebnis = page.locator('[data-massnahmen-ergebnis]');
+  await expect(ergebnis.locator('[data-tiefster-satz]')).toContainText(
+    'Niedrigster Stand mit allen 2 Maßnahmen: −1.924,04 € am 21.12.2026 auf Gemeinschaftskonto.',
+  );
+  await expect(ergebnis.locator('[data-wirkung-konten] tbody tr')).toHaveCount(3);
+  await expect(ergebnis).toContainText('Engpass entsteht');
+  await ohneUeberlauf(page, 'Maßnahmen');
+  const alle = await kennzahlen(page);
+  expect(Object.keys(alle)).toContain('massnahmen_ersparnis');
+  for (const [name, texte] of Object.entries(alle)) {
+    expect([...new Set(texte)], `Kennzahl ${name}`).toHaveLength(1);
+  }
+  // Andere Angaben rechnet nur das Programm – das sagt die Vorschau ehrlich.
+  await karte.getByLabel('Betrag in €').first().fill('2.000,00');
+  await karte.getByRole('button', { name: 'Gemeinsam rechnen' }).click();
+  await expect(karte.getByRole('alert')).toContainText('Gerechnet wird nur im Programm');
+
+  // Wirkung: geplant, realisiert und Prognosefehler getrennt, jede Zahl mit Rechenweg.
+  const wirkung = page.locator('[data-wirkung]');
+  await expect(wirkung).toContainText('Hausrat: Selbstbehalt auf 150 € erhöht');
+  await expect(wirkung).toContainText('Bis heute 24,00 € gespart, geplant waren 28,00 €. Prognosefehler: −4,00 €.');
+  await wirkung.getByRole('button', { name: /−4,00 €/ }).click();
+  const panel = page.locator('aside[data-seitenpanel]');
+  await expect(panel).toContainText('Aus den Zahlungen: realisiert − geplant');
+  await expect(panel).toContainText('Aus den Wechselkosten: geplant − tatsächlich');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Umgesetzte Maßnahme festhalten' }).click();
+  await expect(panel).toContainText('Umgesetzte Maßnahme');
+  await expect(wirkung).toBeVisible();
+  await ohneUeberlauf(page, 'Umgesetzte Maßnahme');
+});
+
 test('Liste nach Art mit Belastung; gleiche Zahl = gleicher Wert', async ({ page }) => {
   await oeffneVertraege(page);
   const liste = page.locator('[data-vertragsliste]');

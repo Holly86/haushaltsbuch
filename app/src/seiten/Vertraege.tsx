@@ -11,6 +11,8 @@ import type { Schreiben } from '../vertrag/schreiben';
 import type { VertragEingabe } from '../vertrag/vertraege';
 import { Einzelheiten } from '../vertraege/Einzelheiten';
 import { Erstattungen } from '../vertraege/Erstattungen';
+import { Massnahmen } from '../vertraege/Massnahmen';
+import { Vergleichen } from '../vertraege/Vergleichen';
 import { VertragFormular } from '../vertraege/VertragFormular';
 import { Waechter } from '../vertraege/Waechter';
 import { Pille, RechenwegPanel } from '../vertraege/teile';
@@ -19,7 +21,8 @@ import '../vertraege/vertraege.css';
 /** Hat dieser Teil schon Inhalt? Erst auf true setzen, wenn er fertig ist. */
 export const VERFUEGBAR = true;
 
-const NAMEN = ['Verträge', 'Wächter', 'Erstattungen'];
+// Schritt 4 (T2): „Vergleichen“ und „Maßnahmen“ gehören zum Bereich Verträge – kein neuer Menüpunkt.
+const NAMEN = ['Verträge', 'Vergleichen', 'Maßnahmen', 'Wächter', 'Erstattungen'];
 
 type Panel =
   | { art: 'rechenweg'; kennzahl: Kennzahl }
@@ -156,6 +159,10 @@ export function Vertraege() {
           )}
         </>
       )}
+
+      {reiter === 'Vergleichen' && <Vergleichen onRechenweg={(kennzahl) => setPanel({ art: 'rechenweg', kennzahl })} />}
+
+      {reiter === 'Maßnahmen' && <Massnahmen onRechenweg={(kennzahl) => setPanel({ art: 'rechenweg', kennzahl })} />}
 
       {reiter === 'Wächter' && (
         <Waechter

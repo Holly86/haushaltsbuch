@@ -4,7 +4,15 @@
 // gerechnet wird nichts, weil nur der Kern rechnet.
 
 import type { Schreiben } from '../vertrag/schreiben';
-import type { VertraegeAnsicht, VertraegeBefehle, VertragDetail } from '../vertrag/vertraege';
+import type {
+  MassnahmeEingabe,
+  MassnahmenAnsicht,
+  MassnahmenErgebnis,
+  VergleichAnsicht,
+  VertraegeAnsicht,
+  VertraegeBefehle,
+  VertragDetail,
+} from '../vertrag/vertraege';
 import { fehler, vorschauOffen, type TeilAntworten } from '../vorschau';
 
 interface VertraegeDaten {
@@ -12,6 +20,22 @@ interface VertraegeDaten {
   details: Record<string, VertragDetail>;
   kuendigungen: Record<string, Schreiben>;
   schreiben: Record<string, Schreiben>;
+  vergleich: VergleichAnsicht;
+  massnahmen: MassnahmenAnsicht;
+  /** Eine fertig gerechnete Auswahl – die Vorschau selbst rechnet nicht. */
+  massnahmen_gerechnet: { eingaben: MassnahmeEingabe[]; ergebnis: MassnahmenErgebnis } | null;
+}
+
+/** Dieselbe Maßnahme mit denselben Angaben? */
+function gleich(a: MassnahmeEingabe, b: MassnahmeEingabe): boolean {
+  return (
+    a.art === b.art &&
+    a.vertrag_id === b.vertrag_id &&
+    a.betrag.trim() === b.betrag &&
+    a.datum.trim() === b.datum &&
+    a.zins.trim() === b.zins &&
+    a.kosten.trim() === b.kosten
+  );
 }
 
 async function daten(aendern = false): Promise<VertraegeDaten> {
@@ -106,4 +130,60 @@ export const antworten: TeilAntworten<VertraegeBefehle> = {
   forderung_aufgeben: nurNachgespielt,
   forderung_eingang_zuordnen: nurNachgespielt,
   forderung_eingang_loesen: nurNachgespielt,
+
+  // ── Schritt 4 · T2 ──
+  async vergleich_ansicht() {
+    return (await daten()).vergleich;
+  },
+
+  versicherung_angaben_speichern: nurNachgespielt,
+
+  async markt_speichern(args) {
+    await vorschauOffen(true);
+    if (args.kondition.quelle.trim() === '') {
+      throw fehler(
+        'ungueltig',
+        'Bitte die Quelle nennen (z. B. „Bundesbank-Zinsstatistik“ oder „Angebot per Brief“). Ohne Quelle wird nichts verglichen.',
+      );
+    }
+    return args.kondition.id ?? 0;
+  },
+
+  markt_loeschen: nurNachgespielt,
+  markt_vergleichbar_setzen: nurNachgespielt,
+
+  async markt_aus_text() {
+    await vorschauOffen(true);
+    throw fehler('ungueltig', 'Vorschau: Aus Text lesen kann nur das Programm mit eingeschalteter KI.');
+  },
+
+  async massnahmen_ansicht() {
+    return (await daten()).massnahmen;
+  },
+
+  async massnahmen_rechnen(args) {
+    const vorbereitet = (await daten()).massnahmen_gerechnet;
+    const gewaehlt = args.massnahmen;
+    if (
+      !vorbereitet ||
+      gewaehlt.length !== vorbereitet.eingaben.length ||
+      !vorbereitet.eingaben.every((v) => gewaehlt.some((g) => gleich(g, v)))
+    ) {
+      throw fehler(
+        'ungueltig',
+        'Vorschau: Gerechnet wird nur im Programm. Vorbereitet ist hier die Sondertilgung des Autokredits zusammen mit der Jahreszahlung für Hausrat und Haftpflicht, jeweils mit den vorbelegten Angaben.',
+      );
+    }
+    return vorbereitet.ergebnis;
+  },
+
+  async massnahme_umgesetzt_speichern(args) {
+    await vorschauOffen(true);
+    if (args.massnahme.name.trim() === '') {
+      throw fehler('ungueltig', 'Die Maßnahme braucht einen Namen.');
+    }
+    return args.massnahme.id ?? 0;
+  },
+
+  massnahme_umgesetzt_loeschen: nurNachgespielt,
 };

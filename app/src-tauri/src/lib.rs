@@ -250,6 +250,16 @@ pub fn starten() {
             befehle::einstellungsseite::haushalt_person_umbenennen,
             befehle::einstellungsseite::haushalt_person_entfernen,
             // ── T2 Verträge, Versicherungen, Markt ──
+            befehle::vertraege::vergleich_ansicht,
+            befehle::vertraege::versicherung_angaben_speichern,
+            befehle::vertraege::markt_speichern,
+            befehle::vertraege::markt_loeschen,
+            befehle::vertraege::markt_vergleichbar_setzen,
+            befehle::vertraege::markt_aus_text,
+            befehle::vertraege::massnahmen_ansicht,
+            befehle::vertraege::massnahmen_rechnen,
+            befehle::vertraege::massnahme_umgesetzt_speichern,
+            befehle::vertraege::massnahme_umgesetzt_loeschen,
             // ── T3 KI erklärt, Rückgängig ──
             // ── T4 Fremdwährung, Bank, Suche ──
             // ── T5 Notfallfassung ──

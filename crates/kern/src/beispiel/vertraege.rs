@@ -6,11 +6,18 @@
 //! Zu sehen sind: Autokredit mit Tilgungsplan, ein abgezahlter 0-%-Ratenkauf, Kfz-Versicherung
 //! (Kündigung bis heute), Versicherungspaket, Mobilfunk mit Preiserhöhung (39,99 → 44,99 €),
 //! Zeitungs-Abo, eine neue Lastschrift (Fitnessstudio) und eine offene Erstattung.
+//!
+//! Schritt 4 (T2): Leistung der Hausrat-/Haftpflichtversicherung mit zwei Angeboten (eines davon
+//! abgelaufen), zwei Marktkonditionen für Kredite und eine umgesetzte Maßnahme (höherer Selbstbehalt),
+//! deren Wirkung aus den Abbuchungen gemessen wird. Auch das bucht nichts und plant nichts.
 
 use super::HEUTE;
 use crate::geld::Cent;
 use crate::plan::Rhythmus;
 use crate::vertraege::forderungen::{self, NeueForderung};
+use crate::vertraege::markt::{self, MarktArt, NeueKondition};
+use crate::vertraege::massnahmen::{self, NeueMassnahme};
+use crate::vertraege::vergleich::{self, Angaben};
 use crate::vertraege::{self, Art, Einheit, NeuerVertrag, PlanWahl, Status};
 use crate::{Ergebnis, Haushalt};
 use rusqlite::params;
@@ -149,7 +156,7 @@ pub(super) fn ergaenzen(h: &Haushalt) -> Ergebnis<()> {
         },
         HEUTE,
     )?;
-    vertraege::anlegen(
+    let hausrat = vertraege::anlegen(
         h,
         &NeuerVertrag {
             anbieter: "Versicherung Muster AG".into(),
@@ -222,5 +229,131 @@ pub(super) fn ergaenzen(h: &Haushalt) -> Ergebnis<()> {
         },
     )?;
     // Wie nach jedem Einlesen: Abbuchungen zuordnen, Wächter und Fristen prüfen.
-    vertraege::alles_abgleichen(h, HEUTE)
+    vertraege::alles_abgleichen(h, HEUTE)?;
+    vergleichen_und_messen(h, hausrat)
+}
+
+/// Schritt 4 (T2): Versicherungsvergleich, Markt und eine umgesetzte Maßnahme. Alles erfunden;
+/// die Adressen enden auf „.example“ und führen nirgendwohin.
+fn vergleichen_und_messen(h: &Haushalt, hausrat: i64) -> Ergebnis<()> {
+    vergleich::angaben_speichern(
+        h,
+        hausrat,
+        &Angaben {
+            leistung: "Hausrat bis 65.000 €, Haftpflicht bis 10 Mio. €".into(),
+            selbstbehalt: Some(Cent::new(15_000)),
+            ausschluesse: "Fahrraddiebstahl, Elementarschäden".into(),
+        },
+    )?;
+    // Gültiges Angebot, vom Haushalt als vergleichbar bestätigt: 2.064,00 € statt 2.236,80 € im Jahr.
+    markt::speichern(
+        h,
+        None,
+        &NeueKondition {
+            vertrag_id: Some(hausrat),
+            anbieter: "Versicherung Nordlicht".into(),
+            bezeichnung: "Kombi Plus".into(),
+            beitrag: Some(Cent::new(206_400)),
+            rhythmus: Rhythmus::Jaehrlich,
+            leistung:
+                "Hausrat bis 65.000 €, Haftpflicht bis 10 Mio. €, Fahrraddiebstahl bis 1.000 €"
+                    .into(),
+            selbstbehalt: Some(Cent::new(15_000)),
+            ausschluesse: "Elementarschäden".into(),
+            kuendigungsfrist: "3 Monate zum Ablauf".into(),
+            vergleichbar: true,
+            quelle_adresse: "www.versicherung-nordlicht.example/angebot".into(),
+            ..NeueKondition::mit_beleg(
+                MarktArt::Tarif,
+                "Angebot per E-Mail",
+                date!(2026 - 11 - 18),
+                date!(2026 - 12 - 18),
+            )
+        },
+        HEUTE,
+    )?;
+    // Abgelaufenes Angebot: bleibt sichtbar, zählt aber nicht mehr.
+    markt::speichern(
+        h,
+        None,
+        &NeueKondition {
+            vertrag_id: Some(hausrat),
+            anbieter: "Direktversicherung Beispiel".into(),
+            bezeichnung: "Basis".into(),
+            beitrag: Some(Cent::new(16_350)),
+            rhythmus: Rhythmus::Monatlich,
+            leistung: "Hausrat bis 50.000 €, Haftpflicht bis 5 Mio. €".into(),
+            selbstbehalt: Some(Cent::new(25_000)),
+            ausschluesse: "Fahrraddiebstahl, Elementarschäden, grobe Fahrlässigkeit".into(),
+            kuendigungsfrist: "1 Monat zum Ablauf".into(),
+            ..NeueKondition::mit_beleg(
+                MarktArt::Tarif,
+                "Vergleichsrechner (Ausdruck)",
+                date!(2026 - 10 - 02),
+                date!(2026 - 10 - 31),
+            )
+        },
+        HEUTE,
+    )?;
+    // Markt: ein Durchschnittswert und ein Produkt – beide mit Quelle und Gültigkeit.
+    markt::speichern(
+        h,
+        None,
+        &NeueKondition {
+            bezeichnung: "Durchschnitt Ratenkredite, 1 bis 5 Jahre".into(),
+            zins_effektiv: Some(6_450),
+            laufzeit_von: Some(12),
+            laufzeit_bis: Some(60),
+            quelle_adresse: "www.zinsstatistik.example/ratenkredite".into(),
+            notiz: "Beispielwert, erfunden.".into(),
+            ..NeueKondition::mit_beleg(
+                MarktArt::Kredit,
+                "Zinsstatistik der Bundesbank (Beispielwert)",
+                date!(2026 - 11 - 05),
+                date!(2026 - 12 - 31),
+            )
+        },
+        HEUTE,
+    )?;
+    markt::speichern(
+        h,
+        None,
+        &NeueKondition {
+            anbieter: "Onlinebank Beispiel".into(),
+            bezeichnung: "Ratenkredit".into(),
+            zins_effektiv: Some(3_890),
+            zins_nominal: Some(3_820),
+            laufzeit_von: Some(12),
+            laufzeit_bis: Some(84),
+            betrag_von: Some(Cent::new(250_000)),
+            betrag_bis: Some(Cent::new(5_000_000)),
+            quelle_adresse: "www.onlinebank-beispiel.example/ratenkredit".into(),
+            ..NeueKondition::mit_beleg(
+                MarktArt::Kredit,
+                "Produktseite der Onlinebank Beispiel",
+                date!(2026 - 11 - 12),
+                date!(2026 - 12 - 31),
+            )
+        },
+        HEUTE,
+    )?;
+    // Umgesetzt: Seit Oktober gilt ein höherer Selbstbehalt, dafür sollte der Beitrag von 198,40 €
+    // auf 184,40 € sinken. Abgebucht werden 186,40 € – die Wirkung misst das Programm aus den
+    // Abbuchungen: geplant 28,00 €, realisiert 24,00 €, Prognosefehler −4,00 €.
+    massnahmen::umgesetzt_speichern(
+        h,
+        None,
+        &NeueMassnahme {
+            name: "Hausrat: Selbstbehalt auf 150 € erhöht".into(),
+            vertrag_id: hausrat,
+            umgesetzt_am: date!(2026 - 10 - 01),
+            vorher: Cent::new(19_840),
+            geplant: Cent::new(18_440),
+            wechselkosten_geplant: Cent::NULL,
+            wechselkosten_ist: Some(Cent::NULL),
+            notiz: "Umstellung ohne Gebühr.".into(),
+        },
+        HEUTE,
+    )?;
+    Ok(())
 }

@@ -28,7 +28,7 @@ pub struct Pille {
     pub ton: String,
 }
 
-fn pille(text: impl Into<String>, ton: &str) -> Pille {
+pub(super) fn pille(text: impl Into<String>, ton: &str) -> Pille {
     Pille {
         text: text.into(),
         ton: ton.into(),
@@ -84,7 +84,7 @@ pub struct VertragEingabe {
     pub notiz: String,
 }
 
-fn tag_wenn(text: &str, feld: &str) -> Ergebnis<Option<Tag>> {
+pub(super) fn tag_wenn(text: &str, feld: &str) -> Ergebnis<Option<Tag>> {
     if text.trim().is_empty() {
         Ok(None)
     } else {
@@ -92,7 +92,7 @@ fn tag_wenn(text: &str, feld: &str) -> Ergebnis<Option<Tag>> {
     }
 }
 
-fn betrag_wenn(text: &str) -> Ergebnis<Option<Cent>> {
+pub(super) fn betrag_wenn(text: &str) -> Ergebnis<Option<Cent>> {
     if text.trim().is_empty() {
         Ok(None)
     } else {
@@ -100,7 +100,7 @@ fn betrag_wenn(text: &str) -> Ergebnis<Option<Cent>> {
     }
 }
 
-fn zahl_wenn(text: &str, feld: &str) -> Ergebnis<Option<i64>> {
+pub(super) fn zahl_wenn(text: &str, feld: &str) -> Ergebnis<Option<i64>> {
     let t = text.trim();
     if t.is_empty() {
         return Ok(None);
@@ -361,11 +361,30 @@ pub fn im_jahr(v: &Vertrag, heute: Tag) -> Cent {
 }
 
 /// Kaufmännisch gerundetes Zwölftel.
+/// Dieselbe Zahl als Kennzahl mit Rechenweg – für die Einzelheiten und den Vergleich der Versicherungen.
+pub fn im_jahr_kennzahl(v: &Vertrag, heute: Tag) -> Kennzahl {
+    let jahr = im_jahr(v, heute);
+    Kennzahl {
+        schluessel: schluessel::im_jahr(v.id),
+        titel: format!("{} im Jahr", v.name),
+        betrag: jahr.into(),
+        rechenweg: vec![RechenZeile {
+            text: format!(
+                "{} × {}",
+                v.rate_am(heute).anzeigen(),
+                v.zahlungen_im_jahr()
+            ),
+            betrag: jahr.into(),
+        }],
+        untertitel: None,
+    }
+}
+
 fn zwoelftel(jahr: Cent) -> Cent {
     Cent::new((jahr.als_cent() * 2 + 12) / 24)
 }
 
-fn monat_kurz(tag: Tag) -> String {
+pub(super) fn monat_kurz(tag: Tag) -> String {
     format!("{:02}/{}", tag.month() as u8, tag.year())
 }
 
@@ -457,7 +476,7 @@ fn zeile_pille(
     Ok(None)
 }
 
-fn wahl_liste(h: &Haushalt, sql: &str) -> Ergebnis<Vec<Wahl>> {
+pub(super) fn wahl_liste(h: &Haushalt, sql: &str) -> Ergebnis<Vec<Wahl>> {
     let mut stmt = h.conn.prepare(sql)?;
     let liste = stmt
         .query_map([], |r| {
@@ -1391,16 +1410,7 @@ fn kacheln(v: &Vertrag, plan: Option<&[tilgung::Rate]>, heute: Tag) -> Vec<Kache
         titel: "Im Jahr".into(),
         wert: jahr.anzeigen(),
         unter: "bei gleichbleibender Rate".into(),
-        kennzahl: Some(Kennzahl {
-            schluessel: schluessel::im_jahr(v.id),
-            titel: format!("{} im Jahr", v.name),
-            betrag: jahr.into(),
-            rechenweg: vec![RechenZeile {
-                text: format!("{} × {}", rate.anzeigen(), v.zahlungen_im_jahr()),
-                betrag: jahr.into(),
-            }],
-            untertitel: None,
-        }),
+        kennzahl: Some(im_jahr_kennzahl(v, heute)),
     });
     liste.push(Kachel {
         titel: "Nächste Fälligkeit".into(),
