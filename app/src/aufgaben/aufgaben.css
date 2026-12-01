@@ -133,19 +133,6 @@
   background: var(--rot);
 }
 
-@media (max-width: 999px) {
-  .leiste__knopf .leiste__zaehler {
-    display: block;
-    position: absolute;
-    top: 2px;
-    right: 4px;
-    min-width: 18px;
-    padding: 0 5px;
-    font-size: 11px;
-    line-height: 16px;
-  }
-}
-
 /* ---------- Dialog „+ Neu“ ---------- */
 
 .neu-fenster {
@@ -189,7 +176,7 @@
   padding: 12px 14px;
   border: 1px solid var(--rand-feld);
   border-radius: 10px;
-  background: var(--flaeche-feld);
+  background: var(--flaeche-knopf);
   color: var(--text);
   font: inherit;
   text-align: left;
@@ -316,7 +303,7 @@
   height: 36px;
   font-size: 14px;
   font-weight: 500;
-  background: var(--flaeche-feld);
+  background: var(--flaeche-knopf);
   color: var(--text);
 }
 

@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { aufrufen, fehlertext } from '../api';
 import { useAnsicht } from '../ansicht';
-import { startReiter } from '../bereiche';
 import { Anbindung } from '../ki/Anbindung';
 import { Automatik } from '../ki/Automatik';
 import { kiZustandGeaendert } from '../ki/erklaerenZustand';
@@ -12,7 +11,7 @@ import { Schritte } from '../ki/Schritte';
 import '../ki/ki.css';
 import { OrdnerEinstellungen, VERFUEGBAR as ORDNER_DA } from '../ordner/OrdnerEinstellungen';
 import { PaperlessEinstellungen, VERFUEGBAR as PAPERLESS_DA } from '../paperless/PaperlessEinstellungen';
-import { Reiter } from '../teile/Reiter';
+import { useUnterseite } from '../unterseite';
 import type { KiAnsicht } from '../vertrag/ki';
 
 /** Hat dieser Teil schon Inhalt? Erst auf true setzen, wenn er fertig ist. */
@@ -35,7 +34,7 @@ export interface KiTeil {
 
 export function Ki() {
   const { daten, fehler, setzen: ansichtSetzen } = useAnsicht('ki_ansicht');
-  const [reiter, setReiter] = useState(() => startReiter(NAMEN, NAMEN));
+  const [reiter] = useUnterseite(NAMEN);
   const [beschaeftigt, setBeschaeftigt] = useState(false);
   const [aenderFehler, setAenderFehler] = useState<string | null>(null);
 
@@ -76,9 +75,6 @@ export function Ki() {
               </span>{' '}
               von <span className="zahl">{daten.anbindung.budget_text}</span>
             </span>
-          </div>
-          <div className="ki-reiter">
-            <Reiter namen={NAMEN} aktiv={reiter} verfuegbar={NAMEN} onWahl={setReiter} />
           </div>
           {aenderFehler && (
             <div className="hinweis hinweis--fehler" role="alert" style={{ marginBottom: 16 }}>

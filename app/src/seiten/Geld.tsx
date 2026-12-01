@@ -1,7 +1,5 @@
 // Bereich Geld: Reiter Konten (Schritt 0), Buchungen (AP3), Vorschau (AP5), Monatsabschluss (später).
-import { useState } from 'react';
-import { startReiter } from '../bereiche';
-import { Reiter } from '../teile/Reiter';
+import { useUnterseite } from '../unterseite';
 import { Buchungen, VERFUEGBAR as BUCHUNGEN_DA } from './Buchungen';
 import { Konten } from './Konten';
 import { Monatsabschluss, VERFUEGBAR as ABSCHLUSS_DA } from './Monatsabschluss';
@@ -21,11 +19,10 @@ export function Geld({ gewaehltesKonto, onKontoWahl }: Eigenschaften) {
     ...(VORSCHAU_DA ? ['Vorschau'] : []),
     ...(ABSCHLUSS_DA ? ['Monatsabschluss'] : []),
   ];
-  const [reiter, setReiter] = useState(() => (gewaehltesKonto !== null ? 'Konten' : startReiter(NAMEN, verfuegbar)));
+  const [reiter] = useUnterseite(NAMEN, verfuegbar, gewaehltesKonto !== null ? 'Konten' : undefined);
 
   return (
     <>
-      <Reiter namen={NAMEN} aktiv={reiter} verfuegbar={verfuegbar} onWahl={setReiter} />
       {reiter === 'Konten' && <Konten gewaehlt={gewaehltesKonto} onWahl={onKontoWahl} />}
       {reiter === 'Buchungen' && <Buchungen />}
       {reiter === 'Vorschau' && <Vorschau />}

@@ -8,7 +8,7 @@ import { Energie } from '../besitz/Energie';
 import { Gegenstaende } from '../besitz/Gegenstaende';
 import { idAusAdresse } from '../springen';
 import { Nebenkosten, VERFUEGBAR as NEBENKOSTEN_DA } from '../nebenkosten/Nebenkosten';
-import { Reiter } from '../teile/Reiter';
+import { useUnterseite } from '../unterseite';
 
 /** Hat dieser Teil schon Inhalt? Erst auf true setzen, wenn er fertig ist. */
 export const VERFUEGBAR = true;
@@ -40,14 +40,13 @@ function sprungId(): number | null {
 }
 
 export function Besitz() {
-  const [reiter, setReiter] = useState(startReiter);
+  const [reiter] = useUnterseite(NAMEN, NAMEN, startReiter());
   // Die Id aus der Adresse gilt nur für den Reiter, mit dem die Seite geöffnet wurde.
   const [start] = useState(() => ({ reiter: startReiter(), id: sprungId() }));
   const id = start.reiter === reiter ? start.id : null;
 
   return (
     <>
-      <Reiter namen={NAMEN} aktiv={reiter} verfuegbar={NAMEN} onWahl={setReiter} />
       {reiter === 'Gegenstände' && <Gegenstaende startId={id} />}
       {reiter === 'Belege' && <Belege startId={id} />}
       {reiter === 'Energie' && <Energie startId={id} />}

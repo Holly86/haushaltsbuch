@@ -2,6 +2,18 @@
 
 Getroffene Festlegungen mit Grund. Neue Einträge oben.
 
+## Oberfläche nach der Vorlage KITTEN (01.12.2026)
+
+Auf Wunsch nach dem ersten Test auf Windows („zu unübersichtlich“; Vorlage KITTEN gilt als gutes Vorbild). Grundlage: UI/UX-Review vom 01.12.2026. Fachlogik, Rechnen und Daten ändern sich nicht.
+
+- **Zwei Regeln geändert:** „Bearbeiten im Seitenpanel“ wird „Bearbeiten, Anlegen, Einstellungen und tiefere Ansichten im Dialog“; „wenige Bereiche, keine neuen Menüpunkte“ wird „feste Menügruppen mit Unterseiten; Neues als Unterseite oder Abschnitt in einer bestehenden Gruppe“. Eingabefelder sind leicht getönt statt weiß.
+- **Navigation:** Die früheren Reiter einer Seite sind Unterseiten in der Seitenleiste. Adressen bleiben gültig (`?seite=geld&reiter=buchungen`), Sprünge „→“ funktionieren unverändert. Die Gruppe der offenen Seite klappt von selbst auf; auf/zu und eingeklappte Leiste werden je PC gemerkt (Browser-Speicher, nicht in der Haushaltsdatei).
+- **Seitenpanel → Dialog:** Das bisherige Seitenpanel öffnet als mittiger Dialog (gleicher Inhalt, gleiche Merkmale für Tests). Das schmale Panel am Rand entfällt ganz – zwei Arten nebeneinander wären wieder unübersichtlich.
+- **Kontext in der Kopfleiste:** Zeitraum, Person, Betrieb und Jahr stellt die jeweilige Seite in die Kopfleiste. Ein gemeinsamer Wert für alle Seiten gilt nur, wo der Kern ihn schon kennt (z. B. Monat in Buchungen und Monatsblatt); die Wahl gilt für die Sitzung, nicht dauerhaft. Seiten ohne solchen Filter zeigen dort nichts – lieber eine leere Stelle als ein Filter, der nichts tut.
+- **Beispiel-Band** wird zur Pille „Beispielhaushalt – erfundene Daten“ in der Kopfleiste; „Nur zum Ansehen geöffnet“ ebenso.
+- **Darstellung, Speicherort, Sperren** stehen im Haushaltsmenü oben rechts; Darstellung öffnet als Dialog statt als Reiter in den Einstellungen.
+- **Sortieren** ordnet nur die fertigen Zeilen aus dem Kern (Text, Datum, Cent-Wert); es wird nichts gerechnet.
+
 ## Schritt 5 · U1 Excel-Exporte (01.12.2026)
 
 - **`.xlsx` ist dieselbe Tabelle wie CSV.** `import/xlsx.rs` liest die Datei mit `zip` und `quick-xml` (keine neue Bibliothek) und liefert dieselbe Zeilen-/Spaltenform wie der CSV-Leser; Profile, Spaltenzuordnung, Dubletten und Saldenprobe laufen unverändert. Bekannte Formate behalten ihre Kennung (`csv-dkb` …), damit derselbe Export als CSV und als Excel dieselbe Quelle ist; unbekannte Spalten heißen „Excel-Export“ (`xlsx`). Eine für eine Kopfzeile gemerkte Zuordnung gilt für CSV und Excel.

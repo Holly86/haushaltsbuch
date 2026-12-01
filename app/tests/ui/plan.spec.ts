@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { kennzahlen, oeffneSeite } from './hilfen';
+import { kennzahlen, oeffneSeite, unterseite } from './hilfen';
 
 // AP5 · Plan (Monatsblatt) und Geld › Vorschau. Daten: Beispielhaushalt aus dem Kern (vorschau-daten.json).
 
@@ -288,21 +288,21 @@ test.describe('Bildvergleich Planen', () => {
   });
 });
 
-test('Plan: vier Reiter, Adresse wählt den Reiter, Wechsel mit der Tastatur', async ({ page }) => {
+test('Plan: vier Unterseiten, Adresse wählt die Unterseite, Wechsel mit der Tastatur', async ({ page }) => {
   await oeffnePlan(page);
-  const reiter = page.getByRole('tab');
-  await expect(reiter).toHaveText(['Monatsblatt', 'Rücklagen', 'Was wäre wenn', 'Ziele']);
-  await expect(page.getByRole('tab', { name: 'Monatsblatt' })).toHaveAttribute('aria-selected', 'true');
-  await page.getByRole('tab', { name: 'Rücklagen' }).focus();
+  const unterseiten = page.locator('#leiste-gruppe-plan button');
+  await expect(unterseiten).toHaveText(['Monatsblatt', 'Rücklagen', 'Was wäre wenn', 'Ziele']);
+  await expect(unterseite(page, 'Monatsblatt')).toHaveAttribute('aria-current', 'page');
+  await unterseite(page, 'Rücklagen').focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('.topf-tabelle')).toBeVisible();
-  await page.getByRole('tab', { name: 'Ziele' }).click();
+  await unterseite(page, 'Ziele').click();
   await expect(page.getByRole('region', { name: 'Sparziele' })).toBeVisible();
   // Sprung-Knopf „Rücklagen →“ führt zum Reiter Rücklagen.
   await page.getByRole('region', { name: 'Sparziele' }).getByRole('button', { name: 'Rücklagen →' }).click();
   await expect(page.locator('.topf-tabelle')).toBeVisible();
   await oeffneWasWaere(page);
-  await expect(page.getByRole('tab', { name: 'Was wäre wenn' })).toHaveAttribute('aria-selected', 'true');
+  await expect(unterseite(page, 'Was wäre wenn')).toHaveAttribute('aria-current', 'page');
 });
 
 test('gleiche Zahl = gleicher Wert: Rücklagen, Ziele, Vorschau und Start', async ({ page }) => {

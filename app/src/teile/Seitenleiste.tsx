@@ -1,38 +1,86 @@
+// Dunkle Leiste links (Vorlage KITTEN): Menügruppen in Großbuchstaben, auf- und zuklappbar,
+// darin die Unterseiten. Die Gruppe der offenen Seite klappt von selbst auf; die anderen merken
+// sich ihren Zustand auf diesem PC. Im schmalen Fenster liegt die Leiste über der Seite und
+// öffnet über ☰ in der Kopfleiste.
+import { useEffect, useState } from 'react';
 import { useAnsicht } from '../ansicht';
 import '../aufgaben/aufgaben.css';
-import { HAUPTBEREICHE, NEBENBEREICHE, SCHLOSS_SYMBOL, type Bereich, type Seite } from '../bereiche';
+import { HILFE, HILFE_SYMBOL, MENUE, teilKennung, type Menuegruppe, type Seite, type Unterseite } from '../bereiche';
 import type { Zustand } from '../vertrag';
-import { Pfad } from './Pfad';
 import { Symbol } from './Symbol';
 
 interface Eigenschaften {
   zustand: Zustand;
   seite: Seite;
-  onSeite: (seite: Seite) => void;
-  onSperren: () => void;
+  /** Teil der Seite aus der Adresse (z. B. „buchungen“). */
+  teil: string | null;
+  onUnterseite: (ziel: Unterseite) => void;
+  /** Schmales Fenster: Leiste liegt über der Seite. */
+  ueberlagert: boolean;
+  onSchliessen: () => void;
 }
 
-/** Feste dunkle Leiste links. Im schmalen Fenster bleiben nur die Symbole. */
-export function Seitenleiste({ zustand, seite, onSeite, onSperren }: Eigenschaften) {
-  // AP4: Zähler offener Aufgaben bei „Start“; rot nur, wenn wichtige dabei sind.
+const GRUPPE = 'hhb-gruppe:';
+
+function gruppeGemerkt(kennung: string): boolean | null {
+  try {
+    const wert = window.localStorage.getItem(GRUPPE + kennung);
+    return wert === null ? null : wert === '1';
+  } catch {
+    return null;
+  }
+}
+
+/** Ist diese Unterseite gerade offen? Ohne Teil in der Adresse gilt der erste Teil der Seite. */
+function istAktiv(ziel: Unterseite, seite: Seite, teil: string | null): boolean {
+  if (ziel.seite !== seite) return false;
+  if (ziel.teil === null) return true;
+  if (teil === null) {
+    const ersteDerSeite = [...MENUE.flatMap((g) => g.unterseiten)].find((x) => x.seite === seite);
+    return ersteDerSeite === ziel;
+  }
+  return teilKennung(ziel.teil) === teil;
+}
+
+export function Seitenleiste({ zustand, seite, teil, onUnterseite, ueberlagert, onSchliessen }: Eigenschaften) {
+  // Zähler offener Aufgaben bei „Start“; rot nur, wenn wichtige dabei sind.
   const aufgaben = useAnsicht('zu_erledigen_ansicht').daten;
   const offen = aufgaben?.anzahl ?? 0;
 
-  const knopf = (bereich: Bereich) => {
-    const zaehler = bereich.seite === 'start' && offen > 0;
-    const name = zaehler ? `${bereich.titel} – ${offen} offen` : bereich.titel;
+  const [auf, setAuf] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(MENUE.map((g) => [g.kennung, gruppeGemerkt(g.kennung) ?? false])),
+  );
+
+  // Wechselt man in eine Gruppe (auch per Sprung „→“), klappt sie auf.
+  useEffect(() => {
+    const ziel = MENUE.find((g) => !g.immerOffen && g.unterseiten.some((x) => x.seite === seite));
+    if (ziel) setAuf((alt) => (alt[ziel.kennung] ? alt : { ...alt, [ziel.kennung]: true }));
+  }, [seite]);
+
+  const gruppeUmschalten = (kennung: string, neu: boolean) => {
+    setAuf((alt) => ({ ...alt, [kennung]: neu }));
+    try {
+      window.localStorage.setItem(GRUPPE + kennung, neu ? '1' : '0');
+    } catch {
+      // ohne Speicher nur bis zum nächsten Start
+    }
+  };
+
+  const unterKnopf = (ziel: Unterseite, symbol?: string) => {
+    const zaehler = ziel.seite === 'start' && offen > 0;
+    const name = zaehler ? `${ziel.titel} – ${offen} offen` : ziel.titel;
     return (
       <button
-        key={bereich.seite}
+        key={`${ziel.seite}:${ziel.teil ?? ''}`}
         type="button"
-        className="leiste__knopf"
+        className={`leiste__knopf${symbol ? '' : ' leiste__knopf--unter'}`}
         aria-label={name}
-        title={name}
-        aria-current={bereich.seite === seite ? 'page' : undefined}
-        onClick={() => onSeite(bereich.seite)}
+        aria-current={istAktiv(ziel, seite, teil) ? 'page' : undefined}
+        data-unterseite={`${ziel.seite}:${ziel.teil ? teilKennung(ziel.teil) : ''}`}
+        onClick={() => onUnterseite(ziel)}
       >
-        <Symbol weg={bereich.symbol} />
-        <span>{bereich.titel}</span>
+        {symbol && <Symbol weg={symbol} />}
+        <span className="leiste__text">{ziel.titel}</span>
         {zaehler && (
           <span
             className={`leiste__zaehler${aufgaben && aufgaben.wichtige > 0 ? ' leiste__zaehler--achtung' : ''}`}
@@ -46,36 +94,56 @@ export function Seitenleiste({ zustand, seite, onSeite, onSperren }: Eigenschaft
     );
   };
 
-  return (
-    <nav className="leiste" aria-label="Bereiche">
-      <div className="leiste__marke">
-        <div className="marke-zeichen" aria-hidden="true">
-          H
+  const gruppe = (g: Menuegruppe) => {
+    if (g.immerOffen) {
+      const symbole: Record<string, string> = {
+        start: g.symbol,
+        eingang: 'M3 13h5l2 3h4l2-3h5M5 5h14l2 8v6H3v-6z',
+      };
+      return (
+        <div key={g.kennung} className="leiste__gruppe">
+          <div className="leiste__gruppenname">{g.titel}</div>
+          <div className="leiste__liste">{g.unterseiten.map((x) => unterKnopf(x, symbole[x.seite]))}</div>
         </div>
-        <div className="leiste__name">
-          <strong>Haushaltsbuch</strong>
-          {zustand.haushalt && <span>{zustand.haushalt}</span>}
-        </div>
-      </div>
-
-      <div className="leiste__liste">{HAUPTBEREICHE.map(knopf)}</div>
-      <div className="leiste__luft" />
-      <div className="leiste__liste">
-        {NEBENBEREICHE.map(knopf)}
-        <button type="button" className="leiste__knopf" aria-label="Sperren" title="Sperren" onClick={onSperren}>
-          <Symbol weg={SCHLOSS_SYMBOL} />
-          <span>Sperren</span>
+      );
+    }
+    const enthaeltAktive = g.unterseiten.some((x) => x.seite === seite);
+    const istAuf = auf[g.kennung] ?? false;
+    const listeId = `leiste-gruppe-${g.kennung}`;
+    return (
+      <div key={g.kennung} className={`leiste__gruppe${enthaeltAktive ? ' leiste__gruppe--aktiv' : ''}`}>
+        <button
+          type="button"
+          className="leiste__knopf leiste__gruppenknopf"
+          aria-expanded={istAuf}
+          aria-controls={listeId}
+          onClick={() => gruppeUmschalten(g.kennung, !istAuf)}
+          data-gruppe={g.kennung}
+        >
+          <Symbol weg={g.symbol} />
+          <span className="leiste__text">{g.titel}</span>
+          <span className="leiste__pfeil" aria-hidden="true">
+            ▸
+          </span>
         </button>
-      </div>
-
-      <div className="leiste__fuss">
-        <div>
-          Daten: <Pfad pfad={zustand.speicherort} />
+        <div id={listeId} className="leiste__liste leiste__liste--unter" hidden={!istAuf}>
+          {g.unterseiten.map((x) => unterKnopf(x))}
         </div>
-        <div>
+      </div>
+    );
+  };
+
+  return (
+    <>
+      {ueberlagert && <div className="leiste-schleier" aria-hidden="true" onClick={onSchliessen} />}
+      <nav className={`leiste${ueberlagert ? ' leiste--ueberlagert' : ''}`} aria-label="Bereiche">
+        {MENUE.map(gruppe)}
+        <div className="leiste__luft" />
+        <div className="leiste__liste">{unterKnopf(HILFE, HILFE_SYMBOL)}</div>
+        <div className="leiste__fuss">
           {zustand.nur_lesen ? 'Nur zum Ansehen geöffnet' : 'Geöffnet an diesem PC – für andere gesperrt'}
         </div>
-      </div>
-    </nav>
+      </nav>
+    </>
   );
 }

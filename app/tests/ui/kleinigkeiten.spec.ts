@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { kennzahlen, oeffne, oeffneSeite } from './hilfen';
+import { kennzahlen, oeffne, oeffneSeite, unterseite } from './hilfen';
 
 // U4 · Kleinigkeiten (docs/PLAN-SCHRITT-5.md): drei Einstellungen an ihrem eigenen Ort änderbar,
 // „Notwendige Budgets“ als Kästchen mit Kategorienamen, „Wirkung messen“ bei einer Sondertilgung.
@@ -36,7 +36,7 @@ async function oeffneBudgets(page: Page) {
 async function oeffneMassnahmen(page: Page) {
   await oeffneSeite(page, 'vertraege');
   await page.locator('[data-vertragsliste]').waitFor();
-  await page.getByRole('tab', { name: 'Maßnahmen' }).click();
+  await unterseite(page, 'Maßnahmen').click();
   await page.locator('[data-wirkung]').waitFor();
 }
 

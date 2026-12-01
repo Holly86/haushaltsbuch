@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { oeffneSeite } from './hilfen';
+import { oeffneSeite, unterseite } from './hilfen';
 
 // S3 · Bankabruf (FinTS). Daten: Beispielhaushalt aus dem Kern (vorschau-daten.json).
 // Der Abruf wird in der Vorschau nur nachgespielt (keine Bank, kein Netz). PIN „00000“ gilt als falsch.
@@ -11,7 +11,7 @@ async function oeffneEingang(page: Page) {
 
 async function oeffneKontoPanel(page: Page, name: RegExp) {
   await oeffneSeite(page, 'einstellungen');
-  await page.getByRole('tab', { name: 'Konten und Banken' }).click();
+  await unterseite(page, 'Konten und Banken').click();
   await page.getByRole('button', { name }).first().click();
   await page.locator('[data-bankzugang]').waitFor();
 }
@@ -65,7 +65,7 @@ test('ohne Produktnummer: ehrlicher Hinweis und Sprung zum Bankzugang', async ({
   await expect(gem).toContainText('Bank meldet am 27.11.2026 2.243,29 €, im Haushaltsbuch 2.243,29 €. stimmt überein');
 
   await karte.getByRole('button', { name: 'Produktnummer eintragen →' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Einstellungen' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Konten und Banken' })).toBeVisible();
   const panel = page.locator('[data-bankzugang="1"]');
   await expect(panel).toBeVisible();
   const nummer = panel.getByLabel('FinTS-Produktnummer (für alle Konten)');

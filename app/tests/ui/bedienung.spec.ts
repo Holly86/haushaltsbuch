@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { oeffne, oeffneSeite } from './hilfen';
+import { gruppeOeffnen, oeffne, oeffneSeite, unterseite } from './hilfen';
 
 test('falsche Passphrase zeigt den Fehlertext, die richtige öffnet den Start', async ({ page }) => {
   await oeffne(page, 'zustand=gesperrt');
@@ -30,8 +30,8 @@ test('woanders geöffnet: „Nur ansehen“ öffnet zum Ansehen, Ändern ist aus
   await page.getByRole('button', { name: 'Nur ansehen' }).click();
   await expect(page.getByText('Nur zum Ansehen geöffnet').first()).toBeVisible();
 
-  await page.getByRole('navigation').getByRole('button', { name: 'Einstellungen' }).click();
-  await page.getByRole('tab', { name: 'Daten und Sicherung' }).click();
+  await gruppeOeffnen(page, 'system');
+  await unterseite(page, 'Daten und Sicherung').click();
   await expect(page.getByRole('button', { name: 'Jetzt sichern' })).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Ziel wählen' })).toBeDisabled();
   await expect(page.getByLabel('Automatisch sperren nach')).toBeDisabled();
@@ -64,13 +64,18 @@ test('neuen Haushalt anlegen: Prüfungen und Erfolg', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Start' })).toBeVisible();
 });
 
-test('Tastatur: Tab erreicht die Seitenleiste, Enter öffnet das Seitenpanel, Esc schließt es', async ({ page }) => {
+test('Tastatur: Tab erreicht Kopfleiste und Seitenleiste, Enter öffnet den Dialog, Esc schließt ihn', async ({ page }) => {
   await oeffneSeite(page, 'konten');
 
+  // Erst die Kopfleiste (☰), dann die Seitenleiste.
   await page.keyboard.press('Tab');
-  expect(await page.evaluate(() => document.activeElement?.closest('nav')?.getAttribute('aria-label'))).toBe(
-    'Bereiche',
-  );
+  await expect(page.getByRole('button', { name: 'Menü einklappen' })).toBeFocused();
+  let inLeiste = false;
+  for (let i = 0; i < 10 && !inLeiste; i++) {
+    await page.keyboard.press('Tab');
+    inLeiste = await page.evaluate(() => document.activeElement?.closest('nav')?.getAttribute('aria-label') === 'Bereiche');
+  }
+  expect(inLeiste, 'Tab erreicht die Seitenleiste').toBe(true);
 
   // Weiter mit Tab bis zur ersten Kontozeile
   let aufZeile = false;
@@ -85,8 +90,8 @@ test('Tastatur: Tab erreicht die Seitenleiste, Enter öffnet das Seitenpanel, Es
   const panel = page.locator('[data-seitenpanel]');
   await expect(panel).toBeVisible();
   await expect(panel.locator('[data-kennzahl]').first()).toHaveAttribute('data-kennzahl', `kontostand:${zeile}`);
-  // Die Liste bleibt sichtbar.
-  await expect(page.locator('[data-konto-zeile]').first()).toBeVisible();
+  // Die Liste bleibt dahinter stehen.
+  await expect(page.locator('[data-konto-zeile]').first()).toBeAttached();
 
   await page.keyboard.press('Escape');
   await expect(panel).toHaveCount(0);
@@ -98,13 +103,14 @@ test('Tastatur: Tab erreicht die Seitenleiste, Enter öffnet das Seitenpanel, Es
   await expect(panel).toHaveCount(0);
 });
 
-test('Start: Kontozeile springt zu Geld › Konten mit diesem Konto im Seitenpanel', async ({ page }) => {
+test('Start: Kontozeile springt zu Geld › Konten mit diesem Konto im Dialog', async ({ page }) => {
   await oeffneSeite(page, 'start');
   const zeile = page.locator('.kontozeile').nth(2);
   const name = (await zeile.locator('.kontozeile__name').textContent()) ?? '';
   const stand = (await zeile.locator('[data-kennzahl]').textContent()) ?? '';
   await zeile.click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Geld' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Konten' })).toBeVisible();
+  await expect(unterseite(page, 'Konten')).toHaveAttribute('aria-current', 'page');
   const panel = page.locator('[data-seitenpanel]');
   await expect(panel.getByRole('heading', { level: 2 })).toContainText(name);
   await expect(panel.locator('[data-kennzahl]').first()).toHaveText(stand);
@@ -121,12 +127,40 @@ test('Start: „Wie gerechnet?“ zeigt den Rechenweg, daneben steht „Zu erled
   await expect(page.getByRole('button', { name: 'Wie gerechnet?' }).first()).toBeFocused();
 });
 
-test('Reiter: Monatsabschluss ist verfügbar (P2), Konten bleibt der erste', async ({ page }) => {
-  // Bis P2 war Monatsabschluss der letzte ausgegraute Reiter („folgt“) im Bereich Geld.
+test('Seitenleiste: Gruppen klappen auf und zu, Unterseiten wechseln die Seite und die Überschrift', async ({ page }) => {
   await oeffneSeite(page, 'konten');
-  const reiter = page.getByRole('tab', { name: /Monatsabschluss/ });
-  await expect(reiter).not.toHaveAttribute('aria-disabled', 'true');
-  await expect(page.getByRole('tab', { name: 'Konten' })).toHaveAttribute('aria-selected', 'true');
+  const leiste = page.getByRole('navigation', { name: 'Bereiche' });
+  // Die Gruppe der offenen Seite ist auf, Konten ist markiert.
+  await expect(leiste.locator('[data-gruppe="geld"]')).toHaveAttribute('aria-expanded', 'true');
+  await expect(unterseite(page, 'Konten')).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('.kopf__gruppe')).toHaveText('Geld');
+  // Unterseite wechseln
+  await unterseite(page, 'Monatsabschluss').click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Monatsabschluss' })).toBeVisible();
+  await expect(unterseite(page, 'Monatsabschluss')).toHaveAttribute('aria-current', 'page');
+  // Eine andere Gruppe aufklappen und dorthin
+  await expect(unterseite(page, 'Wächter')).toBeHidden();
+  await leiste.locator('[data-gruppe="vertraege"]').click();
+  await unterseite(page, 'Wächter').click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Wächter' })).toBeVisible();
+  // Zuklappen geht auch
+  await leiste.locator('[data-gruppe="geld"]').click();
+  await expect(unterseite(page, 'Konten')).toBeHidden();
+});
+
+test('Kopfleiste: ☰ klappt die Seitenleiste ein und aus, das Haushaltsmenü öffnet Darstellung', async ({ page }) => {
+  await oeffneSeite(page, 'start');
+  const leiste = page.getByRole('navigation', { name: 'Bereiche' });
+  await page.getByRole('button', { name: 'Menü einklappen' }).click();
+  await expect(leiste).toHaveCount(0);
+  await page.getByRole('button', { name: 'Menü ausklappen' }).click();
+  await expect(leiste).toBeVisible();
+  await page.getByRole('button', { name: 'Haushaltsmenü' }).click();
+  await expect(page.getByRole('menu', { name: 'Haushaltsmenü' })).toContainText('Daten:');
+  await page.getByRole('menuitem', { name: 'Darstellung …' }).click();
+  await expect(page.getByRole('dialog', { name: 'Darstellung auf diesem PC' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
 test('Suchen und Strg K öffnen die Suche', async ({ page }) => {
@@ -166,6 +200,7 @@ test('Sperren-Knopf und automatisches Sperren führen zum Entsperren-Bildschirm'
 
   await page.getByLabel('Haushalts-Passphrase').fill('beispielhaushalt');
   await page.getByRole('button', { name: 'Öffnen' }).click();
-  await page.getByRole('navigation').getByRole('button', { name: 'Sperren' }).click();
+  await page.getByRole('button', { name: 'Haushaltsmenü' }).click();
+  await page.getByRole('menuitem', { name: 'Sperren' }).click();
   await expect(page.getByLabel('Haushalts-Passphrase')).toBeVisible();
 });

@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { aufrufen, fehlertext, imProgramm } from './api';
 import { datenGeaendert, useAnsicht } from './ansicht';
-import { seiteAusAdresse, titelVon, type Seite } from './bereiche';
-import { SPRUNG_EREIGNIS, type SprungZiel } from './springen';
+import { gruppeVon, HILFE, seiteAusAdresse, teilKennung, titelVon, unterseiteVon, type Seite, type Unterseite } from './bereiche';
+import { springen, SPRUNG_EREIGNIS, type SprungZiel } from './springen';
+import { TEIL_EREIGNIS, useTeilAusAdresse } from './unterseite';
+import { Darstellung } from './einstellungen/Darstellung';
+import { Dialog } from './teile/Dialog';
+import { Kopfleiste } from './teile/Kopfleiste';
 import { Entsperren } from './seiten/Entsperren';
 import { Eingang } from './seiten/Eingang';
 import { Einstellungen } from './seiten/Einstellungen';
@@ -139,105 +143,148 @@ function useAutomatischSperren(minuten: number, onSperren: () => void) {
   }, [minuten, onSperren]);
 }
 
-/** Programmrahmen: Seitenleiste, Kopfzeile und die gewählte Seite. */
+/** Schmales Fenster: Seitenleiste liegt über der Seite statt daneben. */
+const SCHMAL = '(max-width: 999px)';
+
+function useSchmal(): boolean {
+  const [schmal, setSchmal] = useState(() => window.matchMedia(SCHMAL).matches);
+  useEffect(() => {
+    const abfrage = window.matchMedia(SCHMAL);
+    const neu = () => setSchmal(abfrage.matches);
+    abfrage.addEventListener('change', neu);
+    return () => abfrage.removeEventListener('change', neu);
+  }, []);
+  return schmal;
+}
+
+const LEISTE_ZU = 'hhb-leiste-zu';
+
+/** Programmrahmen: Kopfleiste oben, Seitenleiste links, darunter die gewählte Seite. */
 function Programm({ zustand, onSperren, onZustandNeu }: ProgrammEigenschaften) {
   const [seite, setSeite] = useState<Seite>(seiteAusAdresse);
+  const teil = useTeilAusAdresse();
   const [gewaehltesKonto, setGewaehltesKonto] = useState<number | null>(null);
   const [fenster, setFenster] = useState<{ titel: string; text: string } | null>(null);
+  const [darstellungOffen, setDarstellungOffen] = useState(false);
   const start = useAnsicht('start_ansicht');
 
   useAutomatischSperren(zustand.sperren_nach_minuten, onSperren);
 
+  // Breites Fenster: Leiste da, außer man hat sie eingeklappt (gemerkt). Schmal: nur auf ☰.
+  const schmal = useSchmal();
+  const [leisteZu, setLeisteZu] = useState(() => {
+    try {
+      return window.localStorage.getItem(LEISTE_ZU) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [leisteUeber, setLeisteUeber] = useState(false);
+  const leisteOffen = schmal ? leisteUeber : !leisteZu;
+  const leisteUmschalten = () => {
+    if (schmal) {
+      setLeisteUeber((o) => !o);
+      return;
+    }
+    const neu = !leisteZu;
+    setLeisteZu(neu);
+    try {
+      window.localStorage.setItem(LEISTE_ZU, neu ? '1' : '0');
+    } catch {
+      // nur bis zum nächsten Start
+    }
+  };
+
   const [sucheOffen, setSucheOffen] = useState(false);
   const sucheZeigen = useCallback(() => setSucheOffen(true), []);
   const [neuOffen, setNeuOffen] = useState(false);
-  const neuZeigen = () => setNeuOffen(true);
 
-  // Strg K öffnet die Suche von überall.
+  // Strg K öffnet die Suche von überall; Esc schließt die übergelagerte Leiste.
   useEffect(() => {
     const beiTaste = (ereignis: KeyboardEvent) => {
       if ((ereignis.ctrlKey || ereignis.metaKey) && ereignis.key.toLowerCase() === 'k') {
         ereignis.preventDefault();
         sucheZeigen();
       }
+      if (ereignis.key === 'Escape' && leisteUeber && !document.querySelector('dialog[open]')) setLeisteUeber(false);
     };
     window.addEventListener('keydown', beiTaste);
     return () => window.removeEventListener('keydown', beiTaste);
-  }, [sucheZeigen]);
+  }, [sucheZeigen, leisteUeber]);
 
-  // Sprünge aus anderen Teilen („→“): Seite wechseln, Reiter und Id über die Adresse weitergeben.
-  // `sprung` baut die Zielseite neu auf, damit sie Reiter und Id frisch aus der Adresse liest.
+  // Sprünge („→“ und Seitenleiste): Seite wechseln, Teil und Id über die Adresse weitergeben.
+  // `sprung` baut die Zielseite neu auf, damit sie Teil und Id frisch aus der Adresse liest.
   const [sprung, setSprung] = useState(0);
   useEffect(() => {
     const beiSprung = (ereignis: Event) => {
       const { seite: ziel, reiter, id } = (ereignis as CustomEvent<SprungZiel>).detail;
-      if (ziel === 'geld' && id !== null && (reiter === null || reiter === 'konten')) {
-        setGewaehltesKonto(id);
-        setSeite('geld');
-        setSprung((n) => n + 1);
-        return;
-      }
       const adresse = new URLSearchParams(window.location.search);
       adresse.set('seite', ziel);
       if (reiter) adresse.set('reiter', reiter);
       else adresse.delete('reiter');
       if (id !== null) adresse.set('id', String(id));
       else adresse.delete('id');
+      if (ziel === 'geld' && id !== null && (reiter === null || reiter === 'konten')) {
+        adresse.set('reiter', 'konten');
+        adresse.delete('id');
+        setGewaehltesKonto(id);
+      } else {
+        setGewaehltesKonto(null);
+      }
       window.history.replaceState(null, '', `?${adresse.toString()}`);
-      setGewaehltesKonto(null);
+      window.dispatchEvent(new Event(TEIL_EREIGNIS));
       setSeite(ziel as Seite);
       setSprung((n) => n + 1);
+      setLeisteUeber(false);
+      window.scrollTo({ top: 0 });
     };
     window.addEventListener(SPRUNG_EREIGNIS, beiSprung);
     return () => window.removeEventListener(SPRUNG_EREIGNIS, beiSprung);
   }, []);
 
-  const wechseln = (ziel: Seite) => {
-    setGewaehltesKonto(null);
-    setSeite(ziel);
-  };
+  const zuUnterseite = (ziel: Unterseite) =>
+    springen({ seite: ziel.seite, reiter: ziel.teil ? teilKennung(ziel.teil) : null, id: null });
 
-  const zuKonto = (kontoId: number) => {
-    setGewaehltesKonto(kontoId);
-    setSeite('geld');
-  };
+  const zuKonto = (kontoId: number) => springen({ seite: 'geld', reiter: 'konten', id: kontoId });
+
+  const unter = unterseiteVon(seite, teil);
+  const gruppe = gruppeVon(seite, teil);
+  const ueberschrift = unter?.titel ?? titelVon(seite);
+  const gruppenname = gruppe && !gruppe.immerOffen ? gruppe.titel : null;
 
   return (
-    <div className="rahmen">
-      <Seitenleiste zustand={zustand} seite={seite} onSeite={wechseln} onSperren={onSperren} />
+    <div className={`rahmen${leisteOffen && !schmal ? '' : ' rahmen--ohne-leiste'}`}>
+      <Kopfleiste
+        zustand={zustand}
+        datenstand={start.daten?.datenstand ?? null}
+        leisteOffen={leisteOffen}
+        onLeiste={leisteUmschalten}
+        onSuche={sucheZeigen}
+        onNeu={() => setNeuOffen(true)}
+        onDarstellung={() => setDarstellungOffen(true)}
+        onHilfe={() => zuUnterseite(HILFE)}
+        onSperren={onSperren}
+      />
+
+      {leisteOffen && (
+        <Seitenleiste
+          zustand={zustand}
+          seite={seite}
+          teil={teil}
+          onUnterseite={zuUnterseite}
+          ueberlagert={schmal}
+          onSchliessen={() => setLeisteUeber(false)}
+        />
+      )}
 
       <Ablage>
         <main className="inhalt">
-          {zustand.beispiel && (
-            <div className="banner hinweis--info" role="status">
-              <strong>Beispielhaushalt – erfundene Daten</strong>
-              <span>Ihre echten Daten bleiben davon getrennt.</span>
-            </div>
-          )}
-          {zustand.nur_lesen && (
-            <div className="banner hinweis--achtung" role="status">
-              <strong>Nur zum Ansehen geöffnet</strong>
-              <span>Ändern geht erst, wenn die Datei woanders geschlossen ist.</span>
-            </div>
-          )}
-
           <header className="kopf">
             <div className="kopf__titel">
-              <h1>{titelVon(seite)}</h1>
+              {gruppenname && <div className="kopf__gruppe">{gruppenname}</div>}
+              <h1>{ueberschrift}</h1>
               {seite === 'start' && start.daten && <div className="kopf__unter">{start.daten.datum}</div>}
             </div>
-            {start.daten && (
-              <span className="datenstand" title="Datenstand">
-                <span className="nur-vorlesen">Datenstand: </span>
-                {start.daten.datenstand}
-              </span>
-            )}
-            <button type="button" className="knopf" onClick={sucheZeigen}>
-              Suchen · Strg K
-            </button>
-            <button type="button" className="knopf knopf--dunkel" onClick={neuZeigen}>
-              + Neu
-            </button>
           </header>
 
           {seite === 'start' &&
@@ -258,14 +305,17 @@ function Programm({ zustand, onSperren, onZustandNeu }: ProgrammEigenschaften) {
           {seite === 'steuern' && <Steuern key={sprung} />}
           {seite === 'ki' && <Ki key={sprung} />}
           {seite === 'einstellungen' && <Einstellungen key={sprung} onGeaendert={onZustandNeu} />}
-          {!['start', 'eingang', 'geld', 'plan', 'vertraege', 'besitz', 'steuern', 'ki', 'einstellungen'].includes(seite) && (
-            <Platzhalter titel={titelVon(seite)} />
-          )}
+          {seite === 'hilfe' && <Platzhalter titel="Hilfe" />}
         </main>
       </Ablage>
 
       {neuOffen && <NeuDialog onSchliessen={() => setNeuOffen(false)} />}
       {sucheOffen && <Suche onSchliessen={() => setSucheOffen(false)} />}
+      {darstellungOffen && (
+        <Dialog titel="Darstellung auf diesem PC" breite="schmal" onSchliessen={() => setDarstellungOffen(false)} merkmale={{ 'data-darstellung-dialog': '' }}>
+          <Darstellung />
+        </Dialog>
+      )}
       {fenster && <Hinweisfenster titel={fenster.titel} text={fenster.text} onSchliessen={() => setFenster(null)} />}
     </div>
   );

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { kennzahlen, oeffne, oeffneSeite } from './hilfen';
+import { kennzahlen, oeffne, oeffneSeite, unterseite } from './hilfen';
 
 // P2 · Geld › Monatsabschluss mit dem Beispielhaushalt: Oktober abgeschlossen, November läuft noch
 // (Bargeld gezählt 2,50 € weniger als gebucht).
@@ -50,7 +50,7 @@ test('November: Schritte, Differenz und offene Punkte getrennt', async ({ page }
     .locator('[data-abschluss-gruppe="ohne_kategorie"]')
     .getByRole('button', { name: 'Buchungen zuordnen →' })
     .click();
-  await expect(page.getByRole('tab', { name: 'Buchungen', selected: true })).toBeVisible();
+  await expect(unterseite(page, 'Buchungen')).toHaveAttribute('aria-current', 'page');
 });
 
 test('Oktober ist abgeschlossen und stimmt; Konto zeigt den Rechenweg', async ({ page }) => {

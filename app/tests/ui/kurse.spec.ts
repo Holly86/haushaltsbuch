@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { kennzahlen, oeffne, oeffneSeite } from './hilfen';
+import { kennzahlen, oeffne, oeffneSeite, unterseite } from './hilfen';
 
 // T4 · Fremdwährung, Bank, Suche. Daten: Beispielhaushalt aus dem Kern (vorschau-daten.json).
 // Der Beispielhaushalt führt nur Euro; mit `&fremdwaehrung=mit|ohne|alt` zeigt die Vorschau
@@ -24,7 +24,7 @@ async function ohneUeberlauf(page: Page, was: string) {
 
 async function zumTanDialog(page: Page, art: string) {
   await oeffneMit(page, 'einstellungen', `tan=${art}`);
-  await page.getByRole('tab', { name: 'Konten und Banken' }).click();
+  await unterseite(page, 'Konten und Banken').click();
   await page.getByRole('button', { name: /^Gemeinschaftskonto/ }).first().click();
   const panel = page.locator('[data-bankzugang="1"]');
   await panel.getByLabel('FinTS-Produktnummer (für alle Konten)').fill('ERFUNDEN0001');
@@ -237,7 +237,7 @@ test('PSD2-Konto steht in der Karte „Umsätze abrufen“ und wird dort abgeruf
 
 test('PSD2 im Konto eingerichtet: Zeile erscheint im Eingang, noch nicht fertige führen zur Einrichtung', async ({ page }) => {
   await oeffneSeite(page, 'einstellungen');
-  await page.getByRole('tab', { name: 'Konten und Banken' }).click();
+  await unterseite(page, 'Konten und Banken').click();
   await page.getByRole('button', { name: /^Tagesgeld/ }).first().click();
   const psd2 = page.locator('[data-psd2]');
   await psd2.getByLabel('Umsätze für dieses Konto über einen PSD2-Dienst abrufen').click();
@@ -255,7 +255,7 @@ test('Suche findet Betrieb, Rechnung, Steuerfall und Nebenkostenabrechnung und s
   await suche(page, 'Grafikdesign');
   await expect(page.locator('.suche__gruppe')).toContainText(['Betriebe']);
   await page.getByRole('option', { name: /^Grafikdesign.*Betrieb von Lena/ }).click();
-  await expect(page.getByRole('tab', { name: 'Betriebe' })).toHaveAttribute('aria-selected', 'true');
+  await expect(unterseite(page, 'Betriebe')).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('main')).toContainText('Grafikdesign');
 
   await suche(page, 're2026014');
@@ -266,12 +266,12 @@ test('Suche findet Betrieb, Rechnung, Steuerfall und Nebenkostenabrechnung und s
 
   await suche(page, 'Elektro Brandt');
   await page.getByRole('option', { name: /Elektro Brandt GmbH.*Steuermappe Tom 2026/ }).click();
-  await expect(page.getByRole('tab', { name: 'Steuermappe' })).toHaveAttribute('aria-selected', 'true');
+  await expect(unterseite(page, 'Steuermappe')).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('[data-seitenpanel]')).toContainText('Elektro Brandt GmbH');
 
   await suche(page, 'Musterwohnen');
   await page.getByRole('option', { name: /Musterwohnen GmbH.*Nebenkostenabrechnung/ }).click();
-  await expect(page.getByRole('tab', { name: 'Nebenkosten' })).toHaveAttribute('aria-selected', 'true');
+  await expect(unterseite(page, 'Nebenkosten')).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('[data-seitenpanel]')).toContainText('Musterwohnen');
 });
 
@@ -283,6 +283,6 @@ test('Steuermappe: fehlender Betrag heißt „fehlt“ – auch in der Übergabe
   await expect(summe).toHaveText('fehlt');
   await expect(page.locator('main')).toContainText('vorläufig');
   const schluessel = await summe.getAttribute('data-kennzahl');
-  await page.getByRole('tab', { name: 'Übergabe an WISO' }).click();
+  await unterseite(page, 'Übergabe an WISO').click();
   await expect(page.locator(`[data-kennzahl="${schluessel}"]`).first()).toHaveText('fehlt');
 });

@@ -22,11 +22,15 @@ Ein privates Haushaltsbuch für Windows: Konten, Buchungen, Liquidität, Verträ
 ## Gestaltung (verbindlich)
 
 - Sprache: Deutsch, klar, ohne Fachjargon. Datum `30.11.2026`, Beträge `1.234,56 €`, Minus als `−`. Klartext statt Kennungen.
-- Keine klassischen Textlinks. Navigation über Knöpfe, Reiter, ganze Zeilen, Sprung-Knöpfe mit „→“.
-- Rot (`#c4122f`) nur für „Achtung“ und den **einen** Hauptknopf eines Bereichs.
-- Eingabefelder weiß. Bearbeiten im Seitenpanel, die Liste bleibt sichtbar. Echte Rückfragen mittig.
-- Hell und dunkel; schmales Fenster ohne seitliches Überlaufen; Tastaturbedienung, Kontraste, Beschriftungen.
-- Wenige Bereiche (Start, Eingang, Geld, Plan, Verträge, Besitz, Steuern; dazu KI und Automatik, Einstellungen). Jede Aufgabe hat **genau einen Ort**. Neue Funktion → erst prüfen, in welchen bestehenden Bereich sie gehört; keine neuen Menüpunkte durch Anbauen.
+- Keine klassischen Textlinks. Navigation über die Seitenleiste (Menügruppen mit Unterseiten), Knöpfe, ganze Zeilen, Sprung-Knöpfe mit „→“.
+- Aufbau nach der Vorlage KITTEN: feste **Kopfleiste** oben (Haushalt, Kontext der Seite, Suche, „+ Neu“, Haushaltsmenü), dunkle **Seitenleiste** mit auf- und zuklappbaren Menügruppen (`app/src/bereiche.ts`), rechts die Seite. Die Seite zeigt keine Reiter-Zeile; Reiter nur noch als kleiner Umschalter innerhalb einer Seite.
+- **Wenig gleichzeitig offen.** Lange Inhalte in aufklappbare Abschnitte (`teile/Abschnitt.tsx`, zu mit Kurzzeile „Titel · Status · Kennzahl“). Erklärsätze hinter ein „?“ (`teile/Hilfe.tsx`). Eine Kennzahl ist selbst anklickbar und öffnet den Rechenweg (`teile/Kennzahl.tsx`); kein eigener Knopf „Wie gerechnet?“ in Kacheln.
+- **Bearbeiten, Anlegen, Einstellungen und tiefere Ansichten im Dialog** (mittig, `teile/Dialog.tsx`; `Seitenpanel` öffnet ebenfalls als Dialog). Die Liste bleibt dahinter stehen. Echte Rückfragen ebenfalls mittig.
+- Rot (`#c4122f`) nur für „Achtung“, den roten Strich unter Kopfleiste und Dialogtitel und den **einen** Hauptknopf einer Seite oder eines Dialogs. Keine schwarz gefüllten Knöpfe; die zweite Stufe ist umrandet.
+- Eingabefelder leicht getönt (`--flaeche-feld`), damit Änderbares sofort auffällt. Tabellen: Kopf hinterlegt, Zeilen dicht (etwa 40 px), sortierbar wo sinnvoll (`teile/Sortieren.tsx`).
+- Filter einer Seite (Zeitraum, Person, Betrieb, Jahr) stehen als Kontext in der Kopfleiste (`<ImKopf>`), nicht als eigene Filterzeile.
+- Hell und dunkel; schmales Fenster ohne seitliches Überlaufen (Seitenleiste dann über ☰); Tastaturbedienung, Kontraste, Beschriftungen.
+- Feste Menügruppen: Überblick (Start, Eingang), Geld, Plan, Verträge, Besitz, Steuern, System; dazu Hilfe. Jede Aufgabe hat **genau einen Ort**. Neue Funktion → Unterseite oder Abschnitt in einer bestehenden Gruppe; keine neuen Gruppen durch Anbauen.
 - Offenes landet in **einer** Liste „Zu erledigen“ auf dem Start. Ein Vorgang hat einen Status, den alle Ansichten teilen.
 
 ## So wird gearbeitet

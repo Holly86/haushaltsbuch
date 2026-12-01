@@ -1,0 +1,77 @@
+// Mittiges Fenster (Popup) für Bearbeiten, Anlegen, Einstellungen und tiefere Ansichten.
+// Aufbau wie in der Vorlage: dunkle Titelleiste mit rotem Strich und ×, Inhalt mit eigenem
+// Bildlauf, darunter eine Fußleiste mit den Knöpfen rechts. Esc oder × schließt; der Fokus
+// bleibt im Fenster, solange es offen ist.
+import { useEffect, useId, useRef, type ReactNode } from 'react';
+
+export type DialogBreite = 'schmal' | 'mittel' | 'breit';
+
+interface Eigenschaften {
+  titel: string;
+  onSchliessen: () => void;
+  /** Kleine Zeile unter dem Titel (z. B. „Vertrag · Kredit“). */
+  untertitel?: string;
+  breite?: DialogBreite;
+  /** Knöpfe unten rechts. Ohne Angabe gibt es keine Fußleiste. */
+  fuss?: ReactNode;
+  /** Zusätzliche Merkmale für Tests und Stil, z. B. `{ 'data-seitenpanel': '' }`. */
+  merkmale?: Record<string, string>;
+  children: ReactNode;
+}
+
+export function Dialog({ titel, onSchliessen, untertitel, breite = 'mittel', fuss, merkmale, children }: Eigenschaften) {
+  const fenster = useRef<HTMLDialogElement>(null);
+  const titelId = useId();
+  const schliessen = useRef(onSchliessen);
+  schliessen.current = onSchliessen;
+
+  useEffect(() => {
+    const element = fenster.current;
+    if (element && !element.open) {
+      element.showModal();
+      // Den Inhalt beim Öffnen oben zeigen; der Fokus steht auf dem Fenster selbst,
+      // damit Tab im Inhalt weitergeht und Esc sofort schließt.
+      element.focus({ preventScroll: true });
+    }
+  }, []);
+
+  return (
+    <dialog
+      ref={fenster}
+      className={`dialog dialog--${breite}`}
+      aria-labelledby={titelId}
+      tabIndex={-1}
+      onCancel={(ereignis) => {
+        ereignis.preventDefault();
+        schliessen.current();
+      }}
+      onClick={(ereignis) => {
+        // Klick auf den abgedunkelten Hintergrund schließt (nicht Klicks im Fenster).
+        if (ereignis.target === fenster.current) {
+          const r = fenster.current.getBoundingClientRect();
+          const { clientX: x, clientY: y } = ereignis;
+          if (x < r.left || x > r.right || y < r.top || y > r.bottom) schliessen.current();
+        }
+      }}
+      {...merkmale}
+    >
+      <div className="dialog__kopf">
+        <div className="dialog__titel">
+          <h2 id={titelId}>{titel}</h2>
+          {untertitel && <span>{untertitel}</span>}
+        </div>
+        <button
+          type="button"
+          className="dialog__zu"
+          aria-label="Schließen"
+          title="Schließen (Esc)"
+          onClick={() => schliessen.current()}
+        >
+          ×
+        </button>
+      </div>
+      <div className="dialog__inhalt">{children}</div>
+      {fuss && <div className="dialog__fuss">{fuss}</div>}
+    </dialog>
+  );
+}

@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 /** Öffnet die Vorschau mit den gewünschten Angaben und wartet, bis Schrift und Inhalt da sind. */
 export async function oeffne(page: Page, angaben: string): Promise<void> {
@@ -42,4 +42,27 @@ export async function kennzahlen(page: Page): Promise<Record<string, string[]>> 
     });
     return gefunden;
   });
+}
+
+/** Frühere Reiter-Namen, die in der Seitenleiste anders heißen. */
+const UNTERSEITEN_TITEL: Record<string, string> = {
+  Verträge: 'Alle Verträge',
+  'Automatik und Datenschutz': 'KI und Automatik',
+  'Anbindung und Kosten': 'Anbindungen',
+};
+
+/**
+ * Knopf einer Unterseite in der Seitenleiste (früher: Reiter der Seite).
+ * Die Gruppe der offenen Seite ist aufgeklappt; für andere Gruppen vorher die Gruppe öffnen.
+ */
+export function unterseite(page: Page, name: string): Locator {
+  return page
+    .getByRole('navigation', { name: 'Bereiche' })
+    .getByRole('button', { name: UNTERSEITEN_TITEL[name] ?? name, exact: true });
+}
+
+/** Klappt eine Menügruppe der Seitenleiste auf (z. B. „geld“), falls sie zu ist. */
+export async function gruppeOeffnen(page: Page, kennung: string): Promise<void> {
+  const knopf = page.locator(`[data-gruppe="${kennung}"]`);
+  if ((await knopf.getAttribute('aria-expanded')) !== 'true') await knopf.click();
 }

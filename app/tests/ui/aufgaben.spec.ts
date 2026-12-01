@@ -1,6 +1,6 @@
 // AP4 · Zu erledigen, „+ Neu“, Einstellungen › Konten und Banken.
 import { expect, test, type Page } from '@playwright/test';
-import { oeffne, oeffneSeite } from './hilfen';
+import { oeffne, oeffneSeite, unterseite } from './hilfen';
 
 async function oeffneKontenUndBanken(page: Page, zusatz = ''): Promise<void> {
   await oeffne(page, `zustand=offen&seite=einstellungen&reiter=konten-und-banken${zusatz}`);
@@ -263,7 +263,7 @@ test('+ Neu › Konto legt ein Konto an, das in Konten und Banken erscheint', as
   await page.keyboard.press('Escape');
 
   await page.getByRole('navigation').getByRole('button', { name: 'Einstellungen' }).click();
-  await expect(page.getByRole('tab', { name: 'Konten und Banken' })).toHaveAttribute('aria-selected', 'true');
+  await expect(unterseite(page, 'Konten und Banken')).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('[data-konto-verwaltung]').filter({ hasText: 'Urlaubskasse' })).toBeVisible();
 });
 

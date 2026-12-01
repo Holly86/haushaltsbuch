@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { oeffne } from './hilfen';
+import { oeffne, unterseite } from './hilfen';
 
 // T1 · Einstellungen › Haushalt, Berechnung, Darstellung. Daten: Beispielhaushalt aus dem Kern
 // (vorschau-daten.json). Geändert sind im Beispiel „Kontoauszug fehlt nach“ (28 statt 35 Tage) und
@@ -92,7 +92,7 @@ test('Berechnung: Gruppen, Klartext und „geändert“; Einstellungen anderer B
   await expect(zeile(page, 'kalender.bundesland')).toHaveCount(0);
   await page.locator('[data-ort="KI und Automatik › Paperless"]').click();
   await expect(page.getByRole('heading', { level: 1, name: 'KI und Automatik' })).toBeVisible();
-  await expect(page.getByRole('tab', { name: 'Paperless' })).toHaveAttribute('aria-selected', 'true');
+  await expect(unterseite(page, 'Paperless')).toHaveAttribute('aria-current', 'page');
 });
 
 test('Berechnung: Seitenpanel prüft im Kern, speichert und stellt den Standard wieder her; Liste bleibt sichtbar', async ({

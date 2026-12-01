@@ -1,9 +1,8 @@
 // P3 · Verträge (Verträge, Kredite, Versicherungen, Wächter) (docs/PLAN-SCHRITT-2.md). Nur dieses Arbeitspaket ändert diese Datei.
 import { useCallback, useState } from 'react';
 import { useAnsicht } from '../ansicht';
-import { startReiter } from '../bereiche';
 import { idAusAdresse } from '../springen';
-import { Reiter } from '../teile/Reiter';
+import { useUnterseite } from '../unterseite';
 import { SchreibenEntwurf } from '../teile/SchreibenEntwurf';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { Kennzahl } from '../vertrag';
@@ -31,7 +30,7 @@ type Panel =
 
 export function Vertraege() {
   const { daten, fehler } = useAnsicht('vertraege_ansicht');
-  const [reiter, setReiter] = useState(() => startReiter(NAMEN, NAMEN));
+  const [reiter, setReiter] = useUnterseite(NAMEN);
   const [gewaehlt, setGewaehlt] = useState<number | null>(idAusAdresse);
   const [panel, setPanel] = useState<Panel | null>(null);
   const schliessen = useCallback(() => setPanel(null), []);
@@ -55,7 +54,6 @@ export function Vertraege() {
 
   return (
     <>
-      <Reiter namen={NAMEN} aktiv={reiter} verfuegbar={NAMEN} onWahl={setReiter} />
 
       {fehler && (
         <div className="hinweis hinweis--fehler" role="alert">

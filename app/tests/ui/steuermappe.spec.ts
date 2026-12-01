@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { kennzahlen, oeffneSeite } from './hilfen';
+import { kennzahlen, oeffneSeite, unterseite } from './hilfen';
 
 // S1 · Steuermappe (Steuern › Steuermappe). Daten: Beispielhaushalt aus dem Kern (vorschau-daten.json).
 
@@ -46,7 +46,7 @@ test.describe('Bildvergleich Steuermappe', () => {
 
 test('Abnahmefall 14: Handwerkerrechnung 480 € zählt 180 € Arbeit, Einzelposten mit Rechenweg', async ({ page }) => {
   await oeffneMappe(page);
-  await expect(page.getByRole('tab', { name: 'Steuermappe', selected: true })).toBeVisible();
+  await expect(unterseite(page, 'Steuermappe')).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('heading', { name: 'Steuermappe Tom 2026' })).toBeVisible();
   const zeile = page.locator('[data-summe-zeile="handwerker"]');
   await expect(zeile).toContainText('Handwerkerleistungen (nur Arbeitskosten)');
@@ -66,7 +66,7 @@ test('Abnahmefall 14: Handwerkerrechnung 480 € zählt 180 € Arbeit, Einzelpo
   await expect(panel.getByText('Zählt (Arbeitskosten) · 180,00 €')).toBeVisible();
   await expect(panel.getByText(/Überweisung vom 24\.11\.2026 · −480,00 €/)).toBeVisible();
   await panel.getByRole('button', { name: 'Zahlung 24.11. →' }).click();
-  await expect(page.getByRole('tab', { name: 'Buchungen', selected: true })).toBeVisible();
+  await expect(unterseite(page, 'Buchungen')).toHaveAttribute('aria-current', 'page');
 });
 
 test('Prüfliste: Arbeitskosten fehlen, Barzahlung als Hinweis; keine Steuererstattung', async ({ page }) => {

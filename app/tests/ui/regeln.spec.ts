@@ -34,6 +34,8 @@ test('gleiche Zahl = gleicher Wert (Start, Konten, Seitenpanel)', async ({ page 
     await zeilen.nth(i).click();
     await page.locator('[data-seitenpanel]').waitFor();
     merken(await kennzahlen(page));
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[data-seitenpanel]')).toHaveCount(0);
   }
 
   expect(Object.keys(alle).length).toBeGreaterThan(anzahl);
@@ -78,13 +80,17 @@ test('bei 900 px Breite läuft keine Seite seitlich über', async ({ page }) => 
   }
 });
 
-test('im schmalen Fenster zeigt die Seitenleiste nur Symbole, bleibt aber beschriftet', async ({ page }) => {
+test('im schmalen Fenster öffnet ☰ die Seitenleiste über der Seite; eine Wahl schließt sie wieder', async ({ page }) => {
   await page.setViewportSize({ width: 900, height: 800 });
   await oeffneSeite(page, 'start');
   const leiste = page.getByRole('navigation', { name: 'Bereiche' });
-  expect((await leiste.boundingBox())?.width).toBeLessThan(80);
-  await leiste.getByRole('button', { name: 'Geld' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Geld' })).toBeVisible();
+  await expect(leiste).toHaveCount(0);
+  await page.getByRole('button', { name: 'Menü ausklappen' }).click();
+  await expect(leiste).toBeVisible();
+  await leiste.locator('[data-gruppe="geld"]').click();
+  await leiste.getByRole('button', { name: 'Buchungen', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Buchungen' })).toBeVisible();
+  await expect(leiste).toHaveCount(0);
 });
 
 test('keine unterstrichenen Texte, höchstens ein roter Hauptknopf je Seite', async ({ page }) => {

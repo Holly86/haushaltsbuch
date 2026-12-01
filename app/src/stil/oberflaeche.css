@@ -61,7 +61,7 @@ select {
 
 .knopf {
   font: 500 13px var(--schrift);
-  background: var(--flaeche-feld);
+  background: var(--flaeche-knopf);
   color: var(--text);
   border: 1px solid var(--rand-feld);
   border-radius: var(--radius-knopf);
@@ -81,14 +81,13 @@ select {
 
 .knopf--dunkel {
   font-weight: 600;
-  background: var(--knopf-dunkel);
+  background: var(--flaeche-knopf);
   color: var(--knopf-dunkel-text);
   border-color: var(--knopf-dunkel);
 }
 
 .knopf--dunkel:hover:not(:disabled) {
-  background: var(--knopf-dunkel);
-  opacity: 0.9;
+  background: var(--flaeche-zeile-drueber);
 }
 
 /* Der EINE Hauptknopf eines Bereichs */
@@ -261,37 +260,253 @@ select {
   background: var(--fehler-flaeche);
 }
 
-/* ---------- Programmrahmen ---------- */
+/* ---------- Programmrahmen (Vorlage KITTEN) ----------
+   Feste Kopfleiste oben über die ganze Breite, darunter links die dunkle Seitenleiste mit
+   Menügruppen, rechts die Seite. */
 
 .rahmen {
   display: grid;
   grid-template-columns: var(--leiste-breite) minmax(0, 1fr);
+  grid-template-rows: var(--kopfleiste-hoehe) minmax(0, 1fr);
   min-height: 100vh;
 }
 
-.leiste {
+.rahmen > .kopfleiste {
+  grid-column: 1 / -1;
+}
+
+.rahmen--ohne-leiste {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Kopfleiste */
+
+.kopfleiste {
   position: sticky;
   top: 0;
-  height: 100vh;
-  overflow-y: auto;
-  background: var(--leiste);
-  color: var(--leiste-text);
+  z-index: 30;
+  height: var(--kopfleiste-hoehe);
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 20px 12px 16px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px 0 8px;
+  background: var(--flaeche-karte);
+  border-bottom: 2px solid var(--rot);
+  min-width: 0;
 }
 
-.leiste :focus-visible {
-  outline-color: #ffffff;
+.kopfleiste__menue {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-knopf);
+  background: none;
+  color: var(--text);
+  cursor: pointer;
 }
 
-.leiste__marke {
+.kopfleiste__menue:hover {
+  background: var(--flaeche-zeile-drueber);
+}
+
+.kopfleiste__marke {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 4px 10px 18px;
+  min-width: 0;
 }
+
+.kopfleiste__name {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  min-width: 0;
+}
+
+.kopfleiste__name strong {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.kopfleiste__name span {
+  font-size: 12px;
+  color: var(--text-leise);
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kopfleiste__kontext {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  padding-left: 12px;
+  border-left: 1px solid var(--rand);
+}
+
+.kopfleiste__filter {
+  display: contents;
+}
+
+.kopfleiste__filter .auswahl {
+  height: 32px;
+}
+
+.kopfleiste__filter label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-leise);
+  white-space: nowrap;
+}
+
+.kopfpille {
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 16px;
+  padding: 5px 12px;
+  white-space: nowrap;
+}
+
+.kopfpille--beispiel {
+  color: var(--rot);
+  background: var(--fehler-flaeche);
+  border: 1px solid color-mix(in srgb, var(--rot) 35%, transparent);
+}
+
+.kopfpille--achtung {
+  color: var(--achtung);
+  background: var(--achtung-flaeche);
+}
+
+.datenstand {
+  flex: none;
+  font-size: 12px;
+  color: var(--text-leise);
+  background: var(--flaeche-leise);
+  border: 1px solid var(--rand);
+  border-radius: 16px;
+  padding: 5px 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 280px;
+}
+
+.kopfleiste__rechts {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kopfleiste__suche {
+  color: var(--text-leise);
+  min-width: 150px;
+  justify-content: flex-start;
+}
+
+.kopfleiste__suche kbd {
+  margin-left: auto;
+  font: 500 11px var(--schrift);
+  border: 1px solid var(--rand);
+  border-radius: 4px;
+  padding: 1px 5px;
+  color: var(--text-leise);
+}
+
+/* Haushaltsmenü oben rechts */
+
+.hmenue {
+  position: relative;
+}
+
+.hmenue__knopf {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--rand-feld);
+  border-radius: 20px;
+  background: var(--flaeche-knopf);
+  color: var(--text-leise);
+  padding: 3px 8px 3px 3px;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.hmenue__zeichen {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--rot);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hmenue__liste {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 40;
+  width: 300px;
+  background: var(--flaeche-karte);
+  border: 1px solid var(--rand);
+  border-radius: 10px;
+  box-shadow: var(--schatten-panel);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+}
+
+.hmenue__kopf {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px 10px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--rand-innen);
+  font-size: 12px;
+  color: var(--text-leise);
+  overflow-wrap: anywhere;
+}
+
+.hmenue__kopf strong {
+  font-size: 14px;
+  color: var(--text);
+}
+
+.hmenue__punkt {
+  font: 500 13px var(--schrift);
+  text-align: left;
+  border: 0;
+  background: none;
+  color: var(--text);
+  padding: 9px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.hmenue__punkt:hover,
+.hmenue__punkt:focus-visible {
+  background: var(--flaeche-gewaehlt);
+}
+
+/* Marke: rotes Quadrat mit „H“ (Kopfleiste und Entsperren) */
 
 .marke-zeichen {
   flex: none;
@@ -314,31 +529,54 @@ select {
   font-size: 19px;
 }
 
-.leiste__name {
+/* Seitenleiste mit Menügruppen */
+
+.leiste {
+  position: sticky;
+  top: var(--kopfleiste-hoehe);
+  height: calc(100vh - var(--kopfleiste-hoehe));
+  overflow-y: auto;
+  background: var(--leiste);
+  color: var(--leiste-text);
   display: flex;
   flex-direction: column;
   gap: 2px;
-  min-width: 0;
+  padding: 12px 10px 14px;
 }
 
-.leiste__name strong {
-  color: #ffffff;
+.leiste :focus-visible {
+  outline-color: #ffffff;
+  outline-offset: -2px;
+}
+
+.leiste__gruppe {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-bottom: 4px;
+}
+
+.leiste__gruppenname {
+  font-size: 11px;
   font-weight: 600;
-  font-size: 15px;
-}
-
-.leiste__name span {
-  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--leiste-text-leise);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  padding: 8px 10px 4px;
 }
 
 .leiste__liste {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 1px;
+}
+
+.leiste__liste--unter {
+  padding: 2px 0 6px;
+}
+
+.leiste__liste[hidden] {
+  display: none;
 }
 
 .leiste__knopf {
@@ -346,9 +584,9 @@ select {
   align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 10px;
+  padding: 8px 10px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 7px;
   background: none;
   color: var(--leiste-text);
   font: 500 14px var(--schrift);
@@ -364,30 +602,76 @@ select {
   background: var(--leiste-aktiv);
 }
 
+.leiste__gruppenknopf {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--leiste-text-leise);
+}
+
+.leiste__gruppe--aktiv > .leiste__gruppenknopf {
+  color: #ffffff;
+}
+
+.leiste__pfeil {
+  margin-left: auto;
+  font-size: 11px;
+  transition: transform 0.12s ease;
+}
+
+.leiste__gruppenknopf[aria-expanded='true'] .leiste__pfeil {
+  transform: rotate(90deg);
+}
+
+.leiste__knopf--unter {
+  padding: 7px 10px 7px 46px;
+  font-size: 13px;
+}
+
 .leiste__knopf[aria-current='page'] {
   background: var(--leiste-aktiv);
   color: #ffffff;
   font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--rot);
 }
 
 .leiste__luft {
   flex: 1;
-  min-height: 24px;
+  min-height: 16px;
 }
 
 .leiste__fuss {
-  margin-top: 12px;
+  margin-top: 8px;
   border-top: 1px solid var(--leiste-rand);
-  padding: 12px 10px 0;
-  font-size: 12px;
+  padding: 10px 10px 0;
+  font-size: 11px;
   line-height: 1.5;
   color: var(--leiste-text-leise);
-  overflow-wrap: anywhere;
 }
+
+.leiste-schleier {
+  position: fixed;
+  inset: var(--kopfleiste-hoehe) 0 0 0;
+  z-index: 24;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.leiste--ueberlagert {
+  position: fixed;
+  left: 0;
+  top: var(--kopfleiste-hoehe);
+  bottom: 0;
+  z-index: 25;
+  width: min(var(--leiste-breite), 86vw);
+  box-shadow: var(--schatten-panel);
+}
+
+/* Seite */
 
 .inhalt {
   min-width: 0;
-  padding: 24px 32px 32px;
+  padding: 20px 28px 32px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -406,7 +690,7 @@ select {
 .kopf {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   gap: 12px;
 }
 
@@ -415,8 +699,17 @@ select {
   min-width: 200px;
 }
 
+.kopf__gruppe {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-leise);
+  margin-bottom: 2px;
+}
+
 .kopf__titel h1 {
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 700;
   line-height: 1.25;
 }
@@ -427,29 +720,25 @@ select {
   margin-top: 4px;
 }
 
-.datenstand {
-  font-size: 12px;
-  color: var(--text-leise);
-  background: var(--flaeche-karte);
-  border: 1px solid var(--rand);
-  border-radius: 16px;
-  padding: 6px 12px;
-}
+/* Reiter: nur noch für kleine Umschalter innerhalb einer Seite (z. B. „nach Art / Liste“). */
 
 .reiter {
-  display: flex;
+  display: inline-flex;
   flex-wrap: wrap;
-  gap: 4px;
-  border-bottom: 1px solid var(--rand);
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--flaeche-leise);
+  border: 1px solid var(--rand);
+  align-self: flex-start;
 }
 
 .reiter__knopf {
-  font: 500 14px var(--schrift);
+  font: 500 13px var(--schrift);
   background: none;
   border: 0;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-  padding: 8px 12px;
+  border-radius: 6px;
+  padding: 6px 12px;
   color: var(--text-leise);
   cursor: pointer;
 }
@@ -457,7 +746,8 @@ select {
 .reiter__knopf[aria-selected='true'] {
   font-weight: 600;
   color: var(--text);
-  border-bottom-color: var(--text);
+  background: var(--flaeche-karte);
+  box-shadow: 0 1px 2px light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.4));
 }
 
 .reiter__knopf[aria-disabled='true'] {
@@ -604,15 +894,17 @@ select {
   grid-template-columns: minmax(170px, 1.5fr) minmax(130px, 1fr) 112px minmax(210px, 1.2fr);
   gap: 12px;
   align-items: center;
-  padding: 12px 18px;
+  padding: 9px 16px;
 }
 
 .tabelle__kopf {
-  padding-top: 10px;
-  padding-bottom: 10px;
+  padding-top: 8px;
+  padding-bottom: 8px;
   font-size: 12px;
-  color: var(--text-leise);
-  border-bottom: 1px solid var(--rand-innen);
+  font-weight: 600;
+  color: var(--text-mittel);
+  background: var(--flaeche-tabellenkopf);
+  border-bottom: 1px solid var(--rand);
 }
 
 .tabellenzeile {
@@ -927,36 +1219,34 @@ select {
   justify-content: flex-end;
 }
 
-/* ---------- Schmales Fenster: Seitenleiste nur mit Symbolen ---------- */
+/* ---------- Schmales Fenster: Leiste über ☰, Kopfleiste knapper ---------- */
 
 @media (max-width: 999px) {
   .rahmen {
-    grid-template-columns: var(--leiste-breite-schmal) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .leiste {
-    padding: 16px 10px;
-    align-items: stretch;
+  .kopfleiste {
+    gap: 8px;
+    padding-right: 10px;
   }
 
-  .leiste__marke {
-    padding: 4px 0 14px;
-    justify-content: center;
-  }
-
-  .leiste__name,
-  .leiste__knopf span,
-  .leiste__fuss {
+  .kopfleiste__name span,
+  .kopfleiste__suchtext,
+  .kopfleiste__suche kbd {
     display: none;
   }
 
-  .leiste__knopf {
-    justify-content: center;
-    padding: 12px 0;
+  .kopfleiste__suche {
+    min-width: 0;
+  }
+
+  .kopfleiste__kontext {
+    padding-left: 8px;
   }
 
   .inhalt {
-    padding: 20px 20px 28px;
+    padding: 16px 16px 28px;
   }
 }
 

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { kennzahlen, oeffneSeite } from './hilfen';
+import { kennzahlen, oeffneSeite, unterseite } from './hilfen';
 
 // P3 · Verträge und Wächter. Daten: Beispielhaushalt aus dem Kern (vorschau-daten.json).
 
@@ -37,7 +37,7 @@ test.describe('Bildvergleich Verträge', () => {
 
   test('waechter-schreiben', async ({ page }) => {
     await oeffneVertraege(page);
-    await page.getByRole('tab', { name: 'Wächter' }).click();
+    await unterseite(page, 'Wächter').click();
     const preis = page.locator('[data-hinweis="preis"]');
     await expect(preis).toContainText('+5,00 € je Monat, +60,00 € im Jahr');
     await preis.getByRole('button', { name: 'Schreiben entwerfen' }).click();
@@ -51,7 +51,7 @@ test.describe('Bildvergleich Verträge', () => {
 
 async function oeffneReiter(page: Page, reiter: string, warten: string) {
   await oeffneVertraege(page);
-  await page.getByRole('tab', { name: reiter }).click();
+  await unterseite(page, reiter).click();
   await page.locator(warten).first().waitFor();
 }
 
@@ -271,13 +271,13 @@ test('Wächter und Erstattungen; schmales Fenster ohne Überlauf', async ({ page
   await page.setViewportSize({ width: 900, height: 900 });
   await oeffneVertraege(page);
   await ohneUeberlauf(page, 'Verträge');
-  await page.getByRole('tab', { name: 'Wächter' }).click();
+  await unterseite(page, 'Wächter').click();
   const waechter = page.locator('[data-waechter]');
   await expect(waechter.locator('[data-hinweis]')).toHaveCount(2);
   await expect(waechter.locator('[data-hinweis="neue_lastschrift"]')).toContainText('Fitnessstudio Hafenkante');
   await expect(waechter.locator('[data-hinweis="neue_lastschrift"]')).toContainText('bis 21.01.2027');
   await ohneUeberlauf(page, 'Wächter');
-  await page.getByRole('tab', { name: 'Erstattungen' }).click();
+  await unterseite(page, 'Erstattungen').click();
   await expect(page.locator('[data-erstattungen]')).toContainText('Rücksendung Wasserkocher');
   await expect(page.locator('[data-erstattungen]')).toContainText('39,95 €');
   await ohneUeberlauf(page, 'Erstattungen');

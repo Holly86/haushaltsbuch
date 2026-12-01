@@ -132,7 +132,7 @@
   font: inherit;
   font-weight: 600;
   color: var(--text);
-  background: var(--flaeche-feld);
+  background: var(--flaeche-knopf);
   border: 1px solid var(--rand-feld);
   border-radius: 6px;
   padding: 2px 8px;
@@ -315,7 +315,7 @@
   padding: 9px 10px;
   border: 1px solid var(--rand-feld);
   border-radius: var(--radius-knopf);
-  background: var(--flaeche-feld);
+  background: var(--flaeche-knopf);
   color: inherit;
   font: inherit;
   font-size: 13px;

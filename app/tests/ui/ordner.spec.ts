@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { oeffneSeite } from './hilfen';
+import { oeffneSeite, unterseite } from './hilfen';
 
 // U3 · Beobachteter Ordner. Daten: Beispielhaushalt aus dem Kern (vorschau-daten.json).
 // Im Browser wird nie ein Ordner gelesen: Das Beobachten wird nur nachgespielt.
@@ -11,9 +11,8 @@ const BEISPIEL_ORDNER = 'C:\\Users\\Lena\\OneDrive\\Bilder\\Eigene Aufnahmen';
 /** Öffnet KI und Automatik › Ordner. `angaben` z. B. `&ordner=ein`. */
 async function oeffneOrdner(page: Page, angaben = '') {
   await oeffneSeite(page, `ki&reiter=ordner${angaben}`);
-  const reiter = page.getByRole('tab', { name: 'Ordner', exact: true });
-  await page.locator('.ki-reiter').waitFor();
-  await expect(reiter).toHaveAttribute('aria-selected', 'true');
+  const reiter = unterseite(page, 'Ordner');
+  await expect(reiter).toHaveAttribute('aria-current', 'page');
   await page.locator('[data-ordner-zustand]').waitFor();
 }
 

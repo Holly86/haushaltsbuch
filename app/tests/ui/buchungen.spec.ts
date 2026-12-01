@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { kennzahlen, oeffne } from './hilfen';
+import { kennzahlen, oeffne, unterseite } from './hilfen';
 
 // AP3 · Geld › Buchungen und Einstellungen › Kategorien und Regeln.
 
@@ -43,7 +43,7 @@ test.describe('Bildvergleich', () => {
 
 test('Buchungen: Liste zeigt Kategorien, Umbuchungen und die Summenzeile', async ({ page }) => {
   await buchungen(page);
-  await expect(page.getByRole('tab', { name: 'Buchungen' })).toHaveAttribute('aria-selected', 'true');
+  await expect(unterseite(page, 'Buchungen')).toHaveAttribute('aria-current', 'page');
   await expect(page.getByLabel('Zeitraum')).toHaveValue('2026-11');
   await expect(zeile(page, 'Elektro Brandt GmbH')).toContainText('Wohnen › Reparatur');
   await expect(zeile(page, 'Fitnessstudio Hafenkante').locator('.bu-pille--ohne')).toHaveText('ohne Kategorie');

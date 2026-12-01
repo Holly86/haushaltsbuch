@@ -1,14 +1,12 @@
 // Bereich Plan: Monatsblatt (Schritt 1, AP5), Rücklagen, Was wäre wenn, Ziele (Schritt 2, P1 Planen).
 // Nur dieses Arbeitspaket ändert diese Datei.
-import { useState } from 'react';
-import { startReiter } from '../bereiche';
+import { useUnterseite } from '../unterseite';
 import { Monatsblatt } from '../plan/Monatsblatt';
 import '../plan/plan.css';
 import '../plan/planen.css';
 import { Ruecklagen } from '../plan/Ruecklagen';
 import { WasWaereWenn } from '../plan/WasWaereWenn';
 import { Ziele } from '../plan/Ziele';
-import { Reiter } from '../teile/Reiter';
 
 /** Hat dieser Teil schon Inhalt? Erst auf true setzen, wenn er fertig ist. */
 export const VERFUEGBAR = true;
@@ -17,10 +15,9 @@ export const VERFUEGBAR = true;
 const NAMEN = ['Monatsblatt', 'Rücklagen', 'Was wäre wenn', 'Ziele'];
 
 export function Plan() {
-  const [reiter, setReiter] = useState(() => startReiter(NAMEN, NAMEN));
+  const [reiter] = useUnterseite(NAMEN);
   return (
     <>
-      <Reiter namen={NAMEN} aktiv={reiter} verfuegbar={NAMEN} onWahl={setReiter} />
       {reiter === 'Monatsblatt' && <Monatsblatt />}
       {reiter === 'Rücklagen' && <Ruecklagen />}
       {reiter === 'Was wäre wenn' && <WasWaereWenn />}

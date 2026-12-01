@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { kennzahlen, oeffneSeite } from './hilfen';
+import { kennzahlen, oeffneSeite, unterseite } from './hilfen';
 
 // P4 · Besitz (Gegenstände, Belege, Energie) und die Suche über alles (Strg K).
 // Daten: Beispielhaushalt aus dem Kern (vorschau-daten.json).
@@ -66,7 +66,7 @@ test('Gegenstände: Liste wie im Mockup, Fristen mit Rechenweg, Zahlung als Spru
   await expect(panel.getByRole('button', { name: 'Rückgabe vormerken' })).toHaveClass(/knopf--dunkel/);
   // Sprung zur Zahlung: Geld › Buchungen mit der Buchung im Seitenpanel.
   await panel.getByRole('button', { name: 'Zahlung 20.11. →' }).click();
-  await expect(page.getByRole('tab', { name: 'Buchungen', selected: true })).toBeVisible();
+  await expect(unterseite(page, 'Buchungen')).toHaveAttribute('aria-current', 'page');
   // Esc schließt das Panel, Fokus zurück auf die Zeile.
   await oeffneBesitz(page);
   await zeilen.nth(0).click();

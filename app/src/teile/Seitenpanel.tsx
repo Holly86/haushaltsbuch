@@ -1,47 +1,26 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { Dialog, type DialogBreite } from './Dialog';
 
 interface Eigenschaften {
   titel: string;
   onSchliessen: () => void;
-  /** Schwebt am rechten Rand über der Seite (statt neben der Liste zu stehen). */
+  /** Früher: am rechten Rand schwebend. Heute öffnet jedes Panel mittig als Dialog; bleibt nur für alte Aufrufe. */
   schwebend?: boolean;
+  untertitel?: string;
+  breite?: DialogBreite;
+  fuss?: ReactNode;
   children: ReactNode;
 }
 
-/** Bereich rechts für Einzelheiten zur gewählten Zeile. Die Liste bleibt sichtbar. Esc oder × schließt. */
-export function Seitenpanel({ titel, onSchliessen, schwebend = false, children }: Eigenschaften) {
-  const panel = useRef<HTMLElement>(null);
-
-  // Beim Öffnen den Fokus ins Panel setzen, damit die Tastatur dort weitermacht.
-  useEffect(() => {
-    panel.current?.focus({ preventScroll: true });
-  }, []);
-
-  useEffect(() => {
-    const beiTaste = (ereignis: KeyboardEvent) => {
-      if (ereignis.key === 'Escape' && !document.querySelector('dialog[open]')) {
-        onSchliessen();
-      }
-    };
-    document.addEventListener('keydown', beiTaste);
-    return () => document.removeEventListener('keydown', beiTaste);
-  }, [onSchliessen]);
-
+/**
+ * Einzelheiten, Bearbeiten und Rechenwege zur gewählten Zeile. Öffnet mittig als Dialog über der
+ * Seite (Vorlage KITTEN); die Liste bleibt dahinter stehen. Esc oder × schließt.
+ * `data-seitenpanel` bleibt als Merkmal, damit Tests und Sprünge es weiter finden.
+ */
+export function Seitenpanel({ titel, onSchliessen, untertitel, breite, fuss, children }: Eigenschaften) {
   return (
-    <aside
-      ref={panel}
-      tabIndex={-1}
-      aria-label={titel}
-      data-seitenpanel
-      className={`karte seitenpanel${schwebend ? ' seitenpanel--schwebend' : ''}`}
-    >
-      <div className="karte__kopf">
-        <h2 className="karte__titel">{titel}</h2>
-        <button type="button" className="knopf knopf--symbol" aria-label="Schließen" title="Schließen" onClick={onSchliessen}>
-          ×
-        </button>
-      </div>
+    <Dialog titel={titel} untertitel={untertitel} breite={breite} fuss={fuss} onSchliessen={onSchliessen} merkmale={{ 'data-seitenpanel': '' }}>
       {children}
-    </aside>
+    </Dialog>
   );
 }
