@@ -21,7 +21,15 @@ async function oeffneEingang(page: Page, angaben = '&ordner=ein') {
   await oeffneSeite(page, `eingang${angaben}`);
   const dokumente = page.locator('section[aria-label="Dokumente"]');
   await dokumente.waitFor();
+  await quellenOeffnen(page);
   if (angaben.includes('ordner=ein')) await page.locator('[data-ordner-zeile]').waitFor();
+}
+
+/** V3: Bankabruf, Paperless und Ordner stehen im Eingang im Abschnitt „Quellen“ – aufklappen. */
+async function quellenOeffnen(page: Page) {
+  const knopf = page.locator('[data-quellen] .abschnitt__knopf');
+  await knopf.waitFor();
+  if ((await knopf.getAttribute('aria-expanded')) !== 'true') await knopf.click();
 }
 
 async function ohneUeberlauf(page: Page, was: string) {

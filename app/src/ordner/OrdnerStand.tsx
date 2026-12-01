@@ -1,12 +1,12 @@
-// U3 · Beobachteter Ordner (docs/PLAN-SCHRITT-5.md). Nur dieses Arbeitspaket ändert diese Datei.
-// Zeile im Eingang: Stand des beobachteten Ordners (zuletzt nachgesehen, nächster Blick, nicht erreichbar).
-// Sichtbar nur, wenn das Beobachten eingeschaltet ist. Alle Sätze kommen fertig aus dem Kern.
+// U3 · Beobachteter Ordner (docs/PLAN-SCHRITT-5.md). Zeile in den Quellen des Eingangs: Stand des
+// beobachteten Ordners (zuletzt nachgesehen, nächster Blick, nicht erreichbar). Ausgeschaltet steht nur
+// eine leise Zeile mit dem Weg zu den Einstellungen. Alle Sätze kommen fertig aus dem Kern.
+// V3: Der Stand wird in der Zeile „Quellen“ (eingang/Quellen.tsx) gehalten (`useOrdnerStand`).
 import { useEffect, useState } from 'react';
 import { aufrufen, fehlertext, imProgramm } from '../api';
-import { datenGeaendert, useAnsicht } from '../ansicht';
+import { datenGeaendert, useAnsicht, type Geladen } from '../ansicht';
 import { springen } from '../springen';
-import type { OrdnerMeldung } from '../vertrag/ordner';
-import './ordner.css';
+import type { OrdnerAnsicht, OrdnerMeldung } from '../vertrag/ordner';
 
 /** Hat dieser Teil schon Inhalt? Erst auf true setzen, wenn er fertig ist. */
 export const VERFUEGBAR = true;
@@ -14,30 +14,14 @@ export const VERFUEGBAR = true;
 /** So oft holt die Zeile ihren Stand neu, damit „nächster Blick“ nicht veraltet. */
 const NEU_LADEN_MS = 60_000;
 
-export function OrdnerStand() {
-  const { daten, setzen } = useAnsicht('ordner_ansicht');
-  const [beschaeftigt, setBeschaeftigt] = useState(false);
-  const [meldung, setMeldung] = useState<Pick<OrdnerMeldung, 'text' | 'ton'> | null>(null);
-  const aktiv = daten?.aktiv ?? false;
-
-  // Hat das Programm im Hintergrund etwas übernommen, laden alle Ansichten neu (auch die Dokumentliste).
-  useEffect(() => {
-    if (!imProgramm) return;
-    let abmelden: (() => void) | undefined;
-    let beendet = false;
-    void import('@tauri-apps/api/event').then(({ listen }) =>
-      listen('ordner-abgeholt', () => datenGeaendert()).then((weg) => {
-        if (beendet) weg();
-        else abmelden = weg;
-      }),
-    );
-    return () => {
-      beendet = true;
-      abmelden?.();
-    };
-  }, []);
+/** Stand des beobachteten Ordners; lädt sich im Programm jede Minute neu, solange eingeschaltet. */
+export function useOrdnerStand(): Geladen<OrdnerAnsicht> {
+  const geladen = useAnsicht('ordner_ansicht');
+  const { setzen } = geladen;
+  const aktiv = geladen.daten?.aktiv ?? false;
 
   // Der Stand ändert sich auch ohne neue Dateien (letzter Blick, nicht erreichbar).
+  // Neue Dateien aus dem Hintergrund meldet App.tsx allen Ansichten.
   useEffect(() => {
     if (!imProgramm || !aktiv) return;
     const takt = window.setInterval(() => {
@@ -46,7 +30,32 @@ export function OrdnerStand() {
     return () => window.clearInterval(takt);
   }, [aktiv, setzen]);
 
-  if (!daten || !daten.aktiv) return null;
+  return geladen;
+}
+
+const zuDenEinstellungen = () => springen({ seite: 'ki', reiter: 'ordner', id: null });
+
+export function OrdnerStand({ stand }: { stand: Geladen<OrdnerAnsicht> }) {
+  const { daten, setzen } = stand;
+  const [beschaeftigt, setBeschaeftigt] = useState(false);
+  const [meldung, setMeldung] = useState<Pick<OrdnerMeldung, 'text' | 'ton'> | null>(null);
+
+  if (!daten) return null;
+
+  if (!daten.aktiv) {
+    return (
+      <div className="quelle quelle--aus" data-ordner-aus>
+        <span className="quelle__name">Ordner</span>
+        <span className={`pille pille--${daten.ton}`}>{daten.zustand}</span>
+        <span className="quelle__text">{daten.stand}</span>
+        <span className="quelle__knoepfe">
+          <button type="button" className="knopf knopf--klein" onClick={zuDenEinstellungen}>
+            Einrichten →
+          </button>
+        </span>
+      </div>
+    );
+  }
 
   async function nachsehen() {
     setBeschaeftigt(true);
@@ -64,29 +73,27 @@ export function OrdnerStand() {
   }
 
   return (
-    <section className="karte od-eingang" aria-label="Beobachteter Ordner" data-ordner-zeile>
-      <span className="od-eingang__titel">Ordner</span>
+    <section className="quelle" aria-label="Beobachteter Ordner" data-ordner-zeile>
+      <span className="quelle__name">Ordner</span>
       <span className={`pille pille--${daten.ton}`}>{daten.zustand}</span>
-      <span className="od-eingang__text">
+      <span className="quelle__text">
         {daten.stand} {daten.zusammenfassung}
       </span>
-      <button
-        type="button"
-        className="knopf knopf--klein"
-        disabled={beschaeftigt || daten.nur_lesen || !daten.bereit}
-        onClick={() => void nachsehen()}
-      >
-        Jetzt nachsehen
-      </button>
-      <button
-        type="button"
-        className="knopf knopf--klein"
-        onClick={() => springen({ seite: 'ki', reiter: 'ordner', id: null })}
-      >
-        Einstellungen →
-      </button>
+      <span className="quelle__knoepfe">
+        <button
+          type="button"
+          className="knopf knopf--klein"
+          disabled={beschaeftigt || daten.nur_lesen || !daten.bereit}
+          onClick={() => void nachsehen()}
+        >
+          Jetzt nachsehen
+        </button>
+        <button type="button" className="knopf knopf--klein" onClick={zuDenEinstellungen}>
+          Einstellungen →
+        </button>
+      </span>
       {meldung && (
-        <div className={`hinweis hinweis--${meldung.ton} od-eingang__meldung`} role="status">
+        <div className={`hinweis hinweis--${meldung.ton} quelle__meldung`} role="status">
           {meldung.text}
         </div>
       )}

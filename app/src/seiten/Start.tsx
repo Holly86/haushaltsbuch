@@ -1,4 +1,9 @@
+// Start (Vorlage KITTEN): oben die Kennzahl-Kacheln aus dem Kern (der Wert öffnet den Rechenweg),
+// darunter „Was braucht Aufmerksamkeit?“ als kompakte Liste, rechts die Konten knapp.
+// Es stehen nur Kennzahlen da, die der Kern für den Start liefert – keine erfundenen.
 import { useCallback, useState } from 'react';
+import '../aufgaben/aufgaben.css';
+import { Kennzahl } from '../teile/Kennzahl';
 import { Rechenweg } from '../teile/Rechenweg';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import { ZuErledigen } from '../teile/ZuErledigen';
@@ -6,7 +11,7 @@ import type { StartAnsicht } from '../vertrag';
 
 interface Eigenschaften {
   ansicht: StartAnsicht;
-  /** Springt zu Geld › Konten und zeigt dort dieses Konto im Seitenpanel. */
+  /** Springt zu Geld › Konten und zeigt dort dieses Konto im Dialog. */
   onKonto: (kontoId: number) => void;
 }
 
@@ -17,9 +22,12 @@ export function Start({ ansicht, onKonto }: Eigenschaften) {
   const schliessen = useCallback(() => {
     setOffen((bisher) => {
       if (bisher) {
-        // Fokus zurück auf den Knopf, der das Panel geöffnet hat.
+        // Fokus zurück auf den Wert, der den Rechenweg geöffnet hat.
         requestAnimationFrame(() => {
-          document.querySelector<HTMLElement>(`[data-rechenweg-knopf="${CSS.escape(bisher)}"]`)?.focus();
+          document
+            .querySelector<HTMLElement>(`.start__kennzahlen [data-kennzahl="${CSS.escape(bisher)}"]`)
+            ?.closest<HTMLElement>('button')
+            ?.focus();
         });
       }
       return null;
@@ -27,61 +35,51 @@ export function Start({ ansicht, onKonto }: Eigenschaften) {
   }, []);
 
   return (
-    <>
-      <section className="kennzahlen" aria-label="Kennzahlen">
-        {ansicht.kennzahlen.map((kennzahl) => (
-          <div key={kennzahl.schluessel} className="karte kennzahl">
-            <span className="kennzahl__titel">{kennzahl.titel}</span>
-            <span className="kennzahl__wert zahl" data-kennzahl={kennzahl.schluessel}>
-              {kennzahl.betrag.text}
-            </span>
-            {kennzahl.untertitel && <span className="kennzahl__titel">{kennzahl.untertitel}</span>}
-            <button
-              type="button"
-              className="knopf knopf--klein"
-              data-rechenweg-knopf={kennzahl.schluessel}
-              aria-expanded={offen === kennzahl.schluessel}
-              onClick={() => setOffen(kennzahl.schluessel)}
-            >
-              Wie gerechnet?
-            </button>
+    <div className="start">
+      <div className="start__haupt">
+        <section className="kennzahlen start__kennzahlen" aria-label="Kennzahlen">
+          {ansicht.kennzahlen.map((kennzahl) => (
+            <Kennzahl
+              key={kennzahl.schluessel}
+              titel={kennzahl.titel}
+              wert={kennzahl.betrag}
+              schluessel={kennzahl.schluessel}
+              untertitel={kennzahl.untertitel}
+              onRechenweg={() => setOffen(kennzahl.schluessel)}
+            />
+          ))}
+        </section>
+
+        <ZuErledigen />
+      </div>
+
+      <div className="start__seite">
+        <section className="karte start__konten" aria-labelledby="start-konten-titel">
+          <div className="karte__kopf">
+            <h2 id="start-konten-titel" className="karte__titel">
+              Konten
+            </h2>
           </div>
-        ))}
-      </section>
-
-      <div className="spalten">
-        <div className="spalten__breit">
-          <ZuErledigen />
-        </div>
-
-        <div className="spalten__schmal">
-          <section className="karte" aria-label="Konten">
-            <div className="karte__kopf">
-              <h2 className="karte__titel">Konten</h2>
-            </div>
-            {ansicht.konten.length === 0 && (
-              <p className="karte__leer">Noch keine Konten angelegt. Das kommt im nächsten Schritt.</p>
-            )}
-            {ansicht.konten.map((konto) => (
-              <button key={konto.id} type="button" className="kontozeile" onClick={() => onKonto(konto.id)}>
-                <span className={`punkt punkt--${konto.zustand}`} aria-hidden="true" />
-                <span className="kontozeile__text">
-                  <span className="kontozeile__name">{konto.name}</span>
-                  <span className="kontozeile__unter">
-                    {konto.bank} · {konto.aktualitaet}
-                  </span>
+          {ansicht.konten.length === 0 && <p className="karte__leer">Noch keine Konten angelegt.</p>}
+          {ansicht.konten.map((konto) => (
+            <button key={konto.id} type="button" className="kontozeile" onClick={() => onKonto(konto.id)}>
+              <span className={`punkt punkt--${konto.zustand}`} aria-hidden="true" />
+              <span className="kontozeile__text">
+                <span className="kontozeile__name">{konto.name}</span>
+                <span className="kontozeile__unter">
+                  {konto.bank} · {konto.aktualitaet}
                 </span>
-                <span className="kontozeile__stand zahl" data-kennzahl={konto.stand_schluessel}>
-                  {konto.stand.text}
-                </span>
-              </button>
-            ))}
-          </section>
-        </div>
+              </span>
+              <span className="kontozeile__stand zahl" data-kennzahl={konto.stand_schluessel}>
+                {konto.stand.text}
+              </span>
+            </button>
+          ))}
+        </section>
       </div>
 
       {gewaehlt && (
-        <Seitenpanel titel={`${gewaehlt.titel} – wie gerechnet?`} onSchliessen={schliessen} schwebend>
+        <Seitenpanel titel={`${gewaehlt.titel} – wie gerechnet?`} untertitel="Rechenweg" onSchliessen={schliessen}>
           <Rechenweg
             zeilen={gewaehlt.rechenweg}
             ergebnisTitel={gewaehlt.titel}
@@ -90,6 +88,6 @@ export function Start({ ansicht, onKonto }: Eigenschaften) {
           />
         </Seitenpanel>
       )}
-    </>
+    </div>
   );
 }

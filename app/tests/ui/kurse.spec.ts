@@ -11,6 +11,13 @@ async function oeffneMit(page: Page, seite: string, zusatz: string) {
   await page.locator('.datenstand').waitFor();
 }
 
+/** V3: Bankabruf, Paperless und Ordner stehen im Eingang im Abschnitt „Quellen“ – aufklappen. */
+async function quellenOeffnen(page: Page) {
+  const knopf = page.locator('[data-quellen] .abschnitt__knopf');
+  await knopf.waitFor();
+  if ((await knopf.getAttribute('aria-expanded')) !== 'true') await knopf.click();
+}
+
 async function oeffneReisekonto(page: Page, variante: string) {
   await oeffneMit(page, 'konten', `fremdwaehrung=${variante}`);
   await page.getByRole('button', { name: /^Reisekonto US-Dollar/ }).click();
@@ -34,6 +41,7 @@ async function zumTanDialog(page: Page, art: string) {
   await panel.getByLabel('TAN-Verfahren').selectOption({ label: 'SMS-TAN' });
   await panel.getByRole('button', { name: 'Bankzugang speichern' }).click();
   await expect(panel.locator('[data-meldung="gut"]')).toContainText('gespeichert');
+  await page.keyboard.press('Escape');
   await page.getByRole('navigation', { name: 'Bereiche' }).getByRole('button', { name: 'Eingang' }).click();
   await page.locator('[data-bankabruf]').waitFor();
   await page.getByRole('button', { name: 'Umsätze abrufen' }).click();
@@ -78,7 +86,8 @@ test.describe('Bildvergleich Fremdwährung, TAN-Grafik, PSD2-Abruf, Suche', () =
 
   test('start-fremdwaehrung-rechenweg', async ({ page }) => {
     await oeffneMit(page, 'start', 'fremdwaehrung=mit');
-    await page.locator('[data-rechenweg-knopf="auf_allen_konten"]').click();
+    // Der Wert der Kachel ist selbst der Knopf zum Rechenweg.
+  await page.getByRole('button', { name: /^Auf allen Konten: .* – Wie gerechnet\?$/ }).click();
     await page.mouse.move(400, 895);
     await expect(page.locator('[data-seitenpanel]')).toHaveScreenshot('start-fremdwaehrung-rechenweg.png');
   });
@@ -92,6 +101,7 @@ test.describe('Bildvergleich Fremdwährung, TAN-Grafik, PSD2-Abruf, Suche', () =
 
   test('bankabruf-karte-psd2', async ({ page }) => {
     await oeffneMit(page, 'eingang', 'psd2=verbunden');
+    await quellenOeffnen(page);
     await page.locator('[data-abruf-weg="psd2"]').waitFor();
     await page.mouse.move(700, 5);
     await expect(page.locator('[data-bankabruf]')).toHaveScreenshot('bankabruf-karte-psd2.png');
@@ -136,7 +146,8 @@ test('Start und Konten zeigen dieselbe Summe; der Rechenweg nennt Kurs, Datum un
   await page.locator('[data-kennzahl]').first().waitFor();
   const start = await kennzahlen(page);
   expect(start['auf_allen_konten']?.[0]).toBe('8.341,19 €');
-  await page.locator('[data-rechenweg-knopf="auf_allen_konten"]').click();
+  // Der Wert der Kachel ist selbst der Knopf zum Rechenweg.
+  await page.getByRole('button', { name: /^Auf allen Konten: .* – Wie gerechnet\?$/ }).click();
   await expect(page.locator('[data-seitenpanel] .rechenweg')).toContainText(
     'Reisekonto US-Dollar: 250,00 USD × 0,919963 € (Kurs vom 27.11.2026, EZB-Referenzkurs)',
   );
@@ -221,6 +232,7 @@ test('chipTAN mit Flickercode: ehrlicher Satz statt leerem Dialog', async ({ pag
 
 test('PSD2-Konto steht in der Karte „Umsätze abrufen“ und wird dort abgerufen', async ({ page }) => {
   await oeffneMit(page, 'eingang', 'psd2=verbunden');
+  await quellenOeffnen(page);
   const karte = page.locator('[data-bankabruf]');
   const zeile = karte.locator('[data-abruf-weg="psd2"]');
   await expect(zeile).toContainText('über PSD2-Dienst');
@@ -242,7 +254,9 @@ test('PSD2 im Konto eingerichtet: Zeile erscheint im Eingang, noch nicht fertige
   const psd2 = page.locator('[data-psd2]');
   await psd2.getByLabel('Umsätze für dieses Konto über einen PSD2-Dienst abrufen').click();
   await expect(psd2).toHaveAttribute('data-psd2', 'dienst_fehlt');
+  await page.keyboard.press('Escape');
   await page.getByRole('navigation', { name: 'Bereiche' }).getByRole('button', { name: 'Eingang' }).click();
+  await quellenOeffnen(page);
   const zeile = page.locator('[data-bankabruf] [data-abruf-weg="psd2"]');
   await expect(zeile).toContainText('Tagesgeld');
   await expect(zeile).toContainText('Angaben fehlen');

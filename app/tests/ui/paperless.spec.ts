@@ -6,6 +6,13 @@ import { oeffne, oeffneSeite } from './hilfen';
 
 const AUSGEDACHT = 'ausgedachtes-kennzeichen-nur-fuer-den-test';
 
+/** V3: Bankabruf, Paperless und Ordner stehen im Eingang im Abschnitt „Quellen“ – aufklappen. */
+async function quellenOeffnen(page: Page) {
+  const knopf = page.locator('[data-quellen] .abschnitt__knopf');
+  await knopf.waitFor();
+  if ((await knopf.getAttribute('aria-expanded')) !== 'true') await knopf.click();
+}
+
 async function oeffnePaperless(page: Page) {
   await oeffneSeite(page, 'ki&reiter=paperless');
   await page.locator('[data-paperless-zustand]').waitFor();
@@ -79,6 +86,7 @@ test.describe('Bildvergleich Paperless und PSD2', () => {
     await einschalten(page);
     // Ohne neu zu laden in den Eingang wechseln: Die Vorschau merkt sich „eingeschaltet“.
     await page.getByRole('navigation').getByRole('button', { name: /Eingang/ }).click();
+    await quellenOeffnen(page);
     await page.locator('[data-paperless-zeile]').waitFor();
     await page.locator('.dokumente').waitFor();
     await page.mouse.move(700, 895);
@@ -156,6 +164,7 @@ test('Paperless: einschalten, Stand, Token bleibt verborgen, Zeile im Eingang', 
 
   // Im Eingang steht jetzt die Zeile, mit demselben Stand.
   await page.getByRole('navigation').getByRole('button', { name: /Eingang/ }).click();
+  await quellenOeffnen(page);
   const zeile = page.locator('[data-paperless-zeile]');
   await expect(zeile).toContainText('verbunden');
   await expect(zeile).toContainText('Zuletzt erreicht am 30.11.2026');

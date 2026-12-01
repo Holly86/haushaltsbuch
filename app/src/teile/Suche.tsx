@@ -1,14 +1,15 @@
-// P4 · Suche über alles (Strg K) (docs/PLAN-SCHRITT-2.md). Nur P4 ändert diese Datei.
-// Mittiges Fenster; App.tsx öffnet es über „Suchen · Strg K“ und schließt es über onSchliessen.
+// P4 · Suche über alles (Strg K) (docs/PLAN-SCHRITT-2.md).
+// Mittiger Dialog (teile/Dialog: dunkle Titelleiste, roter Strich); App.tsx öffnet ihn über
+// „Suchen · Strg K“ und schließt ihn über onSchliessen.
 // Treffer kommen gruppiert und fertig formuliert aus kern::suche. Tastatur: ↑ ↓ wählen, Enter öffnet, Esc schließt.
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { aufrufen, fehlertext } from '../api';
-import '../besitz/besitz.css';
+import '../aufgaben/aufgaben.css';
 import { springen } from '../springen';
 import type { SuchErgebnis, SuchTreffer } from '../vertrag/besitz';
+import { Dialog } from './Dialog';
 
 export function Suche({ onSchliessen }: { onSchliessen: () => void }) {
-  const fenster = useRef<HTMLDialogElement>(null);
   const feld = useRef<HTMLInputElement>(null);
   const [text, setText] = useState('');
   const [ergebnis, setErgebnis] = useState<SuchErgebnis | null>(null);
@@ -16,9 +17,8 @@ export function Suche({ onSchliessen }: { onSchliessen: () => void }) {
   const [aktiv, setAktiv] = useState(0);
   const listeId = useId();
 
+  // Der Dialog setzt den Fokus beim Öffnen auf sich selbst; danach (Eltern-Effekt) ins Suchfeld.
   useEffect(() => {
-    const element = fenster.current;
-    if (element && !element.open) element.showModal();
     feld.current?.focus();
   }, []);
 
@@ -69,7 +69,17 @@ export function Suche({ onSchliessen }: { onSchliessen: () => void }) {
 
   let nummer = -1;
   return (
-    <dialog ref={fenster} className="suche" aria-label="Suchen" onClose={onSchliessen} data-suche>
+    <Dialog
+      titel="Suchen"
+      untertitel="Buchungen, Belege, Gegenstände, Konten und Seiten"
+      onSchliessen={onSchliessen}
+      merkmale={{ 'data-suche': '' }}
+      fuss={
+        <span className="suche__fuss" aria-hidden="true">
+          ↑ ↓ wählen · Enter öffnen · Esc schließen
+        </span>
+      }
+    >
       <div className="suche__feld">
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
           <circle cx="11" cy="11" r="7" />
@@ -90,9 +100,6 @@ export function Suche({ onSchliessen }: { onSchliessen: () => void }) {
           onChange={(e) => setText(e.target.value)}
           onKeyDown={beiTaste}
         />
-        <button type="button" className="knopf knopf--symbol" aria-label="Schließen" title="Schließen (Esc)" onClick={onSchliessen}>
-          ×
-        </button>
       </div>
       <div className="suche__ergebnis" id={listeId} role="listbox" aria-label="Treffer">
         {fehler && (
@@ -131,9 +138,6 @@ export function Suche({ onSchliessen }: { onSchliessen: () => void }) {
           </div>
         ))}
       </div>
-      <div className="suche__fuss" aria-hidden="true">
-        ↑ ↓ wählen · Enter öffnen · Esc schließen
-      </div>
-    </dialog>
+    </Dialog>
   );
 }

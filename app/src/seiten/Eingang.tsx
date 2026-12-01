@@ -1,12 +1,12 @@
-// AP2 · Eingang (docs/PLAN-SCHRITT-1.md). Nur dieses Arbeitspaket ändert diese Datei.
+// AP2 · Eingang (docs/PLAN-SCHRITT-1.md). V3: oben Ablegen, darunter die Zeile „Quellen“
+// (Bankabruf, Paperless, Ordner; Einzelheiten aufklappbar), dann die Dokumente dicht.
 import { useEffect, useState } from 'react';
 import { idAusAdresse } from '../springen';
 import { datenGeaendert, useAnsicht } from '../ansicht';
 import { aufrufen, fehlertext } from '../api';
 import { dateienWaehlen } from '../eingang/meldungen';
-import { Abruf } from '../bankabruf/Abruf';
-import { OrdnerStand } from '../ordner/OrdnerStand';
-import { PaperlessStand } from '../paperless/PaperlessStand';
+import { Antworten } from '../aufgaben/Antworten';
+import { Quellen } from '../eingang/Quellen';
 import { ImportZuordnung } from '../teile/ImportZuordnung';
 import type { DokumentZeile, EingangRueckfrage } from '../vertrag/eingang';
 import '../eingang/eingang.css';
@@ -69,10 +69,7 @@ export function Eingang() {
         </button>
       </section>
 
-      {/* Schritt 3: Bankabruf (S3) und Paperless (S4); zeigen nichts, solange nicht fertig. */}
-      <Abruf />
-      <PaperlessStand />
-      <OrdnerStand />
+      <Quellen />
 
       {daten && (
         <section className="karte" aria-label="Dokumente">
@@ -142,17 +139,12 @@ function Dokument({ zeile, gesperrt, onAntwort, onErneut, onOriginal }: Dokument
         >
           <p className="rueckfrage__frage">{frage.frage}</p>
           <div className="rueckfrage__antworten">
-            {frage.antworten.map((antwort) => (
-              <button
-                key={antwort.kennung}
-                type="button"
-                className="knopf knopf--klein"
-                disabled={gesperrt}
-                onClick={() => onAntwort(frage, antwort.kennung)}
-              >
-                {antwort.text}
-              </button>
-            ))}
+            <Antworten
+              antworten={frage.antworten}
+              gesperrt={gesperrt}
+              klasse={() => 'knopf knopf--klein'}
+              onAntwort={(kennung) => onAntwort(frage, kennung)}
+            />
           </div>
         </div>
       ))}
