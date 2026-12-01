@@ -521,10 +521,16 @@ fn einheit_im_foto_entscheidet_zwischen_strom_und_gas() {
 #[test]
 fn einheit_passt_zu_keinem_zaehler_rueckfrage() {
     let t = haushalt();
-    let v = ablegen(&t.h, &jpeg(None, 17), "00812,345 m³", datetime!(2026-11-30 18:00 UTC));
+    let v = ablegen(
+        &t.h,
+        &jpeg(None, 17),
+        "00812,345 m³",
+        datetime!(2026-11-30 18:00 UTC),
+    );
     let a = rueckfrage(&t.h, v.dokument_id).expect("Rückfrage");
     assert!(
-        a.text.contains("Die Einheit im Foto (m³) passt zu keinem eingetragenen Zähler."),
+        a.text
+            .contains("Die Einheit im Foto (m³) passt zu keinem eingetragenen Zähler."),
         "{}",
         a.text
     );
