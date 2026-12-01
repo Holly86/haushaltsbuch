@@ -91,6 +91,7 @@ pub fn aufgaben_aktualisieren(h: &Haushalt, heute: Tag) -> Ergebnis<()> {
     crate::steuermappe::aufgaben_aktualisieren(h, heute)?;
     crate::paperless::aufgaben_aktualisieren(h, heute)?;
     crate::psd2::aufgaben_aktualisieren(h, heute)?;
+    crate::nebenkosten::aufgaben_aktualisieren(h, heute)?;
     Ok(())
 }
 
@@ -271,6 +272,7 @@ fn etikett(a: &Aufgabe) -> (&'static str, &'static str) {
         "bankabruf.saldo" => ("Kontostand", "neutral"),
         "paperless.nicht_erreichbar" => ("Paperless", "neutral"),
         "psd2.zustimmung_ablauf" => ("Bankzugang", "neutral"),
+        "nebenkosten.einwand" => ("Einwand", "neutral"),
         _ if !a.antworten.is_empty() => ("Rückfrage", "info"),
         _ => ("Hinweis", "neutral"),
     };
@@ -332,6 +334,12 @@ fn sprung(a: &Aufgabe) -> Option<Sprung> {
                 "Fall ansehen",
                 "steuern",
                 Some("steuermappe"),
+                Some(b.id),
+            )),
+            "nebenkosten" => Some(ziel(
+                "Abrechnung ansehen",
+                "besitz",
+                Some("nebenkosten"),
                 Some(b.id),
             )),
             "steuermappe" => Some(ziel(

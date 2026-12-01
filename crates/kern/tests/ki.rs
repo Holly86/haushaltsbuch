@@ -97,6 +97,21 @@ fn ki_einschalten(h: &Haushalt) {
     }
 }
 
+/// Für Tests der Dokumentart: Die Folge-Aktionen zu Belegen (Kauf, Bargeld, Zahlung, Betrieb)
+/// fragen sonst nach dem Ablegen ein weiteres Mal bei der KI nach.
+fn nur_dokumentart(h: &Haushalt) {
+    for aktion in [
+        "kauf_anlegen",
+        "zahlung_verknuepfen",
+        "bargeld",
+        "garantieschein",
+        "betriebsausgabe",
+        "forderung",
+    ] {
+        ki::schwellen::schwelle_setzen(h, aktion, "aus", 0).unwrap();
+    }
+}
+
 fn dokument(zeilen: &[&str]) -> Vec<u8> {
     pdf::einfaches_pdf(&zeilen.iter().map(|z| z.to_string()).collect::<Vec<_>>())
 }
@@ -277,6 +292,7 @@ fn gleicher_inhalt_wird_nur_einmal_bezahlt() {
 fn vor_dem_senden_wird_geschwaerzt_und_nachgeprueft() {
     let (_o, h) = beispielhaushalt();
     ki_einschalten(&h);
+    nur_dokumentart(&h);
     ki::einstellung_setzen(&h, "ki.anschrift", "Musterweg 12\n12345 Beispielstadt").unwrap();
     ki::einstellung_setzen(&h, "ki.schwaerzen_begriffe", "Kundennummer 4711").unwrap();
     let attrappe = Attrappe::mit(&[r#"{"art":"rechnung","sicherheit":96,"betrag":"129,90"}"#]);
@@ -383,6 +399,7 @@ fn schwaerzen_misslingt_nicht_verarbeiten_legt_nur_ab() {
 fn schwaerzen_misslingt_trotzdem_senden_wird_vermerkt() {
     let (_o, h) = beispielhaushalt();
     ki_einschalten(&h);
+    nur_dokumentart(&h);
     ki::einstellung_setzen(&h, "ki.schwaerzen_fallback", "ungeschwaerzt").unwrap();
     let attrappe = Attrappe::mit(&[r#"{"art":"rechnung","sicherheit":95,"betrag":"49,00"}"#]);
     let v = mit(&attrappe, || {
@@ -505,6 +522,7 @@ fn ausfall_des_anbieters_wird_rueckfrage_ohne_kosten() {
 fn fall_4_unsicheres_dokument_wird_rueckfrage_und_laeuft_nach_der_antwort_weiter() {
     let (_o, h) = leerer_haushalt();
     ki_einschalten(&h);
+    nur_dokumentart(&h);
     // Die KI ist unsicher (60 %): unter der Schwelle von 90 %.
     let attrappe = Attrappe::mit(&[r#"{"art":"kassenbon","sicherheit":60,"betrag":"899,00"}"#]);
     let v = mit(&attrappe, || {
@@ -542,6 +560,7 @@ fn fall_4_unsicheres_dokument_wird_rueckfrage_und_laeuft_nach_der_antwort_weiter
 fn fall_4_sicheres_dokument_laeuft_von_selbst_gegenpruefung_bremst() {
     let (_o, h) = leerer_haushalt();
     ki_einschalten(&h);
+    nur_dokumentart(&h);
     let attrappe = Attrappe::mit(&[
         r#"{"art":"rechnung","sicherheit":96,"betrag":"899,00","datum":"2026-11-12"}"#,
         // Zweites Dokument: hohe Selbsteinschätzung, aber der Betrag steht gar nicht im Text.

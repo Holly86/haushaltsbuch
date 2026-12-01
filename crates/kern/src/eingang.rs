@@ -448,6 +448,24 @@ fn lesen(h: &Haushalt, d: &Dokument) -> Ergebnis<(String, Gelesen)> {
         ));
     }
     let als_auszug = gewaehlt == Some("kontoauszug");
+    // E-Rechnung (XRechnung, ZUGFeRD/Factur-X): strukturierte Angaben gehen vor dem Text (S4).
+    if !als_auszug && let Some(r) = crate::paperless::erechnung_lesen(&d.inhalt) {
+        if d.text.as_deref().is_none_or(|t| t.trim().is_empty()) {
+            // Strukturierte Angaben zuerst, dahinter der Text des PDFs (falls lesbar).
+            let mut text = r.als_text();
+            if pdf::ist_pdf(&d.inhalt)
+                && let Ok(seiten) = pdf::lesen(&d.inhalt)
+            {
+                text.push_str("\n\n");
+                text.push_str(&pdf::als_text(&seiten));
+            }
+            h.conn.execute(
+                "UPDATE dokument SET text = ?2 WHERE id = ?1",
+                params![d.id, text],
+            )?;
+        }
+        return Ok(("rechnung".into(), Gelesen::Abgelegt(r.satz())));
+    }
     if pdf::ist_pdf(&d.inhalt) {
         let seiten = match pdf::lesen(&d.inhalt) {
             Ok(s) => s,

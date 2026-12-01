@@ -1054,3 +1054,16 @@ fn e_rechnung_aus_paperless_bringt_ihre_angaben_als_text_mit() {
     assert!(da[1].3.contains("Rechnungsnummer: RE-2026-1147"));
     assert!(da[1].3.contains("IBAN: DE00123456789012345678"));
 }
+
+#[test]
+fn xrechnung_im_eingang_wird_als_rechnung_abgelegt() {
+    let ordner = tempfile::tempdir().unwrap();
+    let h = kern::beispiel::anlegen(&ordner.path().join("b.hhb")).unwrap();
+    let v = eingang::aufnehmen(&h, XRECHNUNG_UBL.as_bytes(), "rechnung.xml").unwrap();
+    assert_eq!(v.art, "rechnung");
+    assert!(
+        v.text.contains("E-Rechnung von Malerbetrieb Beispiel"),
+        "{}",
+        v.text
+    );
+}
