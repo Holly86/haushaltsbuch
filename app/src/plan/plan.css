@@ -500,3 +500,158 @@
   color: var(--text-leise);
   border-top: 1px solid var(--rand-innen);
 }
+
+/* ---------- V4 · Monat und Person in der Kopfleiste (plan/MonatImKopf.tsx) ---------- */
+
+.kopf-kontext {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.kopf-kontext-seite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.monat-wahl {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.monat-wahl .knopf.monat-wahl__pfeil {
+  min-height: 32px;
+  height: 32px;
+  width: 32px;
+  padding: 0;
+  font-size: 16px;
+  justify-content: center;
+}
+
+.monat-wahl__name {
+  min-width: 120px;
+  padding: 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.monat-wahl .auswahl,
+.kopf-kontext .auswahl,
+.kopf-kontext-seite .auswahl {
+  height: 32px;
+  font-size: 13px;
+}
+
+/* ---------- V4 · Monatsblatt: Kacheln oben, Gruppen als aufklappbare Abschnitte ---------- */
+
+.blatt-oben {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.blatt-oben > .kennzahl {
+  flex: 0 1 260px;
+  padding: 12px 16px;
+}
+
+.blatt-oben__aktionen {
+  margin-left: auto;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.blatt-gruppen {
+  min-width: 860px;
+}
+
+.blatt-gruppen .blatt {
+  min-width: 0;
+  table-layout: fixed;
+}
+
+.blatt__spalte-konto {
+  width: 22%;
+}
+
+.blatt__spalte-faellig {
+  width: 78px;
+}
+
+.blatt__spalte-betrag {
+  width: 104px;
+}
+
+.blatt__spalte-stand {
+  width: 196px;
+}
+
+.blatt--kopf thead th {
+  background: var(--flaeche-tabellenkopf);
+  font-weight: 600;
+  color: var(--text-mittel);
+  padding-top: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rand);
+}
+
+/* Die Spaltenköpfe jeder Gruppe gibt es nur für Vorleseprogramme; sichtbar ist der eine Kopf oben. */
+.blatt-gruppen .blatt--gruppe thead th {
+  padding: 0;
+  height: 0;
+  border: 0;
+  font-size: 0;
+  line-height: 0;
+}
+
+.blatt-gruppen .blatt th,
+.blatt-gruppen .blatt td {
+  padding-top: 6px;
+  padding-bottom: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.blatt-gruppen .blatt td:first-child,
+.blatt-gruppen .blatt td:nth-child(2) {
+  white-space: nowrap;
+}
+
+.blatt-gruppen > .abschnitt {
+  border-bottom: 1px solid var(--rand-innen);
+}
+
+.blatt-gruppen > .abschnitt:last-child {
+  border-bottom: 0;
+}
+
+.blatt-gruppen .abschnitt__knopf {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.blatt-gruppen .abschnitt--auf > .abschnitt__kopf {
+  background: var(--flaeche-leise);
+}
+
+.blatt-gruppen .blatt tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.blatt-gruppe__summe {
+  font-weight: 600;
+}
+
+.blatt__mehr td {
+  padding-top: 4px;
+  padding-bottom: 6px;
+  font-size: 12px;
+}

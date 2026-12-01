@@ -1,5 +1,8 @@
+import type { ReactNode } from 'react';
+import { Hilfe } from '../teile/Hilfe';
+import { SortKopf, useSortierung } from '../teile/Sortieren';
 import type { Kennzahl } from '../vertrag';
-import type { BuchungenAnsicht } from '../vertrag/buchungen';
+import type { BuchungenAnsicht, BuchungZeile } from '../vertrag/buchungen';
 
 interface Eigenschaften {
   ansicht: BuchungenAnsicht;
@@ -7,42 +10,26 @@ interface Eigenschaften {
   onWahl: (id: number) => void;
   onRechenweg: (kennzahl: Kennzahl) => void;
   onSeite: (seite: number) => void;
+  /** Knöpfe rechts in der Summenzeile (z. B. „Filter ▾“). */
+  aktionen?: ReactNode;
+  /** Steht zwischen Summenzeile und Tabelle (z. B. die aufgeklappten Filter). */
+  zusatz?: ReactNode;
 }
 
-/** Tabelle der Buchungen mit Summenzeile und Blättern. Alle Texte kommen fertig aus dem Kern. */
-export function Buchungsliste({ ansicht, gewaehlt, onWahl, onRechenweg, onSeite }: Eigenschaften) {
+/** „30.11.“ → „11-30“, damit innerhalb eines Monats nach Tag sortiert wird. */
+const tagWert = (z: BuchungZeile) => z.datum.split('.').slice(0, 2).reverse().join('-');
+
+/** Tabelle der Buchungen mit Summenzeile oben und Blättern. Alle Texte kommen fertig aus dem Kern. */
+export function Buchungsliste({ ansicht, gewaehlt, onWahl, onRechenweg, onSeite, aktionen, zusatz }: Eigenschaften) {
+  const { sortiert, sortierung, waehlen } = useSortierung(ansicht.zeilen, {
+    datum: tagWert,
+    name: (z) => z.name,
+    kategorie: (z) => z.kategorie.text,
+    konto: (z) => z.konto,
+    betrag: (z) => z.betrag.cent,
+  });
   return (
-    <div className="tabelle bu-tabelle">
-      <div className="tabelle__kopf" aria-hidden="true">
-        <span>Datum</span>
-        <span>Gegenpartei · Verwendungszweck</span>
-        <span>Kategorie</span>
-        <span>Konto</span>
-        <span className="rechts">Betrag</span>
-      </div>
-      {ansicht.zeilen.length === 0 && <p className="karte__leer">{ansicht.leer_text}</p>}
-      {ansicht.zeilen.map((z) => (
-        <button
-          key={z.id}
-          type="button"
-          className="tabellenzeile"
-          data-buchung-zeile={z.id}
-          aria-expanded={z.id === gewaehlt}
-          onClick={() => onWahl(z.id)}
-        >
-          <span className="zahl bu-datum">{z.datum}</span>
-          <span>
-            <span className="tabellenzeile__name">{z.name}</span>
-            {z.zweck && <span className="bu-zweck">{z.zweck}</span>}
-          </span>
-          <span className={`pille bu-pille bu-pille--${z.kategorie.art}`}>{z.kategorie.text}</span>
-          <span>
-            <span className="bu-konto">{z.konto}</span>
-            <span className="tabellenzeile__unter">{z.stufe}</span>
-          </span>
-          <span className={`zahl rechts fett${z.eingang ? ' bu-eingang' : ''}`}>{z.betrag.text}</span>
-        </button>
-      ))}
+    <>
       <div className="bu-fuss">
         <span>{ansicht.anzahl_text}</span>
         <span aria-hidden="true">·</span>
@@ -71,8 +58,60 @@ export function Buchungsliste({ ansicht, gewaehlt, onWahl, onRechenweg, onSeite 
             {ansicht.ausgaben.betrag.text}
           </button>
         </span>
-        <span aria-hidden="true">·</span>
-        <span>{ansicht.hinweis_umbuchungen}</span>
+        <Hilfe titel="Einnahmen und Ausgaben">{ansicht.hinweis_umbuchungen}</Hilfe>
+        {aktionen && (
+          <span className="bu-fuss__aktionen">
+            <span className="karte__hinweis">Zeile anklicken öffnet die Buchung</span>
+            {aktionen}
+          </span>
+        )}
+      </div>
+      {zusatz}
+      <div className="schiebekasten">
+        <div className="tabelle bu-tabelle">
+          <div className="tabelle__kopf">
+            <SortKopf spalte="datum" sortierung={sortierung} onWahl={waehlen}>
+              Datum
+            </SortKopf>
+            <SortKopf spalte="name" sortierung={sortierung} onWahl={waehlen}>
+              Gegenpartei · Verwendungszweck
+            </SortKopf>
+            <SortKopf spalte="kategorie" sortierung={sortierung} onWahl={waehlen}>
+              Kategorie
+            </SortKopf>
+            <SortKopf spalte="konto" sortierung={sortierung} onWahl={waehlen}>
+              Konto
+            </SortKopf>
+            <SortKopf spalte="betrag" sortierung={sortierung} onWahl={waehlen} rechts>
+              Betrag
+            </SortKopf>
+          </div>
+          {ansicht.zeilen.length === 0 && <p className="karte__leer">{ansicht.leer_text}</p>}
+          {sortiert.map((z) => (
+            <button
+              key={z.id}
+              type="button"
+              className="tabellenzeile"
+              data-buchung-zeile={z.id}
+              aria-expanded={z.id === gewaehlt}
+              onClick={() => onWahl(z.id)}
+            >
+              <span className="zahl bu-datum">{z.datum}</span>
+              <span className="bu-text">
+                <span className="tabellenzeile__name">{z.name}</span>
+                {z.zweck && <span className="bu-zweck">{z.zweck}</span>}
+              </span>
+              <span className={`pille bu-pille bu-pille--${z.kategorie.art}`} title={z.kategorie.text}>
+                {z.kategorie.text}
+              </span>
+              <span className="bu-konto-zelle">
+                <span className="bu-konto">{z.konto}</span>
+                <span className="tabellenzeile__unter">{z.stufe}</span>
+              </span>
+              <span className={`zahl rechts fett${z.eingang ? ' bu-eingang' : ''}`}>{z.betrag.text}</span>
+            </button>
+          ))}
+        </div>
       </div>
       {ansicht.seiten > 1 && (
         <nav className="bu-seiten" aria-label="Seiten">
@@ -95,6 +134,6 @@ export function Buchungsliste({ ansicht, gewaehlt, onWahl, onRechenweg, onSeite 
           </button>
         </nav>
       )}
-    </div>
+    </>
   );
 }

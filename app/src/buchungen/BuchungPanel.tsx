@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { datenGeaendert } from '../ansicht';
 import { aufrufen, fehlertext } from '../api';
+import { springen } from '../springen';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { Aenderung, BuchungDetail, TeilWunsch } from '../vertrag/buchungen';
 import { useLaden } from './laden';
@@ -20,7 +21,10 @@ interface TeilFeld {
 
 const LEERER_TEIL: TeilFeld = { wert: '', kategorie: '', person: '' };
 
-/** Seitenpanel einer Buchung: ansehen und ändern (Kategorie, Aufteilen, Notiz, Umbuchung). Die Liste bleibt sichtbar. */
+/**
+ * Buchung im Dialog: ansehen und ändern (Kategorie mit „künftig immer so“ = Regel, Aufteilen, Notiz, Umbuchung).
+ * Die Knöpfe stehen in der Fußleiste; beim Bearbeiten ist „Speichern“ der eine Hauptknopf.
+ */
 export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
   const { daten: geladen, fehler: ladefehler, setzen } = useLaden('buchung_detail', { id });
   const [modus, setModus] = useState<Modus>('ansehen');
@@ -35,6 +39,7 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
   const [teile, setTeile] = useState<TeilFeld[]>([LEERER_TEIL, LEERER_TEIL]);
 
   const d = geladen;
+  const formId = useId();
 
   function oeffnen(neu: Modus) {
     if (!d) return;
@@ -98,8 +103,37 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
   const teilAendern = (nummer: number, teil: Partial<TeilFeld>) =>
     setTeile((alt) => alt.map((t, i) => (i === nummer ? { ...t, ...teil } : t)));
 
+  const abbrechen = (
+    <button type="button" className="knopf" onClick={() => setModus('ansehen')}>
+      Abbrechen
+    </button>
+  );
+  const fuss = !d ? undefined : modus === 'ansehen' ? (
+    <>
+      {d.umbuchung === null && (
+        <button type="button" className="knopf" onClick={() => oeffnen('aufteilen')}>
+          {d.aufgeteilt ? 'Neu aufteilen' : 'Aufteilen'}
+        </button>
+      )}
+      {!d.aufgeteilt && (
+        <button type="button" className="knopf knopf--dunkel" onClick={() => oeffnen('kategorie')}>
+          Kategorie ändern
+        </button>
+      )}
+    </>
+  ) : modus === 'umbuchung' ? (
+    abbrechen
+  ) : (
+    <>
+      {abbrechen}
+      <button type="submit" form={formId} className="knopf knopf--haupt" disabled={beschaeftigt}>
+        Speichern
+      </button>
+    </>
+  );
+
   return (
-    <Seitenpanel titel={d?.titel ?? 'Buchung'} onSchliessen={onSchliessen}>
+    <Seitenpanel titel={d?.titel ?? 'Buchung'} onSchliessen={onSchliessen} fuss={fuss}>
       {ladefehler && (
         <div className="hinweis hinweis--fehler bu-meldung" role="alert">
           {ladefehler}
@@ -229,23 +263,11 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
                 </button>
               </div>
 
-              <div className="knopfreihe">
-                {!d.aufgeteilt && (
-                  <button type="button" className="knopf knopf--dunkel" onClick={() => oeffnen('kategorie')}>
-                    Kategorie ändern
-                  </button>
-                )}
-                {d.umbuchung === null && (
-                  <button type="button" className="knopf" onClick={() => oeffnen('aufteilen')}>
-                    {d.aufgeteilt ? 'Neu aufteilen' : 'Aufteilen'}
-                  </button>
-                )}
-              </div>
             </>
           )}
 
           {modus === 'kategorie' && (
-            <form className="bu-formular" onSubmit={kategorieSpeichern} aria-label="Kategorie ändern">
+            <form id={formId} className="bu-formular" onSubmit={kategorieSpeichern} aria-label="Kategorie ändern">
               <label className="bu-filter__feld">
                 Kategorie
                 <select className="auswahl" value={kategorie} onChange={(e) => setKategorie(e.target.value)} autoFocus>
@@ -266,24 +288,31 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
                   </span>
                 </label>
               )}
+              <div>
+                <button
+                  type="button"
+                  className="knopf knopf--klein"
+                  onClick={() => springen({ seite: 'einstellungen', reiter: 'kategorien-und-regeln', id: null })}
+                >
+                  Regeln ansehen →
+                </button>
+              </div>
               <Formularfehler text={fehler} />
-              <Knoepfe beschaeftigt={beschaeftigt} onAbbrechen={() => setModus('ansehen')} />
             </form>
           )}
 
           {modus === 'notiz' && (
-            <form className="bu-formular" onSubmit={notizSpeichern} aria-label="Notiz ändern">
+            <form id={formId} className="bu-formular" onSubmit={notizSpeichern} aria-label="Notiz ändern">
               <label className="bu-filter__feld">
                 Notiz
                 <textarea className="eingabe" value={notiz} onChange={(e) => setNotiz(e.target.value)} autoFocus />
               </label>
               <Formularfehler text={fehler} />
-              <Knoepfe beschaeftigt={beschaeftigt} onAbbrechen={() => setModus('ansehen')} />
             </form>
           )}
 
           {modus === 'aufteilen' && (
-            <form className="bu-formular" onSubmit={aufteilenSpeichern} aria-label="Aufteilen">
+            <form id={formId} className="bu-formular" onSubmit={aufteilenSpeichern} aria-label="Aufteilen">
               <fieldset className="bu-art">
                 <legend>Aufteilen nach</legend>
                 <label className="bu-haken">
@@ -362,7 +391,6 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
                   : 'Die Prozente müssen zusammen 100 ergeben. Rest-Cent verteilt das Programm.'}
               </p>
               <Formularfehler text={fehler} />
-              <Knoepfe beschaeftigt={beschaeftigt} onAbbrechen={() => setModus('ansehen')} />
             </form>
           )}
 
@@ -385,11 +413,6 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
                 </button>
               ))}
               <Formularfehler text={fehler} />
-              <div className="reihe">
-                <button type="button" className="knopf" onClick={() => setModus('ansehen')}>
-                  Abbrechen
-                </button>
-              </div>
             </div>
           )}
         </>
@@ -403,19 +426,6 @@ function Formularfehler({ text }: { text: string | null }) {
   return (
     <div className="hinweis hinweis--fehler" role="alert">
       {text}
-    </div>
-  );
-}
-
-function Knoepfe({ beschaeftigt, onAbbrechen }: { beschaeftigt: boolean; onAbbrechen: () => void }) {
-  return (
-    <div className="reihe">
-      <button type="submit" className="knopf knopf--dunkel" disabled={beschaeftigt}>
-        Speichern
-      </button>
-      <button type="button" className="knopf" onClick={onAbbrechen}>
-        Abbrechen
-      </button>
     </div>
   );
 }
