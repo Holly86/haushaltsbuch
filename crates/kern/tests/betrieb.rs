@@ -1394,3 +1394,74 @@ fn beispielhaushalt_zwei_betriebe_mit_stimmigen_zahlen() {
             .is_empty()
     );
 }
+
+#[test]
+fn kreditrate_zins_kommt_aus_dem_tilgungsplan_des_verknuepften_kredits() {
+    use kern::vertraege::{self, NeuerVertrag, PlanWahl};
+    let t = haushalt();
+    let konto = betriebskonto(&t.h, "Geschäftskonto", 500_000);
+    let bid = betrieb(&t.h, "Grafikdesign", vec![konto]);
+    let kredit = vertraege::anlegen(
+        &t.h,
+        &NeuerVertrag {
+            darlehen: Some(Cent::new(1_000_000)),
+            zins: 6000,
+            plan: PlanWahl::Keiner,
+            ..NeuerVertrag::einfach(
+                vertraege::Art::Kredit,
+                "Betriebskredit",
+                konto,
+                Cent::new(50_000),
+                kern::plan::Rhythmus::Monatlich,
+                date!(2026 - 11 - 01),
+            )
+        },
+        HEUTE,
+    )
+    .unwrap();
+    let b = betrieb::laden(&t.h, bid).unwrap();
+    betrieb::speichern(
+        &t.h,
+        &BetriebEingabe {
+            id: Some(bid),
+            name: b.name.clone(),
+            person_id: b.person_id,
+            konten: vec![konto],
+            kredit_vertrag_id: Some(kredit),
+            ..BetriebEingabe::default()
+        },
+    )
+    .unwrap();
+    let plan = vertraege::laden(&t.h, kredit)
+        .unwrap()
+        .tilgungsplan()
+        .unwrap()
+        .unwrap();
+    assert!(plan[0].zins > Cent::NULL);
+    let rate = buchen(
+        &t.h,
+        konto,
+        date!(2026 - 11 - 02),
+        -50_000,
+        "Bank Erfunden",
+        None,
+    );
+    let id = journal::posten_speichern(
+        &t.h,
+        &PostenEingabe {
+            betrieb_id: bid,
+            umsatz_id: Some(rate),
+            art: "kreditrate".into(),
+            ..PostenEingabe::default()
+        },
+    )
+    .unwrap();
+    let p = journal::posten_laden(&t.h, id).unwrap();
+    assert_eq!(p.zins, plan[0].zins);
+    assert_eq!(
+        euer(&t.h, bid, 2026).summe(journal::SCHULDZINSEN),
+        plan[0].zins
+    );
+    // Die Tilgung (Rate − Zins) ändert den Gewinn nicht.
+    assert_eq!(euer(&t.h, bid, 2026).ausgaben, plan[0].zins);
+}
