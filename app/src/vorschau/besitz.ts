@@ -22,7 +22,7 @@ interface IndexEintrag {
   treffer: SuchTreffer;
 }
 
-const GRUPPEN = ['Seiten', 'Buchungen', 'Gegenstände', 'Dokumente', 'Konten', 'Zähler'];
+const GRUPPEN = ['Seiten', 'Buchungen', 'Gegenstände', 'Dokumente', 'Verträge', 'Konten', 'Zähler'];
 const JE_GRUPPE = 6;
 const PLATZHALTER_MANGEL = '[Bitte den Mangel genau beschreiben: was, seit wann, wie oft]';
 

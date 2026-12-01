@@ -22961,7 +22961,7 @@
       },
       {
         "abweichend": false,
-        "angeschlossen": false,
+        "angeschlossen": true,
         "auffaellig": false,
         "automatisch": 0,
         "einstellung": "automatisch ab 90 %",
@@ -22974,7 +22974,7 @@
       },
       {
         "abweichend": false,
-        "angeschlossen": false,
+        "angeschlossen": true,
         "auffaellig": false,
         "automatisch": 0,
         "einstellung": "automatisch ab 90 %",
@@ -22987,7 +22987,7 @@
       },
       {
         "abweichend": false,
-        "angeschlossen": false,
+        "angeschlossen": true,
         "auffaellig": false,
         "automatisch": 0,
         "einstellung": "automatisch ab 90 %",
@@ -23000,7 +23000,7 @@
       },
       {
         "abweichend": false,
-        "angeschlossen": false,
+        "angeschlossen": true,
         "auffaellig": false,
         "automatisch": 0,
         "einstellung": "automatisch ab 90 %",
@@ -23013,7 +23013,7 @@
       },
       {
         "abweichend": false,
-        "angeschlossen": false,
+        "angeschlossen": true,
         "auffaellig": false,
         "automatisch": 0,
         "einstellung": "automatisch ab 95 %",
@@ -23026,7 +23026,7 @@
       },
       {
         "abweichend": false,
-        "angeschlossen": false,
+        "angeschlossen": true,
         "auffaellig": false,
         "automatisch": 0,
         "einstellung": "automatisch ab 95 %",
@@ -23039,7 +23039,7 @@
       },
       {
         "abweichend": false,
-        "angeschlossen": false,
+        "angeschlossen": true,
         "auffaellig": false,
         "automatisch": 0,
         "einstellung": "immer fragen",
@@ -23335,6 +23335,11 @@
       "text": "Scans und Fotos werden auf diesem PC mit der Texterkennung von Windows gelesen (Deutsch).",
       "verfuegbar": true
     },
+    "vorbereiten": {
+      "anzahl": 1,
+      "moeglich": false,
+      "text": "Offen: 1 Nebenkostenabrechnung mit unbekannten Posten. Die KI ist aus – das bleibt als Rückfrage, nichts geht verloren."
+    },
     "voreinstellungen": [
       {
         "gewaehlt": false,
@@ -23362,6 +23367,11 @@
     "original": "Abbuchung von DE00.2505.0180.0000.1111.01",
     "sicher": false,
     "text": "Achtung: Die Nachprüfung findet noch eigene Angaben in anderer Schreibweise. So ein Text gilt als nicht sicher geschwärzt."
+  },
+  "ki_vorbereitet": {
+    "saetze": [],
+    "text": "Die KI ist aus. Alles Offene bleibt als Rückfrage in „Zu erledigen“.",
+    "ton": "info"
   },
   "konten": {
     "konten": [
@@ -23932,6 +23942,766 @@
       }
     ]
   },
+  "nebenkosten": {
+    "details": {
+      "1": {
+        "angaben": [
+          {
+            "name": "Abrechnung von",
+            "wert": "Musterwohnen GmbH"
+          },
+          {
+            "name": "Zeitraum",
+            "wert": "01.01.2025 – 31.12.2025"
+          },
+          {
+            "name": "Angekommen",
+            "wert": "20.10.2026"
+          },
+          {
+            "name": "Wohnung",
+            "wert": "Lindenallee 5, 2. OG links"
+          },
+          {
+            "name": "Wohnfläche",
+            "wert": "72,50 m² von 870,00 m²"
+          }
+        ],
+        "arten": [
+          {
+            "text": "– unbekannt –",
+            "wert": ""
+          },
+          {
+            "text": "Verwaltungskosten (nicht umlagefähig)",
+            "wert": "verwaltung"
+          },
+          {
+            "text": "Instandhaltungsrücklage (nicht umlagefähig)",
+            "wert": "ruecklage"
+          },
+          {
+            "text": "Kosten für Leerstand (nicht umlagefähig)",
+            "wert": "leerstand"
+          },
+          {
+            "text": "Bank- und Kontogebühren (nicht umlagefähig)",
+            "wert": "bankgebuehren"
+          },
+          {
+            "text": "Instandhaltung und Reparaturen (nicht umlagefähig)",
+            "wert": "instandhaltung"
+          },
+          {
+            "text": "Kabel-TV und Breitbandanschluss (bis 30.06.2024)",
+            "wert": "kabel_tv"
+          },
+          {
+            "text": "Gemeinschaftsantenne",
+            "wert": "antenne"
+          },
+          {
+            "text": "Sach- und Haftpflichtversicherung",
+            "wert": "versicherung"
+          },
+          {
+            "text": "Heizung und Warmwasser",
+            "wert": "heizung"
+          },
+          {
+            "text": "Wasser und Abwasser",
+            "wert": "wasser"
+          },
+          {
+            "text": "Grundsteuer",
+            "wert": "grundsteuer"
+          },
+          {
+            "text": "Aufzug",
+            "wert": "aufzug"
+          },
+          {
+            "text": "Straßenreinigung und Winterdienst",
+            "wert": "strassenreinigung"
+          },
+          {
+            "text": "Müllbeseitigung",
+            "wert": "muell"
+          },
+          {
+            "text": "Gebäudereinigung",
+            "wert": "gebaeudereinigung"
+          },
+          {
+            "text": "Gartenpflege",
+            "wert": "gartenpflege"
+          },
+          {
+            "text": "Beleuchtung (Allgemeinstrom)",
+            "wert": "beleuchtung"
+          },
+          {
+            "text": "Schornsteinreinigung",
+            "wert": "schornstein"
+          },
+          {
+            "text": "Hauswart",
+            "wert": "hauswart"
+          },
+          {
+            "text": "Einrichtungen für die Wäschepflege",
+            "wert": "waschraum"
+          },
+          {
+            "text": "Sonstige Betriebskosten",
+            "wert": "sonstige"
+          }
+        ],
+        "dokument_id": null,
+        "eingabe": {
+          "bis": "31.12.2025",
+          "ergebnis": "152,50",
+          "ergebnis_art": "nachzahlung",
+          "flaeche": "72,50",
+          "gesamtflaeche": "870",
+          "id": 1,
+          "kosten": "1.892,50",
+          "notiz": "",
+          "objekt": "Lindenallee 5, 2. OG links",
+          "posten": [
+            {
+              "anteil": "174,00",
+              "art": "grundsteuer",
+              "bezeichnung": "Grundsteuer",
+              "gesamt": "2.088,00",
+              "id": 1,
+              "schluessel": "Wohnfläche"
+            },
+            {
+              "anteil": "261,00",
+              "art": "wasser",
+              "bezeichnung": "Wasser und Abwasser",
+              "gesamt": "3.132,00",
+              "id": 2,
+              "schluessel": "Wohnfläche"
+            },
+            {
+              "anteil": "116,00",
+              "art": "muell",
+              "bezeichnung": "Müllabfuhr",
+              "gesamt": "1.392,00",
+              "id": 3,
+              "schluessel": "Wohnfläche"
+            },
+            {
+              "anteil": "145,00",
+              "art": "gebaeudereinigung",
+              "bezeichnung": "Treppenhausreinigung",
+              "gesamt": "1.740,00",
+              "id": 4,
+              "schluessel": "Wohnfläche"
+            },
+            {
+              "anteil": "232,00",
+              "art": "gartenpflege",
+              "bezeichnung": "Gartenpflege",
+              "gesamt": "2.784,00",
+              "id": 5,
+              "schluessel": "Wohnfläche"
+            },
+            {
+              "anteil": "43,50",
+              "art": "beleuchtung",
+              "bezeichnung": "Allgemeinstrom",
+              "gesamt": "522,00",
+              "id": 6,
+              "schluessel": "Wohnfläche"
+            },
+            {
+              "anteil": "232,00",
+              "art": "versicherung",
+              "bezeichnung": "Gebäudeversicherung",
+              "gesamt": "2.784,00",
+              "id": 7,
+              "schluessel": "Wohnfläche"
+            },
+            {
+              "anteil": "290,00",
+              "art": "hauswart",
+              "bezeichnung": "Hausmeister",
+              "gesamt": "3.480,00",
+              "id": 8,
+              "schluessel": "Wohnfläche"
+            },
+            {
+              "anteil": "250,00",
+              "art": "verwaltung",
+              "bezeichnung": "Verwaltungskosten",
+              "gesamt": "3.000,00",
+              "id": 9,
+              "schluessel": "Wohnfläche"
+            },
+            {
+              "anteil": "120,00",
+              "art": "kabel_tv",
+              "bezeichnung": "Kabelanschluss (TV)",
+              "gesamt": "1.440,00",
+              "id": 10,
+              "schluessel": "Wohneinheiten"
+            },
+            {
+              "anteil": "29,00",
+              "art": "",
+              "bezeichnung": "Rauchwarnmelder",
+              "gesamt": "348,00",
+              "id": 11,
+              "schluessel": "Wohneinheiten"
+            }
+          ],
+          "vermieter": "Musterwohnen GmbH",
+          "vermieter_anschrift": "Beispielweg 1\n12345 Musterstadt",
+          "von": "01.01.2025",
+          "vorauszahlungen": "1.740,00",
+          "zugang": "20.10.2026"
+        },
+        "einwand_knoepfe": [
+          {
+            "text": "Einwand verschickt",
+            "wert": "erhoben"
+          },
+          {
+            "text": "Kein Einwand",
+            "wert": "verzichtet"
+          }
+        ],
+        "einwand_text": "Den Einwand verschickt das Programm nicht. Danach hier vermerken, damit die Erinnerung endet.",
+        "fehlt": "Vorläufig – es fehlen: 1 Kostenart.",
+        "fristen": [
+          {
+            "rechenweg": [
+              "Ende des Abrechnungszeitraums: 31.12.2025",
+              "Abrechnen bis zum Ablauf des zwölften Monats danach (§ 556 Abs. 3 Satz 2 BGB): 31.12.2026",
+              "Zugang am 20.10.2026: rechtzeitig"
+            ],
+            "text": "eingehalten (bis 31.12.2026)",
+            "titel": "Abrechnungsfrist",
+            "ton": "gut"
+          },
+          {
+            "rechenweg": [
+              "Zugang der Abrechnung: 20.10.2026",
+              "Einwände bis zum Ablauf des zwölften Monats danach (§ 556 Abs. 3 Satz 5 BGB): 20.10.2027",
+              "Vorsichtig gerechnet bis zum selben Kalendertag. Die Frist gilt für eine formell ordnungsgemäße Abrechnung."
+            ],
+            "text": "bis 20.10.2027 · noch 324 Tage",
+            "titel": "Einwandfrist",
+            "ton": "info"
+          }
+        ],
+        "hinweise": [
+          "1 Posten ohne erkannte Kostenart – bitte im Seitenpanel zuordnen. Bis dahin zählt er nicht zum möglichen Einwand.",
+          "Auffällig hoch: Gartenpflege mit 3,20 € je m² und Jahr (Orientierung 1,80 €). Belege einsehen lohnt sich – ein Einwand ist das allein noch nicht.",
+          "In den Buchungen sind keine Vorauszahlungen an Musterwohnen GmbH im Abrechnungszeitraum erkennbar – oft stecken sie in der Miete. Dann bitte selbst mit den Kontoauszügen vergleichen."
+        ],
+        "id": 1,
+        "kennzahlen": [
+          {
+            "betrag": {
+              "cent": 15250,
+              "negativ": false,
+              "text": "152,50 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 189250,
+                  "negativ": false,
+                  "text": "1.892,50 €"
+                },
+                "text": "Ihre Kosten laut Abrechnung"
+              },
+              {
+                "betrag": {
+                  "cent": -174000,
+                  "negativ": true,
+                  "text": "−1.740,00 €"
+                },
+                "text": "Vorauszahlungen laut Abrechnung"
+              },
+              {
+                "betrag": {
+                  "cent": 15250,
+                  "negativ": false,
+                  "text": "152,50 €"
+                },
+                "text": "Ergebnis laut Abrechnung"
+              }
+            ],
+            "schluessel": "nebenkosten_ergebnis:1",
+            "titel": "Nachzahlung laut Abrechnung"
+          },
+          {
+            "betrag": {
+              "cent": 37000,
+              "negativ": false,
+              "text": "370,00 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 25000,
+                  "negativ": false,
+                  "text": "250,00 €"
+                },
+                "text": "Verwaltungskosten: nicht umlagefähig"
+              },
+              {
+                "betrag": {
+                  "cent": 12000,
+                  "negativ": false,
+                  "text": "120,00 €"
+                },
+                "text": "Kabelanschluss (TV): nicht umlagefähig"
+              }
+            ],
+            "schluessel": "nebenkosten_einwand:1",
+            "titel": "Möglicher Einwand",
+            "untertitel": "vorläufig – es fehlen noch Angaben"
+          }
+        ],
+        "nur_lesen": false,
+        "posten": [
+          {
+            "anteil": {
+              "cent": 17400,
+              "negativ": false,
+              "text": "174,00 €"
+            },
+            "art": "grundsteuer",
+            "art_titel": "Grundsteuer",
+            "auffaellig": false,
+            "bezeichnung": "Grundsteuer",
+            "grund": "Laufende öffentliche Lasten des Grundstücks.",
+            "herkunft": "Kostenart am Text erkannt",
+            "id": 1,
+            "je_qm": "2,40 € je m² und Jahr · Orientierung 2,16 €",
+            "nicht_umlagefaehig": null,
+            "pille": {
+              "text": "umlagefähig",
+              "ton": "gut"
+            },
+            "quelle": "§ 2 Nr. 1 BetrKV",
+            "unter": "Haus gesamt 2.088,00 € · nach Wohnfläche · Grundsteuer",
+            "vorschlag": false
+          },
+          {
+            "anteil": {
+              "cent": 26100,
+              "negativ": false,
+              "text": "261,00 €"
+            },
+            "art": "wasser",
+            "art_titel": "Wasser und Abwasser",
+            "auffaellig": false,
+            "bezeichnung": "Wasser und Abwasser",
+            "grund": "Wasserversorgung und Entwässerung.",
+            "herkunft": "Kostenart am Text erkannt",
+            "id": 2,
+            "je_qm": "3,60 € je m² und Jahr · Orientierung 3,48 €",
+            "nicht_umlagefaehig": null,
+            "pille": {
+              "text": "umlagefähig",
+              "ton": "gut"
+            },
+            "quelle": "§ 2 Nr. 2 und 3 BetrKV",
+            "unter": "Haus gesamt 3.132,00 € · nach Wohnfläche · Wasser und Abwasser",
+            "vorschlag": false
+          },
+          {
+            "anteil": {
+              "cent": 11600,
+              "negativ": false,
+              "text": "116,00 €"
+            },
+            "art": "muell",
+            "art_titel": "Müllbeseitigung",
+            "auffaellig": false,
+            "bezeichnung": "Müllabfuhr",
+            "grund": "Müllbeseitigung.",
+            "herkunft": "Kostenart am Text erkannt",
+            "id": 3,
+            "je_qm": "1,60 € je m² und Jahr · Orientierung 1,92 €",
+            "nicht_umlagefaehig": null,
+            "pille": {
+              "text": "umlagefähig",
+              "ton": "gut"
+            },
+            "quelle": "§ 2 Nr. 8 BetrKV",
+            "unter": "Haus gesamt 1.392,00 € · nach Wohnfläche · Müllbeseitigung",
+            "vorschlag": false
+          },
+          {
+            "anteil": {
+              "cent": 14500,
+              "negativ": false,
+              "text": "145,00 €"
+            },
+            "art": "gebaeudereinigung",
+            "art_titel": "Gebäudereinigung",
+            "auffaellig": false,
+            "bezeichnung": "Treppenhausreinigung",
+            "grund": "Gebäudereinigung und Ungezieferbekämpfung.",
+            "herkunft": "Kostenart am Text erkannt",
+            "id": 4,
+            "je_qm": "2,00 € je m² und Jahr · Orientierung 2,52 €",
+            "nicht_umlagefaehig": null,
+            "pille": {
+              "text": "umlagefähig",
+              "ton": "gut"
+            },
+            "quelle": "§ 2 Nr. 9 BetrKV",
+            "unter": "Haus gesamt 1.740,00 € · nach Wohnfläche · Gebäudereinigung",
+            "vorschlag": false
+          },
+          {
+            "anteil": {
+              "cent": 23200,
+              "negativ": false,
+              "text": "232,00 €"
+            },
+            "art": "gartenpflege",
+            "art_titel": "Gartenpflege",
+            "auffaellig": true,
+            "bezeichnung": "Gartenpflege",
+            "grund": "Gartenpflege.",
+            "herkunft": "Kostenart am Text erkannt",
+            "id": 5,
+            "je_qm": "3,20 € je m² und Jahr · Orientierung 1,80 €",
+            "nicht_umlagefaehig": null,
+            "pille": {
+              "text": "umlagefähig",
+              "ton": "gut"
+            },
+            "quelle": "§ 2 Nr. 10 BetrKV",
+            "unter": "Haus gesamt 2.784,00 € · nach Wohnfläche · Gartenpflege",
+            "vorschlag": false
+          },
+          {
+            "anteil": {
+              "cent": 4350,
+              "negativ": false,
+              "text": "43,50 €"
+            },
+            "art": "beleuchtung",
+            "art_titel": "Beleuchtung (Allgemeinstrom)",
+            "auffaellig": false,
+            "bezeichnung": "Allgemeinstrom",
+            "grund": "Strom für gemeinsam genutzte Flächen.",
+            "herkunft": "Kostenart am Text erkannt",
+            "id": 6,
+            "je_qm": "0,60 € je m² und Jahr · Orientierung 0,72 €",
+            "nicht_umlagefaehig": null,
+            "pille": {
+              "text": "umlagefähig",
+              "ton": "gut"
+            },
+            "quelle": "§ 2 Nr. 11 BetrKV",
+            "unter": "Haus gesamt 522,00 € · nach Wohnfläche · Beleuchtung (Allgemeinstrom)",
+            "vorschlag": false
+          },
+          {
+            "anteil": {
+              "cent": 23200,
+              "negativ": false,
+              "text": "232,00 €"
+            },
+            "art": "versicherung",
+            "art_titel": "Sach- und Haftpflichtversicherung",
+            "auffaellig": false,
+            "bezeichnung": "Gebäudeversicherung",
+            "grund": "Gebäude- und Haftpflichtversicherungen des Hauses.",
+            "herkunft": "Kostenart am Text erkannt",
+            "id": 7,
+            "je_qm": "3,20 € je m² und Jahr · Orientierung 3,72 €",
+            "nicht_umlagefaehig": null,
+            "pille": {
+              "text": "umlagefähig",
+              "ton": "gut"
+            },
+            "quelle": "§ 2 Nr. 13 BetrKV",
+            "unter": "Haus gesamt 2.784,00 € · nach Wohnfläche · Sach- und Haftpflichtversicherung",
+            "vorschlag": false
+          },
+          {
+            "anteil": {
+              "cent": 29000,
+              "negativ": false,
+              "text": "290,00 €"
+            },
+            "art": "hauswart",
+            "art_titel": "Hauswart",
+            "auffaellig": false,
+            "bezeichnung": "Hausmeister",
+            "grund": "Hauswart – aber ohne Anteile für Verwaltung und Reparaturen.",
+            "herkunft": "Kostenart am Text erkannt",
+            "id": 8,
+            "je_qm": "4,00 € je m² und Jahr · Orientierung 4,44 €",
+            "nicht_umlagefaehig": null,
+            "pille": {
+              "text": "umlagefähig",
+              "ton": "gut"
+            },
+            "quelle": "§ 2 Nr. 14 BetrKV",
+            "unter": "Haus gesamt 3.480,00 € · nach Wohnfläche · Hauswart",
+            "vorschlag": false
+          },
+          {
+            "anteil": {
+              "cent": 25000,
+              "negativ": false,
+              "text": "250,00 €"
+            },
+            "art": "verwaltung",
+            "art_titel": "Verwaltungskosten",
+            "auffaellig": false,
+            "bezeichnung": "Verwaltungskosten",
+            "grund": "Verwaltungskosten sind keine Betriebskosten.",
+            "herkunft": "Kostenart am Text erkannt",
+            "id": 9,
+            "je_qm": "3,45 € je m² und Jahr",
+            "nicht_umlagefaehig": {
+              "cent": 25000,
+              "negativ": false,
+              "text": "250,00 €"
+            },
+            "pille": {
+              "text": "nicht umlagefähig",
+              "ton": "achtung"
+            },
+            "quelle": "§ 1 Abs. 2 Nr. 1 BetrKV",
+            "unter": "Haus gesamt 3.000,00 € · nach Wohnfläche · Verwaltungskosten",
+            "vorschlag": false
+          },
+          {
+            "anteil": {
+              "cent": 12000,
+              "negativ": false,
+              "text": "120,00 €"
+            },
+            "art": "kabel_tv",
+            "art_titel": "Kabel-TV und Breitbandanschluss",
+            "auffaellig": false,
+            "bezeichnung": "Kabelanschluss (TV)",
+            "grund": "Kabel-TV über das Breitbandnetz ist seit dem 01.07.2024 nicht mehr umlagefähig. Ausnahme: ein Bereitstellungsentgelt für einen neuen Glasfaseranschluss unter engen Bedingungen.",
+            "herkunft": "Kostenart am Text erkannt",
+            "id": 10,
+            "je_qm": "1,66 € je m² und Jahr · Orientierung 0,84 €",
+            "nicht_umlagefaehig": {
+              "cent": 12000,
+              "negativ": false,
+              "text": "120,00 €"
+            },
+            "pille": {
+              "text": "nicht umlagefähig",
+              "ton": "achtung"
+            },
+            "quelle": "§ 2 Nr. 15 BetrKV in der Fassung des Telekommunikationsmodernisierungsgesetzes; Übergang bis 30.06.2024 nach § 230 Abs. 4 TKG",
+            "unter": "Haus gesamt 1.440,00 € · nach Wohneinheiten · Kabel-TV und Breitbandanschluss",
+            "vorschlag": false
+          },
+          {
+            "anteil": {
+              "cent": 2900,
+              "negativ": false,
+              "text": "29,00 €"
+            },
+            "art": "",
+            "art_titel": "unbekannt",
+            "auffaellig": false,
+            "bezeichnung": "Rauchwarnmelder",
+            "grund": "Kostenart nicht erkannt – bitte zuordnen.",
+            "herkunft": "",
+            "id": 11,
+            "je_qm": "0,40 € je m² und Jahr",
+            "nicht_umlagefaehig": null,
+            "pille": {
+              "text": "Art unbekannt",
+              "ton": "neutral"
+            },
+            "quelle": "",
+            "unter": "Haus gesamt 348,00 € · nach Wohneinheiten",
+            "vorschlag": false
+          }
+        ],
+        "posten_hinweis": "Umlagefähig sind nur Betriebskosten nach § 2 Betriebskostenverordnung (BetrKV) – und nur, wenn der Mietvertrag sie vorsieht.",
+        "titel": "Nebenkosten 2025",
+        "vergleich_text": "Vergleich je m² und Jahr nur zur Orientierung: Betriebskostenspiegel des Deutschen Mieterbunds, Abrechnungsjahr 2024 (Durchschnitt Deutschland), Stand 18.12.2025. Höhere Kosten können berechtigt sein (Lage, Haus, Verbrauch)."
+      }
+    },
+    "uebersicht": {
+      "arten": [
+        {
+          "text": "– unbekannt –",
+          "wert": ""
+        },
+        {
+          "text": "Verwaltungskosten (nicht umlagefähig)",
+          "wert": "verwaltung"
+        },
+        {
+          "text": "Instandhaltungsrücklage (nicht umlagefähig)",
+          "wert": "ruecklage"
+        },
+        {
+          "text": "Kosten für Leerstand (nicht umlagefähig)",
+          "wert": "leerstand"
+        },
+        {
+          "text": "Bank- und Kontogebühren (nicht umlagefähig)",
+          "wert": "bankgebuehren"
+        },
+        {
+          "text": "Instandhaltung und Reparaturen (nicht umlagefähig)",
+          "wert": "instandhaltung"
+        },
+        {
+          "text": "Kabel-TV und Breitbandanschluss (bis 30.06.2024)",
+          "wert": "kabel_tv"
+        },
+        {
+          "text": "Gemeinschaftsantenne",
+          "wert": "antenne"
+        },
+        {
+          "text": "Sach- und Haftpflichtversicherung",
+          "wert": "versicherung"
+        },
+        {
+          "text": "Heizung und Warmwasser",
+          "wert": "heizung"
+        },
+        {
+          "text": "Wasser und Abwasser",
+          "wert": "wasser"
+        },
+        {
+          "text": "Grundsteuer",
+          "wert": "grundsteuer"
+        },
+        {
+          "text": "Aufzug",
+          "wert": "aufzug"
+        },
+        {
+          "text": "Straßenreinigung und Winterdienst",
+          "wert": "strassenreinigung"
+        },
+        {
+          "text": "Müllbeseitigung",
+          "wert": "muell"
+        },
+        {
+          "text": "Gebäudereinigung",
+          "wert": "gebaeudereinigung"
+        },
+        {
+          "text": "Gartenpflege",
+          "wert": "gartenpflege"
+        },
+        {
+          "text": "Beleuchtung (Allgemeinstrom)",
+          "wert": "beleuchtung"
+        },
+        {
+          "text": "Schornsteinreinigung",
+          "wert": "schornstein"
+        },
+        {
+          "text": "Hauswart",
+          "wert": "hauswart"
+        },
+        {
+          "text": "Einrichtungen für die Wäschepflege",
+          "wert": "waschraum"
+        },
+        {
+          "text": "Sonstige Betriebskosten",
+          "wert": "sonstige"
+        }
+      ],
+      "hinweis": "Für Mieter: Das Programm prüft Fristen, nicht umlagefähige Posten und Rechenfehler und entwirft einen Einwand. Verschickt wird nichts.",
+      "leer": "Noch keine Nebenkostenabrechnung. Abrechnungen kommen über den Eingang (als PDF mit Text) oder lassen sich hier erfassen.",
+      "neu": {
+        "bis": "",
+        "ergebnis": "",
+        "ergebnis_art": "nachzahlung",
+        "flaeche": "",
+        "gesamtflaeche": "",
+        "id": null,
+        "kosten": "",
+        "notiz": "",
+        "objekt": "",
+        "posten": [
+          {
+            "anteil": "",
+            "art": "",
+            "bezeichnung": "",
+            "gesamt": "",
+            "id": null,
+            "schluessel": ""
+          }
+        ],
+        "vermieter": "",
+        "vermieter_anschrift": "",
+        "von": "",
+        "vorauszahlungen": "",
+        "zugang": ""
+      },
+      "nur_lesen": false,
+      "vergleich": {
+        "abweichung_prozent": "50",
+        "quelle": "Betriebskostenspiegel des Deutschen Mieterbunds, Abrechnungsjahr 2024 (Durchschnitt Deutschland)",
+        "stand": "18.12.2025",
+        "vorlauf_tage": "30",
+        "werte": "grundsteuer=18; wasser=29; heizung=132; aufzug=20; strassenreinigung=4; muell=16; gebaeudereinigung=21; gartenpflege=15; beleuchtung=6; schornstein=4; versicherung=31; hauswart=37; antenne=7; sonstige=7"
+      },
+      "zeilen": [
+        {
+          "einwand": {
+            "cent": 37000,
+            "negativ": false,
+            "text": "370,00 €"
+          },
+          "einwand_schluessel": "nebenkosten_einwand:1",
+          "ergebnis": {
+            "cent": 15250,
+            "negativ": false,
+            "text": "152,50 €"
+          },
+          "ergebnis_schluessel": "nebenkosten_ergebnis:1",
+          "ergebnis_titel": "Nachzahlung",
+          "id": 1,
+          "pille": {
+            "text": "Einwand bis 20.10.2027",
+            "ton": "info"
+          },
+          "titel": "Nebenkosten 2025 · Musterwohnen GmbH",
+          "unter": "01.01.2025 – 31.12.2025 · angekommen 20.10.2026"
+        }
+      ]
+    },
+    "widerspruch": {
+      "1": {
+        "betreff": "Einwendungen gegen die Betriebskostenabrechnung 01.01.2025 bis 31.12.2025",
+        "brief": "[Ihr Name]\n[Ihre Anschrift]\n\nMusterwohnen GmbH\nBeispielweg 1\n12345 Musterstadt\n\n30.11.2026\n\nEinwendungen gegen die Betriebskostenabrechnung 01.01.2025 bis 31.12.2025\n\nSehr geehrte Damen und Herren,\n\ngegen Ihre Betriebskostenabrechnung für den Zeitraum 01.01.2025 bis 31.12.2025 (Mietobjekt: Lindenallee 5, 2. OG links), bei mir eingegangen am 20.10.2026, erhebe ich fristgerecht folgende Einwendungen:\n\n1. Der Posten „Verwaltungskosten“ (Ihr Anteil 250,00 €) ist nicht umlagefähig: Verwaltungskosten sind keine Betriebskosten (§ 1 Abs. 2 Nr. 1 BetrKV). Ich bitte, ihn herauszunehmen.\n\n2. Der Posten „Kabelanschluss (TV)“ (Ihr Anteil 120,00 €) ist nicht umlagefähig: Kabel-TV über das Breitbandnetz ist seit dem 01.07.2024 nicht mehr umlagefähig. Ausnahme: ein Bereitstellungsentgelt für einen neuen Glasfaseranschluss unter engen Bedingungen (§ 2 Nr. 15 BetrKV in der Fassung des Telekommunikationsmodernisierungsgesetzes; Übergang bis 30.06.2024 nach § 230 Abs. 4 TKG). Ich bitte, ihn herauszunehmen.\n\nNach meiner Prüfung ist die Abrechnung um 370,00 € zu meinen Lasten zu hoch. Bitte senden Sie mir eine berichtigte Abrechnung.\n\nAußerdem bitte ich um Einsicht in die Originalbelege zu den oben genannten Posten. Bis zur Klärung leiste ich eine Nachzahlung nur unter Vorbehalt.\n\nMit freundlichen Grüßen\n\n[Ihr Name]\n",
+        "dateiname": "Einwand Nebenkosten 2025 2026-11-30.txt",
+        "empfaenger": "Musterwohnen GmbH\nBeispielweg 1\n12345 Musterstadt",
+        "hinweis": "Einwände müssen bis 20.10.2027 beim Vermieter sein – am besten mit Nachweis des Zugangs (Einschreiben, Bote). Das Programm verschickt nichts.",
+        "text": "gegen Ihre Betriebskostenabrechnung für den Zeitraum 01.01.2025 bis 31.12.2025 (Mietobjekt: Lindenallee 5, 2. OG links), bei mir eingegangen am 20.10.2026, erhebe ich fristgerecht folgende Einwendungen:\n\n1. Der Posten „Verwaltungskosten“ (Ihr Anteil 250,00 €) ist nicht umlagefähig: Verwaltungskosten sind keine Betriebskosten (§ 1 Abs. 2 Nr. 1 BetrKV). Ich bitte, ihn herauszunehmen.\n\n2. Der Posten „Kabelanschluss (TV)“ (Ihr Anteil 120,00 €) ist nicht umlagefähig: Kabel-TV über das Breitbandnetz ist seit dem 01.07.2024 nicht mehr umlagefähig. Ausnahme: ein Bereitstellungsentgelt für einen neuen Glasfaseranschluss unter engen Bedingungen (§ 2 Nr. 15 BetrKV in der Fassung des Telekommunikationsmodernisierungsgesetzes; Übergang bis 30.06.2024 nach § 230 Abs. 4 TKG). Ich bitte, ihn herauszunehmen.\n\nNach meiner Prüfung ist die Abrechnung um 370,00 € zu meinen Lasten zu hoch. Bitte senden Sie mir eine berichtigte Abrechnung.\n\nAußerdem bitte ich um Einsicht in die Originalbelege zu den oben genannten Posten. Bis zur Klärung leiste ich eine Nachzahlung nur unter Vorbehalt.",
+        "titel": "Einwand Nebenkosten 2025"
+      }
+    }
+  },
   "neu": {
     "eintraege": [
       {
@@ -24352,172 +25122,6 @@
         "text": "Bargeld · Kasse zu Hause"
       }
     ]
-  },
-  "paperless_ansicht": {
-    "abstand_minuten": "15",
-    "adresse": "",
-    "aktiv": false,
-    "arten": [
-      {
-        "kennung": "kontoauszug",
-        "text": "Kontoauszug"
-      },
-      {
-        "kennung": "kassenbon",
-        "text": "Kassenbon"
-      },
-      {
-        "kennung": "rechnung",
-        "text": "Rechnung"
-      },
-      {
-        "kennung": "garantieschein",
-        "text": "Garantieschein"
-      },
-      {
-        "kennung": "vertrag",
-        "text": "Vertrag oder Versicherung"
-      },
-      {
-        "kennung": "steuer",
-        "text": "Steuerbeleg oder Bescheinigung"
-      },
-      {
-        "kennung": "nebenkosten",
-        "text": "Nebenkostenabrechnung"
-      },
-      {
-        "kennung": "sonstiges",
-        "text": "Sonstiges"
-      }
-    ],
-    "bereit": false,
-    "hinweis_adresse": null,
-    "letzte": [],
-    "melden_nach_tagen": "3",
-    "nur_lesen": false,
-    "seit": null,
-    "stand": "Das Abholen ist ausgeschaltet. Es wird nichts aus Paperless geholt.",
-    "token_eingetragen": false,
-    "ton": "neutral",
-    "typen": [],
-    "zusammenfassung": "Noch nichts abgeholt.",
-    "zustand": "aus"
-  },
-  "paperless_ansicht_ein": {
-    "abstand_minuten": "15",
-    "adresse": "https://paperless.beispiel.example",
-    "aktiv": true,
-    "arten": [
-      {
-        "kennung": "kontoauszug",
-        "text": "Kontoauszug"
-      },
-      {
-        "kennung": "kassenbon",
-        "text": "Kassenbon"
-      },
-      {
-        "kennung": "rechnung",
-        "text": "Rechnung"
-      },
-      {
-        "kennung": "garantieschein",
-        "text": "Garantieschein"
-      },
-      {
-        "kennung": "vertrag",
-        "text": "Vertrag oder Versicherung"
-      },
-      {
-        "kennung": "steuer",
-        "text": "Steuerbeleg oder Bescheinigung"
-      },
-      {
-        "kennung": "nebenkosten",
-        "text": "Nebenkostenabrechnung"
-      },
-      {
-        "kennung": "sonstiges",
-        "text": "Sonstiges"
-      }
-    ],
-    "bereit": true,
-    "hinweis_adresse": null,
-    "letzte": [
-      {
-        "dokument_id": null,
-        "ergebnis": "neue Fassung in den Eingang aufgenommen",
-        "titel": "Malerbetrieb Beispiel – Rechnung Flur (korrigiert)",
-        "ton": "gut",
-        "wann": "30.11.2026 um 10:45"
-      },
-      {
-        "dokument_id": null,
-        "ergebnis": "nicht aufgenommen: „urlaub.mp4“ ist größer als 50 MB und wurde nicht aufgenommen.",
-        "titel": "Urlaubsvideo",
-        "ton": "achtung",
-        "wann": "29.11.2026 um 14:50"
-      },
-      {
-        "dokument_id": null,
-        "ergebnis": "in den Eingang aufgenommen",
-        "titel": "Malerbetrieb Beispiel – Rechnung Flur",
-        "ton": "gut",
-        "wann": "29.11.2026 um 10:45"
-      },
-      {
-        "dokument_id": null,
-        "ergebnis": "nur Angaben geändert, Datei unverändert",
-        "titel": "Spendenquittung Tierheim Beispielstadt 2026",
-        "ton": "neutral",
-        "wann": "28.11.2026 um 10:30"
-      },
-      {
-        "dokument_id": null,
-        "ergebnis": "in den Eingang aufgenommen",
-        "titel": "Spendenquittung Tierheim Beispielstadt",
-        "ton": "gut",
-        "wann": "28.11.2026 um 10:15"
-      },
-      {
-        "dokument_id": null,
-        "ergebnis": "in den Eingang aufgenommen",
-        "titel": "Stadtwerke Beispielstadt – Abschlag Dezember",
-        "ton": "gut",
-        "wann": "27.11.2026 um 08:30"
-      }
-    ],
-    "melden_nach_tagen": "3",
-    "nur_lesen": false,
-    "seit": "Abgeholt wird, was seit dem 21.11.2026 um 10:15 in Paperless dazugekommen ist. Älteres bleibt dort.",
-    "stand": "Zuletzt erreicht am 30.11.2026 um 10:45. Nächster Versuch gegen 11:00.",
-    "token_eingetragen": true,
-    "ton": "gut",
-    "typen": [
-      {
-        "art": "",
-        "id": 4,
-        "name": "Brief"
-      },
-      {
-        "art": "kontoauszug",
-        "id": 1,
-        "name": "Kontoauszug"
-      },
-      {
-        "art": "rechnung",
-        "id": 2,
-        "name": "Rechnung"
-      },
-      {
-        "art": "steuer",
-        "id": 3,
-        "name": "Spendenquittung"
-      }
-    ],
-    "zusammenfassung": "4 Dokumente abgeholt.",
-    "zustand": "verbunden"
   },
   "plan": {
     "aktuell": "2026-11",
@@ -42315,938 +42919,6 @@
       ]
     }
   },
-  "psd2_vorschau": {
-    "1": {
-      "aus": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": false,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "",
-          "schluessel_eingetragen": false,
-          "vollstaendig": false
-        },
-        "eingeschaltet": false,
-        "gueltig": null,
-        "konto_id": 1,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "aus",
-        "stand": "Für dieses Konto ist kein PSD2-Dienst eingeschaltet. Umsätze kommen über Kontoauszüge und Exporte im Eingang.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "aus",
-        "zustimmung_adresse": null
-      },
-      "bank_fehlt": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 1,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "bank_fehlt",
-        "stand": "Bitte eintragen, wie die Bank beim Dienst heißt.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "Bank fehlt",
-        "zustimmung_adresse": null
-      },
-      "dienst_fehlt": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": false,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "",
-          "schluessel_eingetragen": false,
-          "vollstaendig": false
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 1,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "dienst_fehlt",
-        "stand": "Es fehlen noch Angaben zu Ihrer Anwendung beim Dienst.",
-        "ton": "achtung",
-        "zuletzt": null,
-        "zustand": "Angaben fehlen",
-        "zustimmung_adresse": null
-      },
-      "verbunden": {
-        "abrufbar": true,
-        "bank": "Sparkasse",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": "Zustimmung gültig bis 28.02.2027 (noch 90 Tage).",
-        "konto_id": 1,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": {
-          "betrag": {
-            "cent": 218437,
-            "negativ": false,
-            "text": "2.184,37 €"
-          },
-          "hinweis": null,
-          "schluessel": "psd2_saldo:1",
-          "titel": "Kontostand laut Bank am 30.11.2026"
-        },
-        "schritt": "verbunden",
-        "stand": "Umsätze und Kontostand lassen sich abrufen. Das Programm liest nur – Zahlungen löst es nie aus.",
-        "ton": "gut",
-        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
-        "zustand": "verbunden",
-        "zustimmung_adresse": null
-      },
-      "wartet_auf_code": {
-        "abrufbar": false,
-        "bank": "Sparkasse",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 1,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "wartet_auf_code",
-        "stand": "Bitte die Adresse der Bank im Browser öffnen und dort zustimmen. Danach die Adresse einfügen, auf der Sie landen.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "wartet auf Zustimmung",
-        "zustimmung_adresse": "https://bank.beispiel.example/zustimmung?vorgang=vorschau"
-      },
-      "zustimmung_fehlt": {
-        "abrufbar": false,
-        "bank": "Sparkasse",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 1,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "zustimmung_fehlt",
-        "stand": "Als Nächstes stimmen Sie bei Ihrer Bank zu, dass der Dienst Umsätze und Kontostand lesen darf.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "Zustimmung fehlt",
-        "zustimmung_adresse": null
-      }
-    },
-    "2": {
-      "aus": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": false,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "",
-          "schluessel_eingetragen": false,
-          "vollstaendig": false
-        },
-        "eingeschaltet": false,
-        "gueltig": null,
-        "konto_id": 2,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "aus",
-        "stand": "Für dieses Konto ist kein PSD2-Dienst eingeschaltet. Umsätze kommen über Kontoauszüge und Exporte im Eingang.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "aus",
-        "zustimmung_adresse": null
-      },
-      "bank_fehlt": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 2,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "bank_fehlt",
-        "stand": "Bitte eintragen, wie die Bank beim Dienst heißt.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "Bank fehlt",
-        "zustimmung_adresse": null
-      },
-      "dienst_fehlt": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": false,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "",
-          "schluessel_eingetragen": false,
-          "vollstaendig": false
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 2,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "dienst_fehlt",
-        "stand": "Es fehlen noch Angaben zu Ihrer Anwendung beim Dienst.",
-        "ton": "achtung",
-        "zuletzt": null,
-        "zustand": "Angaben fehlen",
-        "zustimmung_adresse": null
-      },
-      "verbunden": {
-        "abrufbar": true,
-        "bank": "DKB",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": "Zustimmung gültig bis 28.02.2027 (noch 90 Tage).",
-        "konto_id": 2,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": {
-          "betrag": {
-            "cent": 61240,
-            "negativ": false,
-            "text": "612,40 €"
-          },
-          "hinweis": null,
-          "schluessel": "psd2_saldo:2",
-          "titel": "Kontostand laut Bank am 30.11.2026"
-        },
-        "schritt": "verbunden",
-        "stand": "Umsätze und Kontostand lassen sich abrufen. Das Programm liest nur – Zahlungen löst es nie aus.",
-        "ton": "gut",
-        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
-        "zustand": "verbunden",
-        "zustimmung_adresse": null
-      },
-      "wartet_auf_code": {
-        "abrufbar": false,
-        "bank": "DKB",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 2,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "wartet_auf_code",
-        "stand": "Bitte die Adresse der Bank im Browser öffnen und dort zustimmen. Danach die Adresse einfügen, auf der Sie landen.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "wartet auf Zustimmung",
-        "zustimmung_adresse": "https://bank.beispiel.example/zustimmung?vorgang=vorschau"
-      },
-      "zustimmung_fehlt": {
-        "abrufbar": false,
-        "bank": "DKB",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 2,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "zustimmung_fehlt",
-        "stand": "Als Nächstes stimmen Sie bei Ihrer Bank zu, dass der Dienst Umsätze und Kontostand lesen darf.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "Zustimmung fehlt",
-        "zustimmung_adresse": null
-      }
-    },
-    "3": {
-      "aus": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": false,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "",
-          "schluessel_eingetragen": false,
-          "vollstaendig": false
-        },
-        "eingeschaltet": false,
-        "gueltig": null,
-        "konto_id": 3,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "aus",
-        "stand": "Für dieses Konto ist kein PSD2-Dienst eingeschaltet. Umsätze kommen über Kontoauszüge und Exporte im Eingang.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "aus",
-        "zustimmung_adresse": null
-      },
-      "bank_fehlt": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 3,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "bank_fehlt",
-        "stand": "Bitte eintragen, wie die Bank beim Dienst heißt.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "Bank fehlt",
-        "zustimmung_adresse": null
-      },
-      "dienst_fehlt": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": false,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "",
-          "schluessel_eingetragen": false,
-          "vollstaendig": false
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 3,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "dienst_fehlt",
-        "stand": "Es fehlen noch Angaben zu Ihrer Anwendung beim Dienst.",
-        "ton": "achtung",
-        "zuletzt": null,
-        "zustand": "Angaben fehlen",
-        "zustimmung_adresse": null
-      },
-      "verbunden": {
-        "abrufbar": true,
-        "bank": "Commerzbank",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": "Zustimmung gültig bis 28.02.2027 (noch 90 Tage).",
-        "konto_id": 3,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": {
-          "betrag": {
-            "cent": 104615,
-            "negativ": false,
-            "text": "1.046,15 €"
-          },
-          "hinweis": null,
-          "schluessel": "psd2_saldo:3",
-          "titel": "Kontostand laut Bank am 30.11.2026"
-        },
-        "schritt": "verbunden",
-        "stand": "Umsätze und Kontostand lassen sich abrufen. Das Programm liest nur – Zahlungen löst es nie aus.",
-        "ton": "gut",
-        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
-        "zustand": "verbunden",
-        "zustimmung_adresse": null
-      },
-      "wartet_auf_code": {
-        "abrufbar": false,
-        "bank": "Commerzbank",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 3,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "wartet_auf_code",
-        "stand": "Bitte die Adresse der Bank im Browser öffnen und dort zustimmen. Danach die Adresse einfügen, auf der Sie landen.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "wartet auf Zustimmung",
-        "zustimmung_adresse": "https://bank.beispiel.example/zustimmung?vorgang=vorschau"
-      },
-      "zustimmung_fehlt": {
-        "abrufbar": false,
-        "bank": "Commerzbank",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 3,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "zustimmung_fehlt",
-        "stand": "Als Nächstes stimmen Sie bei Ihrer Bank zu, dass der Dienst Umsätze und Kontostand lesen darf.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "Zustimmung fehlt",
-        "zustimmung_adresse": null
-      }
-    },
-    "4": {
-      "aus": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": false,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "",
-          "schluessel_eingetragen": false,
-          "vollstaendig": false
-        },
-        "eingeschaltet": false,
-        "gueltig": null,
-        "konto_id": 4,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "aus",
-        "stand": "Für dieses Konto ist kein PSD2-Dienst eingeschaltet. Umsätze kommen über Kontoauszüge und Exporte im Eingang.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "aus",
-        "zustimmung_adresse": null
-      },
-      "bank_fehlt": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 4,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "bank_fehlt",
-        "stand": "Bitte eintragen, wie die Bank beim Dienst heißt.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "Bank fehlt",
-        "zustimmung_adresse": null
-      },
-      "dienst_fehlt": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": false,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "",
-          "schluessel_eingetragen": false,
-          "vollstaendig": false
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 4,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "dienst_fehlt",
-        "stand": "Es fehlen noch Angaben zu Ihrer Anwendung beim Dienst.",
-        "ton": "achtung",
-        "zuletzt": null,
-        "zustand": "Angaben fehlen",
-        "zustimmung_adresse": null
-      },
-      "verbunden": {
-        "abrufbar": true,
-        "bank": "Openbank",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": "Zustimmung gültig bis 28.02.2027 (noch 90 Tage).",
-        "konto_id": 4,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": {
-          "betrag": {
-            "cent": 450000,
-            "negativ": false,
-            "text": "4.500,00 €"
-          },
-          "hinweis": null,
-          "schluessel": "psd2_saldo:4",
-          "titel": "Kontostand laut Bank am 30.11.2026"
-        },
-        "schritt": "verbunden",
-        "stand": "Umsätze und Kontostand lassen sich abrufen. Das Programm liest nur – Zahlungen löst es nie aus.",
-        "ton": "gut",
-        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
-        "zustand": "verbunden",
-        "zustimmung_adresse": null
-      },
-      "wartet_auf_code": {
-        "abrufbar": false,
-        "bank": "Openbank",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 4,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "wartet_auf_code",
-        "stand": "Bitte die Adresse der Bank im Browser öffnen und dort zustimmen. Danach die Adresse einfügen, auf der Sie landen.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "wartet auf Zustimmung",
-        "zustimmung_adresse": "https://bank.beispiel.example/zustimmung?vorgang=vorschau"
-      },
-      "zustimmung_fehlt": {
-        "abrufbar": false,
-        "bank": "Openbank",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 4,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "zustimmung_fehlt",
-        "stand": "Als Nächstes stimmen Sie bei Ihrer Bank zu, dass der Dienst Umsätze und Kontostand lesen darf.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "Zustimmung fehlt",
-        "zustimmung_adresse": null
-      }
-    },
-    "5": {
-      "aus": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": false,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "",
-          "schluessel_eingetragen": false,
-          "vollstaendig": false
-        },
-        "eingeschaltet": false,
-        "gueltig": null,
-        "konto_id": 5,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "aus",
-        "stand": "Für dieses Konto ist kein PSD2-Dienst eingeschaltet. Umsätze kommen über Kontoauszüge und Exporte im Eingang.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "aus",
-        "zustimmung_adresse": null
-      },
-      "bank_fehlt": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 5,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "bank_fehlt",
-        "stand": "Bitte eintragen, wie die Bank beim Dienst heißt.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "Bank fehlt",
-        "zustimmung_adresse": null
-      },
-      "dienst_fehlt": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": false,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "",
-          "schluessel_eingetragen": false,
-          "vollstaendig": false
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 5,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "dienst_fehlt",
-        "stand": "Es fehlen noch Angaben zu Ihrer Anwendung beim Dienst.",
-        "ton": "achtung",
-        "zuletzt": null,
-        "zustand": "Angaben fehlen",
-        "zustimmung_adresse": null
-      },
-      "verbunden": {
-        "abrufbar": true,
-        "bank": "Consors Finanz",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": "Zustimmung gültig bis 28.02.2027 (noch 90 Tage).",
-        "konto_id": 5,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": {
-          "betrag": {
-            "cent": -31822,
-            "negativ": true,
-            "text": "−318,22 €"
-          },
-          "hinweis": null,
-          "schluessel": "psd2_saldo:5",
-          "titel": "Kontostand laut Bank am 30.11.2026"
-        },
-        "schritt": "verbunden",
-        "stand": "Umsätze und Kontostand lassen sich abrufen. Das Programm liest nur – Zahlungen löst es nie aus.",
-        "ton": "gut",
-        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
-        "zustand": "verbunden",
-        "zustimmung_adresse": null
-      },
-      "wartet_auf_code": {
-        "abrufbar": false,
-        "bank": "Consors Finanz",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 5,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "wartet_auf_code",
-        "stand": "Bitte die Adresse der Bank im Browser öffnen und dort zustimmen. Danach die Adresse einfügen, auf der Sie landen.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "wartet auf Zustimmung",
-        "zustimmung_adresse": "https://bank.beispiel.example/zustimmung?vorgang=vorschau"
-      },
-      "zustimmung_fehlt": {
-        "abrufbar": false,
-        "bank": "Consors Finanz",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 5,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "zustimmung_fehlt",
-        "stand": "Als Nächstes stimmen Sie bei Ihrer Bank zu, dass der Dienst Umsätze und Kontostand lesen darf.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "Zustimmung fehlt",
-        "zustimmung_adresse": null
-      }
-    },
-    "6": {
-      "aus": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": false,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "",
-          "schluessel_eingetragen": false,
-          "vollstaendig": false
-        },
-        "eingeschaltet": false,
-        "gueltig": null,
-        "konto_id": 6,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "aus",
-        "stand": "Für dieses Konto ist kein PSD2-Dienst eingeschaltet. Umsätze kommen über Kontoauszüge und Exporte im Eingang.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "aus",
-        "zustimmung_adresse": null
-      },
-      "bank_fehlt": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 6,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "bank_fehlt",
-        "stand": "Bitte eintragen, wie die Bank beim Dienst heißt.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "Bank fehlt",
-        "zustimmung_adresse": null
-      },
-      "dienst_fehlt": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": false,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "",
-          "schluessel_eingetragen": false,
-          "vollstaendig": false
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 6,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "dienst_fehlt",
-        "stand": "Es fehlen noch Angaben zu Ihrer Anwendung beim Dienst.",
-        "ton": "achtung",
-        "zuletzt": null,
-        "zustand": "Angaben fehlen",
-        "zustimmung_adresse": null
-      },
-      "verbunden": {
-        "abrufbar": true,
-        "bank": "Kasse zu Hause",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": "Zustimmung gültig bis 28.02.2027 (noch 90 Tage).",
-        "konto_id": 6,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": {
-          "betrag": {
-            "cent": 8650,
-            "negativ": false,
-            "text": "86,50 €"
-          },
-          "hinweis": null,
-          "schluessel": "psd2_saldo:6",
-          "titel": "Kontostand laut Bank am 30.11.2026"
-        },
-        "schritt": "verbunden",
-        "stand": "Umsätze und Kontostand lassen sich abrufen. Das Programm liest nur – Zahlungen löst es nie aus.",
-        "ton": "gut",
-        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
-        "zustand": "verbunden",
-        "zustimmung_adresse": null
-      },
-      "wartet_auf_code": {
-        "abrufbar": false,
-        "bank": "Kasse zu Hause",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 6,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "wartet_auf_code",
-        "stand": "Bitte die Adresse der Bank im Browser öffnen und dort zustimmen. Danach die Adresse einfügen, auf der Sie landen.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "wartet auf Zustimmung",
-        "zustimmung_adresse": "https://bank.beispiel.example/zustimmung?vorgang=vorschau"
-      },
-      "zustimmung_fehlt": {
-        "abrufbar": false,
-        "bank": "Kasse zu Hause",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 6,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "zustimmung_fehlt",
-        "stand": "Als Nächstes stimmen Sie bei Ihrer Bank zu, dass der Dienst Umsätze und Kontostand lesen darf.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "Zustimmung fehlt",
-        "zustimmung_adresse": null
-      }
-    }
-  },
   "sicherung": {
     "aufbewahrung": "7 tägliche, 4 wöchentliche, 12 monatliche",
     "automatisch": "täglich, beim ersten Öffnen nach 03:00",
@@ -43624,101 +43296,47 @@
       {
         "geaendert": false,
         "geheim": false,
-        "hinweis": "„ja“ oder „nein“. Abgeholt wird nur, was nach dem Einschalten in Paperless dazukommt. Das Programm liest dort nur.",
-        "schluessel": "paperless.aktiv",
-        "standard": "nein",
-        "titel": "Dokumente aus Paperless abholen",
-        "wert": "nein"
+        "hinweis": "Grobe Orientierung in Cent je Quadratmeter und Monat, je Kostenart „kennung=Cent“, getrennt mit Semikolon. Standard: Betriebskostenspiegel des Deutschen Mieterbunds (Durchschnitt Deutschland). Eigene Werte (z. B. örtlicher Mietspiegel) dürfen sie ersetzen; dann Quelle und Stand mit ändern.",
+        "schluessel": "nebenkosten.vergleichswerte",
+        "standard": "grundsteuer=18; wasser=29; heizung=132; aufzug=20; strassenreinigung=4; muell=16; gebaeudereinigung=21; gartenpflege=15; beleuchtung=6; schornstein=4; versicherung=31; hauswart=37; antenne=7; sonstige=7",
+        "titel": "Nebenkosten: Vergleichswerte je m² und Monat",
+        "wert": "grundsteuer=18; wasser=29; heizung=132; aufzug=20; strassenreinigung=4; muell=16; gebaeudereinigung=21; gartenpflege=15; beleuchtung=6; schornstein=4; versicherung=31; hauswart=37; antenne=7; sonstige=7"
       },
       {
         "geaendert": false,
         "geheim": false,
-        "hinweis": "So, wie sie im Browser steht, z. B. https://paperless.beispiel.example oder http://192.168.178.20:8000 im Heimnetz.",
-        "schluessel": "paperless.adresse",
-        "standard": "",
-        "titel": "Adresse von Paperless",
-        "wert": ""
-      },
-      {
-        "geaendert": false,
-        "geheim": true,
-        "hinweis": "Token eines Paperless-Benutzers (dort unter „Mein Profil“). Empfohlen: ein eigener Benutzer, der nur ansehen darf.",
-        "schluessel": "paperless.token",
-        "standard": "",
-        "titel": "Paperless-Zugang (Token)",
-        "wert": ""
+        "hinweis": "Wird bei jedem Vergleich genannt.",
+        "schluessel": "nebenkosten.vergleich_quelle",
+        "standard": "Betriebskostenspiegel des Deutschen Mieterbunds, Abrechnungsjahr 2024 (Durchschnitt Deutschland)",
+        "titel": "Nebenkosten: Quelle der Vergleichswerte",
+        "wert": "Betriebskostenspiegel des Deutschen Mieterbunds, Abrechnungsjahr 2024 (Durchschnitt Deutschland)"
       },
       {
         "geaendert": false,
         "geheim": false,
-        "hinweis": "Minuten zwischen zwei Abfragen, solange der Haushalt geöffnet ist.",
-        "schluessel": "paperless.abstand_minuten",
-        "standard": "15",
-        "titel": "Paperless: nachsehen alle",
-        "wert": "15"
+        "hinweis": "Datum der Veröffentlichung der Vergleichswerte.",
+        "schluessel": "nebenkosten.vergleich_stand",
+        "standard": "18.12.2025",
+        "titel": "Nebenkosten: Stand der Vergleichswerte",
+        "wert": "18.12.2025"
       },
       {
         "geaendert": false,
         "geheim": false,
-        "hinweis": "Tage ohne Verbindung, bis „Zu erledigen“ darauf hinweist. Vorher wird still später nachgeholt.",
-        "schluessel": "paperless.melden_nach_tagen",
-        "standard": "3",
-        "titel": "Paperless nicht erreichbar: melden nach",
-        "wert": "3"
+        "hinweis": "Prozent über dem Vergleichswert, ab denen ein Posten als auffällig hoch gezeigt wird. Der Vergleich ist nur eine Orientierung, kein Einwand.",
+        "schluessel": "nebenkosten.abweichung_prozent",
+        "standard": "50",
+        "titel": "Nebenkosten: auffällig ab",
+        "wert": "50"
       },
       {
         "geaendert": false,
         "geheim": false,
-        "hinweis": "Adresse der Schnittstelle des Dienstes, bei dem Sie selbst eine Anwendung registriert haben (Enable Banking).",
-        "schluessel": "psd2.adresse",
-        "standard": "https://api.enablebanking.com",
-        "titel": "PSD2-Dienst: Adresse",
-        "wert": "https://api.enablebanking.com"
-      },
-      {
-        "geaendert": false,
-        "geheim": true,
-        "hinweis": "Die Kennung Ihrer eigenen, beim Dienst registrierten Anwendung.",
-        "schluessel": "psd2.anwendung",
-        "standard": "",
-        "titel": "PSD2-Dienst: Kennung der Anwendung",
-        "wert": ""
-      },
-      {
-        "geaendert": false,
-        "geheim": true,
-        "hinweis": "Inhalt der Schlüsseldatei (.pem) Ihrer Anwendung. Liegt nur verschlüsselt in Ihrer Haushaltsdatei.",
-        "schluessel": "psd2.schluessel",
-        "standard": "",
-        "titel": "PSD2-Dienst: privater Schlüssel",
-        "wert": ""
-      },
-      {
-        "geaendert": false,
-        "geheim": false,
-        "hinweis": "Die Adresse, die Sie beim Dienst für Ihre Anwendung hinterlegt haben. Nach der Zustimmung bei der Bank steht dort der Code in der Adresszeile.",
-        "schluessel": "psd2.rueckkehr_adresse",
-        "standard": "",
-        "titel": "PSD2-Dienst: Rückkehr-Adresse",
-        "wert": ""
-      },
-      {
-        "geaendert": false,
-        "geheim": false,
-        "hinweis": "Tage, für die die Zustimmung bei der Bank erbeten wird (üblich 90, manche Banken erlauben 180).",
-        "schluessel": "psd2.gueltigkeit_tage",
-        "standard": "90",
-        "titel": "PSD2: Zustimmung erbitten für",
-        "wert": "90"
-      },
-      {
-        "geaendert": false,
-        "geheim": false,
-        "hinweis": "So viele Tage vor Ablauf der Zustimmung erinnert „Zu erledigen“ an die Erneuerung.",
-        "schluessel": "psd2.erinnern_tage_vorher",
-        "standard": "14",
-        "titel": "PSD2: erinnern vor Ablauf",
-        "wert": "14"
+        "hinweis": "So viele Tage vor Ablauf der Einwandfrist wird die Aufgabe als wichtig markiert.",
+        "schluessel": "nebenkosten.vorlauf_tage",
+        "standard": "30",
+        "titel": "Nebenkosten: Erinnerung vor Ende der Einwandfrist",
+        "wert": "30"
       }
     ],
     "letzte": "30.11.2026 um 03:00 · 96 KB",
@@ -45777,6 +45395,78 @@
         "seite": "besitz",
         "titel": "Kreditkarte-2026-11.pdf",
         "unter": "Kontoauszug · 21.11.2026"
+      }
+    },
+    {
+      "gruppe": "Verträge",
+      "text": "autokredit autobank muster ak-2024-218 ak2024218 kredit vertrag",
+      "treffer": {
+        "betrag": null,
+        "id": 1,
+        "reiter": null,
+        "seite": "vertraege",
+        "titel": "Autokredit",
+        "unter": "Kredit · Autobank Muster · AK-2024-218"
+      }
+    },
+    {
+      "gruppe": "Verträge",
+      "text": "hausrat und haftpflicht versicherung muster ag vs-1001 vs1001 versicherung vertrag",
+      "treffer": {
+        "betrag": null,
+        "id": 4,
+        "reiter": null,
+        "seite": "vertraege",
+        "titel": "Hausrat und Haftpflicht",
+        "unter": "Versicherung · Versicherung Muster AG · VS-1001"
+      }
+    },
+    {
+      "gruppe": "Verträge",
+      "text": "kfz-versicherung kfz-versicherung beispiel kfz-55-2031 kfz552031 versicherung vertrag",
+      "treffer": {
+        "betrag": null,
+        "id": 3,
+        "reiter": null,
+        "seite": "vertraege",
+        "titel": "Kfz-Versicherung",
+        "unter": "Versicherung · Kfz-Versicherung Beispiel · KFZ-55-2031"
+      }
+    },
+    {
+      "gruppe": "Verträge",
+      "text": "mobilfunk mobilfunk anbieter mob-4711 mob4711 abo vertrag",
+      "treffer": {
+        "betrag": null,
+        "id": 5,
+        "reiter": null,
+        "seite": "vertraege",
+        "titel": "Mobilfunk",
+        "unter": "Abo · Mobilfunk Anbieter · MOB-4711"
+      }
+    },
+    {
+      "gruppe": "Verträge",
+      "text": "ratenkauf waschtrockner 0 % elektrohaus beispiel rk-77120 rk77120 ratenkauf vertrag",
+      "treffer": {
+        "betrag": null,
+        "id": 2,
+        "reiter": null,
+        "seite": "vertraege",
+        "titel": "Ratenkauf Waschtrockner 0 %",
+        "unter": "Ratenkauf · Elektrohaus Beispiel · RK-77120"
+      }
+    },
+    {
+      "gruppe": "Verträge",
+      "text": "zeitung digital zeitung digital   abo vertrag",
+      "treffer": {
+        "betrag": null,
+        "id": 6,
+        "reiter": null,
+        "seite": "vertraege",
+        "titel": "Zeitung digital",
+        "unter": "Abo · Zeitung digital"
       }
     },
     {

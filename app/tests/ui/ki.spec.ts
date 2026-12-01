@@ -145,3 +145,13 @@ test('Dunkel und schmal: alle Reiter ohne seitliches Überlaufen', async ({ page
     await ohneUeberlauf(page, reiter);
   }
 });
+
+test('S5: alle Aktionen angeschlossen; „Offenes vorbereiten“ ehrlich bei ausgeschalteter KI', async ({ page }) => {
+  await oeffneKi(page);
+  await expect(page.getByText('noch ohne Wirkung – folgt')).toHaveCount(0);
+  await expect(page.locator('[data-aktion]')).toHaveCount(9);
+  const karte = page.getByRole('region', { name: 'Offenes mit der KI vorbereiten' });
+  await expect(karte.locator('[data-ki-vorbereiten]')).toContainText('1 Nebenkostenabrechnung mit unbekannten Posten');
+  await expect(karte.locator('[data-ki-vorbereiten]')).toContainText('Die KI ist aus');
+  await expect(karte.getByRole('button', { name: 'Jetzt vorbereiten' })).toBeDisabled();
+});

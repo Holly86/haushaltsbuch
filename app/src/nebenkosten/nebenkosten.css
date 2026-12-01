@@ -1,0 +1,149 @@
+/* S5 · Nebenkosten (Reiter Besitz › Nebenkosten). Baut auf besitz.css und oberflaeche.css auf;
+   nur Variablen aus stil/farben-und-masse.css. */
+
+.nk-leiste__text {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.nk-spalte {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.nk-tabelle {
+  min-width: 560px;
+}
+
+.nk-tabelle .tabelle__kopf,
+.nk-tabelle .tabellenzeile {
+  grid-template-columns: minmax(200px, 2fr) 120px 110px minmax(140px, 1fr);
+}
+
+.nk-tabelle .pille {
+  justify-self: start;
+  white-space: normal;
+}
+
+.nk-tabelle .rechts .tabellenzeile__unter {
+  display: block;
+}
+
+.nk-abstand {
+  padding: 12px 18px 0;
+}
+
+.nk-kennzahlen {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 4px 16px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--rand-innen);
+}
+
+.nk-kennzahl {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nk-kennzahl__wert {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.nk-rechenweg {
+  padding: 0;
+}
+
+.nk-rechenweg .rechenweg {
+  margin-top: 4px;
+}
+
+.nk-posten {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nk-posten__zeile {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 18px;
+  border-bottom: 1px solid var(--rand-innen);
+  font-size: 13px;
+}
+
+.nk-posten__kopf {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.nk-posten__name {
+  font-weight: 600;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.nk-posten__stand {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.nk-posten__wahl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.nk-posten__wahl .auswahl {
+  max-width: 100%;
+}
+
+.nk-hinweise {
+  margin: 0;
+  padding: 0 18px 8px 36px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-mittel);
+}
+
+.nk-formular__posten {
+  border: 1px solid var(--rand-innen);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.nk-formular__posten legend {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0 4px;
+}
+
+.nk-formular__posten-zeile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--rand-innen);
+}
+
+.nk-formular__posten-zeile .bz-formular__zeile {
+  width: 100%;
+}

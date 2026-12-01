@@ -58,49 +58,49 @@ pub const AKTIONEN: &[AktionDef] = &[
         titel: "Zahlung mit Beleg verknüpfen",
         steuerlich: false,
         heikel: false,
-        angeschlossen: false,
+        angeschlossen: true,
     },
     AktionDef {
         kennung: KAUF_ANLEGEN,
         titel: "Kauf und Fristen anlegen",
         steuerlich: false,
         heikel: false,
-        angeschlossen: false,
+        angeschlossen: true,
     },
     AktionDef {
         kennung: BARGELD,
         titel: "Bargeld-Ausgabe erfassen",
         steuerlich: false,
         heikel: false,
-        angeschlossen: false,
+        angeschlossen: true,
     },
     AktionDef {
         kennung: GARANTIESCHEIN,
         titel: "Garantieschein zuordnen",
         steuerlich: false,
         heikel: false,
-        angeschlossen: false,
+        angeschlossen: true,
     },
     AktionDef {
         kennung: BETRIEBSAUSGABE,
         titel: "Betriebsausgabe (EÜR)",
         steuerlich: true,
         heikel: false,
-        angeschlossen: false,
+        angeschlossen: true,
     },
     AktionDef {
         kennung: FORDERUNG,
         titel: "Rechnung an Kunden → Forderung",
         steuerlich: true,
         heikel: false,
-        angeschlossen: false,
+        angeschlossen: true,
     },
     AktionDef {
         kennung: NEBENKOSTEN,
         titel: "Nebenkostenabrechnung bewerten",
         steuerlich: false,
         heikel: true,
-        angeschlossen: false,
+        angeschlossen: true,
     },
 ];
 
@@ -381,6 +381,12 @@ pub fn statistik(h: &Haushalt, kennung: &str, heute: Tag) -> Ergebnis<Statistik>
                 OR (e.aktion = 'dokumentart' AND e.bezug_art = 'dokument' AND EXISTS(
                         SELECT 1 FROM dokument d WHERE d.id = e.bezug_id
                           AND d.art NOT IN ('unbekannt', e.wert)))
+                OR (e.aktion = 'garantieschein' AND e.bezug_art = 'dokument' AND EXISTS(
+                        SELECT 1 FROM kauf_beleg b WHERE b.dokument_id = e.bezug_id
+                          AND 'kauf:' || b.kauf_id <> e.wert))
+                OR (e.aktion = 'zahlung_verknuepfen' AND e.bezug_art = 'kauf' AND EXISTS(
+                        SELECT 1 FROM kauf k WHERE k.id = e.bezug_id AND k.zahlung_quelle = 'hand'
+                          AND COALESCE('umsatz:' || k.umsatz_id, k.zahlung) <> e.wert))
             ), 0)
          FROM ki_entscheidung e WHERE e.aktion = ?1 AND e.tag BETWEEN ?2 AND ?3",
         params![kennung, von, bis],

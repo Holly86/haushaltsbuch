@@ -2,7 +2,7 @@
 // Daten: vorschauDaten()['<schlüssel>'] – erzeugt in crates/kern/src/vorschau_daten/ki.rs.
 // Änderungen werden nur für die Dauer der Vorschau nachgespielt; gesendet wird nie etwas.
 
-import type { KiAnsicht, KiBefehle, KiProbe } from '../vertrag/ki';
+import type { KiAnsicht, KiBefehle, KiProbe, KiVorbereitet } from '../vertrag/ki';
 import { fehler, vorschauOffen, type TeilAntworten } from '../vorschau';
 
 let stand: KiAnsicht | null = null;
@@ -126,5 +126,15 @@ export const antworten: TeilAntworten<KiBefehle> = {
       return structuredClone(daten['ki_probe_unsicher'] as KiProbe);
     }
     return structuredClone(a.schwaerzen.probe);
+  },
+
+  async ki_offenes_vorbereiten() {
+    const a = await ansicht(true);
+    const { daten } = await vorschauOffen(true);
+    const ergebnis = structuredClone(daten['ki_vorbereitet'] as KiVorbereitet);
+    if (a.anbindung.aktiv && a.anbindung.schluessel_eingetragen && a.anbindung.modell !== '') {
+      return { ergebnis: { saetze: [], text: NUR_VORSCHAU, ton: 'info' }, ansicht: structuredClone(a) };
+    }
+    return { ergebnis, ansicht: structuredClone(a) };
   },
 };

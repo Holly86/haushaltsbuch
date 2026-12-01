@@ -207,6 +207,15 @@ pub fn starten() {
             befehle::paperless::psd2_code_eintragen,
             befehle::paperless::psd2_abrufen,
             // ── S5 Nebenkosten und KI-Aktionen ──
+            befehle::nebenkosten::nebenkosten_ansicht,
+            befehle::nebenkosten::nebenkosten_details,
+            befehle::nebenkosten::nebenkosten_speichern,
+            befehle::nebenkosten::nebenkosten_entfernen,
+            befehle::nebenkosten::nebenkosten_posten_art,
+            befehle::nebenkosten::nebenkosten_einwand,
+            befehle::nebenkosten::nebenkosten_widerspruch,
+            befehle::nebenkosten::nebenkosten_einstellung_setzen,
+            befehle::ki::ki_offenes_vorbereiten,
         ])
         .build(tauri::generate_context!())
         .expect("Das Programmfenster konnte nicht gestartet werden.");

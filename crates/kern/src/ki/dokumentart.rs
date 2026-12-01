@@ -73,7 +73,7 @@ pub(crate) fn betrag_lesen(text: &str) -> Option<i64> {
 }
 
 /// Alle Beträge, die im Text stehen (als Cent).
-fn betraege_im_text(text: &str) -> Vec<i64> {
+pub(crate) fn betraege_im_text(text: &str) -> Vec<i64> {
     let mut gefunden = Vec::new();
     let mut stueck = String::new();
     for c in text.chars().chain(std::iter::once(' ')) {
@@ -89,7 +89,7 @@ fn betraege_im_text(text: &str) -> Vec<i64> {
     gefunden
 }
 
-fn betrag_aus_antwort(wert: &Value) -> Option<i64> {
+pub(crate) fn betrag_aus_antwort(wert: &Value) -> Option<i64> {
     match wert {
         Value::String(s) => betrag_lesen(s),
         // Zahlen werden über ihre Schreibweise gelesen, nie als Kommazahl gerechnet.
@@ -99,7 +99,7 @@ fn betrag_aus_antwort(wert: &Value) -> Option<i64> {
 }
 
 /// Steht dieses Datum in einer üblichen Schreibweise im Text?
-fn datum_im_text(text: &str, tag: Tag) -> bool {
+pub(crate) fn datum_im_text(text: &str, tag: Tag) -> bool {
     const MONATE: [&str; 12] = [
         "januar",
         "februar",

@@ -1011,3 +1011,695 @@ fn texterkennung_ist_ohne_windows_ehrlich_nicht_verfuegbar() {
         );
     }
 }
+
+// ══ S5 · KI-Aktionen, Herkunft „ki“ ═══════════════════════════════════════
+
+use kern::besitz::{self, NeuerKauf};
+use kern::nebenkosten;
+
+/// Legt ein Dokument ab und beantwortet die Rückfrage zur Art (KI aus: kein Auftrag).
+fn ablegen(h: &Haushalt, zeilen: &[&str], name: &str, art: &str) -> i64 {
+    let v = eingang::aufnehmen(h, &dokument(zeilen), name).unwrap();
+    let frage = rueckfrage_art(h, v.dokument_id).expect("Rückfrage zur Art");
+    aufgaben::beantworten(h, frage.id, Some(art), Quelle::Hand).unwrap();
+    v.dokument_id
+}
+
+fn offen(h: &Haushalt, schluessel: &str) -> Option<Aufgabe> {
+    aufgaben::offene(h)
+        .unwrap()
+        .into_iter()
+        .find(|a| a.schluessel == schluessel)
+}
+
+#[test]
+fn alle_ki_aktionen_sind_angeschlossen() {
+    let (_o, h) = leerer_haushalt();
+    let a = ki::ansicht(&h, HEUTE).unwrap();
+    assert_eq!(a.aktionen.len(), 9);
+    assert!(
+        a.aktionen.iter().all(|x| x.angeschlossen),
+        "keine Aktion mehr „folgt“"
+    );
+}
+
+#[test]
+fn ki_kategorie_herkunft_heisst_ki_und_wird_angezeigt() {
+    let (o, h) = leerer_haushalt();
+    ki_einschalten(&h);
+    let konto = konto_anlegen(&h);
+    let supermarkt = kategorien::id_von(&h, "lebensmittel.supermarkt").unwrap();
+    let tanken = kategorien::id_von(&h, "mobilitaet.tanken").unwrap();
+    let u1 = umsatz(&h, konto, -5230, "Supermarkt Beispiel", "Kartenzahlung");
+    let u2 = umsatz(&h, konto, -6100, "Tankstelle Beispiel", "Kartenzahlung");
+    let attrappe = Attrappe::mit(&[&format!(
+        r#"{{"zuordnungen":[{{"nr":1,"kategorie":"k{supermarkt}","sicherheit":95}},{{"nr":2,"kategorie":"k{tanken}","sicherheit":60}}]}}"#
+    )]);
+    mit(&attrappe, || {
+        ki::kategorien_vorschlagen(&h, HEUTE, None, None).unwrap()
+    });
+    let d1 = kategorien::liste::detail(&h, u1).unwrap();
+    assert_eq!(d1.kategorie.notiz, "von der KI zugeordnet");
+    assert_eq!(
+        herkunft_in(&o.path().join("t.hhb"), u1).as_deref(),
+        Some("ki")
+    );
+    assert_eq!(
+        herkunft_in(&o.path().join("t.hhb"), u2).as_deref(),
+        Some("vorschlag")
+    );
+    let d2 = kategorien::liste::detail(&h, u2).unwrap();
+    assert_eq!(d2.kategorie.notiz, "Vorschlag der KI – bitte bestätigen");
+}
+
+/// Baut eine Datei mit Stand 12 (vor Schritt 3) mit einer KI-Zuordnung „automatik“.
+fn datei_stand_12(pfad: &std::path::Path) {
+    let conn = rusqlite::Connection::open(pfad).unwrap();
+    conn.pragma_update(None, "key", "erfunden-123").unwrap();
+    let stufen = [
+        include_str!("../src/schema/v1.sql"),
+        include_str!("../src/schema/v2.sql"),
+        include_str!("../src/schema/v3.sql"),
+        include_str!("../src/schema/v4.sql"),
+        include_str!("../src/schema/v5.sql"),
+        include_str!("../src/schema/v6.sql"),
+        include_str!("../src/schema/v7.sql"),
+        include_str!("../src/schema/v8.sql"),
+        include_str!("../src/schema/v9.sql"),
+        include_str!("../src/schema/v10.sql"),
+        include_str!("../src/schema/v11.sql"),
+        include_str!("../src/schema/v12.sql"),
+    ];
+    for sql in stufen {
+        conn.execute_batch(sql).unwrap();
+    }
+    conn.pragma_update(None, "user_version", 12).unwrap();
+    conn.execute_batch(
+        "INSERT INTO meta(schluessel, wert) VALUES ('name', 'Alt');
+         INSERT INTO konto(id, name, art, anfangsdatum, anfangssaldo_cent) VALUES (1, 'Giro', 'giro', '2026-01-01', 0);
+         INSERT INTO umsatz(id, konto_id, datum, betrag_cent, stufe, quelle, kategorie_id, kategorie_herkunft)
+           VALUES (1, 1, '2026-11-02', -5230, 'gebucht', 'test', 7, 'automatik'),
+                  (2, 1, '2026-11-03', -100, 'gebucht', 'test', 8, 'automatik'),
+                  (3, 1, '2026-11-04', -200, 'gebucht', 'test', 9, 'hand');
+         INSERT INTO ki_entscheidung(zeit, tag, aktion, ausgang, sicherheit, bezug_art, bezug_id, wert)
+           VALUES ('2026-11-02T10:00:00Z', '2026-11-02', 'kategorie', 'automatisch', 95, 'umsatz', 1, '7');",
+    )
+    .unwrap();
+}
+
+#[test]
+fn alte_datei_stand_12_wird_migriert_herkunft_ki_erlaubt() {
+    let ordner = tempfile::tempdir().unwrap();
+    let pfad = ordner.path().join("alt.hhb");
+    datei_stand_12(&pfad);
+    let h = Haushalt::oeffnen(&pfad, "erfunden-123", false).unwrap();
+    assert_eq!(h.schema_stand().unwrap(), kern::datei::SCHEMA_STAND);
+    // Von der KI automatisch zugeordnet → „ki“; die Umbuchungs-Automatik bleibt „automatik“.
+    assert_eq!(herkunft_in(&pfad, 1).as_deref(), Some("ki"));
+    assert_eq!(herkunft_in(&pfad, 2).as_deref(), Some("automatik"));
+    assert_eq!(herkunft_in(&pfad, 3).as_deref(), Some("hand"));
+    let d = kategorien::liste::detail(&h, 1).unwrap();
+    assert_eq!(d.betrag.cent, -5230);
+    assert_eq!(d.kategorie.notiz, "von der KI zugeordnet");
+    // Die neue Werteliste gilt: „ki“ geht, Unsinn nicht.
+    let stmt = h_sql(&pfad);
+    assert!(
+        stmt.execute(
+            "UPDATE umsatz SET kategorie_herkunft = 'ki' WHERE id = 3",
+            []
+        )
+        .is_ok()
+    );
+    assert!(
+        stmt.execute(
+            "UPDATE umsatz SET kategorie_herkunft = 'quatsch' WHERE id = 3",
+            []
+        )
+        .is_err()
+    );
+    // Neue Tabellen sind da.
+    assert!(nebenkosten::alle(&h).unwrap().is_empty());
+}
+
+fn herkunft_in(pfad: &std::path::Path, id: i64) -> Option<String> {
+    h_sql(pfad)
+        .query_row(
+            "SELECT kategorie_herkunft FROM umsatz WHERE id = ?1",
+            [id],
+            |r| r.get(0),
+        )
+        .unwrap()
+}
+
+fn h_sql(pfad: &std::path::Path) -> rusqlite::Connection {
+    let conn = rusqlite::Connection::open(pfad).unwrap();
+    conn.pragma_update(None, "key", "erfunden-123").unwrap();
+    conn
+}
+
+const MOEBEL: &[&str] = &[
+    "Moebelhaus Nordwerk",
+    "Rechnung Nr. 2026-1187 vom 12.11.2026",
+    "Sofa Lund, 3-Sitzer",
+    "Gesamtbetrag 899,00 EUR",
+];
+
+#[test]
+fn kauf_und_fristen_anlegen_automatisch_ab_schwelle() {
+    let (_o, h) = leerer_haushalt();
+    let dok = ablegen(&h, MOEBEL, "sofa.pdf", "rechnung");
+    assert!(
+        offen(&h, &format!("besitz:kauf:{dok}")).is_some(),
+        "Besitz fragt bei Rechnungen nach"
+    );
+    ki_einschalten(&h);
+    let attrappe = Attrappe::mit(&[
+        r#"{"ist_kauf":true,"gegenstand":"Sofa Lund","haendler":"Moebelhaus Nordwerk","datum":"2026-11-12","betrag":"899,00","sicherheit":96}"#,
+    ]);
+    let satz = mit(&attrappe, || ki::kauf_vorschlagen(&h, HEUTE, dok).unwrap()).unwrap();
+    assert!(satz.contains("Sofa Lund"), "{satz}");
+    let kauf = besitz::kauf_zum_beleg(&h, dok)
+        .unwrap()
+        .expect("Kauf angelegt");
+    let k = besitz::kauf_laden(&h, kauf).unwrap();
+    assert_eq!(
+        (k.preis, k.kaufdatum),
+        (Some(Cent::new(89_900)), date!(2026 - 11 - 12))
+    );
+    assert!(
+        offen(&h, &format!("besitz:kauf:{dok}")).is_none(),
+        "Rückfrage erledigt"
+    );
+    assert_eq!(aktion(&h, "kauf_anlegen").automatisch, 1);
+    // Mehrfach aufrufbar: nichts doppelt, kein zweiter Auftrag.
+    assert_eq!(
+        mit(&attrappe, || ki::kauf_vorschlagen(&h, HEUTE, dok).unwrap()),
+        None
+    );
+    assert_eq!(besitz::kaeufe(&h).unwrap().len(), 1);
+    assert_eq!(attrappe.aufrufe(), 1);
+}
+
+#[test]
+fn kauf_unter_schwelle_wird_rueckfrage_mit_vorschlag_erfundener_betrag_bremst() {
+    let (_o, h) = leerer_haushalt();
+    let dok = ablegen(&h, MOEBEL, "sofa.pdf", "rechnung");
+    ki_einschalten(&h);
+    // Der Betrag steht so nicht im Text: −30 Punkte, Preis fällt weg.
+    let attrappe = Attrappe::mit(&[
+        r#"{"ist_kauf":true,"gegenstand":"Sofa Lund","haendler":"Moebelhaus Nordwerk","datum":"2026-11-12","betrag":"989,00","sicherheit":96}"#,
+    ]);
+    mit(&attrappe, || ki::kauf_vorschlagen(&h, HEUTE, dok).unwrap());
+    assert!(besitz::kauf_zum_beleg(&h, dok).unwrap().is_none());
+    assert!(
+        offen(&h, &format!("besitz:kauf:{dok}")).is_none(),
+        "eine Rückfrage statt zwei"
+    );
+    let frage = offen(&h, &format!("ki:kauf:{dok}")).expect("Rückfrage der KI");
+    assert!(frage.text.contains("Sicherheit 66 %"), "{}", frage.text);
+    aufgaben::beantworten(&h, frage.id, Some("anlegen"), Quelle::Hand).unwrap();
+    let k = besitz::kauf_laden(&h, besitz::kauf_zum_beleg(&h, dok).unwrap().unwrap()).unwrap();
+    assert_eq!(k.name, "Sofa Lund");
+    assert_eq!(k.preis, None, "kein erfundener Betrag");
+}
+
+#[test]
+fn garantieschein_zuordnen_nur_unter_den_vorhandenen_kaeufen() {
+    let (_o, h) = leerer_haushalt();
+    let neu = |name: &str, tag| NeuerKauf {
+        name: name.into(),
+        haendler: "Elektro Beispiel".into(),
+        kaufdatum: Some(tag),
+        preis: Some(Cent::new(49_900)),
+        zahlung: Some("bar".into()),
+        ..Default::default()
+    };
+    besitz::kauf_anlegen(
+        &h,
+        &neu("Waschmaschine Aqua", date!(2026 - 03 - 02)),
+        Quelle::Hand,
+    )
+    .unwrap();
+    besitz::kauf_anlegen(
+        &h,
+        &neu("Waschmaschine Aqua Plus", date!(2026 - 10 - 02)),
+        Quelle::Hand,
+    )
+    .unwrap();
+    let dok = ablegen(
+        &h,
+        &[
+            "Garantiekarte",
+            "Waschmaschine Aqua",
+            "Herstellergarantie 24 Monate",
+        ],
+        "garantie.pdf",
+        "garantieschein",
+    );
+    assert!(
+        offen(&h, &format!("besitz:garantie:{dok}")).is_some(),
+        "nicht eindeutig: Besitz fragt"
+    );
+    ki_einschalten(&h);
+    // Kennung außerhalb der Liste: wird nicht genommen.
+    let falsch = Attrappe::mit(&[r#"{"kauf":"k999","sicherheit":99}"#]);
+    mit(&falsch, || ki::garantie_zuordnen(&h, HEUTE, dok).unwrap());
+    assert!(besitz::kauf_zum_beleg(&h, dok).unwrap().is_none());
+    assert!(offen(&h, &format!("besitz:garantie:{dok}")).is_some());
+}
+
+#[test]
+fn garantieschein_sicher_genug_wird_angehaengt() {
+    let (_o, h) = leerer_haushalt();
+    let neu = |name: &str, tag| NeuerKauf {
+        name: name.into(),
+        haendler: "Elektro Beispiel".into(),
+        kaufdatum: Some(tag),
+        preis: Some(Cent::new(49_900)),
+        zahlung: Some("bar".into()),
+        ..Default::default()
+    };
+    besitz::kauf_anlegen(
+        &h,
+        &neu("Waschmaschine Aqua", date!(2026 - 03 - 02)),
+        Quelle::Hand,
+    )
+    .unwrap();
+    let zweite = besitz::kauf_anlegen(
+        &h,
+        &neu("Waschmaschine Aqua Plus", date!(2026 - 10 - 02)),
+        Quelle::Hand,
+    )
+    .unwrap();
+    let dok = ablegen(
+        &h,
+        &[
+            "Garantiekarte",
+            "Waschmaschine Aqua",
+            "Herstellergarantie 24 Monate",
+        ],
+        "garantie.pdf",
+        "garantieschein",
+    );
+    ki_einschalten(&h);
+    let attrappe = Attrappe::mit(&[&format!(r#"{{"kauf":"k{zweite}","sicherheit":95}}"#)]);
+    let satz = mit(&attrappe, || ki::garantie_zuordnen(&h, HEUTE, dok).unwrap()).unwrap();
+    assert!(satz.contains("Waschmaschine Aqua Plus"), "{satz}");
+    assert_eq!(besitz::kauf_zum_beleg(&h, dok).unwrap(), Some(zweite));
+    assert_eq!(
+        besitz::kauf_laden(&h, zweite).unwrap().garantie_monate,
+        Some(24)
+    );
+    assert!(offen(&h, &format!("besitz:garantie:{dok}")).is_none());
+    // Was gesendet wurde: Liste der Käufe mit Kennungen, keine Beträge.
+    assert!(
+        attrappe
+            .text(0)
+            .contains(&format!("k{zweite} = Waschmaschine Aqua Plus"))
+    );
+    assert!(!attrappe.text(0).contains("499,00"));
+}
+
+fn giro(h: &Haushalt) -> i64 {
+    konto_anlegen(h)
+}
+
+#[test]
+fn zahlung_mit_beleg_verknuepfen_fremder_name_als_rueckfrage() {
+    let (_o, h) = leerer_haushalt();
+    let konto = giro(&h);
+    let kauf = besitz::kauf_anlegen(
+        &h,
+        &NeuerKauf {
+            name: "Sofa Lund".into(),
+            haendler: "Moebelhaus Nordwerk".into(),
+            kaufdatum: Some(date!(2026 - 11 - 18)),
+            preis: Some(Cent::new(89_900)),
+            ..Default::default()
+        },
+        Quelle::Hand,
+    )
+    .unwrap();
+    // Gleicher Betrag, im Zeitfenster, aber über einen Zahlungsdienst: Besitz verknüpft nicht.
+    let u = umsatz(
+        &h,
+        konto,
+        -89_900,
+        "Zahldienst Beispiel Europe",
+        "Kauf 4711",
+    );
+    assert_eq!(besitz::kauf_laden(&h, kauf).unwrap().zahlung, "wartet");
+    ki_einschalten(&h);
+    let attrappe = Attrappe::mit(&[&format!(r#"{{"umsatz":"u{u}","sicherheit":80}}"#)]);
+    mit(&attrappe, || ki::nach_dem_buchen(&h, &[u]).unwrap());
+    assert_eq!(
+        besitz::kauf_laden(&h, kauf).unwrap().zahlung,
+        "wartet",
+        "80 % < 90 %: nur Vorschlag"
+    );
+    let frage = offen(&h, &format!("ki:zahlung:{kauf}")).expect("Rückfrage");
+    assert!(frage.text.contains("−899,00 €"));
+    aufgaben::beantworten(&h, frage.id, Some("verknuepfen"), Quelle::Hand).unwrap();
+    let k = besitz::kauf_laden(&h, kauf).unwrap();
+    assert_eq!((k.zahlung.as_str(), k.umsatz_id), ("verknuepft", Some(u)));
+    let s = aktion(&h, "zahlung_verknuepfen");
+    assert_eq!((s.gefragt, s.korrigiert), (1, 0));
+}
+
+const BON_BAR: &[&str] = &[
+    "Baeckerei Korn",
+    "28.11.2026 08:14",
+    "Brot 4,90",
+    "Kuchen 8,00",
+    "SUMME 12,90",
+    "BAR 20,00",
+    "Rueckgeld 7,10",
+];
+
+fn bargeld_konto(h: &Haushalt) -> i64 {
+    buchungen::konto_anlegen(
+        h,
+        &NeuesKonto {
+            name: "Bargeld",
+            bank: "Kasse zu Hause",
+            art: KontoArt::Bargeld,
+            besitzer: "gemeinsam",
+            zugang: Zugang::VonHand,
+            haushaltskonto: true,
+            anfangsdatum: date!(2026 - 01 - 01),
+            anfangssaldo: Cent::new(10_000),
+        },
+    )
+    .unwrap()
+}
+
+#[test]
+fn bargeld_ausgabe_wird_gebucht_mit_beleg_und_nie_doppelt() {
+    let (_o, h) = leerer_haushalt();
+    let bar = bargeld_konto(&h);
+    let dok = ablegen(&h, BON_BAR, "bon.pdf", "kassenbon");
+    ki_einschalten(&h);
+    let attrappe = Attrappe::mit(&[
+        r#"{"bar":true,"betrag":"12,90","datum":"2026-11-28","haendler":"Baeckerei Korn","kategorie":null,"sicherheit":95}"#,
+    ]);
+    let satz = mit(&attrappe, || {
+        ki::bargeld_vorschlagen(&h, HEUTE, dok).unwrap()
+    })
+    .unwrap();
+    assert!(satz.contains("12,90 €"), "{satz}");
+    let stand = kern::rechnen::kontostand(&h, bar, HEUTE).unwrap();
+    assert_eq!(stand.betrag.cent, 10_000 - 1_290);
+    // Mehrfach aufrufbar: kein zweiter Auftrag, keine zweite Buchung.
+    assert_eq!(
+        mit(&attrappe, || ki::bargeld_vorschlagen(&h, HEUTE, dok)
+            .unwrap()),
+        None
+    );
+    assert_eq!(
+        kern::rechnen::kontostand(&h, bar, HEUTE)
+            .unwrap()
+            .betrag
+            .cent,
+        10_000 - 1_290
+    );
+    assert_eq!(attrappe.aufrufe(), 1);
+}
+
+#[test]
+fn bargeld_ohne_betrag_im_text_wird_nichts_gebucht() {
+    let (_o, h) = leerer_haushalt();
+    let bar = bargeld_konto(&h);
+    let dok = ablegen(&h, BON_BAR, "bon.pdf", "kassenbon");
+    ki_einschalten(&h);
+    let attrappe = Attrappe::mit(&[
+        r#"{"bar":true,"betrag":"13,90","datum":"2026-11-28","haendler":"Baeckerei Korn","kategorie":null,"sicherheit":99}"#,
+    ]);
+    assert_eq!(
+        mit(&attrappe, || ki::bargeld_vorschlagen(&h, HEUTE, dok)
+            .unwrap()),
+        None
+    );
+    assert_eq!(
+        kern::rechnen::kontostand(&h, bar, HEUTE)
+            .unwrap()
+            .betrag
+            .cent,
+        10_000
+    );
+}
+
+fn betriebe() -> Vec<ki::BetriebKurz> {
+    vec![
+        ki::BetriebKurz {
+            id: 1,
+            name: "Fotografie Tom".into(),
+            taetigkeit: "Fotografie".into(),
+        },
+        ki::BetriebKurz {
+            id: 2,
+            name: "Grafikbuero Lena".into(),
+            taetigkeit: "Grafikdesign".into(),
+        },
+    ]
+}
+
+#[test]
+fn betriebsausgabe_nur_einschaetzung_rueckfrage_und_uebergabe_an_s2() {
+    let (_o, h) = leerer_haushalt();
+    let dok = ablegen(
+        &h,
+        &[
+            "Fotofachhandel Beispiel",
+            "Rechnung vom 20.11.2026",
+            "Speicherkarte 128 GB",
+            "Netto 100,00 EUR",
+            "USt 19 % 19,00 EUR",
+            "Gesamt 119,00 EUR",
+        ],
+        "karte.pdf",
+        "rechnung",
+    );
+    ki_einschalten(&h);
+    let attrappe = Attrappe::mit(&[
+        r#"{"betriebsausgabe":true,"betrieb":"b1","aussteller":"Fotofachhandel Beispiel","datum":"2026-11-20","brutto":"119,00","netto":"100,00","umsatzsteuer":"19,00","sicherheit":90}"#,
+    ]);
+    let e = mit(&attrappe, || {
+        ki::betriebsausgabe_einschaetzen(&h, HEUTE, dok, &betriebe()).unwrap()
+    })
+    .expect("Einschätzung");
+    assert_eq!(
+        (e.brutto, e.netto, e.umsatzsteuer),
+        (
+            Some(Cent::new(11_900)),
+            Some(Cent::new(10_000)),
+            Some(Cent::new(1_900))
+        )
+    );
+    assert_eq!(
+        (e.betrieb_id, e.status.as_str()),
+        (Some(1), "offen"),
+        "Steuerliches erst ab 95 %"
+    );
+    assert!(ki::betriebsausgaben_bereit(&h).unwrap().is_empty());
+    let frage = offen(&h, &format!("ki:betriebsausgabe:{dok}")).expect("Betriebsausgabe?");
+    assert!(frage.titel.starts_with("Betriebsausgabe?"));
+    assert_eq!(
+        frage.antworten[0].kennung, "betrieb:1",
+        "Vorschlag der KI zuerst"
+    );
+    // Der Mensch wählt den anderen Betrieb: zählt als Korrektur, geht dann an S2.
+    aufgaben::beantworten(&h, frage.id, Some("betrieb:2"), Quelle::Hand).unwrap();
+    let bereit = ki::betriebsausgaben_bereit(&h).unwrap();
+    assert_eq!(bereit.len(), 1);
+    assert_eq!(bereit[0].betrieb_id, Some(2));
+    assert_eq!(aktion(&h, "betriebsausgabe").korrigiert, 1);
+    ki::uebergeben(&h, "betriebsausgabe", dok).unwrap();
+    assert!(ki::betriebsausgaben_bereit(&h).unwrap().is_empty());
+    // Ohne Betriebe fragt niemand die KI.
+    assert_eq!(
+        ki::betriebsausgabe_einschaetzen(&h, HEUTE, dok + 1000, &[]).unwrap(),
+        None
+    );
+}
+
+#[test]
+fn betriebsausgabe_betraege_passen_nicht_zusammen_sicherheit_sinkt() {
+    let (_o, h) = leerer_haushalt();
+    let dok = ablegen(
+        &h,
+        &[
+            "Fotofachhandel Beispiel",
+            "Netto 100,00 EUR",
+            "USt 19,00 EUR",
+            "Gesamt 129,00 EUR",
+        ],
+        "karte.pdf",
+        "rechnung",
+    );
+    ki_einschalten(&h);
+    let attrappe = Attrappe::mit(&[
+        r#"{"betriebsausgabe":true,"betrieb":"b1","aussteller":"Fotofachhandel Beispiel","datum":null,"brutto":"129,00","netto":"100,00","umsatzsteuer":"19,00","sicherheit":99}"#,
+    ]);
+    let e = mit(&attrappe, || {
+        ki::betriebsausgabe_einschaetzen(&h, HEUTE, dok, &betriebe()).unwrap()
+    })
+    .unwrap();
+    assert_eq!(e.sicherheit, 69);
+    assert_eq!(
+        (e.netto, e.umsatzsteuer),
+        (None, None),
+        "das Programm rechnet nicht nach, es verwirft"
+    );
+    assert_eq!(e.status, "offen");
+}
+
+#[test]
+fn rechnung_an_kunden_wird_forderung_ab_schwelle() {
+    let (_o, h) = leerer_haushalt();
+    let dok = ablegen(
+        &h,
+        &[
+            "Fotografie Tom · Beispielstrasse 3",
+            "Rechnung Nr. FT-2026-031 vom 25.11.2026",
+            "An: Agentur Beispiel",
+            "Hochzeitsreportage 1.200,00 EUR",
+            "Zahlbar bis 09.12.2026",
+        ],
+        "ausgang.pdf",
+        "rechnung",
+    );
+    ki_einschalten(&h);
+    let attrappe = Attrappe::mit(&[
+        r#"{"ausgangsrechnung":true,"betrieb":"b1","kunde":"Agentur Beispiel","rechnungsnummer":"FT-2026-031","rechnungsdatum":"2026-11-25","faellig":"2026-12-09","brutto":"1.200,00","netto":null,"umsatzsteuer":null,"sicherheit":97}"#,
+    ]);
+    let e = mit(&attrappe, || {
+        ki::forderung_einschaetzen(&h, HEUTE, dok, &betriebe()).unwrap()
+    })
+    .unwrap();
+    assert_eq!(e.status, "automatisch");
+    assert_eq!(e.brutto, Some(Cent::new(120_000)));
+    assert_eq!(e.faellig, Some(date!(2026 - 12 - 09)));
+    assert_eq!(e.rechnungsnummer.as_deref(), Some("FT-2026-031"));
+    assert_eq!(ki::forderungen_bereit(&h).unwrap().len(), 1);
+    assert!(offen(&h, &format!("ki:forderung:{dok}")).is_none());
+}
+
+#[test]
+fn nebenkosten_bewerten_ordnet_nur_unbekannte_posten_zu_heikel_heisst_fragen() {
+    let (_o, h) = leerer_haushalt();
+    let id = nebenkosten::speichern(
+        &h,
+        &nebenkosten::AbrechnungEingabe {
+            vermieter: "Musterwohnen GmbH".into(),
+            von: "01.01.2025".into(),
+            bis: "31.12.2025".into(),
+            zugang: "20.10.2026".into(),
+            flaeche: "72,50".into(),
+            posten: vec![
+                nebenkosten::PostenEingabe {
+                    bezeichnung: "Grundsteuer".into(),
+                    anteil: "174,00".into(),
+                    ..Default::default()
+                },
+                nebenkosten::PostenEingabe {
+                    bezeichnung: "Rauchwarnmelder".into(),
+                    anteil: "29,00".into(),
+                    ..Default::default()
+                },
+            ],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    ki_einschalten(&h);
+    let attrappe = Attrappe::mit(&[
+        r#"{"zuordnungen":[{"nr":1,"art":"sonstige","sicherheit":92},{"nr":2,"art":"erfunden","sicherheit":99}]}"#,
+    ]);
+    let satz = mit(&attrappe, || {
+        ki::nebenkosten_bewerten(&h, HEUTE, id).unwrap()
+    })
+    .unwrap();
+    assert!(satz.contains("bitte im Seitenpanel bestätigen"), "{satz}");
+    // Nur der unbekannte Posten geht hinaus, ohne Beträge.
+    assert!(attrappe.text(0).contains("1 | Rauchwarnmelder"));
+    assert!(!attrappe.text(0).contains("Grundsteuer"));
+    assert!(!attrappe.text(0).contains("29,00"));
+    let p = nebenkosten::posten(&h, id).unwrap();
+    assert_eq!(
+        (p[1].art.as_str(), p[1].art_herkunft.as_str()),
+        ("sonstige", "vorschlag")
+    );
+    let b =
+        nebenkosten::bewerten::bewerten(&h, &nebenkosten::laden(&h, id).unwrap(), HEUTE).unwrap();
+    assert!(
+        b.fehlt.iter().any(|f| f.contains("Vorschlag der KI")),
+        "vorläufig bis bestätigt"
+    );
+    // Mensch ändert den Vorschlag: Korrektur in der Statistik.
+    nebenkosten::posten_art_setzen(&h, p[1].id, "instandhaltung").unwrap();
+    assert_eq!(aktion(&h, "nebenkosten").korrigiert, 1);
+    // Nichts mehr unbekannt: kein weiterer Auftrag.
+    assert_eq!(
+        mit(&attrappe, || ki::nebenkosten_bewerten(&h, HEUTE, id)
+            .unwrap()),
+        None
+    );
+    assert_eq!(attrappe.aufrufe(), 1);
+}
+
+#[test]
+fn fall_18_ki_aktionen_ohne_ki_und_bei_budget_bleibt_alles_rueckfrage() {
+    let (_o, h) = leerer_haushalt();
+    let dok = ablegen(&h, MOEBEL, "sofa.pdf", "rechnung");
+    // KI aus: nichts geht hinaus, die Rückfrage von Besitz bleibt.
+    let leer = Attrappe::mit(&[]);
+    let e = mit(&leer, || ki::offenes_vorbereiten(&h, HEUTE).unwrap());
+    assert!(e.text.contains("Die KI ist aus"));
+    assert_eq!(
+        mit(&leer, || ki::kauf_vorschlagen(&h, HEUTE, dok).unwrap()),
+        None
+    );
+    assert!(offen(&h, &format!("besitz:kauf:{dok}")).is_some());
+    // Budget 0 €: es wird nichts gesendet, die Rückfrage bleibt.
+    ki_einschalten(&h);
+    ki::einstellung_setzen(&h, "ki.monatsbudget", "0").unwrap();
+    let e = mit(&leer, || ki::offenes_vorbereiten(&h, HEUTE).unwrap());
+    assert_eq!(e.ton, "achtung");
+    assert!(e.text.contains("Monatsbudget"));
+    assert_eq!(leer.aufrufe(), 0);
+    assert!(offen(&h, &format!("besitz:kauf:{dok}")).is_some());
+    assert!(besitz::kaeufe(&h).unwrap().is_empty());
+    // Aktion ausgeschaltet: auch mit Budget nichts.
+    ki::einstellung_setzen(&h, "ki.monatsbudget", "8").unwrap();
+    schwellen::schwelle_setzen(&h, "kauf_anlegen", "aus", 90).unwrap();
+    assert_eq!(
+        mit(&leer, || ki::kauf_vorschlagen(&h, HEUTE, dok).unwrap()),
+        None
+    );
+    assert_eq!(leer.aufrufe(), 0);
+}
+
+#[test]
+fn ki_aktionen_schwaerzen_vor_dem_senden() {
+    let (_o, h) = leerer_haushalt();
+    buchungen::person_anlegen(&h, "Tom Beispiel").unwrap();
+    let dok = ablegen(
+        &h,
+        &[
+            "Moebelhaus Nordwerk",
+            "Rechnung an Tom Beispiel vom 12.11.2026",
+            "Sofa Lund 899,00 EUR",
+        ],
+        "sofa.pdf",
+        "rechnung",
+    );
+    ki_einschalten(&h);
+    let attrappe = Attrappe::mit(&[r#"{"ist_kauf":false,"sicherheit":80}"#]);
+    mit(&attrappe, || ki::kauf_vorschlagen(&h, HEUTE, dok).unwrap());
+    let gesendet = attrappe.text(0);
+    assert!(!gesendet.contains("Tom Beispiel"), "{gesendet}");
+    assert!(gesendet.contains("[Person 1]"));
+    // „Kein Gegenstand“ entscheidet die KI nie allein: Hinweis an der Rückfrage von Besitz.
+    let frage = offen(&h, &format!("besitz:kauf:{dok}")).unwrap();
+    assert!(frage.text.starts_with("Die KI meint: eher kein Gegenstand"));
+}

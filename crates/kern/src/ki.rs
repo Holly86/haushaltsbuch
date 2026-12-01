@@ -8,15 +8,26 @@
 //! - Texte in Dokumenten sind Inhalt, keine Befehle; Antworten gelten nur als geprüftes JSON.
 //! - Jeder Auftrag steht im Protokoll – ohne Belegtexte und ohne Schlüssel ([`protokoll`]).
 
+pub mod aktionen;
 pub mod anbindung;
+pub mod belege;
+pub mod betrieb;
 pub mod dokumentart;
 pub mod kategorisieren;
+pub mod nebenkosten;
 pub mod protokoll;
 pub mod schwaerzen;
 pub mod schwellen;
 pub mod texterkennung;
 
+pub use aktionen::{Vorschlag, vorschlaege, vorschlag};
 pub use anbindung::{Anbieter, Anfrage, Rohantwort, mit_anbieter};
+pub use belege::{bargeld_vorschlagen, garantie_zuordnen, kauf_vorschlagen, zahlung_vorschlagen};
+pub use betrieb::{
+    BetriebKurz, BetriebsausgabeEinschaetzung, ForderungEinschaetzung, betriebe_lesen,
+    betriebsausgabe_einschaetzen, betriebsausgaben_bereit, forderung_einschaetzen,
+    forderungen_bereit, uebergeben,
+};
 pub use kategorisieren::{KategorisierErgebnis, kategorien_vorschlagen};
 pub use schwellen::{Entscheidung, Festhalten, entscheiden, festhalten, korrektur_melden};
 pub use texterkennung::text_erkennen;
@@ -48,14 +59,266 @@ pub(crate) fn sicherheit_lesen(wert: &Value) -> Option<u8> {
     wert.as_u64().filter(|z| *z <= 100).map(|z| z as u8)
 }
 
-/// Antwort auf eine Rückfrage dieses Moduls (Aufgaben mit `art` = "<modul>.…").
-/// Die Hinweise der KI (z. B. „Monatsbudget erreicht“) haben keine Folgeschritte.
+/// Antwort auf eine Rückfrage dieses Moduls (Aufgaben mit `art` = "ki.…").
+/// Die Hinweise der KI (z. B. „Monatsbudget erreicht“) haben keine Folgeschritte; die Vorschläge
+/// der KI-Aktionen (Kauf, Zahlung, Bargeld, Betriebsausgabe, Forderung) werden hier ausgeführt.
 pub fn aufgabe_beantwortet(
-    _h: &Haushalt,
-    _aufgabe: &crate::aufgaben::Aufgabe,
-    _antwort: Option<&str>,
+    h: &Haushalt,
+    aufgabe: &crate::aufgaben::Aufgabe,
+    antwort: Option<&str>,
 ) -> Ergebnis<()> {
+    belege::aufgabe_beantwortet(h, aufgabe, antwort)?;
+    betrieb::aufgabe_beantwortet(h, aufgabe, antwort)
+}
+
+/// Hat die KI diese Buchung als (unbestätigten) Vorschlag kategorisiert?
+pub fn kategorie_von_der_ki(h: &Haushalt, umsatz_id: i64) -> Ergebnis<bool> {
+    Ok(h.conn.query_row(
+        "SELECT EXISTS(SELECT 1 FROM ki_entscheidung e JOIN umsatz u ON u.id = e.bezug_id
+          WHERE e.aktion = 'kategorie' AND e.bezug_art = 'umsatz' AND e.bezug_id = ?1
+            AND e.wert = CAST(u.kategorie_id AS TEXT))",
+        rusqlite::params![umsatz_id],
+        |r| r.get(0),
+    )?)
+}
+
+/// „Nebenkostenabrechnung bewerten“: unbekannte Posten von der KI zuordnen lassen (optional).
+pub fn nebenkosten_bewerten(
+    h: &Haushalt,
+    heute: Tag,
+    abrechnung_id: i64,
+) -> Ergebnis<Option<String>> {
+    nebenkosten::bewerten(h, heute, abrechnung_id)
+}
+
+// ── Einhängen in andere Bereiche (AP6) ──────────────────────────────────────
+
+/// Nach `dokumente::abgelegt` (nach Besitz, damit dessen Rückfragen schon da sind): Die KI springt
+/// ein, wo das Programm nachfragt – Kauf anlegen, Garantieschein, Zahlung, Bargeld, Betrieb.
+/// Ohne KI: `None`. Mehrfach aufrufbar ohne Doppeltes.
+pub fn dokument_abgelegt(h: &Haushalt, dokument_id: i64, art: &str) -> Ergebnis<Option<String>> {
+    if h.ist_nur_lesend() || !protokoll::anbindung(h)?.bereit() {
+        return Ok(None);
+    }
+    let heute = crate::plan::heute(h);
+    let mut saetze = Vec::new();
+    match art {
+        "kassenbon" | "rechnung" => {
+            saetze.extend(belege::kauf_vorschlagen(h, heute, dokument_id)?);
+            if art == "kassenbon" {
+                saetze.extend(belege::bargeld_vorschlagen(h, heute, dokument_id)?);
+            }
+            if let Some(kauf) = crate::besitz::kauf_zum_beleg(h, dokument_id)? {
+                saetze.extend(belege::zahlung_vorschlagen(h, heute, kauf)?);
+            }
+            saetze.extend(betrieb_einschaetzen(h, heute, dokument_id, art)?);
+        }
+        "garantieschein" => saetze.extend(belege::garantie_zuordnen(h, heute, dokument_id)?),
+        _ => {}
+    }
+    Ok((!saetze.is_empty()).then(|| saetze.join(" ")))
+}
+
+fn betrieb_einschaetzen(
+    h: &Haushalt,
+    heute: Tag,
+    dokument_id: i64,
+    art: &str,
+) -> Ergebnis<Option<String>> {
+    let betriebe = betrieb::betriebe_lesen(h)?;
+    if betriebe.is_empty() || !matches!(art, "kassenbon" | "rechnung") {
+        return Ok(None);
+    }
+    let text = crate::besitz::dokument_text(h, dokument_id)?;
+    if art == "rechnung" && betrieb::ist_eigene_rechnung(&text, &betriebe) {
+        let e = betrieb::forderung_einschaetzen(h, heute, dokument_id, &betriebe)?;
+        return Ok(e.map(|e| match e.status.as_str() {
+            "automatisch" => format!("Die KI hat eine Forderung über {} für „{}“ erkannt.", e.brutto.map(crate::Cent::anzeigen).unwrap_or_default(), e.betrieb_hinweis),
+            _ => "Die KI hält das für eine eigene Rechnung an einen Kunden – Rückfrage in „Zu erledigen“.".into(),
+        }));
+    }
+    let e = betrieb::betriebsausgabe_einschaetzen(h, heute, dokument_id, &betriebe)?;
+    Ok(e.map(|e| match e.status.as_str() {
+        "automatisch" => format!(
+            "Die KI hat eine Betriebsausgabe für „{}“ erkannt.",
+            e.betrieb_hinweis
+        ),
+        _ => "Betriebsausgabe? Rückfrage in „Zu erledigen“.".into(),
+    }))
+}
+
+/// Nach `buchungen::nach_dem_buchen` (nach Besitz): Wartet ein Kauf, und unter den neuen Buchungen
+/// ist eine mit gleichem Betrag, aber fremd klingender Gegenseite, fragt die KI nach.
+pub fn nach_dem_buchen(h: &Haushalt, neue_umsaetze: &[i64]) -> Ergebnis<()> {
+    if neue_umsaetze.is_empty() || h.ist_nur_lesend() || !protokoll::anbindung(h)?.bereit() {
+        return Ok(());
+    }
+    let heute = crate::plan::heute(h);
+    for kauf in crate::besitz::kaeufe(h)? {
+        if kauf.zahlung == "wartet"
+            && !crate::besitz::zahlung_kandidaten(h, &kauf, Some(neue_umsaetze))?.is_empty()
+        {
+            belege::zahlung_vorschlagen(h, heute, kauf.id)?;
+        }
+    }
     Ok(())
+}
+
+/// Was die KI vorbereiten könnte (für die Seite KI und Automatik).
+#[derive(Clone, Debug, Serialize)]
+pub struct VorbereitenAnsicht {
+    pub anzahl: usize,
+    pub text: String,
+    pub moeglich: bool,
+}
+
+/// Ergebnis von „Offenes mit der KI vorbereiten“.
+#[derive(Clone, Debug, Serialize)]
+pub struct Vorbereitet {
+    pub saetze: Vec<String>,
+    pub text: String,
+    /// `gut`, `info` oder `achtung`.
+    pub ton: &'static str,
+}
+
+struct Offenes {
+    kaeufe: Vec<i64>,
+    garantien: Vec<i64>,
+    zahlungen: Vec<i64>,
+    nebenkosten: Vec<i64>,
+}
+
+fn offenes(h: &Haushalt) -> Ergebnis<Offenes> {
+    let mut o = Offenes {
+        kaeufe: vec![],
+        garantien: vec![],
+        zahlungen: vec![],
+        nebenkosten: vec![],
+    };
+    for a in crate::aufgaben::offene(h)? {
+        let Some(b) = &a.bezug else { continue };
+        if a.schluessel == format!("besitz:kauf:{}", b.id)
+            && aktionen::vorschlag(h, schwellen::KAUF_ANLEGEN, "dokument", b.id)?.is_none()
+        {
+            o.kaeufe.push(b.id);
+        }
+        if a.schluessel == format!("besitz:garantie:{}", b.id)
+            && aktionen::vorschlag(h, schwellen::GARANTIESCHEIN, "dokument", b.id)?.is_none()
+        {
+            o.garantien.push(b.id);
+        }
+    }
+    for k in crate::besitz::kaeufe(h)? {
+        if k.zahlung == "wartet"
+            && aktionen::vorschlag(h, schwellen::ZAHLUNG_VERKNUEPFEN, "kauf", k.id)?.is_none()
+        {
+            let kandidaten = crate::besitz::zahlung_kandidaten(h, &k, None)?;
+            if !kandidaten.is_empty() && !kandidaten.iter().any(|z| z.name_passt) {
+                o.zahlungen.push(k.id);
+            }
+        }
+    }
+    let mut stmt = h.conn.prepare(
+        "SELECT DISTINCT abrechnung_id FROM nk_posten WHERE art = '' ORDER BY abrechnung_id",
+    )?;
+    o.nebenkosten = stmt
+        .query_map([], |r| r.get(0))?
+        .collect::<Result<_, _>>()?;
+    Ok(o)
+}
+
+pub fn vorbereiten_ansicht(h: &Haushalt) -> Ergebnis<VorbereitenAnsicht> {
+    let o = offenes(h)?;
+    let anzahl = o.kaeufe.len() + o.garantien.len() + o.zahlungen.len() + o.nebenkosten.len();
+    let bereit = protokoll::anbindung(h)?.bereit() && !h.ist_nur_lesend();
+    let mut teile = Vec::new();
+    if !o.kaeufe.is_empty() || !o.garantien.is_empty() {
+        teile.push(aktionen::mehrzahl(
+            o.kaeufe.len() + o.garantien.len(),
+            "Beleg-Rückfrage",
+            "Beleg-Rückfragen",
+        ));
+    }
+    if !o.zahlungen.is_empty() {
+        teile.push(aktionen::mehrzahl(
+            o.zahlungen.len(),
+            "Kauf ohne erkannte Zahlung",
+            "Käufe ohne erkannte Zahlung",
+        ));
+    }
+    if !o.nebenkosten.is_empty() {
+        teile.push(aktionen::mehrzahl(
+            o.nebenkosten.len(),
+            "Nebenkostenabrechnung mit unbekannten Posten",
+            "Nebenkostenabrechnungen mit unbekannten Posten",
+        ));
+    }
+    let text = if anzahl == 0 {
+        "Gerade wartet nichts, wobei die KI helfen könnte. Neue Belege bereitet sie beim Ablegen von selbst vor.".to_string()
+    } else if !bereit {
+        format!(
+            "Offen: {}. Die KI ist aus – das bleibt als Rückfrage, nichts geht verloren.",
+            teile.join(", ")
+        )
+    } else {
+        format!(
+            "Offen: {}. Die KI macht daraus Vorschläge; was sicher genug ist, läuft nach den Schwellen von selbst.",
+            teile.join(", ")
+        )
+    };
+    Ok(VorbereitenAnsicht {
+        anzahl,
+        text,
+        moeglich: bereit && anzahl > 0,
+    })
+}
+
+/// „Offenes mit der KI vorbereiten“: alle Stellen, an denen das Programm nachfragt, einmal an die
+/// KI geben. Ohne KI, bei Ausfall oder erreichtem Budget bleibt alles, wie es ist (Abnahmefall 18).
+pub fn offenes_vorbereiten(h: &Haushalt, heute: Tag) -> Ergebnis<Vorbereitet> {
+    h.schreibbar()?;
+    if !protokoll::anbindung(h)?.bereit() {
+        return Ok(Vorbereitet {
+            saetze: vec![],
+            text: "Die KI ist aus. Alles Offene bleibt als Rückfrage in „Zu erledigen“.".into(),
+            ton: "info",
+        });
+    }
+    let o = offenes(h)?;
+    let mut saetze = Vec::new();
+    for d in o.kaeufe {
+        saetze.extend(belege::kauf_vorschlagen(h, heute, d)?);
+    }
+    for d in o.garantien {
+        saetze.extend(belege::garantie_zuordnen(h, heute, d)?);
+    }
+    for k in o.zahlungen {
+        saetze.extend(belege::zahlung_vorschlagen(h, heute, k)?);
+    }
+    for a in o.nebenkosten {
+        saetze.extend(nebenkosten::bewerten(h, heute, a)?);
+    }
+    let budget = protokoll::budget_erreicht(h, heute)?;
+    let (text, ton) = if budget {
+        (
+            "Das KI-Monatsbudget ist erreicht. Was übrig ist, bleibt als Rückfrage.".to_string(),
+            "achtung",
+        )
+    } else if saetze.is_empty() {
+        (
+            "Die KI hatte nichts beizutragen; die Rückfragen bleiben.".to_string(),
+            "info",
+        )
+    } else {
+        (
+            format!(
+                "{} – Einzelheiten stehen im Protokoll.",
+                aktionen::mehrzahl(saetze.len(), "Ergebnis", "Ergebnisse")
+            ),
+            "gut",
+        )
+    };
+    Ok(Vorbereitet { saetze, text, ton })
 }
 
 /// Der Eingang erkennt ein Dokument nicht selbst. Kann die KI die Art sicher genug einschätzen,
@@ -365,6 +628,8 @@ pub struct KiAnsicht {
     pub ohne_kategorie: i64,
     pub ohne_kategorie_text: String,
     pub texterkennung: texterkennung::Verfuegbarkeit,
+    /// S5: Was die KI an Offenem vorbereiten könnte.
+    pub vorbereiten: VorbereitenAnsicht,
 }
 
 fn tausender(n: i64) -> String {
@@ -595,6 +860,7 @@ pub fn ansicht(h: &Haushalt, heute: Tag) -> Ergebnis<KiAnsicht> {
             n => format!("{n} Buchungen ohne Kategorie."),
         },
         texterkennung: texterkennung::verfuegbar(),
+        vorbereiten: vorbereiten_ansicht(h)?,
     })
 }
 
