@@ -805,3 +805,39 @@ fn buchen_ohne_haken(
     )
     .unwrap()
 }
+
+#[test]
+fn hinweis_aelterer_offener_monat_nur_wenn_spaeterer_gewaehlt_ist() {
+    let t = haushalt();
+    let g = giro(&t.h);
+    oktober_gebucht(&t.h, g);
+    // Oktober ist vergangen und offen; gewählt ist der laufende November.
+    let nov = abschluss::ansicht(&t.h, Some(NOVEMBER), HEUTE).unwrap();
+    let hinweis = nov.aelter_offen.expect("Oktober ist noch offen");
+    assert_eq!(hinweis.monat, "2026-10");
+    assert_eq!(hinweis.text, "Oktober 2026 ist noch nicht abgeschlossen.");
+    assert_eq!(hinweis.knopf, "Zu Oktober 2026 →");
+    // Ohne Wahl zeigt die Seite schon den ältesten offenen Monat: kein Hinweis.
+    assert!(
+        abschluss::ansicht(&t.h, None, HEUTE)
+            .unwrap()
+            .aelter_offen
+            .is_none()
+    );
+    assert!(
+        abschluss::ansicht(&t.h, Some(OKTOBER), HEUTE)
+            .unwrap()
+            .aelter_offen
+            .is_none()
+    );
+
+    // Im Beispielhaushalt ist der Oktober abgeschlossen: kein Hinweis im November.
+    let tmp = tempfile::tempdir().unwrap();
+    let b = beispiel::anlegen(&tmp.path().join("b.hhb")).unwrap();
+    assert!(
+        abschluss::ansicht(&b, Some(NOVEMBER), beispiel::HEUTE)
+            .unwrap()
+            .aelter_offen
+            .is_none()
+    );
+}

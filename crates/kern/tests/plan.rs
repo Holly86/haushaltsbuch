@@ -1057,3 +1057,74 @@ fn beispielhaushalt_plan_aendert_keine_kontostaende_und_bucht_nichts() {
     assert!(plan::hat_plan(&h).unwrap());
     assert_eq!(plan::heute(&h), beispiel::HEUTE);
 }
+
+#[test]
+fn erledigt_merkmal_nur_bei_genau_geplanter_buchung_ohne_ausnahme() {
+    let dir = tempfile::tempdir().unwrap();
+    let h = beispiel::anlegen(&dir.path().join("b.hhb")).unwrap();
+    let heute = beispiel::HEUTE;
+    let okt = blatt::monatsblatt(&h, monat("2026-10"), heute).unwrap();
+    // Im Oktober ist alles wie geplant gebucht: Stand „erledigt“ und Merkmal gesetzt.
+    for z in okt
+        .gruppen
+        .iter()
+        .filter(|g| g.kennung == "fest")
+        .flat_map(|g| &g.zeilen)
+    {
+        assert_eq!(
+            z.erledigt,
+            z.stand == "erledigt" && !z.ausnahme,
+            "{}",
+            z.name
+        );
+    }
+    assert!(blatt_zeile(&okt, "Gehalt Tom").erledigt);
+    // Im laufenden November ist nicht alles erledigt; offene Zeilen tragen das Merkmal nie.
+    let nov = blatt::monatsblatt(&h, monat("2026-11"), heute).unwrap();
+    let alle: Vec<_> = nov.gruppen.iter().flat_map(|g| &g.zeilen).collect();
+    assert!(alle.iter().any(|z| !z.erledigt));
+    for z in alle {
+        if z.offen.is_some() || z.stand != "erledigt" {
+            assert!(!z.erledigt, "{} ist nicht erledigt", z.name);
+        }
+    }
+}
+
+#[test]
+fn start_kachel_diesen_monat_uebrig_ist_die_zahl_aus_dem_monatsblatt() {
+    let dir = tempfile::tempdir().unwrap();
+    let h = beispiel::anlegen(&dir.path().join("b.hhb")).unwrap();
+    let heute = beispiel::HEUTE;
+    let nov = blatt::monatsblatt(&h, monat("2026-11"), heute).unwrap();
+    let k = blatt::start_kennzahl(&h, heute)
+        .unwrap()
+        .expect("Plan vorhanden");
+    // Eine Wahrheit: gleicher Schlüssel und gleicher Wert wie „Bleibt übrig · laut Plan“.
+    assert_eq!(k.schluessel, format!("{}:plan", nov.uebrig_schluessel));
+    assert_eq!(k.betrag, nov.uebrig_plan);
+    assert_eq!(k.titel, "Diesen Monat übrig");
+    // Rechenweg: Einnahmen − feste Ausgaben − Budgets = übrig (Umbuchungen zählen nicht).
+    let summe = |kennung: &str| {
+        nov.gruppen
+            .iter()
+            .find(|g| g.kennung == kennung)
+            .map(|g| g.plan.cent)
+            .unwrap_or(0)
+    };
+    let teile: Vec<i64> = k.rechenweg.iter().map(|z| z.betrag.cent).collect();
+    assert_eq!(teile[0], summe("einnahmen"));
+    assert_eq!(teile[1], -summe("fest"));
+    assert_eq!(teile[2], -summe("budget"));
+    assert_eq!(teile.len(), 3);
+    assert_eq!(teile[0] + teile[1] + teile[2], k.betrag.cent);
+}
+
+#[test]
+fn start_kachel_diesen_monat_uebrig_fehlt_ohne_plan() {
+    let t = haushalt();
+    assert!(
+        blatt::start_kennzahl(&t.h, date!(2026 - 11 - 30))
+            .unwrap()
+            .is_none()
+    );
+}

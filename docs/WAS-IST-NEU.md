@@ -11,6 +11,8 @@ Aufbau: je Schritt eine Überschrift `## …`, darunter Punkte `- …` in einfac
 - Bearbeiten, Anlegen, Einstellungen und Rechenwege öffnen als Fenster in der Mitte. Ein Klick auf eine Kennzahl zeigt, wie sie gerechnet ist.
 - Erklärungen hinter einem kleinen „?“; Eingabefelder leicht getönt; neue Seite Hilfe.
 - Paperless, beobachteter Ordner, KI-Anbindung und Bank-Produktnummer an einem Ort: System › Anbindungen.
+- Start mit vier Kacheln: neu „Diesen Monat übrig“ (laut Plan) und „Offene Fristen“ (ein Klick zeigt die Liste).
+- Monat, Person und Jahr bleiben beim Wechsel zwischen Buchungen, Monatsblatt, Monatsabschluss, Steuermappe, Betrieben und Übergabe gleich; ist ein älterer Monat noch offen, sagt der Monatsabschluss es.
 
 ## Schritt 5 · Lücken schließen
 - Excel-Exporte der Bank (.xlsx) lassen sich wie CSV einlesen.

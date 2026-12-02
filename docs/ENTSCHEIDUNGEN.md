@@ -2,6 +2,14 @@
 
 Getroffene Festlegungen mit Grund. Neue Einträge oben.
 
+## Oberfläche · Restpunkte (02.12.2026)
+
+- **Start „Diesen Monat übrig“** ist genau die Zahl „Bleibt übrig · laut Plan“ des laufenden Monats aus dem Monatsblatt (gleicher Schlüssel, Rechenweg aus den Gruppensummen). Ohne Plan keine Kachel. „Laut Plan“ statt „bisher tatsächlich“, weil der Monat noch läuft und das Ist am Monatsanfang fast leer wäre.
+- **Start „Offene Fristen“** zählt die offenen Punkte in „Zu erledigen“, die eine Frist haben – also dieselben Vorgänge mit demselben Status, keine zweite Fristenliste. Sie erscheinen mit dem Vorlauf ihres Bereichs (Verträge, Besitz …); beantwortete zählen nicht. Die Kachel ist eine Anzahl, kein Betrag, darum eigenes Feld `fristen` in der Start-Ansicht; ein Klick zeigt die Liste.
+- **Monatsblatt „erledigt“** kommt als eigenes Merkmal aus dem Kern (genau wie geplant gebucht, ohne Ausnahme) statt aus einem Textvergleich.
+- **Gemeinsamer Kontext:** Monat gilt in Buchungen, Monatsblatt und Monatsabschluss; Person (`person:<id>`) in Buchungen und Steuermappe; Jahr in Steuermappe, Betriebe und Übergabe an WISO. Kennt eine Seite den gemerkten Wert nicht, nimmt sie ihren eigenen Standard. Der Monatsabschluss übernimmt den Monat nur, wenn in der Sitzung schon einer gewählt war; ist dann ein älterer Monat noch offen, zeigt er „Oktober 2026 ist noch nicht abgeschlossen“ mit Sprung dorthin (aus dem Kern, `aelter_offen`). Belege bleiben bei „Alle Jahre“ – ein fremdes Jahr würde dort Belege still ausblenden.
+- **Konto anlegen/ändern:** „Konto anlegen“/„Änderungen speichern“ ist der rote Hauptknopf und steht als Fußleiste unten im Dialog angeheftet.
+
 ## Oberfläche nach der Vorlage KITTEN (01.12.2026)
 
 Auf Wunsch nach dem ersten Test auf Windows („zu unübersichtlich“; Vorlage KITTEN gilt als gutes Vorbild). Grundlage: UI/UX-Review vom 01.12.2026. Fachlogik, Rechnen und Daten ändern sich nicht.

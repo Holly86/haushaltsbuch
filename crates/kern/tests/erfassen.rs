@@ -540,3 +540,63 @@ fn beispielhaushalt_meldet_fehlenden_auszug_von_lena() {
     assert_eq!(neu.heute, "30.11.2026");
     assert!(neu.konten.iter().any(|k| k.bargeld));
 }
+
+#[test]
+fn kachel_offene_fristen_zaehlt_offene_aufgaben_mit_frist_frueheste_zuerst() {
+    let (_t, h) = haushalt();
+    let leer = aufgaben::fristen_kachel(&h, HEUTE).unwrap();
+    assert_eq!(
+        (leer.wert.as_str(), leer.untertitel.as_str()),
+        ("0", "nichts in Sicht")
+    );
+    assert!(!leer.achtung);
+    let melden = |schluessel: &str, titel: &str, faellig: Option<time::Date>| {
+        aufgaben::melden(
+            &h,
+            &NeueAufgabe {
+                schluessel,
+                art: "vertraege.frist",
+                titel,
+                text: "",
+                wichtig: false,
+                faellig,
+                bezug: None,
+                antworten: vec![],
+            },
+            false,
+        )
+        .unwrap()
+    };
+    melden("f:spaeter", "Kündigung Handy", Some(date!(2026 - 12 - 04)));
+    melden("f:ohne", "Ohne Frist", None);
+    melden("f:heute", "Rückgabe Jacke", Some(HEUTE));
+    melden("f:vorbei", "Garantie Toaster", Some(date!(2026 - 11 - 28)));
+    let erledigt = melden(
+        "f:erledigt",
+        "Schon beantwortet",
+        Some(date!(2026 - 12 - 01)),
+    );
+    aufgaben::erledigen(&h, erledigt, None, Quelle::Hand).unwrap();
+
+    let k = aufgaben::fristen_kachel(&h, HEUTE).unwrap();
+    assert_eq!(k.schluessel, "start:fristen");
+    assert_eq!(k.wert, "3", "nur offene mit Frist");
+    let zeilen: Vec<(&str, &str, bool)> = k
+        .zeilen
+        .iter()
+        .map(|z| (z.titel.as_str(), z.frist.as_str(), z.achtung))
+        .collect();
+    assert_eq!(
+        zeilen,
+        [
+            ("Garantie Toaster", "seit 28.11.2026 vorbei", true),
+            ("Rückgabe Jacke", "heute", true),
+            ("Kündigung Handy", "bis 04.12.2026", false),
+        ]
+    );
+    assert_eq!(
+        k.untertitel,
+        "nächste: Garantie Toaster (seit 28.11.2026 vorbei)"
+    );
+    assert!(k.achtung);
+}

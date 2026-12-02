@@ -7,6 +7,7 @@ use super::termine::{self, Termin};
 use super::{Art, Ausnahme, NeuerPlanposten, Planposten, Rhythmus, Richtung};
 use crate::datum::{self, Tag};
 use crate::geld::{BetragAnzeige, Cent};
+use crate::rechnen::{Kennzahl, RechenZeile};
 use crate::{Ergebnis, Fehler, Haushalt};
 use rusqlite::params;
 use serde::{Deserialize, Serialize};
@@ -48,6 +49,8 @@ pub struct Blattzeile {
     pub zustand: String,
     /// In diesem Monat gilt eine Ausnahme (anderer Betrag, anderer Tag oder entfällt).
     pub ausnahme: bool,
+    /// So gebucht wie geplant und ohne Ausnahme: Die Oberfläche darf die Zeile einklappen.
+    pub erledigt: bool,
     pub buchungen: usize,
     /// Anfang der Kennzahl-Namen dieser Zeile; dahinter „:plan“, „:ist“, „:offen“, „:abweichung“.
     pub schluessel: String,
@@ -138,6 +141,8 @@ struct Werte {
     abweichung: Option<Cent>,
     stand: String,
     zustand: &'static str,
+    /// Genau wie geplant gebucht (Stand „erledigt“).
+    erledigt: bool,
 }
 
 fn werte_fest(p: &Planposten, t: &Termin, ist: IstStand, heute: Tag) -> Werte {
@@ -148,6 +153,7 @@ fn werte_fest(p: &Planposten, t: &Termin, ist: IstStand, heute: Tag) -> Werte {
             abweichung: None,
             stand: "entfällt in diesem Monat".into(),
             zustand: "neutral",
+            erledigt: false,
         };
     }
     let offen = ist.offen(t.betrag);
@@ -175,6 +181,7 @@ fn werte_fest(p: &Planposten, t: &Termin, ist: IstStand, heute: Tag) -> Werte {
             abweichung: Some(abweichung),
             stand,
             zustand,
+            erledigt: abweichung == Cent::NULL,
         };
     }
     let (stand, zustand) = if ist.anzahl > 0 {
@@ -198,6 +205,7 @@ fn werte_fest(p: &Planposten, t: &Termin, ist: IstStand, heute: Tag) -> Werte {
         abweichung: None,
         stand,
         zustand,
+        erledigt: false,
     }
 }
 
@@ -209,6 +217,7 @@ fn werte_budget(t: &Termin, ist: IstStand) -> Werte {
             abweichung: None,
             stand: "entfällt in diesem Monat".into(),
             zustand: "neutral",
+            erledigt: false,
         };
     }
     let drueber = ist.ist > t.betrag;
@@ -222,6 +231,7 @@ fn werte_budget(t: &Termin, ist: IstStand) -> Werte {
             format!("{} % verbraucht", prozent(ist.ist, t.betrag))
         },
         zustand: if drueber { "achtung" } else { "neutral" },
+        erledigt: false,
     }
 }
 
@@ -290,6 +300,7 @@ pub fn monatsblatt(h: &Haushalt, monat: Monat, heute: Tag) -> Ergebnis<Monatsbla
             stand: w.stand,
             zustand: w.zustand.into(),
             ausnahme: t.ausnahme,
+            erledigt: w.erledigt && !t.ausnahme,
             buchungen: w.ist.anzahl,
             schluessel: zeilen_schluessel(monat, p.id),
         };
@@ -339,6 +350,46 @@ pub fn monatsblatt(h: &Haushalt, monat: Monat, heute: Tag) -> Ergebnis<Monatsbla
             .into(),
         auswahl: auswahl(h)?,
     })
+}
+
+/// Kachel „Diesen Monat übrig“ für den Start: dieselbe Zahl wie „Bleibt übrig · laut Plan“ im
+/// Monatsblatt des laufenden Monats (gleicher Schlüssel), mit Rechenweg aus den Gruppensummen.
+/// Ohne Plan gibt es keine Kachel – lieber eine Lücke als eine erfundene Zahl.
+pub fn start_kennzahl(h: &Haushalt, heute: Tag) -> Ergebnis<Option<Kennzahl>> {
+    if !super::hat_plan(h)? {
+        return Ok(None);
+    }
+    let blatt = monatsblatt(h, Monat::von(heute), heute)?;
+    let summe = |kennung: &str| -> Cent {
+        blatt
+            .gruppen
+            .iter()
+            .find(|g| g.kennung == kennung)
+            .map(|g| Cent::new(g.plan.cent))
+            .unwrap_or(Cent::NULL)
+    };
+    let rechenweg = vec![
+        RechenZeile {
+            text: "Einnahmen laut Plan".into(),
+            betrag: summe("einnahmen").into(),
+        },
+        RechenZeile {
+            text: "minus feste Ausgaben laut Plan".into(),
+            betrag: (-summe("fest")).into(),
+        },
+        RechenZeile {
+            text: "minus Budgets laut Plan (Umbuchungen zwischen eigenen Konten zählen nicht)"
+                .into(),
+            betrag: (-summe("budget")).into(),
+        },
+    ];
+    Ok(Some(Kennzahl {
+        schluessel: format!("{}:plan", blatt.uebrig_schluessel),
+        titel: "Diesen Monat übrig".into(),
+        betrag: blatt.uebrig_plan,
+        rechenweg,
+        untertitel: Some(format!("laut Plan für {}", blatt.titel)),
+    }))
 }
 
 /// Betrag mit ausdrücklichem Plus („+5,00 €“), damit eine Abweichung als solche lesbar ist.

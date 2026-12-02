@@ -2,7 +2,7 @@
 // Reiter Steuern › Betriebe: Betrieb und Jahr wählen, Kennzahlen mit Rechenweg, darunter
 // Journal, Forderungen, Anlagen und Rücklage. Bearbeitet wird im Seitenpanel; die Liste bleibt sichtbar.
 // ?id=<Betrieb> in der Adresse wählt den Betrieb (Sprung aus „Zu erledigen“).
-import { useCallback, useId, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import { aufrufen } from '../api';
 import '../betrieb/betrieb.css';
 import { AnlagePanel, leereAnlage } from '../betrieb/AnlagePanel';
@@ -16,7 +16,7 @@ import { BuchungsListe } from '../betrieb/teile';
 import { useGeladen } from '../plan/laden';
 import { idAusAdresse } from '../springen';
 import { Abschnitt } from '../teile/Abschnitt';
-import { ImKopf } from '../teile/ImKopf';
+import { ImKopf, kontextJahr, kontextSetzen } from '../teile/ImKopf';
 import { Kennzahl as KennzahlKachel } from '../teile/Kennzahl';
 import { Rechenweg } from '../teile/Rechenweg';
 import { FussSpeichern } from '../besitz/Fuss';
@@ -568,10 +568,17 @@ function Inhalt({ daten, b, onBetrieb, onJahr }: { daten: BetriebeAnsicht; b: Be
 export function Betriebe() {
   const [wahl, setWahl] = useState<{ betriebId: number | null; jahr: number | null }>(() => ({
     betriebId: startBetrieb(),
-    jahr: null,
+    // Jahr wie zuletzt in dieser Sitzung gewählt (Steuermappe, Übergabe, Belege).
+    jahr: kontextJahr(),
   }));
   const [neu, setNeu] = useState(false);
   const { daten, fehler } = useGeladen(() => aufrufen('betriebe_ansicht', wahl), `${wahl.betriebId}:${wahl.jahr}`);
+
+  // Ein gemerktes Jahr, das der Betrieb nicht hat, gilt hier nicht.
+  useEffect(() => {
+    const b = daten?.gewaehlt;
+    if (b && wahl.jahr !== null && !b.jahre.some((j) => j.jahr === wahl.jahr)) setWahl((alt) => ({ ...alt, jahr: null }));
+  }, [daten, wahl.jahr]);
 
   return (
     <>
@@ -599,7 +606,7 @@ export function Betriebe() {
               auswahl={daten.auswahl}
               onFertig={(id) => {
                 setNeu(false);
-                setWahl({ betriebId: id, jahr: null });
+                setWahl({ betriebId: id, jahr: kontextJahr() });
               }}
               onSchliessen={() => setNeu(false)}
             />
@@ -610,8 +617,11 @@ export function Betriebe() {
         <Inhalt
           daten={daten}
           b={daten.gewaehlt}
-          onBetrieb={(betriebId) => setWahl({ betriebId, jahr: null })}
-          onJahr={(jahr) => setWahl({ betriebId: daten.gewaehlt?.id ?? null, jahr })}
+          onBetrieb={(betriebId) => setWahl({ betriebId, jahr: kontextJahr() })}
+          onJahr={(jahr) => {
+            kontextSetzen('jahr', String(jahr));
+            setWahl({ betriebId: daten.gewaehlt?.id ?? null, jahr });
+          }}
         />
       )}
     </>

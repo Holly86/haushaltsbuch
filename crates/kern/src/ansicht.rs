@@ -37,6 +37,8 @@ pub struct StartAnsicht {
     pub datum: String,
     pub datenstand: String,
     pub kennzahlen: Vec<Kennzahl>,
+    /// Kachel „Offene Fristen“ (eine Anzahl, kein Betrag – darum nicht unter `kennzahlen`).
+    pub fristen: crate::aufgaben::FristenKachel,
     pub konten: Vec<KontoZeile>,
 }
 
@@ -137,11 +139,14 @@ pub fn start(h: &Haushalt, heute: Tag) -> Ergebnis<StartAnsicht> {
     let mut kennzahlen = vec![k.summe];
     // AP5: „Frei bis zum nächsten Eingang“ – nur wenn es einen Plan gibt.
     kennzahlen.extend(crate::prognose::start_kennzahl(h, heute)?);
+    // „Diesen Monat übrig“ – dieselbe Zahl wie im Monatsblatt, nur mit Plan.
+    kennzahlen.extend(crate::plan::blatt::start_kennzahl(h, heute)?);
     Ok(StartAnsicht {
         haushalt: h.name()?,
         datum: format!("{}, {}", wochentag(heute), datum::anzeigen(heute)),
         datenstand,
         kennzahlen,
+        fristen: crate::aufgaben::fristen_kachel(h, heute)?,
         konten: k.konten,
     })
 }

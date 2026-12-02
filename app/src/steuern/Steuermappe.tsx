@@ -1,7 +1,7 @@
 // S1 · Steuermappe (docs/PLAN-SCHRITT-3.md). Nur dieses Arbeitspaket ändert diese Datei.
 // Reiter Steuern › Steuermappe: je Person und Jahr; ?id=… springt zu einem Fall.
 // Alle Texte, Beträge und Summen kommen fertig aus dem Kern (kern::steuermappe::ansicht).
-import { useCallback, useId, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import { aufrufen } from '../api';
 import { useLaden } from '../buchungen/laden';
 import { useAktion } from '../besitz/aktion';
@@ -13,7 +13,7 @@ import { SummePanel } from '../steuermappe/SummePanel';
 import { FussSpeichern } from '../besitz/Fuss';
 import { Abschnitt } from '../teile/Abschnitt';
 import { Hilfe } from '../teile/Hilfe';
-import { ImKopf } from '../teile/ImKopf';
+import { ImKopf, kontextJahr, kontextPersonId, kontextSetzen } from '../teile/ImKopf';
 import { Kennzahl } from '../teile/Kennzahl';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { FallEingabe, MappeSumme, SteuermappeAnsicht } from '../vertrag/steuermappe';
@@ -41,8 +41,19 @@ function sprungId(): number | null {
 
 export function Steuermappe() {
   const [start] = useState(sprungId);
-  const [wahl, setWahl] = useState<Wahl>({ personId: null, jahr: null, fallId: start });
+  // Person und Jahr wie zuletzt in dieser Sitzung gewählt (Buchungen, Betriebe, Übergabe, Belege).
+  const [wahl, setWahl] = useState<Wahl>(() => ({ personId: kontextPersonId(), jahr: kontextJahr(), fallId: start }));
   const { daten, fehler } = useLaden('steuermappe_ansicht', wahl);
+
+  // Eine gemerkte Person oder ein Jahr, das die Steuermappe nicht kennt, gilt hier nicht.
+  useEffect(() => {
+    if (!daten) return;
+    const personFremd = wahl.personId !== null && !daten.personen.some((p) => p.id === wahl.personId);
+    const jahrFremd = wahl.jahr !== null && !daten.jahre.includes(wahl.jahr);
+    if (personFremd || jahrFremd) {
+      setWahl((alt) => ({ ...alt, personId: personFremd ? null : alt.personId, jahr: jahrFremd ? null : alt.jahr }));
+    }
+  }, [daten, wahl.personId, wahl.jahr]);
   const [panel, setPanel] = useState<Panel>(start !== null ? { art: 'fall', id: start } : null);
   const formId = useId();
   const personId = useId();
@@ -71,6 +82,8 @@ export function Steuermappe() {
   }
 
   const waehlen = (personId: number, jahr: number) => {
+    kontextSetzen('person', `person:${personId}`);
+    kontextSetzen('jahr', String(jahr));
     setPanel(null);
     setWahl({ personId, jahr, fallId: null });
   };

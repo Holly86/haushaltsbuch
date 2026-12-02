@@ -164,6 +164,19 @@ pub struct AbschlussAnsicht {
     pub kennzahlen: MonatsZahlen,
     /// Rückmeldung der letzten Aktion (Abschluss, Kontrollbuchung …).
     pub meldung: Option<String>,
+    /// Ein älterer vergangener Monat ist noch nicht abgeschlossen (wichtig, wenn ein anderer Monat
+    /// gewählt ist, z. B. weil Buchungen und Monatsblatt gerade einen späteren zeigen).
+    pub aelter_offen: Option<AelterOffen>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct AelterOffen {
+    /// „2026-10“
+    pub monat: String,
+    /// „Oktober 2026 ist noch nicht abgeschlossen.“
+    pub text: String,
+    /// „Zu Oktober 2026 →“
+    pub knopf: String,
 }
 
 fn mehrzahl(n: usize, eins: &str, viele: &str) -> String {
@@ -919,5 +932,18 @@ pub fn ansicht(h: &Haushalt, monat: Option<Monat>, heute: Tag) -> Ergebnis<Absch
         nachtrag_datum: datum::anzeigen(monat.letzter()),
         kennzahlen,
         meldung: None,
+        aelter_offen: aelter_offen(h, monat, heute)?,
     })
+}
+
+fn aelter_offen(h: &Haushalt, gezeigt: Monat, heute: Tag) -> Ergebnis<Option<AelterOffen>> {
+    let standard = standard_monat(h, heute)?;
+    if standard >= gezeigt || standard >= Monat::von(heute) {
+        return Ok(None);
+    }
+    Ok(Some(AelterOffen {
+        monat: standard.text(),
+        text: format!("{} ist noch nicht abgeschlossen.", standard.titel()),
+        knopf: format!("Zu {} →", standard.titel()),
+    }))
 }

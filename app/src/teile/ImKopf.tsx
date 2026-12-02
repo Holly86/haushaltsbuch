@@ -30,3 +30,15 @@ export function kontextSetzen(name: KontextName, wert: string | null): void {
   if (wert === null || wert === '') werte.delete(name);
   else werte.set(name, wert);
 }
+
+/** Gemerktes Jahr („2026“) oder null. */
+export function kontextJahr(): number | null {
+  const wert = kontextLesen('jahr');
+  return wert !== null && /^\d{4}$/.test(wert) ? Number(wert) : null;
+}
+
+/** Gemerkte Person als Id (aus „person:1“); „gemeinsam“ und „alle“ ergeben null. */
+export function kontextPersonId(): number | null {
+  const treffer = /^person:(\d+)$/.exec(kontextLesen('person') ?? '');
+  return treffer ? Number(treffer[1]) : null;
+}

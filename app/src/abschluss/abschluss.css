@@ -399,3 +399,11 @@
   display: block;
   padding: 8px 18px 2px;
 }
+
+.abschluss-aelter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}

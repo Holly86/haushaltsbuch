@@ -152,6 +152,17 @@ export interface AbschlussAnsicht {
   kennzahlen: MonatsZahlen;
   /** Rückmeldung der letzten Aktion. */
   meldung: string | null;
+  /** Ein älterer vergangener Monat ist noch nicht abgeschlossen (nur wenn ein späterer gezeigt wird). */
+  aelter_offen: AelterOffen | null;
+}
+
+export interface AelterOffen {
+  /** „2026-10“ */
+  monat: string;
+  /** „Oktober 2026 ist noch nicht abgeschlossen.“ */
+  text: string;
+  /** „Zu Oktober 2026 →“ */
+  knopf: string;
 }
 
 export interface NachtragEingabe {

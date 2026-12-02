@@ -51,7 +51,7 @@ function Spalten() {
  * eingeklappt; Abweichungen, Offenes und Budgets bleiben sichtbar.
  */
 function erledigt(zeile: Blattzeile): boolean {
-  return zeile.stand === 'erledigt' && !zeile.ausnahme;
+  return zeile.erledigt;
 }
 
 /**

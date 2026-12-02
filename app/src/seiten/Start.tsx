@@ -17,6 +17,7 @@ interface Eigenschaften {
 
 export function Start({ ansicht, onKonto }: Eigenschaften) {
   const [offen, setOffen] = useState<string | null>(null);
+  const fristen = ansicht.fristen;
   const gewaehlt = ansicht.kennzahlen.find((k) => k.schluessel === offen) ?? null;
 
   const schliessen = useCallback(() => {
@@ -48,6 +49,15 @@ export function Start({ ansicht, onKonto }: Eigenschaften) {
               onRechenweg={() => setOffen(kennzahl.schluessel)}
             />
           ))}
+          <Kennzahl
+            titel={fristen.titel}
+            wert={fristen.wert}
+            schluessel={fristen.schluessel}
+            untertitel={fristen.untertitel}
+            hilfe={fristen.hinweis}
+            ton={fristen.achtung ? 'achtung' : undefined}
+            onRechenweg={fristen.zeilen.length > 0 ? () => setOffen(fristen.schluessel) : undefined}
+          />
         </section>
 
         <ZuErledigen />
@@ -77,6 +87,20 @@ export function Start({ ansicht, onKonto }: Eigenschaften) {
           ))}
         </section>
       </div>
+
+      {offen === fristen.schluessel && (
+        <Seitenpanel titel={fristen.titel} untertitel="Offene Punkte mit Frist, früheste zuerst" breite="schmal" onSchliessen={schliessen}>
+          <ul className="start__fristen" data-fristen-liste>
+            {fristen.zeilen.map((z) => (
+              <li key={z.aufgabe_id} className="start__frist">
+                <span>{z.titel}</span>
+                <span className={`pille ${z.achtung ? 'pille--achtung' : 'pille--neutral'}`}>{z.frist}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="start__fristen-hinweis">Antworten gibt es unten in „Was braucht Aufmerksamkeit?“.</p>
+        </Seitenpanel>
+      )}
 
       {gewaehlt && (
         <Seitenpanel titel={`${gewaehlt.titel} – wie gerechnet?`} untertitel="Rechenweg" onSchliessen={schliessen}>

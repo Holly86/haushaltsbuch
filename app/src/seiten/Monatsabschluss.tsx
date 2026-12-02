@@ -12,6 +12,7 @@ import { Saldentabelle } from '../abschluss/Saldentabelle';
 import '../abschluss/abschluss.css';
 import { datenGeaendert } from '../ansicht';
 import { KopfKontext, MonatWahl } from '../plan/MonatImKopf';
+import { kontextLesen, kontextSetzen } from '../teile/ImKopf';
 import '../plan/plan.css';
 import { Abschnitt } from '../teile/Abschnitt';
 import { aufrufen, fehlertext } from '../api';
@@ -42,7 +43,9 @@ function monatAusAdresse(): string | null {
 }
 
 export function Monatsabschluss() {
-  const [monat, setMonat] = useState<string | null>(monatAusAdresse);
+  // Ohne Sprung gilt der Monat, der in dieser Sitzung zuletzt gewählt war (Buchungen, Monatsblatt);
+  // sonst wählt der Kern den ältesten offenen Monat. Ist ein älterer offen, zeigt die Seite das an.
+  const [monat, setMonat] = useState<string | null>(() => monatAusAdresse() ?? kontextLesen('zeitraum'));
   const { ansicht, fehler: ladefehler, setzen } = useAbschluss(monat);
   const [panel, setPanel] = useState<Panel>(null);
   const [frage, setFrage] = useState<Rueckfrage>(null);
@@ -64,6 +67,7 @@ export function Monatsabschluss() {
     setFrage(null);
     setFehler(null);
     setMonat(ziel);
+    kontextSetzen('zeitraum', ziel);
   };
 
   /** Änderung ausführen: Antwort ist schon die neue Ansicht. */
@@ -129,6 +133,14 @@ export function Monatsabschluss() {
           </button>
         )}
       </div>
+      {a.aelter_offen && (
+        <div className="hinweis hinweis--achtung abschluss-aelter" role="status" data-aelter-offen>
+          <span>{a.aelter_offen.text}</span>
+          <button type="button" className="knopf" onClick={() => wechseln(a.aelter_offen?.monat ?? null)}>
+            {a.aelter_offen.knopf}
+          </button>
+        </div>
+      )}
       {knopf?.grund && (
         <p className="abschluss-grund" id="abschluss-grund">
           {knopf.grund}

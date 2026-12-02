@@ -1,14 +1,14 @@
 // S2 · Übergabe an WISO (docs/PLAN-SCHRITT-3.md). Nur dieses Arbeitspaket ändert diese Datei.
 // Reiter Steuern › Übergabe an WISO: Paket je Jahr, Status je Posten, Fassungen mit Prüfsumme.
 // Die Seite ist zugleich die Druckfassung (Drucken über das Fenster, Druck-Regeln in betrieb.css).
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { aufrufen } from '../api';
 import '../betrieb/betrieb.css';
 import { useAktion } from '../besitz/aktion';
 import { Fehler } from '../betrieb/teile';
 import { useGeladen } from '../plan/laden';
 import { Abschnitt } from '../teile/Abschnitt';
-import { ImKopf } from '../teile/ImKopf';
+import { ImKopf, kontextJahr, kontextSetzen } from '../teile/ImKopf';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { UebergabeAbschnitt, UebergabeAnsicht, UebergabePosten, UebergabeStatus } from '../vertrag/betrieb';
 
@@ -240,10 +240,16 @@ function PostenPanel({
 }
 
 export function Uebergabe() {
-  const [jahr, setJahr] = useState<number | null>(null);
+  // Jahr wie zuletzt in dieser Sitzung gewählt (Steuermappe, Betriebe).
+  const [jahr, setJahr] = useState<number | null>(kontextJahr);
   const [gewaehlt, setGewaehlt] = useState<string | null>(null);
   const [meldung, setMeldung] = useState<string | null>(null);
   const { daten, fehler } = useGeladen(() => aufrufen('uebergabe_ansicht', { jahr }), String(jahr));
+
+  // Ein gemerktes Jahr, das die Übergabe nicht anbietet, gilt hier nicht.
+  useEffect(() => {
+    if (daten && jahr !== null && !daten.jahre.some((j) => j.jahr === jahr)) setJahr(null);
+  }, [daten, jahr]);
   const aktion = useAktion();
   const jahrId = useId();
 
@@ -287,6 +293,7 @@ export function Uebergabe() {
                   setGewaehlt(null);
                   setMeldung(null);
                   setJahr(Number(x.target.value));
+                  kontextSetzen('jahr', x.target.value);
                 }}
               >
                 {daten.jahre.map((j) => (

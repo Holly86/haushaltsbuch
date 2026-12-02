@@ -37,6 +37,8 @@ export interface Blattzeile {
   zustand: Zustandsfarbe;
   /** In diesem Monat gilt eine Ausnahme. */
   ausnahme: boolean;
+  /** So gebucht wie geplant und ohne Ausnahme – die Zeile darf eingeklappt werden. */
+  erledigt: boolean;
   buchungen: number;
   /** Anfang der Kennzahl-Namen: dahinter „:plan“, „:ist“, „:offen“, „:abweichung“. */
   schluessel: string;

@@ -50,7 +50,29 @@ export interface StartAnsicht {
   /** z. B. „1 Konto vorläufig“ */
   datenstand: string;
   kennzahlen: Kennzahl[];
+  /** Kachel „Offene Fristen“ (eine Anzahl, kein Betrag). */
+  fristen: FristenKachel;
   konten: KontoZeile[];
+}
+
+/** Offener Punkt aus „Zu erledigen“ mit Frist (Liste hinter der Kachel). */
+export interface FristenZeile {
+  aufgabe_id: number;
+  titel: string;
+  /** „bis 04.12.2026“, „heute“ oder „seit 28.11.2026 vorbei“ */
+  frist: string;
+  achtung: boolean;
+}
+
+export interface FristenKachel {
+  schluessel: string;
+  titel: string;
+  /** Anzahl als Text („3“) */
+  wert: string;
+  untertitel: string;
+  hinweis: string;
+  achtung: boolean;
+  zeilen: FristenZeile[];
 }
 
 export interface KontenAnsicht {

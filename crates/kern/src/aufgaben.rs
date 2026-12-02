@@ -294,3 +294,76 @@ mod tests {
         assert!(!erledigen_per_schluessel(&h, "x:1", Quelle::Automatik).unwrap());
     }
 }
+
+// ───────────────────────── Kachel „Offene Fristen“ (Start) ─────────────────────────
+
+/// Eine offene Aufgabe mit Frist, für die Liste hinter der Kachel.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct FristenZeile {
+    pub aufgabe_id: i64,
+    pub titel: String,
+    /// „bis 04.12.2026“, „heute“ oder „seit 28.11.2026 vorbei“.
+    pub frist: String,
+    /// Heute fällig oder schon vorbei.
+    pub achtung: bool,
+}
+
+/// Kachel „Offene Fristen“: wie viele offene Punkte in „Zu erledigen“ eine Frist haben.
+/// Gezählt wird genau die Liste „Zu erledigen“ – ein Vorgang, ein Status für alle Ansichten.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct FristenKachel {
+    pub schluessel: String,
+    pub titel: String,
+    /// Anzahl als Text („3“).
+    pub wert: String,
+    /// „nächste: Kündigung Handy (bis 04.12.2026)“ oder „nichts in Sicht“.
+    pub untertitel: String,
+    /// Erklärung hinter dem „?“.
+    pub hinweis: String,
+    /// Wenigstens eine Frist ist heute oder schon vorbei.
+    pub achtung: bool,
+    /// Nach Datum, früheste zuerst.
+    pub zeilen: Vec<FristenZeile>,
+}
+
+pub fn fristen_kachel(h: &Haushalt, heute: Tag) -> Ergebnis<FristenKachel> {
+    let mut mit_frist: Vec<(Tag, Aufgabe)> = offene(h)?
+        .into_iter()
+        .filter_map(|a| a.faellig.map(|f| (f, a)))
+        .collect();
+    mit_frist.sort_by_key(|(tag, a)| (*tag, a.id));
+    let frist_text = |tag: Tag| -> String {
+        if tag == heute {
+            "heute".into()
+        } else if tag < heute {
+            format!("seit {} vorbei", datum::anzeigen(tag))
+        } else {
+            format!("bis {}", datum::anzeigen(tag))
+        }
+    };
+    let zeilen: Vec<FristenZeile> = mit_frist
+        .iter()
+        .map(|(tag, a)| FristenZeile {
+            aufgabe_id: a.id,
+            titel: a.titel.clone(),
+            frist: frist_text(*tag),
+            achtung: *tag <= heute,
+        })
+        .collect();
+    let untertitel = match zeilen.first() {
+        Some(z) => format!("nächste: {} ({})", z.titel, z.frist),
+        None => "nichts in Sicht".into(),
+    };
+    Ok(FristenKachel {
+        schluessel: "start:fristen".into(),
+        titel: "Offene Fristen".into(),
+        wert: zeilen.len().to_string(),
+        untertitel,
+        hinweis: "Offene Punkte aus „Zu erledigen“, die eine Frist haben – z. B. Kündigungen, \
+                  Rückgaben oder Garantien. Sie erscheinen, sobald der eingestellte Vorlauf beginnt; \
+                  beantwortete Punkte zählen nicht mehr."
+            .into(),
+        achtung: zeilen.iter().any(|z| z.achtung),
+        zeilen,
+    })
+}

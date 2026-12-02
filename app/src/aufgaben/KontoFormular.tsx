@@ -186,11 +186,12 @@ export function KontoFormular({ verwaltung, id, start, onGespeichert, zurueckTex
         </div>
       )}
 
-      <div className="formular__knoepfe">
+      {/* Im Dialog als Fußleiste unten angeheftet (aufgaben.css). */}
+      <div className="formular__knoepfe formular__knoepfe--fuss">
         <button type="button" className="knopf" onClick={onZurueck}>
           {zurueckText}
         </button>
-        <button type="submit" className="knopf knopf--dunkel" disabled={beschaeftigt}>
+        <button type="submit" className="knopf knopf--haupt" disabled={beschaeftigt}>
           {id === null ? 'Konto anlegen' : 'Änderungen speichern'}
         </button>
       </div>

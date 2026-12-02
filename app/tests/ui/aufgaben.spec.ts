@@ -127,6 +127,8 @@ test('Zu erledigen: Ein-Klick-Antwort erledigt die Aufgabe, Zähler und Liste fo
   const vorher = Number(await leiste.locator('[data-zaehler="start"]').innerText());
   expect(vorher).toBeGreaterThan(0);
   // Seit Schritt 2 (P3: Wächter, Fristen) sind es mehr als sechs; die gesuchte kann hinter „Alle n zeigen“ stehen.
+  // Erst nachsehen, wenn die Liste geladen ist – sonst gibt es den Knopf noch nicht.
+  await karte.locator('[data-aufgabe]').first().waitFor();
   const alle = karte.getByRole('button', { name: /^Alle \d+ zeigen$/ });
   if ((await alle.count()) > 0) await alle.click();
   const zeile = karte.locator('[data-aufgabe]', { hasText: 'Kontoauszug für Girokonto Lena fehlt' });
@@ -438,10 +440,12 @@ test('AP4 bei 900 px Breite: nichts läuft seitlich über, Zähler bleibt sichtb
 
 test('AP4: keine Textlinks, höchstens ein roter Hauptknopf', async ({ page }) => {
   await oeffneKontenUndBanken(page);
+  // Je Seite und je Dialog höchstens ein roter Hauptknopf (AGENTS.md › Gestaltung).
+  expect(await page.locator('main .knopf--haupt:visible').count()).toBeLessThanOrEqual(1);
   await page.locator('[data-konto-verwaltung]').first().click();
   expect(await page.locator('a').count()).toBe(0);
-  expect(await page.locator('.knopf--haupt:visible').count()).toBeLessThanOrEqual(1);
+  expect(await page.locator('dialog[open] .knopf--haupt:visible').count()).toBeLessThanOrEqual(1);
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: '+ Neu' }).click();
-  expect(await page.locator('.knopf--haupt:visible').count()).toBeLessThanOrEqual(1);
+  expect(await page.locator('dialog[open] .knopf--haupt:visible').count()).toBeLessThanOrEqual(1);
 });
