@@ -9,7 +9,7 @@ use time::OffsetDateTime;
 pub const MINDESTLAENGE_PASSPHRASE: usize = 8;
 
 /// Aktueller Stand des Datenbankaufbaus. Jede Änderung bekommt eine neue Migration.
-pub const SCHEMA_STAND: i64 = 29;
+pub const SCHEMA_STAND: i64 = 30;
 
 /// Migrationen in Reihenfolge; Eintrag `i` hebt die Datei von Stand `i` auf `i + 1`.
 const MIGRATIONEN: &[&str] = &[
@@ -48,6 +48,7 @@ const MIGRATIONEN: &[&str] = &[
     include_str!("schema/v28.sql"), // Bankabruf und PSD2 ausgebaut
     // Schritt 7 (docs/PLAN-SCHRITT-7.md)
     include_str!("schema/v29.sql"), // B: Kartennummer, Bild je Konto
+    include_str!("schema/v30.sql"), // A: gespeicherte Auswertungen, Anordnung der Startseite
 ];
 
 /// Woher eine Änderung kommt. Steht im Protokoll und entscheidet später,
