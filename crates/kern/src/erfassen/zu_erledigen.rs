@@ -185,15 +185,16 @@ fn auszug_fehlt(h: &Haushalt, heute: Tag) -> Ergebnis<HashSet<String>> {
 
 fn iban_fehlt(h: &Haushalt) -> Ergebnis<HashSet<String>> {
     let mut stmt = h.conn.prepare(
-        "SELECT id, name, zugang FROM konto
+        "SELECT id, name, zugang, art = 'kreditkarte' FROM konto
          WHERE aktiv = 1 AND zugang IN ('auszug', 'import') AND trim(COALESCE(iban, '')) = ''
+           AND NOT (art = 'kreditkarte' AND trim(COALESCE(kartennummer, '')) <> '')
          ORDER BY sortierung, id",
     )?;
-    let konten: Vec<(i64, String, String)> = stmt
-        .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?
+    let konten: Vec<(i64, String, String, bool)> = stmt
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))?
         .collect::<Result<_, _>>()?;
     let mut schluessel = HashSet::new();
-    for (id, name, zugang) in konten {
+    for (id, name, zugang, karte) in konten {
         let s = format!("{ART_IBAN_FEHLT}:konto:{id}");
         let woher = if zugang == "import" {
             "Exporte"
@@ -205,10 +206,21 @@ fn iban_fehlt(h: &Haushalt) -> Ergebnis<HashSet<String>> {
             &NeueAufgabe {
                 schluessel: &s,
                 art: ART_IBAN_FEHLT,
-                titel: &format!("IBAN für {name} fehlt"),
-                text: &format!(
-                    "Über die IBAN ordnet der Eingang {woher} sicher diesem Konto zu. Ohne sie zählt nur der Name."
-                ),
+                // Schritt 7 · B: Kreditkarten haben statt der IBAN eine Kartennummer.
+                titel: &if karte {
+                    format!("Kartennummer für {name} fehlt")
+                } else {
+                    format!("IBAN für {name} fehlt")
+                },
+                text: &if karte {
+                    format!(
+                        "Über die letzten vier Ziffern der Karte ordnet der Eingang {woher} sicher diesem Konto zu. Ohne sie zählt nur der Name."
+                    )
+                } else {
+                    format!(
+                        "Über die IBAN ordnet der Eingang {woher} sicher diesem Konto zu. Ohne sie zählt nur der Name."
+                    )
+                },
                 wichtig: false,
                 faellig: None,
                 bezug: Some(Bezug {
@@ -218,7 +230,11 @@ fn iban_fehlt(h: &Haushalt) -> Ergebnis<HashSet<String>> {
                 antworten: vec![
                     Antwort {
                         kennung: "keine_iban".into(),
-                        text: "Hat keine IBAN".into(),
+                        text: if karte {
+                            "Nummer nicht zur Hand".into()
+                        } else {
+                            "Hat keine IBAN".into()
+                        },
                     },
                     Antwort {
                         kennung: "von_hand".into(),
@@ -254,6 +270,7 @@ pub fn faellig_text(faellig: Tag, heute: Tag) -> (String, bool) {
 fn etikett(a: &Aufgabe) -> (&'static str, &'static str) {
     let (text, ton) = match a.art.as_str() {
         ART_AUSZUG_FEHLT => ("Nachweis fehlt", "neutral"),
+        ART_IBAN_FEHLT if a.titel.starts_with("Kartennummer") => ("Kartennummer fehlt", "neutral"),
         ART_IBAN_FEHLT => ("IBAN fehlt", "neutral"),
         "auszug.saldenprobe" => ("Saldenprobe", "neutral"),
         "auszug.anfangsstand" => ("Anfangsstand", "info"),
@@ -312,7 +329,11 @@ fn sprung(a: &Aufgabe) -> Option<Sprung> {
             Some(ziel("Zu Paperless", "ki", Some("paperless"), None))
         }
         (ART_IBAN_FEHLT, Some(b)) => Some(ziel(
-            "IBAN eintragen",
+            if a.titel.starts_with("Kartennummer") {
+                "Kartennummer eintragen"
+            } else {
+                "IBAN eintragen"
+            },
             "einstellungen",
             Some("konten-und-banken"),
             Some(b.id),

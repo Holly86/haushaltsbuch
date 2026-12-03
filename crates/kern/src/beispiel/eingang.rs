@@ -65,8 +65,8 @@ fn zeilen(texte: &[&str]) -> Vec<String> {
 
 /// Kontoauszug der Kreditkarte 21.10.–20.11.2026, geschrieben aus den Umsätzen des Beispielhaushalts.
 fn kreditkarten_auszug(h: &Haushalt) -> Ergebnis<()> {
-    let (konto_id, iban): (i64, String) = h.conn.query_row(
-        "SELECT id, iban FROM konto WHERE name = 'Kreditkarte'",
+    let (konto_id, karte): (i64, String) = h.conn.query_row(
+        "SELECT id, replace(kartennummer, '•', 'X') FROM konto WHERE name = 'Kreditkarte'",
         [],
         |r| Ok((r.get(0)?, r.get(1)?)),
     )?;
@@ -104,7 +104,7 @@ fn kreditkarten_auszug(h: &Haushalt) -> Ergebnis<()> {
 
     let mut text = zeilen(&[
         "Consors Finanz (erfunden)                    Kontoauszug Kreditkarte 11/2026",
-        &format!("Tom und Lena Beispiel                        IBAN {iban}"),
+        &format!("Tom und Lena Beispiel                        Kartennummer {karte}"),
         "",
         "Datum       Umsatz                                             Betrag EUR",
         &format!(
@@ -131,8 +131,8 @@ fn kreditkarten_auszug(h: &Haushalt) -> Ergebnis<()> {
     ));
     let auszug = Auszug {
         konto: KontoHinweis {
-            iban: Some(iban),
-            sonstiges: None,
+            iban: None,
+            sonstiges: Some(format!("Kartennummer {karte}")),
         },
         von: Some(von),
         bis,

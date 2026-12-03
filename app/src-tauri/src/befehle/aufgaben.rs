@@ -5,8 +5,8 @@
 use kern::aufgaben;
 use kern::datei::Quelle;
 use kern::erfassen::{
-    self, BuchungEingabe, Erfasst, KontenVerwaltung, KontoEingabe, NeuAnsicht, Speicherergebnis,
-    UmbuchungEingabe, ZuErledigenAnsicht,
+    self, BankzeichenAnsicht, BuchungEingabe, Erfasst, KontenVerwaltung, KontoEingabe, NeuAnsicht,
+    Speicherergebnis, UmbuchungEingabe, ZuErledigenAnsicht,
 };
 use tauri::State;
 
@@ -73,6 +73,14 @@ pub async fn konten_verwaltung(programm: State<'_, Programm>) -> Antwort<KontenV
     let stand = programm.stand();
     let offen = stand.offen()?;
     Ok(erfassen::konten_verwaltung(&offen.haushalt, offen.heute())?)
+}
+
+/// Schritt 7 · B: Bankzeichen und eigene Bilder aller Konten.
+#[tauri::command]
+pub async fn bankzeichen_ansicht(programm: State<'_, Programm>) -> Antwort<BankzeichenAnsicht> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(erfassen::bankzeichen_ansicht(&offen.haushalt)?)
 }
 
 #[tauri::command]

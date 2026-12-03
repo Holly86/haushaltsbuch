@@ -947,12 +947,11 @@ fn fuellen(h: &Haushalt) -> Ergebnis<()> {
         buchungen::nachweis_erfassen(h, ids[konto], bis, Cent::new(stand.betrag.cent), "beispiel")?;
     }
     // Erfundene IBANs mit absichtlich falscher Prüfziffer „00“ (Geheimnis-Prüfung, keine echten Konten).
-    let ibans: [(usize, &str); 5] = [
+    let ibans: [(usize, &str); 4] = [
         (GEM, "DE00 2505 0180 0000 1111 01"),
         (TOM, "DE00 1203 0000 0000 2222 02"),
         (LENA, "DE00 2504 0066 0000 3333 03"),
         (TG, "ES00 0073 0100 5000 4444 0404"),
-        (KK, "DE00 7603 0080 0000 5555 05"),
     ];
     for (konto, iban) in ibans {
         h.conn.execute(
@@ -960,6 +959,12 @@ fn fuellen(h: &Haushalt) -> Ergebnis<()> {
             rusqlite::params![iban, ids[konto]],
         )?;
     }
+    // Schritt 7 · B: Die Kreditkarte hat statt einer IBAN eine Kartennummer – erfunden und nur
+    // maskiert (erste sechs und letzte vier Ziffern), so wie das Programm sie speichert.
+    h.conn.execute(
+        "UPDATE konto SET kartennummer = '5100 00•• •••• 4711' WHERE id = ?1",
+        rusqlite::params![ids[KK]],
+    )?;
     // Ergänzungen der Arbeitspakete, in fester Reihenfolge (Kategorien zuerst, Aufgaben zuletzt).
     kategorien::ergaenzen(h)?;
     import::ergaenzen(h)?;

@@ -24,6 +24,8 @@ fn konto(name: &str, art: &str, zugang: &str, iban: &str, saldo: &str) -> KontoE
         name: name.into(),
         bank: "Erfundene Bank".into(),
         iban: iban.into(),
+        kartennummer: String::new(),
+        bild: String::new(),
         art: art.into(),
         besitzer: "gemeinsam".into(),
         waehrung: "EUR".into(),
@@ -215,8 +217,9 @@ fn iban_fehlt_entsteht_und_erledigt_sich_selbst() {
     let v = zu_erledigen(&h, date!(2026 - 11 - 01)).unwrap();
     assert_eq!(v.anzahl, 1, "nur das Importkonto ohne IBAN");
     let a = &v.aufgaben[0];
-    assert_eq!(a.titel, "IBAN für Karte fehlt");
-    assert_eq!(a.etikett, "IBAN fehlt");
+    // Schritt 7 · B: Bei einer Kreditkarte fragt das Programm nach der Kartennummer.
+    assert_eq!(a.titel, "Kartennummer für Karte fehlt");
+    assert_eq!(a.etikett, "Kartennummer fehlt");
     let sprung = a.sprung.as_ref().unwrap();
     assert_eq!(
         (sprung.seite.as_str(), sprung.reiter.as_deref(), sprung.id),

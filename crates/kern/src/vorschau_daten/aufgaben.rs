@@ -19,5 +19,10 @@ pub(super) fn eintraege(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>
         "konten_verwaltung".into(),
         serde_json::to_value(erfassen::konten_verwaltung(h, heute)?)?,
     );
+    // Schritt 7 · B
+    m.insert(
+        "bankzeichen".into(),
+        serde_json::to_value(erfassen::bankzeichen_ansicht(h)?)?,
+    );
     Ok(m)
 }

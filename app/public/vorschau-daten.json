@@ -2833,6 +2833,58 @@
     },
     "standard": "2026-11"
   },
+  "bankzeichen": {
+    "konten": [
+      {
+        "bild": null,
+        "farbe": 0,
+        "konto": "Gemeinschaftskonto",
+        "konto_id": 1,
+        "kuerzel": "S",
+        "titel": "Sparkasse"
+      },
+      {
+        "bild": null,
+        "farbe": 6,
+        "konto": "Girokonto Tom",
+        "konto_id": 2,
+        "kuerzel": "DKB",
+        "titel": "DKB"
+      },
+      {
+        "bild": null,
+        "farbe": 4,
+        "konto": "Girokonto Lena",
+        "konto_id": 3,
+        "kuerzel": "CB",
+        "titel": "Commerzbank"
+      },
+      {
+        "bild": null,
+        "farbe": 1,
+        "konto": "Tagesgeld",
+        "konto_id": 4,
+        "kuerzel": "OB",
+        "titel": "Openbank"
+      },
+      {
+        "bild": null,
+        "farbe": 5,
+        "konto": "Kreditkarte",
+        "konto_id": 5,
+        "kuerzel": "CF",
+        "titel": "Consors Finanz"
+      },
+      {
+        "bild": null,
+        "farbe": 3,
+        "konto": "Bargeld",
+        "konto_id": 6,
+        "kuerzel": "€",
+        "titel": "Kasse zu Hause"
+      }
+    ]
+  },
   "besitz": {
     "fuss": "6 Gegenstände · Fristen erscheinen 30 Tage vorher in „Zu erledigen“, die Rückgabe 7 Tage vorher",
     "gegenstaende": [
@@ -30528,7 +30580,7 @@
           "titel": "Namen im Haushalt"
         },
         {
-          "anzahl": 5,
+          "anzahl": 4,
           "titel": "eigene IBANs"
         },
         {
@@ -30625,6 +30677,7 @@
         "erklaerung": null,
         "id": 1,
         "name": "Gemeinschaftskonto",
+        "nummer": "DE00 2505 0180 0000 1111 01",
         "rechenweg": [
           {
             "betrag": {
@@ -30667,6 +30720,7 @@
         "erklaerung": null,
         "id": 2,
         "name": "Girokonto Tom",
+        "nummer": "DE00 1203 0000 0000 2222 02",
         "rechenweg": [
           {
             "betrag": {
@@ -30701,6 +30755,7 @@
         "erklaerung": "Kontoauszüge belegen den Stand bis 31.10.2026. Für die 30 Tage danach fehlt ein Nachweis. Umsätze aus dieser Zeit können noch fehlen. Abhilfe: den nächsten Kontoauszug einlesen (Eingang oder beobachteter Ordner); ein Export ergänzt die Umsätze, belegt den Stand aber nicht.",
         "id": 3,
         "name": "Girokonto Lena",
+        "nummer": "DE00 2504 0066 0000 3333 03",
         "rechenweg": [
           {
             "betrag": {
@@ -30743,6 +30798,7 @@
         "erklaerung": null,
         "id": 4,
         "name": "Tagesgeld",
+        "nummer": "ES00 0073 0100 5000 4444 0404",
         "rechenweg": [
           {
             "betrag": {
@@ -30777,6 +30833,7 @@
         "erklaerung": null,
         "id": 5,
         "name": "Kreditkarte",
+        "nummer": "Karte 5100 00•• •••• 4711",
         "rechenweg": [
           {
             "betrag": {
@@ -30811,6 +30868,7 @@
         "erklaerung": null,
         "id": 6,
         "name": "Bargeld",
+        "nummer": "",
         "rechenweg": [
           {
             "betrag": {
@@ -30955,8 +31013,10 @@
           "art": "giro",
           "bank": "Sparkasse",
           "besitzer": "gemeinsam",
+          "bild": "",
           "haushaltskonto": true,
           "iban": "DE00 2505 0180 0000 1111 01",
+          "kartennummer": "",
           "name": "Gemeinschaftskonto",
           "waehrung": "EUR",
           "zugang": "auszug"
@@ -30964,10 +31024,12 @@
         "haushaltskonto": true,
         "iban": "DE00 2505 0180 0000 1111 01",
         "id": 1,
+        "kartennummer": "",
         "loeschbar": false,
         "nach_oben": false,
         "nach_unten": true,
         "name": "Gemeinschaftskonto",
+        "nummer": "DE00 2505 0180 0000 1111 01",
         "waehrung": "EUR",
         "zugang_text": "nur Kontoauszüge",
         "zustand_text": ""
@@ -30986,8 +31048,10 @@
           "art": "giro",
           "bank": "DKB",
           "besitzer": "Tom",
+          "bild": "",
           "haushaltskonto": true,
           "iban": "DE00 1203 0000 0000 2222 02",
+          "kartennummer": "",
           "name": "Girokonto Tom",
           "waehrung": "EUR",
           "zugang": "import"
@@ -30995,10 +31059,12 @@
         "haushaltskonto": true,
         "iban": "DE00 1203 0000 0000 2222 02",
         "id": 2,
+        "kartennummer": "",
         "loeschbar": false,
         "nach_oben": true,
         "nach_unten": true,
         "name": "Girokonto Tom",
+        "nummer": "DE00 1203 0000 0000 2222 02",
         "waehrung": "EUR",
         "zugang_text": "Import aus App (CSV)",
         "zustand_text": ""
@@ -31017,8 +31083,10 @@
           "art": "giro",
           "bank": "Commerzbank",
           "besitzer": "Lena",
+          "bild": "",
           "haushaltskonto": true,
           "iban": "DE00 2504 0066 0000 3333 03",
+          "kartennummer": "",
           "name": "Girokonto Lena",
           "waehrung": "EUR",
           "zugang": "auszug"
@@ -31026,10 +31094,12 @@
         "haushaltskonto": true,
         "iban": "DE00 2504 0066 0000 3333 03",
         "id": 3,
+        "kartennummer": "",
         "loeschbar": false,
         "nach_oben": true,
         "nach_unten": true,
         "name": "Girokonto Lena",
+        "nummer": "DE00 2504 0066 0000 3333 03",
         "waehrung": "EUR",
         "zugang_text": "nur Kontoauszüge",
         "zustand_text": ""
@@ -31048,8 +31118,10 @@
           "art": "tagesgeld",
           "bank": "Openbank",
           "besitzer": "gemeinsam",
+          "bild": "",
           "haushaltskonto": true,
           "iban": "ES00 0073 0100 5000 4444 0404",
+          "kartennummer": "",
           "name": "Tagesgeld",
           "waehrung": "EUR",
           "zugang": "auszug"
@@ -31057,10 +31129,12 @@
         "haushaltskonto": true,
         "iban": "ES00 0073 0100 5000 4444 0404",
         "id": 4,
+        "kartennummer": "",
         "loeschbar": false,
         "nach_oben": true,
         "nach_unten": true,
         "name": "Tagesgeld",
+        "nummer": "ES00 0073 0100 5000 4444 0404",
         "waehrung": "EUR",
         "zugang_text": "nur Kontoauszüge",
         "zustand_text": ""
@@ -31079,19 +31153,23 @@
           "art": "kreditkarte",
           "bank": "Consors Finanz",
           "besitzer": "gemeinsam",
+          "bild": "",
           "haushaltskonto": true,
-          "iban": "DE00 7603 0080 0000 5555 05",
+          "iban": "",
+          "kartennummer": "5100 00•• •••• 4711",
           "name": "Kreditkarte",
           "waehrung": "EUR",
           "zugang": "import"
         },
         "haushaltskonto": true,
-        "iban": "DE00 7603 0080 0000 5555 05",
+        "iban": "",
         "id": 5,
+        "kartennummer": "5100 00•• •••• 4711",
         "loeschbar": false,
         "nach_oben": true,
         "nach_unten": true,
         "name": "Kreditkarte",
+        "nummer": "Karte 5100 00•• •••• 4711",
         "waehrung": "EUR",
         "zugang_text": "Import aus App (CSV)",
         "zustand_text": ""
@@ -31110,8 +31188,10 @@
           "art": "bargeld",
           "bank": "Kasse zu Hause",
           "besitzer": "gemeinsam",
+          "bild": "",
           "haushaltskonto": true,
           "iban": "",
+          "kartennummer": "",
           "name": "Bargeld",
           "waehrung": "EUR",
           "zugang": "von_hand"
@@ -31119,10 +31199,12 @@
         "haushaltskonto": true,
         "iban": "",
         "id": 6,
+        "kartennummer": "",
         "loeschbar": false,
         "nach_oben": true,
         "nach_unten": false,
         "name": "Bargeld",
+        "nummer": "",
         "waehrung": "EUR",
         "zugang_text": "von Hand",
         "zustand_text": ""
@@ -31134,8 +31216,10 @@
       "art": "giro",
       "bank": "",
       "besitzer": "gemeinsam",
+      "bild": "",
       "haushaltskonto": true,
       "iban": "",
+      "kartennummer": "",
       "name": "",
       "waehrung": "EUR",
       "zugang": "auszug"
@@ -31196,6 +31280,7 @@
             "erklaerung": null,
             "id": 1,
             "name": "Gemeinschaftskonto",
+            "nummer": "DE00 2505 0180 0000 1111 01",
             "rechenweg": [
               {
                 "betrag": {
@@ -31238,6 +31323,7 @@
             "erklaerung": null,
             "id": 2,
             "name": "Girokonto Tom",
+            "nummer": "DE00 1203 0000 0000 2222 02",
             "rechenweg": [
               {
                 "betrag": {
@@ -31272,6 +31358,7 @@
             "erklaerung": "Kontoauszüge belegen den Stand bis 31.10.2026. Für die 30 Tage danach fehlt ein Nachweis. Umsätze aus dieser Zeit können noch fehlen. Abhilfe: den nächsten Kontoauszug einlesen (Eingang oder beobachteter Ordner); ein Export ergänzt die Umsätze, belegt den Stand aber nicht.",
             "id": 3,
             "name": "Girokonto Lena",
+            "nummer": "DE00 2504 0066 0000 3333 03",
             "rechenweg": [
               {
                 "betrag": {
@@ -31314,6 +31401,7 @@
             "erklaerung": null,
             "id": 4,
             "name": "Tagesgeld",
+            "nummer": "ES00 0073 0100 5000 4444 0404",
             "rechenweg": [
               {
                 "betrag": {
@@ -31348,6 +31436,7 @@
             "erklaerung": null,
             "id": 5,
             "name": "Kreditkarte",
+            "nummer": "Karte 5100 00•• •••• 4711",
             "rechenweg": [
               {
                 "betrag": {
@@ -31382,6 +31471,7 @@
             "erklaerung": null,
             "id": 6,
             "name": "Bargeld",
+            "nummer": "",
             "rechenweg": [
               {
                 "betrag": {
@@ -31416,6 +31506,7 @@
             "erklaerung": null,
             "id": 7,
             "name": "Reisekonto US-Dollar",
+            "nummer": "",
             "rechenweg": [
               {
                 "betrag": {
@@ -31796,6 +31887,7 @@
             "erklaerung": null,
             "id": 1,
             "name": "Gemeinschaftskonto",
+            "nummer": "DE00 2505 0180 0000 1111 01",
             "rechenweg": [
               {
                 "betrag": {
@@ -31838,6 +31930,7 @@
             "erklaerung": null,
             "id": 2,
             "name": "Girokonto Tom",
+            "nummer": "DE00 1203 0000 0000 2222 02",
             "rechenweg": [
               {
                 "betrag": {
@@ -31872,6 +31965,7 @@
             "erklaerung": "Kontoauszüge belegen den Stand bis 31.10.2026. Für die 30 Tage danach fehlt ein Nachweis. Umsätze aus dieser Zeit können noch fehlen. Abhilfe: den nächsten Kontoauszug einlesen (Eingang oder beobachteter Ordner); ein Export ergänzt die Umsätze, belegt den Stand aber nicht.",
             "id": 3,
             "name": "Girokonto Lena",
+            "nummer": "DE00 2504 0066 0000 3333 03",
             "rechenweg": [
               {
                 "betrag": {
@@ -31914,6 +32008,7 @@
             "erklaerung": null,
             "id": 4,
             "name": "Tagesgeld",
+            "nummer": "ES00 0073 0100 5000 4444 0404",
             "rechenweg": [
               {
                 "betrag": {
@@ -31948,6 +32043,7 @@
             "erklaerung": null,
             "id": 5,
             "name": "Kreditkarte",
+            "nummer": "Karte 5100 00•• •••• 4711",
             "rechenweg": [
               {
                 "betrag": {
@@ -31982,6 +32078,7 @@
             "erklaerung": null,
             "id": 6,
             "name": "Bargeld",
+            "nummer": "",
             "rechenweg": [
               {
                 "betrag": {
@@ -32016,6 +32113,7 @@
             "erklaerung": null,
             "id": 7,
             "name": "Reisekonto US-Dollar",
+            "nummer": "",
             "rechenweg": [
               {
                 "betrag": {
@@ -32064,6 +32162,7 @@
             "erklaerung": null,
             "id": 1,
             "name": "Gemeinschaftskonto",
+            "nummer": "DE00 2505 0180 0000 1111 01",
             "rechenweg": [
               {
                 "betrag": {
@@ -32106,6 +32205,7 @@
             "erklaerung": null,
             "id": 2,
             "name": "Girokonto Tom",
+            "nummer": "DE00 1203 0000 0000 2222 02",
             "rechenweg": [
               {
                 "betrag": {
@@ -32140,6 +32240,7 @@
             "erklaerung": "Kontoauszüge belegen den Stand bis 31.10.2026. Für die 30 Tage danach fehlt ein Nachweis. Umsätze aus dieser Zeit können noch fehlen. Abhilfe: den nächsten Kontoauszug einlesen (Eingang oder beobachteter Ordner); ein Export ergänzt die Umsätze, belegt den Stand aber nicht.",
             "id": 3,
             "name": "Girokonto Lena",
+            "nummer": "DE00 2504 0066 0000 3333 03",
             "rechenweg": [
               {
                 "betrag": {
@@ -32182,6 +32283,7 @@
             "erklaerung": null,
             "id": 4,
             "name": "Tagesgeld",
+            "nummer": "ES00 0073 0100 5000 4444 0404",
             "rechenweg": [
               {
                 "betrag": {
@@ -32216,6 +32318,7 @@
             "erklaerung": null,
             "id": 5,
             "name": "Kreditkarte",
+            "nummer": "Karte 5100 00•• •••• 4711",
             "rechenweg": [
               {
                 "betrag": {
@@ -32250,6 +32353,7 @@
             "erklaerung": null,
             "id": 6,
             "name": "Bargeld",
+            "nummer": "",
             "rechenweg": [
               {
                 "betrag": {
@@ -32284,6 +32388,7 @@
             "erklaerung": null,
             "id": 7,
             "name": "Reisekonto US-Dollar",
+            "nummer": "",
             "rechenweg": [
               {
                 "betrag": {
@@ -32674,6 +32779,7 @@
             "erklaerung": null,
             "id": 1,
             "name": "Gemeinschaftskonto",
+            "nummer": "DE00 2505 0180 0000 1111 01",
             "rechenweg": [
               {
                 "betrag": {
@@ -32716,6 +32822,7 @@
             "erklaerung": null,
             "id": 2,
             "name": "Girokonto Tom",
+            "nummer": "DE00 1203 0000 0000 2222 02",
             "rechenweg": [
               {
                 "betrag": {
@@ -32750,6 +32857,7 @@
             "erklaerung": "Kontoauszüge belegen den Stand bis 31.10.2026. Für die 30 Tage danach fehlt ein Nachweis. Umsätze aus dieser Zeit können noch fehlen. Abhilfe: den nächsten Kontoauszug einlesen (Eingang oder beobachteter Ordner); ein Export ergänzt die Umsätze, belegt den Stand aber nicht.",
             "id": 3,
             "name": "Girokonto Lena",
+            "nummer": "DE00 2504 0066 0000 3333 03",
             "rechenweg": [
               {
                 "betrag": {
@@ -32792,6 +32900,7 @@
             "erklaerung": null,
             "id": 4,
             "name": "Tagesgeld",
+            "nummer": "ES00 0073 0100 5000 4444 0404",
             "rechenweg": [
               {
                 "betrag": {
@@ -32826,6 +32935,7 @@
             "erklaerung": null,
             "id": 5,
             "name": "Kreditkarte",
+            "nummer": "Karte 5100 00•• •••• 4711",
             "rechenweg": [
               {
                 "betrag": {
@@ -32860,6 +32970,7 @@
             "erklaerung": null,
             "id": 6,
             "name": "Bargeld",
+            "nummer": "",
             "rechenweg": [
               {
                 "betrag": {
@@ -32894,6 +33005,7 @@
             "erklaerung": null,
             "id": 7,
             "name": "Reisekonto US-Dollar",
+            "nummer": "",
             "rechenweg": [
               {
                 "betrag": {
@@ -32942,6 +33054,7 @@
             "erklaerung": null,
             "id": 1,
             "name": "Gemeinschaftskonto",
+            "nummer": "DE00 2505 0180 0000 1111 01",
             "rechenweg": [
               {
                 "betrag": {
@@ -32984,6 +33097,7 @@
             "erklaerung": null,
             "id": 2,
             "name": "Girokonto Tom",
+            "nummer": "DE00 1203 0000 0000 2222 02",
             "rechenweg": [
               {
                 "betrag": {
@@ -33018,6 +33132,7 @@
             "erklaerung": "Kontoauszüge belegen den Stand bis 31.10.2026. Für die 30 Tage danach fehlt ein Nachweis. Umsätze aus dieser Zeit können noch fehlen. Abhilfe: den nächsten Kontoauszug einlesen (Eingang oder beobachteter Ordner); ein Export ergänzt die Umsätze, belegt den Stand aber nicht.",
             "id": 3,
             "name": "Girokonto Lena",
+            "nummer": "DE00 2504 0066 0000 3333 03",
             "rechenweg": [
               {
                 "betrag": {
@@ -33060,6 +33175,7 @@
             "erklaerung": null,
             "id": 4,
             "name": "Tagesgeld",
+            "nummer": "ES00 0073 0100 5000 4444 0404",
             "rechenweg": [
               {
                 "betrag": {
@@ -33094,6 +33210,7 @@
             "erklaerung": null,
             "id": 5,
             "name": "Kreditkarte",
+            "nummer": "Karte 5100 00•• •••• 4711",
             "rechenweg": [
               {
                 "betrag": {
@@ -33128,6 +33245,7 @@
             "erklaerung": null,
             "id": 6,
             "name": "Bargeld",
+            "nummer": "",
             "rechenweg": [
               {
                 "betrag": {
@@ -33162,6 +33280,7 @@
             "erklaerung": null,
             "id": 7,
             "name": "Reisekonto US-Dollar",
+            "nummer": "",
             "rechenweg": [
               {
                 "betrag": {
@@ -33563,6 +33682,7 @@
             "erklaerung": null,
             "id": 1,
             "name": "Gemeinschaftskonto",
+            "nummer": "DE00 2505 0180 0000 1111 01",
             "rechenweg": [
               {
                 "betrag": {
@@ -33605,6 +33725,7 @@
             "erklaerung": null,
             "id": 2,
             "name": "Girokonto Tom",
+            "nummer": "DE00 1203 0000 0000 2222 02",
             "rechenweg": [
               {
                 "betrag": {
@@ -33639,6 +33760,7 @@
             "erklaerung": "Kontoauszüge belegen den Stand bis 31.10.2026. Für die 30 Tage danach fehlt ein Nachweis. Umsätze aus dieser Zeit können noch fehlen. Abhilfe: den nächsten Kontoauszug einlesen (Eingang oder beobachteter Ordner); ein Export ergänzt die Umsätze, belegt den Stand aber nicht.",
             "id": 3,
             "name": "Girokonto Lena",
+            "nummer": "DE00 2504 0066 0000 3333 03",
             "rechenweg": [
               {
                 "betrag": {
@@ -33681,6 +33803,7 @@
             "erklaerung": null,
             "id": 4,
             "name": "Tagesgeld",
+            "nummer": "ES00 0073 0100 5000 4444 0404",
             "rechenweg": [
               {
                 "betrag": {
@@ -33715,6 +33838,7 @@
             "erklaerung": null,
             "id": 5,
             "name": "Kreditkarte",
+            "nummer": "Karte 5100 00•• •••• 4711",
             "rechenweg": [
               {
                 "betrag": {
@@ -33749,6 +33873,7 @@
             "erklaerung": null,
             "id": 6,
             "name": "Bargeld",
+            "nummer": "",
             "rechenweg": [
               {
                 "betrag": {
@@ -33783,6 +33908,7 @@
             "erklaerung": null,
             "id": 7,
             "name": "Reisekonto US-Dollar",
+            "nummer": "",
             "rechenweg": [
               {
                 "betrag": {
@@ -33832,6 +33958,7 @@
             "erklaerung": null,
             "id": 1,
             "name": "Gemeinschaftskonto",
+            "nummer": "DE00 2505 0180 0000 1111 01",
             "rechenweg": [
               {
                 "betrag": {
@@ -33874,6 +34001,7 @@
             "erklaerung": null,
             "id": 2,
             "name": "Girokonto Tom",
+            "nummer": "DE00 1203 0000 0000 2222 02",
             "rechenweg": [
               {
                 "betrag": {
@@ -33908,6 +34036,7 @@
             "erklaerung": "Kontoauszüge belegen den Stand bis 31.10.2026. Für die 30 Tage danach fehlt ein Nachweis. Umsätze aus dieser Zeit können noch fehlen. Abhilfe: den nächsten Kontoauszug einlesen (Eingang oder beobachteter Ordner); ein Export ergänzt die Umsätze, belegt den Stand aber nicht.",
             "id": 3,
             "name": "Girokonto Lena",
+            "nummer": "DE00 2504 0066 0000 3333 03",
             "rechenweg": [
               {
                 "betrag": {
@@ -33950,6 +34079,7 @@
             "erklaerung": null,
             "id": 4,
             "name": "Tagesgeld",
+            "nummer": "ES00 0073 0100 5000 4444 0404",
             "rechenweg": [
               {
                 "betrag": {
@@ -33984,6 +34114,7 @@
             "erklaerung": null,
             "id": 5,
             "name": "Kreditkarte",
+            "nummer": "Karte 5100 00•• •••• 4711",
             "rechenweg": [
               {
                 "betrag": {
@@ -34018,6 +34149,7 @@
             "erklaerung": null,
             "id": 6,
             "name": "Bargeld",
+            "nummer": "",
             "rechenweg": [
               {
                 "betrag": {
@@ -34052,6 +34184,7 @@
             "erklaerung": null,
             "id": 7,
             "name": "Reisekonto US-Dollar",
+            "nummer": "",
             "rechenweg": [
               {
                 "betrag": {
@@ -34393,6 +34526,7 @@
             "erklaerung": null,
             "id": 1,
             "name": "Gemeinschaftskonto",
+            "nummer": "DE00 2505 0180 0000 1111 01",
             "rechenweg": [
               {
                 "betrag": {
@@ -34435,6 +34569,7 @@
             "erklaerung": null,
             "id": 2,
             "name": "Girokonto Tom",
+            "nummer": "DE00 1203 0000 0000 2222 02",
             "rechenweg": [
               {
                 "betrag": {
@@ -34469,6 +34604,7 @@
             "erklaerung": "Kontoauszüge belegen den Stand bis 31.10.2026. Für die 30 Tage danach fehlt ein Nachweis. Umsätze aus dieser Zeit können noch fehlen. Abhilfe: den nächsten Kontoauszug einlesen (Eingang oder beobachteter Ordner); ein Export ergänzt die Umsätze, belegt den Stand aber nicht.",
             "id": 3,
             "name": "Girokonto Lena",
+            "nummer": "DE00 2504 0066 0000 3333 03",
             "rechenweg": [
               {
                 "betrag": {
@@ -34511,6 +34647,7 @@
             "erklaerung": null,
             "id": 4,
             "name": "Tagesgeld",
+            "nummer": "ES00 0073 0100 5000 4444 0404",
             "rechenweg": [
               {
                 "betrag": {
@@ -34545,6 +34682,7 @@
             "erklaerung": null,
             "id": 5,
             "name": "Kreditkarte",
+            "nummer": "Karte 5100 00•• •••• 4711",
             "rechenweg": [
               {
                 "betrag": {
@@ -34579,6 +34717,7 @@
             "erklaerung": null,
             "id": 6,
             "name": "Bargeld",
+            "nummer": "",
             "rechenweg": [
               {
                 "betrag": {
@@ -34613,6 +34752,7 @@
             "erklaerung": null,
             "id": 7,
             "name": "Reisekonto US-Dollar",
+            "nummer": "",
             "rechenweg": [
               {
                 "betrag": {
@@ -35850,7 +35990,7 @@
     "schutz": "Mit der Passphrase des Haushalts verschlüsselt (AES-256). Ohne Passphrase ist nichts lesbar.",
     "text": "Eine einzelne Datei zum Ansehen im Notfall: Sie öffnet sich ohne Installation und ohne Internet in jedem aktuellen Browser. Sie zeigt den Stand von heute – was danach geschieht, fehlt darin.",
     "version": {
-      "datenstand": "Aufbau der Haushaltsdatei: Stand 28",
+      "datenstand": "Aufbau der Haushaltsdatei: Stand 29",
       "neuigkeiten": [
         {
           "punkte": [
@@ -55129,6 +55269,7 @@
         "erklaerung": null,
         "id": 1,
         "name": "Gemeinschaftskonto",
+        "nummer": "DE00 2505 0180 0000 1111 01",
         "rechenweg": [
           {
             "betrag": {
@@ -55171,6 +55312,7 @@
         "erklaerung": null,
         "id": 2,
         "name": "Girokonto Tom",
+        "nummer": "DE00 1203 0000 0000 2222 02",
         "rechenweg": [
           {
             "betrag": {
@@ -55205,6 +55347,7 @@
         "erklaerung": "Kontoauszüge belegen den Stand bis 31.10.2026. Für die 30 Tage danach fehlt ein Nachweis. Umsätze aus dieser Zeit können noch fehlen. Abhilfe: den nächsten Kontoauszug einlesen (Eingang oder beobachteter Ordner); ein Export ergänzt die Umsätze, belegt den Stand aber nicht.",
         "id": 3,
         "name": "Girokonto Lena",
+        "nummer": "DE00 2504 0066 0000 3333 03",
         "rechenweg": [
           {
             "betrag": {
@@ -55247,6 +55390,7 @@
         "erklaerung": null,
         "id": 4,
         "name": "Tagesgeld",
+        "nummer": "ES00 0073 0100 5000 4444 0404",
         "rechenweg": [
           {
             "betrag": {
@@ -55281,6 +55425,7 @@
         "erklaerung": null,
         "id": 5,
         "name": "Kreditkarte",
+        "nummer": "Karte 5100 00•• •••• 4711",
         "rechenweg": [
           {
             "betrag": {
@@ -55315,6 +55460,7 @@
         "erklaerung": null,
         "id": 6,
         "name": "Bargeld",
+        "nummer": "",
         "rechenweg": [
           {
             "betrag": {
@@ -59121,7 +59267,7 @@
     },
     {
       "gruppe": "Konten",
-      "text": "kreditkarte consors finanz de00 7603 0080 0000 5555 05 de00760300800000555505",
+      "text": "kreditkarte consors finanz  ",
       "treffer": {
         "betrag": null,
         "id": 5,

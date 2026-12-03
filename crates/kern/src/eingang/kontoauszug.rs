@@ -670,6 +670,16 @@ pub fn lesen(seiten: &[Seite]) -> Option<Gelesen> {
             gefundene_ibans.push(iban);
         }
     }
+    // Schritt 7 · B: Kreditkartenabrechnungen nennen statt einer IBAN oft nur die Kartennummer
+    // („Kartennummer 5100 00XX XXXX 4711“). Die Zeile dient dann als Hinweis auf das Konto.
+    let karte = if gefundene_ibans.is_empty() {
+        kopf.iter()
+            .map(|(_, z)| z.text())
+            .find(|t| crate::erfassen::karte::karte_im_text(t).is_some())
+            .map(|t| t.split_whitespace().collect::<Vec<_>>().join(" "))
+    } else {
+        None
+    };
     let spanne = kopf.iter().find_map(|(_, z)| zeitraum(z));
     let auszugsdatum = kopf.iter().find_map(|(_, z)| {
         let text = klein(z);
@@ -727,7 +737,7 @@ pub fn lesen(seiten: &[Seite]) -> Option<Gelesen> {
         .any(|s| t.contains(s))
     });
     let punkte = 2 * usize::from(nennt_sich_auszug)
-        + usize::from(!gefundene_ibans.is_empty())
+        + usize::from(!gefundene_ibans.is_empty() || karte.is_some())
         + usize::from(alt.is_some())
         + usize::from(neu.is_some())
         + usize::from(!umsaetze.is_empty());
@@ -736,7 +746,7 @@ pub fn lesen(seiten: &[Seite]) -> Option<Gelesen> {
         auszug: Auszug {
             konto: KontoHinweis {
                 iban: gefundene_ibans.first().cloned(),
-                sonstiges: None,
+                sonstiges: karte,
             },
             von,
             bis,

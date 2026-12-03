@@ -211,6 +211,11 @@ pub fn konto_finden(h: &Haushalt, hinweis: &KontoHinweis) -> Ergebnis<Option<i64
             return Ok(gemerkt);
         }
     }
+    // Schritt 7 · B: Kreditkarte über die Kartennummer (Endziffern, dazu die bekannten
+    // Anfangsziffern). Nur wenn genau ein Konto passt.
+    if let Some(k) = karte_finden(h, hinweis)? {
+        return Ok(Some(k));
+    }
     if let Some(text) = &hinweis.sonstiges {
         let treffer: Option<(i64, Option<String>)> = h
             .conn
@@ -228,6 +233,39 @@ pub fn konto_finden(h: &Haushalt, hinweis: &KontoHinweis) -> Ergebnis<Option<i64
             .map(|(id, _)| id));
     }
     Ok(None)
+}
+
+/// Kartennummer aus dem Hinweis (Feld „IBAN“ oder Name/Kontonummer), falls eine darin steht.
+pub fn karte_im_hinweis(hinweis: &KontoHinweis) -> Option<crate::erfassen::karte::KartenMuster> {
+    [hinweis.iban.as_deref(), hinweis.sonstiges.as_deref()]
+        .into_iter()
+        .flatten()
+        .find_map(crate::erfassen::karte::karte_im_text)
+}
+
+/// Sucht das Kreditkartenkonto zu einer Kartennummer im Hinweis. Passen mehrere Konten
+/// (gleiche Endziffern, Anfang unbekannt), entscheidet der Mensch.
+fn karte_finden(h: &Haushalt, hinweis: &KontoHinweis) -> Ergebnis<Option<i64>> {
+    use crate::erfassen::karte;
+    let Some(gesucht) = karte_im_hinweis(hinweis) else {
+        return Ok(None);
+    };
+    let mut stmt = h.conn.prepare(
+        "SELECT id, kartennummer FROM konto
+         WHERE aktiv = 1 AND kartennummer IS NOT NULL AND trim(kartennummer) <> ''",
+    )?;
+    let treffer: Vec<i64> = stmt
+        .query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)))?
+        .filter_map(Result::ok)
+        .filter(|(_, k)| {
+            karte::muster_aus_gespeichert(k).is_some_and(|m| karte::passt(&m, &gesucht))
+        })
+        .map(|(id, _)| id)
+        .collect();
+    Ok(match treffer.as_slice() {
+        [eins] => Some(*eins),
+        _ => None,
+    })
 }
 
 /// Einfacher Fingerabdruck: Tag, Betrag und vereinfachter Text.

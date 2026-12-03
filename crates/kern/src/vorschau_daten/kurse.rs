@@ -51,6 +51,8 @@ pub(super) fn eintraege(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>
             name: "Reisekonto US-Dollar".into(),
             bank: "Beispielbank".into(),
             iban: String::new(),
+            kartennummer: String::new(),
+            bild: String::new(),
             art: "giro".into(),
             besitzer: "gemeinsam".into(),
             waehrung: "USD".into(),

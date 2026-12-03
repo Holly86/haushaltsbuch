@@ -511,6 +511,8 @@ mod tests {
                 name: name.into(),
                 bank: String::new(),
                 iban: String::new(),
+                kartennummer: String::new(),
+                bild: String::new(),
                 art: art.into(),
                 besitzer: "gemeinsam".into(),
                 waehrung: "EUR".into(),
