@@ -6,6 +6,7 @@ import { Rechenweg } from '../teile/Rechenweg';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { Befehle, Kennzahl } from '../vertrag';
 import type { Pille as PilleDaten } from '../vertrag/vertraege';
+import { melden as meldenUnten } from '../teile/Meldungen';
 
 /** Farbiges Etikett. „wichtig“ ist rot (Achtung). */
 export function Pille({ pille }: { pille: PilleDaten }) {
@@ -80,8 +81,9 @@ export function ausfuehren<K extends keyof Befehle>(
       datenGeaendert();
       if (!imProgramm) {
         melden({ art: 'gut', text: 'Vorschau: Hier würde jetzt gespeichert. Es wurde nichts geändert.' });
-      } else if (erfolg) {
-        melden({ art: 'gut', text: erfolg });
+      } else {
+        // R1: Rückmeldung unten rechts – sie bleibt sichtbar, auch wenn sich der Dialog danach schließt.
+        meldenUnten(erfolg ?? 'Gespeichert.');
       }
       danach?.(antwort);
     })

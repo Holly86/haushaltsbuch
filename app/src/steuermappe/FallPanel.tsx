@@ -9,6 +9,7 @@ import { Seitenpanel } from '../teile/Seitenpanel';
 import type { FallDetails, MappeArt, MappePerson } from '../vertrag/steuermappe';
 import { FussSpeichern } from '../besitz/Fuss';
 import { FallFormular } from './FallFormular';
+import { melden } from '../teile/Meldungen';
 
 interface Eigenschaften {
   id: number;
@@ -43,7 +44,10 @@ export function FallPanel({ id, personen, arten, onSchliessen }: Eigenschaften) 
           personen={personen}
           arten={arten}
           formId={formId}
-          onFertig={() => setAendern(false)}
+          onFertig={() => {
+            onSchliessen();
+            melden('Fall gespeichert.');
+          }}
         />
       )}
     </Seitenpanel>

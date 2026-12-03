@@ -14,6 +14,7 @@ import { useAktion } from './aktion';
 import { FotoAblesen, FotoBeleg } from './EnergieFoto';
 import { FussSpeichern } from './Fuss';
 import { DatumFeld } from '../teile/DatumFeld';
+import { melden } from '../teile/Meldungen';
 
 type Panel =
   | { art: 'zaehler'; eingabe: ZaehlerEingabe }
@@ -111,7 +112,15 @@ export function Energie({ startId }: { startId: number | null }) {
                 onSchliessen={schliessen}
                 fuss={<FussSpeichern formId={formId} onAbbrechen={schliessen} />}
               >
-                <ZaehlerFormular start={panel.eingabe} arten={daten.arten} formId={formId} onFertig={schliessen} />
+                <ZaehlerFormular
+                  start={panel.eingabe}
+                  arten={daten.arten}
+                  formId={formId}
+                  onFertig={() => {
+                    schliessen();
+                    melden(panel.eingabe.id === null ? 'Zähler angelegt.' : 'Zähler gespeichert.');
+                  }}
+                />
               </Seitenpanel>
             )}
             {panel?.art === 'tarif' && (
@@ -120,7 +129,14 @@ export function Energie({ startId }: { startId: number | null }) {
                 onSchliessen={schliessen}
                 fuss={<FussSpeichern formId={formId} onAbbrechen={schliessen} />}
               >
-                <TarifFormular start={panel.eingabe} formId={formId} onFertig={schliessen} />
+                <TarifFormular
+                  start={panel.eingabe}
+                  formId={formId}
+                  onFertig={() => {
+                    schliessen();
+                    melden(`Tarif für „${panel.name}“ gespeichert.`);
+                  }}
+                />
               </Seitenpanel>
             )}
             {panel?.art === 'rechenweg' &&

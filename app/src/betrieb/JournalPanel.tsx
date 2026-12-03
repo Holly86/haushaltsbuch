@@ -7,6 +7,7 @@ import { Seitenpanel } from '../teile/Seitenpanel';
 import type { Auswahl, JournalZeile } from '../vertrag/betrieb';
 import { PostenFormular } from './PostenFormular';
 import { Fakten, Fehler } from './teile';
+import { melden } from '../teile/Meldungen';
 
 interface Eigenschaften {
   zeile: JournalZeile;
@@ -58,7 +59,7 @@ export function JournalPanel({ zeile, auswahl, nurLesen, onSchliessen }: Eigensc
           start={zeile.eingabe}
           auswahl={auswahl}
           formId={formId}
-          onFertig={() => setAendern(false)}
+          onFertig={onSchliessen}
           onAbbrechen={() => setAendern(false)}
         />
       )}
@@ -73,7 +74,7 @@ export function JournalPanel({ zeile, auswahl, nurLesen, onSchliessen }: Eigensc
             className="knopf"
             disabled={aktion.laeuft}
             onClick={() =>
-              void aktion.ausfuehren(() => aufrufen('betrieb_posten_entfernen', { id: zeile.id })).then((ok) => ok && onSchliessen())
+              void aktion.ausfuehren(() => aufrufen('betrieb_posten_entfernen', { id: zeile.id })).then((ok) => ok && (onSchliessen(), melden('Aus dem Journal genommen.')))
             }
           >
             Aus dem Journal nehmen

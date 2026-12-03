@@ -6,6 +6,7 @@ import { FussSpeichern } from '../besitz/Fuss';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { Auswahl, BetriebEingabe, UstZeile } from '../vertrag/betrieb';
 import { Fehler, TextFeld, WahlFeld } from './teile';
+import { melden } from '../teile/Meldungen';
 
 export function leererBetrieb(auswahl: Auswahl): BetriebEingabe {
   return {
@@ -51,7 +52,10 @@ export function BetriebPanel({ start, ust, auswahl, onFertig, onSchliessen }: Ei
     const ok = await aktion.ausfuehren(async () => {
       id = await aufrufen('betrieb_speichern', { eingabe: e });
     });
-    if (ok) onFertig(id);
+    if (ok) {
+      melden(`Betrieb „${e.name}“ gespeichert.`);
+      onFertig(id);
+    }
   };
 
   return (

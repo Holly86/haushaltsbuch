@@ -14,6 +14,7 @@ import type {
 } from '../vertrag/plan';
 import { Rueckfrage } from './Rueckfrage';
 import { DatumFeld } from '../teile/DatumFeld';
+import { melden } from '../teile/Meldungen';
 
 interface Eigenschaften {
   ansicht: SzenarienAnsicht;
@@ -110,14 +111,14 @@ export function SzenarioPanel({ ansicht, start, onSchliessen }: Eigenschaften) {
   const entfernen = (nummer: number) =>
     rechnen({ ...szenario, aenderungen: szenario.aenderungen.filter((_, n) => n !== nummer) });
 
-  const fertig = (text: string, schliessen: boolean) => {
+  const fertig = (text: string) => {
     datenGeaendert();
     if (!imProgramm) {
       setMeldung('Vorschau: Hier würde jetzt gespeichert. Es wurde nichts geändert.');
-    } else if (schliessen) {
-      onSchliessen();
     } else {
-      setMeldung(text);
+      // Gespeichert, übernommen oder gelöscht: Dialog zu, Meldung unten rechts.
+      onSchliessen();
+      melden(text);
     }
   };
 
@@ -127,7 +128,7 @@ export function SzenarioPanel({ ansicht, start, onSchliessen }: Eigenschaften) {
     aufrufen('plan_szenario_speichern', { szenario })
       .then((id) => {
         if (imProgramm) setSzenario({ ...szenario, id });
-        fertig('Gespeichert. Der Plan ist unverändert.', false);
+        fertig('Szenario gespeichert. Der Plan ist unverändert.');
       })
       .catch((grund: unknown) => setFehler(fehlertext(grund)));
   };
@@ -138,7 +139,7 @@ export function SzenarioPanel({ ansicht, start, onSchliessen }: Eigenschaften) {
     if (szenario.id === null || art === null) return;
     const befehl = art === 'uebernehmen' ? 'plan_szenario_uebernehmen' : 'plan_szenario_loeschen';
     aufrufen(befehl, { id: szenario.id })
-      .then(() => fertig('', true))
+      .then(() => fertig(art === 'uebernehmen' ? 'Szenario in den Plan übernommen.' : 'Szenario gelöscht.'))
       .catch((grund: unknown) => setFehler(fehlertext(grund)));
   };
 

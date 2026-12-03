@@ -4,6 +4,7 @@ import { aufrufen } from '../api';
 import { useAktion } from '../besitz/aktion';
 import type { Auswahl, PostenEingabe } from '../vertrag/betrieb';
 import { Fehler, TextFeld, WahlFeld } from './teile';
+import { melden } from '../teile/Meldungen';
 
 interface Eigenschaften {
   start: PostenEingabe;
@@ -26,7 +27,10 @@ export function PostenFormular({ start, auswahl, onFertig, onAbbrechen, formId }
   const speichern = async (ereignis: FormEvent) => {
     ereignis.preventDefault();
     const ok = await aktion.ausfuehren(() => aufrufen('betrieb_posten_speichern', { eingabe: e }));
-    if (ok) onFertig();
+    if (ok) {
+      melden('Im Journal gespeichert.');
+      onFertig();
+    }
   };
 
   return (

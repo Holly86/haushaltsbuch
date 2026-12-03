@@ -7,6 +7,7 @@ import { FussSpeichern } from '../besitz/Fuss';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { Auswahl, RechnungEingabe, RechnungZeile } from '../vertrag/betrieb';
 import { BuchungsListe, Fakten, Fehler, KennzahlBlock, TextFeld, WahlFeld } from './teile';
+import { melden } from '../teile/Meldungen';
 
 export function leereRechnung(betriebId: number, richtung: 'forderung' | 'verbindlichkeit'): RechnungEingabe {
   return {
@@ -48,7 +49,10 @@ function RechnungFormular({
   const speichern = async (ereignis: FormEvent) => {
     ereignis.preventDefault();
     const ok = await aktion.ausfuehren(() => aufrufen('betrieb_rechnung_speichern', { eingabe: e }));
-    if (ok) onFertig();
+    if (ok) {
+      melden('Rechnung gespeichert.');
+      onFertig();
+    }
   };
 
   return (
@@ -161,7 +165,7 @@ export function RechnungPanel({ zeile, neu, auswahl, nurLesen, onSchliessen }: E
           start={zeile.eingabe}
           auswahl={auswahl}
           formId={formId}
-          onFertig={() => setAendern(false)}
+          onFertig={onSchliessen}
           onAbbrechen={() => setAendern(false)}
         />
       ) : (
@@ -277,7 +281,7 @@ export function RechnungPanel({ zeile, neu, auswahl, nurLesen, onSchliessen }: E
                   onClick={() =>
                     void aktion
                       .ausfuehren(() => aufrufen('betrieb_rechnung_loeschen', { id: zeile.id }))
-                      .then((ok) => ok && onSchliessen())
+                      .then((ok) => ok && (onSchliessen(), melden('Rechnung gelöscht.')))
                   }
                 >
                   Löschen

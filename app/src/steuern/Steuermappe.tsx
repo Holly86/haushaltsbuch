@@ -17,6 +17,7 @@ import { ImKopf, kontextJahr, kontextPersonId, kontextSetzen } from '../teile/Im
 import { Kennzahl } from '../teile/Kennzahl';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { FallEingabe, MappeSumme, SteuermappeAnsicht } from '../vertrag/steuermappe';
+import { melden } from '../teile/Meldungen';
 
 /** Hat dieser Teil schon Inhalt? Erst auf true setzen, wenn er fertig ist. */
 export const VERFUEGBAR = true;
@@ -170,7 +171,15 @@ export function Steuermappe() {
               personen={daten.personen}
               arten={daten.arten}
               formId={formId}
-              onFertig={(id) => (id > 0 ? setPanel({ art: 'fall', id }) : setPanel(null))}
+              onFertig={(id) => {
+                // Schließen und melden; „Ansehen →“ öffnet den neuen Fall.
+                schliessen();
+                melden(
+                  'Fall angelegt.',
+                  'gut',
+                  id > 0 ? { text: 'Ansehen →', tun: () => setPanel({ art: 'fall', id }) } : undefined,
+                );
+              }}
             />
           </Seitenpanel>
         )}

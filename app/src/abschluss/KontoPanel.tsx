@@ -13,10 +13,12 @@ interface Eigenschaften {
   onZaehlen: (betrag: string) => void;
   /** Unbegründete Differenz seit dem Abschluss begründen. */
   onBegruenden: () => void;
+  /** Fehler beim Speichern (bleibt im Dialog stehen). */
+  fehler?: string | null;
 }
 
 /** Einzelheiten eines Kontos im Monat: wie gerechnet, Vergleich mit dem Nachweis, Zählen. */
-export function KontoPanel({ zeile, endeTitel, onSchliessen, onZaehlen, onBegruenden }: Eigenschaften) {
+export function KontoPanel({ zeile, endeTitel, onSchliessen, onZaehlen, onBegruenden, fehler }: Eigenschaften) {
   const [betrag, setBetrag] = useState(zeile.zaehlen?.vorschlag ?? '');
   return (
     <Seitenpanel titel={zeile.name} onSchliessen={onSchliessen} schwebend>
@@ -84,6 +86,11 @@ export function KontoPanel({ zeile, endeTitel, onSchliessen, onZaehlen, onBegrue
             Bestand speichern
           </button>
         </form>
+      )}
+      {fehler && (
+        <div className="hinweis hinweis--fehler" role="alert">
+          {fehler}
+        </div>
       )}
       {zeile.unbegruendet && (
         <div className="abschluss-panel__form">

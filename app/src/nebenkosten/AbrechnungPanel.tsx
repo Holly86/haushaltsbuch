@@ -15,6 +15,7 @@ import type { Kennzahl } from '../vertrag';
 import type { NkDetails, NkPostenZeile, NkWahl } from '../vertrag/nebenkosten';
 import type { Schreiben } from '../vertrag/schreiben';
 import { AbrechnungFormular } from './AbrechnungFormular';
+import { melden } from '../teile/Meldungen';
 
 type Modus = 'ansehen' | 'aendern' | 'widerspruch';
 
@@ -47,7 +48,7 @@ export function AbrechnungPanel({ id, onSchliessen }: { id: number; onSchliessen
               type="button"
               className="knopf"
               onClick={() =>
-                void aktion.ausfuehren(() => aufrufen('nebenkosten_entfernen', { id: daten.id })).then((ok) => ok && onSchliessen())
+                void aktion.ausfuehren(() => aufrufen('nebenkosten_entfernen', { id: daten.id })).then((ok) => ok && (onSchliessen(), melden('Abrechnung entfernt.')))
               }
             >
               Ja, entfernen
@@ -102,7 +103,10 @@ export function AbrechnungPanel({ id, onSchliessen }: { id: number; onSchliessen
       )}
       {daten && modus === 'ansehen' && <Ansehen d={daten} />}
       {daten && modus === 'aendern' && (
-        <AbrechnungFormular start={daten.eingabe} arten={daten.arten} formId={formId} onFertig={() => setModus('ansehen')} />
+        <AbrechnungFormular start={daten.eingabe} arten={daten.arten} formId={formId} onFertig={() => {
+            onSchliessen();
+            melden('Abrechnung gespeichert.');
+          }} />
       )}
       {daten && modus === 'widerspruch' && <Widerspruch id={daten.id} />}
     </Seitenpanel>

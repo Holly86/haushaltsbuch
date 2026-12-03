@@ -6,6 +6,7 @@ import { FussSpeichern } from '../besitz/Fuss';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { SteuerEingabe, SteuerZeile, Wahl } from '../vertrag/betrieb';
 import { BuchungsListe, Fehler, TextFeld, WahlFeld } from './teile';
+import { melden } from '../teile/Meldungen';
 
 export function leereSteuer(betriebId: number): SteuerEingabe {
   return { id: null, betrieb_id: betriebId, bezeichnung: '', betrag: '', faellig: '', festgesetzt: false, notiz: '' };
@@ -29,7 +30,10 @@ function SteuerFormular({
   const speichern = async (ereignis: FormEvent) => {
     ereignis.preventDefault();
     const ok = await aktion.ausfuehren(() => aufrufen('betrieb_steuer_speichern', { eingabe: e }));
-    if (ok) onFertig();
+    if (ok) {
+      melden(`„${e.bezeichnung}“ gespeichert.`);
+      onFertig();
+    }
   };
 
   return (
@@ -99,7 +103,7 @@ export function SteuerPanel({ zeile, neu, nurLesen, onSchliessen }: Eigenschafte
         <span className="zahl fett">{zeile.betrag.text}</span>
       </div>
       {aendern ? (
-        <SteuerFormular start={zeile.eingabe} formId={formId} onFertig={() => setAendern(false)} onAbbrechen={() => setAendern(false)} />
+        <SteuerFormular start={zeile.eingabe} formId={formId} onFertig={onSchliessen} onAbbrechen={() => setAendern(false)} />
       ) : (
         <>
           <p className="bt-klein">{zeile.unter}</p>
@@ -133,7 +137,7 @@ export function SteuerPanel({ zeile, neu, nurLesen, onSchliessen }: Eigenschafte
                 className="knopf"
                 disabled={aktion.laeuft}
                 onClick={() =>
-                  void aktion.ausfuehren(() => aufrufen('betrieb_steuer_loeschen', { id: zeile.id })).then((ok) => ok && onSchliessen())
+                  void aktion.ausfuehren(() => aufrufen('betrieb_steuer_loeschen', { id: zeile.id })).then((ok) => ok && (onSchliessen(), melden('Steuerzahlung gelöscht.')))
                 }
               >
                 Löschen
@@ -159,7 +163,10 @@ export function TopfPanel({ betriebId, konten, onSchliessen }: { betriebId: numb
     const ok = await aktion.ausfuehren(() =>
       aufrufen('betrieb_ruecklage_einrichten', { betriebId, kontoId: Number(konto), reserviert, zufuehrung }),
     );
-    if (ok) onSchliessen();
+    if (ok) {
+      melden('Rücklage eingerichtet.');
+      onSchliessen();
+    }
   };
 
   return (

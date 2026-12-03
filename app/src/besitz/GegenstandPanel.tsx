@@ -11,6 +11,7 @@ import type { Schreiben } from '../vertrag/schreiben';
 import { useAktion } from './aktion';
 import { FussSpeichern } from './Fuss';
 import { GegenstandFormular } from './GegenstandFormular';
+import { melden } from '../teile/Meldungen';
 
 interface Eigenschaften {
   id: number;
@@ -40,7 +41,11 @@ export function GegenstandPanel({ id, onSchliessen }: Eigenschaften) {
       )}
       {daten && modus === 'ansehen' && <Ansehen d={daten} onModus={setModus} onEntfernt={onSchliessen} />}
       {daten && modus === 'aendern' && (
-        <GegenstandFormular start={daten.eingabe} formId={formId} onFertig={() => setModus('ansehen')} />
+        <GegenstandFormular start={daten.eingabe} formId={formId} onFertig={() => {
+            onSchliessen();
+            melden(`„${daten.name}“ gespeichert.`);
+          }}
+        />
       )}
       {daten && modus === 'schreiben' && <Maengel d={daten} onZurueck={() => setModus('ansehen')} />}
     </Seitenpanel>

@@ -6,6 +6,7 @@ import { FussSpeichern } from '../besitz/Fuss';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { AnlageEingabe, AnlageZeile } from '../vertrag/betrieb';
 import { Fehler, KennzahlBlock, TextFeld, WahlFeld } from './teile';
+import { melden } from '../teile/Meldungen';
 
 export function leereAnlage(betriebId: number): AnlageEingabe {
   return {
@@ -48,7 +49,10 @@ function AnlageFormular({
   const speichern = async (ereignis: FormEvent) => {
     ereignis.preventDefault();
     const ok = await aktion.ausfuehren(() => aufrufen('betrieb_anlage_speichern', { eingabe: e }));
-    if (ok) onFertig();
+    if (ok) {
+      melden(`Anlage „${e.name}“ gespeichert.`);
+      onFertig();
+    }
   };
 
   return (
@@ -129,7 +133,7 @@ export function AnlagePanel({ zeile, neu, gwgText, nurLesen, onSchliessen }: Eig
           start={zeile.eingabe}
           gwgText={gwgText}
           formId={formId}
-          onFertig={() => setAendern(false)}
+          onFertig={onSchliessen}
           onAbbrechen={() => setAendern(false)}
         />
       ) : (
@@ -173,7 +177,7 @@ export function AnlagePanel({ zeile, neu, gwgText, nurLesen, onSchliessen }: Eig
                 className="knopf"
                 disabled={aktion.laeuft}
                 onClick={() =>
-                  void aktion.ausfuehren(() => aufrufen('betrieb_anlage_entfernen', { id: zeile.id })).then((ok) => ok && onSchliessen())
+                  void aktion.ausfuehren(() => aufrufen('betrieb_anlage_entfernen', { id: zeile.id })).then((ok) => ok && (onSchliessen(), melden(`Anlage „${zeile.name}“ entfernt.`)))
                 }
               >
                 Entfernen

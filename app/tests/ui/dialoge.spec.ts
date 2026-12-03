@@ -191,6 +191,16 @@ test('Kategorien und Regeln: Name speichern schließt mit Meldung', async ({ pag
   await expect(meldung(page)).toBeVisible();
 });
 
+test('Besitz: Gegenstand erfassen → Dialog zu, Meldung (kein Sprung in den Gegenstand)', async ({ page }) => {
+  await oeffneSeite(page, 'besitz&reiter=gegenstaende');
+  await page.getByRole('button', { name: '+ Gegenstand erfassen' }).click();
+  const dialog = page.locator('[data-seitenpanel]');
+  await dialog.getByRole('textbox', { name: 'Gegenstand' }).fill('Wasserkocher');
+  await dialog.locator('.dialog__fuss').getByRole('button', { name: 'Speichern' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(meldung(page)).toContainText('Gegenstand erfasst.');
+});
+
 test('Konto-Dialog dunkel und bei 900 px: nichts läuft seitlich über', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.setViewportSize({ width: 900, height: 800 });

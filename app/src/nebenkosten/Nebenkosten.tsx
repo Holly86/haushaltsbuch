@@ -14,6 +14,7 @@ import type { NkUebersicht } from '../vertrag/nebenkosten';
 import { AbrechnungFormular } from './AbrechnungFormular';
 import { AbrechnungPanel } from './AbrechnungPanel';
 import './nebenkosten.css';
+import { melden } from '../teile/Meldungen';
 
 /** Hat dieser Teil schon Inhalt? Erst auf true setzen, wenn er fertig ist. */
 export const VERFUEGBAR = true;
@@ -122,7 +123,11 @@ export function Nebenkosten() {
                   start={daten.neu}
                   arten={daten.arten}
                   formId={formId}
-                  onFertig={(id) => setPanel({ art: 'abrechnung', id })}
+                  onFertig={(id) => {
+                    // Schließen und melden; „Ansehen →“ öffnet die Prüfung der neuen Abrechnung.
+                    schliessen();
+                    melden('Abrechnung erfasst.', 'gut', { text: 'Ansehen →', tun: () => setPanel({ art: 'abrechnung', id }) });
+                  }}
                 />
               </Seitenpanel>
             )}
@@ -132,7 +137,10 @@ export function Nebenkosten() {
                 onSchliessen={schliessen}
                 fuss={<FussSpeichern formId={formId} onAbbrechen={schliessen} />}
               >
-                <VergleichFormular daten={daten} formId={formId} onFertig={(neu) => setzen(neu)} onSchliessen={schliessen} />
+                <VergleichFormular daten={daten} formId={formId} onFertig={(neu) => {
+                    setzen(neu);
+                    melden('Vergleichswerte gespeichert.');
+                  }} onSchliessen={schliessen} />
               </Seitenpanel>
             )}
           </div>

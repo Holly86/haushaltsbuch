@@ -7,6 +7,7 @@ import type { Befehle } from '../vertrag';
 import type { RuecklagenAnsicht, TopfAngaben, TopfEingabe, ZahlungZeile } from '../vertrag/plan';
 import { Rueckfrage } from './Rueckfrage';
 import { DatumFeld } from '../teile/DatumFeld';
+import { melden } from '../teile/Meldungen';
 
 interface Eigenschaften {
   ansicht: RuecklagenAnsicht;
@@ -70,7 +71,8 @@ export function TopfPanel({ ansicht, topfId, onSchliessen }: Eigenschaften) {
     // Die Auswahl ändert sich beim Neuladen nicht; neu geladen wird bei anderer Rücklage oder nach einer Änderung.
   }, [topfId, stand]);
 
-  const ausfuehren = <K extends keyof Befehle>(befehl: K, args: Befehle[K]['args'], schliessen = false) => {
+  /** `schliessen`: Text der Meldung; der Dialog schließt nach Erfolg. */
+  const ausfuehren = <K extends keyof Befehle>(befehl: K, args: Befehle[K]['args'], schliessen: string | null = null) => {
     setFehler(null);
     setMeldung(null);
     aufrufen(befehl, args)
@@ -78,8 +80,9 @@ export function TopfPanel({ ansicht, topfId, onSchliessen }: Eigenschaften) {
         datenGeaendert();
         if (!imProgramm) {
           setMeldung(VORSCHAU_MELDUNG);
-        } else if (schliessen) {
+        } else if (schliessen !== null) {
           onSchliessen();
+          melden(schliessen);
         } else {
           setStand((n) => n + 1);
         }
@@ -104,7 +107,7 @@ export function TopfPanel({ ansicht, topfId, onSchliessen }: Eigenschaften) {
   const setze = (teil: Partial<TopfEingabe>) => setEingabe({ ...eingabe, ...teil });
   const speichern = (ereignis: FormEvent) => {
     ereignis.preventDefault();
-    ausfuehren('plan_topf_speichern', { topf: eingabe }, true);
+    ausfuehren('plan_topf_speichern', { topf: eingabe }, `Rücklage „${eingabe.name}“ gespeichert.`);
   };
   const zahlung = (z: ZahlungZeile, knopf: string, aktion: () => void) => (
     <div key={z.umsatz_id} className="plan-buchung">
@@ -381,7 +384,7 @@ export function TopfPanel({ ansicht, topfId, onSchliessen }: Eigenschaften) {
           ja="Löschen"
           onJa={() => {
             setLoeschen(false);
-            ausfuehren('plan_topf_loeschen', { id: topfId }, true);
+            ausfuehren('plan_topf_loeschen', { id: topfId }, 'Rücklage gelöscht.');
           }}
           onNein={() => setLoeschen(false)}
         />

@@ -9,6 +9,7 @@ import { SortKopf, useSortierung } from '../teile/Sortieren';
 import type { GegenstandZeile } from '../vertrag/besitz';
 import { FussSpeichern } from './Fuss';
 import { datumSortierbar } from './sortieren';
+import { melden } from '../teile/Meldungen';
 
 type Panel = { art: 'gegenstand'; id: number } | { art: 'neu' } | null;
 
@@ -103,7 +104,19 @@ export function Gegenstaende({ startId }: { startId: number | null }) {
                 onSchliessen={schliessen}
                 fuss={<FussSpeichern formId={formId} onAbbrechen={schliessen} />}
               >
-                <GegenstandFormular start={LEERE_EINGABE} formId={formId} onFertig={(id) => setPanel({ art: 'gegenstand', id })} />
+                <GegenstandFormular
+                  start={LEERE_EINGABE}
+                  formId={formId}
+                  onFertig={(id) => {
+                    // Schließen und melden; „Ansehen →“ öffnet den neuen Gegenstand (Beleg, Garantie …).
+                    schliessen();
+                    melden(
+                      'Gegenstand erfasst.',
+                      'gut',
+                      id > 0 ? { text: 'Ansehen →', tun: () => setPanel({ art: 'gegenstand', id }) } : undefined,
+                    );
+                  }}
+                />
               </Seitenpanel>
             )}
           </div>

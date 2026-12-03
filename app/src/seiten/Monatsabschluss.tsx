@@ -152,7 +152,7 @@ export function Monatsabschluss() {
           {a.meldung}
         </div>
       )}
-      {fehler && frage === null && panel?.art !== 'nachtrag' && (
+      {fehler && frage === null && panel?.art !== 'nachtrag' && !gewaehlt && (
         <div className="hinweis hinweis--fehler" role="alert">
           {fehler}
         </div>
@@ -239,8 +239,12 @@ export function Monatsabschluss() {
           endeTitel={a.ende_titel}
           onSchliessen={panelSchliessen}
           onZaehlen={(betrag) =>
-            ausfuehren(aufrufen('abschluss_bestand_zaehlen', { monat: a.monat, kontoId: gewaehlt.konto_id, betrag }))
+            ausfuehren(
+              aufrufen('abschluss_bestand_zaehlen', { monat: a.monat, kontoId: gewaehlt.konto_id, betrag }),
+              panelSchliessen,
+            )
           }
+          fehler={frage === null ? fehler : null}
           onBegruenden={() => setFrage({ art: 'begruenden', kontoId: gewaehlt.konto_id, name: gewaehlt.name })}
         />
       )}
