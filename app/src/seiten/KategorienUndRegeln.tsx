@@ -6,6 +6,7 @@ import '../buchungen/buchungen.css';
 import { Angabe, FormDialog } from '../einstellungen/FormDialog';
 import '../einstellungen/einstellungen.css';
 import { Abschnitt } from '../teile/Abschnitt';
+import { melden } from '../teile/Meldungen';
 import { Hilfe } from '../teile/Hilfe';
 import { KategoriePanel } from '../buchungen/KategoriePanel';
 import { RegelPanel } from '../buchungen/RegelPanel';
@@ -24,7 +25,6 @@ type Panel =
 export function KategorienUndRegeln() {
   const { daten, fehler, setzen } = useAnsicht('kategorien_ansicht');
   const [panel, setPanel] = useState<Panel>(null);
-  const [meldung, setMeldung] = useState<string | null>(null);
 
   const schliessen = useCallback(() => setPanel(null), []);
 
@@ -32,7 +32,7 @@ export function KategorienUndRegeln() {
   const geaendert = useCallback(
     (antwort: Aenderung<KategorienAnsicht>, schliessen = false) => {
       setzen(antwort.daten);
-      setMeldung(antwort.meldung);
+      melden(antwort.meldung);
       datenGeaendert();
       if (schliessen) setPanel(null);
     },
@@ -59,11 +59,6 @@ export function KategorienUndRegeln() {
               + Regel anlegen
             </button>
           </div>
-          {meldung && (
-            <div className="hinweis hinweis--gut" role="status" data-meldung="gut">
-              {meldung}
-            </div>
-          )}
 
           <div className="spalten">
             <div className="spalten__breit">

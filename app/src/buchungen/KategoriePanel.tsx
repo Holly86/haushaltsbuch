@@ -12,7 +12,11 @@ interface Eigenschaften {
 
 type Richtung = 'einnahme' | 'ausgabe' | 'neutral';
 
-/** Kategorie umbenennen, Unterkategorien anlegen/umbenennen, aus- und einblenden. */
+/**
+ * Kategorie umbenennen, Unterkategorien anlegen/umbenennen, aus- und einblenden.
+ * Schritt 6 (R1): „Name speichern“, „Anlegen“ und „Kategorie ausblenden“ schließen den Dialog mit Meldung.
+ * Änderungen an Unterkategorien lassen ihn offen (man ordnet oft mehrere nacheinander); gemeldet wird jede.
+ */
 export function KategoriePanel({ kategorie, onSchliessen, onGeaendert }: Eigenschaften) {
   const [name, setName] = useState(kategorie?.name ?? '');
   const [richtung, setRichtung] = useState<Richtung>('ausgabe');
@@ -36,7 +40,7 @@ export function KategoriePanel({ kategorie, onSchliessen, onGeaendert }: Eigensc
   const hauptSpeichern = (e: FormEvent) => {
     e.preventDefault();
     if (kategorie) {
-      void ausfuehren(() => aufrufen('kategorie_umbenennen', { id: kategorie.id, name }));
+      void ausfuehren(() => aufrufen('kategorie_umbenennen', { id: kategorie.id, name }), true);
     } else {
       void ausfuehren(() => aufrufen('kategorie_anlegen', { elternId: null, name, richtung }), true);
     }
@@ -141,8 +145,9 @@ export function KategoriePanel({ kategorie, onSchliessen, onGeaendert }: Eigensc
                 className="knopf"
                 disabled={beschaeftigt}
                 onClick={() =>
-                  void ausfuehren(() =>
-                    aufrufen('kategorie_ausblenden', { id: kategorie.id, ausblenden: kategorie.aktiv }),
+                  void ausfuehren(
+                    () => aufrufen('kategorie_ausblenden', { id: kategorie.id, ausblenden: kategorie.aktiv }),
+                    true,
                   )
                 }
               >

@@ -150,8 +150,15 @@ test('Buchungen: Dialog zeigt Herkunft der Kategorie, Bearbeiten im Dialog, Esc 
   // Beim Bearbeiten ist „Speichern“ der eine rote Knopf, unten in der Fußleiste.
   await expect(panel.locator('.dialog__fuss .knopf--haupt')).toHaveText('Speichern');
   await panel.getByRole('button', { name: 'Speichern' }).click();
-  await expect(panel.locator('[data-meldung="gut"]')).toContainText('Vorschau');
+  // R1: Bestätigt → Dialog zu, Meldung unten rechts.
+  await expect(panel).toHaveCount(0);
+  await expect(page.locator('.meldungen .meldung--gut')).toContainText('Vorschau');
 
+  await zeile(page, 'Elektro Brandt GmbH').click();
+  // „Kategorie ändern“ gibt es genau einmal (an der Kategorie, ohne Pfeil – es ist kein Sprung).
+  await expect(panel.getByRole('button', { name: /Kategorie ändern/ })).toHaveCount(1);
+  await expect(panel.getByRole('button', { name: 'Kategorie ändern' })).toHaveText('Ändern');
+  await expect(panel.getByRole('button', { name: /^Ändern →/ })).toHaveCount(0);
   await panel.getByRole('button', { name: 'Aufteilen' }).click();
   await expect(panel.getByLabel('Teil 1 · Betrag')).toBeVisible();
   await panel.getByText('Prozent', { exact: true }).click();

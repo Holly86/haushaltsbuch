@@ -2,6 +2,7 @@ import { useId, useState, type FormEvent } from 'react';
 import { datenGeaendert } from '../ansicht';
 import { aufrufen, fehlertext } from '../api';
 import { springen } from '../springen';
+import { melden } from '../teile/Meldungen';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { Aenderung, BuchungDetail, TeilWunsch } from '../vertrag/buchungen';
 import { useLaden } from './laden';
@@ -24,11 +25,12 @@ const LEERER_TEIL: TeilFeld = { wert: '', kategorie: '', person: '' };
 /**
  * Buchung im Dialog: ansehen und ändern (Kategorie mit „künftig immer so“ = Regel, Aufteilen, Notiz, Umbuchung).
  * Die Knöpfe stehen in der Fußleiste; beim Bearbeiten ist „Speichern“ der eine Hauptknopf.
+ * Schritt 6 (R1): Jede gespeicherte Änderung schließt den Dialog; die Meldung des Kerns steht unten rechts.
+ * Fehler bleiben im Dialog. „Ändern“ ohne Pfeil – es öffnet nur das Feld hier (Pfeil heißt Sprung).
  */
 export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
-  const { daten: geladen, fehler: ladefehler, setzen } = useLaden('buchung_detail', { id });
+  const { daten: geladen, fehler: ladefehler } = useLaden('buchung_detail', { id });
   const [modus, setModus] = useState<Modus>('ansehen');
-  const [meldung, setMeldung] = useState<string | null>(null);
   const [fehler, setFehler] = useState<string | null>(null);
   const [beschaeftigt, setBeschaeftigt] = useState(false);
 
@@ -44,7 +46,6 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
   function oeffnen(neu: Modus) {
     if (!d) return;
     setFehler(null);
-    setMeldung(null);
     if (neu === 'kategorie') {
       setKategorie(d.kategorie_wahl);
       setKuenftig(false);
@@ -62,10 +63,9 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
     setFehler(null);
     try {
       const antwort = await arbeit();
-      setzen(antwort.daten);
-      setMeldung(antwort.meldung);
-      setModus('ansehen');
       datenGeaendert();
+      onSchliessen();
+      melden(antwort.meldung);
     } catch (grund) {
       setFehler(fehlertext(grund));
     } finally {
@@ -117,11 +117,6 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
           {d.aufgeteilt ? 'Neu aufteilen' : 'Aufteilen'}
         </button>
       )}
-      {!d.aufgeteilt && (
-        <button key="kategorie" type="button" className="knopf knopf--dunkel" onClick={() => oeffnen('kategorie')}>
-          Kategorie ändern
-        </button>
-      )}
     </>
   ) : modus === 'umbuchung' ? (
     abbrechen
@@ -156,12 +151,6 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
             </p>
           </div>
 
-          {meldung && (
-            <div className="hinweis hinweis--gut bu-meldung" role="status" data-meldung="gut">
-              {meldung}
-            </div>
-          )}
-
           {modus === 'ansehen' && (
             <>
               <div className="angabe">
@@ -184,9 +173,10 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
                   <button
                     type="button"
                     className="knopf knopf--klein bu-angabe-knopf"
+                    aria-label="Kategorie ändern"
                     onClick={() => oeffnen('kategorie')}
                   >
-                    Ändern →
+                    Ändern
                   </button>
                 )}
               </div>
@@ -249,7 +239,7 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
                       className="knopf knopf--klein bu-angabe-knopf"
                       onClick={() => oeffnen('umbuchung')}
                     >
-                      Verbinden →
+                      Verbinden
                     </button>
                   )}
                 </div>
@@ -260,11 +250,16 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
                 <span className="angabe__wert">
                   {d.notiz ? <strong>{d.notiz}</strong> : <span className="angabe__notiz">keine</span>}
                 </span>
-                <button type="button" className="knopf knopf--klein bu-angabe-knopf" onClick={() => oeffnen('notiz')}>
-                  Ändern →
+                <button
+                  type="button"
+                  className="knopf knopf--klein bu-angabe-knopf"
+                  aria-label="Notiz ändern"
+                  onClick={() => oeffnen('notiz')}
+                >
+                  Ändern
                 </button>
               </div>
-
+              <Formularfehler text={fehler} />
             </>
           )}
 
