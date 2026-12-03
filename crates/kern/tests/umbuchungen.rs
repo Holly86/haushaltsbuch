@@ -255,13 +255,16 @@ fn u3_kreditkartenausgleich_ueber_die_endziffern() {
     assert!(!ist_paar(&p.h, c));
 }
 
-/// Die Kartennummer liegt (bis Paket B ein eigenes Feld hat) maskiert im Feld der Kontonummer.
+/// Die Kartennummer liegt maskiert im eigenen Feld des Kontos (Paket B), die IBAN ist leer.
 fn kartennummer_setzen(h: &Haushalt, konto: i64, nummer: &str) {
     let conn = rusqlite::Connection::open(h.speicherort()).unwrap();
     conn.pragma_update(None, "key", beispiel::PASSPHRASE)
         .unwrap();
-    conn.execute("UPDATE konto SET iban = ?1 WHERE id = ?2", (nummer, konto))
-        .unwrap();
+    conn.execute(
+        "UPDATE konto SET kartennummer = ?1, iban = NULL WHERE id = ?2",
+        (nummer, konto),
+    )
+    .unwrap();
 }
 
 /// U4: Nur ein Konto ist eingelesen (einseitig): Über die IBAN eines eigenen Kontos ist es eine
