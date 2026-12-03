@@ -3,7 +3,8 @@
 // Alle Texte und Beträge kommen fertig aus dem Kern; die Oberfläche füllt nur das Formular.
 
 import type { BetragAnzeige } from '../vertrag';
-import type { AufgabeAnzeige } from './aufgaben';
+import type { Antwort as AufgabenAntwort, AufgabeAnzeige } from './aufgaben';
+import type { KiArbeitAnzeige } from './ki';
 import type { GegenstandEingabe } from './besitz';
 import type { PostenEingabe } from './plan';
 import type { VertragEingabe } from './vertraege';
@@ -71,6 +72,88 @@ export interface Vorlage {
   umbuchung: UmbuchungEingabe | null;
   /** Konten zur Auswahl (nur beim Umbuchungs-Formular gefüllt). */
   konten: KontoWahl[];
+  /** Schritt 7 · V: große Angaben oben im Dialog (bei Verträgen und Umbuchungen). */
+  uebersicht: VorschlagUebersicht | null;
+  /** KI bereit, aber noch nicht eingeordnet: „Mit KI ergänzen“ (im Hintergrund). */
+  ki_moeglich: boolean;
+}
+
+/** Schritt 7 · V: große Angaben eines Vorschlags (Liste und Dialog). Alle Texte aus dem Kern. */
+export interface VorschlagUebersicht {
+  /** „Miete“ bzw. „Girokonto Lena → Tagesgeld“ */
+  titel: string;
+  /** Anbieter, wenn anders als der Titel; sonst leer. */
+  anbieter: string;
+  betrag: BetragAnzeige;
+  /** „monatlich“, „jährlich (laut Text)“, „Rhythmus noch offen“ */
+  rhythmus: string;
+  konto: string;
+  /** „01.12.2026“ oder „noch offen“ */
+  naechste: string;
+  /** „3 Zahlungen · zuletzt 01.11.2026“ */
+  zahlungen: string;
+  /** „Vertrag: sehr wahrscheinlich“, „Vertrag: unsicher“, „Umbuchung: sicher erkannt“ */
+  sicherheit: string;
+  sicherheit_ton: 'gut' | 'info' | 'leise';
+  /** „nach festen Regeln“ oder „von der KI eingeordnet“ */
+  sicherheit_quelle: string;
+  /** „Wohnen und Energie“ */
+  gruppe: string;
+  /** „Zuletzt 1.240,00 €, vorher 1.120,00 € – Erhöhung ab 10/2026?“ */
+  aenderung: string | null;
+  doppelt: string | null;
+  hinweis: string | null;
+  von_ki: boolean;
+  /** Hinweis der KI zu Laufzeit/Kündigung – nur als Hinweis. */
+  ki_hinweis: string | null;
+}
+
+export interface VorschlagEintrag {
+  aufgabe_id: number;
+  art: VorschlagArt;
+  uebersicht: VorschlagUebersicht;
+  /** Der eine Hauptweg („Vertrag anlegen …“). */
+  hauptweg: AufgabenAntwort;
+  /** Weitere Antworten fürs Menü „…“. */
+  weitere: AufgabenAntwort[];
+  /** Lässt sich mit „Ausgewählte anlegen“ ohne Dialog anlegen. */
+  sammel: boolean;
+  /** Der ganze Satz wie in „Zu erledigen“. */
+  text: string;
+}
+
+export interface VorschlagGruppe {
+  kennung: string;
+  titel: string;
+  eintraege: VorschlagEintrag[];
+}
+
+export interface AusgeblendetEintrag {
+  herkunft: string;
+  titel: string;
+  zeile: string;
+  grund: string;
+}
+
+export interface VorschlagKiStand {
+  bereit: boolean;
+  text: string;
+  /** „Mit KI einordnen“, wenn es etwas einzuordnen gibt. */
+  knopf: string | null;
+}
+
+/** Was „Ausgewählte anlegen“ angelegt hat (für „Rückgängig“ unverändert zurückgeben). */
+export interface VorschlagAngelegt {
+  aufgabe_id: number;
+  art: string;
+  id: number;
+  name: string;
+}
+
+export interface VorschlagSammelergebnis {
+  satz: string;
+  angelegt: VorschlagAngelegt[];
+  fehler: string[];
 }
 
 /** Kurze Folgefrage nach dem Zuordnen einer Kategorie. */
@@ -91,6 +174,14 @@ export interface VorschlaegeAnsicht {
   titel: string;
   hinweis: string;
   aufgaben: AufgabeAnzeige[];
+  /** Schritt 7 · V: gruppiert und nach Bedeutung sortiert. */
+  gruppen: VorschlagGruppe[];
+  /** Wie sortiert wird (für das „?“). */
+  sortierung: string;
+  ausgeblendet: AusgeblendetEintrag[];
+  /** „3 ausgeblendet – wohl keine Verträge“; leer, wenn nichts ausgeblendet ist. */
+  ausgeblendet_titel: string;
+  ki: VorschlagKiStand;
 }
 
 export interface VorschlaegeBefehle {
@@ -104,4 +195,12 @@ export interface VorschlaegeBefehle {
   vorschlag_zur_buchung: { args: { umsatzId: number }; antwort: Folgefrage | null };
   /** Formular „Regelmäßige Umbuchung“ speichern: Planposten anlegen, Vorschlag annehmen. */
   vorschlag_umbuchung_planen: { args: { eingabe: UmbuchungEingabe }; antwort: UmbuchungGeplant };
+  /** Schritt 7 · V: „Ausgewählte anlegen“ – ohne Dialog, nur auf Klick. */
+  vorschlaege_anlegen: { args: { aufgaben: number[] }; antwort: VorschlagSammelergebnis };
+  /** „Rückgängig“ danach. Antwort: Satz für die Meldung. */
+  vorschlaege_anlegen_rueckgaengig: { args: { angelegt: VorschlagAngelegt[] }; antwort: string };
+  /** „Doch anzeigen“ für einen ausgeblendeten Vorschlag. */
+  vorschlag_zeigen: { args: { herkunft: string }; antwort: string };
+  /** „Mit KI einordnen“ – startet die Arbeit im Hintergrund (Fortschritt über `ki-arbeit`). */
+  vorschlaege_ki_einordnen: { args: { aufgaben: number[] | null }; antwort: KiArbeitAnzeige };
 }

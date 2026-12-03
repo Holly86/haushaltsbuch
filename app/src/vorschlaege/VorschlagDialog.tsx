@@ -2,7 +2,7 @@
 // Gegenstand. Es ist das bekannte Formular des Bereichs; der Kern füllt es aus den Buchungen
 // (und, wenn eingeschaltet, mit Hilfe der KI). Der Mensch ergänzt und speichert; erst dann gilt
 // der Vorschlag als angenommen und die Buchungen hängen am Neuen.
-import { useEffect, useId, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import { datenGeaendert } from '../ansicht';
 import { aufrufen, fehlertext, imProgramm } from '../api';
 import { FussSpeichern } from '../besitz/Fuss';
@@ -14,12 +14,13 @@ import { springen } from '../springen';
 import { Dialog } from '../teile/Dialog';
 import { melden } from '../teile/Meldungen';
 import type { Monatsblatt } from '../vertrag/plan';
-import type { VertraegeAnsicht } from '../vertrag/vertraege';
+import type { VertraegeAnsicht, VertragEingabe } from '../vertrag/vertraege';
 import type { Vorlage, VorschlagArt } from '../vertrag/vorschlaege';
 import { VertragFormular } from '../vertraege/VertragFormular';
 import '../vertraege/vertraege.css';
+import { useKiArbeit } from './kiArbeit';
 import { UmbuchungFormular } from './UmbuchungFormular';
-import { VorschlagKopf } from './VorschlagKopf';
+import { VorschlagBuchungen, VorschlagKopf } from './VorschlagKopf';
 import './vorschlaege.css';
 
 interface Eigenschaften {
@@ -32,6 +33,8 @@ interface Geladen {
   vorlage: Vorlage;
   vertraege: VertraegeAnsicht | null;
   blatt: Monatsblatt | null;
+  /** Schritt 7 · V: nach „Mit KI ergänzen“ neu geladene Vorlage (das Formular behält Eingaben). */
+  neu?: Vorlage;
 }
 
 const TITEL: Record<VorschlagArt, string> = {
@@ -44,7 +47,27 @@ const TITEL: Record<VorschlagArt, string> = {
 export function VorschlagDialog({ aufgabeId, art, onSchliessen }: Eigenschaften) {
   const [geladen, setGeladen] = useState<Geladen | null>(null);
   const [fehler, setFehler] = useState<string | null>(null);
+  const [kiGestartet, setKiGestartet] = useState(false);
+  const [kiFehler, setKiFehler] = useState<string | null>(null);
   const formId = useId();
+
+  // Schritt 7 · V: Ist „Mit KI ergänzen“ (im Hintergrund) fertig, die Vorlage neu holen; das
+  // Formular übernimmt Art, Name und Anbieter nur dort, wo noch nichts geändert wurde.
+  const kiFertig = useCallback(() => {
+    if (!kiGestartet) return;
+    setKiGestartet(false);
+    aufrufen('vorschlag_vorlage', { aufgabeId, art })
+      .then((neu) => setGeladen((g) => (g ? { ...g, neu } : g)))
+      .catch((grund: unknown) => setKiFehler(fehlertext(grund)));
+  }, [kiGestartet, aufgabeId, art]);
+  const kiStand = useKiArbeit(kiFertig);
+
+  const kiStarten = () => {
+    setKiFehler(null);
+    aufrufen('vorschlaege_ki_einordnen', { aufgaben: [aufgabeId] })
+      .then(() => setKiGestartet(true))
+      .catch((grund: unknown) => setKiFehler(fehlertext(grund)));
+  };
 
   // Einmal laden (nicht bei jeder Änderung neu): Nach dem Speichern gibt es den Vorschlag nicht mehr.
   useEffect(() => {
@@ -105,11 +128,27 @@ export function VorschlagDialog({ aufgabeId, art, onSchliessen }: Eigenschaften)
   const kopf = <VorschlagKopf vorlage={vorlage} />;
 
   if (art === 'vertrag' && vorlage.vertrag && vertraege) {
+    // Schritt 7 · V: Übersicht oben, wenige Felder, der Rest in Abschnitten, Buchungen am Ende.
+    const aktuell = geladen.neu ?? vorlage;
+    const nachgereicht: Partial<VertragEingabe> | null = geladen.neu?.vertrag
+      ? { art: geladen.neu.vertrag.art, name: geladen.neu.vertrag.name, anbieter: geladen.neu.vertrag.anbieter }
+      : null;
     return (
       <VertragFormular
         ansicht={vertraege}
         start={vorlage.vertrag}
-        kopf={kopf}
+        gegliedert
+        ergaenzt={nachgereicht}
+        kopf={
+          <VorschlagKopf
+            vorlage={aktuell}
+            gegliedert
+            onKi={kiStarten}
+            kiStand={kiGestartet ? kiStand : null}
+            kiFehler={kiFehler}
+          />
+        }
+        fuss={<VorschlagBuchungen vorlage={vorlage} />}
         untertitel="Vorschlag aus Buchungen"
         merkmale={{ 'data-vorschlag-dialog': 'vertrag' }}
         onSchliessen={onSchliessen}

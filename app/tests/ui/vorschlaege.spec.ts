@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { oeffne, oeffneSeite } from './hilfen';
 
 // R3 · Vorschläge aus Buchungen (docs/PLAN-SCHRITT-6.md). Daten: Beispielhaushalt aus dem Kern
@@ -76,13 +76,16 @@ test('Vorschlag → vorausgefülltes Formular → anlegen → Meldung, Vorschlag
   await expect(dialog).toContainText('Vorschlag aus Buchungen');
   await expect(dialog).toContainText('Vorausgefüllt aus 2 Buchungen');
   // Vorbelegt aus den Buchungen: Anbieter, Betrag, Rhythmus, erste Fälligkeit, Konto, Planposten.
-  await expect(dialog.locator('[data-vertrag-feld="name"]')).toHaveValue('Hausverwaltung Beispiel');
+  // Schritt 7 · V: Der Name kommt aus der Kategorie („Wohnen › Miete“).
+  await expect(dialog.locator('[data-vertrag-feld="name"]')).toHaveValue('Miete');
   await expect(dialog.locator('[data-vertrag-feld="anbieter"]')).toHaveValue('Hausverwaltung Beispiel');
   await expect(dialog.locator('[data-vertrag-feld="rate"]')).toHaveValue('1.240,00');
   await expect(dialog.locator('[data-vertrag-feld="erste_faelligkeit"]')).toHaveValue('01.10.2026');
   await expect(dialog.getByLabel('Wie oft')).toHaveValue('monatlich');
   await expect(dialog.getByLabel('Belastungskonto')).toHaveValue(/\d+/);
   await expect(dialog.getByLabel('Belastungskonto').locator('option:checked')).toHaveText('Gemeinschaftskonto');
+  // Weniger Wichtiges steht in zugeklappten Abschnitten.
+  await dialog.locator('[data-vertrag-abschnitt="monatsplan"] .abschnitt__knopf').click();
   await expect(dialog.getByLabel('Planposten').locator('option:checked')).toHaveText(/^Gehört zu: /);
   // Datumsfelder mit Kalender.
   await expect(dialog.getByRole('button', { name: /Kalender/ }).first()).toBeVisible();
@@ -93,7 +96,8 @@ test('Vorschlag → vorausgefülltes Formular → anlegen → Meldung, Vorschlag
   await expect(buchungen.locator('.vs-buchung')).toHaveCount(2);
   await expect(buchungen.locator('.vs-buchung').first()).toContainText('01.11.2026');
   await expect(buchungen.locator('.vs-buchung').first()).toContainText('−1.240,00 €');
-  // Ergänzen: Kündigungsfrist.
+  // Ergänzen: Kündigungsfrist (Abschnitt „Laufzeit und Kündigung“).
+  await dialog.locator('[data-vertrag-abschnitt="laufzeit"] .abschnitt__knopf').click();
   await dialog.locator('[data-vertrag-feld="kuendigungsfrist_zahl"]').fill('3');
   // Ein roter Hauptknopf: Speichern.
   await expect(dialog.locator('.knopf--haupt')).toHaveCount(1);
@@ -125,7 +129,7 @@ test('Verträge: gefundene Vorschläge als Abschnitt, „Vertrag anlegen …“ 
   const abschnitt = page.locator('[data-vertrag-vorschlaege]');
   await expect(abschnitt).toContainText('In den Buchungen gefunden');
   // Zwei Verträge und die regelmäßige Umbuchung (Lenas Sparrate, Schritt 7 · U).
-  await expect(abschnitt.locator('.pille')).toHaveText('3');
+  await expect(abschnitt.locator('.abschnitt__status .pille')).toHaveText('3');
   const knopf = abschnitt.locator('.abschnitt__knopf');
   if ((await knopf.getAttribute('aria-expanded')) !== 'true') await knopf.click();
   const eintrag = abschnitt.locator('[data-vorschlag]').filter({ hasText: 'Stadtwerke' });
@@ -147,8 +151,10 @@ test('Leere Seite „Alle Verträge“ zeigt die gefundenen Vorschläge', async 
   const karte = page.locator('section.karte[data-vertrag-vorschlaege]');
   await expect(karte.getByRole('heading', { name: 'In den Buchungen gefunden' })).toBeVisible();
   await expect(karte.locator('[data-vorschlag]')).toHaveCount(3);
-  await expect(karte).toContainText('Vertrag mit „Hausverwaltung Beispiel“?');
-  await expect(karte).toContainText('Regelmäßige Umbuchung Girokonto Lena → Tagesgeld – planen?');
+  // Schritt 7 · V: Name aus der Kategorie, Anbieter daneben; die Umbuchung als „von → an“.
+  await expect(karte.locator('[data-vorschlag]').first()).toContainText('Miete');
+  await expect(karte.locator('[data-vorschlag]').first()).toContainText('Hausverwaltung Beispiel');
+  await expect(karte.locator('[data-vorschlag-gruppe="umbuchungen"]')).toContainText('Girokonto Lena → Tagesgeld');
   await expect(page.getByText('Noch keine Verträge', { exact: false })).toHaveCount(0);
   await karte.locator('[data-vorschlag]').first().getByRole('button', { name: 'Vertrag anlegen …' }).click();
   await expect(page.locator('[data-vorschlag-dialog="vertrag"]')).toBeVisible();
@@ -233,4 +239,193 @@ test('Kauf in Besitz aufnehmen: Händler, Datum und Preis vorbelegt, Gegenstand 
   await dialog.getByRole('button', { name: 'Aufnehmen' }).click();
   await expect(dialog).toHaveCount(0);
   await expect(page.locator('.meldung')).toContainText('Vorschau: Hier würde jetzt angelegt.');
+});
+
+// ── Schritt 7 · V · Vertragsvorschläge (Szenario mit vielen Vorschlägen und lokaler KI) ──────────
+
+async function vieleVorschlaege(page: Page, breite = 1440, mehr = '') {
+  await page.setViewportSize({ width: breite, height: 900 });
+  await oeffne(page, `zustand=offen&seite=vertraege&szenario=vorschlaege&tempo=schnell${mehr}`);
+  const abschnitt = page.locator('[data-vertrag-vorschlaege]');
+  const knopf = abschnitt.locator('.abschnitt__knopf');
+  await knopf.waitFor();
+  if ((await knopf.getAttribute('aria-expanded')) !== 'true') await knopf.click();
+  await abschnitt.locator('[data-vorschlag]').first().waitFor();
+  return abschnitt;
+}
+
+function eintrag(abschnitt: Locator, text: string) {
+  return abschnitt.locator('[data-vorschlag]').filter({ hasText: text });
+}
+
+test.describe('Bildvergleich Vertragsvorschläge', () => {
+  test('vorschlaege-liste', async ({ page }) => {
+    const abschnitt = await vieleVorschlaege(page);
+    await abschnitt.evaluate((e) => e.scrollIntoView());
+    await page.mouse.move(5, 5);
+    await expect(page).toHaveScreenshot('vorschlaege-liste.png');
+  });
+
+  test('vorschlaege-liste-dunkel-schmal', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    const abschnitt = await vieleVorschlaege(page, 900);
+    await abschnitt.evaluate((e) => e.scrollIntoView());
+    await eintrag(abschnitt, 'Strom').getByRole('button', { name: /^Weitere Möglichkeiten/ }).click();
+    await expect(page).toHaveScreenshot('vorschlaege-liste-dunkel-schmal.png');
+    const masse = await page.evaluate(() => ({
+      inhalt: document.documentElement.scrollWidth,
+      fenster: document.documentElement.clientWidth,
+    }));
+    expect(masse.inhalt).toBeLessThanOrEqual(masse.fenster);
+  });
+
+  test('vorschlag-vertrag-dialog-aenderung', async ({ page }) => {
+    const abschnitt = await vieleVorschlaege(page);
+    await eintrag(abschnitt, 'Hausverwaltung Beispiel').getByRole('button', { name: 'Vertrag anlegen …' }).click();
+    await page.locator('[data-vorschlag-uebersicht]').waitFor();
+    await page.mouse.move(700, 5);
+    await expect(page).toHaveScreenshot('vorschlag-vertrag-dialog-aenderung.png');
+  });
+});
+
+test('Liste: gruppiert und nach Bedeutung sortiert, ein Hauptweg je Eintrag, Rest im Menü', async ({ page }) => {
+  const abschnitt = await vieleVorschlaege(page);
+  const gruppen = await abschnitt.locator('[data-vorschlag-gruppe]').evaluateAll((liste) =>
+    liste.map((g) => g.getAttribute('data-vorschlag-gruppe')),
+  );
+  expect(gruppen).toEqual(['wohnen', 'versicherungen', 'kredite', 'abos', 'sonstiges', 'umbuchungen']);
+  // Wohnen: Miete (1.240 € im Monat) vor Strom (96 €).
+  const wohnen = abschnitt.locator('[data-vorschlag-gruppe="wohnen"] [data-vorschlag]');
+  await expect(wohnen.first()).toContainText('Miete');
+  await expect(wohnen.nth(1)).toContainText('Strom');
+  // Große Angaben und die Betragsänderung als Text aus dem Kern.
+  const miete = wohnen.first();
+  await expect(miete).toContainText('−1.240,00 €');
+  await expect(miete).toContainText('monatlich');
+  await expect(miete).toContainText('nächste 01.12.2026');
+  await expect(miete).toContainText('Vertrag: sehr wahrscheinlich');
+  await expect(miete.locator('[data-vorschlag-aenderung]')).toHaveText(
+    '▲ Zuletzt 1.240,00 €, vorher 1.120,00 € – Erhöhung ab 10/2026?',
+  );
+  // Ein Hauptweg als Knopf, keine drei gleichrangigen.
+  await expect(miete.getByRole('button', { name: 'Vertrag anlegen …' })).toBeVisible();
+  await expect(miete.getByRole('button', { name: 'Nein, kein Vertrag' })).toHaveCount(0);
+  // Das Menü „…“ mit der Tastatur: öffnen, Pfeil, Esc (Kredit ohne Planposten: zwei Punkte).
+  const kredit = eintrag(abschnitt, 'Autobank');
+  const menue = kredit.getByRole('button', { name: /^Weitere Möglichkeiten/ });
+  await menue.focus();
+  await page.keyboard.press('Enter');
+  const punkte = kredit.getByRole('menuitem');
+  await expect(punkte).toHaveText(['Nur als Planposten …', 'Nein, kein Vertrag']);
+  await expect(punkte.first()).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(punkte.nth(1)).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(punkte).toHaveCount(0);
+  await expect(menue).toBeFocused();
+  // Strom hat schon einen Planposten: im Menü nur „Nein, kein Vertrag“ – das nimmt den Eintrag weg.
+  const strom = eintrag(abschnitt, 'Stadtwerke');
+  await strom.getByRole('button', { name: /^Weitere Möglichkeiten/ }).click();
+  await expect(strom.getByRole('menuitem')).toHaveText(['Nein, kein Vertrag']);
+  await strom.getByRole('menuitem', { name: 'Nein, kein Vertrag' }).click();
+  await expect(eintrag(abschnitt, 'Stadtwerke')).toHaveCount(0);
+  await expect(page.locator('.meldung').last()).toContainText('Erledigt: Strom');
+  // Doppelte: der Verein auf zwei Konten steht einmal da.
+  await expect(eintrag(abschnitt, 'Kanuclub')).toHaveCount(1);
+  await expect(eintrag(abschnitt, 'Kanuclub')).toContainText('Gleiche Gegenpartei auch von Girokonto Tom');
+  // Zahlungsdienst mit festem Betrag bleibt – mit Hinweis.
+  await expect(eintrag(abschnitt, 'Musikdienst Beispiel Abo').or(eintrag(abschnitt, 'PayPal'))).toContainText('Bezahlt über PayPal');
+});
+
+test('Ausgeblendet: offensichtlich keine Verträge mit Grund und „Doch anzeigen“', async ({ page }) => {
+  const abschnitt = await vieleVorschlaege(page);
+  const aus = abschnitt.locator('[data-vorschlag-ausgeblendet]');
+  await expect(aus.locator('.abschnitt__knopf')).toContainText('3 ausgeblendet – wohl keine Verträge');
+  await aus.locator('.abschnitt__knopf').click();
+  await expect(aus).toContainText('Baumarkt – Einkäufe, kein Vertrag.');
+  await expect(aus).toContainText('Abrechnung einer Kreditkarte – ein Ausgleich zwischen eigenen Konten, kein Vertrag.');
+  await expect(aus).toContainText('Zahlungsdienst PayPal mit wechselnden Beträgen');
+  // Nichts davon als Eintrag mit „Vertrag anlegen …“.
+  await expect(eintrag(abschnitt, 'Kartenbank')).toHaveCount(0);
+  await aus.locator('.vs-aus__zeile').filter({ hasText: 'Kartenbank' }).getByRole('button', { name: 'Doch anzeigen' }).click();
+  await expect(page.locator('.meldung').last()).toContainText('„Kartenbank Beispiel“ jetzt wieder in der Liste');
+});
+
+test('Mehrfachauswahl: Ausgewählte anlegen, Meldung mit Rückgängig', async ({ page }) => {
+  const abschnitt = await vieleVorschlaege(page);
+  const sammel = abschnitt.locator('[data-vorschlag-sammel]');
+  await expect(sammel).toBeDisabled();
+  await eintrag(abschnitt, 'Hausverwaltung').getByRole('checkbox').check();
+  await eintrag(abschnitt, 'Autobank').getByRole('checkbox').check();
+  await expect(sammel).toHaveText('Ausgewählte anlegen (2)');
+  // Zweite Stufe – der rote Hauptknopf der Seite bleibt „Vertrag anlegen“.
+  await expect(sammel).not.toHaveClass(/knopf--haupt/);
+  await expect(page.locator('main .knopf--haupt')).toHaveCount(1);
+  await sammel.click();
+  const meldung = page.locator('.meldung').last();
+  await expect(meldung).toContainText('gewählten Vorschläge jetzt einzeln angelegt');
+  await expect(eintrag(abschnitt, 'Hausverwaltung')).toHaveCount(0);
+  await expect(eintrag(abschnitt, 'Autobank')).toHaveCount(0);
+  await meldung.getByRole('button', { name: 'Rückgängig' }).click();
+  await expect(eintrag(abschnitt, 'Hausverwaltung')).toHaveCount(1);
+  await expect(eintrag(abschnitt, 'Autobank')).toHaveCount(1);
+  // „Alle wählen“ wählt alle, die sich ohne Dialog anlegen lassen.
+  await abschnitt.getByLabel('Alle wählen').check();
+  await expect(sammel).toHaveText(/^Ausgewählte anlegen \(\d+\)$/);
+});
+
+test('Mit KI einordnen: Fortschritt unten rechts, danach Namen der KI und „kein Vertrag“ ausgeblendet', async ({ page }) => {
+  const abschnitt = await vieleVorschlaege(page, 1440, '');
+  await expect(abschnitt.locator('[data-vorschlag-ki-stand]')).toContainText('Nach festen Regeln eingeordnet.');
+  await abschnitt.locator('[data-vorschlag-ki-knopf]').click();
+  await expect(page.locator('[data-ki-status]')).toBeVisible();
+  await expect(page.locator('[data-ki-status]')).toContainText('Vorschläge einordnen');
+  await expect(abschnitt.locator('[data-vorschlag-ki-stand]')).toContainText('Alle 7 Vertragsvorschläge sind von der KI eingeordnet.', {
+    timeout: 15_000,
+  });
+  await expect(page.locator('.meldung').last()).toContainText('Die KI hat 8 Vorschläge eingeordnet.');
+  await expect(eintrag(abschnitt, 'Hausverwaltung Beispiel')).toContainText('Mietvertrag');
+  await expect(eintrag(abschnitt, 'Hausverwaltung Beispiel')).toContainText('von der KI eingeordnet');
+  await expect(eintrag(abschnitt, 'Hausverwaltung Beispiel')).toContainText('Hinweis der KI (allgemein, bitte im Vertrag prüfen)');
+  await expect(eintrag(abschnitt, 'Spendenwerk')).toHaveCount(0);
+  const aus = abschnitt.locator('[data-vorschlag-ausgeblendet]');
+  await aus.locator('.abschnitt__knopf').click();
+  await expect(aus).toContainText('Laut KI kein Vertrag: eine regelmäßige Spende, kein Vertrag');
+  // Ohne Knopf, wenn alles eingeordnet ist.
+  await expect(abschnitt.locator('[data-vorschlag-ki-knopf]')).toHaveCount(0);
+});
+
+test('Dialog aus der Liste: Übersicht oben, wenige Felder, Rest zugeklappt, „Mit KI ergänzen“', async ({ page }) => {
+  const abschnitt = await vieleVorschlaege(page);
+  await eintrag(abschnitt, 'Hausverwaltung Beispiel').getByRole('button', { name: 'Vertrag anlegen …' }).click();
+  const dialog = page.locator('[data-vorschlag-dialog="vertrag"]');
+  const uebersicht = dialog.locator('[data-vorschlag-uebersicht]');
+  await expect(uebersicht.locator('[data-vorschlag-betrag]')).toHaveText('−1.240,00 €');
+  await expect(uebersicht).toContainText('Gemeinschaftskonto');
+  await expect(uebersicht).toContainText('01.12.2026');
+  await expect(uebersicht.locator('[data-vorschlag-sicherheit]')).toHaveText('Vertrag: sehr wahrscheinlich');
+  await expect(uebersicht.locator('[data-vorschlag-aenderung]')).toContainText('Erhöhung ab 10/2026?');
+  await expect(dialog.locator('[data-vorschlag-kopf]')).toContainText('Beim Speichern gilt der frühere Betrag bis zur Änderung');
+  // Oben nur das Nötige; Laufzeit, Erkennen, Monatsplan, Unterlagen und Buchungen zugeklappt.
+  for (const kennung of ['laufzeit', 'erkennen', 'monatsplan', 'unterlagen']) {
+    await expect(dialog.locator(`[data-vertrag-abschnitt="${kennung}"] .abschnitt__knopf`)).toHaveAttribute('aria-expanded', 'false');
+  }
+  await expect(dialog.locator('[data-vorschlag-buchungen] .abschnitt__knopf')).toHaveAttribute('aria-expanded', 'false');
+  await expect(dialog.locator('[data-vertrag-feld="kuendigungsfrist_zahl"]')).toHaveCount(0);
+  await expect(dialog.locator('.knopf--haupt')).toHaveCount(1);
+  // Mit Tastatur aufklappen.
+  await dialog.locator('[data-vertrag-abschnitt="laufzeit"] .abschnitt__knopf').focus();
+  await page.keyboard.press('Enter');
+  await expect(dialog.locator('[data-vertrag-feld="kuendigungsfrist_zahl"]')).toBeVisible();
+  // „Mit KI ergänzen“: Der Name wird übernommen; was der Mensch geändert hat, bleibt.
+  await dialog.locator('[data-vertrag-feld="anbieter"]').fill('Hausverwaltung Beispiel GmbH');
+  await dialog.getByRole('button', { name: 'Mit KI ergänzen' }).click();
+  await expect(dialog.locator('[data-vorschlag-ki-hinweis]')).toBeVisible({ timeout: 15_000 });
+  await expect(dialog.locator('[data-vertrag-feld="name"]')).toHaveValue('Mietvertrag');
+  await expect(dialog.locator('[data-vertrag-feld="anbieter"]')).toHaveValue('Hausverwaltung Beispiel GmbH');
+  await expect(dialog.locator('[data-vorschlag-ki]')).toContainText('Von der KI ergänzt');
+  // Speichern schließt den Dialog und meldet.
+  await dialog.getByRole('button', { name: 'Speichern' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator('.meldung').first()).toContainText('Vorschau');
 });

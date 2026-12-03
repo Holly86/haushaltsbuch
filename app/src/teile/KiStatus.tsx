@@ -18,6 +18,11 @@ const VORSCHAU_EREIGNIS = 'hhb-ki-arbeit';
 export const KI_LAEUFT_EREIGNIS = 'hhb-ki-laeuft';
 /** Das Ende der letzten Arbeit (Ergebnissatz aus dem Kern) – die Seite zeigt ihn dauerhaft an. */
 export const KI_ERGEBNIS_EREIGNIS = 'hhb-ki-ergebnis';
+/**
+ * Schritt 7 · V: der laufende Stand (oder null am Ende) für Stellen, die ihn selbst zeigen – z. B. ein
+ * offener Dialog, über dem die Statusanzeige unten rechts nicht zu sehen ist.
+ */
+export const KI_STAND_EREIGNIS = 'hhb-ki-stand';
 let letztesEnde: KiArbeitEnde | null = null;
 
 /** Das Ergebnis der letzten Arbeit in diesem Programmlauf (oder keines). */
@@ -32,6 +37,7 @@ export function KiStatus() {
 
   const verarbeiten = useCallback((m: KiArbeitMeldung) => {
     window.dispatchEvent(new CustomEvent<boolean>(KI_LAEUFT_EREIGNIS, { detail: m.laeuft }));
+    window.dispatchEvent(new CustomEvent<KiArbeitAnzeige | null>(KI_STAND_EREIGNIS, { detail: m.laeuft ? m.anzeige : null }));
     if (m.laeuft) {
       setAnzeige(m.anzeige);
       return;

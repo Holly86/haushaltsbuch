@@ -9,6 +9,8 @@
 //   &veraltet=1    die fremde Sperre ist vermutlich übrig geblieben (zusammen mit zustand=fremd)
 //   &ort=onedrive  R2: Haushaltsdatei liegt im dienstlichen OneDrive (mit zustand=neu: Vorschlag lokal)
 //   &alte=1        R2: nach einem Umzug – die alte Datei liegt noch da (Rückfrage entfernen/behalten)
+//   &szenario=vorschlaege  Schritt 7 · V: Teile der Beispieldaten durch `szenario_<name>` ersetzen
+//                  (Kopie des Beispielhaushalts mit vielen Vertragsvorschlägen und lokaler KI)
 
 import { antworten as aufgabenAntworten } from './vorschau/aufgaben';
 import { antworten as buchungenAntworten } from './vorschau/buchungen';
@@ -61,9 +63,17 @@ function datenLaden(): Promise<VorschauDaten> {
     if (!antwort.ok) {
       throw fehler('sonstiges', 'Die Beispieldaten für die Vorschau fehlen.');
     }
-    return antwort.json() as Promise<VorschauDaten>;
+    return (antwort.json() as Promise<VorschauDaten>).then(szenarioAnwenden);
   });
   return geladen;
+}
+
+/** `&szenario=<name>`: Einträge aus `szenario_<name>` ersetzen die gleichnamigen Beispieldaten. */
+function szenarioAnwenden(daten: VorschauDaten): VorschauDaten {
+  const name = new URLSearchParams(window.location.search).get('szenario');
+  const teile = name ? daten[`szenario_${name}`] : undefined;
+  if (teile && typeof teile === 'object') Object.assign(daten, teile);
+  return daten;
 }
 
 export function fehler(art: Fehlermeldung['art'], text: string, sperre: SperrAnzeige | null = null): Fehlermeldung {

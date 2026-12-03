@@ -266,7 +266,7 @@ pub const EINORDNEN_AKTION: &str = "vorschlag_einordnen";
 /// Titel der Arbeit in der Statusanzeige.
 pub const EINORDNEN_TITEL: &str = "Vorschläge einordnen";
 /// Vorschläge je Auftrag (klein, damit auch lokale Modelle mit kleinem Kontext vollständig antworten).
-pub const STAPEL: usize = 8;
+pub const STAPEL: usize = 6;
 
 fn einordnen_anweisung() -> String {
     format!(

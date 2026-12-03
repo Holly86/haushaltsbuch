@@ -38939,7 +38939,7 @@
     "schutz": "Mit der Passphrase des Haushalts verschlüsselt (AES-256). Ohne Passphrase ist nichts lesbar.",
     "text": "Eine einzelne Datei zum Ansehen im Notfall: Sie öffnet sich ohne Installation und ohne Internet in jedem aktuellen Browser. Sie zeigt den Stand von heute – was danach geschieht, fehlt darin.",
     "version": {
-      "datenstand": "Aufbau der Haushaltsdatei: Stand 30",
+      "datenstand": "Aufbau der Haushaltsdatei: Stand 31",
       "neuigkeiten": [
         {
           "punkte": [
@@ -62601,6 +62601,3764 @@
       }
     }
   ],
+  "szenario_vorschlaege": {
+    "vorschlaege_ansichten": {
+      "vertrag": {
+        "aufgaben": [
+          {
+            "antworten": [
+              {
+                "kennung": "formular:vertrag",
+                "text": "Vertrag anlegen …"
+              },
+              {
+                "kennung": "nein",
+                "text": "Nein, kein Vertrag"
+              }
+            ],
+            "art": "vorschlaege.vertrag",
+            "etikett": "Vertrag?",
+            "faellig": null,
+            "id": 12,
+            "sprung": {
+              "id": 46,
+              "reiter": "buchungen",
+              "seite": "geld",
+              "text": "Buchung ansehen"
+            },
+            "text": "4 Zahlungen jeden Monat, zuletzt 1.240,00 € am 01.11.2026 von Gemeinschaftskonto. Zuletzt 1.240,00 €, vorher 1.120,00 € – Erhöhung ab 10/2026? Kategorie: Wohnen › Miete. Geht es so weiter, kommt die nächste am 01.12.2026.",
+            "titel": "Vertrag mit „Hausverwaltung Beispiel“?",
+            "ton": "info",
+            "ueberfaellig": false,
+            "von_selbst": false,
+            "wichtig": false
+          },
+          {
+            "antworten": [
+              {
+                "kennung": "formular:vertrag",
+                "text": "Vertrag anlegen …"
+              },
+              {
+                "kennung": "nein",
+                "text": "Nein, kein Vertrag"
+              }
+            ],
+            "art": "vorschlaege.vertrag",
+            "etikett": "Vertrag?",
+            "faellig": null,
+            "id": 13,
+            "sprung": {
+              "id": 54,
+              "reiter": "buchungen",
+              "seite": "geld",
+              "text": "Buchung ansehen"
+            },
+            "text": "2 Zahlungen jeden Monat, zuletzt 96,00 € am 21.11.2026 von Gemeinschaftskonto. Kategorie: Energie › Strom. Geht es so weiter, kommt die nächste am 21.12.2026.",
+            "titel": "Vertrag mit „Stadtwerke“?",
+            "ton": "info",
+            "ueberfaellig": false,
+            "von_selbst": false,
+            "wichtig": false
+          },
+          {
+            "antworten": [
+              {
+                "kennung": "formular:umbuchung",
+                "text": "Als regelmäßige Umbuchung planen …"
+              },
+              {
+                "kennung": "nein",
+                "text": "Nein, nicht planen"
+              }
+            ],
+            "art": "vorschlaege.umbuchung",
+            "etikett": "Umbuchung?",
+            "faellig": null,
+            "id": 14,
+            "sprung": {
+              "id": 90,
+              "reiter": "buchungen",
+              "seite": "geld",
+              "text": "Buchung ansehen"
+            },
+            "text": "2 Umbuchungen jeden Monat, zuletzt 50,00 € am 16.11.2026 („Sparrate“). Noch nicht im Plan – die Vorschau beider Konten kennt sie erst, wenn sie geplant ist. Geht es so weiter, kommt die nächste am 16.12.2026.",
+            "titel": "Regelmäßige Umbuchung Girokonto Lena → Tagesgeld – planen?",
+            "ton": "info",
+            "ueberfaellig": false,
+            "von_selbst": false,
+            "wichtig": false
+          },
+          {
+            "antworten": [
+              {
+                "kennung": "formular:vertrag",
+                "text": "Vertrag anlegen …"
+              },
+              {
+                "kennung": "formular:planposten",
+                "text": "Nur als Planposten …"
+              },
+              {
+                "kennung": "nein",
+                "text": "Nein, kein Vertrag"
+              }
+            ],
+            "art": "vorschlaege.vertrag",
+            "etikett": "Vertrag?",
+            "faellig": null,
+            "id": 15,
+            "sprung": {
+              "id": 97,
+              "reiter": "buchungen",
+              "seite": "geld",
+              "text": "Buchung ansehen"
+            },
+            "text": "3 Zahlungen jeden Monat, zuletzt 289,00 € am 16.11.2026 von Girokonto Tom. Lastschrift mit Mandat AB-4711. Geht es so weiter, kommt die nächste am 16.12.2026.",
+            "titel": "Vertrag mit „Autobank Beispiel“?",
+            "ton": "info",
+            "ueberfaellig": false,
+            "von_selbst": false,
+            "wichtig": false
+          },
+          {
+            "antworten": [
+              {
+                "kennung": "formular:vertrag",
+                "text": "Vertrag anlegen …"
+              },
+              {
+                "kennung": "formular:planposten",
+                "text": "Nur als Planposten …"
+              },
+              {
+                "kennung": "nein",
+                "text": "Nein, kein Vertrag"
+              }
+            ],
+            "art": "vorschlaege.vertrag",
+            "etikett": "Vertrag?",
+            "faellig": null,
+            "id": 16,
+            "sprung": {
+              "id": 94,
+              "reiter": "buchungen",
+              "seite": "geld",
+              "text": "Buchung ansehen"
+            },
+            "text": "2 Zahlungen einmal im Jahr, zuletzt 64,90 € am 01.09.2026 von Girokonto Tom. Lastschrift mit Mandat HK-301. Kategorie: Versicherungen › Haftpflicht und Hausrat. Geht es so weiter, kommt die nächste am 01.09.2027.",
+            "titel": "Vertrag mit „Haftpflichtkasse Beispiel VVaG“?",
+            "ton": "info",
+            "ueberfaellig": false,
+            "von_selbst": false,
+            "wichtig": false
+          },
+          {
+            "antworten": [
+              {
+                "kennung": "formular:vertrag",
+                "text": "Vertrag anlegen …"
+              },
+              {
+                "kennung": "formular:planposten",
+                "text": "Nur als Planposten …"
+              },
+              {
+                "kennung": "nein",
+                "text": "Nein, kein Vertrag"
+              }
+            ],
+            "art": "vorschlaege.vertrag",
+            "etikett": "Vertrag?",
+            "faellig": null,
+            "id": 17,
+            "sprung": {
+              "id": 103,
+              "reiter": "buchungen",
+              "seite": "geld",
+              "text": "Buchung ansehen"
+            },
+            "text": "3 Zahlungen jeden Monat, zuletzt 14,99 € am 20.11.2026 von Girokonto Tom. Lastschrift mit Mandat ZV-77. Kategorie: Abos › Zeitung. Geht es so weiter, kommt die nächste am 20.12.2026.",
+            "titel": "Vertrag mit „Zeitungsverlag Beispiel“?",
+            "ton": "info",
+            "ueberfaellig": false,
+            "von_selbst": false,
+            "wichtig": false
+          },
+          {
+            "antworten": [
+              {
+                "kennung": "formular:vertrag",
+                "text": "Vertrag anlegen …"
+              },
+              {
+                "kennung": "formular:planposten",
+                "text": "Nur als Planposten …"
+              },
+              {
+                "kennung": "nein",
+                "text": "Nein, kein Vertrag"
+              }
+            ],
+            "art": "vorschlaege.vertrag",
+            "etikett": "Vertrag?",
+            "faellig": null,
+            "id": 18,
+            "sprung": {
+              "id": 108,
+              "reiter": "buchungen",
+              "seite": "geld",
+              "text": "Buchung ansehen"
+            },
+            "text": "2 Zahlungen jeden Monat, zuletzt 12,00 € am 27.11.2026 von Girokonto Lena. Kategorie: Abos › Mitgliedschaften. Geht es so weiter, kommt die nächste am 27.12.2026. Gleiche Gegenpartei auch von Girokonto Tom (3 Zahlungen, zuletzt 12,00 € am 03.11.2026) – als ein Vorschlag zusammengefasst.",
+            "titel": "Vertrag mit „Kanuclub Beispiel e.V.“?",
+            "ton": "info",
+            "ueberfaellig": false,
+            "von_selbst": false,
+            "wichtig": false
+          },
+          {
+            "antworten": [
+              {
+                "kennung": "formular:vertrag",
+                "text": "Vertrag anlegen …"
+              },
+              {
+                "kennung": "formular:planposten",
+                "text": "Nur als Planposten …"
+              },
+              {
+                "kennung": "nein",
+                "text": "Nein, kein Vertrag"
+              }
+            ],
+            "art": "vorschlaege.vertrag",
+            "etikett": "Vertrag?",
+            "faellig": null,
+            "id": 19,
+            "sprung": {
+              "id": 100,
+              "reiter": "buchungen",
+              "seite": "geld",
+              "text": "Buchung ansehen"
+            },
+            "text": "3 Zahlungen jeden Monat, zuletzt 10,99 € am 09.11.2026 von Girokonto Lena. Lastschrift mit Mandat PP-LENA. Geht es so weiter, kommt die nächste am 09.12.2026.",
+            "titel": "Vertrag mit „PayPal Europe S.a.r.l. et Cie S.C.A“?",
+            "ton": "info",
+            "ueberfaellig": false,
+            "von_selbst": false,
+            "wichtig": false
+          },
+          {
+            "antworten": [
+              {
+                "kennung": "formular:vertrag",
+                "text": "Vertrag anlegen …"
+              },
+              {
+                "kennung": "formular:planposten",
+                "text": "Nur als Planposten …"
+              },
+              {
+                "kennung": "nein",
+                "text": "Nein, kein Vertrag"
+              }
+            ],
+            "art": "vorschlaege.vertrag",
+            "etikett": "Vertrag?",
+            "faellig": null,
+            "id": 20,
+            "sprung": {
+              "id": 111,
+              "reiter": "buchungen",
+              "seite": "geld",
+              "text": "Buchung ansehen"
+            },
+            "text": "3 Zahlungen jeden Monat, zuletzt 10,00 € am 25.11.2026 von Girokonto Lena. Lastschrift mit Mandat SW-12. Kategorie: Sonstiges › Spenden. Geht es so weiter, kommt die nächste am 25.12.2026.",
+            "titel": "Vertrag mit „Spendenwerk Beispiel e.V.“?",
+            "ton": "info",
+            "ueberfaellig": false,
+            "von_selbst": false,
+            "wichtig": false
+          }
+        ],
+        "ausgeblendet": [
+          {
+            "grund": "Baumarkt – Einkäufe, kein Vertrag.",
+            "herkunft": "m:hb-1",
+            "titel": "HORNBACH Baumarkt AG",
+            "zeile": "Gemeinschaftskonto · 3 Zahlungen · zuletzt 61,00 € am 12.11.2026"
+          },
+          {
+            "grund": "Abrechnung einer Kreditkarte – ein Ausgleich zwischen eigenen Konten, kein Vertrag.",
+            "herkunft": "m:kb-9",
+            "titel": "Kartenbank Beispiel",
+            "zeile": "Girokonto Tom · 5 Zahlungen · zuletzt 402,18 € am 06.11.2026"
+          },
+          {
+            "grund": "Zahlungsdienst PayPal mit wechselnden Beträgen – dahinter stecken verschiedene Einkäufe.",
+            "herkunft": "m:pp-lena2",
+            "titel": "PayPal Europe S.a.r.l. et Cie S.C.A",
+            "zeile": "Girokonto Lena · 3 Zahlungen · zuletzt 33,10 € am 05.11.2026"
+          }
+        ],
+        "ausgeblendet_titel": "3 ausgeblendet – wohl keine Verträge",
+        "gruppen": [
+          {
+            "eintraege": [
+              {
+                "art": "vertrag",
+                "aufgabe_id": 12,
+                "hauptweg": {
+                  "kennung": "formular:vertrag",
+                  "text": "Vertrag anlegen …"
+                },
+                "sammel": true,
+                "text": "4 Zahlungen jeden Monat, zuletzt 1.240,00 € am 01.11.2026 von Gemeinschaftskonto. Zuletzt 1.240,00 €, vorher 1.120,00 € – Erhöhung ab 10/2026? Kategorie: Wohnen › Miete. Geht es so weiter, kommt die nächste am 01.12.2026.",
+                "uebersicht": {
+                  "aenderung": "Zuletzt 1.240,00 €, vorher 1.120,00 € – Erhöhung ab 10/2026?",
+                  "anbieter": "Hausverwaltung Beispiel",
+                  "betrag": {
+                    "cent": -124000,
+                    "negativ": true,
+                    "text": "−1.240,00 €"
+                  },
+                  "doppelt": null,
+                  "gruppe": "Wohnen und Energie",
+                  "hinweis": null,
+                  "ki_hinweis": null,
+                  "konto": "Gemeinschaftskonto",
+                  "naechste": "01.12.2026",
+                  "rhythmus": "monatlich",
+                  "sicherheit": "Vertrag: sehr wahrscheinlich",
+                  "sicherheit_quelle": "nach festen Regeln",
+                  "sicherheit_ton": "gut",
+                  "titel": "Miete",
+                  "von_ki": false,
+                  "zahlungen": "4 Zahlungen · zuletzt 01.11.2026"
+                },
+                "weitere": [
+                  {
+                    "kennung": "nein",
+                    "text": "Nein, kein Vertrag"
+                  }
+                ]
+              },
+              {
+                "art": "vertrag",
+                "aufgabe_id": 13,
+                "hauptweg": {
+                  "kennung": "formular:vertrag",
+                  "text": "Vertrag anlegen …"
+                },
+                "sammel": true,
+                "text": "2 Zahlungen jeden Monat, zuletzt 96,00 € am 21.11.2026 von Gemeinschaftskonto. Kategorie: Energie › Strom. Geht es so weiter, kommt die nächste am 21.12.2026.",
+                "uebersicht": {
+                  "aenderung": null,
+                  "anbieter": "Stadtwerke",
+                  "betrag": {
+                    "cent": -9600,
+                    "negativ": true,
+                    "text": "−96,00 €"
+                  },
+                  "doppelt": null,
+                  "gruppe": "Wohnen und Energie",
+                  "hinweis": null,
+                  "ki_hinweis": null,
+                  "konto": "Gemeinschaftskonto",
+                  "naechste": "21.12.2026",
+                  "rhythmus": "monatlich",
+                  "sicherheit": "Vertrag: wahrscheinlich",
+                  "sicherheit_quelle": "nach festen Regeln",
+                  "sicherheit_ton": "info",
+                  "titel": "Strom",
+                  "von_ki": false,
+                  "zahlungen": "2 Zahlungen · zuletzt 21.11.2026"
+                },
+                "weitere": [
+                  {
+                    "kennung": "nein",
+                    "text": "Nein, kein Vertrag"
+                  }
+                ]
+              }
+            ],
+            "kennung": "wohnen",
+            "titel": "Wohnen und Energie"
+          },
+          {
+            "eintraege": [
+              {
+                "art": "vertrag",
+                "aufgabe_id": 16,
+                "hauptweg": {
+                  "kennung": "formular:vertrag",
+                  "text": "Vertrag anlegen …"
+                },
+                "sammel": true,
+                "text": "2 Zahlungen einmal im Jahr, zuletzt 64,90 € am 01.09.2026 von Girokonto Tom. Lastschrift mit Mandat HK-301. Kategorie: Versicherungen › Haftpflicht und Hausrat. Geht es so weiter, kommt die nächste am 01.09.2027.",
+                "uebersicht": {
+                  "aenderung": null,
+                  "anbieter": "",
+                  "betrag": {
+                    "cent": -6490,
+                    "negativ": true,
+                    "text": "−64,90 €"
+                  },
+                  "doppelt": null,
+                  "gruppe": "Versicherungen",
+                  "hinweis": null,
+                  "ki_hinweis": null,
+                  "konto": "Girokonto Tom",
+                  "naechste": "01.09.2027",
+                  "rhythmus": "jährlich",
+                  "sicherheit": "Vertrag: sehr wahrscheinlich",
+                  "sicherheit_quelle": "nach festen Regeln",
+                  "sicherheit_ton": "gut",
+                  "titel": "Haftpflichtkasse Beispiel VVaG",
+                  "von_ki": false,
+                  "zahlungen": "2 Zahlungen · zuletzt 01.09.2026"
+                },
+                "weitere": [
+                  {
+                    "kennung": "formular:planposten",
+                    "text": "Nur als Planposten …"
+                  },
+                  {
+                    "kennung": "nein",
+                    "text": "Nein, kein Vertrag"
+                  }
+                ]
+              }
+            ],
+            "kennung": "versicherungen",
+            "titel": "Versicherungen"
+          },
+          {
+            "eintraege": [
+              {
+                "art": "vertrag",
+                "aufgabe_id": 15,
+                "hauptweg": {
+                  "kennung": "formular:vertrag",
+                  "text": "Vertrag anlegen …"
+                },
+                "sammel": true,
+                "text": "3 Zahlungen jeden Monat, zuletzt 289,00 € am 16.11.2026 von Girokonto Tom. Lastschrift mit Mandat AB-4711. Geht es so weiter, kommt die nächste am 16.12.2026.",
+                "uebersicht": {
+                  "aenderung": null,
+                  "anbieter": "",
+                  "betrag": {
+                    "cent": -28900,
+                    "negativ": true,
+                    "text": "−289,00 €"
+                  },
+                  "doppelt": null,
+                  "gruppe": "Kredite und Finanzierungen",
+                  "hinweis": null,
+                  "ki_hinweis": null,
+                  "konto": "Girokonto Tom",
+                  "naechste": "16.12.2026",
+                  "rhythmus": "monatlich",
+                  "sicherheit": "Vertrag: sehr wahrscheinlich",
+                  "sicherheit_quelle": "nach festen Regeln",
+                  "sicherheit_ton": "gut",
+                  "titel": "Autobank Beispiel",
+                  "von_ki": false,
+                  "zahlungen": "3 Zahlungen · zuletzt 16.11.2026"
+                },
+                "weitere": [
+                  {
+                    "kennung": "formular:planposten",
+                    "text": "Nur als Planposten …"
+                  },
+                  {
+                    "kennung": "nein",
+                    "text": "Nein, kein Vertrag"
+                  }
+                ]
+              }
+            ],
+            "kennung": "kredite",
+            "titel": "Kredite und Finanzierungen"
+          },
+          {
+            "eintraege": [
+              {
+                "art": "vertrag",
+                "aufgabe_id": 17,
+                "hauptweg": {
+                  "kennung": "formular:vertrag",
+                  "text": "Vertrag anlegen …"
+                },
+                "sammel": true,
+                "text": "3 Zahlungen jeden Monat, zuletzt 14,99 € am 20.11.2026 von Girokonto Tom. Lastschrift mit Mandat ZV-77. Kategorie: Abos › Zeitung. Geht es so weiter, kommt die nächste am 20.12.2026.",
+                "uebersicht": {
+                  "aenderung": null,
+                  "anbieter": "Zeitungsverlag Beispiel",
+                  "betrag": {
+                    "cent": -1499,
+                    "negativ": true,
+                    "text": "−14,99 €"
+                  },
+                  "doppelt": null,
+                  "gruppe": "Abos, Telefon und Mitgliedschaften",
+                  "hinweis": null,
+                  "ki_hinweis": null,
+                  "konto": "Girokonto Tom",
+                  "naechste": "20.12.2026",
+                  "rhythmus": "monatlich",
+                  "sicherheit": "Vertrag: sehr wahrscheinlich",
+                  "sicherheit_quelle": "nach festen Regeln",
+                  "sicherheit_ton": "gut",
+                  "titel": "Zeitung",
+                  "von_ki": false,
+                  "zahlungen": "3 Zahlungen · zuletzt 20.11.2026"
+                },
+                "weitere": [
+                  {
+                    "kennung": "formular:planposten",
+                    "text": "Nur als Planposten …"
+                  },
+                  {
+                    "kennung": "nein",
+                    "text": "Nein, kein Vertrag"
+                  }
+                ]
+              },
+              {
+                "art": "vertrag",
+                "aufgabe_id": 19,
+                "hauptweg": {
+                  "kennung": "formular:vertrag",
+                  "text": "Vertrag anlegen …"
+                },
+                "sammel": true,
+                "text": "3 Zahlungen jeden Monat, zuletzt 10,99 € am 09.11.2026 von Girokonto Lena. Lastschrift mit Mandat PP-LENA. Geht es so weiter, kommt die nächste am 09.12.2026.",
+                "uebersicht": {
+                  "aenderung": null,
+                  "anbieter": "",
+                  "betrag": {
+                    "cent": -1099,
+                    "negativ": true,
+                    "text": "−10,99 €"
+                  },
+                  "doppelt": null,
+                  "gruppe": "Abos, Telefon und Mitgliedschaften",
+                  "hinweis": "Bezahlt über PayPal; der eigentliche Anbieter steht meist im Verwendungszweck.",
+                  "ki_hinweis": null,
+                  "konto": "Girokonto Lena",
+                  "naechste": "09.12.2026",
+                  "rhythmus": "monatlich",
+                  "sicherheit": "Vertrag: sehr wahrscheinlich",
+                  "sicherheit_quelle": "nach festen Regeln",
+                  "sicherheit_ton": "gut",
+                  "titel": "PayPal Europe S.a.r.l. et Cie S.C.A",
+                  "von_ki": false,
+                  "zahlungen": "3 Zahlungen · zuletzt 09.11.2026"
+                },
+                "weitere": [
+                  {
+                    "kennung": "formular:planposten",
+                    "text": "Nur als Planposten …"
+                  },
+                  {
+                    "kennung": "nein",
+                    "text": "Nein, kein Vertrag"
+                  }
+                ]
+              },
+              {
+                "art": "vertrag",
+                "aufgabe_id": 18,
+                "hauptweg": {
+                  "kennung": "formular:vertrag",
+                  "text": "Vertrag anlegen …"
+                },
+                "sammel": true,
+                "text": "2 Zahlungen jeden Monat, zuletzt 12,00 € am 27.11.2026 von Girokonto Lena. Kategorie: Abos › Mitgliedschaften. Geht es so weiter, kommt die nächste am 27.12.2026. Gleiche Gegenpartei auch von Girokonto Tom (3 Zahlungen, zuletzt 12,00 € am 03.11.2026) – als ein Vorschlag zusammengefasst.",
+                "uebersicht": {
+                  "aenderung": null,
+                  "anbieter": "",
+                  "betrag": {
+                    "cent": -1200,
+                    "negativ": true,
+                    "text": "−12,00 €"
+                  },
+                  "doppelt": "Gleiche Gegenpartei auch von Girokonto Tom (3 Zahlungen, zuletzt 12,00 € am 03.11.2026) – als ein Vorschlag zusammengefasst.",
+                  "gruppe": "Abos, Telefon und Mitgliedschaften",
+                  "hinweis": null,
+                  "ki_hinweis": null,
+                  "konto": "Girokonto Lena",
+                  "naechste": "27.12.2026",
+                  "rhythmus": "monatlich",
+                  "sicherheit": "Vertrag: wahrscheinlich",
+                  "sicherheit_quelle": "nach festen Regeln",
+                  "sicherheit_ton": "info",
+                  "titel": "Kanuclub Beispiel e.V.",
+                  "von_ki": false,
+                  "zahlungen": "2 Zahlungen · zuletzt 27.11.2026"
+                },
+                "weitere": [
+                  {
+                    "kennung": "formular:planposten",
+                    "text": "Nur als Planposten …"
+                  },
+                  {
+                    "kennung": "nein",
+                    "text": "Nein, kein Vertrag"
+                  }
+                ]
+              }
+            ],
+            "kennung": "abos",
+            "titel": "Abos, Telefon und Mitgliedschaften"
+          },
+          {
+            "eintraege": [
+              {
+                "art": "vertrag",
+                "aufgabe_id": 20,
+                "hauptweg": {
+                  "kennung": "formular:vertrag",
+                  "text": "Vertrag anlegen …"
+                },
+                "sammel": true,
+                "text": "3 Zahlungen jeden Monat, zuletzt 10,00 € am 25.11.2026 von Girokonto Lena. Lastschrift mit Mandat SW-12. Kategorie: Sonstiges › Spenden. Geht es so weiter, kommt die nächste am 25.12.2026.",
+                "uebersicht": {
+                  "aenderung": null,
+                  "anbieter": "",
+                  "betrag": {
+                    "cent": -1000,
+                    "negativ": true,
+                    "text": "−10,00 €"
+                  },
+                  "doppelt": null,
+                  "gruppe": "Sonstige Verträge",
+                  "hinweis": null,
+                  "ki_hinweis": null,
+                  "konto": "Girokonto Lena",
+                  "naechste": "25.12.2026",
+                  "rhythmus": "monatlich",
+                  "sicherheit": "Vertrag: sehr wahrscheinlich",
+                  "sicherheit_quelle": "nach festen Regeln",
+                  "sicherheit_ton": "gut",
+                  "titel": "Spendenwerk Beispiel e.V.",
+                  "von_ki": false,
+                  "zahlungen": "3 Zahlungen · zuletzt 25.11.2026"
+                },
+                "weitere": [
+                  {
+                    "kennung": "formular:planposten",
+                    "text": "Nur als Planposten …"
+                  },
+                  {
+                    "kennung": "nein",
+                    "text": "Nein, kein Vertrag"
+                  }
+                ]
+              }
+            ],
+            "kennung": "sonstiges",
+            "titel": "Sonstige Verträge"
+          },
+          {
+            "eintraege": [
+              {
+                "art": "umbuchung",
+                "aufgabe_id": 14,
+                "hauptweg": {
+                  "kennung": "formular:umbuchung",
+                  "text": "Als regelmäßige Umbuchung planen …"
+                },
+                "sammel": true,
+                "text": "2 Umbuchungen jeden Monat, zuletzt 50,00 € am 16.11.2026 („Sparrate“). Noch nicht im Plan – die Vorschau beider Konten kennt sie erst, wenn sie geplant ist. Geht es so weiter, kommt die nächste am 16.12.2026.",
+                "uebersicht": {
+                  "aenderung": null,
+                  "anbieter": "Sparrate",
+                  "betrag": {
+                    "cent": -5000,
+                    "negativ": true,
+                    "text": "−50,00 €"
+                  },
+                  "doppelt": null,
+                  "gruppe": "Umbuchungen zwischen eigenen Konten",
+                  "hinweis": null,
+                  "ki_hinweis": null,
+                  "konto": "Girokonto Lena",
+                  "naechste": "16.12.2026",
+                  "rhythmus": "monatlich",
+                  "sicherheit": "Umbuchung: sicher erkannt",
+                  "sicherheit_quelle": "nach festen Regeln",
+                  "sicherheit_ton": "gut",
+                  "titel": "Girokonto Lena → Tagesgeld",
+                  "von_ki": false,
+                  "zahlungen": "2 Umbuchungen · zuletzt 16.11.2026"
+                },
+                "weitere": [
+                  {
+                    "kennung": "nein",
+                    "text": "Nein, nicht planen"
+                  }
+                ]
+              }
+            ],
+            "kennung": "umbuchungen",
+            "titel": "Umbuchungen zwischen eigenen Konten"
+          }
+        ],
+        "hinweis": "Wiederkehrende Abbuchungen, hinter denen ein Vertrag stecken kann, und regelmäßige Umbuchungen zwischen eigenen Konten, die noch nicht im Plan stehen. Ein Knopf öffnet das Formular vorausgefüllt; gespeichert wird erst, wenn Sie es bestätigen.",
+        "ki": {
+          "bereit": true,
+          "knopf": "Mit KI einordnen",
+          "text": "Nach festen Regeln eingeordnet. Die KI kann die 8 Vertragsvorschläge genauer sortieren, benennen und erkennen, was kein Vertrag ist."
+        },
+        "sortierung": "Gruppiert nach Art und innerhalb jeder Gruppe nach Bedeutung sortiert: Betrag mal Zahlungen im Jahr, dann wie sicher ein Vertrag dahintersteckt. Was offensichtlich kein Vertrag ist (Einkäufe, Zahlungsdienste mit wechselnden Beträgen, Kreditkarten-Abrechnungen, Bargeld), steht unter „Ausgeblendet“.",
+        "titel": "In den Buchungen gefunden"
+      }
+    },
+    "vorschlaege_ki_lauf": {
+      "ansicht": {
+        "aufgaben": [
+          {
+            "antworten": [
+              {
+                "kennung": "formular:vertrag",
+                "text": "Vertrag anlegen …"
+              },
+              {
+                "kennung": "nein",
+                "text": "Nein, kein Vertrag"
+              }
+            ],
+            "art": "vorschlaege.vertrag",
+            "etikett": "Vertrag?",
+            "faellig": null,
+            "id": 12,
+            "sprung": {
+              "id": 46,
+              "reiter": "buchungen",
+              "seite": "geld",
+              "text": "Buchung ansehen"
+            },
+            "text": "4 Zahlungen jeden Monat, zuletzt 1.240,00 € am 01.11.2026 von Gemeinschaftskonto. Zuletzt 1.240,00 €, vorher 1.120,00 € – Erhöhung ab 10/2026? Kategorie: Wohnen › Miete. Geht es so weiter, kommt die nächste am 01.12.2026.",
+            "titel": "Vertrag mit „Hausverwaltung Beispiel“?",
+            "ton": "info",
+            "ueberfaellig": false,
+            "von_selbst": false,
+            "wichtig": false
+          },
+          {
+            "antworten": [
+              {
+                "kennung": "formular:vertrag",
+                "text": "Vertrag anlegen …"
+              },
+              {
+                "kennung": "nein",
+                "text": "Nein, kein Vertrag"
+              }
+            ],
+            "art": "vorschlaege.vertrag",
+            "etikett": "Vertrag?",
+            "faellig": null,
+            "id": 13,
+            "sprung": {
+              "id": 54,
+              "reiter": "buchungen",
+              "seite": "geld",
+              "text": "Buchung ansehen"
+            },
+            "text": "2 Zahlungen jeden Monat, zuletzt 96,00 € am 21.11.2026 von Gemeinschaftskonto. Kategorie: Energie › Strom. Geht es so weiter, kommt die nächste am 21.12.2026.",
+            "titel": "Vertrag mit „Stadtwerke“?",
+            "ton": "info",
+            "ueberfaellig": false,
+            "von_selbst": false,
+            "wichtig": false
+          },
+          {
+            "antworten": [
+              {
+                "kennung": "formular:umbuchung",
+                "text": "Als regelmäßige Umbuchung planen …"
+              },
+              {
+                "kennung": "nein",
+                "text": "Nein, nicht planen"
+              }
+            ],
+            "art": "vorschlaege.umbuchung",
+            "etikett": "Umbuchung?",
+            "faellig": null,
+            "id": 14,
+            "sprung": {
+              "id": 90,
+              "reiter": "buchungen",
+              "seite": "geld",
+              "text": "Buchung ansehen"
+            },
+            "text": "2 Umbuchungen jeden Monat, zuletzt 50,00 € am 16.11.2026 („Sparrate“). Noch nicht im Plan – die Vorschau beider Konten kennt sie erst, wenn sie geplant ist. Geht es so weiter, kommt die nächste am 16.12.2026.",
+            "titel": "Regelmäßige Umbuchung Girokonto Lena → Tagesgeld – planen?",
+            "ton": "info",
+            "ueberfaellig": false,
+            "von_selbst": false,
+            "wichtig": false
+          },
+          {
+            "antworten": [
+              {
+                "kennung": "formular:vertrag",
+                "text": "Vertrag anlegen …"
+              },
+              {
+                "kennung": "formular:planposten",
+                "text": "Nur als Planposten …"
+              },
+              {
+                "kennung": "nein",
+                "text": "Nein, kein Vertrag"
+              }
+            ],
+            "art": "vorschlaege.vertrag",
+            "etikett": "Vertrag?",
+            "faellig": null,
+            "id": 15,
+            "sprung": {
+              "id": 97,
+              "reiter": "buchungen",
+              "seite": "geld",
+              "text": "Buchung ansehen"
+            },
+            "text": "3 Zahlungen jeden Monat, zuletzt 289,00 € am 16.11.2026 von Girokonto Tom. Lastschrift mit Mandat AB-4711. Geht es so weiter, kommt die nächste am 16.12.2026.",
+            "titel": "Vertrag mit „Autobank Beispiel“?",
+            "ton": "info",
+            "ueberfaellig": false,
+            "von_selbst": false,
+            "wichtig": false
+          },
+          {
+            "antworten": [
+              {
+                "kennung": "formular:vertrag",
+                "text": "Vertrag anlegen …"
+              },
+              {
+                "kennung": "formular:planposten",
+                "text": "Nur als Planposten …"
+              },
+              {
+                "kennung": "nein",
+                "text": "Nein, kein Vertrag"
+              }
+            ],
+            "art": "vorschlaege.vertrag",
+            "etikett": "Vertrag?",
+            "faellig": null,
+            "id": 16,
+            "sprung": {
+              "id": 94,
+              "reiter": "buchungen",
+              "seite": "geld",
+              "text": "Buchung ansehen"
+            },
+            "text": "2 Zahlungen einmal im Jahr, zuletzt 64,90 € am 01.09.2026 von Girokonto Tom. Lastschrift mit Mandat HK-301. Kategorie: Versicherungen › Haftpflicht und Hausrat. Geht es so weiter, kommt die nächste am 01.09.2027.",
+            "titel": "Vertrag mit „Haftpflichtkasse Beispiel VVaG“?",
+            "ton": "info",
+            "ueberfaellig": false,
+            "von_selbst": false,
+            "wichtig": false
+          },
+          {
+            "antworten": [
+              {
+                "kennung": "formular:vertrag",
+                "text": "Vertrag anlegen …"
+              },
+              {
+                "kennung": "formular:planposten",
+                "text": "Nur als Planposten …"
+              },
+              {
+                "kennung": "nein",
+                "text": "Nein, kein Vertrag"
+              }
+            ],
+            "art": "vorschlaege.vertrag",
+            "etikett": "Vertrag?",
+            "faellig": null,
+            "id": 17,
+            "sprung": {
+              "id": 103,
+              "reiter": "buchungen",
+              "seite": "geld",
+              "text": "Buchung ansehen"
+            },
+            "text": "3 Zahlungen jeden Monat, zuletzt 14,99 € am 20.11.2026 von Girokonto Tom. Lastschrift mit Mandat ZV-77. Kategorie: Abos › Zeitung. Geht es so weiter, kommt die nächste am 20.12.2026.",
+            "titel": "Vertrag mit „Zeitungsverlag Beispiel“?",
+            "ton": "info",
+            "ueberfaellig": false,
+            "von_selbst": false,
+            "wichtig": false
+          },
+          {
+            "antworten": [
+              {
+                "kennung": "formular:vertrag",
+                "text": "Vertrag anlegen …"
+              },
+              {
+                "kennung": "formular:planposten",
+                "text": "Nur als Planposten …"
+              },
+              {
+                "kennung": "nein",
+                "text": "Nein, kein Vertrag"
+              }
+            ],
+            "art": "vorschlaege.vertrag",
+            "etikett": "Vertrag?",
+            "faellig": null,
+            "id": 18,
+            "sprung": {
+              "id": 108,
+              "reiter": "buchungen",
+              "seite": "geld",
+              "text": "Buchung ansehen"
+            },
+            "text": "2 Zahlungen jeden Monat, zuletzt 12,00 € am 27.11.2026 von Girokonto Lena. Kategorie: Abos › Mitgliedschaften. Geht es so weiter, kommt die nächste am 27.12.2026. Gleiche Gegenpartei auch von Girokonto Tom (3 Zahlungen, zuletzt 12,00 € am 03.11.2026) – als ein Vorschlag zusammengefasst.",
+            "titel": "Vertrag mit „Kanuclub Beispiel e.V.“?",
+            "ton": "info",
+            "ueberfaellig": false,
+            "von_selbst": false,
+            "wichtig": false
+          },
+          {
+            "antworten": [
+              {
+                "kennung": "formular:vertrag",
+                "text": "Vertrag anlegen …"
+              },
+              {
+                "kennung": "formular:planposten",
+                "text": "Nur als Planposten …"
+              },
+              {
+                "kennung": "nein",
+                "text": "Nein, kein Vertrag"
+              }
+            ],
+            "art": "vorschlaege.vertrag",
+            "etikett": "Vertrag?",
+            "faellig": null,
+            "id": 19,
+            "sprung": {
+              "id": 100,
+              "reiter": "buchungen",
+              "seite": "geld",
+              "text": "Buchung ansehen"
+            },
+            "text": "3 Zahlungen jeden Monat, zuletzt 10,99 € am 09.11.2026 von Girokonto Lena. Lastschrift mit Mandat PP-LENA. Geht es so weiter, kommt die nächste am 09.12.2026.",
+            "titel": "Vertrag mit „PayPal Europe S.a.r.l. et Cie S.C.A“?",
+            "ton": "info",
+            "ueberfaellig": false,
+            "von_selbst": false,
+            "wichtig": false
+          }
+        ],
+        "ausgeblendet": [
+          {
+            "grund": "Baumarkt – Einkäufe, kein Vertrag.",
+            "herkunft": "m:hb-1",
+            "titel": "HORNBACH Baumarkt AG",
+            "zeile": "Gemeinschaftskonto · 3 Zahlungen · zuletzt 61,00 € am 12.11.2026"
+          },
+          {
+            "grund": "Abrechnung einer Kreditkarte – ein Ausgleich zwischen eigenen Konten, kein Vertrag.",
+            "herkunft": "m:kb-9",
+            "titel": "Kartenbank Beispiel",
+            "zeile": "Girokonto Tom · 5 Zahlungen · zuletzt 402,18 € am 06.11.2026"
+          },
+          {
+            "grund": "Zahlungsdienst PayPal mit wechselnden Beträgen – dahinter stecken verschiedene Einkäufe.",
+            "herkunft": "m:pp-lena2",
+            "titel": "PayPal Europe S.a.r.l. et Cie S.C.A",
+            "zeile": "Girokonto Lena · 3 Zahlungen · zuletzt 33,10 € am 05.11.2026"
+          },
+          {
+            "grund": "Laut KI kein Vertrag: eine regelmäßige Spende, kein Vertrag",
+            "herkunft": "m:sw-12",
+            "titel": "Spendenwerk Beispiel e.V.",
+            "zeile": "Girokonto Lena · 3 Zahlungen · zuletzt 10,00 € am 25.11.2026"
+          }
+        ],
+        "ausgeblendet_titel": "4 ausgeblendet – wohl keine Verträge",
+        "gruppen": [
+          {
+            "eintraege": [
+              {
+                "art": "vertrag",
+                "aufgabe_id": 12,
+                "hauptweg": {
+                  "kennung": "formular:vertrag",
+                  "text": "Vertrag anlegen …"
+                },
+                "sammel": true,
+                "text": "4 Zahlungen jeden Monat, zuletzt 1.240,00 € am 01.11.2026 von Gemeinschaftskonto. Zuletzt 1.240,00 €, vorher 1.120,00 € – Erhöhung ab 10/2026? Kategorie: Wohnen › Miete. Geht es so weiter, kommt die nächste am 01.12.2026.",
+                "uebersicht": {
+                  "aenderung": "Zuletzt 1.240,00 €, vorher 1.120,00 € – Erhöhung ab 10/2026?",
+                  "anbieter": "Hausverwaltung Beispiel",
+                  "betrag": {
+                    "cent": -124000,
+                    "negativ": true,
+                    "text": "−1.240,00 €"
+                  },
+                  "doppelt": null,
+                  "gruppe": "Wohnen und Energie",
+                  "hinweis": null,
+                  "ki_hinweis": "Hinweis der KI (allgemein, bitte im Vertrag prüfen): Mietverträge sind meist unbefristet; Mieter kündigen mit drei Monaten Frist zum Monatsende.",
+                  "konto": "Gemeinschaftskonto",
+                  "naechste": "01.12.2026",
+                  "rhythmus": "monatlich",
+                  "sicherheit": "Vertrag: sehr wahrscheinlich",
+                  "sicherheit_quelle": "von der KI eingeordnet",
+                  "sicherheit_ton": "gut",
+                  "titel": "Mietvertrag",
+                  "von_ki": true,
+                  "zahlungen": "4 Zahlungen · zuletzt 01.11.2026"
+                },
+                "weitere": [
+                  {
+                    "kennung": "nein",
+                    "text": "Nein, kein Vertrag"
+                  }
+                ]
+              },
+              {
+                "art": "vertrag",
+                "aufgabe_id": 13,
+                "hauptweg": {
+                  "kennung": "formular:vertrag",
+                  "text": "Vertrag anlegen …"
+                },
+                "sammel": true,
+                "text": "2 Zahlungen jeden Monat, zuletzt 96,00 € am 21.11.2026 von Gemeinschaftskonto. Kategorie: Energie › Strom. Geht es so weiter, kommt die nächste am 21.12.2026.",
+                "uebersicht": {
+                  "aenderung": null,
+                  "anbieter": "Stadtwerke",
+                  "betrag": {
+                    "cent": -9600,
+                    "negativ": true,
+                    "text": "−96,00 €"
+                  },
+                  "doppelt": null,
+                  "gruppe": "Wohnen und Energie",
+                  "hinweis": null,
+                  "ki_hinweis": "Hinweis der KI (allgemein, bitte im Vertrag prüfen): Stromverträge haben oft eine Erstlaufzeit von zwölf Monaten; danach meist mit einem Monat Frist kündbar.",
+                  "konto": "Gemeinschaftskonto",
+                  "naechste": "21.12.2026",
+                  "rhythmus": "monatlich",
+                  "sicherheit": "Vertrag: sehr wahrscheinlich",
+                  "sicherheit_quelle": "von der KI eingeordnet",
+                  "sicherheit_ton": "gut",
+                  "titel": "Stromvertrag",
+                  "von_ki": true,
+                  "zahlungen": "2 Zahlungen · zuletzt 21.11.2026"
+                },
+                "weitere": [
+                  {
+                    "kennung": "nein",
+                    "text": "Nein, kein Vertrag"
+                  }
+                ]
+              }
+            ],
+            "kennung": "wohnen",
+            "titel": "Wohnen und Energie"
+          },
+          {
+            "eintraege": [
+              {
+                "art": "vertrag",
+                "aufgabe_id": 16,
+                "hauptweg": {
+                  "kennung": "formular:vertrag",
+                  "text": "Vertrag anlegen …"
+                },
+                "sammel": true,
+                "text": "2 Zahlungen einmal im Jahr, zuletzt 64,90 € am 01.09.2026 von Girokonto Tom. Lastschrift mit Mandat HK-301. Kategorie: Versicherungen › Haftpflicht und Hausrat. Geht es so weiter, kommt die nächste am 01.09.2027.",
+                "uebersicht": {
+                  "aenderung": null,
+                  "anbieter": "Haftpflichtkasse Beispiel VVaG",
+                  "betrag": {
+                    "cent": -6490,
+                    "negativ": true,
+                    "text": "−64,90 €"
+                  },
+                  "doppelt": null,
+                  "gruppe": "Versicherungen",
+                  "hinweis": null,
+                  "ki_hinweis": "Hinweis der KI (allgemein, bitte im Vertrag prüfen): Haftpflichtversicherungen verlängern sich meist um ein Jahr; Kündigung bis drei Monate vor Ablauf.",
+                  "konto": "Girokonto Tom",
+                  "naechste": "01.09.2027",
+                  "rhythmus": "jährlich",
+                  "sicherheit": "Vertrag: sehr wahrscheinlich",
+                  "sicherheit_quelle": "von der KI eingeordnet",
+                  "sicherheit_ton": "gut",
+                  "titel": "Privathaftpflicht",
+                  "von_ki": true,
+                  "zahlungen": "2 Zahlungen · zuletzt 01.09.2026"
+                },
+                "weitere": [
+                  {
+                    "kennung": "formular:planposten",
+                    "text": "Nur als Planposten …"
+                  },
+                  {
+                    "kennung": "nein",
+                    "text": "Nein, kein Vertrag"
+                  }
+                ]
+              }
+            ],
+            "kennung": "versicherungen",
+            "titel": "Versicherungen"
+          },
+          {
+            "eintraege": [
+              {
+                "art": "vertrag",
+                "aufgabe_id": 15,
+                "hauptweg": {
+                  "kennung": "formular:vertrag",
+                  "text": "Vertrag anlegen …"
+                },
+                "sammel": true,
+                "text": "3 Zahlungen jeden Monat, zuletzt 289,00 € am 16.11.2026 von Girokonto Tom. Lastschrift mit Mandat AB-4711. Geht es so weiter, kommt die nächste am 16.12.2026.",
+                "uebersicht": {
+                  "aenderung": null,
+                  "anbieter": "Autobank Beispiel",
+                  "betrag": {
+                    "cent": -28900,
+                    "negativ": true,
+                    "text": "−289,00 €"
+                  },
+                  "doppelt": null,
+                  "gruppe": "Kredite und Finanzierungen",
+                  "hinweis": null,
+                  "ki_hinweis": null,
+                  "konto": "Girokonto Tom",
+                  "naechste": "16.12.2026",
+                  "rhythmus": "monatlich",
+                  "sicherheit": "Vertrag: sehr wahrscheinlich",
+                  "sicherheit_quelle": "von der KI eingeordnet",
+                  "sicherheit_ton": "gut",
+                  "titel": "Autokredit",
+                  "von_ki": true,
+                  "zahlungen": "3 Zahlungen · zuletzt 16.11.2026"
+                },
+                "weitere": [
+                  {
+                    "kennung": "formular:planposten",
+                    "text": "Nur als Planposten …"
+                  },
+                  {
+                    "kennung": "nein",
+                    "text": "Nein, kein Vertrag"
+                  }
+                ]
+              }
+            ],
+            "kennung": "kredite",
+            "titel": "Kredite und Finanzierungen"
+          },
+          {
+            "eintraege": [
+              {
+                "art": "vertrag",
+                "aufgabe_id": 17,
+                "hauptweg": {
+                  "kennung": "formular:vertrag",
+                  "text": "Vertrag anlegen …"
+                },
+                "sammel": true,
+                "text": "3 Zahlungen jeden Monat, zuletzt 14,99 € am 20.11.2026 von Girokonto Tom. Lastschrift mit Mandat ZV-77. Kategorie: Abos › Zeitung. Geht es so weiter, kommt die nächste am 20.12.2026.",
+                "uebersicht": {
+                  "aenderung": null,
+                  "anbieter": "Zeitungsverlag Beispiel",
+                  "betrag": {
+                    "cent": -1499,
+                    "negativ": true,
+                    "text": "−14,99 €"
+                  },
+                  "doppelt": null,
+                  "gruppe": "Abos, Telefon und Mitgliedschaften",
+                  "hinweis": null,
+                  "ki_hinweis": "Hinweis der KI (allgemein, bitte im Vertrag prüfen): Zeitungsabos haben oft eine Mindestlaufzeit; danach meist monatlich kündbar.",
+                  "konto": "Girokonto Tom",
+                  "naechste": "20.12.2026",
+                  "rhythmus": "monatlich",
+                  "sicherheit": "Vertrag: sehr wahrscheinlich",
+                  "sicherheit_quelle": "von der KI eingeordnet",
+                  "sicherheit_ton": "gut",
+                  "titel": "Digitalabo Zeitung",
+                  "von_ki": true,
+                  "zahlungen": "3 Zahlungen · zuletzt 20.11.2026"
+                },
+                "weitere": [
+                  {
+                    "kennung": "formular:planposten",
+                    "text": "Nur als Planposten …"
+                  },
+                  {
+                    "kennung": "nein",
+                    "text": "Nein, kein Vertrag"
+                  }
+                ]
+              },
+              {
+                "art": "vertrag",
+                "aufgabe_id": 19,
+                "hauptweg": {
+                  "kennung": "formular:vertrag",
+                  "text": "Vertrag anlegen …"
+                },
+                "sammel": true,
+                "text": "3 Zahlungen jeden Monat, zuletzt 10,99 € am 09.11.2026 von Girokonto Lena. Lastschrift mit Mandat PP-LENA. Geht es so weiter, kommt die nächste am 09.12.2026.",
+                "uebersicht": {
+                  "aenderung": null,
+                  "anbieter": "Musikdienst Beispiel",
+                  "betrag": {
+                    "cent": -1099,
+                    "negativ": true,
+                    "text": "−10,99 €"
+                  },
+                  "doppelt": null,
+                  "gruppe": "Abos, Telefon und Mitgliedschaften",
+                  "hinweis": "Bezahlt über PayPal; der eigentliche Anbieter steht meist im Verwendungszweck.",
+                  "ki_hinweis": "Hinweis der KI (allgemein, bitte im Vertrag prüfen): Musik-Abos sind meist monatlich kündbar.",
+                  "konto": "Girokonto Lena",
+                  "naechste": "09.12.2026",
+                  "rhythmus": "monatlich",
+                  "sicherheit": "Vertrag: sehr wahrscheinlich",
+                  "sicherheit_quelle": "von der KI eingeordnet",
+                  "sicherheit_ton": "gut",
+                  "titel": "Musik-Abo",
+                  "von_ki": true,
+                  "zahlungen": "3 Zahlungen · zuletzt 09.11.2026"
+                },
+                "weitere": [
+                  {
+                    "kennung": "formular:planposten",
+                    "text": "Nur als Planposten …"
+                  },
+                  {
+                    "kennung": "nein",
+                    "text": "Nein, kein Vertrag"
+                  }
+                ]
+              },
+              {
+                "art": "vertrag",
+                "aufgabe_id": 18,
+                "hauptweg": {
+                  "kennung": "formular:vertrag",
+                  "text": "Vertrag anlegen …"
+                },
+                "sammel": true,
+                "text": "2 Zahlungen jeden Monat, zuletzt 12,00 € am 27.11.2026 von Girokonto Lena. Kategorie: Abos › Mitgliedschaften. Geht es so weiter, kommt die nächste am 27.12.2026. Gleiche Gegenpartei auch von Girokonto Tom (3 Zahlungen, zuletzt 12,00 € am 03.11.2026) – als ein Vorschlag zusammengefasst.",
+                "uebersicht": {
+                  "aenderung": null,
+                  "anbieter": "Kanuclub Beispiel e.V.",
+                  "betrag": {
+                    "cent": -1200,
+                    "negativ": true,
+                    "text": "−12,00 €"
+                  },
+                  "doppelt": "Gleiche Gegenpartei auch von Girokonto Tom (3 Zahlungen, zuletzt 12,00 € am 03.11.2026) – als ein Vorschlag zusammengefasst.",
+                  "gruppe": "Abos, Telefon und Mitgliedschaften",
+                  "hinweis": null,
+                  "ki_hinweis": "Hinweis der KI (allgemein, bitte im Vertrag prüfen): Austritt laut Satzung, oft zum Jahresende.",
+                  "konto": "Girokonto Lena",
+                  "naechste": "27.12.2026",
+                  "rhythmus": "monatlich",
+                  "sicherheit": "Vertrag: wahrscheinlich",
+                  "sicherheit_quelle": "von der KI eingeordnet",
+                  "sicherheit_ton": "info",
+                  "titel": "Vereinsmitgliedschaft",
+                  "von_ki": true,
+                  "zahlungen": "2 Zahlungen · zuletzt 27.11.2026"
+                },
+                "weitere": [
+                  {
+                    "kennung": "formular:planposten",
+                    "text": "Nur als Planposten …"
+                  },
+                  {
+                    "kennung": "nein",
+                    "text": "Nein, kein Vertrag"
+                  }
+                ]
+              }
+            ],
+            "kennung": "abos",
+            "titel": "Abos, Telefon und Mitgliedschaften"
+          },
+          {
+            "eintraege": [
+              {
+                "art": "umbuchung",
+                "aufgabe_id": 14,
+                "hauptweg": {
+                  "kennung": "formular:umbuchung",
+                  "text": "Als regelmäßige Umbuchung planen …"
+                },
+                "sammel": true,
+                "text": "2 Umbuchungen jeden Monat, zuletzt 50,00 € am 16.11.2026 („Sparrate“). Noch nicht im Plan – die Vorschau beider Konten kennt sie erst, wenn sie geplant ist. Geht es so weiter, kommt die nächste am 16.12.2026.",
+                "uebersicht": {
+                  "aenderung": null,
+                  "anbieter": "Sparrate",
+                  "betrag": {
+                    "cent": -5000,
+                    "negativ": true,
+                    "text": "−50,00 €"
+                  },
+                  "doppelt": null,
+                  "gruppe": "Umbuchungen zwischen eigenen Konten",
+                  "hinweis": null,
+                  "ki_hinweis": null,
+                  "konto": "Girokonto Lena",
+                  "naechste": "16.12.2026",
+                  "rhythmus": "monatlich",
+                  "sicherheit": "Umbuchung: sicher erkannt",
+                  "sicherheit_quelle": "nach festen Regeln",
+                  "sicherheit_ton": "gut",
+                  "titel": "Girokonto Lena → Tagesgeld",
+                  "von_ki": false,
+                  "zahlungen": "2 Umbuchungen · zuletzt 16.11.2026"
+                },
+                "weitere": [
+                  {
+                    "kennung": "nein",
+                    "text": "Nein, nicht planen"
+                  }
+                ]
+              }
+            ],
+            "kennung": "umbuchungen",
+            "titel": "Umbuchungen zwischen eigenen Konten"
+          }
+        ],
+        "hinweis": "Wiederkehrende Abbuchungen, hinter denen ein Vertrag stecken kann, und regelmäßige Umbuchungen zwischen eigenen Konten, die noch nicht im Plan stehen. Ein Knopf öffnet das Formular vorausgefüllt; gespeichert wird erst, wenn Sie es bestätigen.",
+        "ki": {
+          "bereit": true,
+          "knopf": null,
+          "text": "Alle 7 Vertragsvorschläge sind von der KI eingeordnet. Angelegt wird nur, was Sie bestätigen."
+        },
+        "sortierung": "Gruppiert nach Art und innerhalb jeder Gruppe nach Bedeutung sortiert: Betrag mal Zahlungen im Jahr, dann wie sicher ein Vertrag dahintersteckt. Was offensichtlich kein Vertrag ist (Einkäufe, Zahlungsdienste mit wechselnden Beträgen, Kreditkarten-Abrechnungen, Bargeld), steht unter „Ausgeblendet“.",
+        "titel": "In den Buchungen gefunden"
+      },
+      "ende": {
+        "rueckfragen": 0,
+        "text": "Die KI hat 8 Vorschläge eingeordnet. 1 ist wohl kein Vertrag und steht jetzt unter „Ausgeblendet“. Angelegt wird nur, was Sie bestätigen. (Vorschau: nachgespielt mit vorbereiteten Antworten eines lokalen Modells.)",
+        "titel": "Vorschläge einordnen",
+        "ton": "gut"
+      },
+      "staende": [
+        {
+          "abbrechen_angefragt": false,
+          "prozent": null,
+          "schritt": "Vorschläge werden gesammelt …",
+          "titel": "Vorschläge einordnen",
+          "wartet_auf_ki": false,
+          "wartezeit": "",
+          "zaehler": ""
+        },
+        {
+          "abbrechen_angefragt": false,
+          "prozent": 0,
+          "schritt": "Auftrag 1 von 2 · 6 Vorschläge · Das Modell antwortet …",
+          "titel": "Vorschläge einordnen",
+          "wartet_auf_ki": true,
+          "wartezeit": "Modell antwortet seit 0 s",
+          "zaehler": "0 von 2"
+        },
+        {
+          "abbrechen_angefragt": false,
+          "prozent": 0,
+          "schritt": "Auftrag 1 von 2 · 6 Vorschläge · Das Modell antwortet …",
+          "titel": "Vorschläge einordnen",
+          "wartet_auf_ki": true,
+          "wartezeit": "Modell antwortet seit 1 s",
+          "zaehler": "0 von 2"
+        },
+        {
+          "abbrechen_angefragt": false,
+          "prozent": 0,
+          "schritt": "Auftrag 1 von 2 · 6 Vorschläge · Das Modell antwortet …",
+          "titel": "Vorschläge einordnen",
+          "wartet_auf_ki": true,
+          "wartezeit": "Modell antwortet seit 2 s",
+          "zaehler": "0 von 2"
+        },
+        {
+          "abbrechen_angefragt": false,
+          "prozent": 0,
+          "schritt": "Auftrag 1 von 2 · 6 Vorschläge · Das Modell antwortet …",
+          "titel": "Vorschläge einordnen",
+          "wartet_auf_ki": true,
+          "wartezeit": "Modell antwortet seit 3 s",
+          "zaehler": "0 von 2"
+        },
+        {
+          "abbrechen_angefragt": false,
+          "prozent": 0,
+          "schritt": "Auftrag 1 von 2 · 6 Vorschläge · Das Modell antwortet …",
+          "titel": "Vorschläge einordnen",
+          "wartet_auf_ki": true,
+          "wartezeit": "Modell antwortet seit 4 s",
+          "zaehler": "0 von 2"
+        },
+        {
+          "abbrechen_angefragt": false,
+          "prozent": 0,
+          "schritt": "Auftrag 1 von 2 · Nachfrage zu 1 fehlenden Vorschlag · Das Modell antwortet …",
+          "titel": "Vorschläge einordnen",
+          "wartet_auf_ki": true,
+          "wartezeit": "Modell antwortet seit 0 s",
+          "zaehler": "0 von 2"
+        },
+        {
+          "abbrechen_angefragt": false,
+          "prozent": 0,
+          "schritt": "Auftrag 1 von 2 · Nachfrage zu 1 fehlenden Vorschlag · Das Modell antwortet …",
+          "titel": "Vorschläge einordnen",
+          "wartet_auf_ki": true,
+          "wartezeit": "Modell antwortet seit 1 s",
+          "zaehler": "0 von 2"
+        },
+        {
+          "abbrechen_angefragt": false,
+          "prozent": 0,
+          "schritt": "Auftrag 1 von 2 · Nachfrage zu 1 fehlenden Vorschlag · Das Modell antwortet …",
+          "titel": "Vorschläge einordnen",
+          "wartet_auf_ki": true,
+          "wartezeit": "Modell antwortet seit 2 s",
+          "zaehler": "0 von 2"
+        },
+        {
+          "abbrechen_angefragt": false,
+          "prozent": 0,
+          "schritt": "Auftrag 1 von 2 · Nachfrage zu 1 fehlenden Vorschlag · Das Modell antwortet …",
+          "titel": "Vorschläge einordnen",
+          "wartet_auf_ki": true,
+          "wartezeit": "Modell antwortet seit 3 s",
+          "zaehler": "0 von 2"
+        },
+        {
+          "abbrechen_angefragt": false,
+          "prozent": 0,
+          "schritt": "Auftrag 1 von 2 · Nachfrage zu 1 fehlenden Vorschlag · Das Modell antwortet …",
+          "titel": "Vorschläge einordnen",
+          "wartet_auf_ki": true,
+          "wartezeit": "Modell antwortet seit 4 s",
+          "zaehler": "0 von 2"
+        },
+        {
+          "abbrechen_angefragt": false,
+          "prozent": 0,
+          "schritt": "Auftrag 1 von 2 · Ergebnis wird eingetragen",
+          "titel": "Vorschläge einordnen",
+          "wartet_auf_ki": false,
+          "wartezeit": "",
+          "zaehler": "0 von 2"
+        },
+        {
+          "abbrechen_angefragt": false,
+          "prozent": 50,
+          "schritt": "Auftrag 2 von 2 · 2 Vorschläge · Das Modell antwortet …",
+          "titel": "Vorschläge einordnen",
+          "wartet_auf_ki": true,
+          "wartezeit": "Modell antwortet seit 0 s",
+          "zaehler": "1 von 2"
+        },
+        {
+          "abbrechen_angefragt": false,
+          "prozent": 50,
+          "schritt": "Auftrag 2 von 2 · 2 Vorschläge · Das Modell antwortet …",
+          "titel": "Vorschläge einordnen",
+          "wartet_auf_ki": true,
+          "wartezeit": "Modell antwortet seit 1 s",
+          "zaehler": "1 von 2"
+        },
+        {
+          "abbrechen_angefragt": false,
+          "prozent": 50,
+          "schritt": "Auftrag 2 von 2 · 2 Vorschläge · Das Modell antwortet …",
+          "titel": "Vorschläge einordnen",
+          "wartet_auf_ki": true,
+          "wartezeit": "Modell antwortet seit 2 s",
+          "zaehler": "1 von 2"
+        },
+        {
+          "abbrechen_angefragt": false,
+          "prozent": 50,
+          "schritt": "Auftrag 2 von 2 · 2 Vorschläge · Das Modell antwortet …",
+          "titel": "Vorschläge einordnen",
+          "wartet_auf_ki": true,
+          "wartezeit": "Modell antwortet seit 3 s",
+          "zaehler": "1 von 2"
+        },
+        {
+          "abbrechen_angefragt": false,
+          "prozent": 50,
+          "schritt": "Auftrag 2 von 2 · 2 Vorschläge · Das Modell antwortet …",
+          "titel": "Vorschläge einordnen",
+          "wartet_auf_ki": true,
+          "wartezeit": "Modell antwortet seit 4 s",
+          "zaehler": "1 von 2"
+        },
+        {
+          "abbrechen_angefragt": false,
+          "prozent": 50,
+          "schritt": "Auftrag 2 von 2 · Ergebnis wird eingetragen",
+          "titel": "Vorschläge einordnen",
+          "wartet_auf_ki": false,
+          "wartezeit": "",
+          "zaehler": "1 von 2"
+        },
+        {
+          "abbrechen_angefragt": false,
+          "prozent": 100,
+          "schritt": "Fertig",
+          "titel": "Vorschläge einordnen",
+          "wartet_auf_ki": false,
+          "wartezeit": "",
+          "zaehler": "2 von 2"
+        }
+      ],
+      "vorlagen": {
+        "12:vertrag": {
+          "art": "vertrag",
+          "aufgabe_id": 12,
+          "besitz": null,
+          "buchungen": [
+            {
+              "betrag": {
+                "cent": -124000,
+                "negativ": true,
+                "text": "−1.240,00 €"
+              },
+              "datum": "01.11.2026",
+              "text": "Hausverwaltung Beispiel · Miete 11/2026",
+              "umsatz_id": 46
+            },
+            {
+              "betrag": {
+                "cent": -124000,
+                "negativ": true,
+                "text": "−1.240,00 €"
+              },
+              "datum": "01.10.2026",
+              "text": "Hausverwaltung Beispiel · Miete 10/2026",
+              "umsatz_id": 3
+            },
+            {
+              "betrag": {
+                "cent": -112000,
+                "negativ": true,
+                "text": "−1.120,00 €"
+              },
+              "datum": "01.09.2026",
+              "text": "Hausverwaltung Beispiel · Miete 09/2026",
+              "umsatz_id": 92
+            },
+            {
+              "betrag": {
+                "cent": -112000,
+                "negativ": true,
+                "text": "−1.120,00 €"
+              },
+              "datum": "01.08.2026",
+              "text": "Hausverwaltung Beispiel · Miete 08/2026",
+              "umsatz_id": 91
+            }
+          ],
+          "hinweis": "Vorausgefüllt aus 4 Buchungen. Der Betrag hat sich geändert: Beim Speichern gilt der frühere Betrag bis zur Änderung, danach der neue. Bitte prüfen und ergänzen, z. B. Laufzeit und Kündigungsfrist aus dem Vertrag.",
+          "ki": "Von der KI ergänzt: Art „Sonstiger Vertrag“, Anbieter „Hausverwaltung Beispiel“, Name „Mietvertrag“ – bitte prüfen.",
+          "ki_moeglich": false,
+          "konten": [],
+          "planposten": null,
+          "uebersicht": {
+            "aenderung": "Zuletzt 1.240,00 €, vorher 1.120,00 € – Erhöhung ab 10/2026?",
+            "anbieter": "Hausverwaltung Beispiel",
+            "betrag": {
+              "cent": -124000,
+              "negativ": true,
+              "text": "−1.240,00 €"
+            },
+            "doppelt": null,
+            "gruppe": "Wohnen und Energie",
+            "hinweis": null,
+            "ki_hinweis": "Hinweis der KI (allgemein, bitte im Vertrag prüfen): Mietverträge sind meist unbefristet; Mieter kündigen mit drei Monaten Frist zum Monatsende.",
+            "konto": "Gemeinschaftskonto",
+            "naechste": "01.12.2026",
+            "rhythmus": "monatlich",
+            "sicherheit": "Vertrag: sehr wahrscheinlich",
+            "sicherheit_quelle": "von der KI eingeordnet",
+            "sicherheit_ton": "gut",
+            "titel": "Mietvertrag",
+            "von_ki": true,
+            "zahlungen": "4 Zahlungen · zuletzt 01.11.2026"
+          },
+          "umbuchung": null,
+          "vertrag": {
+            "anbieter": "Hausverwaltung Beispiel",
+            "anbieter_anschrift": "",
+            "art": "sonstiges",
+            "bindung_bis": "",
+            "bindung_fundstelle": "",
+            "darlehen": "",
+            "dokumente": [],
+            "erste_faelligkeit": "01.08.2026",
+            "gebuehr": "",
+            "gegen_iban": "",
+            "glaeubiger_id": "",
+            "id": null,
+            "kondition_ab": "",
+            "konto_id": 1,
+            "kuendigung_fundstelle": "",
+            "kuendigungsfrist_einheit": "monate",
+            "kuendigungsfrist_zahl": "",
+            "laufzeit_bis": "",
+            "letzte_faelligkeit": "",
+            "mandatsreferenz": "",
+            "name": "Mietvertrag",
+            "notiz": "",
+            "plan": "vorhanden",
+            "planposten_id": 4,
+            "rate": "1.240,00",
+            "referenz": "",
+            "rhythmus": "monatlich",
+            "schlussrate": "",
+            "suchtext": "",
+            "verlaengerung_monate": "",
+            "zins": ""
+          }
+        },
+        "13:vertrag": {
+          "art": "vertrag",
+          "aufgabe_id": 13,
+          "besitz": null,
+          "buchungen": [
+            {
+              "betrag": {
+                "cent": -9600,
+                "negativ": true,
+                "text": "−96,00 €"
+              },
+              "datum": "21.11.2026",
+              "text": "Stadtwerke · Abschlag Strom 11/2026",
+              "umsatz_id": 54
+            },
+            {
+              "betrag": {
+                "cent": -9600,
+                "negativ": true,
+                "text": "−96,00 €"
+              },
+              "datum": "21.10.2026",
+              "text": "Stadtwerke · Abschlag Strom 10/2026",
+              "umsatz_id": 12
+            }
+          ],
+          "hinweis": "Vorausgefüllt aus 2 Buchungen. Bitte prüfen und ergänzen, z. B. Laufzeit und Kündigungsfrist aus dem Vertrag.",
+          "ki": "Von der KI ergänzt: Art „Sonstiger Vertrag“, Anbieter „Stadtwerke“, Name „Stromvertrag“ – bitte prüfen.",
+          "ki_moeglich": false,
+          "konten": [],
+          "planposten": null,
+          "uebersicht": {
+            "aenderung": null,
+            "anbieter": "Stadtwerke",
+            "betrag": {
+              "cent": -9600,
+              "negativ": true,
+              "text": "−96,00 €"
+            },
+            "doppelt": null,
+            "gruppe": "Wohnen und Energie",
+            "hinweis": null,
+            "ki_hinweis": "Hinweis der KI (allgemein, bitte im Vertrag prüfen): Stromverträge haben oft eine Erstlaufzeit von zwölf Monaten; danach meist mit einem Monat Frist kündbar.",
+            "konto": "Gemeinschaftskonto",
+            "naechste": "21.12.2026",
+            "rhythmus": "monatlich",
+            "sicherheit": "Vertrag: sehr wahrscheinlich",
+            "sicherheit_quelle": "von der KI eingeordnet",
+            "sicherheit_ton": "gut",
+            "titel": "Stromvertrag",
+            "von_ki": true,
+            "zahlungen": "2 Zahlungen · zuletzt 21.11.2026"
+          },
+          "umbuchung": null,
+          "vertrag": {
+            "anbieter": "Stadtwerke",
+            "anbieter_anschrift": "",
+            "art": "sonstiges",
+            "bindung_bis": "",
+            "bindung_fundstelle": "",
+            "darlehen": "",
+            "dokumente": [],
+            "erste_faelligkeit": "21.10.2026",
+            "gebuehr": "",
+            "gegen_iban": "",
+            "glaeubiger_id": "",
+            "id": null,
+            "kondition_ab": "",
+            "konto_id": 1,
+            "kuendigung_fundstelle": "",
+            "kuendigungsfrist_einheit": "monate",
+            "kuendigungsfrist_zahl": "",
+            "laufzeit_bis": "",
+            "letzte_faelligkeit": "",
+            "mandatsreferenz": "",
+            "name": "Stromvertrag",
+            "notiz": "",
+            "plan": "vorhanden",
+            "planposten_id": 6,
+            "rate": "96,00",
+            "referenz": "",
+            "rhythmus": "monatlich",
+            "schlussrate": "",
+            "suchtext": "",
+            "verlaengerung_monate": "",
+            "zins": ""
+          }
+        },
+        "14:umbuchung": {
+          "art": "umbuchung",
+          "aufgabe_id": 14,
+          "besitz": null,
+          "buchungen": [
+            {
+              "betrag": {
+                "cent": 5000,
+                "negativ": false,
+                "text": "50,00 €"
+              },
+              "datum": "17.11.2026",
+              "text": "Lena Beispiel · Sparrate",
+              "umsatz_id": 90
+            },
+            {
+              "betrag": {
+                "cent": -5000,
+                "negativ": true,
+                "text": "−50,00 €"
+              },
+              "datum": "16.11.2026",
+              "text": "Openbank Tagesgeld · Sparrate",
+              "umsatz_id": 89
+            },
+            {
+              "betrag": {
+                "cent": 5000,
+                "negativ": false,
+                "text": "50,00 €"
+              },
+              "datum": "16.10.2026",
+              "text": "Lena Beispiel · Sparrate",
+              "umsatz_id": 88
+            },
+            {
+              "betrag": {
+                "cent": -5000,
+                "negativ": true,
+                "text": "−50,00 €"
+              },
+              "datum": "15.10.2026",
+              "text": "Openbank Tagesgeld · Sparrate",
+              "umsatz_id": 87
+            }
+          ],
+          "hinweis": "Vorausgefüllt aus 2 Umbuchungen. Geplant erscheint sie in der Vorschau beider Konten; die bisherigen Umbuchungen erfüllen ihre Termine. Überwiesen wird nichts.",
+          "ki": null,
+          "ki_moeglich": false,
+          "konten": [
+            {
+              "id": 1,
+              "name": "Gemeinschaftskonto"
+            },
+            {
+              "id": 2,
+              "name": "Girokonto Tom"
+            },
+            {
+              "id": 3,
+              "name": "Girokonto Lena"
+            },
+            {
+              "id": 4,
+              "name": "Tagesgeld"
+            },
+            {
+              "id": 5,
+              "name": "Kreditkarte"
+            },
+            {
+              "id": 6,
+              "name": "Bargeld"
+            }
+          ],
+          "planposten": null,
+          "uebersicht": {
+            "aenderung": null,
+            "anbieter": "Sparrate",
+            "betrag": {
+              "cent": -5000,
+              "negativ": true,
+              "text": "−50,00 €"
+            },
+            "doppelt": null,
+            "gruppe": "Umbuchungen zwischen eigenen Konten",
+            "hinweis": null,
+            "ki_hinweis": null,
+            "konto": "Girokonto Lena",
+            "naechste": "16.12.2026",
+            "rhythmus": "monatlich",
+            "sicherheit": "Umbuchung: sicher erkannt",
+            "sicherheit_quelle": "nach festen Regeln",
+            "sicherheit_ton": "gut",
+            "titel": "Girokonto Lena → Tagesgeld",
+            "von_ki": false,
+            "zahlungen": "2 Umbuchungen · zuletzt 16.11.2026"
+          },
+          "umbuchung": {
+            "an_konto_id": 4,
+            "aufgabe_id": 14,
+            "ausserhalb": "",
+            "betrag": "50,00",
+            "naechster": "16.12.2026",
+            "name": "Sparrate",
+            "rhythmus": "monatlich",
+            "suchtext": "",
+            "umsaetze": [
+              87,
+              88,
+              89,
+              90
+            ],
+            "von_konto_id": 3
+          },
+          "vertrag": null
+        },
+        "15:vertrag": {
+          "art": "vertrag",
+          "aufgabe_id": 15,
+          "besitz": null,
+          "buchungen": [
+            {
+              "betrag": {
+                "cent": -28900,
+                "negativ": true,
+                "text": "−289,00 €"
+              },
+              "datum": "16.11.2026",
+              "text": "Autobank Beispiel · Darlehen 4711 Rate",
+              "umsatz_id": 97
+            },
+            {
+              "betrag": {
+                "cent": -28900,
+                "negativ": true,
+                "text": "−289,00 €"
+              },
+              "datum": "15.10.2026",
+              "text": "Autobank Beispiel · Darlehen 4711 Rate",
+              "umsatz_id": 96
+            },
+            {
+              "betrag": {
+                "cent": -28900,
+                "negativ": true,
+                "text": "−289,00 €"
+              },
+              "datum": "15.09.2026",
+              "text": "Autobank Beispiel · Darlehen 4711 Rate",
+              "umsatz_id": 95
+            }
+          ],
+          "hinweis": "Vorausgefüllt aus 3 Buchungen. Bitte prüfen und ergänzen, z. B. Laufzeit und Kündigungsfrist aus dem Vertrag.",
+          "ki": "Von der KI ergänzt: Art „Kredit“, Anbieter „Autobank Beispiel“, Name „Autokredit“ – bitte prüfen.",
+          "ki_moeglich": false,
+          "konten": [],
+          "planposten": null,
+          "uebersicht": {
+            "aenderung": null,
+            "anbieter": "Autobank Beispiel",
+            "betrag": {
+              "cent": -28900,
+              "negativ": true,
+              "text": "−289,00 €"
+            },
+            "doppelt": null,
+            "gruppe": "Kredite und Finanzierungen",
+            "hinweis": null,
+            "ki_hinweis": null,
+            "konto": "Girokonto Tom",
+            "naechste": "16.12.2026",
+            "rhythmus": "monatlich",
+            "sicherheit": "Vertrag: sehr wahrscheinlich",
+            "sicherheit_quelle": "von der KI eingeordnet",
+            "sicherheit_ton": "gut",
+            "titel": "Autokredit",
+            "von_ki": true,
+            "zahlungen": "3 Zahlungen · zuletzt 16.11.2026"
+          },
+          "umbuchung": null,
+          "vertrag": {
+            "anbieter": "Autobank Beispiel",
+            "anbieter_anschrift": "",
+            "art": "kredit",
+            "bindung_bis": "",
+            "bindung_fundstelle": "",
+            "darlehen": "",
+            "dokumente": [],
+            "erste_faelligkeit": "15.09.2026",
+            "gebuehr": "",
+            "gegen_iban": "",
+            "glaeubiger_id": "",
+            "id": null,
+            "kondition_ab": "",
+            "konto_id": 2,
+            "kuendigung_fundstelle": "",
+            "kuendigungsfrist_einheit": "monate",
+            "kuendigungsfrist_zahl": "",
+            "laufzeit_bis": "",
+            "letzte_faelligkeit": "",
+            "mandatsreferenz": "AB-4711",
+            "name": "Autokredit",
+            "notiz": "",
+            "plan": "neu",
+            "planposten_id": null,
+            "rate": "289,00",
+            "referenz": "",
+            "rhythmus": "monatlich",
+            "schlussrate": "",
+            "suchtext": "",
+            "verlaengerung_monate": "",
+            "zins": ""
+          }
+        },
+        "16:vertrag": {
+          "art": "vertrag",
+          "aufgabe_id": 16,
+          "besitz": null,
+          "buchungen": [
+            {
+              "betrag": {
+                "cent": -6490,
+                "negativ": true,
+                "text": "−64,90 €"
+              },
+              "datum": "01.09.2026",
+              "text": "Haftpflichtkasse Beispiel VVaG · Beitrag Privathaftpflicht 2026/27",
+              "umsatz_id": 94
+            },
+            {
+              "betrag": {
+                "cent": -6490,
+                "negativ": true,
+                "text": "−64,90 €"
+              },
+              "datum": "01.09.2025",
+              "text": "Haftpflichtkasse Beispiel VVaG · Beitrag Privathaftpflicht 2025/26",
+              "umsatz_id": 93
+            }
+          ],
+          "hinweis": "Vorausgefüllt aus 2 Buchungen. Bitte prüfen und ergänzen, z. B. Laufzeit und Kündigungsfrist aus dem Vertrag.",
+          "ki": "Von der KI ergänzt: Art „Versicherung“, Anbieter „Haftpflichtkasse Beispiel VVaG“, Name „Privathaftpflicht“ – bitte prüfen.",
+          "ki_moeglich": false,
+          "konten": [],
+          "planposten": null,
+          "uebersicht": {
+            "aenderung": null,
+            "anbieter": "Haftpflichtkasse Beispiel VVaG",
+            "betrag": {
+              "cent": -6490,
+              "negativ": true,
+              "text": "−64,90 €"
+            },
+            "doppelt": null,
+            "gruppe": "Versicherungen",
+            "hinweis": null,
+            "ki_hinweis": "Hinweis der KI (allgemein, bitte im Vertrag prüfen): Haftpflichtversicherungen verlängern sich meist um ein Jahr; Kündigung bis drei Monate vor Ablauf.",
+            "konto": "Girokonto Tom",
+            "naechste": "01.09.2027",
+            "rhythmus": "jährlich",
+            "sicherheit": "Vertrag: sehr wahrscheinlich",
+            "sicherheit_quelle": "von der KI eingeordnet",
+            "sicherheit_ton": "gut",
+            "titel": "Privathaftpflicht",
+            "von_ki": true,
+            "zahlungen": "2 Zahlungen · zuletzt 01.09.2026"
+          },
+          "umbuchung": null,
+          "vertrag": {
+            "anbieter": "Haftpflichtkasse Beispiel VVaG",
+            "anbieter_anschrift": "",
+            "art": "versicherung",
+            "bindung_bis": "",
+            "bindung_fundstelle": "",
+            "darlehen": "",
+            "dokumente": [],
+            "erste_faelligkeit": "01.09.2025",
+            "gebuehr": "",
+            "gegen_iban": "",
+            "glaeubiger_id": "",
+            "id": null,
+            "kondition_ab": "",
+            "konto_id": 2,
+            "kuendigung_fundstelle": "",
+            "kuendigungsfrist_einheit": "monate",
+            "kuendigungsfrist_zahl": "",
+            "laufzeit_bis": "",
+            "letzte_faelligkeit": "",
+            "mandatsreferenz": "HK-301",
+            "name": "Privathaftpflicht",
+            "notiz": "",
+            "plan": "neu",
+            "planposten_id": null,
+            "rate": "64,90",
+            "referenz": "",
+            "rhythmus": "jaehrlich",
+            "schlussrate": "",
+            "suchtext": "",
+            "verlaengerung_monate": "",
+            "zins": ""
+          }
+        },
+        "17:vertrag": {
+          "art": "vertrag",
+          "aufgabe_id": 17,
+          "besitz": null,
+          "buchungen": [
+            {
+              "betrag": {
+                "cent": -1499,
+                "negativ": true,
+                "text": "−14,99 €"
+              },
+              "datum": "20.11.2026",
+              "text": "Zeitungsverlag Beispiel · Digitalabo",
+              "umsatz_id": 103
+            },
+            {
+              "betrag": {
+                "cent": -1499,
+                "negativ": true,
+                "text": "−14,99 €"
+              },
+              "datum": "20.10.2026",
+              "text": "Zeitungsverlag Beispiel · Digitalabo",
+              "umsatz_id": 102
+            },
+            {
+              "betrag": {
+                "cent": -1499,
+                "negativ": true,
+                "text": "−14,99 €"
+              },
+              "datum": "20.09.2026",
+              "text": "Zeitungsverlag Beispiel · Digitalabo",
+              "umsatz_id": 101
+            }
+          ],
+          "hinweis": "Vorausgefüllt aus 3 Buchungen. Bitte prüfen und ergänzen, z. B. Laufzeit und Kündigungsfrist aus dem Vertrag.",
+          "ki": "Von der KI ergänzt: Art „Abo“, Anbieter „Zeitungsverlag Beispiel“, Name „Digitalabo Zeitung“ – bitte prüfen.",
+          "ki_moeglich": false,
+          "konten": [],
+          "planposten": null,
+          "uebersicht": {
+            "aenderung": null,
+            "anbieter": "Zeitungsverlag Beispiel",
+            "betrag": {
+              "cent": -1499,
+              "negativ": true,
+              "text": "−14,99 €"
+            },
+            "doppelt": null,
+            "gruppe": "Abos, Telefon und Mitgliedschaften",
+            "hinweis": null,
+            "ki_hinweis": "Hinweis der KI (allgemein, bitte im Vertrag prüfen): Zeitungsabos haben oft eine Mindestlaufzeit; danach meist monatlich kündbar.",
+            "konto": "Girokonto Tom",
+            "naechste": "20.12.2026",
+            "rhythmus": "monatlich",
+            "sicherheit": "Vertrag: sehr wahrscheinlich",
+            "sicherheit_quelle": "von der KI eingeordnet",
+            "sicherheit_ton": "gut",
+            "titel": "Digitalabo Zeitung",
+            "von_ki": true,
+            "zahlungen": "3 Zahlungen · zuletzt 20.11.2026"
+          },
+          "umbuchung": null,
+          "vertrag": {
+            "anbieter": "Zeitungsverlag Beispiel",
+            "anbieter_anschrift": "",
+            "art": "abo",
+            "bindung_bis": "",
+            "bindung_fundstelle": "",
+            "darlehen": "",
+            "dokumente": [],
+            "erste_faelligkeit": "20.09.2026",
+            "gebuehr": "",
+            "gegen_iban": "",
+            "glaeubiger_id": "",
+            "id": null,
+            "kondition_ab": "",
+            "konto_id": 2,
+            "kuendigung_fundstelle": "",
+            "kuendigungsfrist_einheit": "monate",
+            "kuendigungsfrist_zahl": "",
+            "laufzeit_bis": "",
+            "letzte_faelligkeit": "",
+            "mandatsreferenz": "ZV-77",
+            "name": "Digitalabo Zeitung",
+            "notiz": "",
+            "plan": "neu",
+            "planposten_id": null,
+            "rate": "14,99",
+            "referenz": "",
+            "rhythmus": "monatlich",
+            "schlussrate": "",
+            "suchtext": "",
+            "verlaengerung_monate": "",
+            "zins": ""
+          }
+        },
+        "18:vertrag": {
+          "art": "vertrag",
+          "aufgabe_id": 18,
+          "besitz": null,
+          "buchungen": [
+            {
+              "betrag": {
+                "cent": -1200,
+                "negativ": true,
+                "text": "−12,00 €"
+              },
+              "datum": "27.11.2026",
+              "text": "Kanuclub Beispiel e.V. · Mitgliedsbeitrag",
+              "umsatz_id": 108
+            },
+            {
+              "betrag": {
+                "cent": -1200,
+                "negativ": true,
+                "text": "−12,00 €"
+              },
+              "datum": "28.10.2026",
+              "text": "Kanuclub Beispiel e.V. · Mitgliedsbeitrag",
+              "umsatz_id": 107
+            }
+          ],
+          "hinweis": "Vorausgefüllt aus 2 Buchungen. Bitte prüfen und ergänzen, z. B. Laufzeit und Kündigungsfrist aus dem Vertrag.",
+          "ki": "Von der KI ergänzt: Art „Abo“, Anbieter „Kanuclub Beispiel e.V.“, Name „Vereinsmitgliedschaft“ – bitte prüfen.",
+          "ki_moeglich": false,
+          "konten": [],
+          "planposten": null,
+          "uebersicht": {
+            "aenderung": null,
+            "anbieter": "Kanuclub Beispiel e.V.",
+            "betrag": {
+              "cent": -1200,
+              "negativ": true,
+              "text": "−12,00 €"
+            },
+            "doppelt": "Gleiche Gegenpartei auch von Girokonto Tom (3 Zahlungen, zuletzt 12,00 € am 03.11.2026) – als ein Vorschlag zusammengefasst.",
+            "gruppe": "Abos, Telefon und Mitgliedschaften",
+            "hinweis": null,
+            "ki_hinweis": "Hinweis der KI (allgemein, bitte im Vertrag prüfen): Austritt laut Satzung, oft zum Jahresende.",
+            "konto": "Girokonto Lena",
+            "naechste": "27.12.2026",
+            "rhythmus": "monatlich",
+            "sicherheit": "Vertrag: wahrscheinlich",
+            "sicherheit_quelle": "von der KI eingeordnet",
+            "sicherheit_ton": "info",
+            "titel": "Vereinsmitgliedschaft",
+            "von_ki": true,
+            "zahlungen": "2 Zahlungen · zuletzt 27.11.2026"
+          },
+          "umbuchung": null,
+          "vertrag": {
+            "anbieter": "Kanuclub Beispiel e.V.",
+            "anbieter_anschrift": "",
+            "art": "abo",
+            "bindung_bis": "",
+            "bindung_fundstelle": "",
+            "darlehen": "",
+            "dokumente": [],
+            "erste_faelligkeit": "28.10.2026",
+            "gebuehr": "",
+            "gegen_iban": "",
+            "glaeubiger_id": "",
+            "id": null,
+            "kondition_ab": "",
+            "konto_id": 3,
+            "kuendigung_fundstelle": "",
+            "kuendigungsfrist_einheit": "monate",
+            "kuendigungsfrist_zahl": "",
+            "laufzeit_bis": "",
+            "letzte_faelligkeit": "",
+            "mandatsreferenz": "",
+            "name": "Vereinsmitgliedschaft",
+            "notiz": "",
+            "plan": "neu",
+            "planposten_id": null,
+            "rate": "12,00",
+            "referenz": "",
+            "rhythmus": "monatlich",
+            "schlussrate": "",
+            "suchtext": "",
+            "verlaengerung_monate": "",
+            "zins": ""
+          }
+        },
+        "19:vertrag": {
+          "art": "vertrag",
+          "aufgabe_id": 19,
+          "besitz": null,
+          "buchungen": [
+            {
+              "betrag": {
+                "cent": -1099,
+                "negativ": true,
+                "text": "−10,99 €"
+              },
+              "datum": "09.11.2026",
+              "text": "PayPal Europe S.a.r.l. et Cie S.C.A · Musikdienst Beispiel Abo",
+              "umsatz_id": 100
+            },
+            {
+              "betrag": {
+                "cent": -1099,
+                "negativ": true,
+                "text": "−10,99 €"
+              },
+              "datum": "08.10.2026",
+              "text": "PayPal Europe S.a.r.l. et Cie S.C.A · Musikdienst Beispiel Abo",
+              "umsatz_id": 99
+            },
+            {
+              "betrag": {
+                "cent": -1099,
+                "negativ": true,
+                "text": "−10,99 €"
+              },
+              "datum": "08.09.2026",
+              "text": "PayPal Europe S.a.r.l. et Cie S.C.A · Musikdienst Beispiel Abo",
+              "umsatz_id": 98
+            }
+          ],
+          "hinweis": "Vorausgefüllt aus 3 Buchungen. Bitte prüfen und ergänzen, z. B. Laufzeit und Kündigungsfrist aus dem Vertrag.",
+          "ki": "Von der KI ergänzt: Art „Abo“, Anbieter „Musikdienst Beispiel“, Name „Musik-Abo“ – bitte prüfen.",
+          "ki_moeglich": false,
+          "konten": [],
+          "planposten": null,
+          "uebersicht": {
+            "aenderung": null,
+            "anbieter": "Musikdienst Beispiel",
+            "betrag": {
+              "cent": -1099,
+              "negativ": true,
+              "text": "−10,99 €"
+            },
+            "doppelt": null,
+            "gruppe": "Abos, Telefon und Mitgliedschaften",
+            "hinweis": "Bezahlt über PayPal; der eigentliche Anbieter steht meist im Verwendungszweck.",
+            "ki_hinweis": "Hinweis der KI (allgemein, bitte im Vertrag prüfen): Musik-Abos sind meist monatlich kündbar.",
+            "konto": "Girokonto Lena",
+            "naechste": "09.12.2026",
+            "rhythmus": "monatlich",
+            "sicherheit": "Vertrag: sehr wahrscheinlich",
+            "sicherheit_quelle": "von der KI eingeordnet",
+            "sicherheit_ton": "gut",
+            "titel": "Musik-Abo",
+            "von_ki": true,
+            "zahlungen": "3 Zahlungen · zuletzt 09.11.2026"
+          },
+          "umbuchung": null,
+          "vertrag": {
+            "anbieter": "Musikdienst Beispiel",
+            "anbieter_anschrift": "",
+            "art": "abo",
+            "bindung_bis": "",
+            "bindung_fundstelle": "",
+            "darlehen": "",
+            "dokumente": [],
+            "erste_faelligkeit": "08.09.2026",
+            "gebuehr": "",
+            "gegen_iban": "",
+            "glaeubiger_id": "",
+            "id": null,
+            "kondition_ab": "",
+            "konto_id": 3,
+            "kuendigung_fundstelle": "",
+            "kuendigungsfrist_einheit": "monate",
+            "kuendigungsfrist_zahl": "",
+            "laufzeit_bis": "",
+            "letzte_faelligkeit": "",
+            "mandatsreferenz": "PP-LENA",
+            "name": "Musik-Abo",
+            "notiz": "",
+            "plan": "neu",
+            "planposten_id": null,
+            "rate": "10,99",
+            "referenz": "",
+            "rhythmus": "monatlich",
+            "schlussrate": "",
+            "suchtext": "",
+            "verlaengerung_monate": "",
+            "zins": ""
+          }
+        }
+      }
+    },
+    "vorschlaege_vorlagen": {
+      "12:vertrag": {
+        "art": "vertrag",
+        "aufgabe_id": 12,
+        "besitz": null,
+        "buchungen": [
+          {
+            "betrag": {
+              "cent": -124000,
+              "negativ": true,
+              "text": "−1.240,00 €"
+            },
+            "datum": "01.11.2026",
+            "text": "Hausverwaltung Beispiel · Miete 11/2026",
+            "umsatz_id": 46
+          },
+          {
+            "betrag": {
+              "cent": -124000,
+              "negativ": true,
+              "text": "−1.240,00 €"
+            },
+            "datum": "01.10.2026",
+            "text": "Hausverwaltung Beispiel · Miete 10/2026",
+            "umsatz_id": 3
+          },
+          {
+            "betrag": {
+              "cent": -112000,
+              "negativ": true,
+              "text": "−1.120,00 €"
+            },
+            "datum": "01.09.2026",
+            "text": "Hausverwaltung Beispiel · Miete 09/2026",
+            "umsatz_id": 92
+          },
+          {
+            "betrag": {
+              "cent": -112000,
+              "negativ": true,
+              "text": "−1.120,00 €"
+            },
+            "datum": "01.08.2026",
+            "text": "Hausverwaltung Beispiel · Miete 08/2026",
+            "umsatz_id": 91
+          }
+        ],
+        "hinweis": "Vorausgefüllt aus 4 Buchungen. Der Betrag hat sich geändert: Beim Speichern gilt der frühere Betrag bis zur Änderung, danach der neue. Bitte prüfen und ergänzen, z. B. Laufzeit und Kündigungsfrist aus dem Vertrag.",
+        "ki": null,
+        "ki_moeglich": true,
+        "konten": [],
+        "planposten": null,
+        "uebersicht": {
+          "aenderung": "Zuletzt 1.240,00 €, vorher 1.120,00 € – Erhöhung ab 10/2026?",
+          "anbieter": "Hausverwaltung Beispiel",
+          "betrag": {
+            "cent": -124000,
+            "negativ": true,
+            "text": "−1.240,00 €"
+          },
+          "doppelt": null,
+          "gruppe": "Wohnen und Energie",
+          "hinweis": null,
+          "ki_hinweis": null,
+          "konto": "Gemeinschaftskonto",
+          "naechste": "01.12.2026",
+          "rhythmus": "monatlich",
+          "sicherheit": "Vertrag: sehr wahrscheinlich",
+          "sicherheit_quelle": "nach festen Regeln",
+          "sicherheit_ton": "gut",
+          "titel": "Miete",
+          "von_ki": false,
+          "zahlungen": "4 Zahlungen · zuletzt 01.11.2026"
+        },
+        "umbuchung": null,
+        "vertrag": {
+          "anbieter": "Hausverwaltung Beispiel",
+          "anbieter_anschrift": "",
+          "art": "sonstiges",
+          "bindung_bis": "",
+          "bindung_fundstelle": "",
+          "darlehen": "",
+          "dokumente": [],
+          "erste_faelligkeit": "01.08.2026",
+          "gebuehr": "",
+          "gegen_iban": "",
+          "glaeubiger_id": "",
+          "id": null,
+          "kondition_ab": "",
+          "konto_id": 1,
+          "kuendigung_fundstelle": "",
+          "kuendigungsfrist_einheit": "monate",
+          "kuendigungsfrist_zahl": "",
+          "laufzeit_bis": "",
+          "letzte_faelligkeit": "",
+          "mandatsreferenz": "",
+          "name": "Miete",
+          "notiz": "",
+          "plan": "vorhanden",
+          "planposten_id": 4,
+          "rate": "1.240,00",
+          "referenz": "",
+          "rhythmus": "monatlich",
+          "schlussrate": "",
+          "suchtext": "",
+          "verlaengerung_monate": "",
+          "zins": ""
+        }
+      },
+      "13:vertrag": {
+        "art": "vertrag",
+        "aufgabe_id": 13,
+        "besitz": null,
+        "buchungen": [
+          {
+            "betrag": {
+              "cent": -9600,
+              "negativ": true,
+              "text": "−96,00 €"
+            },
+            "datum": "21.11.2026",
+            "text": "Stadtwerke · Abschlag Strom 11/2026",
+            "umsatz_id": 54
+          },
+          {
+            "betrag": {
+              "cent": -9600,
+              "negativ": true,
+              "text": "−96,00 €"
+            },
+            "datum": "21.10.2026",
+            "text": "Stadtwerke · Abschlag Strom 10/2026",
+            "umsatz_id": 12
+          }
+        ],
+        "hinweis": "Vorausgefüllt aus 2 Buchungen. Bitte prüfen und ergänzen, z. B. Laufzeit und Kündigungsfrist aus dem Vertrag.",
+        "ki": null,
+        "ki_moeglich": true,
+        "konten": [],
+        "planposten": null,
+        "uebersicht": {
+          "aenderung": null,
+          "anbieter": "Stadtwerke",
+          "betrag": {
+            "cent": -9600,
+            "negativ": true,
+            "text": "−96,00 €"
+          },
+          "doppelt": null,
+          "gruppe": "Wohnen und Energie",
+          "hinweis": null,
+          "ki_hinweis": null,
+          "konto": "Gemeinschaftskonto",
+          "naechste": "21.12.2026",
+          "rhythmus": "monatlich",
+          "sicherheit": "Vertrag: wahrscheinlich",
+          "sicherheit_quelle": "nach festen Regeln",
+          "sicherheit_ton": "info",
+          "titel": "Strom",
+          "von_ki": false,
+          "zahlungen": "2 Zahlungen · zuletzt 21.11.2026"
+        },
+        "umbuchung": null,
+        "vertrag": {
+          "anbieter": "Stadtwerke",
+          "anbieter_anschrift": "",
+          "art": "sonstiges",
+          "bindung_bis": "",
+          "bindung_fundstelle": "",
+          "darlehen": "",
+          "dokumente": [],
+          "erste_faelligkeit": "21.10.2026",
+          "gebuehr": "",
+          "gegen_iban": "",
+          "glaeubiger_id": "",
+          "id": null,
+          "kondition_ab": "",
+          "konto_id": 1,
+          "kuendigung_fundstelle": "",
+          "kuendigungsfrist_einheit": "monate",
+          "kuendigungsfrist_zahl": "",
+          "laufzeit_bis": "",
+          "letzte_faelligkeit": "",
+          "mandatsreferenz": "",
+          "name": "Strom",
+          "notiz": "",
+          "plan": "vorhanden",
+          "planposten_id": 6,
+          "rate": "96,00",
+          "referenz": "",
+          "rhythmus": "monatlich",
+          "schlussrate": "",
+          "suchtext": "",
+          "verlaengerung_monate": "",
+          "zins": ""
+        }
+      },
+      "14:umbuchung": {
+        "art": "umbuchung",
+        "aufgabe_id": 14,
+        "besitz": null,
+        "buchungen": [
+          {
+            "betrag": {
+              "cent": 5000,
+              "negativ": false,
+              "text": "50,00 €"
+            },
+            "datum": "17.11.2026",
+            "text": "Lena Beispiel · Sparrate",
+            "umsatz_id": 90
+          },
+          {
+            "betrag": {
+              "cent": -5000,
+              "negativ": true,
+              "text": "−50,00 €"
+            },
+            "datum": "16.11.2026",
+            "text": "Openbank Tagesgeld · Sparrate",
+            "umsatz_id": 89
+          },
+          {
+            "betrag": {
+              "cent": 5000,
+              "negativ": false,
+              "text": "50,00 €"
+            },
+            "datum": "16.10.2026",
+            "text": "Lena Beispiel · Sparrate",
+            "umsatz_id": 88
+          },
+          {
+            "betrag": {
+              "cent": -5000,
+              "negativ": true,
+              "text": "−50,00 €"
+            },
+            "datum": "15.10.2026",
+            "text": "Openbank Tagesgeld · Sparrate",
+            "umsatz_id": 87
+          }
+        ],
+        "hinweis": "Vorausgefüllt aus 2 Umbuchungen. Geplant erscheint sie in der Vorschau beider Konten; die bisherigen Umbuchungen erfüllen ihre Termine. Überwiesen wird nichts.",
+        "ki": null,
+        "ki_moeglich": false,
+        "konten": [
+          {
+            "id": 1,
+            "name": "Gemeinschaftskonto"
+          },
+          {
+            "id": 2,
+            "name": "Girokonto Tom"
+          },
+          {
+            "id": 3,
+            "name": "Girokonto Lena"
+          },
+          {
+            "id": 4,
+            "name": "Tagesgeld"
+          },
+          {
+            "id": 5,
+            "name": "Kreditkarte"
+          },
+          {
+            "id": 6,
+            "name": "Bargeld"
+          }
+        ],
+        "planposten": null,
+        "uebersicht": {
+          "aenderung": null,
+          "anbieter": "Sparrate",
+          "betrag": {
+            "cent": -5000,
+            "negativ": true,
+            "text": "−50,00 €"
+          },
+          "doppelt": null,
+          "gruppe": "Umbuchungen zwischen eigenen Konten",
+          "hinweis": null,
+          "ki_hinweis": null,
+          "konto": "Girokonto Lena",
+          "naechste": "16.12.2026",
+          "rhythmus": "monatlich",
+          "sicherheit": "Umbuchung: sicher erkannt",
+          "sicherheit_quelle": "nach festen Regeln",
+          "sicherheit_ton": "gut",
+          "titel": "Girokonto Lena → Tagesgeld",
+          "von_ki": false,
+          "zahlungen": "2 Umbuchungen · zuletzt 16.11.2026"
+        },
+        "umbuchung": {
+          "an_konto_id": 4,
+          "aufgabe_id": 14,
+          "ausserhalb": "",
+          "betrag": "50,00",
+          "naechster": "16.12.2026",
+          "name": "Sparrate",
+          "rhythmus": "monatlich",
+          "suchtext": "",
+          "umsaetze": [
+            87,
+            88,
+            89,
+            90
+          ],
+          "von_konto_id": 3
+        },
+        "vertrag": null
+      },
+      "15:vertrag": {
+        "art": "vertrag",
+        "aufgabe_id": 15,
+        "besitz": null,
+        "buchungen": [
+          {
+            "betrag": {
+              "cent": -28900,
+              "negativ": true,
+              "text": "−289,00 €"
+            },
+            "datum": "16.11.2026",
+            "text": "Autobank Beispiel · Darlehen 4711 Rate",
+            "umsatz_id": 97
+          },
+          {
+            "betrag": {
+              "cent": -28900,
+              "negativ": true,
+              "text": "−289,00 €"
+            },
+            "datum": "15.10.2026",
+            "text": "Autobank Beispiel · Darlehen 4711 Rate",
+            "umsatz_id": 96
+          },
+          {
+            "betrag": {
+              "cent": -28900,
+              "negativ": true,
+              "text": "−289,00 €"
+            },
+            "datum": "15.09.2026",
+            "text": "Autobank Beispiel · Darlehen 4711 Rate",
+            "umsatz_id": 95
+          }
+        ],
+        "hinweis": "Vorausgefüllt aus 3 Buchungen. Bitte prüfen und ergänzen, z. B. Laufzeit und Kündigungsfrist aus dem Vertrag.",
+        "ki": null,
+        "ki_moeglich": true,
+        "konten": [],
+        "planposten": null,
+        "uebersicht": {
+          "aenderung": null,
+          "anbieter": "",
+          "betrag": {
+            "cent": -28900,
+            "negativ": true,
+            "text": "−289,00 €"
+          },
+          "doppelt": null,
+          "gruppe": "Kredite und Finanzierungen",
+          "hinweis": null,
+          "ki_hinweis": null,
+          "konto": "Girokonto Tom",
+          "naechste": "16.12.2026",
+          "rhythmus": "monatlich",
+          "sicherheit": "Vertrag: sehr wahrscheinlich",
+          "sicherheit_quelle": "nach festen Regeln",
+          "sicherheit_ton": "gut",
+          "titel": "Autobank Beispiel",
+          "von_ki": false,
+          "zahlungen": "3 Zahlungen · zuletzt 16.11.2026"
+        },
+        "umbuchung": null,
+        "vertrag": {
+          "anbieter": "Autobank Beispiel",
+          "anbieter_anschrift": "",
+          "art": "kredit",
+          "bindung_bis": "",
+          "bindung_fundstelle": "",
+          "darlehen": "",
+          "dokumente": [],
+          "erste_faelligkeit": "15.09.2026",
+          "gebuehr": "",
+          "gegen_iban": "",
+          "glaeubiger_id": "",
+          "id": null,
+          "kondition_ab": "",
+          "konto_id": 2,
+          "kuendigung_fundstelle": "",
+          "kuendigungsfrist_einheit": "monate",
+          "kuendigungsfrist_zahl": "",
+          "laufzeit_bis": "",
+          "letzte_faelligkeit": "",
+          "mandatsreferenz": "AB-4711",
+          "name": "Autobank Beispiel",
+          "notiz": "",
+          "plan": "neu",
+          "planposten_id": null,
+          "rate": "289,00",
+          "referenz": "",
+          "rhythmus": "monatlich",
+          "schlussrate": "",
+          "suchtext": "",
+          "verlaengerung_monate": "",
+          "zins": ""
+        }
+      },
+      "16:vertrag": {
+        "art": "vertrag",
+        "aufgabe_id": 16,
+        "besitz": null,
+        "buchungen": [
+          {
+            "betrag": {
+              "cent": -6490,
+              "negativ": true,
+              "text": "−64,90 €"
+            },
+            "datum": "01.09.2026",
+            "text": "Haftpflichtkasse Beispiel VVaG · Beitrag Privathaftpflicht 2026/27",
+            "umsatz_id": 94
+          },
+          {
+            "betrag": {
+              "cent": -6490,
+              "negativ": true,
+              "text": "−64,90 €"
+            },
+            "datum": "01.09.2025",
+            "text": "Haftpflichtkasse Beispiel VVaG · Beitrag Privathaftpflicht 2025/26",
+            "umsatz_id": 93
+          }
+        ],
+        "hinweis": "Vorausgefüllt aus 2 Buchungen. Bitte prüfen und ergänzen, z. B. Laufzeit und Kündigungsfrist aus dem Vertrag.",
+        "ki": null,
+        "ki_moeglich": true,
+        "konten": [],
+        "planposten": null,
+        "uebersicht": {
+          "aenderung": null,
+          "anbieter": "",
+          "betrag": {
+            "cent": -6490,
+            "negativ": true,
+            "text": "−64,90 €"
+          },
+          "doppelt": null,
+          "gruppe": "Versicherungen",
+          "hinweis": null,
+          "ki_hinweis": null,
+          "konto": "Girokonto Tom",
+          "naechste": "01.09.2027",
+          "rhythmus": "jährlich",
+          "sicherheit": "Vertrag: sehr wahrscheinlich",
+          "sicherheit_quelle": "nach festen Regeln",
+          "sicherheit_ton": "gut",
+          "titel": "Haftpflichtkasse Beispiel VVaG",
+          "von_ki": false,
+          "zahlungen": "2 Zahlungen · zuletzt 01.09.2026"
+        },
+        "umbuchung": null,
+        "vertrag": {
+          "anbieter": "Haftpflichtkasse Beispiel VVaG",
+          "anbieter_anschrift": "",
+          "art": "versicherung",
+          "bindung_bis": "",
+          "bindung_fundstelle": "",
+          "darlehen": "",
+          "dokumente": [],
+          "erste_faelligkeit": "01.09.2025",
+          "gebuehr": "",
+          "gegen_iban": "",
+          "glaeubiger_id": "",
+          "id": null,
+          "kondition_ab": "",
+          "konto_id": 2,
+          "kuendigung_fundstelle": "",
+          "kuendigungsfrist_einheit": "monate",
+          "kuendigungsfrist_zahl": "",
+          "laufzeit_bis": "",
+          "letzte_faelligkeit": "",
+          "mandatsreferenz": "HK-301",
+          "name": "Haftpflichtkasse Beispiel VVaG",
+          "notiz": "",
+          "plan": "neu",
+          "planposten_id": null,
+          "rate": "64,90",
+          "referenz": "",
+          "rhythmus": "jaehrlich",
+          "schlussrate": "",
+          "suchtext": "",
+          "verlaengerung_monate": "",
+          "zins": ""
+        }
+      },
+      "17:vertrag": {
+        "art": "vertrag",
+        "aufgabe_id": 17,
+        "besitz": null,
+        "buchungen": [
+          {
+            "betrag": {
+              "cent": -1499,
+              "negativ": true,
+              "text": "−14,99 €"
+            },
+            "datum": "20.11.2026",
+            "text": "Zeitungsverlag Beispiel · Digitalabo",
+            "umsatz_id": 103
+          },
+          {
+            "betrag": {
+              "cent": -1499,
+              "negativ": true,
+              "text": "−14,99 €"
+            },
+            "datum": "20.10.2026",
+            "text": "Zeitungsverlag Beispiel · Digitalabo",
+            "umsatz_id": 102
+          },
+          {
+            "betrag": {
+              "cent": -1499,
+              "negativ": true,
+              "text": "−14,99 €"
+            },
+            "datum": "20.09.2026",
+            "text": "Zeitungsverlag Beispiel · Digitalabo",
+            "umsatz_id": 101
+          }
+        ],
+        "hinweis": "Vorausgefüllt aus 3 Buchungen. Bitte prüfen und ergänzen, z. B. Laufzeit und Kündigungsfrist aus dem Vertrag.",
+        "ki": null,
+        "ki_moeglich": true,
+        "konten": [],
+        "planposten": null,
+        "uebersicht": {
+          "aenderung": null,
+          "anbieter": "Zeitungsverlag Beispiel",
+          "betrag": {
+            "cent": -1499,
+            "negativ": true,
+            "text": "−14,99 €"
+          },
+          "doppelt": null,
+          "gruppe": "Abos, Telefon und Mitgliedschaften",
+          "hinweis": null,
+          "ki_hinweis": null,
+          "konto": "Girokonto Tom",
+          "naechste": "20.12.2026",
+          "rhythmus": "monatlich",
+          "sicherheit": "Vertrag: sehr wahrscheinlich",
+          "sicherheit_quelle": "nach festen Regeln",
+          "sicherheit_ton": "gut",
+          "titel": "Zeitung",
+          "von_ki": false,
+          "zahlungen": "3 Zahlungen · zuletzt 20.11.2026"
+        },
+        "umbuchung": null,
+        "vertrag": {
+          "anbieter": "Zeitungsverlag Beispiel",
+          "anbieter_anschrift": "",
+          "art": "abo",
+          "bindung_bis": "",
+          "bindung_fundstelle": "",
+          "darlehen": "",
+          "dokumente": [],
+          "erste_faelligkeit": "20.09.2026",
+          "gebuehr": "",
+          "gegen_iban": "",
+          "glaeubiger_id": "",
+          "id": null,
+          "kondition_ab": "",
+          "konto_id": 2,
+          "kuendigung_fundstelle": "",
+          "kuendigungsfrist_einheit": "monate",
+          "kuendigungsfrist_zahl": "",
+          "laufzeit_bis": "",
+          "letzte_faelligkeit": "",
+          "mandatsreferenz": "ZV-77",
+          "name": "Zeitung",
+          "notiz": "",
+          "plan": "neu",
+          "planposten_id": null,
+          "rate": "14,99",
+          "referenz": "",
+          "rhythmus": "monatlich",
+          "schlussrate": "",
+          "suchtext": "",
+          "verlaengerung_monate": "",
+          "zins": ""
+        }
+      },
+      "18:vertrag": {
+        "art": "vertrag",
+        "aufgabe_id": 18,
+        "besitz": null,
+        "buchungen": [
+          {
+            "betrag": {
+              "cent": -1200,
+              "negativ": true,
+              "text": "−12,00 €"
+            },
+            "datum": "27.11.2026",
+            "text": "Kanuclub Beispiel e.V. · Mitgliedsbeitrag",
+            "umsatz_id": 108
+          },
+          {
+            "betrag": {
+              "cent": -1200,
+              "negativ": true,
+              "text": "−12,00 €"
+            },
+            "datum": "28.10.2026",
+            "text": "Kanuclub Beispiel e.V. · Mitgliedsbeitrag",
+            "umsatz_id": 107
+          }
+        ],
+        "hinweis": "Vorausgefüllt aus 2 Buchungen. Bitte prüfen und ergänzen, z. B. Laufzeit und Kündigungsfrist aus dem Vertrag.",
+        "ki": null,
+        "ki_moeglich": true,
+        "konten": [],
+        "planposten": null,
+        "uebersicht": {
+          "aenderung": null,
+          "anbieter": "",
+          "betrag": {
+            "cent": -1200,
+            "negativ": true,
+            "text": "−12,00 €"
+          },
+          "doppelt": "Gleiche Gegenpartei auch von Girokonto Tom (3 Zahlungen, zuletzt 12,00 € am 03.11.2026) – als ein Vorschlag zusammengefasst.",
+          "gruppe": "Abos, Telefon und Mitgliedschaften",
+          "hinweis": null,
+          "ki_hinweis": null,
+          "konto": "Girokonto Lena",
+          "naechste": "27.12.2026",
+          "rhythmus": "monatlich",
+          "sicherheit": "Vertrag: wahrscheinlich",
+          "sicherheit_quelle": "nach festen Regeln",
+          "sicherheit_ton": "info",
+          "titel": "Kanuclub Beispiel e.V.",
+          "von_ki": false,
+          "zahlungen": "2 Zahlungen · zuletzt 27.11.2026"
+        },
+        "umbuchung": null,
+        "vertrag": {
+          "anbieter": "Kanuclub Beispiel e.V.",
+          "anbieter_anschrift": "",
+          "art": "abo",
+          "bindung_bis": "",
+          "bindung_fundstelle": "",
+          "darlehen": "",
+          "dokumente": [],
+          "erste_faelligkeit": "28.10.2026",
+          "gebuehr": "",
+          "gegen_iban": "",
+          "glaeubiger_id": "",
+          "id": null,
+          "kondition_ab": "",
+          "konto_id": 3,
+          "kuendigung_fundstelle": "",
+          "kuendigungsfrist_einheit": "monate",
+          "kuendigungsfrist_zahl": "",
+          "laufzeit_bis": "",
+          "letzte_faelligkeit": "",
+          "mandatsreferenz": "",
+          "name": "Kanuclub Beispiel e.V.",
+          "notiz": "",
+          "plan": "neu",
+          "planposten_id": null,
+          "rate": "12,00",
+          "referenz": "",
+          "rhythmus": "monatlich",
+          "schlussrate": "",
+          "suchtext": "",
+          "verlaengerung_monate": "",
+          "zins": ""
+        }
+      },
+      "19:vertrag": {
+        "art": "vertrag",
+        "aufgabe_id": 19,
+        "besitz": null,
+        "buchungen": [
+          {
+            "betrag": {
+              "cent": -1099,
+              "negativ": true,
+              "text": "−10,99 €"
+            },
+            "datum": "09.11.2026",
+            "text": "PayPal Europe S.a.r.l. et Cie S.C.A · Musikdienst Beispiel Abo",
+            "umsatz_id": 100
+          },
+          {
+            "betrag": {
+              "cent": -1099,
+              "negativ": true,
+              "text": "−10,99 €"
+            },
+            "datum": "08.10.2026",
+            "text": "PayPal Europe S.a.r.l. et Cie S.C.A · Musikdienst Beispiel Abo",
+            "umsatz_id": 99
+          },
+          {
+            "betrag": {
+              "cent": -1099,
+              "negativ": true,
+              "text": "−10,99 €"
+            },
+            "datum": "08.09.2026",
+            "text": "PayPal Europe S.a.r.l. et Cie S.C.A · Musikdienst Beispiel Abo",
+            "umsatz_id": 98
+          }
+        ],
+        "hinweis": "Vorausgefüllt aus 3 Buchungen. Bitte prüfen und ergänzen, z. B. Laufzeit und Kündigungsfrist aus dem Vertrag.",
+        "ki": null,
+        "ki_moeglich": true,
+        "konten": [],
+        "planposten": null,
+        "uebersicht": {
+          "aenderung": null,
+          "anbieter": "",
+          "betrag": {
+            "cent": -1099,
+            "negativ": true,
+            "text": "−10,99 €"
+          },
+          "doppelt": null,
+          "gruppe": "Abos, Telefon und Mitgliedschaften",
+          "hinweis": "Bezahlt über PayPal; der eigentliche Anbieter steht meist im Verwendungszweck.",
+          "ki_hinweis": null,
+          "konto": "Girokonto Lena",
+          "naechste": "09.12.2026",
+          "rhythmus": "monatlich",
+          "sicherheit": "Vertrag: sehr wahrscheinlich",
+          "sicherheit_quelle": "nach festen Regeln",
+          "sicherheit_ton": "gut",
+          "titel": "PayPal Europe S.a.r.l. et Cie S.C.A",
+          "von_ki": false,
+          "zahlungen": "3 Zahlungen · zuletzt 09.11.2026"
+        },
+        "umbuchung": null,
+        "vertrag": {
+          "anbieter": "PayPal Europe S.a.r.l. et Cie S.C.A",
+          "anbieter_anschrift": "",
+          "art": "abo",
+          "bindung_bis": "",
+          "bindung_fundstelle": "",
+          "darlehen": "",
+          "dokumente": [],
+          "erste_faelligkeit": "08.09.2026",
+          "gebuehr": "",
+          "gegen_iban": "",
+          "glaeubiger_id": "",
+          "id": null,
+          "kondition_ab": "",
+          "konto_id": 3,
+          "kuendigung_fundstelle": "",
+          "kuendigungsfrist_einheit": "monate",
+          "kuendigungsfrist_zahl": "",
+          "laufzeit_bis": "",
+          "letzte_faelligkeit": "",
+          "mandatsreferenz": "PP-LENA",
+          "name": "PayPal Europe S.a.r.l. et Cie S.C.A",
+          "notiz": "",
+          "plan": "neu",
+          "planposten_id": null,
+          "rate": "10,99",
+          "referenz": "",
+          "rhythmus": "monatlich",
+          "schlussrate": "",
+          "suchtext": "",
+          "verlaengerung_monate": "",
+          "zins": ""
+        }
+      },
+      "20:vertrag": {
+        "art": "vertrag",
+        "aufgabe_id": 20,
+        "besitz": null,
+        "buchungen": [
+          {
+            "betrag": {
+              "cent": -1000,
+              "negativ": true,
+              "text": "−10,00 €"
+            },
+            "datum": "25.11.2026",
+            "text": "Spendenwerk Beispiel e.V. · Dauerspende",
+            "umsatz_id": 111
+          },
+          {
+            "betrag": {
+              "cent": -1000,
+              "negativ": true,
+              "text": "−10,00 €"
+            },
+            "datum": "25.10.2026",
+            "text": "Spendenwerk Beispiel e.V. · Dauerspende",
+            "umsatz_id": 110
+          },
+          {
+            "betrag": {
+              "cent": -1000,
+              "negativ": true,
+              "text": "−10,00 €"
+            },
+            "datum": "25.09.2026",
+            "text": "Spendenwerk Beispiel e.V. · Dauerspende",
+            "umsatz_id": 109
+          }
+        ],
+        "hinweis": "Vorausgefüllt aus 3 Buchungen. Bitte prüfen und ergänzen, z. B. Laufzeit und Kündigungsfrist aus dem Vertrag.",
+        "ki": null,
+        "ki_moeglich": true,
+        "konten": [],
+        "planposten": null,
+        "uebersicht": {
+          "aenderung": null,
+          "anbieter": "",
+          "betrag": {
+            "cent": -1000,
+            "negativ": true,
+            "text": "−10,00 €"
+          },
+          "doppelt": null,
+          "gruppe": "Sonstige Verträge",
+          "hinweis": null,
+          "ki_hinweis": null,
+          "konto": "Girokonto Lena",
+          "naechste": "25.12.2026",
+          "rhythmus": "monatlich",
+          "sicherheit": "Vertrag: sehr wahrscheinlich",
+          "sicherheit_quelle": "nach festen Regeln",
+          "sicherheit_ton": "gut",
+          "titel": "Spendenwerk Beispiel e.V.",
+          "von_ki": false,
+          "zahlungen": "3 Zahlungen · zuletzt 25.11.2026"
+        },
+        "umbuchung": null,
+        "vertrag": {
+          "anbieter": "Spendenwerk Beispiel e.V.",
+          "anbieter_anschrift": "",
+          "art": "sonstiges",
+          "bindung_bis": "",
+          "bindung_fundstelle": "",
+          "darlehen": "",
+          "dokumente": [],
+          "erste_faelligkeit": "25.09.2026",
+          "gebuehr": "",
+          "gegen_iban": "",
+          "glaeubiger_id": "",
+          "id": null,
+          "kondition_ab": "",
+          "konto_id": 3,
+          "kuendigung_fundstelle": "",
+          "kuendigungsfrist_einheit": "monate",
+          "kuendigungsfrist_zahl": "",
+          "laufzeit_bis": "",
+          "letzte_faelligkeit": "",
+          "mandatsreferenz": "SW-12",
+          "name": "Spendenwerk Beispiel e.V.",
+          "notiz": "",
+          "plan": "neu",
+          "planposten_id": null,
+          "rate": "10,00",
+          "referenz": "",
+          "rhythmus": "monatlich",
+          "schlussrate": "",
+          "suchtext": "",
+          "verlaengerung_monate": "",
+          "zins": ""
+        }
+      }
+    },
+    "zu_erledigen": {
+      "alle_zeigen": "Alle 18 zeigen",
+      "anzahl": 18,
+      "aufgaben": [
+        {
+          "antworten": [
+            {
+              "kennung": "umbuchung_vormerken",
+              "text": "Umbuchung vormerken"
+            },
+            {
+              "kennung": "anders_loesen",
+              "text": "Anders lösen"
+            }
+          ],
+          "art": "plan.engpass",
+          "etikett": "Engpass",
+          "faellig": "bis 01.12.",
+          "id": 5,
+          "sprung": {
+            "id": 2,
+            "reiter": "konten",
+            "seite": "geld",
+            "text": "Konto ansehen"
+          },
+          "text": "Kreditrate Auto 289,00 € (01.12.) und Kita 470,20 € (02.12.) treffen auf 612,40 € Guthaben. Vorschlag: 200,00 € von „Tagesgeld“ auf „Girokonto Tom“ umbuchen, spätestens Dienstag, 01.12.2026 – die Bank braucht einen Bankarbeitstag.",
+          "titel": "Girokonto Tom fällt am 02.12. auf −146,80 €",
+          "ton": "wichtig",
+          "ueberfaellig": false,
+          "von_selbst": false,
+          "wichtig": true
+        },
+        {
+          "antworten": [
+            {
+              "kennung": "ok",
+              "text": "Vertrag behalten"
+            },
+            {
+              "kennung": "schreiben",
+              "text": "Kündigung entwerfen"
+            }
+          ],
+          "art": "vertraege.frist",
+          "etikett": "Frist",
+          "faellig": "bis heute",
+          "id": 6,
+          "sprung": {
+            "id": 3,
+            "reiter": null,
+            "seite": "vertraege",
+            "text": "Vertrag ansehen"
+          },
+          "text": "Kündigung zum 31.12.2026 bis 30.11.2026 möglich, sonst läuft der Vertrag bis 31.12.2027 weiter. Den Entwurf einer Kündigung gibt es beim Vertrag im Bereich Verträge. Fundstelle: Versicherungsschein, Abschnitt „Vertragsdauer“.",
+          "titel": "Kündigung: Kfz-Versicherung",
+          "ton": "neutral",
+          "ueberfaellig": false,
+          "von_selbst": false,
+          "wichtig": false
+        },
+        {
+          "antworten": [
+            {
+              "kennung": "behalten",
+              "text": "Behalten"
+            },
+            {
+              "kennung": "zurueck",
+              "text": "Rückgabe vormerken"
+            }
+          ],
+          "art": "besitz.frist",
+          "etikett": "Frist",
+          "faellig": "bis 04.12.",
+          "id": 9,
+          "sprung": {
+            "id": 5,
+            "reiter": "gegenstaende",
+            "seite": "besitz",
+            "text": "Gegenstand ansehen"
+          },
+          "text": "Online gekauft, übergeben am 20.11.2026. Bis 04.12.2026 lässt es sich ohne Angabe von Gründen zurückgeben.",
+          "titel": "„Wasserkocher“ behalten? Rückgabe bis 04.12.",
+          "ton": "neutral",
+          "ueberfaellig": false,
+          "von_selbst": false,
+          "wichtig": false
+        },
+        {
+          "antworten": [
+            {
+              "kennung": "ok",
+              "text": "Ist in Ordnung"
+            },
+            {
+              "kennung": "schreiben",
+              "text": "Schreiben entwerfen"
+            }
+          ],
+          "art": "waechter.neue_lastschrift",
+          "etikett": "Neue Lastschrift",
+          "faellig": "bis 21.01.2027",
+          "id": 8,
+          "sprung": {
+            "id": 57,
+            "reiter": "buchungen",
+            "seite": "geld",
+            "text": "Buchung ansehen"
+          },
+          "text": "Am 26.11.2026 erstmals von Gemeinschaftskonto abgebucht (Mandat FIT-0815, Gläubiger-ID DE00ZZZ00000012345). Eine Lastschrift lässt sich acht Wochen lang bei der Bank zurückgeben – hier bis 21.01.2027.",
+          "titel": "Neue Lastschrift: Fitnessstudio Hafenkante 29,90 €",
+          "ton": "neutral",
+          "ueberfaellig": false,
+          "von_selbst": false,
+          "wichtig": false
+        },
+        {
+          "antworten": [
+            {
+              "kennung": "erhoben",
+              "text": "Einwand verschickt"
+            },
+            {
+              "kennung": "verzichtet",
+              "text": "Kein Einwand"
+            }
+          ],
+          "art": "nebenkosten.einwand",
+          "etikett": "Einwand",
+          "faellig": "bis 20.10.2027",
+          "id": 11,
+          "sprung": {
+            "id": 1,
+            "reiter": "nebenkosten",
+            "seite": "besitz",
+            "text": "Abrechnung ansehen"
+          },
+          "text": "Die Abrechnung von Musterwohnen GmbH enthält wohl Posten, die nicht umgelegt werden dürfen, oder Rechenfehler. Einwände sind bis 20.10.2027 möglich (12 Monate nach Zugang). Unter Besitz › Nebenkosten steht der Rechenweg und ein Entwurf für den Widerspruch – verschickt wird nichts.",
+          "titel": "Nebenkosten 2025: möglicher Einwand 370,00 € bis 20.10.2027",
+          "ton": "neutral",
+          "ueberfaellig": false,
+          "von_selbst": false,
+          "wichtig": false
+        },
+        {
+          "antworten": [],
+          "art": "kategorien.ohne_kategorie",
+          "etikett": "Ohne Kategorie",
+          "faellig": null,
+          "id": 1,
+          "sprung": {
+            "id": null,
+            "reiter": "buchungen",
+            "seite": "geld",
+            "text": "Buchungen zuordnen"
+          },
+          "text": "Unter Geld › Buchungen mit dem Filter „ohne Kategorie“ zuordnen.",
+          "titel": "1 Buchung ohne Kategorie",
+          "ton": "neutral",
+          "ueberfaellig": false,
+          "von_selbst": true,
+          "wichtig": false
+        },
+        {
+          "antworten": [
+            {
+              "kennung": "kontoauszug",
+              "text": "Kontoauszug"
+            },
+            {
+              "kennung": "kassenbon",
+              "text": "Kassenbon"
+            },
+            {
+              "kennung": "rechnung",
+              "text": "Rechnung"
+            },
+            {
+              "kennung": "garantieschein",
+              "text": "Garantieschein"
+            },
+            {
+              "kennung": "vertrag",
+              "text": "Vertrag oder Versicherung"
+            },
+            {
+              "kennung": "steuer",
+              "text": "Steuerbeleg oder Bescheinigung"
+            },
+            {
+              "kennung": "nebenkosten",
+              "text": "Nebenkostenabrechnung"
+            },
+            {
+              "kennung": "zaehler",
+              "text": "Foto eines Zählerstands"
+            },
+            {
+              "kennung": "sonstiges",
+              "text": "Sonstiges"
+            }
+          ],
+          "art": "eingang.dokumentart",
+          "etikett": "Rückfrage",
+          "faellig": null,
+          "id": 4,
+          "sprung": {
+            "id": 3,
+            "reiter": null,
+            "seite": "eingang",
+            "text": "Dokument ansehen"
+          },
+          "text": "Was für ein Dokument ist das? Nach der Antwort wird es passend abgelegt.",
+          "titel": "Was ist das? Rechnung Druckerei Nordlicht.pdf",
+          "ton": "info",
+          "ueberfaellig": false,
+          "von_selbst": false,
+          "wichtig": false
+        },
+        {
+          "antworten": [
+            {
+              "kennung": "ok",
+              "text": "Ist in Ordnung"
+            },
+            {
+              "kennung": "schreiben",
+              "text": "Schreiben entwerfen"
+            }
+          ],
+          "art": "waechter.preis",
+          "etikett": "Preiserhöhung",
+          "faellig": null,
+          "id": 7,
+          "sprung": {
+            "id": 68,
+            "reiter": "buchungen",
+            "seite": "geld",
+            "text": "Buchung ansehen"
+          },
+          "text": "44,99 € statt 39,99 € seit 25.11.2026: +5,00 € je Monat, +60,00 € im Jahr. Bei einer Preiserhöhung gibt es oft ein Sonderkündigungsrecht – bitte prüfen.",
+          "titel": "Preiserhöhung: Mobilfunk Anbieter",
+          "ton": "neutral",
+          "ueberfaellig": false,
+          "von_selbst": false,
+          "wichtig": false
+        },
+        {
+          "antworten": [
+            {
+              "kennung": "ok",
+              "text": "Ist in Ordnung"
+            }
+          ],
+          "art": "erfassen.auszug_fehlt",
+          "etikett": "Nachweis fehlt",
+          "faellig": null,
+          "id": 10,
+          "sprung": {
+            "id": null,
+            "reiter": null,
+            "seite": "eingang",
+            "text": "Zum Eingang"
+          },
+          "text": "Letzter Nachweis bis 31.10.2026, seit 30 Tagen kein Kontoauszug. Bis dahin bleibt der Stand vorläufig.",
+          "titel": "Kontoauszug für Girokonto Lena fehlt",
+          "ton": "neutral",
+          "ueberfaellig": false,
+          "von_selbst": false,
+          "wichtig": false
+        },
+        {
+          "antworten": [
+            {
+              "kennung": "formular:vertrag",
+              "text": "Vertrag anlegen …"
+            },
+            {
+              "kennung": "nein",
+              "text": "Nein, kein Vertrag"
+            }
+          ],
+          "art": "vorschlaege.vertrag",
+          "etikett": "Vertrag?",
+          "faellig": null,
+          "id": 12,
+          "sprung": {
+            "id": 46,
+            "reiter": "buchungen",
+            "seite": "geld",
+            "text": "Buchung ansehen"
+          },
+          "text": "4 Zahlungen jeden Monat, zuletzt 1.240,00 € am 01.11.2026 von Gemeinschaftskonto. Zuletzt 1.240,00 €, vorher 1.120,00 € – Erhöhung ab 10/2026? Kategorie: Wohnen › Miete. Geht es so weiter, kommt die nächste am 01.12.2026.",
+          "titel": "Vertrag mit „Hausverwaltung Beispiel“?",
+          "ton": "info",
+          "ueberfaellig": false,
+          "von_selbst": false,
+          "wichtig": false
+        },
+        {
+          "antworten": [
+            {
+              "kennung": "formular:vertrag",
+              "text": "Vertrag anlegen …"
+            },
+            {
+              "kennung": "nein",
+              "text": "Nein, kein Vertrag"
+            }
+          ],
+          "art": "vorschlaege.vertrag",
+          "etikett": "Vertrag?",
+          "faellig": null,
+          "id": 13,
+          "sprung": {
+            "id": 54,
+            "reiter": "buchungen",
+            "seite": "geld",
+            "text": "Buchung ansehen"
+          },
+          "text": "2 Zahlungen jeden Monat, zuletzt 96,00 € am 21.11.2026 von Gemeinschaftskonto. Kategorie: Energie › Strom. Geht es so weiter, kommt die nächste am 21.12.2026.",
+          "titel": "Vertrag mit „Stadtwerke“?",
+          "ton": "info",
+          "ueberfaellig": false,
+          "von_selbst": false,
+          "wichtig": false
+        },
+        {
+          "antworten": [
+            {
+              "kennung": "formular:umbuchung",
+              "text": "Als regelmäßige Umbuchung planen …"
+            },
+            {
+              "kennung": "nein",
+              "text": "Nein, nicht planen"
+            }
+          ],
+          "art": "vorschlaege.umbuchung",
+          "etikett": "Umbuchung?",
+          "faellig": null,
+          "id": 14,
+          "sprung": {
+            "id": 90,
+            "reiter": "buchungen",
+            "seite": "geld",
+            "text": "Buchung ansehen"
+          },
+          "text": "2 Umbuchungen jeden Monat, zuletzt 50,00 € am 16.11.2026 („Sparrate“). Noch nicht im Plan – die Vorschau beider Konten kennt sie erst, wenn sie geplant ist. Geht es so weiter, kommt die nächste am 16.12.2026.",
+          "titel": "Regelmäßige Umbuchung Girokonto Lena → Tagesgeld – planen?",
+          "ton": "info",
+          "ueberfaellig": false,
+          "von_selbst": false,
+          "wichtig": false
+        },
+        {
+          "antworten": [
+            {
+              "kennung": "formular:vertrag",
+              "text": "Vertrag anlegen …"
+            },
+            {
+              "kennung": "formular:planposten",
+              "text": "Nur als Planposten …"
+            },
+            {
+              "kennung": "nein",
+              "text": "Nein, kein Vertrag"
+            }
+          ],
+          "art": "vorschlaege.vertrag",
+          "etikett": "Vertrag?",
+          "faellig": null,
+          "id": 15,
+          "sprung": {
+            "id": 97,
+            "reiter": "buchungen",
+            "seite": "geld",
+            "text": "Buchung ansehen"
+          },
+          "text": "3 Zahlungen jeden Monat, zuletzt 289,00 € am 16.11.2026 von Girokonto Tom. Lastschrift mit Mandat AB-4711. Geht es so weiter, kommt die nächste am 16.12.2026.",
+          "titel": "Vertrag mit „Autobank Beispiel“?",
+          "ton": "info",
+          "ueberfaellig": false,
+          "von_selbst": false,
+          "wichtig": false
+        },
+        {
+          "antworten": [
+            {
+              "kennung": "formular:vertrag",
+              "text": "Vertrag anlegen …"
+            },
+            {
+              "kennung": "formular:planposten",
+              "text": "Nur als Planposten …"
+            },
+            {
+              "kennung": "nein",
+              "text": "Nein, kein Vertrag"
+            }
+          ],
+          "art": "vorschlaege.vertrag",
+          "etikett": "Vertrag?",
+          "faellig": null,
+          "id": 16,
+          "sprung": {
+            "id": 94,
+            "reiter": "buchungen",
+            "seite": "geld",
+            "text": "Buchung ansehen"
+          },
+          "text": "2 Zahlungen einmal im Jahr, zuletzt 64,90 € am 01.09.2026 von Girokonto Tom. Lastschrift mit Mandat HK-301. Kategorie: Versicherungen › Haftpflicht und Hausrat. Geht es so weiter, kommt die nächste am 01.09.2027.",
+          "titel": "Vertrag mit „Haftpflichtkasse Beispiel VVaG“?",
+          "ton": "info",
+          "ueberfaellig": false,
+          "von_selbst": false,
+          "wichtig": false
+        },
+        {
+          "antworten": [
+            {
+              "kennung": "formular:vertrag",
+              "text": "Vertrag anlegen …"
+            },
+            {
+              "kennung": "formular:planposten",
+              "text": "Nur als Planposten …"
+            },
+            {
+              "kennung": "nein",
+              "text": "Nein, kein Vertrag"
+            }
+          ],
+          "art": "vorschlaege.vertrag",
+          "etikett": "Vertrag?",
+          "faellig": null,
+          "id": 17,
+          "sprung": {
+            "id": 103,
+            "reiter": "buchungen",
+            "seite": "geld",
+            "text": "Buchung ansehen"
+          },
+          "text": "3 Zahlungen jeden Monat, zuletzt 14,99 € am 20.11.2026 von Girokonto Tom. Lastschrift mit Mandat ZV-77. Kategorie: Abos › Zeitung. Geht es so weiter, kommt die nächste am 20.12.2026.",
+          "titel": "Vertrag mit „Zeitungsverlag Beispiel“?",
+          "ton": "info",
+          "ueberfaellig": false,
+          "von_selbst": false,
+          "wichtig": false
+        },
+        {
+          "antworten": [
+            {
+              "kennung": "formular:vertrag",
+              "text": "Vertrag anlegen …"
+            },
+            {
+              "kennung": "formular:planposten",
+              "text": "Nur als Planposten …"
+            },
+            {
+              "kennung": "nein",
+              "text": "Nein, kein Vertrag"
+            }
+          ],
+          "art": "vorschlaege.vertrag",
+          "etikett": "Vertrag?",
+          "faellig": null,
+          "id": 18,
+          "sprung": {
+            "id": 108,
+            "reiter": "buchungen",
+            "seite": "geld",
+            "text": "Buchung ansehen"
+          },
+          "text": "2 Zahlungen jeden Monat, zuletzt 12,00 € am 27.11.2026 von Girokonto Lena. Kategorie: Abos › Mitgliedschaften. Geht es so weiter, kommt die nächste am 27.12.2026. Gleiche Gegenpartei auch von Girokonto Tom (3 Zahlungen, zuletzt 12,00 € am 03.11.2026) – als ein Vorschlag zusammengefasst.",
+          "titel": "Vertrag mit „Kanuclub Beispiel e.V.“?",
+          "ton": "info",
+          "ueberfaellig": false,
+          "von_selbst": false,
+          "wichtig": false
+        },
+        {
+          "antworten": [
+            {
+              "kennung": "formular:vertrag",
+              "text": "Vertrag anlegen …"
+            },
+            {
+              "kennung": "formular:planposten",
+              "text": "Nur als Planposten …"
+            },
+            {
+              "kennung": "nein",
+              "text": "Nein, kein Vertrag"
+            }
+          ],
+          "art": "vorschlaege.vertrag",
+          "etikett": "Vertrag?",
+          "faellig": null,
+          "id": 19,
+          "sprung": {
+            "id": 100,
+            "reiter": "buchungen",
+            "seite": "geld",
+            "text": "Buchung ansehen"
+          },
+          "text": "3 Zahlungen jeden Monat, zuletzt 10,99 € am 09.11.2026 von Girokonto Lena. Lastschrift mit Mandat PP-LENA. Geht es so weiter, kommt die nächste am 09.12.2026.",
+          "titel": "Vertrag mit „PayPal Europe S.a.r.l. et Cie S.C.A“?",
+          "ton": "info",
+          "ueberfaellig": false,
+          "von_selbst": false,
+          "wichtig": false
+        },
+        {
+          "antworten": [
+            {
+              "kennung": "formular:vertrag",
+              "text": "Vertrag anlegen …"
+            },
+            {
+              "kennung": "formular:planposten",
+              "text": "Nur als Planposten …"
+            },
+            {
+              "kennung": "nein",
+              "text": "Nein, kein Vertrag"
+            }
+          ],
+          "art": "vorschlaege.vertrag",
+          "etikett": "Vertrag?",
+          "faellig": null,
+          "id": 20,
+          "sprung": {
+            "id": 111,
+            "reiter": "buchungen",
+            "seite": "geld",
+            "text": "Buchung ansehen"
+          },
+          "text": "3 Zahlungen jeden Monat, zuletzt 10,00 € am 25.11.2026 von Girokonto Lena. Lastschrift mit Mandat SW-12. Kategorie: Sonstiges › Spenden. Geht es so weiter, kommt die nächste am 25.12.2026.",
+          "titel": "Vertrag mit „Spendenwerk Beispiel e.V.“?",
+          "ton": "info",
+          "ueberfaellig": false,
+          "von_selbst": false,
+          "wichtig": false
+        }
+      ],
+      "leer": "Noch nichts zu entscheiden.",
+      "sofort_sichtbar": 6,
+      "titel": "18 Entscheidungen",
+      "wichtige": 1
+    }
+  },
   "uebergabe": {
     "2025": {
       "abschnitte": [
@@ -83386,12 +87144,30 @@
   "vorschlaege_ansichten": {
     "besitz": {
       "aufgaben": [],
+      "ausgeblendet": [],
+      "ausgeblendet_titel": "",
+      "gruppen": [],
       "hinweis": "Wiederkehrende Abbuchungen, hinter denen ein Vertrag stecken kann, und regelmäßige Umbuchungen zwischen eigenen Konten, die noch nicht im Plan stehen. Ein Knopf öffnet das Formular vorausgefüllt; gespeichert wird erst, wenn Sie es bestätigen.",
+      "ki": {
+        "bereit": false,
+        "knopf": null,
+        "text": ""
+      },
+      "sortierung": "Gruppiert nach Art und innerhalb jeder Gruppe nach Bedeutung sortiert: Betrag mal Zahlungen im Jahr, dann wie sicher ein Vertrag dahintersteckt. Was offensichtlich kein Vertrag ist (Einkäufe, Zahlungsdienste mit wechselnden Beträgen, Kreditkarten-Abrechnungen, Bargeld), steht unter „Ausgeblendet“.",
       "titel": "In den Buchungen gefunden"
     },
     "planposten": {
       "aufgaben": [],
+      "ausgeblendet": [],
+      "ausgeblendet_titel": "",
+      "gruppen": [],
       "hinweis": "Wiederkehrende Abbuchungen, hinter denen ein Vertrag stecken kann, und regelmäßige Umbuchungen zwischen eigenen Konten, die noch nicht im Plan stehen. Ein Knopf öffnet das Formular vorausgefüllt; gespeichert wird erst, wenn Sie es bestätigen.",
+      "ki": {
+        "bereit": false,
+        "knopf": null,
+        "text": ""
+      },
+      "sortierung": "Gruppiert nach Art und innerhalb jeder Gruppe nach Bedeutung sortiert: Betrag mal Zahlungen im Jahr, dann wie sicher ein Vertrag dahintersteckt. Was offensichtlich kein Vertrag ist (Einkäufe, Zahlungsdienste mit wechselnden Beträgen, Kreditkarten-Abrechnungen, Bargeld), steht unter „Ausgeblendet“.",
       "titel": "In den Buchungen gefunden"
     },
     "vertrag": {
@@ -83481,7 +87257,143 @@
           "wichtig": false
         }
       ],
+      "ausgeblendet": [],
+      "ausgeblendet_titel": "",
+      "gruppen": [
+        {
+          "eintraege": [
+            {
+              "art": "vertrag",
+              "aufgabe_id": 12,
+              "hauptweg": {
+                "kennung": "formular:vertrag",
+                "text": "Vertrag anlegen …"
+              },
+              "sammel": true,
+              "text": "2 Zahlungen jeden Monat, zuletzt 1.240,00 € am 01.11.2026 von Gemeinschaftskonto. Kategorie: Wohnen › Miete. Geht es so weiter, kommt die nächste am 01.12.2026.",
+              "uebersicht": {
+                "aenderung": null,
+                "anbieter": "Hausverwaltung Beispiel",
+                "betrag": {
+                  "cent": -124000,
+                  "negativ": true,
+                  "text": "−1.240,00 €"
+                },
+                "doppelt": null,
+                "gruppe": "Wohnen und Energie",
+                "hinweis": null,
+                "ki_hinweis": null,
+                "konto": "Gemeinschaftskonto",
+                "naechste": "01.12.2026",
+                "rhythmus": "monatlich",
+                "sicherheit": "Vertrag: wahrscheinlich",
+                "sicherheit_quelle": "nach festen Regeln",
+                "sicherheit_ton": "info",
+                "titel": "Miete",
+                "von_ki": false,
+                "zahlungen": "2 Zahlungen · zuletzt 01.11.2026"
+              },
+              "weitere": [
+                {
+                  "kennung": "nein",
+                  "text": "Nein, kein Vertrag"
+                }
+              ]
+            },
+            {
+              "art": "vertrag",
+              "aufgabe_id": 13,
+              "hauptweg": {
+                "kennung": "formular:vertrag",
+                "text": "Vertrag anlegen …"
+              },
+              "sammel": true,
+              "text": "2 Zahlungen jeden Monat, zuletzt 96,00 € am 21.11.2026 von Gemeinschaftskonto. Kategorie: Energie › Strom. Geht es so weiter, kommt die nächste am 21.12.2026.",
+              "uebersicht": {
+                "aenderung": null,
+                "anbieter": "Stadtwerke",
+                "betrag": {
+                  "cent": -9600,
+                  "negativ": true,
+                  "text": "−96,00 €"
+                },
+                "doppelt": null,
+                "gruppe": "Wohnen und Energie",
+                "hinweis": null,
+                "ki_hinweis": null,
+                "konto": "Gemeinschaftskonto",
+                "naechste": "21.12.2026",
+                "rhythmus": "monatlich",
+                "sicherheit": "Vertrag: wahrscheinlich",
+                "sicherheit_quelle": "nach festen Regeln",
+                "sicherheit_ton": "info",
+                "titel": "Strom",
+                "von_ki": false,
+                "zahlungen": "2 Zahlungen · zuletzt 21.11.2026"
+              },
+              "weitere": [
+                {
+                  "kennung": "nein",
+                  "text": "Nein, kein Vertrag"
+                }
+              ]
+            }
+          ],
+          "kennung": "wohnen",
+          "titel": "Wohnen und Energie"
+        },
+        {
+          "eintraege": [
+            {
+              "art": "umbuchung",
+              "aufgabe_id": 14,
+              "hauptweg": {
+                "kennung": "formular:umbuchung",
+                "text": "Als regelmäßige Umbuchung planen …"
+              },
+              "sammel": true,
+              "text": "2 Umbuchungen jeden Monat, zuletzt 50,00 € am 16.11.2026 („Sparrate“). Noch nicht im Plan – die Vorschau beider Konten kennt sie erst, wenn sie geplant ist. Geht es so weiter, kommt die nächste am 16.12.2026.",
+              "uebersicht": {
+                "aenderung": null,
+                "anbieter": "Sparrate",
+                "betrag": {
+                  "cent": -5000,
+                  "negativ": true,
+                  "text": "−50,00 €"
+                },
+                "doppelt": null,
+                "gruppe": "Umbuchungen zwischen eigenen Konten",
+                "hinweis": null,
+                "ki_hinweis": null,
+                "konto": "Girokonto Lena",
+                "naechste": "16.12.2026",
+                "rhythmus": "monatlich",
+                "sicherheit": "Umbuchung: sicher erkannt",
+                "sicherheit_quelle": "nach festen Regeln",
+                "sicherheit_ton": "gut",
+                "titel": "Girokonto Lena → Tagesgeld",
+                "von_ki": false,
+                "zahlungen": "2 Umbuchungen · zuletzt 16.11.2026"
+              },
+              "weitere": [
+                {
+                  "kennung": "nein",
+                  "text": "Nein, nicht planen"
+                }
+              ]
+            }
+          ],
+          "kennung": "umbuchungen",
+          "titel": "Umbuchungen zwischen eigenen Konten"
+        }
+      ],
       "hinweis": "Wiederkehrende Abbuchungen, hinter denen ein Vertrag stecken kann, und regelmäßige Umbuchungen zwischen eigenen Konten, die noch nicht im Plan stehen. Ein Knopf öffnet das Formular vorausgefüllt; gespeichert wird erst, wenn Sie es bestätigen.",
+      "ki": {
+        "bereit": false,
+        "knopf": null,
+        "text": "Nach festen Regeln eingeordnet. Mit eingeschalteter KI lassen sich die Vorschläge genauer sortieren und benennen."
+      },
+      "sortierung": "Gruppiert nach Art und innerhalb jeder Gruppe nach Bedeutung sortiert: Betrag mal Zahlungen im Jahr, dann wie sicher ein Vertrag dahintersteckt. Was offensichtlich kein Vertrag ist (Einkäufe, Zahlungsdienste mit wechselnden Beträgen, Kreditkarten-Abrechnungen, Bargeld), steht unter „Ausgeblendet“.",
       "titel": "In den Buchungen gefunden"
     }
   },
@@ -83585,8 +87497,31 @@
       ],
       "hinweis": "Vorausgefüllt aus 2 Buchungen. Bitte prüfen und ergänzen, z. B. Laufzeit und Kündigungsfrist aus dem Vertrag.",
       "ki": null,
+      "ki_moeglich": false,
       "konten": [],
       "planposten": null,
+      "uebersicht": {
+        "aenderung": null,
+        "anbieter": "Hausverwaltung Beispiel",
+        "betrag": {
+          "cent": -124000,
+          "negativ": true,
+          "text": "−1.240,00 €"
+        },
+        "doppelt": null,
+        "gruppe": "Wohnen und Energie",
+        "hinweis": null,
+        "ki_hinweis": null,
+        "konto": "Gemeinschaftskonto",
+        "naechste": "01.12.2026",
+        "rhythmus": "monatlich",
+        "sicherheit": "Vertrag: wahrscheinlich",
+        "sicherheit_quelle": "nach festen Regeln",
+        "sicherheit_ton": "info",
+        "titel": "Miete",
+        "von_ki": false,
+        "zahlungen": "2 Zahlungen · zuletzt 01.11.2026"
+      },
       "umbuchung": null,
       "vertrag": {
         "anbieter": "Hausverwaltung Beispiel",
@@ -83609,7 +87544,7 @@
         "laufzeit_bis": "",
         "letzte_faelligkeit": "",
         "mandatsreferenz": "",
-        "name": "Hausverwaltung Beispiel",
+        "name": "Miete",
         "notiz": "",
         "plan": "vorhanden",
         "planposten_id": 4,
@@ -83650,8 +87585,31 @@
       ],
       "hinweis": "Vorausgefüllt aus 2 Buchungen. Bitte prüfen und ergänzen, z. B. Laufzeit und Kündigungsfrist aus dem Vertrag.",
       "ki": null,
+      "ki_moeglich": false,
       "konten": [],
       "planposten": null,
+      "uebersicht": {
+        "aenderung": null,
+        "anbieter": "Stadtwerke",
+        "betrag": {
+          "cent": -9600,
+          "negativ": true,
+          "text": "−96,00 €"
+        },
+        "doppelt": null,
+        "gruppe": "Wohnen und Energie",
+        "hinweis": null,
+        "ki_hinweis": null,
+        "konto": "Gemeinschaftskonto",
+        "naechste": "21.12.2026",
+        "rhythmus": "monatlich",
+        "sicherheit": "Vertrag: wahrscheinlich",
+        "sicherheit_quelle": "nach festen Regeln",
+        "sicherheit_ton": "info",
+        "titel": "Strom",
+        "von_ki": false,
+        "zahlungen": "2 Zahlungen · zuletzt 21.11.2026"
+      },
       "umbuchung": null,
       "vertrag": {
         "anbieter": "Stadtwerke",
@@ -83674,7 +87632,7 @@
         "laufzeit_bis": "",
         "letzte_faelligkeit": "",
         "mandatsreferenz": "",
-        "name": "Stadtwerke",
+        "name": "Strom",
         "notiz": "",
         "plan": "vorhanden",
         "planposten_id": 6,
@@ -83735,6 +87693,7 @@
       ],
       "hinweis": "Vorausgefüllt aus 2 Umbuchungen. Geplant erscheint sie in der Vorschau beider Konten; die bisherigen Umbuchungen erfüllen ihre Termine. Überwiesen wird nichts.",
       "ki": null,
+      "ki_moeglich": false,
       "konten": [
         {
           "id": 1,
@@ -83762,6 +87721,28 @@
         }
       ],
       "planposten": null,
+      "uebersicht": {
+        "aenderung": null,
+        "anbieter": "Sparrate",
+        "betrag": {
+          "cent": -5000,
+          "negativ": true,
+          "text": "−50,00 €"
+        },
+        "doppelt": null,
+        "gruppe": "Umbuchungen zwischen eigenen Konten",
+        "hinweis": null,
+        "ki_hinweis": null,
+        "konto": "Girokonto Lena",
+        "naechste": "16.12.2026",
+        "rhythmus": "monatlich",
+        "sicherheit": "Umbuchung: sicher erkannt",
+        "sicherheit_quelle": "nach festen Regeln",
+        "sicherheit_ton": "gut",
+        "titel": "Girokonto Lena → Tagesgeld",
+        "von_ki": false,
+        "zahlungen": "2 Umbuchungen · zuletzt 16.11.2026"
+      },
       "umbuchung": {
         "an_konto_id": 4,
         "aufgabe_id": 14,
@@ -83809,6 +87790,7 @@
       ],
       "hinweis": "Vorausgefüllt aus 2 Buchungen. Bitte prüfen; die Buchungen werden dem Posten zugeordnet.",
       "ki": null,
+      "ki_moeglich": false,
       "konten": [],
       "planposten": {
         "ab": "15.10.2026",
@@ -83827,6 +87809,7 @@
         "richtung": "einnahme",
         "suchtext": "Bücherei am Markt"
       },
+      "uebersicht": null,
       "umbuchung": null,
       "vertrag": null
     },
@@ -83860,8 +87843,10 @@
       ],
       "hinweis": "Vorausgefüllt aus einer Buchung. Bitte den Gegenstand benennen; Garantie in Monaten, wenn bekannt.",
       "ki": null,
+      "ki_moeglich": false,
       "konten": [],
       "planposten": null,
+      "uebersicht": null,
       "umbuchung": null,
       "vertrag": null
     }

@@ -290,7 +290,7 @@ fn ohne_ki_gruppiert_sortiert_und_blendet_offensichtliches_aus() {
     assert_eq!(u.konto, "Girokonto Tom");
     assert_eq!(u.naechste, "02.12.2026");
     assert_eq!(u.zahlungen, "4 Zahlungen · zuletzt 02.11.2026");
-    assert_eq!(u.sicherheit, "sehr wahrscheinlich");
+    assert_eq!(u.sicherheit, "Vertrag: sehr wahrscheinlich");
     assert_eq!(u.sicherheit_quelle, "nach festen Regeln");
     assert_eq!(
         u.aenderung.as_deref(),
@@ -643,7 +643,7 @@ fn ki_ordnet_unordentlich_ein_fragt_nach_und_blendet_kein_vertrag_aus() {
     assert_eq!(a.ki.knopf, None, "alles eingeordnet");
     assert_eq!(
         a.ki.text,
-        "Alle 5 Vorschläge sind von der KI eingeordnet. Angelegt wird nur, was Sie bestätigen."
+        "Alle 5 Vertragsvorschläge sind von der KI eingeordnet. Angelegt wird nur, was Sie bestätigen."
     );
     // Ausgewählte anlegen nimmt Name und Art der KI.
     let e = vorschlaege::liste::ausgewaehlte_anlegen(&t.h, &[miete.aufgabe_id], HEUTE).unwrap();
@@ -695,7 +695,7 @@ fn abbrechen_nach_dem_ersten_auftrag_behaelt_das_eingeordnete() {
     assert_eq!(
         a.ki.text,
         format!(
-            "{} von 10 Vorschlägen von der KI eingeordnet.",
+            "{} von 10 Vertragsvorschlägen von der KI eingeordnet.",
             ki::vorschlag::STAPEL
         )
     );

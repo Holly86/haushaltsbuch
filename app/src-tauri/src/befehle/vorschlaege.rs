@@ -4,12 +4,16 @@
 //! Hier wird nichts erkannt oder gerechnet: Funde, Vorlagen und Sätze kommen fertig aus
 //! `kern::vorschlaege`. Angelegt wird nur, was der Mensch im Formular speichert.
 
+use kern::hintergrund::{Anzeige, Ende};
+use kern::ki;
+use kern::vorschlaege::liste::{Angelegt, Sammelergebnis};
 use kern::vorschlaege::{
     self, Folgefrage, UmbuchungEingabe, UmbuchungGeplant, Vorlage, VorschlaegeAnsicht,
 };
-use tauri::State;
+use tauri::{AppHandle, State};
 
 use super::Antwort;
+use crate::arbeit;
 use crate::sitzung::Programm;
 
 /// Offene Vorschläge einer Art (`vertrag`, `planposten`, `besitz`), wie in „Zu erledigen“.
@@ -85,5 +89,68 @@ pub async fn vorschlag_umbuchung_planen(
         &offen.haushalt,
         &eingabe,
         offen.heute(),
+    )?)
+}
+
+/// Schritt 7 · V: „Ausgewählte anlegen“ – jeder Vorschlag einzeln vorausgefüllt, ohne Dialog,
+/// nur auf Klick des Menschen. Antwort: Satz und das Angelegte (für „Rückgängig“).
+#[tauri::command]
+pub async fn vorschlaege_anlegen(
+    programm: State<'_, Programm>,
+    aufgaben: Vec<i64>,
+) -> Antwort<Sammelergebnis> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(vorschlaege::liste::ausgewaehlte_anlegen(
+        &offen.haushalt,
+        &aufgaben,
+        offen.heute(),
+    )?)
+}
+
+/// „Rückgängig“ nach „Ausgewählte anlegen“: Angelegtes entfernen, Vorschläge wieder öffnen.
+#[tauri::command]
+pub async fn vorschlaege_anlegen_rueckgaengig(
+    programm: State<'_, Programm>,
+    angelegt: Vec<Angelegt>,
+) -> Antwort<String> {
+    let stand = programm.stand();
+    Ok(vorschlaege::liste::anlegen_zuruecknehmen(
+        &stand.offen()?.haushalt,
+        &angelegt,
+    )?)
+}
+
+/// „Doch anzeigen“: ein als „kein Vertrag“ ausgeblendeter Vorschlag kommt wieder in die Liste.
+#[tauri::command]
+pub async fn vorschlag_zeigen(programm: State<'_, Programm>, herkunft: String) -> Antwort<String> {
+    let stand = programm.stand();
+    Ok(vorschlaege::liste::zeigen(
+        &stand.offen()?.haushalt,
+        &herkunft,
+    )?)
+}
+
+/// „Mit KI einordnen“ (alle offenen Vertragsvorschläge oder nur `aufgaben`) – als Arbeit im
+/// Hintergrund mit Fortschritt (Ereignis `ki-arbeit`); der Haushalt bleibt benutzbar.
+#[tauri::command]
+pub async fn vorschlaege_ki_einordnen(
+    app: AppHandle,
+    programm: State<'_, Programm>,
+    aufgaben: Option<Vec<i64>>,
+) -> Antwort<Anzeige> {
+    let heute = programm.stand().offen()?.heute();
+    Ok(arbeit::starten(
+        &app,
+        ki::vorschlag::EINORDNEN_TITEL,
+        move |zugriff, melder| {
+            let e = ki::vorschlag::einordnen(zugriff, melder, heute, aufgaben.as_deref(), false)?;
+            Ok(Ende {
+                titel: ki::vorschlag::EINORDNEN_TITEL.into(),
+                text: e.text,
+                ton: e.ton.into(),
+                rueckfragen: 0,
+            })
+        },
     )?)
 }

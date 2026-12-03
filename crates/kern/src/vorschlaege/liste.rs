@@ -246,7 +246,7 @@ pub struct Uebersicht {
     pub naechste: String,
     /// „3 Zahlungen · zuletzt 01.11.2026“
     pub zahlungen: String,
-    /// „sehr wahrscheinlich“, „wahrscheinlich“, „unsicher“
+    /// „Vertrag: sehr wahrscheinlich“, „Vertrag: unsicher“, „Umbuchung: sicher erkannt“
     pub sicherheit: String,
     /// `gut`, `info` oder `leise`.
     pub sicherheit_ton: String,
@@ -343,7 +343,12 @@ pub(crate) fn uebersicht(
         };
         (e.name.clone(), anbieter)
     };
-    let (sicherheit, ton) = sicherheit_text(e.sicherheit);
+    let (wort, ton) = sicherheit_text(e.sicherheit);
+    let sicherheit = match f.art {
+        FundArt::Umbuchung => "Umbuchung: sicher erkannt".to_string(),
+        FundArt::Vertrag => format!("Vertrag: {wort}"),
+        _ => format!("Regelmäßig: {wort}"),
+    };
     let n = f.anzahl();
     let zahlungen = if f.art == FundArt::Umbuchung {
         format!(
@@ -379,7 +384,7 @@ pub(crate) fn uebersicht(
             .map(datum::anzeigen)
             .unwrap_or_else(|| "noch offen".into()),
         zahlungen,
-        sicherheit: sicherheit.into(),
+        sicherheit,
         sicherheit_ton: ton.into(),
         sicherheit_quelle: if ki.is_some() {
             "von der KI eingeordnet".into()
@@ -498,13 +503,13 @@ pub fn eintraege(
             (false, _, 0) => "Nach festen Regeln eingeordnet. Mit eingeschalteter KI lassen sich die Vorschläge genauer sortieren und benennen.".into(),
             (_, n, 0) => format!(
                 "Nach festen Regeln eingeordnet. Die KI kann {} genauer sortieren, benennen und erkennen, was kein Vertrag ist.",
-                if n == 1 { "den Vorschlag".to_string() } else { format!("die {n} Vorschläge") }
+                if n == 1 { "den Vertragsvorschlag".to_string() } else { format!("die {n} Vertragsvorschläge") }
             ),
             (_, n, k) if k == n => format!(
                 "{} von der KI eingeordnet. Angelegt wird nur, was Sie bestätigen.",
-                if n == 1 { "Der Vorschlag ist".to_string() } else { format!("Alle {n} Vorschläge sind") }
+                if n == 1 { "Der Vertragsvorschlag ist".to_string() } else { format!("Alle {n} Vertragsvorschläge sind") }
             ),
-            (_, n, k) => format!("{k} von {n} Vorschlägen von der KI eingeordnet."),
+            (_, n, k) => format!("{k} von {n} Vertragsvorschlägen von der KI eingeordnet."),
         },
         knopf: (bereit && offen_ki > 0).then(|| "Mit KI einordnen".into()),
     };

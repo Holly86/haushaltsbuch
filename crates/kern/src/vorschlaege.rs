@@ -1000,6 +1000,9 @@ fn hinweis_text(f: &Fund, art: FundArt) -> String {
         FundArt::Vertrag if f.rhythmus.is_none() => format!(
             "{aus}. Wie oft gezahlt wird, ist noch unbekannt – bitte prüfen; Laufzeit und Kündigungsfrist stehen im Vertrag."
         ),
+        FundArt::Vertrag if f.aenderung.is_some() => format!(
+            "{aus}. Der Betrag hat sich geändert: Beim Speichern gilt der frühere Betrag bis zur Änderung, danach der neue. Bitte prüfen und ergänzen, z. B. Laufzeit und Kündigungsfrist aus dem Vertrag."
+        ),
         FundArt::Vertrag => format!(
             "{aus}. Bitte prüfen und ergänzen, z. B. Laufzeit und Kündigungsfrist aus dem Vertrag."
         ),
