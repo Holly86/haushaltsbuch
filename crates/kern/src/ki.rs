@@ -10,6 +10,7 @@
 
 pub mod aktionen;
 pub mod anbindung;
+pub mod auswerten; // Schritt 7 · A: Frage → Abfrage der Auswertungen
 pub mod belege;
 pub mod betrieb;
 pub mod dokumentart;
