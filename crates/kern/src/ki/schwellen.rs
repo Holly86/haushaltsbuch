@@ -133,6 +133,7 @@ pub fn titel(kennung: &str) -> String {
         crate::energie::foto_ki::KI_AKTION => "Zählerstand lesen".into(),
         ERKLAEREN => "Rechenweg erklären".into(),
         SZENARIO => "Szenario vorschlagen".into(),
+        super::vorschlag::KI_AKTION => "Vorschlag aus Buchungen ergänzen".into(),
         k => AKTIONEN
             .iter()
             .find(|a| a.kennung == k)

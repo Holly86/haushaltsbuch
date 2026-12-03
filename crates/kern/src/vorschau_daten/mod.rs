@@ -28,6 +28,8 @@ mod kurse;
 mod notfall;
 // Schritt 5
 mod ordner;
+// Schritt 6
+mod vorschlaege;
 
 /// Alle Einträge zusammen. Ein Schlüssel darf nur einmal vorkommen.
 pub fn alle(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>> {
@@ -51,6 +53,7 @@ pub fn alle(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>> {
         kurse::eintraege(h, heute)?,         // T4
         notfall::eintraege(h, heute)?,       // T5
         ordner::eintraege(h, heute)?,        // U3
+        vorschlaege::eintraege(h, heute)?,   // R3
     ] {
         for (schluessel, wert) in teil {
             assert!(

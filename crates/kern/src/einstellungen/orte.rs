@@ -126,6 +126,23 @@ pub const ORTE: &[(&str, Ort)] = &[
     ("markt.", Ort::Berechnung(Gruppe::VertraegeUndWaechter)),
     ("massnahmen.", Ort::Berechnung(Gruppe::VertraegeUndWaechter)),
     ("besitz.", Ort::Berechnung(Gruppe::BesitzUndEnergie)),
+    // Schritt 6 · R3: Vorschläge aus Buchungen – je Art bei ihrem Bereich
+    (
+        "vorschlaege.",
+        Ort::Berechnung(Gruppe::VertraegeUndWaechter),
+    ),
+    (
+        "vorschlaege.planposten",
+        Ort::Berechnung(Gruppe::PlanUndVorschau),
+    ),
+    (
+        "vorschlaege.besitz",
+        Ort::Berechnung(Gruppe::BesitzUndEnergie),
+    ),
+    (
+        "vorschlaege.besitz_ab_cent",
+        Ort::Berechnung(Gruppe::BesitzUndEnergie),
+    ),
     ("energie.", Ort::Berechnung(Gruppe::BesitzUndEnergie)),
     ("steuermappe.", Ort::Berechnung(Gruppe::SteuernUndBetriebe)),
     ("betrieb.", Ort::Berechnung(Gruppe::SteuernUndBetriebe)),

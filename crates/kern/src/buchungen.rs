@@ -191,6 +191,7 @@ pub fn nach_dem_buchen(h: &Haushalt, neue_umsaetze: &[i64]) -> Ergebnis<()> {
     crate::abschluss::nach_dem_buchen(h, neue_umsaetze)?; // P2: Nachträge in abgeschlossenen Monaten
     crate::betrieb::nach_dem_buchen(h, neue_umsaetze)?; // S2: Forderung bezahlt → EÜR-Einnahme
     crate::steuermappe::nach_dem_buchen(h, neue_umsaetze)?; // S1: Zahlung zu einem Steuerfall
+    crate::vorschlaege::nach_dem_buchen(h, neue_umsaetze)?; // R3: Vertrag, Planposten, Besitz
     Ok(())
 }
 

@@ -23,7 +23,7 @@ pub use konten::{
 };
 pub use zu_erledigen::{
     ART_AUSZUG_FEHLT, ART_IBAN_FEHLT, AufgabeAnzeige, SOFORT_SICHTBAR, Sprung, ZuErledigenAnsicht,
-    aufgaben_aktualisieren, faellig_text, zu_erledigen,
+    anzeige as aufgabe_anzeige, aufgaben_aktualisieren, faellig_text, zu_erledigen,
 };
 
 use crate::datei::Quelle;
