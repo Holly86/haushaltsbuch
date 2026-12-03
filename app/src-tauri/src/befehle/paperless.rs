@@ -106,11 +106,10 @@ fn durchgang(
     };
     // Ohne Sperre: das Gespräch mit Paperless (kann dauern).
     let abholung = paperless::abholen(&auftrag);
-    let stand = programm.stand();
-    let Some(offen) = stand.offen.as_ref() else {
-        return Ok(None);
-    };
-    paperless::eintragen(&offen.haushalt, abholung, jetzt()).map(Some)
+    // Review 3: Fragt das Ablegen die KI (Dokumentart, Beleg …), wird ohne Sperre gewartet.
+    crate::arbeit::im_hintergrund(programm, "Paperless", |h, _| {
+        paperless::eintragen(h, abholung.clone(), jetzt())
+    })
 }
 
 /// Für den Faden in lib.rs: holt ab, wenn der eingestellte Abstand um ist – und gleich weiter,

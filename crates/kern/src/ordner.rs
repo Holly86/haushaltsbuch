@@ -335,6 +335,7 @@ pub fn auftrag(h: &Haushalt, jetzt: OffsetDateTime, sofort: bool) -> Ergebnis<Op
 }
 
 /// Eine gelesene Datei, noch nicht im Haushalt.
+#[derive(Clone)] // Review 3: für den Vorabruf der KI (mehrere Durchgänge)
 pub struct Gelesen {
     /// Pfad im Ordner, Teile getrennt mit „/“.
     pub pfad: String,
@@ -345,6 +346,7 @@ pub struct Gelesen {
 
 /// Eine Datei, die nicht in den Eingang kann (z. B. zu groß) – wird vermerkt und in dieser
 /// Fassung nicht erneut versucht.
+#[derive(Clone)] // Review 3: für den Vorabruf der KI (mehrere Durchgänge)
 pub struct Uebergangen {
     pub pfad: String,
     pub groesse: u64,
@@ -353,6 +355,7 @@ pub struct Uebergangen {
 }
 
 /// Teil 2 liefert das: was im Ordner lag.
+#[derive(Clone)] // Review 3: für den Vorabruf der KI (mehrere Durchgänge)
 pub struct Fund {
     fuer: PathBuf,
     ordner: String,

@@ -96,11 +96,10 @@ fn durchgang(programm: &Programm, sofort: bool) -> Result<Option<ordner::Bericht
     };
     // Ohne Sperre: der Blick in den Ordner (kann dauern, z. B. Netzlaufwerk).
     let fund = ordner::nachsehen(&auftrag);
-    let stand = programm.stand();
-    let Some(offen) = stand.offen.as_ref() else {
-        return Ok(None);
-    };
-    ordner::eintragen(&offen.haushalt, fund, jetzt()).map(Some)
+    // Review 3: Fragt das Ablegen die KI (Dokumentart, Beleg …), wird ohne Sperre gewartet.
+    crate::arbeit::im_hintergrund(programm, "Ordner", |h, _| {
+        ordner::eintragen(h, fund.clone(), jetzt())
+    })
 }
 
 /// Für den Faden in lib.rs: sieht nach, wenn der eingestellte Abstand um ist – und gleich weiter,

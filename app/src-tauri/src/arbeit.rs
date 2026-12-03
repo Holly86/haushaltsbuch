@@ -409,3 +409,47 @@ where
     .await
     .map_err(|_| Fehler::Ungueltig("Der Befehl wurde unerwartet beendet.".into()))?
 }
+
+/// Zugriff für Fäden des Programms ohne Fenster-Bezug (Ordner, Paperless): Sperre je Schritt.
+struct SitzungsZugriff<'a> {
+    programm: &'a Programm,
+    datei: PathBuf,
+}
+
+impl Zugriff for SitzungsZugriff<'_> {
+    fn mit<T>(&self, schritt: impl FnOnce(&Haushalt) -> Ergebnis<T>) -> Ergebnis<T> {
+        let stand = self.programm.stand();
+        match stand
+            .offen
+            .as_ref()
+            .filter(|o| o.haushalt.speicherort() == self.datei)
+        {
+            Some(o) => schritt(&o.haushalt),
+            None => Err(Fehler::Ungueltig(
+                "Der Haushalt wurde inzwischen gesperrt oder gewechselt.".into(),
+            )),
+        }
+    }
+}
+
+/// Wie [`mit_ki`] für die Hintergrund-Fäden (Ordner beobachten, Paperless abholen): Fragt das
+/// Ablegen die KI, wird ohne Sperre gewartet. Ohne offenen Haushalt: `None`. Keine Statusanzeige
+/// (der Mensch hat nichts angestoßen); das Ergebnis steht danach im Eingang.
+pub fn im_hintergrund<T>(
+    programm: &Programm,
+    titel: &str,
+    lauf: impl Fn(&Haushalt, Tag) -> Ergebnis<T>,
+) -> Ergebnis<Option<T>> {
+    let (datei, heute) = {
+        let stand = programm.stand();
+        let Some(offen) = stand.offen.as_ref() else {
+            return Ok(None);
+        };
+        (offen.haushalt.speicherort().to_path_buf(), offen.heute())
+    };
+    let zugriff = SitzungsZugriff { programm, datei };
+    kern::ki::vorabruf::ausfuehren(&zugriff, &kern::hintergrund::Still, heute, titel, |h| {
+        lauf(h, heute)
+    })
+    .map(Some)
+}
