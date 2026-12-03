@@ -572,7 +572,8 @@ export function Betriebe() {
     jahr: kontextJahr(),
   }));
   const [neu, setNeu] = useState(false);
-  const { daten, fehler } = useGeladen(() => aufrufen('betriebe_ansicht', wahl), `${wahl.betriebId}:${wahl.jahr}`);
+  // Review 3: Warten und Ladefehler (mit „Erneut laden“) zeigt der Seitenbereich.
+  const { daten } = useGeladen(() => aufrufen('betriebe_ansicht', wahl), `${wahl.betriebId}:${wahl.jahr}`, true);
 
   // Ein gemerktes Jahr, das der Betrieb nicht hat, gilt hier nicht.
   useEffect(() => {
@@ -582,11 +583,6 @@ export function Betriebe() {
 
   return (
     <>
-      {fehler && (
-        <div className="hinweis hinweis--fehler" role="alert">
-          {fehler}
-        </div>
-      )}
       {daten && !daten.gewaehlt && (
         <div className="spalten">
           <section className="karte spalten__breit" aria-label="Betriebe">

@@ -635,7 +635,7 @@ fn ki_ordnet_unordentlich_ein_fragt_nach_und_blendet_kein_vertrag_aus() {
     // Fortschritt: wartende Stände mit Zähler, eine Nachfrage, am Ende fertig.
     let staende = mitschrift.staende.borrow();
     assert!(staende.iter().any(|s| s.wartet_auf_ki
-        && s.schritt == "Auftrag 1 von 1 · 6 Vorschläge · Das Modell antwortet …"
+        && s.schritt == "Auftrag 1 von 1 · 6 Vorschläge"
         && s.gesamt == 1));
     assert!(
         staende

@@ -14,7 +14,8 @@ export function Belege({ startId }: { startId: number | null }) {
   const [anfrage, setAnfrage] = useState<BelegAnfrage>({ art: '', jahr: '', text: '' });
   const [text, setText] = useState('');
   const [gewaehlt, setGewaehlt] = useState<number | null>(startId);
-  const { daten, fehler } = useLaden('besitz_belege', { anfrage });
+  // Review 3: Warten und Ladefehler (mit „Erneut laden“) zeigt der Seitenbereich.
+  const { daten } = useLaden('besitz_belege', { anfrage }, true);
   const artId = useId();
   const jahrId = useId();
   const textId = useId();
@@ -40,11 +41,6 @@ export function Belege({ startId }: { startId: number | null }) {
 
   return (
     <>
-      {fehler && (
-        <div className="hinweis hinweis--fehler" role="alert">
-          {fehler}
-        </div>
-      )}
       {daten && (
         <>
           <ImKopf>

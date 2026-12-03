@@ -26,6 +26,7 @@ pub mod schwaerzen;
 pub mod schwellen;
 pub mod szenario;
 pub mod texterkennung;
+pub mod vorabruf; // Schritt 7 · Review 3: die KI fragen, ohne den Haushalt zu sperren
 pub mod vorschlag; // Schritt 6 · R3: Vorschläge aus Buchungen ergänzen
 
 pub use aktionen::{Vorschlag, vorschlaege, vorschlag};

@@ -17,6 +17,7 @@ use tauri::{AppHandle, State};
 use tauri_plugin_dialog::DialogExt;
 
 use super::Antwort;
+use crate::arbeit;
 use crate::sitzung::Programm;
 
 /// Gegenstände mit nächster Frist. Meldet vorher fällige Fristen in „Zu erledigen“.
@@ -217,12 +218,13 @@ pub async fn energie_foto_waehlen(
     let Some(pfad) = gewaehlt.and_then(|d| d.into_path().ok()) else {
         return Ok(None);
     };
-    let stand = programm.stand();
-    Ok(Some(energie::foto_ablesen_von_pfad(
-        &stand.offen()?.haushalt,
-        zaehler_id,
-        &pfad,
-    )?))
+    // Schritt 7 · Review 3: Fragt das Ablesen die KI, wird ohne Sperre gewartet.
+    Ok(Some(
+        arbeit::mit_ki(&app, "Zählerfoto lesen", move |h, _| {
+            energie::foto_ablesen_von_pfad(h, zaehler_id, &pfad)
+        })
+        .await?,
+    ))
 }
 
 /// Antwort auf die Rückfrage zu einem Zählerfoto (im Panel beim Zähler).

@@ -83,7 +83,8 @@ export function letzterFehlschlag(): FehlgeschlagenerAufruf | null {
  * Nur in der Vorschau (Browser): langsame oder fehlschlagende Aufrufe nachspielen, um Laden und
  * Fehler zu zeigen und zu testen. `?langsam=konten_ansicht:3000` verzögert, `?fehlschlag=konten_ansicht:2000`
  * lässt den Befehl 2 s lang ab seinem ersten Aufruf scheitern (danach klappt er wieder – wie „Erneut laden“
- * nach einer vorübergehenden Störung).
+ * nach einer vorübergehenden Störung). Review 3: `?fehlschlag=buchungen_ansicht:5000:3000` scheitert erst
+ * 3 s nach dem ersten Aufruf (z. B. beim Wechsel des Monats, wenn die Seite schon einmal geladen war).
  */
 const vorschauStoerung = (() => {
   if (imProgramm) return null;
@@ -93,10 +94,10 @@ const vorschauStoerung = (() => {
     const [befehl = '', ms] = eintrag.split(':');
     langsam.set(befehl, Number(ms) || 2500);
   }
-  const fehlschlag = new Map<string, { dauer: number; ab: number | null }>();
+  const fehlschlag = new Map<string, { dauer: number; ab: number | null; spaeter: number }>();
   for (const eintrag of (adresse.get('fehlschlag') ?? '').split(',').filter(Boolean)) {
-    const [befehl = '', ms] = eintrag.split(':');
-    fehlschlag.set(befehl, { dauer: Number(ms) || 2000, ab: null });
+    const [befehl = '', ms, spaeter] = eintrag.split(':');
+    fehlschlag.set(befehl, { dauer: Number(ms) || 2000, ab: null, spaeter: Number(spaeter) || 0 });
   }
   return { langsam, fehlschlag };
 })();
@@ -107,8 +108,9 @@ async function vorschauStoeren(befehl: string): Promise<void> {
   if (ms) await new Promise((fertig) => window.setTimeout(fertig, ms));
   const stoerung = vorschauStoerung.fehlschlag.get(befehl);
   if (stoerung) {
-    stoerung.ab ??= performance.now();
-    if (performance.now() - stoerung.ab >= stoerung.dauer) return;
+    stoerung.ab ??= performance.now() + stoerung.spaeter;
+    const seit = performance.now() - stoerung.ab;
+    if (seit < 0 || seit >= stoerung.dauer) return;
     throw { art: 'sonstiges', text: 'Vorschau: Dieser Aufruf scheitert absichtlich (Adresse „fehlschlag“).', sperre: null };
   }
 }

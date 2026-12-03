@@ -510,7 +510,15 @@ fn szenario(heute: Tag) -> Ergebnis<Value> {
         })?;
         let nachher = vorschlaege::ansicht(&h, "vertrag", heute)?;
         let vorlagen_nachher = vorlagen(&h, heute)?;
+        // Review 3, Befund 18: In diesem Szenario ist die (nachgespielte) KI an – auch auf der Seite
+        // „KI und Automatik“, sonst stünden „Mit KI einordnen“ und „Die KI ist aus“ nebeneinander.
+        let mut ki_ansicht = ki::ansicht(&h, heute)?;
+        ki_ansicht.texterkennung = ki::texterkennung::Verfuegbarkeit {
+            verfuegbar: true,
+            text: "Scans und Fotos werden auf diesem PC mit der Texterkennung von Windows gelesen (Deutsch).".into(),
+        };
         Ok(json!({
+            "ki_ansicht": ki_ansicht,
             "zu_erledigen": zu_erledigen,
             "vorschlaege_ansichten": { "vertrag": vorher },
             "vorschlaege_vorlagen": vorlagen_vorher,

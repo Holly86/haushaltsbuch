@@ -44,7 +44,8 @@ export function Steuermappe() {
   const [start] = useState(sprungId);
   // Person und Jahr wie zuletzt in dieser Sitzung gewählt (Buchungen, Betriebe, Übergabe, Belege).
   const [wahl, setWahl] = useState<Wahl>(() => ({ personId: kontextPersonId(), jahr: kontextJahr(), fallId: start }));
-  const { daten, fehler } = useLaden('steuermappe_ansicht', wahl);
+  // Review 3: Warten und Ladefehler (mit „Erneut laden“) zeigt der Seitenbereich.
+  const { daten } = useLaden('steuermappe_ansicht', wahl, true);
 
   // Eine gemerkte Person oder ein Jahr, das die Steuermappe nicht kennt, gilt hier nicht.
   useEffect(() => {
@@ -74,13 +75,7 @@ export function Steuermappe() {
     });
   }, [panel]);
 
-  if (!daten) {
-    return fehler ? (
-      <div className="hinweis hinweis--fehler" role="alert">
-        {fehler}
-      </div>
-    ) : null;
-  }
+  if (!daten) return null;
 
   const waehlen = (personId: number, jahr: number) => {
     kontextSetzen('person', `person:${personId}`);

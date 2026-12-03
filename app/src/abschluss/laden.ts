@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { aufrufen, fehlertext } from '../api';
+import { useLadeStand } from '../ansicht';
 import type { AbschlussAnsicht } from '../vertrag/abschluss';
 
 // Derselbe Name wie in ansicht.ts (`datenGeaendert()` löst ihn aus): Nach jeder Änderung
@@ -48,5 +49,7 @@ export function useAbschluss(monat: string | null): Abschluss {
     setFehler(null);
   }, []);
 
+  // Review 3: Warten und Ladefehler (mit „Erneut laden“) zeigt der Seitenbereich.
+  useLadeStand('abschluss_ansicht', ansicht !== null, fehler);
   return { ansicht, fehler, setzen };
 }

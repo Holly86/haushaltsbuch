@@ -11,6 +11,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
+use kern::datum::Tag;
 use kern::hintergrund::{Anzeige, Ende, Fortschritt, Stand, Zugriff};
 use kern::{Ergebnis, Fehler, Haushalt};
 use serde::Serialize;
@@ -78,7 +79,7 @@ impl Zugriff for ProgrammZugriff {
         match offen {
             Some(o) => schritt(&o.haushalt),
             None => Err(Fehler::Ungueltig(
-                "Der Haushalt wurde inzwischen gesperrt oder gewechselt. Die Arbeit hört hier auf; was schon zugeordnet ist, bleibt.".into(),
+                "Der Haushalt wurde inzwischen gesperrt oder gewechselt. Die Arbeit hört hier auf; was schon erledigt ist, bleibt.".into(),
             )),
         }
     }
@@ -120,6 +121,34 @@ impl Fortschritt for Melder {
     }
 }
 
+/// Uhr: jede Sekunde den Stand erneut senden, solange auf die KI gewartet wird.
+fn uhr_starten(app: &AppHandle, lage: Arc<Mutex<Lage>>, abbrechen: Arc<AtomicBool>) {
+    let app = app.clone();
+    std::thread::spawn(move || {
+        loop {
+            std::thread::sleep(Duration::from_secs(1));
+            let meldung = {
+                let lage = lage.lock().unwrap_or_else(|e| e.into_inner());
+                if lage.fertig {
+                    break;
+                }
+                if !lage.stand.wartet_auf_ki {
+                    continue;
+                }
+                anzeige(&lage, abbrechen.load(Ordering::SeqCst))
+            };
+            let _ = app.emit(
+                EREIGNIS,
+                ArbeitsMeldung {
+                    laeuft: true,
+                    anzeige: Some(meldung),
+                    ende: None,
+                },
+            );
+        }
+    });
+}
+
 /// Startet eine Arbeit im eigenen Faden. Läuft schon eine, gibt es einen verständlichen Fehler.
 /// `arbeit` bekommt Zugriff und Fortschritt und liefert das Ende (Ergebnissatz).
 pub fn starten<F>(app: &AppHandle, titel: &str, arbeit: F) -> Ergebnis<Anzeige>
@@ -156,35 +185,7 @@ where
     drop(laufend);
     let erste = anzeige(&lage.lock().unwrap_or_else(|e| e.into_inner()), false);
 
-    // Uhr: jede Sekunde den Stand erneut senden, solange auf die KI gewartet wird.
-    {
-        let app = app.clone();
-        let lage = lage.clone();
-        let abbrechen = abbrechen.clone();
-        std::thread::spawn(move || {
-            loop {
-                std::thread::sleep(Duration::from_secs(1));
-                let meldung = {
-                    let lage = lage.lock().unwrap_or_else(|e| e.into_inner());
-                    if lage.fertig {
-                        break;
-                    }
-                    if !lage.stand.wartet_auf_ki {
-                        continue;
-                    }
-                    anzeige(&lage, abbrechen.load(Ordering::SeqCst))
-                };
-                let _ = app.emit(
-                    EREIGNIS,
-                    ArbeitsMeldung {
-                        laeuft: true,
-                        anzeige: Some(meldung),
-                        ende: None,
-                    },
-                );
-            }
-        });
-    }
+    uhr_starten(app, lage.clone(), abbrechen.clone());
 
     let app2 = app.clone();
     let titel = titel.to_string();
@@ -261,4 +262,194 @@ pub fn stand(app: &AppHandle) -> Option<Anzeige> {
             l.abbrechen.load(Ordering::SeqCst),
         )
     })
+}
+
+// ── Schritt 7 · Review 3: Befehle, die die KI kurz fragen ───────────────────
+
+/// Fortschritt eines Befehls, der die KI fragt (Auswertungs-Frage, Erklären, Eingang …). Er meldet
+/// sich erst bei der Statusanzeige, wenn wirklich auf die KI gewartet wird – Befehle ohne Frage an
+/// die KI bleiben unsichtbar. Läuft schon eine andere Arbeit (z. B. „Kategorien vergeben“), wartet
+/// der Befehl still (die Anzeige gehört der laufenden Arbeit). Am Ende verschwindet die Anzeige; das
+/// Ergebnis zeigt die Seite, die gefragt hat.
+pub struct Einzelmelder {
+    melder: Melder,
+    /// `None` = noch nicht gemeldet, `Some(true)` = Anzeige gehört uns, `Some(false)` = still.
+    angemeldet: std::cell::Cell<Option<bool>>,
+}
+
+impl Einzelmelder {
+    fn neu(app: &AppHandle) -> Einzelmelder {
+        Einzelmelder {
+            melder: Melder {
+                app: app.clone(),
+                abbrechen: Arc::new(AtomicBool::new(false)),
+                lage: Arc::new(Mutex::new(Lage::default())),
+            },
+            angemeldet: std::cell::Cell::new(None),
+        }
+    }
+
+    fn anmelden(&self) -> bool {
+        if let Some(ja) = self.angemeldet.get() {
+            return ja;
+        }
+        let arbeiten = self.melder.app.state::<Arbeiten>();
+        let mut laufend = arbeiten.laufend();
+        let ja = laufend.is_none();
+        if ja {
+            *laufend = Some(Laufend {
+                abbrechen: self.melder.abbrechen.clone(),
+                lage: self.melder.lage.clone(),
+            });
+            drop(laufend);
+            uhr_starten(
+                &self.melder.app,
+                self.melder.lage.clone(),
+                self.melder.abbrechen.clone(),
+            );
+        }
+        self.angemeldet.set(Some(ja));
+        ja
+    }
+}
+
+impl Fortschritt for Einzelmelder {
+    fn melden(&self, stand: &Stand) {
+        if self.anmelden() {
+            self.melder.melden(stand);
+        }
+    }
+
+    fn abgebrochen(&self) -> bool {
+        self.angemeldet.get() == Some(true) && self.melder.abgebrochen()
+    }
+}
+
+impl Drop for Einzelmelder {
+    fn drop(&mut self) {
+        if self.angemeldet.get() != Some(true) {
+            return;
+        }
+        self.melder
+            .lage
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .fertig = true;
+        {
+            let arbeiten = self.melder.app.state::<Arbeiten>();
+            let mut laufend = arbeiten.laufend();
+            if laufend
+                .as_ref()
+                .is_some_and(|l| Arc::ptr_eq(&l.abbrechen, &self.melder.abbrechen))
+            {
+                *laufend = None;
+            }
+        }
+        let _ = self.melder.app.emit(
+            EREIGNIS,
+            ArbeitsMeldung {
+                laeuft: false,
+                anzeige: None,
+                ende: None,
+            },
+        );
+    }
+}
+
+/// Führt einen Befehl aus, der die KI fragen kann – ohne den Haushalt während des Wartens zu
+/// sperren (`kern::ki::vorabruf`). `lauf` bekommt den Haushalt (nur für kurze Durchgänge) und den
+/// heutigen Tag; es kann mehrmals laufen, nur der letzte Durchgang bleibt. Ohne Frage an die KI ist
+/// es genau ein Durchgang. Gewartet wird in einem eigenen Faden, nicht im Fenster.
+pub async fn mit_ki<T, F>(app: &AppHandle, titel: &'static str, lauf: F) -> Ergebnis<T>
+where
+    T: Send + 'static,
+    F: Fn(&Haushalt, Tag) -> Ergebnis<T> + Send + 'static,
+{
+    let (datei, heute) = {
+        let programm = app.state::<Programm>();
+        let stand = programm.stand();
+        let offen = stand.offen()?;
+        (offen.haushalt.speicherort().to_path_buf(), offen.heute())
+    };
+    let app2 = app.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let zugriff = ProgrammZugriff {
+            app: app2.clone(),
+            datei,
+        };
+        let melder = Einzelmelder::neu(&app2);
+        kern::ki::vorabruf::ausfuehren(&zugriff, &melder, heute, titel, |h| lauf(h, heute))
+    })
+    .await
+    .map_err(|_| Fehler::Ungueltig("Der Befehl wurde unerwartet beendet.".into()))?
+}
+
+/// Wie [`mit_ki`] für eine Arbeit, die selbst in Schritten arbeitet (`Zugriff`), aber ein Ergebnis
+/// direkt zurückgibt (ohne Meldung am Ende).
+pub async fn in_schritten<T, F>(app: &AppHandle, lauf: F) -> Ergebnis<T>
+where
+    T: Send + 'static,
+    F: FnOnce(&ProgrammZugriff, &Einzelmelder, Tag) -> Ergebnis<T> + Send + 'static,
+{
+    let (datei, heute) = {
+        let programm = app.state::<Programm>();
+        let stand = programm.stand();
+        let offen = stand.offen()?;
+        (offen.haushalt.speicherort().to_path_buf(), offen.heute())
+    };
+    let app2 = app.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let zugriff = ProgrammZugriff {
+            app: app2.clone(),
+            datei,
+        };
+        let melder = Einzelmelder::neu(&app2);
+        lauf(&zugriff, &melder, heute)
+    })
+    .await
+    .map_err(|_| Fehler::Ungueltig("Der Befehl wurde unerwartet beendet.".into()))?
+}
+
+/// Zugriff für Fäden des Programms ohne Fenster-Bezug (Ordner, Paperless): Sperre je Schritt.
+struct SitzungsZugriff<'a> {
+    programm: &'a Programm,
+    datei: PathBuf,
+}
+
+impl Zugriff for SitzungsZugriff<'_> {
+    fn mit<T>(&self, schritt: impl FnOnce(&Haushalt) -> Ergebnis<T>) -> Ergebnis<T> {
+        let stand = self.programm.stand();
+        match stand
+            .offen
+            .as_ref()
+            .filter(|o| o.haushalt.speicherort() == self.datei)
+        {
+            Some(o) => schritt(&o.haushalt),
+            None => Err(Fehler::Ungueltig(
+                "Der Haushalt wurde inzwischen gesperrt oder gewechselt.".into(),
+            )),
+        }
+    }
+}
+
+/// Wie [`mit_ki`] für die Hintergrund-Fäden (Ordner beobachten, Paperless abholen): Fragt das
+/// Ablegen die KI, wird ohne Sperre gewartet. Ohne offenen Haushalt: `None`. Keine Statusanzeige
+/// (der Mensch hat nichts angestoßen); das Ergebnis steht danach im Eingang.
+pub fn im_hintergrund<T>(
+    programm: &Programm,
+    titel: &str,
+    lauf: impl Fn(&Haushalt, Tag) -> Ergebnis<T>,
+) -> Ergebnis<Option<T>> {
+    let (datei, heute) = {
+        let stand = programm.stand();
+        let Some(offen) = stand.offen.as_ref() else {
+            return Ok(None);
+        };
+        (offen.haushalt.speicherort().to_path_buf(), offen.heute())
+    };
+    let zugriff = SitzungsZugriff { programm, datei };
+    kern::ki::vorabruf::ausfuehren(&zugriff, &kern::hintergrund::Still, heute, titel, |h| {
+        lauf(h, heute)
+    })
+    .map(Some)
 }

@@ -129499,7 +129499,7 @@
   "ki_lauf": {
     "ende": {
       "rueckfragen": 1,
-      "text": "3 Buchungen am Händler erkannt (ohne KI). Die KI hat 10 Buchungen angesehen: 7 automatisch zugeordnet, 1 als Vorschlag. Neu angelegt von der KI: „Haushalt › Haustiere“. 1 Buchung bleibt ohne Kategorie: 1 Buchung wartet auf Ihre Antwort (1 Rückfrage).",
+      "text": "3 Buchungen am Händler erkannt (ohne KI). Die KI hat 10 Buchungen angesehen: 7 automatisch zugeordnet, 1 als Vorschlag, 1 mit Rückfrage, 1 unverändert (Vorschlag bleibt). Neu angelegt von der KI: „Haushalt › Haustiere“. 1 Buchung bleibt ohne Kategorie: 1 Buchung wartet auf Ihre Antwort (1 Rückfrage).",
       "titel": "Kategorien vergeben",
       "ton": "info"
     },
@@ -129511,6 +129511,7 @@
         "umfang": "2 Buchungen"
       }
     ],
+    "ohne_kategorie_text": "13 Buchungen ohne Kategorie.",
     "rueckfragen": {
       "fragen": [
         {
@@ -129890,46 +129891,46 @@
       {
         "abbrechen_angefragt": false,
         "prozent": 0,
-        "schritt": "Auftrag 1 von 3 · 3 Gegenparteien · Das Modell antwortet …",
+        "schritt": "Auftrag 1 von 3 · 3 Gegenparteien",
         "titel": "Kategorien vergeben",
         "wartet_auf_ki": true,
-        "wartezeit": "Modell antwortet seit 0 s",
+        "wartezeit": "Das Modell antwortet seit 0 s",
         "zaehler": "0 von 3"
       },
       {
         "abbrechen_angefragt": false,
         "prozent": 0,
-        "schritt": "Auftrag 1 von 3 · 3 Gegenparteien · Das Modell antwortet …",
+        "schritt": "Auftrag 1 von 3 · 3 Gegenparteien",
         "titel": "Kategorien vergeben",
         "wartet_auf_ki": true,
-        "wartezeit": "Modell antwortet seit 1 s",
+        "wartezeit": "Das Modell antwortet seit 1 s",
         "zaehler": "0 von 3"
       },
       {
         "abbrechen_angefragt": false,
         "prozent": 0,
-        "schritt": "Auftrag 1 von 3 · 3 Gegenparteien · Das Modell antwortet …",
+        "schritt": "Auftrag 1 von 3 · 3 Gegenparteien",
         "titel": "Kategorien vergeben",
         "wartet_auf_ki": true,
-        "wartezeit": "Modell antwortet seit 2 s",
+        "wartezeit": "Das Modell antwortet seit 2 s",
         "zaehler": "0 von 3"
       },
       {
         "abbrechen_angefragt": false,
         "prozent": 0,
-        "schritt": "Auftrag 1 von 3 · 3 Gegenparteien · Das Modell antwortet …",
+        "schritt": "Auftrag 1 von 3 · 3 Gegenparteien",
         "titel": "Kategorien vergeben",
         "wartet_auf_ki": true,
-        "wartezeit": "Modell antwortet seit 3 s",
+        "wartezeit": "Das Modell antwortet seit 3 s",
         "zaehler": "0 von 3"
       },
       {
         "abbrechen_angefragt": false,
         "prozent": 0,
-        "schritt": "Auftrag 1 von 3 · 3 Gegenparteien · Das Modell antwortet …",
+        "schritt": "Auftrag 1 von 3 · 3 Gegenparteien",
         "titel": "Kategorien vergeben",
         "wartet_auf_ki": true,
-        "wartezeit": "Modell antwortet seit 4 s",
+        "wartezeit": "Das Modell antwortet seit 4 s",
         "zaehler": "0 von 3"
       },
       {
@@ -129953,91 +129954,91 @@
       {
         "abbrechen_angefragt": false,
         "prozent": 33,
-        "schritt": "Auftrag 2 von 3 · 3 Gegenparteien · Das Modell antwortet …",
+        "schritt": "Auftrag 2 von 3 · 3 Gegenparteien",
         "titel": "Kategorien vergeben",
         "wartet_auf_ki": true,
-        "wartezeit": "Modell antwortet seit 0 s",
+        "wartezeit": "Das Modell antwortet seit 0 s",
         "zaehler": "1 von 3"
       },
       {
         "abbrechen_angefragt": false,
         "prozent": 33,
-        "schritt": "Auftrag 2 von 3 · 3 Gegenparteien · Das Modell antwortet …",
+        "schritt": "Auftrag 2 von 3 · 3 Gegenparteien",
         "titel": "Kategorien vergeben",
         "wartet_auf_ki": true,
-        "wartezeit": "Modell antwortet seit 1 s",
+        "wartezeit": "Das Modell antwortet seit 1 s",
         "zaehler": "1 von 3"
       },
       {
         "abbrechen_angefragt": false,
         "prozent": 33,
-        "schritt": "Auftrag 2 von 3 · 3 Gegenparteien · Das Modell antwortet …",
+        "schritt": "Auftrag 2 von 3 · 3 Gegenparteien",
         "titel": "Kategorien vergeben",
         "wartet_auf_ki": true,
-        "wartezeit": "Modell antwortet seit 2 s",
+        "wartezeit": "Das Modell antwortet seit 2 s",
         "zaehler": "1 von 3"
       },
       {
         "abbrechen_angefragt": false,
         "prozent": 33,
-        "schritt": "Auftrag 2 von 3 · 3 Gegenparteien · Das Modell antwortet …",
+        "schritt": "Auftrag 2 von 3 · 3 Gegenparteien",
         "titel": "Kategorien vergeben",
         "wartet_auf_ki": true,
-        "wartezeit": "Modell antwortet seit 3 s",
+        "wartezeit": "Das Modell antwortet seit 3 s",
         "zaehler": "1 von 3"
       },
       {
         "abbrechen_angefragt": false,
         "prozent": 33,
-        "schritt": "Auftrag 2 von 3 · 3 Gegenparteien · Das Modell antwortet …",
+        "schritt": "Auftrag 2 von 3 · 3 Gegenparteien",
         "titel": "Kategorien vergeben",
         "wartet_auf_ki": true,
-        "wartezeit": "Modell antwortet seit 4 s",
+        "wartezeit": "Das Modell antwortet seit 4 s",
         "zaehler": "1 von 3"
       },
       {
         "abbrechen_angefragt": false,
         "prozent": 33,
-        "schritt": "Auftrag 2 von 3 · Nachfrage zu 1 fehlenden Gegenpartei · Das Modell antwortet …",
+        "schritt": "Auftrag 2 von 3 · Nachfrage zu 1 fehlenden Gegenpartei",
         "titel": "Kategorien vergeben",
         "wartet_auf_ki": true,
-        "wartezeit": "Modell antwortet seit 0 s",
+        "wartezeit": "Das Modell antwortet seit 0 s",
         "zaehler": "1 von 3"
       },
       {
         "abbrechen_angefragt": false,
         "prozent": 33,
-        "schritt": "Auftrag 2 von 3 · Nachfrage zu 1 fehlenden Gegenpartei · Das Modell antwortet …",
+        "schritt": "Auftrag 2 von 3 · Nachfrage zu 1 fehlenden Gegenpartei",
         "titel": "Kategorien vergeben",
         "wartet_auf_ki": true,
-        "wartezeit": "Modell antwortet seit 1 s",
+        "wartezeit": "Das Modell antwortet seit 1 s",
         "zaehler": "1 von 3"
       },
       {
         "abbrechen_angefragt": false,
         "prozent": 33,
-        "schritt": "Auftrag 2 von 3 · Nachfrage zu 1 fehlenden Gegenpartei · Das Modell antwortet …",
+        "schritt": "Auftrag 2 von 3 · Nachfrage zu 1 fehlenden Gegenpartei",
         "titel": "Kategorien vergeben",
         "wartet_auf_ki": true,
-        "wartezeit": "Modell antwortet seit 2 s",
+        "wartezeit": "Das Modell antwortet seit 2 s",
         "zaehler": "1 von 3"
       },
       {
         "abbrechen_angefragt": false,
         "prozent": 33,
-        "schritt": "Auftrag 2 von 3 · Nachfrage zu 1 fehlenden Gegenpartei · Das Modell antwortet …",
+        "schritt": "Auftrag 2 von 3 · Nachfrage zu 1 fehlenden Gegenpartei",
         "titel": "Kategorien vergeben",
         "wartet_auf_ki": true,
-        "wartezeit": "Modell antwortet seit 3 s",
+        "wartezeit": "Das Modell antwortet seit 3 s",
         "zaehler": "1 von 3"
       },
       {
         "abbrechen_angefragt": false,
         "prozent": 33,
-        "schritt": "Auftrag 2 von 3 · Nachfrage zu 1 fehlenden Gegenpartei · Das Modell antwortet …",
+        "schritt": "Auftrag 2 von 3 · Nachfrage zu 1 fehlenden Gegenpartei",
         "titel": "Kategorien vergeben",
         "wartet_auf_ki": true,
-        "wartezeit": "Modell antwortet seit 4 s",
+        "wartezeit": "Das Modell antwortet seit 4 s",
         "zaehler": "1 von 3"
       },
       {
@@ -130061,46 +130062,46 @@
       {
         "abbrechen_angefragt": false,
         "prozent": 66,
-        "schritt": "Auftrag 3 von 3 · 2 Gegenparteien · Das Modell antwortet …",
+        "schritt": "Auftrag 3 von 3 · 2 Gegenparteien",
         "titel": "Kategorien vergeben",
         "wartet_auf_ki": true,
-        "wartezeit": "Modell antwortet seit 0 s",
+        "wartezeit": "Das Modell antwortet seit 0 s",
         "zaehler": "2 von 3"
       },
       {
         "abbrechen_angefragt": false,
         "prozent": 66,
-        "schritt": "Auftrag 3 von 3 · 2 Gegenparteien · Das Modell antwortet …",
+        "schritt": "Auftrag 3 von 3 · 2 Gegenparteien",
         "titel": "Kategorien vergeben",
         "wartet_auf_ki": true,
-        "wartezeit": "Modell antwortet seit 1 s",
+        "wartezeit": "Das Modell antwortet seit 1 s",
         "zaehler": "2 von 3"
       },
       {
         "abbrechen_angefragt": false,
         "prozent": 66,
-        "schritt": "Auftrag 3 von 3 · 2 Gegenparteien · Das Modell antwortet …",
+        "schritt": "Auftrag 3 von 3 · 2 Gegenparteien",
         "titel": "Kategorien vergeben",
         "wartet_auf_ki": true,
-        "wartezeit": "Modell antwortet seit 2 s",
+        "wartezeit": "Das Modell antwortet seit 2 s",
         "zaehler": "2 von 3"
       },
       {
         "abbrechen_angefragt": false,
         "prozent": 66,
-        "schritt": "Auftrag 3 von 3 · 2 Gegenparteien · Das Modell antwortet …",
+        "schritt": "Auftrag 3 von 3 · 2 Gegenparteien",
         "titel": "Kategorien vergeben",
         "wartet_auf_ki": true,
-        "wartezeit": "Modell antwortet seit 3 s",
+        "wartezeit": "Das Modell antwortet seit 3 s",
         "zaehler": "2 von 3"
       },
       {
         "abbrechen_angefragt": false,
         "prozent": 66,
-        "schritt": "Auftrag 3 von 3 · 2 Gegenparteien · Das Modell antwortet …",
+        "schritt": "Auftrag 3 von 3 · 2 Gegenparteien",
         "titel": "Kategorien vergeben",
         "wartet_auf_ki": true,
-        "wartezeit": "Modell antwortet seit 4 s",
+        "wartezeit": "Das Modell antwortet seit 4 s",
         "zaehler": "2 von 3"
       },
       {
@@ -130121,7 +130122,31 @@
         "wartezeit": "",
         "zaehler": "3 von 3"
       }
-    ]
+    ],
+    "stapel_am_ort": {
+      "nur_lesen": false,
+      "ort": "System › KI und Automatik",
+      "zeile": {
+        "eingabe": {
+          "art": "zahl",
+          "einheit": "Gegenparteien",
+          "wahl": [],
+          "wert": "3"
+        },
+        "geaendert": true,
+        "geheim": false,
+        "hinweis": "So viele Gegenparteien gehen beim Kategorisieren höchstens in einen Auftrag. Kleinere Aufträge passen auch in den kurzen Kontext lokaler Modelle; dann gibt es mehr Aufträge.",
+        "schluessel": "ki.stapel_gruppen",
+        "standard_text": "25 Gegenparteien",
+        "titel": "KI: Gegenparteien je Auftrag",
+        "wert_text": "3 Gegenparteien"
+      }
+    },
+    "vorbereiten": {
+      "anzahl": 1,
+      "moeglich": true,
+      "text": "Offen: 1 Nebenkostenabrechnung mit unbekannten Posten. Die KI macht daraus Vorschläge; was sicher genug ist, läuft nach den Schwellen von selbst."
+    }
   },
   "ki_probe_unsicher": {
     "ersetzt": [],
@@ -160060,6 +160085,904 @@
     }
   ],
   "szenario_vorschlaege": {
+    "ki_ansicht": {
+      "aktionen": [
+        {
+          "abweichend": false,
+          "angeschlossen": true,
+          "auffaellig": false,
+          "automatisch": 32,
+          "einstellung": "automatisch ab 90 %",
+          "gefragt": 6,
+          "kennung": "dokumentart",
+          "korrigiert": 2,
+          "modus": "automatisch",
+          "prozent": 90,
+          "titel": "Dokumentart erkennen"
+        },
+        {
+          "abweichend": false,
+          "angeschlossen": true,
+          "auffaellig": false,
+          "automatisch": 412,
+          "einstellung": "automatisch ab 50 %",
+          "gefragt": 37,
+          "kennung": "kategorie",
+          "korrigiert": 9,
+          "modus": "automatisch",
+          "prozent": 50,
+          "titel": "Kategorie vergeben"
+        },
+        {
+          "abweichend": false,
+          "angeschlossen": true,
+          "auffaellig": false,
+          "automatisch": 0,
+          "einstellung": "automatisch ab 90 %",
+          "gefragt": 0,
+          "kennung": "zahlung_verknuepfen",
+          "korrigiert": 0,
+          "modus": "automatisch",
+          "prozent": 90,
+          "titel": "Zahlung mit Beleg verknüpfen"
+        },
+        {
+          "abweichend": false,
+          "angeschlossen": true,
+          "auffaellig": false,
+          "automatisch": 0,
+          "einstellung": "automatisch ab 90 %",
+          "gefragt": 0,
+          "kennung": "kauf_anlegen",
+          "korrigiert": 0,
+          "modus": "automatisch",
+          "prozent": 90,
+          "titel": "Kauf und Fristen anlegen"
+        },
+        {
+          "abweichend": false,
+          "angeschlossen": true,
+          "auffaellig": false,
+          "automatisch": 0,
+          "einstellung": "automatisch ab 90 %",
+          "gefragt": 0,
+          "kennung": "bargeld",
+          "korrigiert": 0,
+          "modus": "automatisch",
+          "prozent": 90,
+          "titel": "Bargeld-Ausgabe erfassen"
+        },
+        {
+          "abweichend": false,
+          "angeschlossen": true,
+          "auffaellig": false,
+          "automatisch": 1,
+          "einstellung": "automatisch ab 90 %",
+          "gefragt": 0,
+          "kennung": "garantieschein",
+          "korrigiert": 0,
+          "modus": "automatisch",
+          "prozent": 90,
+          "titel": "Garantieschein zuordnen"
+        },
+        {
+          "abweichend": false,
+          "angeschlossen": true,
+          "auffaellig": false,
+          "automatisch": 0,
+          "einstellung": "automatisch ab 95 %",
+          "gefragt": 0,
+          "kennung": "betriebsausgabe",
+          "korrigiert": 0,
+          "modus": "automatisch",
+          "prozent": 95,
+          "titel": "Betriebsausgabe (EÜR)"
+        },
+        {
+          "abweichend": false,
+          "angeschlossen": true,
+          "auffaellig": false,
+          "automatisch": 0,
+          "einstellung": "automatisch ab 95 %",
+          "gefragt": 0,
+          "kennung": "forderung",
+          "korrigiert": 0,
+          "modus": "automatisch",
+          "prozent": 95,
+          "titel": "Rechnung an Kunden → Forderung"
+        },
+        {
+          "abweichend": false,
+          "angeschlossen": true,
+          "auffaellig": false,
+          "automatisch": 0,
+          "einstellung": "immer fragen",
+          "gefragt": 0,
+          "kennung": "nebenkosten",
+          "korrigiert": 0,
+          "modus": "fragen",
+          "prozent": 95,
+          "titel": "Nebenkostenabrechnung bewerten"
+        },
+        {
+          "abweichend": false,
+          "angeschlossen": true,
+          "auffaellig": false,
+          "automatisch": 0,
+          "einstellung": "immer fragen",
+          "gefragt": 0,
+          "kennung": "kontoauszug",
+          "korrigiert": 0,
+          "modus": "fragen",
+          "prozent": 95,
+          "titel": "Kontoauszug lesen (KI)"
+        }
+      ],
+      "anbindung": {
+        "adresse": "http://192.168.178.20:11434/v1",
+        "aktiv": true,
+        "art_text": "Lokales Modell (auf diesem PC oder im eigenen Netz)",
+        "bereit": true,
+        "budget_cent": "800",
+        "budget_text": "8,00 €",
+        "kostenlos": true,
+        "lokal": true,
+        "modell": "deepseek-r1:14b",
+        "preis_ausgabe": "0",
+        "preis_eingabe": "0",
+        "schluessel_eingetragen": false,
+        "ton": "gut",
+        "zeitlimit_sekunden": "300",
+        "zustand": "bereit"
+      },
+      "budget_erreicht": false,
+      "hinweis": "Die KI ist bereit. Vor jedem Senden wird auf diesem PC geschwärzt.",
+      "kosten": {
+        "betrag": {
+          "cent": 214,
+          "negativ": false,
+          "text": "2,14 €"
+        },
+        "rechenweg": [
+          {
+            "betrag": {
+              "cent": 85,
+              "negativ": false,
+              "text": "0,85 €"
+            },
+            "text": "Dokumentart erkennen · 6 Aufträge"
+          },
+          {
+            "betrag": {
+              "cent": 129,
+              "negativ": false,
+              "text": "1,29 €"
+            },
+            "text": "Kategorie vergeben · 5 Aufträge"
+          }
+        ],
+        "schluessel": "ki_kosten_monat",
+        "titel": "KI-Kosten November",
+        "untertitel": "von 8,00 € Monatsbudget"
+      },
+      "neue_kategorien": [],
+      "nur_lesen": false,
+      "ohne_kategorie": 15,
+      "ohne_kategorie_text": "15 Buchungen ohne Kategorie.",
+      "protokoll": [
+        {
+          "aktion": "Vorschläge aus Buchungen einordnen",
+          "ergebnis": "2 Vorschläge eingeordnet.",
+          "groesse": "2.859 Zeichen",
+          "id": 20,
+          "kosten": "keine",
+          "status": "Erledigt",
+          "tag": "30.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Vorschläge aus Buchungen einordnen",
+          "ergebnis": "1 Vorschlag eingeordnet.",
+          "groesse": "2.605 Zeichen",
+          "id": 19,
+          "kosten": "keine",
+          "status": "Erledigt",
+          "tag": "30.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Vorschläge aus Buchungen einordnen",
+          "ergebnis": "Lückenhaft: zu 5 von 6 Vorschlägen eine Antwort.",
+          "groesse": "4.509 Zeichen",
+          "id": 18,
+          "kosten": "keine",
+          "status": "Erledigt",
+          "tag": "30.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Kategorie vergeben",
+          "ergebnis": "17 Buchungen: 14 automatisch, 3 als Vorschlag.",
+          "groesse": "7.760 Zeichen",
+          "id": 17,
+          "kosten": "13,68 ct",
+          "status": "Erledigt",
+          "tag": "29.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Dokumentart erkennen",
+          "ergebnis": "Nicht gesendet: Das Schwärzen ist nicht sicher gelungen. Das Dokument kommt als Rückfrage.",
+          "groesse": "–",
+          "id": 16,
+          "kosten": "keine",
+          "status": "Nicht gesendet",
+          "tag": "28.11.2026",
+          "ton": "info"
+        },
+        {
+          "aktion": "Dokumentart erkennen",
+          "ergebnis": "Der KI-Anbieter hat nicht innerhalb von 60 Sekunden geantwortet.",
+          "groesse": "2.240 Zeichen",
+          "id": 15,
+          "kosten": "keine",
+          "status": "Fehler",
+          "tag": "27.11.2026",
+          "ton": "achtung"
+        },
+        {
+          "aktion": "Dokumentart erkennen",
+          "ergebnis": "Sicherheit 78 % – als Rückfrage.",
+          "groesse": "4.146 Zeichen",
+          "id": 14,
+          "kosten": "17,10 ct",
+          "status": "Erledigt",
+          "tag": "26.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Dokumentart erkennen",
+          "ergebnis": "Sicherheit 91 % – automatisch eingeordnet.",
+          "groesse": "2.776 Zeichen",
+          "id": 13,
+          "kosten": "14,36 ct",
+          "status": "Erledigt",
+          "tag": "21.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Dokumentart erkennen",
+          "ergebnis": "Sicherheit 62 % – als Rückfrage. Der genannte Betrag steht nicht im Text.",
+          "groesse": "1.366 Zeichen",
+          "id": 12,
+          "kosten": "11,54 ct",
+          "status": "Erledigt",
+          "tag": "18.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Dokumentart erkennen",
+          "ergebnis": "Sicherheit 95 % – automatisch eingeordnet.",
+          "groesse": "3.216 Zeichen",
+          "id": 11,
+          "kosten": "15,24 ct",
+          "status": "Erledigt",
+          "tag": "12.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Dokumentart erkennen",
+          "ergebnis": "Sicherheit 93 % – automatisch eingeordnet.",
+          "groesse": "2.406 Zeichen",
+          "id": 10,
+          "kosten": "13,62 ct",
+          "status": "Erledigt",
+          "tag": "09.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Dokumentart erkennen",
+          "ergebnis": "Sicherheit 96 % – automatisch eingeordnet.",
+          "groesse": "1.936 Zeichen",
+          "id": 9,
+          "kosten": "12,68 ct",
+          "status": "Erledigt",
+          "tag": "04.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Kategorie vergeben",
+          "ergebnis": "39 Buchungen: 35 automatisch, 4 als Vorschlag.",
+          "groesse": "11.543 Zeichen",
+          "id": 8,
+          "kosten": "27,09 ct",
+          "status": "Erledigt",
+          "tag": "24.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Kategorie vergeben",
+          "ergebnis": "46 Buchungen: 43 automatisch, 3 als Vorschlag.",
+          "groesse": "12.502 Zeichen",
+          "id": 7,
+          "kosten": "29,26 ct",
+          "status": "Erledigt",
+          "tag": "17.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Kategorie vergeben",
+          "ergebnis": "41 Buchungen: 38 automatisch, 3 als Vorschlag.",
+          "groesse": "11.817 Zeichen",
+          "id": 6,
+          "kosten": "27,71 ct",
+          "status": "Erledigt",
+          "tag": "10.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Kategorie vergeben",
+          "ergebnis": "52 Buchungen: 47 automatisch, 5 als Vorschlag.",
+          "groesse": "13.324 Zeichen",
+          "id": 5,
+          "kosten": "31,12 ct",
+          "status": "Erledigt",
+          "tag": "03.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Kategorie vergeben",
+          "ergebnis": "38 Buchungen: 34 automatisch, 4 als Vorschlag.",
+          "groesse": "10.730 Zeichen",
+          "id": 4,
+          "kosten": "14,80 ct",
+          "status": "Erledigt",
+          "tag": "27.10.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Kategorie vergeben",
+          "ergebnis": "38 Buchungen: 34 automatisch, 4 als Vorschlag.",
+          "groesse": "10.730 Zeichen",
+          "id": 3,
+          "kosten": "14,80 ct",
+          "status": "Erledigt",
+          "tag": "20.10.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Kategorie vergeben",
+          "ergebnis": "38 Buchungen: 34 automatisch, 4 als Vorschlag.",
+          "groesse": "10.730 Zeichen",
+          "id": 2,
+          "kosten": "14,80 ct",
+          "status": "Erledigt",
+          "tag": "13.10.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Kategorie vergeben",
+          "ergebnis": "38 Buchungen: 34 automatisch, 4 als Vorschlag.",
+          "groesse": "10.730 Zeichen",
+          "id": 1,
+          "kosten": "14,80 ct",
+          "status": "Erledigt",
+          "tag": "06.10.2026",
+          "ton": "gut"
+        }
+      ],
+      "protokoll_hinweis": "Die letzten 100 Aufträge. Hier stehen nie Belegtexte, Namen oder Schlüssel – nur Aktion, Größe, Kosten und Ergebnis.",
+      "rueckfragen": 0,
+      "rueckfragen_text": "Keine offenen Rückfragen der KI.",
+      "schritte": {
+        "hinweis": "Was KI, Regeln und Automatik in den letzten 90 Tagen von selbst getan haben. Zurückgenommenes geschieht nicht noch einmal von selbst und zählt bei der KI als „korrigiert“.",
+        "offen": 29,
+        "tage": "90",
+        "zeilen": [
+          {
+            "grund": "",
+            "knopf": "Verknüpfung lösen",
+            "korrektur": null,
+            "schluessel": "automatik:zahlung_verknuepfen:kauf:4",
+            "tag": "30.11.2026",
+            "ton": "gut",
+            "was": "Zahlung mit „Kopfhörer Funk“ verknüpft",
+            "wer": "Automatik",
+            "zustand": "automatisch"
+          },
+          {
+            "grund": "",
+            "knopf": "Verknüpfung lösen",
+            "korrektur": null,
+            "schluessel": "automatik:zahlung_verknuepfen:kauf:5",
+            "tag": "30.11.2026",
+            "ton": "gut",
+            "was": "Zahlung mit „Wasserkocher“ verknüpft",
+            "wer": "Automatik",
+            "zustand": "automatisch"
+          },
+          {
+            "grund": "",
+            "knopf": "Zuordnung lösen",
+            "korrektur": null,
+            "schluessel": "ki:garantieschein:dokument:2",
+            "tag": "29.11.2026",
+            "ton": "gut",
+            "was": "Garantieschein Wasserkocher.pdf als Garantieschein an „Wasserkocher“ gehängt",
+            "wer": "KI",
+            "zustand": "automatisch · 92 %"
+          },
+          {
+            "grund": "Eine Art lässt sich nicht weglassen – aber korrigieren. Dann laufen die abhängigen Schritte neu.",
+            "knopf": "",
+            "korrektur": {
+              "arten": [
+                {
+                  "gewaehlt": false,
+                  "kennung": "kontoauszug",
+                  "text": "",
+                  "titel": "Kontoauszug"
+                },
+                {
+                  "gewaehlt": false,
+                  "kennung": "kassenbon",
+                  "text": "",
+                  "titel": "Kassenbon"
+                },
+                {
+                  "gewaehlt": false,
+                  "kennung": "rechnung",
+                  "text": "",
+                  "titel": "Rechnung"
+                },
+                {
+                  "gewaehlt": true,
+                  "kennung": "garantieschein",
+                  "text": "",
+                  "titel": "Garantieschein"
+                },
+                {
+                  "gewaehlt": false,
+                  "kennung": "vertrag",
+                  "text": "",
+                  "titel": "Vertrag oder Versicherung"
+                },
+                {
+                  "gewaehlt": false,
+                  "kennung": "steuer",
+                  "text": "",
+                  "titel": "Steuerbeleg oder Bescheinigung"
+                },
+                {
+                  "gewaehlt": false,
+                  "kennung": "nebenkosten",
+                  "text": "",
+                  "titel": "Nebenkostenabrechnung"
+                },
+                {
+                  "gewaehlt": false,
+                  "kennung": "zaehler",
+                  "text": "",
+                  "titel": "Foto eines Zählerstands"
+                },
+                {
+                  "gewaehlt": false,
+                  "kennung": "sonstiges",
+                  "text": "",
+                  "titel": "Sonstiges"
+                }
+              ],
+              "betrag": null,
+              "betriebe": [],
+              "datum": null,
+              "hinweis": "Nach dem Speichern legt das Programm das Dokument neu ab: Was aus der alten Art von selbst entstand, wird entfernt, die Schritte der neuen Art laufen neu."
+            },
+            "schluessel": "ki:dokumentart:dokument:2",
+            "tag": "29.11.2026",
+            "ton": "gut",
+            "was": "Dokumentart „Garantieschein“ · Garantieschein Wasserkocher.pdf",
+            "wer": "KI",
+            "zustand": "automatisch · 94 %"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:74",
+            "tag": "29.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Mobilität › Tanken“ · Tankstelle Nord · −62,40 € vom 29.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Tankstelle Nord“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:59",
+            "tag": "28.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Lebensmittel › Supermarkt“ · REWE Markt · −54,12 € vom 28.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „REWE“"
+          },
+          {
+            "grund": "",
+            "knopf": "",
+            "korrektur": null,
+            "schluessel": "ki:kategorie:umsatz:57",
+            "tag": "27.11.2026",
+            "ton": "neutral",
+            "was": "Kategorie „Freizeit › Restaurant“ der Buchung vom 26.11.2026 zurückgenommen – jetzt ohne Kategorie.",
+            "wer": "KI",
+            "zustand": "zurückgenommen"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:68",
+            "tag": "25.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Abos › Telefon“ · Mobilfunk Anbieter · −44,99 € vom 25.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Mobilfunk Anbieter“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:56",
+            "tag": "24.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Wohnen › Reparatur“ · Elektro Brandt GmbH · −480,00 € vom 24.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Elektro Brandt“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:67",
+            "tag": "23.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Mobilität › Tanken“ · Tankstelle Nord · −74,91 € vom 23.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Tankstelle Nord“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:54",
+            "tag": "21.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Energie › Strom“ · Stadtwerke · −96,00 € vom 21.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Strom“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:53",
+            "tag": "18.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Lebensmittel › Supermarkt“ · REWE Markt · −261,40 € vom 18.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „REWE“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:52",
+            "tag": "13.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Haushalt › Drogerie“ · Drogerie Beispiel · −127,00 € vom 13.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Drogerie Beispiel“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:71",
+            "tag": "12.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Haushalt › Drogerie“ · Drogerie Beispiel · −80,55 € vom 12.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Drogerie Beispiel“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:51",
+            "tag": "11.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Lebensmittel › Supermarkt“ · REWE Markt · −213,10 € vom 11.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „REWE“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:64",
+            "tag": "09.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Mobilität › Tanken“ · Tankstelle Nord · −81,30 € vom 09.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Tankstelle Nord“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:48",
+            "tag": "04.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Lebensmittel › Supermarkt“ · REWE Markt · −248,55 € vom 04.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „REWE“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:63",
+            "tag": "02.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Kinder › Kita und Schule“ · Kita Sonnenschein · −470,20 € vom 02.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Kita Sonnenschein“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:46",
+            "tag": "01.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Wohnen › Miete“ · Hausverwaltung Beispiel · −1.240,00 € vom 01.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Miete“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:23",
+            "tag": "26.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Mobilität › Tanken“ · Tankstelle Nord · −76,00 € vom 26.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Tankstelle Nord“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:22",
+            "tag": "25.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Abos › Telefon“ · Mobilfunk Anbieter · −39,99 € vom 25.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Mobilfunk Anbieter“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:14",
+            "tag": "25.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Lebensmittel › Supermarkt“ · REWE Markt · −246,12 € vom 25.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „REWE“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:12",
+            "tag": "21.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Energie › Strom“ · Stadtwerke · −96,00 € vom 21.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Strom“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:11",
+            "tag": "18.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Lebensmittel › Supermarkt“ · REWE Markt · −312,77 € vom 18.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „REWE“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:10",
+            "tag": "14.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Haushalt › Drogerie“ · Drogerie Beispiel · −91,30 € vom 14.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Drogerie Beispiel“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:20",
+            "tag": "12.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Mobilität › Tanken“ · Tankstelle Nord · −84,96 € vom 12.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Tankstelle Nord“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:9",
+            "tag": "11.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Lebensmittel › Supermarkt“ · REWE Markt · −281,45 € vom 11.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „REWE“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:27",
+            "tag": "08.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Haushalt › Drogerie“ · Drogerie Beispiel · −69,30 € vom 08.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Drogerie Beispiel“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:5",
+            "tag": "04.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Lebensmittel › Supermarkt“ · REWE Markt · −234,88 € vom 04.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „REWE“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:19",
+            "tag": "02.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Kinder › Kita und Schule“ · Kita Sonnenschein · −470,20 € vom 02.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Kita Sonnenschein“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:3",
+            "tag": "01.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Wohnen › Miete“ · Hausverwaltung Beispiel · −1.240,00 € vom 01.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Miete“"
+          }
+        ]
+      },
+      "schwaerzen": {
+        "anschrift": "",
+        "begriffe": "",
+        "beispieltext": "Möbelhaus Beispiel GmbH · Rechnung Nr. 2026-1187\nAn: Tom\nSofa „Lund“, 3-Sitzer · 899,00 €\nWir buchen den Betrag von Ihrem Konto DE00 2505 0180 0000 1111 01 ab.",
+        "fallbacks": [
+          {
+            "gewaehlt": true,
+            "kennung": "abbrechen",
+            "text": "das Dokument kommt als Rückfrage, wir bearbeiten es selbst",
+            "titel": "Anhalten"
+          },
+          {
+            "gewaehlt": false,
+            "kennung": "ungeschwaerzt",
+            "text": "so weit geschwärzt wie möglich; wird im Protokoll vermerkt",
+            "titel": "Trotzdem an die KI senden"
+          },
+          {
+            "gewaehlt": false,
+            "kennung": "nicht_verarbeiten",
+            "text": "nur mit Original ablegen",
+            "titel": "Nicht verarbeiten"
+          }
+        ],
+        "gruppen": [
+          {
+            "anzahl": 2,
+            "titel": "Namen im Haushalt"
+          },
+          {
+            "anzahl": 4,
+            "titel": "eigene IBANs"
+          },
+          {
+            "anzahl": 0,
+            "titel": "Anschrift"
+          },
+          {
+            "anzahl": 0,
+            "titel": "weitere Begriffe"
+          }
+        ],
+        "probe": {
+          "ersetzt": [
+            {
+              "anzahl": 1,
+              "platzhalter": "[Person 1]"
+            },
+            {
+              "anzahl": 1,
+              "platzhalter": "[IBAN 1]"
+            }
+          ],
+          "gesendet": "Möbelhaus Beispiel GmbH · Rechnung Nr. 2026-1187\nAn: [Person 1]\nSofa „Lund“, 3-Sitzer · 899,00 €\nWir buchen den Betrag von Ihrem Konto [IBAN 1] ab.",
+          "original": "Möbelhaus Beispiel GmbH · Rechnung Nr. 2026-1187\nAn: Tom\nSofa „Lund“, 3-Sitzer · 899,00 €\nWir buchen den Betrag von Ihrem Konto DE00 2505 0180 0000 1111 01 ab.",
+          "sicher": true,
+          "text": "2 Stellen wurden durch Platzhalter ersetzt. Die Nachprüfung findet nichts mehr."
+        }
+      },
+      "statistik_hinweis": "Zahlen der letzten 90 Tage. Die Sicherheit prüft das Programm selbst gegen harte Fakten (Betrag und Datum stehen wirklich im Text) – sie ist nicht nur die Selbsteinschätzung der KI. Viele Korrekturen bei einer Aktion? Dann die Schwelle erhöhen.",
+      "texterkennung": {
+        "text": "Scans und Fotos werden auf diesem PC mit der Texterkennung von Windows gelesen (Deutsch).",
+        "verfuegbar": true
+      },
+      "vorbereiten": {
+        "anzahl": 1,
+        "moeglich": true,
+        "text": "Offen: 1 Nebenkostenabrechnung mit unbekannten Posten. Die KI macht daraus Vorschläge; was sicher genug ist, läuft nach den Schwellen von selbst."
+      },
+      "voreinstellungen": [
+        {
+          "gewaehlt": false,
+          "kennung": "vorsichtig",
+          "text": "Automatisch erst ab 97 %; Kategorien ab 75 %; Steuerliches immer fragen.",
+          "titel": "vorsichtig"
+        },
+        {
+          "gewaehlt": true,
+          "kennung": "ausgewogen",
+          "text": "Automatisch ab 90 %; Kategorien ab 50 %; Steuerliches ab 95 %.",
+          "titel": "ausgewogen"
+        },
+        {
+          "gewaehlt": false,
+          "kennung": "mutig",
+          "text": "Automatisch ab 80 %; Kategorien ab 50 %; Steuerliches ab 90 %.",
+          "titel": "mutig"
+        }
+      ],
+      "zeitraum": {
+        "auftraege": 1,
+        "gegenparteien": 4,
+        "haendler": 0,
+        "kosten": "keine",
+        "moeglich": true,
+        "ohne": 14,
+        "text": "14 Buchungen ohne Kategorie und 1 mit unbestätigtem Vorschlag. 15 Buchungen von 4 Gegenparteien gehen in 1 Auftrag an die KI (je höchstens 25 Gegenparteien). Ein lokales Modell kostet nichts. 1 Buchung bleibt außen vor, weil die Zuordnung der KI zurückgenommen wurde. Danach gilt Ihre Schwelle für „Kategorie vergeben“ (automatisch ab 50 %): Was sicher genug ist, wird zugeordnet; bei Unklarem fragt die KI nach.",
+        "vorschlaege": 1
+      }
+    },
     "vorschlaege_ansichten": {
       "vertrag": {
         "aufgaben": [
@@ -161434,91 +162357,91 @@
         {
           "abbrechen_angefragt": false,
           "prozent": 0,
-          "schritt": "Auftrag 1 von 2 · 6 Vorschläge · Das Modell antwortet …",
+          "schritt": "Auftrag 1 von 2 · 6 Vorschläge",
           "titel": "Vorschläge einordnen",
           "wartet_auf_ki": true,
-          "wartezeit": "Modell antwortet seit 0 s",
+          "wartezeit": "Das Modell antwortet seit 0 s",
           "zaehler": "0 von 2"
         },
         {
           "abbrechen_angefragt": false,
           "prozent": 0,
-          "schritt": "Auftrag 1 von 2 · 6 Vorschläge · Das Modell antwortet …",
+          "schritt": "Auftrag 1 von 2 · 6 Vorschläge",
           "titel": "Vorschläge einordnen",
           "wartet_auf_ki": true,
-          "wartezeit": "Modell antwortet seit 1 s",
+          "wartezeit": "Das Modell antwortet seit 1 s",
           "zaehler": "0 von 2"
         },
         {
           "abbrechen_angefragt": false,
           "prozent": 0,
-          "schritt": "Auftrag 1 von 2 · 6 Vorschläge · Das Modell antwortet …",
+          "schritt": "Auftrag 1 von 2 · 6 Vorschläge",
           "titel": "Vorschläge einordnen",
           "wartet_auf_ki": true,
-          "wartezeit": "Modell antwortet seit 2 s",
+          "wartezeit": "Das Modell antwortet seit 2 s",
           "zaehler": "0 von 2"
         },
         {
           "abbrechen_angefragt": false,
           "prozent": 0,
-          "schritt": "Auftrag 1 von 2 · 6 Vorschläge · Das Modell antwortet …",
+          "schritt": "Auftrag 1 von 2 · 6 Vorschläge",
           "titel": "Vorschläge einordnen",
           "wartet_auf_ki": true,
-          "wartezeit": "Modell antwortet seit 3 s",
+          "wartezeit": "Das Modell antwortet seit 3 s",
           "zaehler": "0 von 2"
         },
         {
           "abbrechen_angefragt": false,
           "prozent": 0,
-          "schritt": "Auftrag 1 von 2 · 6 Vorschläge · Das Modell antwortet …",
+          "schritt": "Auftrag 1 von 2 · 6 Vorschläge",
           "titel": "Vorschläge einordnen",
           "wartet_auf_ki": true,
-          "wartezeit": "Modell antwortet seit 4 s",
+          "wartezeit": "Das Modell antwortet seit 4 s",
           "zaehler": "0 von 2"
         },
         {
           "abbrechen_angefragt": false,
           "prozent": 0,
-          "schritt": "Auftrag 1 von 2 · Nachfrage zu 1 fehlenden Vorschlag · Das Modell antwortet …",
+          "schritt": "Auftrag 1 von 2 · Nachfrage zu 1 fehlenden Vorschlag",
           "titel": "Vorschläge einordnen",
           "wartet_auf_ki": true,
-          "wartezeit": "Modell antwortet seit 0 s",
+          "wartezeit": "Das Modell antwortet seit 0 s",
           "zaehler": "0 von 2"
         },
         {
           "abbrechen_angefragt": false,
           "prozent": 0,
-          "schritt": "Auftrag 1 von 2 · Nachfrage zu 1 fehlenden Vorschlag · Das Modell antwortet …",
+          "schritt": "Auftrag 1 von 2 · Nachfrage zu 1 fehlenden Vorschlag",
           "titel": "Vorschläge einordnen",
           "wartet_auf_ki": true,
-          "wartezeit": "Modell antwortet seit 1 s",
+          "wartezeit": "Das Modell antwortet seit 1 s",
           "zaehler": "0 von 2"
         },
         {
           "abbrechen_angefragt": false,
           "prozent": 0,
-          "schritt": "Auftrag 1 von 2 · Nachfrage zu 1 fehlenden Vorschlag · Das Modell antwortet …",
+          "schritt": "Auftrag 1 von 2 · Nachfrage zu 1 fehlenden Vorschlag",
           "titel": "Vorschläge einordnen",
           "wartet_auf_ki": true,
-          "wartezeit": "Modell antwortet seit 2 s",
+          "wartezeit": "Das Modell antwortet seit 2 s",
           "zaehler": "0 von 2"
         },
         {
           "abbrechen_angefragt": false,
           "prozent": 0,
-          "schritt": "Auftrag 1 von 2 · Nachfrage zu 1 fehlenden Vorschlag · Das Modell antwortet …",
+          "schritt": "Auftrag 1 von 2 · Nachfrage zu 1 fehlenden Vorschlag",
           "titel": "Vorschläge einordnen",
           "wartet_auf_ki": true,
-          "wartezeit": "Modell antwortet seit 3 s",
+          "wartezeit": "Das Modell antwortet seit 3 s",
           "zaehler": "0 von 2"
         },
         {
           "abbrechen_angefragt": false,
           "prozent": 0,
-          "schritt": "Auftrag 1 von 2 · Nachfrage zu 1 fehlenden Vorschlag · Das Modell antwortet …",
+          "schritt": "Auftrag 1 von 2 · Nachfrage zu 1 fehlenden Vorschlag",
           "titel": "Vorschläge einordnen",
           "wartet_auf_ki": true,
-          "wartezeit": "Modell antwortet seit 4 s",
+          "wartezeit": "Das Modell antwortet seit 4 s",
           "zaehler": "0 von 2"
         },
         {
@@ -161533,46 +162456,46 @@
         {
           "abbrechen_angefragt": false,
           "prozent": 50,
-          "schritt": "Auftrag 2 von 2 · 2 Vorschläge · Das Modell antwortet …",
+          "schritt": "Auftrag 2 von 2 · 2 Vorschläge",
           "titel": "Vorschläge einordnen",
           "wartet_auf_ki": true,
-          "wartezeit": "Modell antwortet seit 0 s",
+          "wartezeit": "Das Modell antwortet seit 0 s",
           "zaehler": "1 von 2"
         },
         {
           "abbrechen_angefragt": false,
           "prozent": 50,
-          "schritt": "Auftrag 2 von 2 · 2 Vorschläge · Das Modell antwortet …",
+          "schritt": "Auftrag 2 von 2 · 2 Vorschläge",
           "titel": "Vorschläge einordnen",
           "wartet_auf_ki": true,
-          "wartezeit": "Modell antwortet seit 1 s",
+          "wartezeit": "Das Modell antwortet seit 1 s",
           "zaehler": "1 von 2"
         },
         {
           "abbrechen_angefragt": false,
           "prozent": 50,
-          "schritt": "Auftrag 2 von 2 · 2 Vorschläge · Das Modell antwortet …",
+          "schritt": "Auftrag 2 von 2 · 2 Vorschläge",
           "titel": "Vorschläge einordnen",
           "wartet_auf_ki": true,
-          "wartezeit": "Modell antwortet seit 2 s",
+          "wartezeit": "Das Modell antwortet seit 2 s",
           "zaehler": "1 von 2"
         },
         {
           "abbrechen_angefragt": false,
           "prozent": 50,
-          "schritt": "Auftrag 2 von 2 · 2 Vorschläge · Das Modell antwortet …",
+          "schritt": "Auftrag 2 von 2 · 2 Vorschläge",
           "titel": "Vorschläge einordnen",
           "wartet_auf_ki": true,
-          "wartezeit": "Modell antwortet seit 3 s",
+          "wartezeit": "Das Modell antwortet seit 3 s",
           "zaehler": "1 von 2"
         },
         {
           "abbrechen_angefragt": false,
           "prozent": 50,
-          "schritt": "Auftrag 2 von 2 · 2 Vorschläge · Das Modell antwortet …",
+          "schritt": "Auftrag 2 von 2 · 2 Vorschläge",
           "titel": "Vorschläge einordnen",
           "wartet_auf_ki": true,
-          "wartezeit": "Modell antwortet seit 4 s",
+          "wartezeit": "Das Modell antwortet seit 4 s",
           "zaehler": "1 von 2"
         },
         {

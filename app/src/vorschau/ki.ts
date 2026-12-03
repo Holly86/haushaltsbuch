@@ -33,6 +33,9 @@ interface Lauf {
   rueckfragen: KiRueckfragen;
   neue_kategorien: KiNeueKategorie[];
   hinweis: string;
+  /** Review 3: Zählzeile und „Offenes vorbereiten“ der Kopie mit eingeschalteter KI (aus dem Kern). */
+  ohne_kategorie_text: string;
+  vorbereiten: KiAnsicht['vorbereiten'];
 }
 
 let laufend: { anzeige: KiArbeitAnzeige; uhr: number | null; abbrechen: boolean } | null = null;
@@ -116,9 +119,25 @@ export function laufAbspielen(staende: KiArbeitAnzeige[], ende: KiArbeitEnde, am
 
 async function ansicht(aendern = false): Promise<KiAnsicht> {
   const { daten, zustand } = await vorschauOffen(aendern);
-  stand ??= structuredClone(daten['ki_ansicht'] as KiAnsicht);
+  if (!stand) {
+    stand = structuredClone(daten['ki_ansicht'] as KiAnsicht);
+    angleichen(stand, daten);
+  }
   stand.nur_lesen = zustand.nur_lesen;
   return stand;
+}
+
+/**
+ * Review 3, Befund 18: Ist die (nachgespielte) KI bereit, gelten Zählzeile und „Offenes vorbereiten“ der
+ * Kopie, an der der Kern Schätzung und Lauf aufgezeichnet hat – sonst die des Beispielhaushalts. So
+ * widersprechen sich die Sätze im selben Kasten nicht („1 Buchung“ neben „12 Buchungen“, „Die KI ist aus“).
+ */
+function angleichen(a: KiAnsicht, daten: Record<string, unknown>) {
+  const lauf = daten['ki_lauf'] as Lauf;
+  const beispiel = daten['ki_ansicht'] as KiAnsicht;
+  const quelle = a.anbindung.bereit ? lauf : beispiel;
+  a.ohne_kategorie_text = quelle.ohne_kategorie_text;
+  a.vorbereiten = structuredClone(quelle.vorbereiten);
 }
 
 const NUR_VORSCHAU = 'Vorschau: Im Browser gibt es keine Verbindung zu einem KI-Anbieter. Es wurde nichts gesendet.';
@@ -197,6 +216,7 @@ export const antworten: TeilAntworten<KiBefehle> = {
         ? 'Die KI ist eingeschaltet, aber noch nicht bereit. Bis dahin kommt Unklares als Rückfrage.'
         : 'Die KI ist bereit. Vor jedem Senden wird auf diesem PC geschwärzt.';
     an.ton = !an.aktiv ? 'neutral' : an.bereit ? 'gut' : 'achtung';
+    angleichen(a, (await vorschauOffen()).daten);
     return structuredClone(a);
   },
 
@@ -279,7 +299,7 @@ export const antworten: TeilAntworten<KiBefehle> = {
     const a = await ansicht(true);
     const { daten } = await vorschauOffen(true);
     const ergebnis = structuredClone(daten['ki_vorbereitet'] as KiVorbereitet);
-    if (a.anbindung.aktiv && a.anbindung.schluessel_eingetragen && a.anbindung.modell !== '') {
+    if (a.anbindung.bereit) {
       return { ergebnis: { saetze: [], text: NUR_VORSCHAU, ton: 'info' }, ansicht: structuredClone(a) };
     }
     return { ergebnis, ansicht: structuredClone(a) };

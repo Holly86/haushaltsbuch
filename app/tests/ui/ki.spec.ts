@@ -392,8 +392,8 @@ test('K: Statusanzeige zeigt Schritt, Wartezeit und Balken; die Seiten bleiben b
   await page.getByRole('button', { name: 'Jetzt kategorisieren' }).click();
   const status = page.locator('[data-ki-status]');
   await expect(status).toContainText('Kategorien vergeben');
-  await expect(status.locator('[data-ki-status-schritt]')).toHaveText('Auftrag 1 von 3 · 3 Gegenparteien · Das Modell antwortet …');
-  await expect(status.locator('[data-ki-status-warten]')).toHaveText('Modell antwortet seit 2 s');
+  await expect(status.locator('[data-ki-status-schritt]')).toHaveText('Auftrag 1 von 3 · 3 Gegenparteien');
+  await expect(status.locator('[data-ki-status-warten]')).toHaveText('Das Modell antwortet seit 2 s');
   await expect(status.getByRole('progressbar', { name: 'Fortschritt' })).toHaveAttribute('aria-valuetext', '0 von 3');
   await expect(page.getByRole('button', { name: 'Jetzt kategorisieren' })).toBeDisabled();
   await expect(page.locator('[data-ki-lauf]')).toContainText('unten rechts');
@@ -462,7 +462,7 @@ test('K: dunkel und 900 px – Statusanzeige und Rückfragen ohne seitliches Üb
   await zuKategorienVergeben(page);
   await page.getByRole('button', { name: 'Jetzt kategorisieren' }).click();
   const status = page.locator('[data-ki-status]');
-  await expect(status.locator('[data-ki-status-warten]')).toHaveText('Modell antwortet seit 2 s');
+  await expect(status.locator('[data-ki-status-warten]')).toHaveText('Das Modell antwortet seit 2 s');
   await ohneUeberlauf(page, 'Statusanzeige');
   await page.mouse.move(450, 5);
   await expect(status).toHaveScreenshot('ki-status-dunkel.png');
@@ -470,4 +470,23 @@ test('K: dunkel und 900 px – Statusanzeige und Rückfragen ohne seitliches Üb
   await status.getByRole('button', { name: 'Abbrechen' }).focus();
   await page.keyboard.press('Enter');
   await expect(status).toHaveCount(0);
+});
+
+test('Review 3: KI-Kasten ohne Widersprüche – Zählzeile, Schätzung, Einstellung und Vorbereiten aus derselben Kopie', async ({ page }) => {
+  await lokalEinschalten(page, 'halt');
+  await zuKategorienVergeben(page);
+  const zeitraum = page.locator('[data-ki-zeitraum]');
+  const schaetzung = page.locator('[data-ki-schaetzung]');
+  await expect(schaetzung).toContainText('je höchstens 3 Gegenparteien');
+  // Die Einstellung darunter nennt dieselbe Zahl.
+  await expect(zeitraum).toContainText('3 Gegenparteien');
+  await expect(zeitraum).not.toContainText('25 Gegenparteien');
+  // Die Zählzeile kommt aus derselben Kopie wie die Schätzung (13 = 12 + 1, eine bleibt außen vor).
+  await expect(zeitraum).toContainText('13 Buchungen ohne Kategorie.');
+  await expect(zeitraum).not.toContainText('1 Buchung ohne Kategorie.');
+  // „Offenes vorbereiten“ sagt nicht mehr „Die KI ist aus“, der Knopf ist bedienbar.
+  const vorbereiten = page.locator('[data-ki-vorbereiten]');
+  await expect(vorbereiten).not.toContainText('Die KI ist aus');
+  await expect(page.getByRole('button', { name: 'Jetzt vorbereiten' })).toBeEnabled();
+  await page.screenshot({ path: 'test-results/review3-ki-kasten.png', fullPage: false });
 });

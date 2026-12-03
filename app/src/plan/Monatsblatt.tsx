@@ -73,6 +73,7 @@ export function Monatsblatt() {
   const { daten: blatt, fehler: ladefehler } = useGeladen(
     () => aufrufen('plan_monatsblatt', { monat }),
     monat ?? 'laufend',
+    true, // Review 3: Ladefehler mit „Erneut laden“ zeigt der Seitenbereich.
   );
   const [panel, setPanel] = useState<Panel>(null);
 
@@ -271,9 +272,9 @@ export function Monatsblatt() {
         )}
       </KopfKontext>
 
-      {(ladefehler || fehler) && (
+      {fehler && (
         <div className="hinweis hinweis--fehler" role="alert">
-          {fehler ?? ladefehler}
+          {fehler}
         </div>
       )}
       {meldung && (

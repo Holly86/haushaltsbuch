@@ -1,5 +1,5 @@
 // Schritt 7 · K: Statusanzeige für Arbeiten der KI (unten rechts, über den Meldungen).
-// Zeigt Titel, Schritt („Auftrag 2 von 9 · …“), die hochlaufende Wartezeit („Modell antwortet seit
+// Zeigt Titel, Schritt („Auftrag 2 von 9 · 3 Gegenparteien“), die hochlaufende Wartezeit („Das Modell antwortet seit
 // 34 s“), einen Balken und „Abbrechen“. Am Ende eine Meldung mit dem Ergebnis aus dem Kern; hat die
 // KI Rückfragen, öffnet sich der Dialog dazu. Alle Texte und die Balkenbreite kommen fertig aus dem
 // Kern (im Programm als Ereignis `ki-arbeit`, in der Vorschau als `hhb-ki-arbeit`).

@@ -211,6 +211,12 @@ fn lauf_nachspielen(heute: Tag) -> Ergebnis<((ki::Schaetzung, ki::Schaetzung), V
             ki::einstellung_setzen(&h, s, w)?;
         }
         let schaetzung_lokal = ki::zeitraum_schaetzen(&h, heute, None, None, true)?;
+        // Review 3, Befund 18: Zählzeile und angezeigte Einstellung aus derselben Kopie wie Schätzung
+        // und Lauf – sonst stünden im selben Kasten „1 Buchung“ und „12 Buchungen“, „3“ und „25“.
+        let ohne_kategorie_text = ki::ansicht(&h, heute)?.ohne_kategorie_text;
+        // „Offenes mit der KI vorbereiten“ mit eingeschalteter KI (sonst sagt es „Die KI ist aus“).
+        let vorbereiten = ki::vorbereiten_ansicht(&h)?;
+        let stapel_am_ort = crate::einstellungen::seite::am_ort(&h, "ki", "ki.stapel_gruppen")?;
         // Dieselbe Schätzung mit Preisen eines Anbieters im Internet (für die Vorschau mit Schlüssel).
         ki::einstellung_setzen(&h, "ki.preis_eingabe_cent_je_million", "50")?;
         ki::einstellung_setzen(&h, "ki.preis_ausgabe_cent_je_million", "200")?;
@@ -242,6 +248,9 @@ fn lauf_nachspielen(heute: Tag) -> Ergebnis<((ki::Schaetzung, ki::Schaetzung), V
             },
             "rueckfragen": rueckfragen,
             "neue_kategorien": ki::kategorisieren::neue_kategorien(&h)?,
+            "ohne_kategorie_text": ohne_kategorie_text,
+            "vorbereiten": vorbereiten,
+            "stapel_am_ort": stapel_am_ort,
             "hinweis": format!(
                 "Vorschau: nachgespielter Lauf an einer Kopie des Beispielhaushalts mit {} zusätzlichen erfundenen Buchungen; ein lokales Modell wird durch vorbereitete Antworten ersetzt.",
                 ZUSAETZLICH.len()

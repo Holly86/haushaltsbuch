@@ -504,6 +504,7 @@ fn einordnen_vorbereiten(
 /// Ein Auftrag in Schritten: vorbereiten (kurz), auf die KI warten (ohne Haushalt), eintragen (kurz).
 fn auftrag(
     z: &impl Zugriff,
+    f: &impl Fortschritt,
     heute: Tag,
     text: &str,
     ungeschwaerzt: bool,
@@ -521,8 +522,7 @@ fn auftrag(
         Vorbereitung::Fertig(ausgang) => return Ok(ausgang),
         Vorbereitung::Senden(s) => s,
     };
-    let antwort = s.fragen();
-    z.mit(|h| protokoll::abschliessen(h, heute, &s, antwort))
+    protokoll::senden_in_schritten(z, f, heute, &s)
 }
 
 /// „Mit KI einordnen“: alle offenen Vertragsvorschläge (oder nur `nur`, Aufgaben-Ids) in kleinen
@@ -573,13 +573,13 @@ pub fn einordnen(
             zeilen.sort_by_key(|z| z.split(' ').next().and_then(|n| n.parse::<usize>().ok()));
             let schritt = if versuch == 0 {
                 format!(
-                    "Auftrag {} von {gesamt} · {} · Das Modell antwortet …",
+                    "Auftrag {} von {gesamt} · {}",
                     b + 1,
                     mehrzahl(teil.len(), "Vorschlag", "Vorschläge")
                 )
             } else {
                 format!(
-                    "Auftrag {} von {gesamt} · Nachfrage zu {} · Das Modell antwortet …",
+                    "Auftrag {} von {gesamt} · Nachfrage zu {}",
                     b + 1,
                     mehrzahl(
                         fehlend.len(),
@@ -598,7 +598,7 @@ pub fn einordnen(
                     .collect::<Vec<_>>()
                     .join("\n")
             ));
-            let ergebnis = match auftrag(z, heute, &text, ungeschwaerzt)? {
+            let ergebnis = match auftrag(z, f, heute, &text, ungeschwaerzt)? {
                 Ok(e) => e,
                 Err(grund) => {
                     letzter_grund = Some(grund);
