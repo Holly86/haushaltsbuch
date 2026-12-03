@@ -2,6 +2,17 @@
 
 Getroffene Festlegungen mit Grund. Neue Einträge oben.
 
+## Schritt 6 · R1 Dialoge und Formulare (03.12.2026)
+
+- **Nach dem Speichern schließt der Dialog**, die Meldung unten rechts (`melden()`) sagt, was geschah. Wurde etwas **neu angelegt** (Konto, Gegenstand, Nebenkosten-Abrechnung, Steuerfall), öffnet sich nicht mehr von selbst die Ansicht „ändern“ bzw. die Einzelheiten; die Meldung trägt „Ansehen →“ (aus „+ Neu“ springt das zu System › Konten und Banken und öffnet das Konto). Fehler bleiben im Dialog stehen.
+- **Ausnahmen, die offen bleiben** (mit Meldung bzw. Ergebnis im Dialog): mehrstufige Einrichtungen im Konto-Dialog (Bankzugang, PSD2), Konto „Nach oben/unten“, Unterkategorien anlegen/umbenennen/ausblenden, Zuordnen von Buchungen in Plan- und Betriebs-Dialogen, Foto ablesen. Dort folgt meist gleich der nächste Schritt im selben Dialog.
+- **„+ Neu › Buchung/Umbuchung“** schließt nach dem Speichern ebenfalls (bisher blieb das Formular für die nächste Buchung offen). Eine weitere Buchung: „+ Neu“ erneut.
+- **Enter im Konto-Formular** schickt nicht ab (man tippt oft gerade ein Datum); angelegt wird mit dem Knopf oder Strg + Enter. Andere Formulare behalten das übliche Verhalten.
+- **Konto-Dialog:** Felder oben, darunter aufklappbare Abschnitte. „Bankzugang (FinTS)“ steht nur da, wenn im Formular „FinTS direkt“ gewählt ist – oder schon ein Bankzugang eingerichtet ist (der Abruf benutzt ihn sonst weiter; ein Hinweis sagt das, „Bankzugang entfernen“ bleibt erreichbar). „PSD2-Dienst“ ebenso. Die Wahl im Formular wirkt sofort, ohne vorher zu speichern. Offen ist ein Abschnitt, solange dort noch etwas fehlt. „Verwalten“ ist zu. Knöpfe in der Fußleiste des Dialogs.
+- **Buchungsdialog:** Jede bestätigte Änderung (Kategorie, Notiz, Aufteilen, Umbuchung, Vorschlag übernehmen, Lösen, Aufheben) schließt den Dialog mit der Meldung des Kerns. **Kein „Rückgängig“**: Der Kern kann eine Zuordnung nicht in ihren vorigen Stand (Regel, Vorschlag, KI) zurücksetzen; ein Zurückschreiben der alten Kategorie wäre ein anderer Stand. „Ändern“ und „Verbinden“ ohne Pfeil (öffnen nur ein Feld im Dialog); der zweite Knopf „Kategorie ändern“ in der Fußleiste entfällt.
+- **Datumsfelder:** alle außer denen von R3 (`VertragFormular`, `PostenPanel`, `GegenstandFormular`) nutzen `DatumFeld`; auch „Zeitraum kategorisieren“ (vorher Browser-Datumsfeld mit ISO-Wert; der Kern liest beide Formen). Dort fragt die Schätzung den Kern erst, wenn ein getipptes Datum vollständig ist.
+- **Vertragsbefehle** (`vertraege/teile.tsx › ausfuehren`) melden im Programm unten rechts – mit dem Text des Aufrufers oder „Gespeichert.“; in der Vorschau bleibt der ehrliche Satz „Hier würde jetzt gespeichert“ im Dialog.
+
 ## Oberfläche · Restpunkte (02.12.2026)
 
 - **Start „Diesen Monat übrig“** ist genau die Zahl „Bleibt übrig · laut Plan“ des laufenden Monats aus dem Monatsblatt (gleicher Schlüssel, Rechenweg aus den Gruppensummen). Ohne Plan keine Kachel. „Laut Plan“ statt „bisher tatsächlich“, weil der Monat noch läuft und das Ist am Monatsanfang fast leer wäre.
