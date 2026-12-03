@@ -21,7 +21,9 @@
 //! Die Regeln stehen in [`erkennen`]; die KI ergänzt beim Öffnen nur Art, Anbieter und Namen
 //! (`ki::vorschlag`) – Rhythmus und Beträge kommen immer aus den Buchungen.
 
+pub mod einordnen; // Schritt 7 · V: Gruppe, Rang, „kein Vertrag“ ohne KI
 pub mod erkennen;
+pub mod liste; // Schritt 7 · V: Liste „In den Buchungen gefunden“, Ausgewählte anlegen
 
 use crate::aufgaben::{self, Antwort, Aufgabe, Bezug, NeueAufgabe};
 use crate::besitz::KaufEingabe;
@@ -243,8 +245,76 @@ fn umbuchung_geplant(p: &plan::Planposten, f: &Fund) -> bool {
 }
 
 /// Die Funde, die heute gefragt werden dürfen: ohne Doppeltes (Vertrag oder Planposten gibt es
-/// schon, der Wächter fragt schon, schon geantwortet, Gegenstand schon erfasst). Schreibt nichts.
+/// schon, der Wächter fragt schon, schon geantwortet, Gegenstand schon erfasst), ohne
+/// Ausgeblendetes („kein Vertrag“ nach Regel oder KI, Schritt 7 · V) und mit zusammengefassten
+/// Doppelten (gleiche Gegenpartei auf mehreren Konten). Schreibt nichts.
 pub fn funde(h: &Haushalt) -> Ergebnis<Vec<Fund>> {
+    Ok(aufteilen(h)?.0)
+}
+
+/// Funde, die als „offensichtlich kein Vertrag“ ausgeblendet sind, mit dem Grund (Schritt 7 · V).
+pub fn ausgeblendete(h: &Haushalt) -> Ergebnis<Vec<(Fund, String)>> {
+    Ok(aufteilen(h)?.1)
+}
+
+/// Sichtbare Funde (Doppelte zusammengefasst) und ausgeblendete mit Grund.
+type Aufgeteilt = (Vec<Fund>, Vec<(Fund, String)>);
+
+/// Teilt die Funde in sichtbare und ausgeblendete.
+fn aufteilen(h: &Haushalt) -> Ergebnis<Aufgeteilt> {
+    let roh = funde_roh(h)?;
+    if roh.is_empty() {
+        return Ok((roh, Vec::new()));
+    }
+    let gespeichert = liste::gespeichert(h)?;
+    let mut sichtbar = Vec::new();
+    let mut aus = Vec::new();
+    for f in roh {
+        let g = gespeichert.get(&f.herkunft);
+        match liste::kein_vertrag(&f, g) {
+            Some(grund) if !g.is_some_and(|g| g.zeigen) => aus.push((f, grund)),
+            _ => sichtbar.push(f),
+        }
+    }
+    Ok((zusammenfassen(sichtbar), aus))
+}
+
+/// Gleiche Gegenpartei (gleiche Herkunft) auf mehreren Konten: ein Vorschlag. Er steht beim Konto
+/// mit der jüngsten Zahlung (dann mit den meisten Zahlungen); die anderen hängen als `doppelt` daran.
+/// Eine Antwort gilt ohnehin für die Herkunft auf allen Konten ([`beantwortete_herkunft`]).
+fn zusammenfassen(funde: Vec<Fund>) -> Vec<Fund> {
+    let mut aus: Vec<Fund> = Vec::with_capacity(funde.len());
+    for f in funde {
+        let teilbar = matches!(f.art, FundArt::Vertrag | FundArt::Planposten);
+        let vorhanden = aus.iter().position(|x| {
+            teilbar && x.art == f.art && x.herkunft == f.herkunft && x.konto_id != f.konto_id
+        });
+        let Some(i) = vorhanden else {
+            aus.push(f);
+            continue;
+        };
+        let besser = |a: &Fund, b: &Fund| {
+            (a.letzte, a.anzahl(), -a.konto_id) > (b.letzte, b.anzahl(), -b.konto_id)
+        };
+        let (mut haupt, neben) = if besser(&f, &aus[i]) {
+            (f, aus[i].clone())
+        } else {
+            (aus[i].clone(), f)
+        };
+        haupt.doppelt.extend(neben.doppelt.iter().cloned());
+        haupt.doppelt.push(erkennen::Doppelt {
+            konto_id: neben.konto_id,
+            umsaetze: neben.umsaetze.clone(),
+            betrag: neben.betrag,
+            letzte: neben.letzte,
+        });
+        aus[i] = haupt;
+    }
+    aus
+}
+
+/// Alle Funde ohne Ausblenden und Zusammenfassen.
+fn funde_roh(h: &Haushalt) -> Ergebnis<Vec<Fund>> {
     let regeln = regeln(h)?;
     if !regeln.vertrag && !regeln.planposten && !regeln.besitz && !regeln.umbuchung {
         return Ok(Vec::new());
@@ -297,7 +367,7 @@ pub fn funde(h: &Haushalt) -> Ergebnis<Vec<Fund>> {
         .collect())
 }
 
-fn konto_namen(h: &Haushalt) -> Ergebnis<HashMap<i64, String>> {
+pub(crate) fn konto_namen(h: &Haushalt) -> Ergebnis<HashMap<i64, String>> {
     let mut stmt = h.conn.prepare("SELECT id, name FROM konto")?;
     let liste = stmt
         .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
@@ -305,7 +375,7 @@ fn konto_namen(h: &Haushalt) -> Ergebnis<HashMap<i64, String>> {
     Ok(liste)
 }
 
-fn wer(f: &Fund) -> &str {
+pub(crate) fn wer(f: &Fund) -> &str {
     if f.gegenpartei.is_empty() {
         "Unbekannte Gegenpartei"
     } else {
@@ -313,7 +383,7 @@ fn wer(f: &Fund) -> &str {
     }
 }
 
-fn rhythmus_wort(r: Rhythmus) -> &'static str {
+pub(crate) fn rhythmus_wort(r: Rhythmus) -> &'static str {
     match r {
         Rhythmus::Monatlich => "jeden Monat",
         Rhythmus::Vierteljaehrlich => "alle drei Monate",
@@ -367,7 +437,9 @@ pub fn beschreiben(f: &Fund, konto: &str) -> (String, String) {
                     datum::anzeigen(f.letzte)
                 )),
             }
-            if f.schwankt() {
+            if let Some(satz) = aenderung_text(f) {
+                saetze.push(satz);
+            } else if f.schwankt() {
                 saetze.push(format!(
                     "Der Betrag lag zwischen {} und {}.",
                     f.kleinster.anzeigen(),
@@ -390,6 +462,59 @@ pub fn beschreiben(f: &Fund, konto: &str) -> (String, String) {
         }
     };
     (titel, text)
+}
+
+/// Schritt 7 · V: Satz zu einer einmaligen Betragsänderung, z. B. „Zuletzt 1.240,00 €, vorher
+/// 1.120,00 € – Erhöhung ab 10/2026?“ (als Frage: Ob es eine Erhöhung ist, weiß nur der Vertrag).
+pub fn aenderung_text(f: &Fund) -> Option<String> {
+    let (vorher, ab) = f.aenderung?;
+    let wort = if f.betrag > vorher {
+        "Erhöhung"
+    } else {
+        "Senkung"
+    };
+    Some(format!(
+        "Zuletzt {}, vorher {} – {wort} ab {:02}/{}?",
+        f.betrag.anzeigen(),
+        vorher.anzeigen(),
+        u8::from(ab.month()),
+        ab.year()
+    ))
+}
+
+/// Schritt 7 · V: Satz zu zusammengefassten Doppelten (gleiche Gegenpartei auf anderen Konten).
+pub fn doppelt_text(f: &Fund, konten: &HashMap<i64, String>) -> Option<String> {
+    if f.doppelt.is_empty() {
+        return None;
+    }
+    let teile: Vec<String> = f
+        .doppelt
+        .iter()
+        .map(|d| {
+            let konto = konten
+                .get(&d.konto_id)
+                .map(String::as_str)
+                .unwrap_or("einem anderen Konto");
+            let n = d.umsaetze.len();
+            format!(
+                "{konto} ({} {}, zuletzt {} am {})",
+                n,
+                if n == 1 { "Zahlung" } else { "Zahlungen" },
+                d.betrag.anzeigen(),
+                datum::anzeigen(d.letzte)
+            )
+        })
+        .collect();
+    let anders = f.doppelt.iter().any(|d| d.betrag != f.betrag);
+    Some(format!(
+        "Gleiche Gegenpartei auch von {} – als ein Vorschlag zusammengefasst{}",
+        teile.join(" und "),
+        if anders {
+            "; der Betrag ist anders – vielleicht ein zweiter Vertrag."
+        } else {
+            "."
+        }
+    ))
 }
 
 /// Titel und Text einer regelmäßigen Umbuchung mit den Namen beider Konten.
@@ -428,7 +553,7 @@ pub fn beschreiben_umbuchung(f: &Fund, von: &str, an: &str) -> (String, String) 
 }
 
 /// Name des Ziels einer Umbuchung: das Konto im Programm oder die Gegenpartei außerhalb.
-fn ziel_name(f: &Fund, konten: &HashMap<i64, String>) -> String {
+pub(crate) fn ziel_name(f: &Fund, konten: &HashMap<i64, String>) -> String {
     match f.gegenkonto_id {
         Some(an) => konten.get(&an).cloned().unwrap_or_default(),
         None if !f.gegenpartei.is_empty() => format!("{} (eigenes Konto außerhalb)", f.gegenpartei),
@@ -512,11 +637,14 @@ pub fn aktualisieren(h: &Haushalt) -> Ergebnis<Vec<(Fund, i64)>> {
             .get(&f.konto_id)
             .map(String::as_str)
             .unwrap_or("dem Konto");
-        let (titel, text) = if f.art == FundArt::Umbuchung {
+        let (titel, mut text) = if f.art == FundArt::Umbuchung {
             beschreiben_umbuchung(&f, konto, &ziel_name(&f, &konten))
         } else {
             beschreiben(&f, konto)
         };
+        if let Some(satz) = doppelt_text(&f, &konten) {
+            text = format!("{text} {satz}");
+        }
         let id = aufgaben::melden(
             h,
             &NeueAufgabe {
@@ -654,6 +782,12 @@ pub struct Vorlage {
     pub umbuchung: Option<UmbuchungEingabe>,
     /// Konten zur Auswahl (nur für das Umbuchungs-Formular gefüllt).
     pub konten: Vec<KontoWahl>,
+    /// Schritt 7 · V: große Angaben oben im Dialog (Anbieter, Betrag, Rhythmus, Konto, nächste
+    /// Fälligkeit, Sicherheit, Betragsänderung). Bei Verträgen und Umbuchungen.
+    pub uebersicht: Option<liste::Uebersicht>,
+    /// Die KI ist bereit, hat diesen Vorschlag aber noch nicht eingeordnet: „Mit KI ergänzen“
+    /// startet die Einordnung im Hintergrund (der Dialog wartet nicht).
+    pub ki_moeglich: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -866,6 +1000,9 @@ fn hinweis_text(f: &Fund, art: FundArt) -> String {
         FundArt::Vertrag if f.rhythmus.is_none() => format!(
             "{aus}. Wie oft gezahlt wird, ist noch unbekannt – bitte prüfen; Laufzeit und Kündigungsfrist stehen im Vertrag."
         ),
+        FundArt::Vertrag if f.aenderung.is_some() => format!(
+            "{aus}. Der Betrag hat sich geändert: Beim Speichern gilt der frühere Betrag bis zur Änderung, danach der neue. Bitte prüfen und ergänzen, z. B. Laufzeit und Kündigungsfrist aus dem Vertrag."
+        ),
         FundArt::Vertrag => format!(
             "{aus}. Bitte prüfen und ergänzen, z. B. Laufzeit und Kündigungsfrist aus dem Vertrag."
         ),
@@ -918,6 +1055,32 @@ pub fn vorlage(h: &Haushalt, aufgabe_id: i64, art: &str, heute: Tag) -> Ergebnis
             besitz: None,
             umbuchung: Some(umbuchung_eingabe(&f, aufgabe_id)),
             konten,
+            uebersicht: Some(liste::uebersicht(&f, None, &konto_namen(h)?)),
+            ki_moeglich: false,
+        });
+    }
+    if ziel == FundArt::Vertrag {
+        // Schritt 7 · V: Der Dialog wartet nie auf die KI. Hat sie den Vorschlag schon eingeordnet
+        // (im Hintergrund, „Mit KI einordnen“), gilt ihr Ergebnis; sonst die festen Regeln.
+        let gespeichert = liste::gespeichert(h)?;
+        let g = gespeichert.get(&f.herkunft);
+        let e = liste::ergaenzung(&f, g);
+        let von_ki = g.is_some_and(|g| g.ki.is_some());
+        return Ok(Vorlage {
+            aufgabe_id,
+            art: ziel.kennung().into(),
+            hinweis: hinweis_text(&f, ziel),
+            ki: von_ki.then(|| e.satz.clone()),
+            buchungen: buchungen_zum_fund(h, &f)?,
+            vertrag: Some(vertrag_eingabe(&f, &e)),
+            planposten: None,
+            besitz: None,
+            umbuchung: None,
+            konten: Vec::new(),
+            uebersicht: Some(liste::uebersicht(&f, g, &konto_namen(h)?)),
+            ki_moeglich: !von_ki
+                && !h.ist_nur_lesend()
+                && crate::ki::protokoll::anbindung(h)?.bereit(),
         });
     }
     let ergaenzung = crate::ki::vorschlag::ergaenzen(h, heute, aufgabe_id, &f, ziel)?;
@@ -929,11 +1092,13 @@ pub fn vorlage(h: &Haushalt, aufgabe_id: i64, art: &str, heute: Tag) -> Ergebnis
         hinweis: hinweis_text(&f, ziel),
         ki: ergaenzung.as_ref().map(|e| e.satz.clone()),
         buchungen: buchungen_zum_fund(h, &f)?,
-        vertrag: (ziel == FundArt::Vertrag).then(|| vertrag_eingabe(&f, e)),
+        vertrag: None,
         planposten: (ziel == FundArt::Planposten).then(|| posten_eingabe(&f, e)),
         besitz: (ziel == FundArt::Besitz).then(|| kauf_eingabe(&f, e)),
         umbuchung: None,
         konten: Vec::new(),
+        uebersicht: None,
+        ki_moeglich: false,
     })
 }
 
@@ -1067,14 +1232,16 @@ pub fn angenommen(
                 }
             }
             let n = vertraege::zahlungen::zahlungen(h, v.id)?.len();
+            let verlauf = ratenverlauf_uebernehmen(h, &v, umsaetze)?;
             format!(
-                "Vertrag „{}“ angelegt{}.",
+                "Vertrag „{}“ angelegt{}.{}",
                 v.name,
                 match n {
                     0 => String::new(),
                     1 => "; 1 Buchung zugeordnet".into(),
                     n => format!("; {n} Buchungen zugeordnet"),
-                }
+                },
+                verlauf.map(|s| format!(" {s}")).unwrap_or_default()
             )
         }
         "planposten" => {
@@ -1111,6 +1278,50 @@ pub fn angenommen(
     Ok(satz)
 }
 
+/// Schritt 7 · V: Hat sich der Betrag in den Buchungen des Vorschlags einmal geändert (z. B.
+/// Mieterhöhung) und gilt im neuen Vertrag der jüngste Betrag von Anfang an, bekommt er den
+/// früheren Betrag bis zur Änderung (zweite Kondition ab der ersten Zahlung mit neuem Betrag).
+/// So stimmen Zahlungen, Plan und Wächter auch für die Monate davor. Rückgabe: ein Satz.
+fn ratenverlauf_uebernehmen(
+    h: &Haushalt,
+    v: &vertraege::Vertrag,
+    umsaetze: &[i64],
+) -> Ergebnis<Option<String>> {
+    if v.art.mit_tilgung() || v.konditionen.len() != 1 {
+        return Ok(None);
+    }
+    let mut stmt = h.conn.prepare_cached(
+        "SELECT u.datum, u.betrag_cent FROM umsatz u
+         JOIN vertrag_zahlung z ON z.umsatz_id = u.id AND z.vertrag_id = ?1
+         WHERE u.id = ?2",
+    )?;
+    let mut zahlungen: Vec<(Tag, Cent)> = Vec::new();
+    for id in umsaetze {
+        if let Ok((tag, cent)) = stmt.query_row(params![v.id, id], |r| {
+            Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?))
+        }) && let Some(tag) = datum::lesen(&tag)
+        {
+            zahlungen.push((tag, Cent::new(cent).betrag()));
+        }
+    }
+    zahlungen.sort();
+    let Some((vorher, ab)) = erkennen::aenderung(&zahlungen) else {
+        return Ok(None);
+    };
+    let rate = v.konditionen[0].rate;
+    if zahlungen.last().map(|z| z.1) != Some(rate) || ab <= v.erste_faelligkeit {
+        return Ok(None);
+    }
+    vertraege::rate_vorher_setzen(h, v.id, vorher, ab)?;
+    Ok(Some(format!(
+        "Rate bis {} {}, ab {} {}.",
+        datum::anzeigen(ab - time::Duration::days(1)),
+        vorher.anzeigen(),
+        datum::anzeigen(ab),
+        rate.anzeigen()
+    )))
+}
+
 // ───────────────────────── Liste für den Bereich Verträge ─────────────────────────
 
 #[derive(Clone, Debug, Serialize)]
@@ -1121,6 +1332,15 @@ pub struct VorschlaegeAnsicht {
     pub hinweis: String,
     /// Offene Vorschläge dieser Art, wie in „Zu erledigen“.
     pub aufgaben: Vec<AufgabeAnzeige>,
+    /// Schritt 7 · V: gruppiert und nach Bedeutung sortiert, je Eintrag ein Hauptweg.
+    pub gruppen: Vec<liste::VorschlagGruppe>,
+    /// Wie sortiert wird (Satz für das „?“).
+    pub sortierung: String,
+    /// Offensichtlich kein Vertrag – ausgeblendet, mit Grund.
+    pub ausgeblendet: Vec<liste::AusgeblendetEintrag>,
+    /// „3 ausgeblendet – offensichtlich kein Vertrag“; leer, wenn nichts ausgeblendet ist.
+    pub ausgeblendet_titel: String,
+    pub ki: liste::KiStand,
 }
 
 /// Offene Vorschläge einer Art (`vertrag`, `planposten`, `besitz`) für die Seite des Bereichs.
@@ -1136,9 +1356,19 @@ pub fn ansicht(h: &Haushalt, art: &str, heute: Tag) -> Ergebnis<VorschlaegeAnsic
         .filter(|a| a.art == gesucht || (auch_umbuchung && a.art == ART_UMBUCHUNG))
         .map(|a| crate::erfassen::aufgabe_anzeige(a, heute))
         .collect();
+    let (gruppen, ausgeblendet, ki) = liste::eintraege(h, art)?;
     Ok(VorschlaegeAnsicht {
         titel: "In den Buchungen gefunden".into(),
         hinweis: "Wiederkehrende Abbuchungen, hinter denen ein Vertrag stecken kann, und regelmäßige Umbuchungen zwischen eigenen Konten, die noch nicht im Plan stehen. Ein Knopf öffnet das Formular vorausgefüllt; gespeichert wird erst, wenn Sie es bestätigen.".into(),
         aufgaben,
+        gruppen,
+        sortierung: "Gruppiert nach Art und innerhalb jeder Gruppe nach Bedeutung sortiert: Betrag mal Zahlungen im Jahr, dann wie sicher ein Vertrag dahintersteckt. Was offensichtlich kein Vertrag ist (Einkäufe, Zahlungsdienste mit wechselnden Beträgen, Kreditkarten-Abrechnungen, Bargeld), steht unter „Ausgeblendet“.".into(),
+        ausgeblendet_titel: match ausgeblendet.len() {
+            0 => String::new(),
+            1 => "1 ausgeblendet – wohl kein Vertrag".into(),
+            n => format!("{n} ausgeblendet – wohl keine Verträge"),
+        },
+        ausgeblendet,
+        ki,
     })
 }

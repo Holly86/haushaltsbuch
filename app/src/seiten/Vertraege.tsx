@@ -38,6 +38,8 @@ export function Vertraege() {
   const { daten, fehler } = useAnsicht('vertraege_ansicht');
   // R3: Verträge, die in den Buchungen stecken könnten (dieselben Vorgänge wie in „Zu erledigen“).
   const vorschlaege = useLaden('vorschlaege_ansicht', { art: 'vertrag' }).daten;
+  // Schritt 7 · V: Auch nur Ausgeblendetes zeigt den Abschnitt (dort steht „Doch anzeigen“).
+  const vorschlaegeDa = !!vorschlaege && (vorschlaege.aufgaben.length > 0 || vorschlaege.ausgeblendet.length > 0);
   const [reiter, setReiter] = useUnterseite(NAMEN);
   const [gewaehlt, setGewaehlt] = useState<number | null>(idAusAdresse);
   const [panel, setPanel] = useState<Panel | null>(null);
@@ -108,24 +110,24 @@ export function Vertraege() {
 
           </div>
 
-          {alle.length > 0 && vorschlaege && vorschlaege.aufgaben.length > 0 && (
+          {alle.length > 0 && vorschlaege && vorschlaegeDa && (
             <Abschnitt
               titel={vorschlaege.titel}
               merken="vertraege.vorschlaege"
               status={<span className="pille pille--info">{vorschlaege.aufgaben.length}</span>}
               merkmale={{ 'data-vertrag-vorschlaege': '' }}
             >
-              <VorschlagListe aufgaben={vorschlaege.aufgaben} />
+              <VorschlagListe ansicht={vorschlaege} />
             </Abschnitt>
           )}
 
           {alle.length === 0 ? (
-            <section className="karte" data-vertrag-vorschlaege={vorschlaege?.aufgaben.length ? '' : undefined}>
-              {vorschlaege && vorschlaege.aufgaben.length > 0 ? (
+            <section className="karte" data-vertrag-vorschlaege={vorschlaegeDa ? '' : undefined}>
+              {vorschlaege && vorschlaegeDa ? (
                 <div className="karte__inhalt">
                   <h2 className="karte__titel">{vorschlaege.titel}</h2>
                   <p className="leise vs-seite__hinweis">{vorschlaege.hinweis}</p>
-                  <VorschlagListe aufgaben={vorschlaege.aufgaben} />
+                  <VorschlagListe ansicht={vorschlaege} />
                 </div>
               ) : (
                 <p className="karte__leer">{daten.leer}</p>

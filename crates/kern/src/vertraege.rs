@@ -1029,6 +1029,45 @@ pub fn rate_aendern_ab(h: &Haushalt, id: i64, ab: Tag, rate: Cent, quelle: Quell
     )
 }
 
+/// Schritt 7 · V: Ein neu angelegter Vertrag mit einer Kondition hatte bis `ab` eine andere Rate
+/// (z. B. Miete vor einer Erhöhung, erkannt in den zugeordneten Buchungen): Die erste Kondition
+/// bekommt `vorher`, ab `ab` gilt die bisherige Rate. Der eigene Planposten folgt. Verträge mit
+/// Tilgung und solche mit mehreren Konditionen bleiben unverändert.
+pub fn rate_vorher_setzen(h: &Haushalt, id: i64, vorher: Cent, ab: Tag) -> Ergebnis<()> {
+    h.schreibbar()?;
+    let v = laden(h, id)?;
+    let [k] = v.konditionen.as_slice() else {
+        return Ok(());
+    };
+    if v.art.mit_tilgung() || ab <= k.gueltig_ab || vorher == k.rate || vorher.ist_negativ() {
+        return Ok(());
+    }
+    let schritt = h.schritt()?;
+    h.conn.execute(
+        "INSERT INTO vertrag_kondition(vertrag_id, gueltig_ab, rate_cent, zins_tausendstel, gebuehr_cent,
+                                       bindung_bis, fundstelle)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+        params![
+            id,
+            datum::iso(ab),
+            k.rate.als_cent(),
+            k.zins,
+            k.gebuehr.als_cent(),
+            k.bindung_bis.map(datum::iso),
+            k.fundstelle
+        ],
+    )?;
+    h.conn.execute(
+        "UPDATE vertrag_kondition SET rate_cent = ?2 WHERE id = ?1",
+        params![k.id, vorher.als_cent()],
+    )?;
+    if v.planposten_eigen {
+        plan_pflegen(h, id, PlanWahl::Neu)?;
+    }
+    zahlungen::faelligkeiten_neu(h, id)?;
+    schritt.commit()
+}
+
 /// Setzt den Status von Hand: gekündigt zum Tag, abgezahlt/beendet am Tag oder wieder laufend.
 pub fn status_setzen(
     h: &Haushalt,

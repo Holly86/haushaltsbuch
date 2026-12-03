@@ -311,6 +311,10 @@ pub fn starten() {
             befehle::auswertung::auswertung_loeschen,
             befehle::auswertung::start_anordnung_speichern,
             befehle::auswertung::start_anordnung_zuruecksetzen,
+            befehle::vorschlaege::vorschlaege_anlegen,
+            befehle::vorschlaege::vorschlaege_anlegen_rueckgaengig,
+            befehle::vorschlaege::vorschlag_zeigen,
+            befehle::vorschlaege::vorschlaege_ki_einordnen,
         ])
         .build(tauri::generate_context!())
         .expect("Das Programmfenster konnte nicht gestartet werden.");

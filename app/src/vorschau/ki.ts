@@ -60,6 +60,24 @@ function beenden(ende: KiArbeitEnde) {
 }
 
 function abspielen(lauf: Lauf, a: KiAnsicht) {
+  laufAbspielen(lauf.staende, lauf.ende, () => {
+    // Fertig: Rückfragen und neue Kategorien wie nach dem Lauf im Kern.
+    rueckfragen = structuredClone(lauf.rueckfragen);
+    a.rueckfragen = lauf.rueckfragen.fragen.length;
+    a.rueckfragen_text = lauf.rueckfragen.titel + '.';
+    a.neue_kategorien = structuredClone(lauf.neue_kategorien);
+  });
+}
+
+/**
+ * Spielt einen vom Kern aufgezeichneten Lauf ab (Stände nacheinander, am Ende das Ergebnis).
+ * Schritt 7 · V: auch für „Vorschläge einordnen“ – `amEnde` übernimmt dessen Ergebnis, bevor
+ * die Meldung kommt. Läuft schon etwas, gibt es denselben Fehler wie im Programm.
+ */
+export function laufAbspielen(staende: KiArbeitAnzeige[], ende: KiArbeitEnde, amEnde: () => void): KiArbeitAnzeige {
+  if (laufend) {
+    throw fehler('ungueltig', 'Die KI arbeitet schon an etwas. Bitte warten, bis es fertig ist, oder unten rechts „Abbrechen“ wählen.');
+  }
   const modus = tempo();
   const takt = modus === 'schnell' ? 40 : 700;
   let i = 0;
@@ -67,23 +85,19 @@ function abspielen(lauf: Lauf, a: KiAnsicht) {
     if (!laufend) return;
     if (laufend.abbrechen) {
       beenden({
-        titel: lauf.ende.titel,
+        titel: ende.titel,
         text: 'Abgebrochen – was bis dahin zugeordnet war, bleibt. (Vorschau: nachgespielt, es wurde nichts gespeichert.)',
         ton: 'achtung',
         rueckfragen: 0,
       });
       return;
     }
-    if (i >= lauf.staende.length) {
-      // Fertig: Rückfragen und neue Kategorien wie nach dem Lauf im Kern.
-      rueckfragen = structuredClone(lauf.rueckfragen);
-      a.rueckfragen = lauf.rueckfragen.fragen.length;
-      a.rueckfragen_text = lauf.rueckfragen.titel + '.';
-      a.neue_kategorien = structuredClone(lauf.neue_kategorien);
-      beenden(structuredClone(lauf.ende));
+    if (i >= staende.length) {
+      amEnde();
+      beenden(structuredClone(ende));
       return;
     }
-    const jetzt = lauf.staende[i] as KiArbeitAnzeige;
+    const jetzt = staende[i] as KiArbeitAnzeige;
     laufend.anzeige = jetzt;
     senden({ laeuft: true, anzeige: jetzt, ende: null });
     // „halt“: beim Warten auf das Modell (nach zwei Sekunden) stehen bleiben.
@@ -94,9 +108,10 @@ function abspielen(lauf: Lauf, a: KiAnsicht) {
     i += 1;
     laufend.uhr = window.setTimeout(weiter, takt);
   };
-  const neu = { anzeige: lauf.staende[0] as KiArbeitAnzeige, uhr: null as number | null, abbrechen: false };
+  const neu = { anzeige: staende[0] as KiArbeitAnzeige, uhr: null as number | null, abbrechen: false };
   laufend = neu;
   neu.uhr = window.setTimeout(weiter, 0);
+  return structuredClone(neu.anzeige);
 }
 
 async function ansicht(aendern = false): Promise<KiAnsicht> {
