@@ -2,7 +2,7 @@
 // Eine Unterseite ist eine Seite (?seite=…) und darin ein Teil (?reiter=…). Die Seiten selbst
 // zeigen keine Reiter-Zeile mehr; welcher Teil offen ist, bestimmt die Seitenleiste.
 
-export type Seite = 'start' | 'eingang' | 'geld' | 'plan' | 'vertraege' | 'besitz' | 'steuern' | 'ki' | 'einstellungen' | 'hilfe';
+export type Seite = 'start' | 'eingang' | 'auswertungen' | 'geld' | 'plan' | 'vertraege' | 'besitz' | 'steuern' | 'ki' | 'einstellungen' | 'hilfe';
 
 export interface Unterseite {
   /** Text in der Seitenleiste und Überschrift der Seite. */
@@ -31,7 +31,7 @@ export const MENUE: Menuegruppe[] = [
     titel: 'Überblick',
     symbol: 'M3 11l9-8 9 8M5 10v10h14V10',
     immerOffen: true,
-    unterseiten: [u('Start', 'start', null), u('Eingang', 'eingang', null)],
+    unterseiten: [u('Start', 'start', null), u('Eingang', 'eingang', null), u('Auswertungen', 'auswertungen', null)],
   },
   {
     kennung: 'geld',
@@ -91,11 +91,12 @@ export const HILFE_SYMBOL = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5
 
 export const SCHLOSS_SYMBOL = 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3';
 
-const SEITEN: Seite[] = ['start', 'eingang', 'geld', 'plan', 'vertraege', 'besitz', 'steuern', 'ki', 'einstellungen', 'hilfe'];
+const SEITEN: Seite[] = ['start', 'eingang', 'auswertungen', 'geld', 'plan', 'vertraege', 'besitz', 'steuern', 'ki', 'einstellungen', 'hilfe'];
 
 const SEITENTITEL: Record<Seite, string> = {
   start: 'Start',
   eingang: 'Eingang',
+  auswertungen: 'Auswertungen',
   geld: 'Geld',
   plan: 'Plan',
   vertraege: 'Verträge',
