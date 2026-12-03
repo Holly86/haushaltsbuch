@@ -25,6 +25,9 @@ const TAGESGELD_IBAN: &str = "DE00 5555 6666 7777 8888 02";
 fn probe() -> Probe {
     let dir = tempfile::tempdir().unwrap();
     let h = Haushalt::anlegen(&dir.path().join("t.hhb"), "erfunden-123", "Probe").unwrap();
+    // Diese Tests prüfen Regeln, Umbuchungen und Vorschläge. Das eingebaute Händlerwissen
+    // (Schritt 7) ist hier aus; es hat eigene Tests in ki_kategorisieren.rs.
+    kern::einstellungen::setzen(&h, kategorien::haendler::EINSTELLUNG, "nein").unwrap();
     buchungen::person_anlegen(&h, "Tom").unwrap();
     buchungen::person_anlegen(&h, "Lena").unwrap();
     let konto = |name: &str, bank: &str, art: KontoArt, besitzer: &str| {

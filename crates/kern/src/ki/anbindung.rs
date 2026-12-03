@@ -60,19 +60,75 @@ pub(crate) fn fragen(anfrage: &Anfrage) -> Result<Rohantwort, String> {
     }
 }
 
-/// Prüft die Basis-Adresse: verschlüsselt (https) oder ein Dienst auf diesem PC.
+/// Rechnername eines Dienstes im eigenen Netz? Diesem PC (localhost, 127.x, ::1), private
+/// Adressen (10/8, 172.16/12, 192.168/16, 169.254/16, fc00::/7, fe80::/10), Namen im Heimnetz
+/// (`*.local`, `*.lan`, `*.home.arpa`, `*.fritz.box`, `*.internal`) und Rechnernamen ohne Punkt
+/// („gaming-pc“) – die gibt es im Internet nicht.
+pub fn im_eigenen_netz(rechner: &str) -> bool {
+    let r = rechner.trim().to_ascii_lowercase();
+    if let Some(v6) = r.strip_prefix('[').and_then(|x| x.strip_suffix(']')) {
+        return v6 == "::1"
+            || v6.starts_with("fc")
+            || v6.starts_with("fd")
+            || v6.starts_with("fe8")
+            || v6.starts_with("fe9")
+            || v6.starts_with("fea")
+            || v6.starts_with("feb");
+    }
+    if r.is_empty() {
+        return false;
+    }
+    let teile: Vec<&str> = r.split('.').collect();
+    let zahlen: Option<Vec<u8>> = teile.iter().map(|t| t.parse::<u8>().ok()).collect();
+    if let Some(z) = zahlen.filter(|z| z.len() == 4) {
+        return match (z[0], z[1]) {
+            (127, _) | (10, _) | (192, 168) | (169, 254) => true,
+            (172, b) => (16..=31).contains(&b),
+            _ => false,
+        };
+    }
+    if teile.iter().all(|t| t.chars().all(|c| c.is_ascii_digit())) {
+        return false;
+    }
+    let gueltig = r
+        .chars()
+        .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '.')
+        && teile.iter().all(|t| !t.is_empty());
+    gueltig
+        && (r == "localhost"
+            || !r.contains('.')
+            || [
+                ".local",
+                ".lan",
+                ".home.arpa",
+                ".fritz.box",
+                ".internal",
+                ".localhost",
+            ]
+            .iter()
+            .any(|e| r.ends_with(e)))
+}
+
+/// Prüft die Basis-Adresse: verschlüsselt (https) oder ein Dienst auf diesem PC bzw. im eigenen
+/// Netz (http, z. B. ein lokales Modell auf der eigenen Grafikkarte).
 pub fn adresse_pruefen(adresse: &str) -> Result<String, String> {
     let a = adresse.trim().trim_end_matches('/');
-    let lokal = ["http://localhost", "http://127.0.0.1", "http://[::1]"]
-        .iter()
-        .any(|p| {
-            a.strip_prefix(p)
-                .is_some_and(|rest| rest.is_empty() || rest.starts_with([':', '/']))
-        });
+    let lokal = a.strip_prefix("http://").is_some_and(|rest| {
+        let rechner_und_port = rest.split(['/', '?', '#']).next().unwrap_or("");
+        let rechner = if rechner_und_port.starts_with('[') {
+            rechner_und_port
+                .split_inclusive(']')
+                .next()
+                .unwrap_or(rechner_und_port)
+        } else {
+            rechner_und_port.split(':').next().unwrap_or("")
+        };
+        !rechner_und_port.contains('@') && im_eigenen_netz(rechner)
+    });
     if a.starts_with("https://") && a.len() > "https://".len() || lokal {
         Ok(a.to_string())
     } else {
-        Err("Die Adresse muss mit https:// beginnen (oder ein Dienst auf diesem PC sein, z. B. http://localhost:11434/v1).".into())
+        Err("Die Adresse muss mit https:// beginnen – oder ein Dienst auf diesem PC bzw. im eigenen Netz sein, z. B. http://localhost:11434/v1 oder http://192.168.178.20:11434/v1.".into())
     }
 }
 
@@ -82,44 +138,73 @@ pub struct HttpAnbieter;
 impl Anbieter for HttpAnbieter {
     fn fragen(&self, a: &Anfrage) -> Result<Rohantwort, String> {
         let adresse = adresse_pruefen(&a.adresse)?;
-        let koerper = json!({
-            "model": a.modell,
-            "messages": [
-                { "role": "system", "content": a.system },
-                { "role": "user", "content": a.text },
-            ],
-            "response_format": { "type": "json_object" },
-        })
-        .to_string();
+        let lokal = adresse.starts_with("http://");
         let agent: ureq::Agent = ureq::Agent::config_builder()
             .timeout_global(Some(Duration::from_secs(a.zeitlimit_sekunden.max(1))))
             .http_status_as_error(false)
             .build()
             .into();
-        let mut anfrage = agent
-            .post(format!("{adresse}/chat/completions"))
-            .header("Content-Type", "application/json");
-        if !a.schluessel.is_empty() {
-            anfrage = anfrage.header("Authorization", format!("Bearer {}", a.schluessel));
+        // Erst mit der Bitte um JSON; manche lokalen Server (z. B. LM Studio) kennen diese Angabe
+        // nicht und lehnen ab – dann noch einmal ohne.
+        let mut ergebnis = senden(&agent, &adresse, a, true, lokal);
+        if matches!(ergebnis, Err(Abgelehnt::Status(400 | 422))) {
+            ergebnis = senden(&agent, &adresse, a, false, lokal);
         }
-        let mut antwort = anfrage.send(koerper).map_err(|e| match e {
+        match ergebnis {
+            Ok(text) => rohantwort_lesen(&text),
+            Err(Abgelehnt::Status(status)) => Err(status_text(status)),
+            Err(Abgelehnt::Text(text)) => Err(text),
+        }
+    }
+}
+
+enum Abgelehnt {
+    Status(u16),
+    Text(String),
+}
+
+fn senden(
+    agent: &ureq::Agent,
+    adresse: &str,
+    a: &Anfrage,
+    mit_json_format: bool,
+    lokal: bool,
+) -> Result<String, Abgelehnt> {
+    let mut koerper = json!({
+        "model": a.modell,
+        "messages": [
+            { "role": "system", "content": a.system },
+            { "role": "user", "content": a.text },
+        ],
+        "stream": false,
+    });
+    if mit_json_format {
+        koerper["response_format"] = json!({ "type": "json_object" });
+    }
+    let mut anfrage = agent
+        .post(format!("{adresse}/chat/completions"))
+        .header("Content-Type", "application/json");
+    if !a.schluessel.is_empty() {
+        anfrage = anfrage.header("Authorization", format!("Bearer {}", a.schluessel));
+    }
+    let mut antwort = anfrage.send(koerper.to_string()).map_err(|e| {
+        Abgelehnt::Text(match e {
             ureq::Error::Timeout(_) => format!(
-                "Der KI-Anbieter hat nicht innerhalb von {} Sekunden geantwortet.",
+                "Das Modell hat nicht innerhalb von {} Sekunden geantwortet. Bei einem lokalen Modell hilft eine längere Wartezeit (System › Anbindungen › KI).",
                 a.zeitlimit_sekunden
             ),
+            _ if lokal => "Keine Verbindung zum lokalen Modell. Läuft es (Ollama, LM Studio …) und stimmt die Adresse? Steht es auf einem anderen PC im Heimnetz, muss es Verbindungen von anderen Geräten annehmen (Ollama: OLLAMA_HOST=0.0.0.0; LM Studio: „Im Netzwerk bereitstellen“).".to_string(),
             _ => "Keine Verbindung zum KI-Anbieter. Bitte Adresse und Internetverbindung prüfen."
                 .to_string(),
-        })?;
-        let status = antwort.status().as_u16();
-        if !(200..300).contains(&status) {
-            return Err(status_text(status));
-        }
-        let text = antwort
-            .body_mut()
-            .read_to_string()
-            .map_err(|_| "Die Antwort des KI-Anbieters kam nicht vollständig an.".to_string())?;
-        rohantwort_lesen(&text)
+        })
+    })?;
+    let status = antwort.status().as_u16();
+    if !(200..300).contains(&status) {
+        return Err(Abgelehnt::Status(status));
     }
+    antwort.body_mut().read_to_string().map_err(|_| {
+        Abgelehnt::Text("Die Antwort des KI-Anbieters kam nicht vollständig an.".to_string())
+    })
 }
 
 fn status_text(status: u16) -> String {
@@ -134,14 +219,24 @@ fn status_text(status: u16) -> String {
 }
 
 /// Liest die Antwort der Chat-Schnittstelle: Text der ersten Antwort und der gemeldete Verbrauch.
+/// Denk-Modelle liefern ihr Nachdenken manchmal in einem eigenen Feld (`reasoning_content`); es
+/// wird nicht gebraucht. Ist die eigentliche Antwort leer, kam nur Nachdenken an.
 pub(crate) fn rohantwort_lesen(text: &str) -> Result<Rohantwort, String> {
     let unlesbar = || "Die Antwort des KI-Anbieters hat nicht die erwartete Form.".to_string();
     let wert: Value = serde_json::from_str(text).map_err(|_| unlesbar())?;
-    let inhalt = wert
-        .pointer("/choices/0/message/content")
+    let nachricht = wert.pointer("/choices/0/message").ok_or_else(unlesbar)?;
+    let inhalt = nachricht
+        .get("content")
         .and_then(Value::as_str)
-        .ok_or_else(unlesbar)?
+        .unwrap_or_default()
         .to_string();
+    if inhalt.trim().is_empty() {
+        return Err(if nachricht.get("reasoning_content").is_some() {
+            "Das Modell hat nur nachgedacht, aber keine Antwort gegeben (Antwort zu lang oder abgeschnitten?).".into()
+        } else {
+            unlesbar()
+        });
+    }
     let zahl = |pfad: &str| wert.pointer(pfad).and_then(Value::as_u64);
     Ok(Rohantwort {
         inhalt,
@@ -162,10 +257,43 @@ mod tests {
         );
         assert!(adresse_pruefen("http://localhost:11434/v1").is_ok());
         assert!(adresse_pruefen("http://127.0.0.1:8080").is_ok());
+        assert!(adresse_pruefen("http://[::1]:11434/v1").is_ok());
         assert!(adresse_pruefen("http://api.beispiel.example/v1").is_err());
         assert!(adresse_pruefen("http://localhost.boese.example/v1").is_err());
         assert!(adresse_pruefen("https://").is_err());
         assert!(adresse_pruefen("").is_err());
+    }
+
+    #[test]
+    fn adresse_im_eigenen_netz_ueber_http() {
+        // Schritt 7: lokales Modell auf einem anderen PC im Heimnetz.
+        for gut in [
+            "http://192.168.178.20:11434/v1",
+            "http://10.0.0.5:1234/v1",
+            "http://172.16.0.9/v1",
+            "http://172.31.255.1:8000/v1",
+            "http://169.254.10.10:11434/v1",
+            "http://gaming-pc:1234/v1",
+            "http://gpu-rechner.local:11434/v1",
+            "http://modell.fritz.box:11434/v1",
+            "http://ki.home.arpa/v1",
+            "http://[fd12:3456::1]:11434/v1",
+        ] {
+            assert!(adresse_pruefen(gut).is_ok(), "{gut}");
+        }
+        for schlecht in [
+            "http://172.32.0.1/v1",
+            "http://8.8.8.8/v1",
+            "http://192.169.1.1/v1",
+            "http://beispiel.example:11434/v1",
+            "http://local.beispiel.example/v1",
+            "http://192.168.178.20@boese.example/v1",
+            "http://[2001:db8::1]/v1",
+            "http://1234/v1",
+            "ftp://192.168.1.2/v1",
+        ] {
+            assert!(adresse_pruefen(schlecht).is_err(), "{schlecht}");
+        }
     }
 
     #[test]
@@ -179,6 +307,17 @@ mod tests {
         assert_eq!((r.token_ein, r.token_aus), (Some(12), Some(5)));
         assert!(rohantwort_lesen("kein json").is_err());
         assert!(rohantwort_lesen(r#"{"choices":[]}"#).is_err());
+        // Denk-Modelle: Nachdenken im eigenen Feld wird nicht gebraucht; nur Nachdenken = Fehler.
+        let r = rohantwort_lesen(
+            r#"{"choices":[{"message":{"content":"{}","reasoning_content":"lang …"}}]}"#,
+        )
+        .unwrap();
+        assert_eq!(r.inhalt, "{}");
+        let f = rohantwort_lesen(
+            r#"{"choices":[{"message":{"content":"","reasoning_content":"lang …"}}]}"#,
+        )
+        .unwrap_err();
+        assert!(f.contains("nachgedacht"));
     }
 
     #[test]

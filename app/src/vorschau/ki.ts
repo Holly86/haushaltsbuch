@@ -2,10 +2,102 @@
 // Daten: vorschauDaten()['<schlüssel>'] – erzeugt in crates/kern/src/vorschau_daten/ki.rs.
 // Änderungen werden nur für die Dauer der Vorschau nachgespielt; gesendet wird nie etwas.
 
-import type { KiAnsicht, KiBefehle, KiProbe, KiSchaetzung, KiVorbereitet } from '../vertrag/ki';
+import type {
+  KiAnsicht,
+  KiArbeitAnzeige,
+  KiArbeitEnde,
+  KiArbeitMeldung,
+  KiBefehle,
+  KiNeueKategorie,
+  KiProbe,
+  KiRueckfragen,
+  KiSchaetzung,
+  KiVorbereitet,
+} from '../vertrag/ki';
 import { fehler, vorschauOffen, type TeilAntworten } from '../vorschau';
 
 let stand: KiAnsicht | null = null;
+
+// ── Schritt 7 · K: nachgespielter Lauf „Kategorien vergeben“ ──
+// Der Kern hat den Lauf an einer Kopie des Beispielhaushalts schon einmal mit einer Attrappe
+// durchgespielt (vorschau_daten/ki.rs → `ki_lauf`). Hier werden seine Stände nacheinander als
+// dasselbe Ereignis gemeldet, das im Programm aus dem Hintergrund-Faden kommt.
+// Adresse: `&tempo=schnell` (Tests) oder `&tempo=halt` (bleibt beim Warten auf das Modell stehen).
+
+/** Ereignis im Browser; im Programm heißt es `ki-arbeit` und kommt vom Programmfenster. */
+export const KI_ARBEIT_EREIGNIS = 'hhb-ki-arbeit';
+
+interface Lauf {
+  staende: KiArbeitAnzeige[];
+  ende: KiArbeitEnde;
+  rueckfragen: KiRueckfragen;
+  neue_kategorien: KiNeueKategorie[];
+  hinweis: string;
+}
+
+let laufend: { anzeige: KiArbeitAnzeige; uhr: number | null; abbrechen: boolean } | null = null;
+let rueckfragen: KiRueckfragen | null = null;
+
+function senden(meldung: KiArbeitMeldung) {
+  window.dispatchEvent(new CustomEvent<KiArbeitMeldung>(KI_ARBEIT_EREIGNIS, { detail: meldung }));
+}
+
+function tempo(): 'normal' | 'schnell' | 'halt' {
+  const t = new URLSearchParams(window.location.search).get('tempo');
+  return t === 'schnell' || t === 'halt' ? t : 'normal';
+}
+
+async function rueckfragenStand(): Promise<KiRueckfragen> {
+  const { daten } = await vorschauOffen();
+  rueckfragen ??= structuredClone(daten['ki_rueckfragen'] as KiRueckfragen);
+  return rueckfragen;
+}
+
+function beenden(ende: KiArbeitEnde) {
+  if (laufend?.uhr) window.clearTimeout(laufend.uhr);
+  laufend = null;
+  senden({ laeuft: false, anzeige: null, ende });
+}
+
+function abspielen(lauf: Lauf, a: KiAnsicht) {
+  const modus = tempo();
+  const takt = modus === 'schnell' ? 40 : 700;
+  let i = 0;
+  const weiter = () => {
+    if (!laufend) return;
+    if (laufend.abbrechen) {
+      beenden({
+        titel: lauf.ende.titel,
+        text: 'Abgebrochen – was bis dahin zugeordnet war, bleibt. (Vorschau: nachgespielt, es wurde nichts gespeichert.)',
+        ton: 'achtung',
+        rueckfragen: 0,
+      });
+      return;
+    }
+    if (i >= lauf.staende.length) {
+      // Fertig: Rückfragen und neue Kategorien wie nach dem Lauf im Kern.
+      rueckfragen = structuredClone(lauf.rueckfragen);
+      a.rueckfragen = lauf.rueckfragen.fragen.length;
+      a.rueckfragen_text = lauf.rueckfragen.titel + '.';
+      a.neue_kategorien = structuredClone(lauf.neue_kategorien);
+      beenden(structuredClone(lauf.ende));
+      return;
+    }
+    const jetzt = lauf.staende[i] as KiArbeitAnzeige;
+    laufend.anzeige = jetzt;
+    senden({ laeuft: true, anzeige: jetzt, ende: null });
+    // „halt“: beim Warten auf das Modell (nach zwei Sekunden) stehen bleiben.
+    if (modus === 'halt' && jetzt.wartezeit.endsWith('seit 2 s')) {
+      laufend.uhr = null;
+      return;
+    }
+    i += 1;
+    laufend.uhr = window.setTimeout(weiter, takt);
+  };
+  const neu = { anzeige: lauf.staende[0] as KiArbeitAnzeige, uhr: null as number | null, abbrechen: false };
+  laufend = neu;
+  neu.uhr = window.setTimeout(weiter, 0);
+}
 
 async function ansicht(aendern = false): Promise<KiAnsicht> {
   const { daten, zustand } = await vorschauOffen(aendern);
@@ -26,9 +118,31 @@ export const antworten: TeilAntworten<KiBefehle> = {
     const { schluessel, wert } = args;
     if (schluessel === 'ki.aktiv') {
       a.anbindung.aktiv = wert === 'ja';
+    } else if (schluessel === 'ki.vorlage') {
+      // Nachgespielt wie ki::vorlage_anwenden im Kern.
+      if (wert === 'lokal') {
+        if (!a.anbindung.adresse.startsWith('http://')) a.anbindung.adresse = 'http://localhost:11434/v1';
+        if (Number(a.anbindung.zeitlimit_sekunden) < 300) a.anbindung.zeitlimit_sekunden = '300';
+        a.anbindung.preis_eingabe = '0';
+        a.anbindung.preis_ausgabe = '0';
+      } else {
+        if (a.anbindung.adresse.startsWith('http://')) a.anbindung.adresse = 'https://api.openai.com/v1';
+        if (a.anbindung.zeitlimit_sekunden === '300') a.anbindung.zeitlimit_sekunden = '60';
+        if (a.anbindung.preis_eingabe === '0' && a.anbindung.preis_ausgabe === '0') {
+          a.anbindung.preis_eingabe = '50';
+          a.anbindung.preis_ausgabe = '200';
+        }
+      }
+    } else if (schluessel === 'ki.stapel_gruppen' || schluessel === 'ki.neue_kategorien') {
+      // Die Werte zeigt die Einstellung selbst (an ihrem Ort); hier ändert sich nichts.
     } else if (schluessel === 'ki.adresse') {
-      if (!/^https:\/\/.+|^http:\/\/(localhost|127\.0\.0\.1)([:/]|$)/.test(wert.trim())) {
-        throw fehler('ungueltig', 'Die Adresse muss mit https:// beginnen (oder ein Dienst auf diesem PC sein, z. B. http://localhost:11434/v1).');
+      const privat =
+        /^http:\/\/(localhost|127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|[a-z0-9-]+|[a-z0-9.-]+\.(local|lan|home\.arpa|fritz\.box|internal))([:/]|$)/i;
+      if (!/^https:\/\/.+/.test(wert.trim()) && !privat.test(wert.trim())) {
+        throw fehler(
+          'ungueltig',
+          'Die Adresse muss mit https:// beginnen – oder ein Dienst auf diesem PC bzw. im eigenen Netz sein, z. B. http://localhost:11434/v1 oder http://192.168.178.20:11434/v1.',
+        );
       }
       a.anbindung.adresse = wert.trim();
     } else if (schluessel === 'ki.modell') {
@@ -56,8 +170,17 @@ export const antworten: TeilAntworten<KiBefehle> = {
       a.schritte.tage = wert.trim();
     }
     const an = a.anbindung;
-    an.bereit = an.aktiv && an.modell !== '' && an.schluessel_eingetragen;
-    an.zustand = !an.aktiv ? 'aus' : an.modell === '' ? 'Modell fehlt' : !an.schluessel_eingetragen ? 'Schlüssel fehlt' : 'bereit';
+    an.lokal = an.adresse.startsWith('http://');
+    an.kostenlos = an.preis_eingabe === '0' && an.preis_ausgabe === '0';
+    an.art_text = an.lokal ? 'Lokales Modell (auf diesem PC oder im eigenen Netz)' : 'Anbieter im Internet';
+    an.bereit = an.aktiv && an.modell !== '' && (an.schluessel_eingetragen || an.lokal);
+    an.zustand = !an.aktiv ? 'aus' : an.modell === '' ? 'Modell fehlt' : !an.bereit ? 'Schlüssel fehlt' : 'bereit';
+    // Satz wie im Kern (ki::ansicht), ohne Budget-Fall (die Vorschau sendet nie etwas).
+    a.hinweis = !an.aktiv
+      ? 'Die KI ist aus. Alles Rechnen läuft weiter; was das Programm nicht selbst erkennt, kommt als Rückfrage.'
+      : !an.bereit
+        ? 'Die KI ist eingeschaltet, aber noch nicht bereit. Bis dahin kommt Unklares als Rückfrage.'
+        : 'Die KI ist bereit. Vor jedem Senden wird auf diesem PC geschwärzt.';
     an.ton = !an.aktiv ? 'neutral' : an.bereit ? 'gut' : 'achtung';
     return structuredClone(a);
   },
@@ -70,18 +193,23 @@ export const antworten: TeilAntworten<KiBefehle> = {
     a.aktionen = a.aktionen.map((x) => {
       const fragen =
         heikel.includes(x.kennung) ? args.kennung !== 'mutig' : args.kennung === 'vorsichtig' && steuerlich.includes(x.kennung);
+      // Schritt 7: Kategorien ab 50 % (vorsichtig 75 %), wie im Kern.
       const prozent =
-        heikel.includes(x.kennung)
-          ? 90
-          : args.kennung === 'vorsichtig'
-            ? 97
-            : args.kennung === 'mutig'
-              ? steuerlich.includes(x.kennung)
-                ? 90
-                : 80
-              : steuerlich.includes(x.kennung)
-                ? 95
-                : 90;
+        x.kennung === 'kategorie'
+          ? args.kennung === 'vorsichtig'
+            ? 75
+            : 50
+          : heikel.includes(x.kennung)
+            ? 90
+            : args.kennung === 'vorsichtig'
+              ? 97
+              : args.kennung === 'mutig'
+                ? steuerlich.includes(x.kennung)
+                  ? 90
+                  : 80
+                : steuerlich.includes(x.kennung)
+                  ? 95
+                  : 90;
       return {
         ...x,
         modus: fragen ? 'fragen' : 'automatisch',
@@ -207,13 +335,83 @@ export const antworten: TeilAntworten<KiBefehle> = {
     if (!a.anbindung.bereit) {
       return structuredClone(a.zeitraum);
     }
-    return structuredClone(daten['ki_zeitraum_bereit'] as KiSchaetzung);
+    const s = structuredClone(
+      daten[a.anbindung.kostenlos ? 'ki_zeitraum_bereit_lokal' : 'ki_zeitraum_bereit'] as KiSchaetzung,
+    );
+    s.text = `${s.text} ${(daten['ki_lauf'] as Lauf).hinweis}`;
+    return s;
   },
 
   async ki_zeitraum_kategorisieren() {
     const a = await ansicht(true);
+    if (laufend) throw fehler('ungueltig', 'Die KI arbeitet schon an etwas. Bitte warten, bis es fertig ist, oder unten rechts „Abbrechen“ wählen.');
+    const { daten } = await vorschauOffen();
+    const lauf = daten['ki_lauf'] as Lauf;
+    if (!a.anbindung.bereit) {
+      // Ohne KI: Im Beispielhaushalt gibt es nichts, was das Händlerwissen noch erkennen könnte.
+      const ende: KiArbeitEnde = { titel: lauf.ende.titel, text: a.zeitraum.text, ton: 'info', rueckfragen: 0 };
+      window.setTimeout(() => senden({ laeuft: false, anzeige: null, ende }), 0);
+      return structuredClone(lauf.staende[0] as KiArbeitAnzeige);
+    }
+    abspielen(lauf, a);
+    return structuredClone(lauf.staende[0] as KiArbeitAnzeige);
+  },
+
+  async ki_arbeit_stand() {
+    return laufend ? structuredClone(laufend.anzeige) : null;
+  },
+
+  async ki_arbeit_abbrechen() {
+    if (!laufend) return false;
+    laufend.abbrechen = true;
+    const anzeige = { ...laufend.anzeige, schritt: 'Wird nach dem laufenden Schritt beendet …', abbrechen_angefragt: true };
+    laufend.anzeige = anzeige;
+    senden({ laeuft: true, anzeige, ende: null });
+    if (laufend.uhr === null) laufend.uhr = window.setTimeout(() => beenden({
+      titel: anzeige.titel,
+      text: 'Abgebrochen – was bis dahin zugeordnet war, bleibt. (Vorschau: nachgespielt, es wurde nichts gespeichert.)',
+      ton: 'achtung',
+      rueckfragen: 0,
+    }), tempo() === 'schnell' ? 40 : 600);
+    return true;
+  },
+
+  async ki_rueckfragen() {
+    return structuredClone(await rueckfragenStand());
+  },
+
+  async ki_rueckfrage_beantworten(args) {
+    const r = await rueckfragenStand();
+    const a = await ansicht(true);
+    const f = r.fragen.find((x) => x.id === args.id);
+    if (!f) throw fehler('ungueltig', 'Diese Rückfrage ist schon beantwortet.');
+    const k = [...f.antworten, ...f.andere].find((x) => x.kennung === String(args.kategorieId));
+    if (!k) throw fehler('ungueltig', 'Diese Kategorie passt nicht zur Richtung dieser Buchungen.');
+    r.fragen = r.fragen.filter((x) => x.id !== args.id);
+    a.rueckfragen = r.fragen.length;
     return {
-      ergebnis: { gefunden: 0, gesendet: 0, automatisch: 0, vorgeschlagen: 0, offen: 0, auftraege: 0, text: NUR_VORSCHAU, ton: 'info' },
+      text: `„${f.gegenpartei}“ → ${k.titel}${args.regel ? ', künftig immer so' : ''}. (Vorschau: nichts gespeichert.)`,
+      ansicht: structuredClone(r),
+    };
+  },
+
+  async ki_rueckfrage_verwerfen(args) {
+    const r = await rueckfragenStand();
+    const a = await ansicht(true);
+    const f = r.fragen.find((x) => x.id === args.id);
+    if (!f) throw fehler('ungueltig', 'Diese Rückfrage ist schon beantwortet.');
+    r.fragen = r.fragen.filter((x) => x.id !== args.id);
+    a.rueckfragen = r.fragen.length;
+    return { text: `„${f.gegenpartei}“ bleibt ohne Kategorie. (Vorschau: nichts gespeichert.)`, ansicht: structuredClone(r) };
+  },
+
+  async ki_neue_kategorie_zuruecknehmen(args) {
+    const a = await ansicht(true);
+    const k = a.neue_kategorien.find((x) => x.id === args.id);
+    if (!k) throw fehler('ungueltig', 'Diese Kategorie hat nicht die KI angelegt.');
+    a.neue_kategorien = a.neue_kategorien.filter((x) => x.id !== args.id);
+    return {
+      ergebnis: { text: `„${k.pfad}“ ist entfernt; die Buchungen sind wieder ohne Kategorie. (Vorschau: nichts gespeichert.)`, ton: 'gut' },
       ansicht: structuredClone(a),
     };
   },

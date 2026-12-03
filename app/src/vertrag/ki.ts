@@ -23,6 +23,12 @@ export interface KiAnbindung {
   /** Cent je 1 Million Token. */
   preis_eingabe: string;
   preis_ausgabe: string;
+  /** Schritt 7: Dienst auf diesem PC oder im eigenen Netz (http://). */
+  lokal: boolean;
+  /** Schritt 7: beide Preise 0 – keine Kostenangaben, kein Budget. */
+  kostenlos: boolean;
+  /** „Lokales Modell (auf diesem PC oder im eigenen Netz)“ oder „Anbieter im Internet“. */
+  art_text: string;
 }
 
 export interface KiAuswahl {
@@ -105,6 +111,70 @@ export interface KiAnsicht {
   schritte: KiSchritte;
   /** T3: Vorbelegung für „Zeitraum kategorisieren“ (alle Buchungen, mit Vorschlägen). */
   zeitraum: KiSchaetzung;
+  /** Schritt 7: offene Rückfragen der KI. */
+  rueckfragen: number;
+  rueckfragen_text: string;
+  /** Schritt 7: von der KI angelegte Kategorien (zurücknehmbar). */
+  neue_kategorien: KiNeueKategorie[];
+}
+
+export interface KiNeueKategorie {
+  id: number;
+  pfad: string;
+  /** „3 Buchungen“ */
+  umfang: string;
+}
+
+// ── Schritt 7 · K: Arbeit im Hintergrund, Rückfragen ─────────────────────────
+
+/** Stand einer laufenden Arbeit – alle Texte fertig aus dem Kern. */
+export interface KiArbeitAnzeige {
+  titel: string;
+  schritt: string;
+  /** „Modell antwortet seit 34 s“ oder leer. */
+  wartezeit: string;
+  /** Breite des Balkens (0–100); null = unbekannt. */
+  prozent: number | null;
+  /** „2 von 9“ oder leer. */
+  zaehler: string;
+  wartet_auf_ki: boolean;
+  abbrechen_angefragt: boolean;
+}
+
+export interface KiArbeitEnde {
+  titel: string;
+  text: string;
+  ton: 'gut' | 'info' | 'achtung';
+  /** Offene Rückfragen der KI – dann öffnet sich der Dialog. */
+  rueckfragen: number;
+}
+
+/** Ereignis `ki-arbeit` aus dem Programmfenster (in der Vorschau: `hhb-ki-arbeit`). */
+export interface KiArbeitMeldung {
+  laeuft: boolean;
+  anzeige: KiArbeitAnzeige | null;
+  ende: KiArbeitEnde | null;
+}
+
+export interface KiRueckfrage {
+  id: number;
+  gegenpartei: string;
+  beispiel: string;
+  /** „4 Buchungen · Ausgabe · zuletzt am 28.11.2026“ */
+  umfang: string;
+  frage: string;
+  /** Antworten der KI (kennung = Kategorie-Id). */
+  antworten: KiAuswahl[];
+  /** Alle passenden Kategorien für „Andere Kategorie …“. */
+  andere: KiAuswahl[];
+  /** „Künftig immer so für „…“ (Regel)“ */
+  regel_text: string;
+}
+
+export interface KiRueckfragen {
+  titel: string;
+  text: string;
+  fragen: KiRueckfrage[];
 }
 
 // ── T3 · KI erklärt, Rückgängig ─────────────────────────────────────────────
@@ -152,6 +222,10 @@ export interface KiSchritte {
 export interface KiSchaetzung {
   ohne: number;
   vorschlaege: number;
+  /** Davon erkennt das eingebaute Händlerwissen (ohne KI). */
+  haendler: number;
+  /** So viele Gegenparteien gehen an die KI. */
+  gegenparteien: number;
   auftraege: number;
   /** „höchstens 0,42 ct“ */
   kosten: string;
@@ -162,11 +236,17 @@ export interface KiSchaetzung {
 /** Ergebnis eines Kategorisier-Laufs (fertige Sätze aus dem Kern). */
 export interface KiKategorisiert {
   gefunden: number;
+  haendler: number;
   gesendet: number;
   automatisch: number;
   vorgeschlagen: number;
+  rueckfragen_buchungen: number;
+  rueckfragen: number;
+  neue_kategorien: string[];
+  ohne_antwort: number;
   offen: number;
   auftraege: number;
+  abgebrochen: boolean;
   text: string;
   ton: 'gut' | 'info' | 'achtung';
 }
@@ -252,8 +332,19 @@ export interface KiBefehle {
     args: { von: string | null; bis: string | null; mitVorschlaegen: boolean };
     antwort: KiSchaetzung;
   };
+  /** Schritt 7: startet „Kategorien vergeben“ im Hintergrund; Fortschritt und Ergebnis als Ereignis. */
   ki_zeitraum_kategorisieren: {
     args: { von: string | null; bis: string | null; mitVorschlaegen: boolean };
-    antwort: { ergebnis: KiKategorisiert; ansicht: KiAnsicht };
+    antwort: KiArbeitAnzeige;
   };
+  ki_arbeit_stand: { args: undefined; antwort: KiArbeitAnzeige | null };
+  /** Nach dem laufenden Schritt aufhören; false, wenn nichts läuft. */
+  ki_arbeit_abbrechen: { args: undefined; antwort: boolean };
+  ki_rueckfragen: { args: undefined; antwort: KiRueckfragen };
+  ki_rueckfrage_beantworten: {
+    args: { id: number; kategorieId: number; regel: boolean };
+    antwort: { text: string; ansicht: KiRueckfragen };
+  };
+  ki_rueckfrage_verwerfen: { args: { id: number }; antwort: { text: string; ansicht: KiRueckfragen } };
+  ki_neue_kategorie_zuruecknehmen: { args: { id: number }; antwort: { ergebnis: KiMeldung; ansicht: KiAnsicht } };
 }

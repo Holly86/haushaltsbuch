@@ -74,6 +74,28 @@ const WEGE: &[Weg] = &[
         "einstellung_setzen",
         Some("7"),
     ),
+    // Schritt 7 · K
+    (
+        "kategorien.haendlerwissen",
+        "einstellung_setzen",
+        "seiten/KategorienUndRegeln.tsx",
+        "einstellung_setzen",
+        Some("nein"),
+    ),
+    (
+        "ki.stapel_gruppen",
+        "einstellung_am_ort_eingeben",
+        "ki/ZeitraumKategorisieren.tsx",
+        "ki.stapel_gruppen",
+        Some("10"),
+    ),
+    (
+        "ki.neue_kategorien",
+        "einstellung_am_ort_eingeben",
+        "ki/ZeitraumKategorisieren.tsx",
+        "ki.neue_kategorien",
+        Some("nein"),
+    ),
     // KI und Automatik
     (
         "ki.aktiv",
@@ -400,11 +422,11 @@ fn an_ihrem_ort_nur_dort_ohne_geheimnisse_und_mit_den_pruefungen_des_orts() {
             .zeile
             .geaendert
     );
-    // Prüfung des Orts: die KI wartet 5 bis 600 Sekunden.
+    // Prüfung des Orts: die KI wartet 5 bis 1800 Sekunden (Schritt 7: lokale Modelle brauchen länger).
     let fehler = seite::am_ort_eingeben(&h, "ki", "ki.zeitlimit_sekunden", "3")
         .unwrap_err()
         .to_string();
-    assert!(fehler.contains("5 bis 600"), "{fehler}");
+    assert!(fehler.contains("5 bis 1800"), "{fehler}");
     assert_eq!(
         einstellungen::lesen(&h, "ki.zeitlimit_sekunden").unwrap(),
         "90"

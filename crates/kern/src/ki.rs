@@ -10,6 +10,7 @@
 
 pub mod aktionen;
 pub mod anbindung;
+pub mod antwort; // Schritt 7 · K: Antworten robust lesen
 pub mod belege;
 pub mod betrieb;
 pub mod dokumentart;
@@ -18,6 +19,7 @@ pub mod kategorisieren;
 pub mod kontoauszug;
 pub mod nebenkosten;
 pub mod protokoll;
+pub mod rueckfragen; // Schritt 7 · K: Rückfragen der KI zu Gegenparteien
 pub mod rueckgaengig;
 pub mod schwaerzen;
 pub mod schwellen;
@@ -35,10 +37,11 @@ pub use betrieb::{
 };
 pub use erklaeren::{ErklaerEingabe, ErklaerZeile, Erklaerung, erklaeren};
 pub use kategorisieren::{
-    KategorisierErgebnis, Schaetzung, kategorien_vorschlagen, zeitraum_kategorisieren,
-    zeitraum_schaetzen,
+    KategorisierErgebnis, NeueKategorie, Schaetzung, kategorien_vorschlagen,
+    neue_kategorie_zuruecknehmen, zeitraum_kategorisieren, zeitraum_schaetzen,
 };
 pub use kontoauszug::{AuszugKi, lesen as kontoauszug_lesen};
+pub use rueckfragen::{RueckfrageZeile, RueckfragenAnsicht};
 pub use rueckgaengig::{
     KorrekturEingabe, SchrittZeile, SchritteAnsicht, dokumentart_korrigieren, korrigieren,
     zuruecknehmen,
@@ -372,6 +375,43 @@ pub fn einstellung_setzen(h: &Haushalt, schluessel: &str, wert: &str) -> Ergebni
     protokoll::budget_melden(h, crate::plan::heute(h))
 }
 
+/// Schritt 7 · K: „Lokales Modell (Ollama, LM Studio)“ oder „Anbieter im Internet“. Lokal: Adresse
+/// auf diesem PC (außer es ist schon ein Dienst im eigenen Netz eingetragen), Wartezeit 300 s,
+/// Preise 0 (keine Kosten, kein Budget). Internet: Adresse von OpenAI, Wartezeit 60 s, Preise wie
+/// beim Standard – nur, wo noch die lokalen Werte stehen.
+fn vorlage_anwenden(h: &Haushalt, wert: &str) -> Ergebnis<()> {
+    let a = protokoll::anbindung(h)?;
+    match wert {
+        "lokal" => {
+            if !a.lokal() {
+                einstellungen::setzen(h, "ki.adresse", "http://localhost:11434/v1")?;
+            }
+            if a.zeitlimit_sekunden < 300 {
+                einstellungen::setzen(h, "ki.zeitlimit_sekunden", "300")?;
+            }
+            einstellungen::setzen(h, "ki.preis_eingabe_cent_je_million", "0")?;
+            einstellungen::setzen(h, "ki.preis_ausgabe_cent_je_million", "0")?;
+            Ok(())
+        }
+        "internet" => {
+            if a.lokal() {
+                einstellungen::setzen(h, "ki.adresse", "https://api.openai.com/v1")?;
+            }
+            if a.zeitlimit_sekunden == 300 {
+                einstellungen::zuruecksetzen(h, "ki.zeitlimit_sekunden")?;
+            }
+            if a.kostenlos() {
+                einstellungen::zuruecksetzen(h, "ki.preis_eingabe_cent_je_million")?;
+                einstellungen::zuruecksetzen(h, "ki.preis_ausgabe_cent_je_million")?;
+            }
+            Ok(())
+        }
+        _ => Err(Fehler::Ungueltig(
+            "Diese Voreinstellung gibt es nicht.".into(),
+        )),
+    }
+}
+
 fn einstellung_schreiben(h: &Haushalt, schluessel: &str, wert: &str) -> Ergebnis<()> {
     h.schreibbar()?;
     let wert = match schluessel {
@@ -384,7 +424,12 @@ fn einstellung_schreiben(h: &Haushalt, schluessel: &str, wert: &str) -> Ergebnis
             }
             w.to_string()
         }
-        "ki.zeitlimit_sekunden" => ganze_zahl(wert, 5, 600, "Wartezeit in Sekunden")?,
+        "ki.zeitlimit_sekunden" => ganze_zahl(wert, 5, 1800, "Wartezeit in Sekunden")?,
+        // Schritt 7 · K
+        "ki.stapel_gruppen" => ganze_zahl(wert, 1, 200, "Gegenparteien je Auftrag")?,
+        "ki.neue_kategorien" if wert == "ja" || wert == "nein" => wert.to_string(),
+        // Voreinstellung für den Anbieter: setzt mehrere Einstellungen auf einmal.
+        "ki.vorlage" => return vorlage_anwenden(h, wert),
         "ki.schritte_tage" => ganze_zahl(wert, 1, 3650, "Tage im Protokoll")?,
         "ki.monatsbudget_cent" => ganze_zahl(wert, 0, 100_000, "Monatsbudget in Cent")?,
         // Für die Oberfläche: Betrag in Euro, wie man ihn schreibt („8“, „8,00 €“).
@@ -570,6 +615,12 @@ pub struct AnbindungAnsicht {
     pub budget_text: String,
     pub preis_eingabe: String,
     pub preis_ausgabe: String,
+    /// Schritt 7: Dienst auf diesem PC oder im eigenen Netz (http://).
+    pub lokal: bool,
+    /// Schritt 7: Beide Preise 0 – keine Kostenangaben, kein Budget.
+    pub kostenlos: bool,
+    /// Schritt 7: „Lokales Modell (Ollama, LM Studio)“ oder „Anbieter im Internet“.
+    pub art_text: String,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -656,6 +707,11 @@ pub struct KiAnsicht {
     pub schritte: rueckgaengig::SchritteAnsicht,
     /// T3: Vorbelegung für „Zeitraum kategorisieren“ (alle Buchungen ohne Kategorie).
     pub zeitraum: kategorisieren::Schaetzung,
+    /// Schritt 7: offene Rückfragen der KI (Anzahl) und der Satz dazu.
+    pub rueckfragen: usize,
+    pub rueckfragen_text: String,
+    /// Schritt 7: Von der KI angelegte Kategorien (zurücknehmbar).
+    pub neue_kategorien: Vec<kategorisieren::NeueKategorie>,
 }
 
 fn tausender(n: i64) -> String {
@@ -759,12 +815,14 @@ pub fn ansicht(h: &Haushalt, heute: Tag) -> Ergebnis<KiAnsicht> {
             titel: v.kennung().into(),
             text: match v {
                 schwellen::Voreinstellung::Vorsichtig => {
-                    "Automatisch erst ab 97 %; Steuerliches immer fragen."
+                    "Automatisch erst ab 97 %; Kategorien ab 75 %; Steuerliches immer fragen."
                 }
                 schwellen::Voreinstellung::Ausgewogen => {
-                    "Automatisch ab 90 %; Steuerliches ab 95 %."
+                    "Automatisch ab 90 %; Kategorien ab 50 %; Steuerliches ab 95 %."
                 }
-                schwellen::Voreinstellung::Mutig => "Automatisch ab 80 %; Steuerliches ab 90 %.",
+                schwellen::Voreinstellung::Mutig => {
+                    "Automatisch ab 80 %; Kategorien ab 50 %; Steuerliches ab 90 %."
+                }
             }
             .into(),
             gewaehlt: v == gewaehlt && !abweichungen,
@@ -818,6 +876,13 @@ pub fn ansicht(h: &Haushalt, heute: Tag) -> Ergebnis<KiAnsicht> {
             budget_text: a.budget.anzeigen(),
             preis_eingabe: a.preis_ein.to_string(),
             preis_ausgabe: a.preis_aus.to_string(),
+            lokal: a.lokal(),
+            kostenlos: a.kostenlos(),
+            art_text: if a.lokal() {
+                "Lokales Modell (auf diesem PC oder im eigenen Netz)".into()
+            } else {
+                "Anbieter im Internet".into()
+            },
         },
         kosten: protokoll::kosten_monat(h, heute)?,
         budget_erreicht,
@@ -889,6 +954,13 @@ pub fn ansicht(h: &Haushalt, heute: Tag) -> Ergebnis<KiAnsicht> {
         vorbereiten: vorbereiten_ansicht(h)?,
         schritte: rueckgaengig::ansicht(h, heute)?,
         zeitraum: kategorisieren::zeitraum_schaetzen(h, heute, None, None, true)?,
+        rueckfragen: rueckfragen::anzahl(h)?,
+        rueckfragen_text: match rueckfragen::anzahl(h)? {
+            0 => "Keine offenen Rückfragen der KI.".into(),
+            1 => "Die KI hat 1 Rückfrage.".into(),
+            n => format!("Die KI hat {n} Rückfragen."),
+        },
+        neue_kategorien: kategorisieren::neue_kategorien(h)?,
     })
 }
 

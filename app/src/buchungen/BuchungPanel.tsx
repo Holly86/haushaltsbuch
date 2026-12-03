@@ -175,8 +175,18 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
               <div className="angabe">
                 <span className="angabe__name">Kategorie</span>
                 <span className="angabe__wert">
-                  <strong>{d.kategorie.wert}</strong>
-                  <span className="angabe__notiz">{d.kategorie.notiz}</span>
+                  <strong>
+                    {d.kategorie.wert}{' '}
+                    {d.von_der_ki && (
+                      <span className="pille pille--info" data-von-der-ki>
+                        von der KI
+                      </span>
+                    )}
+                  </strong>
+                  <span className="angabe__notiz">
+                    {d.kategorie.notiz}
+                    {d.von_der_ki && ' · Stimmt nicht? „Ändern“ – auf Wunsch künftig immer so.'}
+                  </span>
                 </span>
                 {d.vorschlag && (
                   <button

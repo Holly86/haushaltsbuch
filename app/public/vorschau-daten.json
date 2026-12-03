@@ -25312,6 +25312,7 @@
         },
         "umbuchung_moeglich": false,
         "unterzeile": "01.10.2026 · Gemeinschaftskonto",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "10": {
@@ -25340,6 +25341,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "14.10.2026 · Gemeinschaftskonto",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "11": {
@@ -25368,6 +25370,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "18.10.2026 · Gemeinschaftskonto",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "12": {
@@ -25396,6 +25399,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "21.10.2026 · Gemeinschaftskonto",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "13": {
@@ -25424,6 +25428,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "22.10.2026 · Gemeinschaftskonto",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "14": {
@@ -25452,6 +25457,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "25.10.2026 · Gemeinschaftskonto",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "15": {
@@ -25483,6 +25489,7 @@
         },
         "umbuchung_moeglich": false,
         "unterzeile": "27.10.2026 · Gemeinschaftskonto",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "16": {
@@ -25511,6 +25518,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "30.10.2026 · Gemeinschaftskonto",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "17": {
@@ -25542,6 +25550,7 @@
         },
         "umbuchung_moeglich": false,
         "unterzeile": "01.10.2026 · Girokonto Tom",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "18": {
@@ -25570,6 +25579,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "01.10.2026 · Girokonto Tom",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "19": {
@@ -25598,6 +25608,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "02.10.2026 · Girokonto Tom",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "2": {
@@ -25629,6 +25640,7 @@
         },
         "umbuchung_moeglich": false,
         "unterzeile": "01.10.2026 · Gemeinschaftskonto",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "20": {
@@ -25657,6 +25669,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "12.10.2026 · Girokonto Tom",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "21": {
@@ -25685,6 +25698,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "19.10.2026 · Girokonto Tom",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "22": {
@@ -25713,6 +25727,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "25.10.2026 · Girokonto Tom",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "23": {
@@ -25741,6 +25756,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "26.10.2026 · Girokonto Tom",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "24": {
@@ -25769,6 +25785,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "27.10.2026 · Girokonto Tom",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "25": {
@@ -25797,6 +25814,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "30.10.2026 · Girokonto Tom",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "26": {
@@ -25828,6 +25846,7 @@
         },
         "umbuchung_moeglich": false,
         "unterzeile": "01.10.2026 · Girokonto Lena",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "27": {
@@ -25856,6 +25875,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "08.10.2026 · Girokonto Lena",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "28": {
@@ -25884,6 +25904,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "15.10.2026 · Girokonto Lena",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "29": {
@@ -25912,6 +25933,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "16.10.2026 · Girokonto Lena",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "3": {
@@ -25940,6 +25962,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "01.10.2026 · Gemeinschaftskonto",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "30": {
@@ -25968,6 +25991,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "20.10.2026 · Girokonto Lena",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "31": {
@@ -25999,6 +26023,7 @@
         },
         "umbuchung_moeglich": false,
         "unterzeile": "05.10.2026 · Tagesgeld",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "32": {
@@ -26030,6 +26055,7 @@
         },
         "umbuchung_moeglich": false,
         "unterzeile": "27.10.2026 · Tagesgeld",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "33": {
@@ -26061,6 +26087,7 @@
         },
         "umbuchung_moeglich": false,
         "unterzeile": "05.10.2026 · Kreditkarte",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "34": {
@@ -26089,6 +26116,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "09.10.2026 · Kreditkarte",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "35": {
@@ -26117,6 +26145,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "17.10.2026 · Kreditkarte",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "36": {
@@ -26145,6 +26174,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "23.10.2026 · Kreditkarte",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "37": {
@@ -26173,6 +26203,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "03.10.2026 · Bargeld",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "38": {
@@ -26204,6 +26235,7 @@
         },
         "umbuchung_moeglich": false,
         "unterzeile": "06.10.2026 · Bargeld",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "39": {
@@ -26232,6 +26264,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "10.10.2026 · Bargeld",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "4": {
@@ -26260,6 +26293,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "01.10.2026 · Gemeinschaftskonto",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "40": {
@@ -26288,6 +26322,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "17.10.2026 · Bargeld",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "41": {
@@ -26316,6 +26351,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "18.10.2026 · Bargeld",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "42": {
@@ -26344,6 +26380,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "24.10.2026 · Bargeld",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "43": {
@@ -26372,6 +26409,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "29.10.2026 · Bargeld",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "44": {
@@ -26403,6 +26441,7 @@
         },
         "umbuchung_moeglich": false,
         "unterzeile": "01.11.2026 · Gemeinschaftskonto",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "45": {
@@ -26434,6 +26473,7 @@
         },
         "umbuchung_moeglich": false,
         "unterzeile": "01.11.2026 · Gemeinschaftskonto",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "46": {
@@ -26462,6 +26502,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "01.11.2026 · Gemeinschaftskonto",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "47": {
@@ -26490,6 +26531,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "01.11.2026 · Gemeinschaftskonto",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "48": {
@@ -26518,6 +26560,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "04.11.2026 · Gemeinschaftskonto",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "49": {
@@ -26549,6 +26592,7 @@
         },
         "umbuchung_moeglich": false,
         "unterzeile": "05.11.2026 · Gemeinschaftskonto",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "5": {
@@ -26577,6 +26621,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "04.10.2026 · Gemeinschaftskonto",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "50": {
@@ -26608,6 +26653,7 @@
         },
         "umbuchung_moeglich": false,
         "unterzeile": "06.11.2026 · Gemeinschaftskonto",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "51": {
@@ -26636,6 +26682,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "11.11.2026 · Gemeinschaftskonto",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "52": {
@@ -26664,6 +26711,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "13.11.2026 · Gemeinschaftskonto",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "53": {
@@ -26692,6 +26740,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "18.11.2026 · Gemeinschaftskonto",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "54": {
@@ -26720,6 +26769,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "21.11.2026 · Gemeinschaftskonto",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "55": {
@@ -26748,6 +26798,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "22.11.2026 · Gemeinschaftskonto",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "56": {
@@ -26776,6 +26827,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "24.11.2026 · Gemeinschaftskonto",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "57": {
@@ -26804,6 +26856,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "26.11.2026 · Gemeinschaftskonto",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "58": {
@@ -26835,6 +26888,7 @@
         },
         "umbuchung_moeglich": false,
         "unterzeile": "27.11.2026 · Gemeinschaftskonto",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "59": {
@@ -26863,6 +26917,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "28.11.2026 · Gemeinschaftskonto",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "6": {
@@ -26894,6 +26949,7 @@
         },
         "umbuchung_moeglich": false,
         "unterzeile": "05.10.2026 · Gemeinschaftskonto",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "60": {
@@ -26922,6 +26978,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "30.11.2026 · Gemeinschaftskonto",
+        "von_der_ki": false,
         "vorschlag": true
       },
       "61": {
@@ -26953,6 +27010,7 @@
         },
         "umbuchung_moeglich": false,
         "unterzeile": "01.11.2026 · Girokonto Tom",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "62": {
@@ -26981,6 +27039,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "01.11.2026 · Girokonto Tom",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "63": {
@@ -27009,6 +27068,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "02.11.2026 · Girokonto Tom",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "64": {
@@ -27037,6 +27097,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "09.11.2026 · Girokonto Tom",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "65": {
@@ -27065,6 +27126,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "14.11.2026 · Girokonto Tom",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "66": {
@@ -27093,6 +27155,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "20.11.2026 · Girokonto Tom",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "67": {
@@ -27121,6 +27184,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "23.11.2026 · Girokonto Tom",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "68": {
@@ -27149,6 +27213,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "25.11.2026 · Girokonto Tom",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "69": {
@@ -27177,6 +27242,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "27.11.2026 · Girokonto Tom",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "7": {
@@ -27208,6 +27274,7 @@
         },
         "umbuchung_moeglich": false,
         "unterzeile": "05.10.2026 · Gemeinschaftskonto",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "70": {
@@ -27239,6 +27306,7 @@
         },
         "umbuchung_moeglich": false,
         "unterzeile": "01.11.2026 · Girokonto Lena",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "71": {
@@ -27267,6 +27335,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "12.11.2026 · Girokonto Lena",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "72": {
@@ -27295,6 +27364,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "15.11.2026 · Girokonto Lena",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "73": {
@@ -27323,6 +27393,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "19.11.2026 · Girokonto Lena",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "74": {
@@ -27351,6 +27422,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "29.11.2026 · Girokonto Lena",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "75": {
@@ -27382,6 +27454,7 @@
         },
         "umbuchung_moeglich": false,
         "unterzeile": "27.11.2026 · Tagesgeld",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "76": {
@@ -27413,6 +27486,7 @@
         },
         "umbuchung_moeglich": false,
         "unterzeile": "05.11.2026 · Kreditkarte",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "77": {
@@ -27441,6 +27515,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "08.11.2026 · Kreditkarte",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "78": {
@@ -27469,6 +27544,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "15.11.2026 · Kreditkarte",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "79": {
@@ -27497,6 +27573,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "20.11.2026 · Kreditkarte",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "8": {
@@ -27528,6 +27605,7 @@
         },
         "umbuchung_moeglich": false,
         "unterzeile": "06.10.2026 · Gemeinschaftskonto",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "80": {
@@ -27556,6 +27634,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "03.11.2026 · Bargeld",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "81": {
@@ -27587,6 +27666,7 @@
         },
         "umbuchung_moeglich": false,
         "unterzeile": "06.11.2026 · Bargeld",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "82": {
@@ -27615,6 +27695,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "07.11.2026 · Bargeld",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "83": {
@@ -27643,6 +27724,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "14.11.2026 · Bargeld",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "84": {
@@ -27671,6 +27753,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "21.11.2026 · Bargeld",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "85": {
@@ -27699,6 +27782,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "24.11.2026 · Bargeld",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "86": {
@@ -27727,6 +27811,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "28.11.2026 · Bargeld",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "87": {
@@ -27758,6 +27843,7 @@
         },
         "umbuchung_moeglich": false,
         "unterzeile": "15.10.2026 · Girokonto Lena",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "88": {
@@ -27789,6 +27875,7 @@
         },
         "umbuchung_moeglich": false,
         "unterzeile": "16.10.2026 · Tagesgeld",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "89": {
@@ -27820,6 +27907,7 @@
         },
         "umbuchung_moeglich": false,
         "unterzeile": "16.11.2026 · Girokonto Lena",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "9": {
@@ -27848,6 +27936,7 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "11.10.2026 · Gemeinschaftskonto",
+        "von_der_ki": false,
         "vorschlag": false
       },
       "90": {
@@ -27879,6 +27968,7 @@
         },
         "umbuchung_moeglich": false,
         "unterzeile": "17.11.2026 · Tagesgeld",
+        "von_der_ki": false,
         "vorschlag": false
       }
     },
@@ -28472,6 +28562,15 @@
           "standard": "5",
           "titel": "Umbuchung: Gegenstück bis",
           "wert": "5"
+        },
+        {
+          "geaendert": false,
+          "geheim": false,
+          "hinweis": "Ordnet bekannte Händler und Marken ohne KI zu (Tankstellen, Supermärkte, Drogerien, Apotheken, Streaming, Mobilfunk, Bahn, Versicherungen …). Eigene Regeln gehen vor; eine Änderung von Hand bleibt.",
+          "schluessel": "kategorien.haendlerwissen",
+          "standard": "ja",
+          "titel": "Eingebautes Händlerwissen verwenden",
+          "wert": "ja"
         }
       ],
       "erklaerung": "Regeln ordnen neue Buchungen automatisch zu. Von Hand Zugeordnetes ändert eine Regel nie. Bei mehreren passenden Regeln gewinnt der höhere Vorrang, dann die genauere Art (IBAN vor Gegenpartei vor Text).",
@@ -29640,6 +29739,34 @@
         "wert_text": "Niedersachsen"
       }
     },
+    "kategorien-und-regeln|kategorien.haendlerwissen": {
+      "nur_lesen": false,
+      "ort": "System › Kategorien und Regeln",
+      "zeile": {
+        "eingabe": {
+          "art": "janein",
+          "einheit": "",
+          "wahl": [
+            {
+              "text": "ja",
+              "wert": "ja"
+            },
+            {
+              "text": "nein",
+              "wert": "nein"
+            }
+          ],
+          "wert": "ja"
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Ordnet bekannte Händler und Marken ohne KI zu (Tankstellen, Supermärkte, Drogerien, Apotheken, Streaming, Mobilfunk, Bahn, Versicherungen …). Eigene Regeln gehen vor; eine Änderung von Hand bleibt.",
+        "schluessel": "kategorien.haendlerwissen",
+        "standard_text": "ja",
+        "titel": "Eingebautes Händlerwissen verwenden",
+        "wert_text": "ja"
+      }
+    },
     "kategorien-und-regeln|kategorien.regelvorschlag_ab": {
       "nur_lesen": false,
       "ort": "System › Kategorien und Regeln",
@@ -29782,6 +29909,34 @@
         "wert_text": "8,00 €"
       }
     },
+    "ki|ki.neue_kategorien": {
+      "nur_lesen": false,
+      "ort": "System › KI und Automatik",
+      "zeile": {
+        "eingabe": {
+          "art": "janein",
+          "einheit": "",
+          "wahl": [
+            {
+              "text": "ja",
+              "wert": "ja"
+            },
+            {
+              "text": "nein",
+              "wert": "nein"
+            }
+          ],
+          "wert": "ja"
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Passt keine Kategorie, legt die KI eine Unterkategorie an (höchstens 10 je Lauf, gekennzeichnet „von der KI angelegt“, zurücknehmbar).",
+        "schluessel": "ki.neue_kategorien",
+        "standard_text": "ja",
+        "titel": "KI darf Kategorien anlegen",
+        "wert_text": "ja"
+      }
+    },
     "ki|ki.preis_ausgabe_cent_je_million": {
       "nur_lesen": false,
       "ort": "System › Anbindungen › KI",
@@ -29890,6 +30045,25 @@
         "wert_text": "abbrechen und nachfragen"
       }
     },
+    "ki|ki.stapel_gruppen": {
+      "nur_lesen": false,
+      "ort": "System › KI und Automatik",
+      "zeile": {
+        "eingabe": {
+          "art": "zahl",
+          "einheit": "Gegenparteien",
+          "wahl": [],
+          "wert": "25"
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "So viele Gegenparteien gehen beim Kategorisieren höchstens in einen Auftrag. Kleinere Aufträge passen auch in den kurzen Kontext lokaler Modelle; dann gibt es mehr Aufträge.",
+        "schluessel": "ki.stapel_gruppen",
+        "standard_text": "25 Gegenparteien",
+        "titel": "KI: Gegenparteien je Auftrag",
+        "wert_text": "25 Gegenparteien"
+      }
+    },
     "ki|ki.voreinstellung": {
       "nur_lesen": false,
       "ort": "System › KI und Automatik",
@@ -29934,7 +30108,7 @@
         },
         "geaendert": false,
         "geheim": false,
-        "hinweis": "Sekunden, nach denen ein Auftrag abgebrochen wird.",
+        "hinweis": "Sekunden, nach denen ein Auftrag abgebrochen wird (5 bis 1800). Ein lokales Modell auf der eigenen Grafikkarte braucht oft mehrere Minuten.",
         "schluessel": "ki.zeitlimit_sekunden",
         "standard_text": "60 Sekunden",
         "titel": "KI: höchstens warten",
@@ -30179,8 +30353,8 @@
         "titel": "System › Haushalt"
       },
       {
-        "anzahl_text": "2 Einstellungen",
-        "inhalt": "Regel vorschlagen ab, Umbuchung: Gegenstück bis",
+        "anzahl_text": "3 Einstellungen",
+        "inhalt": "Regel vorschlagen ab, Umbuchung: Gegenstück bis, Eingebautes Händlerwissen verwenden",
         "reiter": "kategorien-und-regeln",
         "seite": "einstellungen",
         "titel": "System › Kategorien und Regeln"
@@ -30193,8 +30367,8 @@
         "titel": "System › Daten und Sicherung"
       },
       {
-        "anzahl_text": "5 Einstellungen",
-        "inhalt": "KI: Voreinstellung der Automatik, Wenn das Schwärzen nicht sicher gelingt, Eigene Anschrift (wird geschwärzt), Weitere Begriffe schwärzen, Protokoll automatischer Schritte",
+        "anzahl_text": "7 Einstellungen",
+        "inhalt": "KI: Voreinstellung der Automatik, Wenn das Schwärzen nicht sicher gelingt, Eigene Anschrift (wird geschwärzt), Weitere Begriffe schwärzen, Protokoll automatischer Schritte, KI: Gegenparteien je Auftrag, KI darf Kategorien anlegen",
         "reiter": "automatik-und-datenschutz",
         "seite": "ki",
         "titel": "System › KI und Automatik"
@@ -31931,12 +32105,12 @@
         "angeschlossen": true,
         "auffaellig": false,
         "automatisch": 412,
-        "einstellung": "automatisch ab 90 %",
+        "einstellung": "automatisch ab 50 %",
         "gefragt": 37,
         "kennung": "kategorie",
         "korrigiert": 9,
         "modus": "automatisch",
-        "prozent": 90,
+        "prozent": 50,
         "titel": "Kategorie vergeben"
       },
       {
@@ -32047,9 +32221,12 @@
     "anbindung": {
       "adresse": "https://api.openai.com/v1",
       "aktiv": false,
+      "art_text": "Anbieter im Internet",
       "bereit": false,
       "budget_cent": "800",
       "budget_text": "8,00 €",
+      "kostenlos": false,
+      "lokal": false,
       "modell": "",
       "preis_ausgabe": "200",
       "preis_eingabe": "50",
@@ -32088,6 +32265,7 @@
       "titel": "KI-Kosten November",
       "untertitel": "von 8,00 € Monatsbudget"
     },
+    "neue_kategorien": [],
     "nur_lesen": false,
     "ohne_kategorie": 1,
     "ohne_kategorie_text": "1 Buchung ohne Kategorie.",
@@ -32264,6 +32442,8 @@
       }
     ],
     "protokoll_hinweis": "Die letzten 100 Aufträge. Hier stehen nie Belegtexte, Namen oder Schlüssel – nur Aktion, Größe, Kosten und Ergebnis.",
+    "rueckfragen": 0,
+    "rueckfragen_text": "Keine offenen Rückfragen der KI.",
     "schritte": {
       "hinweis": "Was KI, Regeln und Automatik in den letzten 90 Tagen von selbst getan haben. Zurückgenommenes geschieht nicht noch einmal von selbst und zählt bei der KI als „korrigiert“.",
       "offen": 29,
@@ -32746,30 +32926,659 @@
       {
         "gewaehlt": false,
         "kennung": "vorsichtig",
-        "text": "Automatisch erst ab 97 %; Steuerliches immer fragen.",
+        "text": "Automatisch erst ab 97 %; Kategorien ab 75 %; Steuerliches immer fragen.",
         "titel": "vorsichtig"
       },
       {
         "gewaehlt": true,
         "kennung": "ausgewogen",
-        "text": "Automatisch ab 90 %; Steuerliches ab 95 %.",
+        "text": "Automatisch ab 90 %; Kategorien ab 50 %; Steuerliches ab 95 %.",
         "titel": "ausgewogen"
       },
       {
         "gewaehlt": false,
         "kennung": "mutig",
-        "text": "Automatisch ab 80 %; Steuerliches ab 90 %.",
+        "text": "Automatisch ab 80 %; Kategorien ab 50 %; Steuerliches ab 90 %.",
         "titel": "mutig"
       }
     ],
     "zeitraum": {
-      "auftraege": 1,
-      "kosten": "keine",
+      "auftraege": 0,
+      "gegenparteien": 0,
+      "haendler": 0,
+      "kosten": "",
       "moeglich": false,
       "ohne": 0,
       "text": "1 Buchung mit unbestätigtem Vorschlag. Die KI ist aus – bitte von Hand zuordnen (Geld › Buchungen). 1 Buchung bleibt außen vor, weil die Zuordnung der KI zurückgenommen wurde.",
       "vorschlaege": 1
     }
+  },
+  "ki_lauf": {
+    "ende": {
+      "rueckfragen": 1,
+      "text": "3 Buchungen am Händler erkannt (ohne KI). Die KI hat 10 Buchungen angesehen: 7 automatisch zugeordnet, 1 als Vorschlag. Neu angelegt von der KI: „Haushalt › Haustiere“. 1 Buchung bleibt ohne Kategorie: 1 Buchung wartet auf Ihre Antwort (1 Rückfrage).",
+      "titel": "Kategorien vergeben",
+      "ton": "info"
+    },
+    "hinweis": "Vorschau: nachgespielter Lauf an einer Kopie des Beispielhaushalts mit 12 zusätzlichen erfundenen Buchungen; ein lokales Modell wird durch vorbereitete Antworten ersetzt.",
+    "neue_kategorien": [
+      {
+        "id": 69,
+        "pfad": "Haushalt › Haustiere",
+        "umfang": "2 Buchungen"
+      }
+    ],
+    "rueckfragen": {
+      "fragen": [
+        {
+          "andere": [
+            {
+              "gewaehlt": false,
+              "kennung": "6",
+              "text": "",
+              "titel": "Wohnen"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "29",
+              "text": "",
+              "titel": "Wohnen › Miete"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "30",
+              "text": "",
+              "titel": "Wohnen › Nebenkosten"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "31",
+              "text": "",
+              "titel": "Wohnen › Reparatur"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "32",
+              "text": "",
+              "titel": "Wohnen › Einrichtung"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "7",
+              "text": "",
+              "titel": "Energie"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "33",
+              "text": "",
+              "titel": "Energie › Strom"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "34",
+              "text": "",
+              "titel": "Energie › Heizung"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "35",
+              "text": "",
+              "titel": "Energie › Wasser"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "8",
+              "text": "",
+              "titel": "Lebensmittel"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "36",
+              "text": "",
+              "titel": "Lebensmittel › Supermarkt"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "37",
+              "text": "",
+              "titel": "Lebensmittel › Bäcker und Markt"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "9",
+              "text": "",
+              "titel": "Haushalt"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "38",
+              "text": "",
+              "titel": "Haushalt › Drogerie"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "39",
+              "text": "",
+              "titel": "Haushalt › Haushaltswaren"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "69",
+              "text": "",
+              "titel": "Haushalt › Haustiere"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "10",
+              "text": "",
+              "titel": "Mobilität"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "40",
+              "text": "",
+              "titel": "Mobilität › Tanken"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "41",
+              "text": "",
+              "titel": "Mobilität › Werkstatt"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "42",
+              "text": "",
+              "titel": "Mobilität › Bus und Bahn"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "11",
+              "text": "",
+              "titel": "Versicherungen"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "43",
+              "text": "",
+              "titel": "Versicherungen › Haftpflicht und Hausrat"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "44",
+              "text": "",
+              "titel": "Versicherungen › Kfz-Versicherung"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "45",
+              "text": "",
+              "titel": "Versicherungen › Krankenversicherung"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "46",
+              "text": "",
+              "titel": "Versicherungen › Leben und Berufsunfähigkeit"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "12",
+              "text": "",
+              "titel": "Kredite und Raten"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "47",
+              "text": "",
+              "titel": "Kredite und Raten › Autokredit"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "48",
+              "text": "",
+              "titel": "Kredite und Raten › Ratenkredit"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "49",
+              "text": "",
+              "titel": "Kredite und Raten › Baufinanzierung"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "13",
+              "text": "",
+              "titel": "Abos"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "50",
+              "text": "",
+              "titel": "Abos › Telefon"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "51",
+              "text": "",
+              "titel": "Abos › Streaming"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "52",
+              "text": "",
+              "titel": "Abos › Zeitung"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "53",
+              "text": "",
+              "titel": "Abos › Mitgliedschaften"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "14",
+              "text": "",
+              "titel": "Kinder"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "54",
+              "text": "",
+              "titel": "Kinder › Kita und Schule"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "55",
+              "text": "",
+              "titel": "Kinder › Kinderkleidung"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "56",
+              "text": "",
+              "titel": "Kinder › Spielzeug"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "15",
+              "text": "",
+              "titel": "Gesundheit"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "57",
+              "text": "",
+              "titel": "Gesundheit › Apotheke"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "58",
+              "text": "",
+              "titel": "Gesundheit › Arzt"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "16",
+              "text": "",
+              "titel": "Freizeit"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "59",
+              "text": "",
+              "titel": "Freizeit › Restaurant"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "60",
+              "text": "",
+              "titel": "Freizeit › Ausflüge und Kino"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "61",
+              "text": "",
+              "titel": "Freizeit › Sport und Verein"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "62",
+              "text": "",
+              "titel": "Freizeit › Bücher und Medien"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "63",
+              "text": "",
+              "titel": "Freizeit › Urlaub"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "17",
+              "text": "",
+              "titel": "Persönliches"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "64",
+              "text": "",
+              "titel": "Persönliches › Friseur"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "65",
+              "text": "",
+              "titel": "Persönliches › Kleidung"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "18",
+              "text": "",
+              "titel": "Bargeld"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "19",
+              "text": "",
+              "titel": "Sonstiges"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "66",
+              "text": "",
+              "titel": "Sonstiges › Geschenke"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "67",
+              "text": "",
+              "titel": "Sonstiges › Gebühren"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "68",
+              "text": "",
+              "titel": "Sonstiges › Spenden"
+            }
+          ],
+          "antworten": [
+            {
+              "gewaehlt": false,
+              "kennung": "66",
+              "text": "",
+              "titel": "Sonstiges › Geschenke"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "16",
+              "text": "",
+              "titel": "Freizeit"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "29",
+              "text": "",
+              "titel": "Wohnen › Miete"
+            }
+          ],
+          "beispiel": "17.11.2026 · Max Beispielmann · Danke · −25,00 €",
+          "frage": "Wofür zahlen Sie an „Max Beispielmann“?",
+          "gegenpartei": "Max Beispielmann",
+          "id": 1,
+          "regel_text": "Künftig immer so für „Max Beispielmann“ (Regel)",
+          "umfang": "1 Buchung · Ausgabe · zuletzt am 17.11.2026"
+        }
+      ],
+      "text": "Hier war sich die KI nicht sicher. Eine Antwort ordnet alle offenen Buchungen dieser Gegenpartei zu und legt eine Regel an – künftig geht das ohne KI.",
+      "titel": "Die KI hat 1 Rückfrage"
+    },
+    "staende": [
+      {
+        "abbrechen_angefragt": false,
+        "prozent": null,
+        "schritt": "Eingebautes Händlerwissen und offene Buchungen …",
+        "titel": "Kategorien vergeben",
+        "wartet_auf_ki": false,
+        "wartezeit": "",
+        "zaehler": ""
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 0,
+        "schritt": "Auftrag 1 von 3 · 3 Gegenparteien · Das Modell antwortet …",
+        "titel": "Kategorien vergeben",
+        "wartet_auf_ki": true,
+        "wartezeit": "Modell antwortet seit 0 s",
+        "zaehler": "0 von 3"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 0,
+        "schritt": "Auftrag 1 von 3 · 3 Gegenparteien · Das Modell antwortet …",
+        "titel": "Kategorien vergeben",
+        "wartet_auf_ki": true,
+        "wartezeit": "Modell antwortet seit 1 s",
+        "zaehler": "0 von 3"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 0,
+        "schritt": "Auftrag 1 von 3 · 3 Gegenparteien · Das Modell antwortet …",
+        "titel": "Kategorien vergeben",
+        "wartet_auf_ki": true,
+        "wartezeit": "Modell antwortet seit 2 s",
+        "zaehler": "0 von 3"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 0,
+        "schritt": "Auftrag 1 von 3 · 3 Gegenparteien · Das Modell antwortet …",
+        "titel": "Kategorien vergeben",
+        "wartet_auf_ki": true,
+        "wartezeit": "Modell antwortet seit 3 s",
+        "zaehler": "0 von 3"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 0,
+        "schritt": "Auftrag 1 von 3 · 3 Gegenparteien · Das Modell antwortet …",
+        "titel": "Kategorien vergeben",
+        "wartet_auf_ki": true,
+        "wartezeit": "Modell antwortet seit 4 s",
+        "zaehler": "0 von 3"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 0,
+        "schritt": "Auftrag 1 von 3 · Ergebnis wird eingetragen",
+        "titel": "Kategorien vergeben",
+        "wartet_auf_ki": false,
+        "wartezeit": "",
+        "zaehler": "0 von 3"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 33,
+        "schritt": "Auftrag 1 von 3 erledigt",
+        "titel": "Kategorien vergeben",
+        "wartet_auf_ki": false,
+        "wartezeit": "",
+        "zaehler": "1 von 3"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 33,
+        "schritt": "Auftrag 2 von 3 · 3 Gegenparteien · Das Modell antwortet …",
+        "titel": "Kategorien vergeben",
+        "wartet_auf_ki": true,
+        "wartezeit": "Modell antwortet seit 0 s",
+        "zaehler": "1 von 3"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 33,
+        "schritt": "Auftrag 2 von 3 · 3 Gegenparteien · Das Modell antwortet …",
+        "titel": "Kategorien vergeben",
+        "wartet_auf_ki": true,
+        "wartezeit": "Modell antwortet seit 1 s",
+        "zaehler": "1 von 3"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 33,
+        "schritt": "Auftrag 2 von 3 · 3 Gegenparteien · Das Modell antwortet …",
+        "titel": "Kategorien vergeben",
+        "wartet_auf_ki": true,
+        "wartezeit": "Modell antwortet seit 2 s",
+        "zaehler": "1 von 3"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 33,
+        "schritt": "Auftrag 2 von 3 · 3 Gegenparteien · Das Modell antwortet …",
+        "titel": "Kategorien vergeben",
+        "wartet_auf_ki": true,
+        "wartezeit": "Modell antwortet seit 3 s",
+        "zaehler": "1 von 3"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 33,
+        "schritt": "Auftrag 2 von 3 · 3 Gegenparteien · Das Modell antwortet …",
+        "titel": "Kategorien vergeben",
+        "wartet_auf_ki": true,
+        "wartezeit": "Modell antwortet seit 4 s",
+        "zaehler": "1 von 3"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 33,
+        "schritt": "Auftrag 2 von 3 · Nachfrage zu 1 fehlenden Gegenpartei · Das Modell antwortet …",
+        "titel": "Kategorien vergeben",
+        "wartet_auf_ki": true,
+        "wartezeit": "Modell antwortet seit 0 s",
+        "zaehler": "1 von 3"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 33,
+        "schritt": "Auftrag 2 von 3 · Nachfrage zu 1 fehlenden Gegenpartei · Das Modell antwortet …",
+        "titel": "Kategorien vergeben",
+        "wartet_auf_ki": true,
+        "wartezeit": "Modell antwortet seit 1 s",
+        "zaehler": "1 von 3"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 33,
+        "schritt": "Auftrag 2 von 3 · Nachfrage zu 1 fehlenden Gegenpartei · Das Modell antwortet …",
+        "titel": "Kategorien vergeben",
+        "wartet_auf_ki": true,
+        "wartezeit": "Modell antwortet seit 2 s",
+        "zaehler": "1 von 3"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 33,
+        "schritt": "Auftrag 2 von 3 · Nachfrage zu 1 fehlenden Gegenpartei · Das Modell antwortet …",
+        "titel": "Kategorien vergeben",
+        "wartet_auf_ki": true,
+        "wartezeit": "Modell antwortet seit 3 s",
+        "zaehler": "1 von 3"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 33,
+        "schritt": "Auftrag 2 von 3 · Nachfrage zu 1 fehlenden Gegenpartei · Das Modell antwortet …",
+        "titel": "Kategorien vergeben",
+        "wartet_auf_ki": true,
+        "wartezeit": "Modell antwortet seit 4 s",
+        "zaehler": "1 von 3"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 33,
+        "schritt": "Auftrag 2 von 3 · Ergebnis wird eingetragen",
+        "titel": "Kategorien vergeben",
+        "wartet_auf_ki": false,
+        "wartezeit": "",
+        "zaehler": "1 von 3"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 66,
+        "schritt": "Auftrag 2 von 3 erledigt",
+        "titel": "Kategorien vergeben",
+        "wartet_auf_ki": false,
+        "wartezeit": "",
+        "zaehler": "2 von 3"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 66,
+        "schritt": "Auftrag 3 von 3 · 2 Gegenparteien · Das Modell antwortet …",
+        "titel": "Kategorien vergeben",
+        "wartet_auf_ki": true,
+        "wartezeit": "Modell antwortet seit 0 s",
+        "zaehler": "2 von 3"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 66,
+        "schritt": "Auftrag 3 von 3 · 2 Gegenparteien · Das Modell antwortet …",
+        "titel": "Kategorien vergeben",
+        "wartet_auf_ki": true,
+        "wartezeit": "Modell antwortet seit 1 s",
+        "zaehler": "2 von 3"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 66,
+        "schritt": "Auftrag 3 von 3 · 2 Gegenparteien · Das Modell antwortet …",
+        "titel": "Kategorien vergeben",
+        "wartet_auf_ki": true,
+        "wartezeit": "Modell antwortet seit 2 s",
+        "zaehler": "2 von 3"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 66,
+        "schritt": "Auftrag 3 von 3 · 2 Gegenparteien · Das Modell antwortet …",
+        "titel": "Kategorien vergeben",
+        "wartet_auf_ki": true,
+        "wartezeit": "Modell antwortet seit 3 s",
+        "zaehler": "2 von 3"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 66,
+        "schritt": "Auftrag 3 von 3 · 2 Gegenparteien · Das Modell antwortet …",
+        "titel": "Kategorien vergeben",
+        "wartet_auf_ki": true,
+        "wartezeit": "Modell antwortet seit 4 s",
+        "zaehler": "2 von 3"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 66,
+        "schritt": "Auftrag 3 von 3 · Ergebnis wird eingetragen",
+        "titel": "Kategorien vergeben",
+        "wartet_auf_ki": false,
+        "wartezeit": "",
+        "zaehler": "2 von 3"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 100,
+        "schritt": "Auftrag 3 von 3 erledigt",
+        "titel": "Kategorien vergeben",
+        "wartet_auf_ki": false,
+        "wartezeit": "",
+        "zaehler": "3 von 3"
+      }
+    ]
   },
   "ki_probe_unsicher": {
     "ersetzt": [],
@@ -32778,17 +33587,34 @@
     "sicher": false,
     "text": "Achtung: Die Nachprüfung findet noch eigene Angaben in anderer Schreibweise. So ein Text gilt als nicht sicher geschwärzt."
   },
+  "ki_rueckfragen": {
+    "fragen": [],
+    "text": "Die KI hat gerade keine Rückfragen.",
+    "titel": "Keine Rückfragen der KI"
+  },
   "ki_vorbereitet": {
     "saetze": [],
     "text": "Die KI ist aus. Alles Offene bleibt als Rückfrage in „Zu erledigen“.",
     "ton": "info"
   },
   "ki_zeitraum_bereit": {
-    "auftraege": 1,
-    "kosten": "höchstens 0,07 ct",
+    "auftraege": 3,
+    "gegenparteien": 8,
+    "haendler": 3,
+    "kosten": "höchstens 0,31 ct",
     "moeglich": true,
-    "ohne": 0,
-    "text": "1 Buchung mit unbestätigtem Vorschlag geht gesammelt in 1 Auftrag an die KI. Geschätzte Kosten: höchstens 0,07 ct. 1 Buchung bleibt außen vor, weil die Zuordnung der KI zurückgenommen wurde. Danach gilt Ihre Schwelle für „Kategorie vergeben“ (automatisch ab 90 %): Was sicher genug ist, wird zugeordnet, der Rest bleibt Vorschlag.",
+    "ohne": 12,
+    "text": "12 Buchungen ohne Kategorie und 1 mit unbestätigtem Vorschlag. Davon erkennt das Programm 3 selbst (eingebautes Händlerwissen). Die übrigen 10 von 8 Gegenparteien gehen in 3 Aufträgen an die KI (je höchstens 3 Gegenparteien). Geschätzte Kosten: höchstens 0,31 ct. 1 Buchung bleibt außen vor, weil die Zuordnung der KI zurückgenommen wurde. Danach gilt Ihre Schwelle für „Kategorie vergeben“ (automatisch ab 50 %): Was sicher genug ist, wird zugeordnet; bei Unklarem fragt die KI nach.",
+    "vorschlaege": 1
+  },
+  "ki_zeitraum_bereit_lokal": {
+    "auftraege": 3,
+    "gegenparteien": 8,
+    "haendler": 3,
+    "kosten": "keine",
+    "moeglich": true,
+    "ohne": 12,
+    "text": "12 Buchungen ohne Kategorie und 1 mit unbestätigtem Vorschlag. Davon erkennt das Programm 3 selbst (eingebautes Händlerwissen). Die übrigen 10 von 8 Gegenparteien gehen in 3 Aufträgen an die KI (je höchstens 3 Gegenparteien). Ein lokales Modell kostet nichts. 1 Buchung bleibt außen vor, weil die Zuordnung der KI zurückgenommen wurde. Danach gilt Ihre Schwelle für „Kategorie vergeben“ (automatisch ab 50 %): Was sicher genug ist, wird zugeordnet; bei Unklarem fragt die KI nach.",
     "vorschlaege": 1
   },
   "konten": {
@@ -38113,7 +38939,7 @@
     "schutz": "Mit der Passphrase des Haushalts verschlüsselt (AES-256). Ohne Passphrase ist nichts lesbar.",
     "text": "Eine einzelne Datei zum Ansehen im Notfall: Sie öffnet sich ohne Installation und ohne Internet in jedem aktuellen Browser. Sie zeigt den Stand von heute – was danach geschieht, fehlt darin.",
     "version": {
-      "datenstand": "Aufbau der Haushaltsdatei: Stand 29",
+      "datenstand": "Aufbau der Haushaltsdatei: Stand 30",
       "neuigkeiten": [
         {
           "punkte": [
@@ -56850,7 +57676,7 @@
       {
         "geaendert": false,
         "geheim": false,
-        "hinweis": "Sekunden, nach denen ein Auftrag abgebrochen wird.",
+        "hinweis": "Sekunden, nach denen ein Auftrag abgebrochen wird (5 bis 1800). Ein lokales Modell auf der eigenen Grafikkarte braucht oft mehrere Minuten.",
         "schluessel": "ki.zeitlimit_sekunden",
         "standard": "60",
         "titel": "KI: höchstens warten",
@@ -57232,6 +58058,33 @@
         "schluessel": "plan.umbuchung_vorschlagen",
         "standard": "ja",
         "titel": "Regelmäßige Umbuchungen vorschlagen",
+        "wert": "ja"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Ordnet bekannte Händler und Marken ohne KI zu (Tankstellen, Supermärkte, Drogerien, Apotheken, Streaming, Mobilfunk, Bahn, Versicherungen …). Eigene Regeln gehen vor; eine Änderung von Hand bleibt.",
+        "schluessel": "kategorien.haendlerwissen",
+        "standard": "ja",
+        "titel": "Eingebautes Händlerwissen verwenden",
+        "wert": "ja"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "So viele Gegenparteien gehen beim Kategorisieren höchstens in einen Auftrag. Kleinere Aufträge passen auch in den kurzen Kontext lokaler Modelle; dann gibt es mehr Aufträge.",
+        "schluessel": "ki.stapel_gruppen",
+        "standard": "25",
+        "titel": "KI: Gegenparteien je Auftrag",
+        "wert": "25"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Passt keine Kategorie, legt die KI eine Unterkategorie an (höchstens 10 je Lauf, gekennzeichnet „von der KI angelegt“, zurücknehmbar).",
+        "schluessel": "ki.neue_kategorien",
+        "standard": "ja",
+        "titel": "KI darf Kategorien anlegen",
         "wert": "ja"
       }
     ],

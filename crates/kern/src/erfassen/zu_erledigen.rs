@@ -306,6 +306,9 @@ fn etikett(a: &Aufgabe) -> (&'static str, &'static str) {
         crate::vorschlaege::ART_PLANPOSTEN => ("Planposten?", "info"),
         crate::vorschlaege::ART_BESITZ => ("Gegenstand?", "info"),
         crate::vorschlaege::ART_UMBUCHUNG => ("Umbuchung?", "info"), // Schritt 7 · U
+
+        // Schritt 7 · K: Rückfragen der KI beim Kategorisieren (Dialog unter KI und Automatik)
+        crate::ki::rueckfragen::ART => ("KI fragt", "info"),
         _ if !a.antworten.is_empty() => ("Rückfrage", "info"),
         _ => ("Hinweis", "neutral"),
     };
@@ -326,6 +329,12 @@ fn sprung(a: &Aufgabe) -> Option<Sprung> {
             Some(ziel("Buchungen zuordnen", "geld", Some("buchungen"), None))
         }
         ("ordner.nicht_erreichbar", _) => Some(ziel("Zum Ordner", "ki", Some("ordner"), None)),
+        (crate::ki::rueckfragen::ART, _) => Some(ziel(
+            "Rückfragen beantworten",
+            "ki",
+            Some("rueckfragen"),
+            None,
+        )),
         ("paperless.nicht_erreichbar", _) => {
             Some(ziel("Zu Paperless", "ki", Some("paperless"), None))
         }

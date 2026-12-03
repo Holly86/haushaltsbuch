@@ -195,7 +195,17 @@ impl Voreinstellung {
     }
 
     /// Was diese Voreinstellung für eine Aktion vorsieht.
+    ///
+    /// Schritt 7: „Kategorie vergeben“ läuft schon ab niedriger Sicherheit von selbst (ausgewogen
+    /// und mutig 50 %, vorsichtig 75 %): Die KI ordnet zu, der Mensch korrigiert, was ihm auffällt;
+    /// jede Zuordnung der KI ist in der Buchung erkennbar. Darunter fragt die KI nach.
     pub fn modus(self, a: &AktionDef) -> Modus {
+        if a.kennung == KATEGORIE {
+            return Modus::Automatisch(match self {
+                Voreinstellung::Vorsichtig => 75,
+                Voreinstellung::Ausgewogen | Voreinstellung::Mutig => 50,
+            });
+        }
         match (self, a.heikel, a.steuerlich) {
             (Voreinstellung::Mutig, true, _) => Modus::Automatisch(90),
             (_, true, _) => Modus::Fragen,
@@ -428,8 +438,15 @@ mod tests {
         let normal = aktion(KATEGORIE).unwrap();
         let steuer = aktion(BETRIEBSAUSGABE).unwrap();
         let heikel = aktion(NEBENKOSTEN).unwrap();
+        // Schritt 7: Kategorien laufen schon ab 50 % (vorsichtig 75 %) von selbst.
         assert_eq!(
             Voreinstellung::Ausgewogen.modus(normal),
+            Modus::Automatisch(50)
+        );
+        assert_eq!(Voreinstellung::Mutig.modus(normal), Modus::Automatisch(50));
+        let dokument = aktion(DOKUMENTART).unwrap();
+        assert_eq!(
+            Voreinstellung::Ausgewogen.modus(dokument),
             Modus::Automatisch(90)
         );
         assert_eq!(
@@ -439,10 +456,17 @@ mod tests {
         assert_eq!(Voreinstellung::Ausgewogen.modus(heikel), Modus::Fragen);
         assert_eq!(
             Voreinstellung::Vorsichtig.modus(normal),
+            Modus::Automatisch(75)
+        );
+        assert_eq!(
+            Voreinstellung::Vorsichtig.modus(dokument),
             Modus::Automatisch(97)
         );
         assert_eq!(Voreinstellung::Vorsichtig.modus(steuer), Modus::Fragen);
-        assert_eq!(Voreinstellung::Mutig.modus(normal), Modus::Automatisch(80));
+        assert_eq!(
+            Voreinstellung::Mutig.modus(dokument),
+            Modus::Automatisch(80)
+        );
         assert_eq!(Voreinstellung::Mutig.modus(steuer), Modus::Automatisch(90));
         assert_eq!(Modus::Automatisch(90).text(), "automatisch ab 90 %");
     }

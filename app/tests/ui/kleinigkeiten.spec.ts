@@ -102,7 +102,7 @@ test('Sicherung: „Automatisch“ an ihrem Ort ändern und zurücksetzen', asyn
   await expect(zeile.getByRole('button', { name: 'Ändern Automatisch' })).toBeFocused();
 });
 
-test('KI: „Höchstens warten“ an ihrem Ort, mit der Prüfung der KI (5 bis 600 Sekunden)', async ({ page }) => {
+test('KI: „Höchstens warten“ an ihrem Ort, mit der Prüfung der KI (5 bis 1800 Sekunden)', async ({ page }) => {
   await oeffneAnbindung(page);
   const zeile = amOrt(page, 'ki.zeitlimit_sekunden');
   await expect(zeile).toContainText('Höchstens warten auf eine Antwort');
@@ -112,7 +112,7 @@ test('KI: „Höchstens warten“ an ihrem Ort, mit der Prüfung der KI (5 bis 6
   const feld = panel.getByLabel('KI: höchstens warten');
   await feld.fill('3');
   await panel.getByRole('button', { name: 'Speichern' }).click();
-  await expect(panel.locator('[data-meldung="fehler"]')).toContainText('5 bis 600');
+  await expect(panel.locator('[data-meldung="fehler"]')).toContainText('5 bis 1800');
   await feld.fill('90');
   await panel.getByRole('button', { name: 'Speichern' }).click();
   await expect(panel.locator('[data-meldung="gut"]')).toHaveText('Gespeichert: KI: höchstens warten – 90 Sekunden.');

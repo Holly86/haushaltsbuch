@@ -1,0 +1,201 @@
+/* Schritt 7 · K: Statusanzeige der KI (unten rechts) und Dialog „Rückfragen der KI“. */
+
+.ki-status {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 55;
+  width: min(380px, calc(100vw - 40px));
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--dialog-kopf);
+  color: #ffffff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  font-size: 13px;
+  display: grid;
+  gap: 6px;
+}
+
+.ki-status__kopf {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ki-status__titel {
+  flex: 1;
+  font-weight: 600;
+}
+
+.ki-status__zaehler {
+  font-size: 12px;
+  color: #c9ccd3;
+  font-variant-numeric: tabular-nums;
+}
+
+.ki-status__kreisel {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #ffffff;
+  animation: ki-status-drehen 0.9s linear infinite;
+  flex: none;
+}
+
+.ki-status__schritt {
+  color: #eceef1;
+  overflow-wrap: anywhere;
+}
+
+.ki-status__warten {
+  color: #c9ccd3;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ki-status__balken {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+  position: relative;
+}
+
+.ki-status__balken > span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #9db8f5;
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+.ki-status__balken--unbekannt > span {
+  width: 30%;
+  position: absolute;
+  animation: ki-status-pendeln 1.4s ease-in-out infinite alternate;
+}
+
+.ki-status__fehler {
+  color: #f5a3b0;
+  font-size: 12px;
+}
+
+.ki-status__fuss {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ki-status__knopf {
+  font: 500 12px var(--schrift);
+  color: #ffffff;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: var(--radius-knopf);
+  padding: 4px 12px;
+  cursor: pointer;
+}
+
+.ki-status__knopf:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.ki-status__knopf:focus-visible {
+  outline: 2px solid #9db8f5;
+  outline-offset: 2px;
+}
+
+.ki-status__knopf:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+@keyframes ki-status-drehen {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ki-status-pendeln {
+  from {
+    left: 0;
+  }
+  to {
+    left: 70%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ki-status__kreisel,
+  .ki-status__balken--unbekannt > span {
+    animation: none;
+  }
+}
+
+/* ── Rückfragen der KI ── */
+
+.ki-frage {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.ki-frage__wer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.ki-frage__beispiel {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--flaeche-leise);
+  overflow-wrap: anywhere;
+}
+
+.ki-frage__frage {
+  margin: 4px 0 0;
+  font-weight: 600;
+}
+
+.ki-frage__antworten {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ki-frage__andere {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.ki-frage__andere .feld {
+  flex: 1 1 240px;
+  margin: 0;
+}
+
+/* ── Kategorien vergeben: neue Kategorien der KI ── */
+
+.ki-neu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.ki-neu li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.ki-neu__pfad {
+  flex: 1 1 200px;
+}

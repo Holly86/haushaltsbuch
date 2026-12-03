@@ -6,6 +6,7 @@ use kern::aufgaben::{self, Aufgabe};
 use kern::buchungen::{self, KontoArt, NeuerUmsatz, NeuesKonto, Stufe, Zugang};
 use kern::datei::Quelle;
 use kern::eingang::{self, pdf};
+use kern::hintergrund::{Direkt, Still};
 use kern::ki::schwellen::{self, Entscheidung, Modus};
 use kern::ki::{self, Anbieter, Anfrage, Rohantwort};
 use kern::{Cent, Haushalt, beispiel, kategorien};
@@ -247,7 +248,8 @@ fn fall_18_budget_erreicht_kein_auftrag_mehr_und_nichts_doppelt_bezahlt() {
 
     // Rechnen läuft weiter: Buchungen ohne Kategorie bleiben einfach offen, kein Fehler.
     let konto = konto_anlegen(&h);
-    umsatz(&h, konto, -1250, "Baeckerei Beispiel", "Kartenzahlung");
+    // (Ein Name, den das eingebaute Händlerwissen nicht kennt.)
+    umsatz(&h, konto, -1250, "Hofkasse Beispiel", "Kartenzahlung");
     let e = mit(&attrappe, || {
         ki::kategorien_vorschlagen(&h, HEUTE, None, None).unwrap()
     });
@@ -268,17 +270,21 @@ fn gleicher_inhalt_wird_nur_einmal_bezahlt() {
     let (_o, h) = leerer_haushalt();
     ki_einschalten(&h);
     let konto = konto_anlegen(&h);
-    umsatz(&h, konto, -4599, "Tankstelle Beispiel", "Kartenzahlung");
-    // Die KI ist sich unsicher und nennt keine Kategorie: die Buchung bleibt offen.
+    let u = umsatz(&h, konto, -4599, "Hofkasse Beispiel", "Kartenzahlung");
+    // Die KI ist sich unsicher und nennt keine Kategorie: die Buchung bleibt offen, es gibt eine Rückfrage.
     let attrappe =
         Attrappe::mit(&[r#"{"zuordnungen":[{"nr":1,"kategorie":null,"sicherheit":20}]}"#]);
     let erst = mit(&attrappe, || {
         ki::kategorien_vorschlagen(&h, HEUTE, None, None).unwrap()
     });
-    assert_eq!((erst.auftraege, erst.offen), (1, 1));
+    assert_eq!((erst.auftraege, erst.offen, erst.rueckfragen), (1, 1, 1));
     let kosten_danach = kosten(&h);
     assert!(kosten_danach > 0);
-    // Noch einmal mit demselben Inhalt: kein zweiter Aufruf, keine weiteren Kosten.
+    // Rückfrage verworfen: ein neuer Lauf fragt wieder – derselbe Inhalt kostet aber nichts mehr.
+    let frage = ki::rueckfragen::zu_buchung(&h, u)
+        .unwrap()
+        .expect("Rückfrage");
+    ki::rueckfragen::verwerfen(&h, frage).unwrap();
     let wieder = mit(&attrappe, || {
         ki::kategorien_vorschlagen(&h, HEUTE, None, None).unwrap()
     });
@@ -611,9 +617,13 @@ fn fall_4_sicheres_dokument_laeuft_von_selbst_gegenpruefung_bremst() {
 #[test]
 fn schwellen_voreinstellungen_und_eigene_einstellungen() {
     let (_o, h) = leerer_haushalt();
-    // Standard: ausgewogen – 90 %, Steuerliches 95 %, Nebenkosten immer fragen.
+    // Standard: ausgewogen – Kategorien 50 % (Schritt 7), sonst 90 %, Steuerliches 95 %, Nebenkosten immer fragen.
     assert_eq!(
         schwellen::schwelle(&h, "kategorie").unwrap(),
+        Modus::Automatisch(50)
+    );
+    assert_eq!(
+        schwellen::schwelle(&h, "dokumentart").unwrap(),
         Modus::Automatisch(90)
     );
     assert_eq!(
@@ -626,11 +636,15 @@ fn schwellen_voreinstellungen_und_eigene_einstellungen() {
     );
     // Die Grenze selbst zählt als sicher genug.
     assert_eq!(
-        ki::entscheiden(&h, "kategorie", 90).unwrap(),
+        ki::entscheiden(&h, "kategorie", 50).unwrap(),
         Entscheidung::Automatisch
     );
     assert_eq!(
-        ki::entscheiden(&h, "kategorie", 89).unwrap(),
+        ki::entscheiden(&h, "kategorie", 49).unwrap(),
+        Entscheidung::Fragen
+    );
+    assert_eq!(
+        ki::entscheiden(&h, "dokumentart", 89).unwrap(),
         Entscheidung::Fragen
     );
     assert_eq!(
@@ -644,12 +658,16 @@ fn schwellen_voreinstellungen_und_eigene_einstellungen() {
 
     schwellen::voreinstellung_waehlen(&h, "vorsichtig").unwrap();
     assert_eq!(
-        ki::entscheiden(&h, "kategorie", 96).unwrap(),
+        ki::entscheiden(&h, "kategorie", 74).unwrap(),
         Entscheidung::Fragen
     );
     assert_eq!(
-        ki::entscheiden(&h, "kategorie", 97).unwrap(),
+        ki::entscheiden(&h, "kategorie", 75).unwrap(),
         Entscheidung::Automatisch
+    );
+    assert_eq!(
+        ki::entscheiden(&h, "dokumentart", 96).unwrap(),
+        Entscheidung::Fragen
     );
     assert_eq!(
         ki::entscheiden(&h, "forderung", 100).unwrap(),
@@ -693,7 +711,7 @@ fn schwellen_voreinstellungen_und_eigene_einstellungen() {
     schwellen::voreinstellung_waehlen(&h, "ausgewogen").unwrap();
     assert_eq!(
         schwellen::schwelle(&h, "kategorie").unwrap(),
-        Modus::Automatisch(90)
+        Modus::Automatisch(50)
     );
     let a = ki::ansicht(&h, HEUTE).unwrap();
     assert!(
@@ -740,7 +758,7 @@ fn umsatz(h: &Haushalt, konto: i64, cent: i64, gegenpartei: &str, zweck: &str) -
 }
 
 #[test]
-fn stapel_kategorisieren_ein_auftrag_nur_vorhandene_kategorien_nichts_ueberschreiben() {
+fn stapel_kategorisieren_nur_vorhandene_kategorien_nachfrage_und_nichts_ueberschreiben() {
     let (_o, h) = leerer_haushalt();
     ki_einschalten(&h);
     buchungen::person_anlegen(&h, "Tom").unwrap();
@@ -749,11 +767,13 @@ fn stapel_kategorisieren_ein_auftrag_nur_vorhandene_kategorien_nichts_ueberschre
     let tanken = kategorien::id_von(&h, "mobilitaet.tanken").unwrap();
     let gehalt = kategorien::id_von(&h, "gehalt").unwrap();
     let friseur = kategorien::id_von(&h, "persoenliches.friseur").unwrap();
+    let baecker = kategorien::id_von(&h, "lebensmittel.baecker_markt").unwrap();
 
     let von_hand = umsatz(&h, konto, -990, "Kiosk Beispiel", "von Hand zugeordnet");
     kategorien::kategorie_setzen(&h, von_hand, Some(friseur), false).unwrap();
-    let u1 = umsatz(&h, konto, -5230, "Supermarkt Beispiel", "Kartenzahlung Tom");
-    let u2 = umsatz(&h, konto, -6100, "Tankstelle Beispiel", "Kartenzahlung");
+    // Namen, die das eingebaute Händlerwissen nicht kennt – die gehen an die KI.
+    let u1 = umsatz(&h, konto, -5230, "Laden Am Eck", "Kartenzahlung Tom");
+    let u2 = umsatz(&h, konto, -6100, "Station Nord", "Kartenzahlung");
     let u3 = umsatz(&h, konto, -1500, "Unbekannt GmbH", "Rechnung 17");
     let u4 = umsatz(
         &h,
@@ -762,22 +782,29 @@ fn stapel_kategorisieren_ein_auftrag_nur_vorhandene_kategorien_nichts_ueberschre
         "Arbeitgeber Beispiel",
         "Rueckzahlung Auslage",
     );
-    let u5 = umsatz(&h, konto, -300, "Baeckerei Beispiel", "Brot");
+    let u5 = umsatz(&h, konto, -300, "Brotstube Beispiel", "Brot");
 
-    let attrappe = Attrappe::mit(&[&format!(
-        r#"{{"zuordnungen":[
+    let attrappe = Attrappe::mit(&[
+        &format!(
+            r#"{{"zuordnungen":[
             {{"nr":1,"kategorie":"k{supermarkt}","sicherheit":95}},
-            {{"nr":2,"kategorie":"k{tanken}","sicherheit":70}},
+            {{"nr":2,"kategorie":"k{tanken}","sicherheit":40}},
             {{"nr":3,"kategorie":"k999999","sicherheit":99}},
-            {{"nr":4,"kategorie":"k{gehalt}","sicherheit":95}},
+            {{"nr":4,"kategorie":"k{gehalt}","sicherheit":75}},
             {{"nr":5,"kategorie":"Backwaren","sicherheit":99}},
             {{"nr":17,"kategorie":"k{tanken}","sicherheit":99}}
         ]}}"#
-    )]);
+        ),
+        // Nachfrage zu den zwei fehlenden: einmal „weiß nicht“, einmal eine Rückfrage.
+        &format!(
+            r#"{{"ergebnisse":[{{"nr":3,"kategorie":null}},
+            {{"nr":5,"frage":"Ist das ein Bäcker?","antworten":["k{baecker}"]}}]}}"#
+        ),
+    ]);
     let e = mit(&attrappe, || {
         ki::kategorien_vorschlagen(&h, HEUTE, None, None).unwrap()
     });
-    assert_eq!(attrappe.aufrufe(), 1, "alle Buchungen in einem Auftrag");
+    assert_eq!(attrappe.aufrufe(), 2, "ein Auftrag und eine Nachfrage");
     assert_eq!(
         (
             e.gefunden,
@@ -788,26 +815,46 @@ fn stapel_kategorisieren_ein_auftrag_nur_vorhandene_kategorien_nichts_ueberschre
         ),
         (5, 5, 1, 2, 2)
     );
+    assert_eq!(
+        (e.rueckfragen, e.rueckfragen_buchungen, e.ohne_antwort),
+        (2, 2, 0)
+    );
+    assert!(
+        e.text
+            .contains("2 Buchungen warten auf Ihre Antwort (2 Rückfragen)"),
+        "{}",
+        e.text
+    );
 
-    // Gesendet: Kategorienliste und die fünf offenen Buchungen – geschwärzt, ohne die von Hand zugeordnete.
+    // Gesendet: Kategorienliste und die fünf Gegenparteien – geschwärzt, ohne die von Hand zugeordnete.
     let text = attrappe.text(0);
     assert!(text.contains(&format!(
         "k{supermarkt} = Lebensmittel › Supermarkt (Ausgabe)"
     )));
-    assert!(text.contains("1 | −52,30 € | Supermarkt Beispiel | Kartenzahlung [Person 1]"));
+    assert!(
+        text.contains(
+            "1 | Ausgabe | 1 Buchung | z. B. −52,30 € | Laden Am Eck · Kartenzahlung [Person 1]"
+        ),
+        "{text}"
+    );
     assert!(!text.contains("Kiosk") && !text.contains("Tom"));
+    // Die Nachfrage enthält nur die fehlenden.
+    let nachfrage = attrappe.text(1);
+    assert!(nachfrage.contains("3 | Ausgabe") && nachfrage.contains("5 | Ausgabe"));
+    assert!(!nachfrage.contains("Laden Am Eck"));
 
     let detail = |id| kategorien::liste::detail(&h, id).unwrap();
-    // 95 % ≥ 90 %: automatisch.
+    // 95 % ≥ 50 %: automatisch.
     assert_eq!(detail(u1).kategorie.wert, "Lebensmittel › Supermarkt");
     assert!(!detail(u1).vorschlag);
-    // 70 %: nur Vorschlag.
+    // 40 %: nur Vorschlag.
     assert_eq!(detail(u2).kategorie.wert, "Mobilität › Tanken");
     assert!(detail(u2).vorschlag);
-    // Erfundene Kategorie: bleibt offen.
+    // Erfundene Kategorie, dann „weiß nicht“: bleibt offen, mit Rückfrage.
     assert_eq!(detail(u3).kategorie.wert, "ohne Kategorie");
+    assert!(ki::rueckfragen::zu_buchung(&h, u3).unwrap().is_some());
     assert_eq!(detail(u5).kategorie.wert, "ohne Kategorie");
-    // Ausgabe in einer Einnahmen-Kategorie: Gegenprüfung senkt 95 % auf 65 % → nur Vorschlag.
+    // Ausgabe in einer Einnahmen-Kategorie: Gegenprüfung senkt 75 % auf 45 % → nur Vorschlag.
     assert!(detail(u4).vorschlag);
     // Von Hand Gesetztes bleibt unangetastet.
     assert_eq!(detail(von_hand).kategorie.wert, "Persönliches › Friseur");
@@ -822,13 +869,31 @@ fn stapel_kategorisieren_ein_auftrag_nur_vorhandene_kategorien_nichts_ueberschre
     let s = aktion(&h, "kategorie");
     assert_eq!((s.automatisch, s.gefragt, s.korrigiert), (1, 2, 1));
 
-    // Zweiter Lauf: nur noch die zwei offenen gehen hinaus; Zugeordnetes wird nie überschrieben.
-    let zweite = Attrappe::mit(&[r#"{"zuordnungen":[]}"#]);
+    // Zweiter Lauf: die zwei offenen warten auf eine Antwort – sie gehen nicht noch einmal hinaus.
+    let zweite = Attrappe::mit(&[]);
     let e2 = mit(&zweite, || {
         ki::kategorien_vorschlagen(&h, HEUTE, None, None).unwrap()
     });
-    assert_eq!((e2.gefunden, e2.automatisch + e2.vorgeschlagen), (2, 0));
+    assert_eq!(
+        (
+            e2.gefunden,
+            e2.automatisch + e2.vorgeschlagen,
+            zweite.aufrufe()
+        ),
+        (2, 0, 0)
+    );
     assert_eq!(detail(u1).kategorie.wert, "Persönliches › Friseur");
+
+    // Die Rückfrage beantworten: alle Buchungen der Gegenpartei, mit Regel.
+    let frage = ki::rueckfragen::zu_buchung(&h, u5).unwrap().unwrap();
+    let ansicht = ki::rueckfragen::ansicht(&h).unwrap();
+    assert_eq!(ansicht.titel, "Die KI hat 2 Rückfragen");
+    let z = ansicht.fragen.iter().find(|f| f.id == frage).unwrap();
+    assert_eq!(z.frage, "Ist das ein Bäcker?");
+    assert_eq!(z.antworten[0].titel, "Lebensmittel › Bäcker und Markt");
+    let satz = ki::rueckfragen::beantworten(&h, frage, baecker, true).unwrap();
+    assert!(satz.contains("Regel angelegt"), "{satz}");
+    assert_eq!(detail(u5).kategorie.wert, "Lebensmittel › Bäcker und Markt");
 }
 
 #[test]
@@ -1015,7 +1080,12 @@ fn echte_anbindung_erklaert_fehler_verstaendlich() {
     ki::einstellung_setzen(&h, "ki.adresse", &format!("http://127.0.0.1:{port}/v1")).unwrap();
     let t = ki::verbindung_testen(&h, HEUTE).unwrap();
     assert!(!t.in_ordnung);
-    assert!(t.text.starts_with("Keine Verbindung zum KI-Anbieter."));
+    // Schritt 7: Ein Dienst auf diesem PC bzw. im eigenen Netz bekommt einen eigenen Satz.
+    assert!(
+        t.text.starts_with("Keine Verbindung zum lokalen Modell."),
+        "{}",
+        t.text
+    );
 }
 
 #[test]
@@ -1069,10 +1139,10 @@ fn ki_kategorie_herkunft_heisst_ki_und_wird_angezeigt() {
     let konto = konto_anlegen(&h);
     let supermarkt = kategorien::id_von(&h, "lebensmittel.supermarkt").unwrap();
     let tanken = kategorien::id_von(&h, "mobilitaet.tanken").unwrap();
-    let u1 = umsatz(&h, konto, -5230, "Supermarkt Beispiel", "Kartenzahlung");
-    let u2 = umsatz(&h, konto, -6100, "Tankstelle Beispiel", "Kartenzahlung");
+    let u1 = umsatz(&h, konto, -5230, "Laden Beispiel", "Kartenzahlung");
+    let u2 = umsatz(&h, konto, -6100, "Station Beispiel", "Kartenzahlung");
     let attrappe = Attrappe::mit(&[&format!(
-        r#"{{"zuordnungen":[{{"nr":1,"kategorie":"k{supermarkt}","sicherheit":95}},{{"nr":2,"kategorie":"k{tanken}","sicherheit":60}}]}}"#
+        r#"{{"zuordnungen":[{{"nr":1,"kategorie":"k{supermarkt}","sicherheit":95}},{{"nr":2,"kategorie":"k{tanken}","sicherheit":40}}]}}"#
     )]);
     mit(&attrappe, || {
         ki::kategorien_vorschlagen(&h, HEUTE, None, None).unwrap()
@@ -1954,19 +2024,19 @@ fn protokoll_kategorie_zuruecknehmen_zaehlt_korrigiert_und_kommt_nicht_wieder() 
     let konto = konto_anlegen(&h);
     let supermarkt = kategorien::id_von(&h, "lebensmittel.supermarkt").unwrap();
     let tanken = kategorien::id_von(&h, "mobilitaet.tanken").unwrap();
-    let u1 = umsatz(&h, konto, -5230, "Supermarkt Beispiel", "Einkauf");
-    let u2 = umsatz(&h, konto, -6100, "Tankstelle Beispiel", "Tanken");
+    let u1 = umsatz(&h, konto, -5230, "Laden Beispiel", "Einkauf");
+    let u2 = umsatz(&h, konto, -6100, "Station Beispiel", "Tanken");
     let attrappe = Attrappe::mit(&[&format!(
-        r#"{{"zuordnungen":[{{"nr":1,"kategorie":"k{supermarkt}","sicherheit":95}},{{"nr":2,"kategorie":"k{tanken}","sicherheit":60}}]}}"#
+        r#"{{"zuordnungen":[{{"nr":1,"kategorie":"k{supermarkt}","sicherheit":95}},{{"nr":2,"kategorie":"k{tanken}","sicherheit":40}}]}}"#
     )]);
     mit(&attrappe, || {
         ki::kategorien_vorschlagen(&h, HEUTE, None, None).unwrap()
     });
     let a = ki::rueckgaengig::ansicht(&h, HEUTE).unwrap();
-    let auto = schritt(&a, "Supermarkt Beispiel");
+    let auto = schritt(&a, "Laden Beispiel");
     assert_eq!((auto.wer, auto.knopf.as_str()), ("KI", "Zurücknehmen"));
     assert!(auto.zustand.contains("95 %"));
-    let vorschlag = schritt(&a, "Tankstelle Beispiel");
+    let vorschlag = schritt(&a, "Station Beispiel");
     assert_eq!(vorschlag.knopf, "Ablehnen");
 
     let satz = ki::zuruecknehmen(&h, HEUTE, &auto.schluessel).unwrap();
@@ -1992,7 +2062,7 @@ fn protokoll_kategorie_zuruecknehmen_zaehlt_korrigiert_und_kommt_nicht_wieder() 
     // Nicht noch einmal von selbst: kein neuer Auftrag, auch nicht für den Zeitraum.
     let zweite = Attrappe::mit(&[]);
     let e = mit(&zweite, || {
-        ki::zeitraum_kategorisieren(&h, HEUTE, None, None, true).unwrap()
+        ki::zeitraum_kategorisieren(&Direkt(&h), &Still, HEUTE, None, None, true).unwrap()
     });
     assert_eq!((e.gefunden, zweite.aufrufe()), (0, 0));
 }
@@ -2231,7 +2301,7 @@ fn zeitraum_kategorisieren_mit_kostenschaetzung_und_vorschlaegen() {
     let (_o, h) = leerer_haushalt();
     let konto = konto_anlegen(&h);
     let supermarkt = kategorien::id_von(&h, "lebensmittel.supermarkt").unwrap();
-    let u1 = umsatz(&h, konto, -5230, "Supermarkt Beispiel", "Einkauf");
+    let u1 = umsatz(&h, konto, -5230, "Kaufmann Beispiel", "Einkauf");
     // Zwei frühere Buchungen derselben Gegenseite → das Programm schlägt eine Kategorie vor.
     for _ in 0..2 {
         let f = umsatz(&h, konto, -1000, "Laden Beispiel", "Einkauf");
@@ -2283,7 +2353,7 @@ fn zeitraum_kategorisieren_mit_kostenschaetzung_und_vorschlaegen() {
         r#"{{"zuordnungen":[{{"nr":1,"kategorie":"k{supermarkt}","sicherheit":95}},{{"nr":2,"kategorie":"k{supermarkt}","sicherheit":96}}]}}"#
     )]);
     let e = mit(&attrappe, || {
-        ki::zeitraum_kategorisieren(&h, HEUTE, None, None, true).unwrap()
+        ki::zeitraum_kategorisieren(&Direkt(&h), &Still, HEUTE, None, None, true).unwrap()
     });
     assert_eq!(attrappe.aufrufe(), 1, "ein Auftrag für den ganzen Zeitraum");
     assert_eq!((e.gefunden, e.automatisch), (2, 2));
@@ -2398,7 +2468,7 @@ fn fall_18_ki_aus_t3_funktionen_rechnen_weiter_ohne_auftrag() {
                 .unwrap()
                 .moeglich
         );
-        let e = ki::zeitraum_kategorisieren(&h, heute, None, None, true).unwrap();
+        let e = ki::zeitraum_kategorisieren(&Direkt(&h), &Still, heute, None, None, true).unwrap();
         assert_eq!(e.automatisch + e.vorgeschlagen, 0);
     });
     assert_eq!(attrappe.aufrufe(), 0);

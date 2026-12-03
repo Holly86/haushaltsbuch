@@ -12,10 +12,11 @@ import { Protokoll } from './Protokoll';
 import { Schritte } from './Schritte';
 import { SchwaerzenPanel } from './SchwaerzenPanel';
 import { Vorbereiten } from './Vorbereiten';
+import { rueckfragenOeffnen } from './Rueckfragen';
 import { ZeitraumKategorisieren } from './ZeitraumKategorisieren';
 
 /** Wählbare Schwellen. Eine abweichende eigene Schwelle wird zusätzlich angeboten. */
-const PROZENTE = [80, 85, 90, 95, 97];
+const PROZENTE = [50, 60, 70, 75, 80, 85, 90, 95, 97];
 
 function wert(aktion: KiAktion): string {
   return aktion.modus === 'automatisch' ? `automatisch:${aktion.prozent}` : aktion.modus;
@@ -33,6 +34,11 @@ export function Automatik({ ziel, ...teil }: Eigenschaften) {
   const protokoll = ziel === 'protokoll';
   const voreinstellung = ansicht.voreinstellungen.find((v) => v.gewaehlt);
   const fehlend = s.gruppen.filter((g) => g.anzahl === 0);
+
+  // Sprung aus „Zu erledigen“ („Die KI hat 3 Rückfragen“): den Dialog gleich öffnen.
+  useEffect(() => {
+    if (ziel === 'rueckfragen') rueckfragenOeffnen();
+  }, [ziel]);
 
   // Sprung „Protokoll“ (alte Adresse): zu den automatischen Schritten rollen.
   useEffect(() => {
@@ -54,13 +60,20 @@ export function Automatik({ ziel, ...teil }: Eigenschaften) {
     <div className="sy-stapel">
       <div className="ki-kopf">
         <p className="ki-kopf__text">{ansicht.hinweis}</p>
-        <span className="ki-kopf__kosten">
-          {ansicht.kosten.titel}:{' '}
-          <span className="zahl" data-kennzahl={ansicht.kosten.schluessel}>
-            {ansicht.kosten.betrag.text}
-          </span>{' '}
-          von <span className="zahl">{ansicht.anbindung.budget_text}</span>
-        </span>
+        {ansicht.anbindung.kostenlos ? (
+          // Schritt 7: Ein lokales Modell (Preis 0) kostet nichts – keine Kostenangaben.
+          <span className="ki-kopf__kosten" data-ki-kostenlos>
+            Lokales Modell – keine Kosten
+          </span>
+        ) : (
+          <span className="ki-kopf__kosten">
+            {ansicht.kosten.titel}:{' '}
+            <span className="zahl" data-kennzahl={ansicht.kosten.schluessel}>
+              {ansicht.kosten.betrag.text}
+            </span>{' '}
+            von <span className="zahl">{ansicht.anbindung.budget_text}</span>
+          </span>
+        )}
         <button
           type="button"
           className="knopf knopf--klein"
@@ -210,6 +223,10 @@ export function Automatik({ ziel, ...teil }: Eigenschaften) {
       <Abschnitt
         titel="Mit der KI vorbereiten"
         merken="ki.vorbereiten"
+        offen={ziel === 'rueckfragen'}
+        status={
+          ansicht.rueckfragen > 0 ? <span className="pille pille--info">{ansicht.rueckfragen_text}</span> : undefined
+        }
         kurz={ansicht.vorbereiten.text}
         merkmale={{ 'aria-label': 'Mit der KI vorbereiten' }}
       >
