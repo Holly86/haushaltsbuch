@@ -169,6 +169,11 @@ export function Monatsblatt() {
             {zeile.name}
           </button>
           {zeile.ausnahme && <span className="pille pille--info plan-marke">nur dieser Monat</span>}
+          {zeile.hinweis && (
+            <span className="blatt__hinweis" data-tageswechsel>
+              {zeile.hinweis}
+            </span>
+          )}
         </td>
         <td className="blatt__leise">{zeile.konto}</td>
         <td className="blatt__leise zahl">{zeile.faellig}</td>

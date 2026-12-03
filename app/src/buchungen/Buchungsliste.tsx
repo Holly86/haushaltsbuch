@@ -3,7 +3,7 @@ import { Hilfe } from '../teile/Hilfe';
 import { Bankzeichen } from '../teile/Bankzeichen';
 import { SortKopf, useSortierung } from '../teile/Sortieren';
 import type { Kennzahl } from '../vertrag';
-import type { BuchungenAnsicht, BuchungZeile } from '../vertrag/buchungen';
+import type { BuchungenAnsicht, BuchungZeile, HerkunftMarke } from '../vertrag/buchungen';
 import { UmbuchungenUebersicht } from '../vorschlaege/UmbuchungenUebersicht';
 
 interface Eigenschaften {
@@ -20,6 +20,27 @@ interface Eigenschaften {
 
 /** „30.11.“ → „11-30“, damit innerhalb eines Monats nach Tag sortiert wird. */
 const tagWert = (z: BuchungZeile) => z.datum.split('.').slice(0, 2).reverse().join('-');
+
+/**
+ * Kategorie als Pille; daneben ein kleines Zeichen, wenn die KI oder das Händlerwissen sie gesetzt hat
+ * (Review 3) – damit man automatische Zuordnungen beim Durchsehen erkennt. Das Zeichen trägt den
+ * ausgeschriebenen Text für Vorleseprogramme.
+ */
+function KategorieZelle({ zeile, marke }: { zeile: BuchungZeile; marke?: HerkunftMarke }) {
+  return (
+    <span className="bu-kategorie-zelle">
+      <span className={`pille bu-pille bu-pille--${zeile.kategorie.art}`} title={zeile.kategorie.text}>
+        {zeile.kategorie.text}
+      </span>
+      {marke && (
+        <span className={`bu-herkunft bu-herkunft--${marke.art}`} title={marke.text} data-herkunft={marke.art}>
+          <span aria-hidden="true">{marke.kurz}</span>
+          <span className="nur-vorlesen">{marke.text}</span>
+        </span>
+      )}
+    </span>
+  );
+}
 
 /** Tabelle der Buchungen mit Summenzeile oben und Blättern. Alle Texte kommen fertig aus dem Kern. */
 export function Buchungsliste({ ansicht, gewaehlt, onWahl, onRechenweg, onSeite, aktionen, zusatz }: Eigenschaften) {
@@ -75,6 +96,11 @@ export function Buchungsliste({ ansicht, gewaehlt, onWahl, onRechenweg, onSeite,
         )}
       </div>
       {zusatz}
+      {ansicht.herkunft_hinweis && (
+        <p className="bu-herkunft-hinweis" role="status" data-herkunft-hinweis>
+          {ansicht.herkunft_hinweis}
+        </p>
+      )}
       <div className="schiebekasten">
         <div className="tabelle bu-tabelle">
           <div className="tabelle__kopf">
@@ -109,9 +135,7 @@ export function Buchungsliste({ ansicht, gewaehlt, onWahl, onRechenweg, onSeite,
                 <span className="tabellenzeile__name">{z.name}</span>
                 {z.zweck && <span className="bu-zweck">{z.zweck}</span>}
               </span>
-              <span className={`pille bu-pille bu-pille--${z.kategorie.art}`} title={z.kategorie.text}>
-                {z.kategorie.text}
-              </span>
+              <KategorieZelle zeile={z} marke={ansicht.herkunft_marken?.[String(z.id)]} />
               <span className="bu-konto-zelle">
                 <Bankzeichen konto={z.konto} groesse="klein" />
                 <span className="bu-konto">{z.konto}</span>

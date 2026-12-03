@@ -24,6 +24,13 @@ let letzteAnsicht: BuchungenAnsicht | null = null;
 
 type Panel = { art: 'buchung'; id: number } | { art: 'rechenweg'; kennzahl: Kennzahl } | null;
 
+/** Herkunftsfilter aus der Adresse (?herkunft=ki), z. B. für „Zuordnungen der KI ansehen →“ (Review 3). */
+function herkunftAusAdresse(): string {
+  if (reiterAusAdresse() !== 'buchungen') return '';
+  const wert = new URLSearchParams(window.location.search).get('herkunft') ?? '';
+  return /^[a-z]{1,20}$/.test(wert) ? wert : '';
+}
+
 /** Start mit Monat und Person, die in dieser Sitzung zuletzt gewählt waren (z. B. im Monatsblatt). */
 function anfang(): BuchungsAnfrage {
   return {
@@ -33,6 +40,7 @@ function anfang(): BuchungsAnfrage {
     kategorie: sprungFilter('buchungen', 'kategorie') ?? '',
     person: kontextLesen('person') ?? '',
     text: '',
+    herkunft: herkunftAusAdresse(),
     seite: null,
   };
 }
@@ -40,8 +48,8 @@ function anfang(): BuchungsAnfrage {
 export function Buchungen() {
   const [anfrage, setAnfrage] = useState<BuchungsAnfrage>(anfang);
   const [textEingabe, setTextEingabe] = useState('');
-  // Mit einem Filter aus einem Sprung stehen die Filter offen, damit man ihn sieht und lösen kann.
-  const [filterOffen, setFilterOffen] = useState(() => anfrage.kategorie !== '');
+  // Mit einem Filter aus einem Sprung (Kategorie oder Herkunft) stehen die Filter offen, damit man ihn sieht und lösen kann.
+  const [filterOffen, setFilterOffen] = useState(() => anfrage.kategorie !== '' || herkunftAusAdresse() !== '');
   // Sprung „→“ auf eine bestimmte Buchung (?reiter=buchungen&id=…) öffnet sie gleich im Dialog.
   const [panel, setPanel] = useState<Panel>(() => {
     const id = idAusAdresse();
@@ -96,7 +104,11 @@ export function Buchungen() {
     }
   }, [gewaehlteBuchung]);
 
-  const weitereFilter = (anfrage.konto !== null ? 1 : 0) + (anfrage.kategorie !== '' ? 1 : 0) + (anfrage.text !== '' ? 1 : 0);
+  const weitereFilter =
+    (anfrage.konto !== null ? 1 : 0) +
+    (anfrage.kategorie !== '' ? 1 : 0) +
+    ((anfrage.herkunft ?? '') !== '' ? 1 : 0) +
+    (anfrage.text !== '' ? 1 : 0);
 
   return (
     <>

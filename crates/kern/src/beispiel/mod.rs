@@ -998,6 +998,7 @@ fn fuellen(h: &Haushalt) -> Ergebnis<()> {
     besitz::ergaenzen(h)?;
     abschluss::ergaenzen(h)?;
     ki::ergaenzen(h)?;
+    kategorien::automatik_zeigen(h)?; // Review 3: Herkunft „von der KI“ und „Händlerwissen“
     steuermappe::ergaenzen(h)?; // S1
     betrieb::ergaenzen(h)?; // S2
     paperless::ergaenzen(h)?; // S4

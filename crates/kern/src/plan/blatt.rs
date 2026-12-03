@@ -54,6 +54,54 @@ pub struct Blattzeile {
     pub buchungen: usize,
     /// Anfang der Kennzahl-Namen dieser Zeile; dahinter „:plan“, „:ist“, „:offen“, „:abweichung“.
     pub schluessel: String,
+    /// Review 3 (Befund 16): Wechselt der Tag zwischen zwei Posten gleicher Konten (der eine endet,
+    /// der andere beginnt am Tag danach), sagt die Zeile es – damit Monatsblatt und Vorschau nicht
+    /// verschieden wirken. Sonst `None`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hinweis: Option<String>,
+}
+
+/// Gleiche Zahlung, anderer Posten: gleiche Konten, Richtung und Art (z. B. Haushaltsgeld, das ab
+/// einem Monat an einem anderen Tag kommt).
+fn gleiche_zahlung(a: &Planposten, b: &Planposten) -> bool {
+    a.id != b.id
+        && a.konto_id == b.konto_id
+        && a.gegenkonto_id == b.gegenkonto_id
+        && a.richtung == b.richtung
+        && a.art == b.art
+        && a.rhythmus == b.rhythmus
+        && a.faelligkeitstag != b.faelligkeitstag
+}
+
+/// „Ab Dezember 2026 am 28. („…“)“ bzw. „Bis November 2026 am 1. („…“)“, wenn in diesem Monat ein Posten endet und ein gleicher am Tag
+/// danach mit anderem Fälligkeitstag beginnt (oder umgekehrt).
+fn tageswechsel(p: &Planposten, alle: &[Planposten], monat: Monat) -> Option<String> {
+    let im_monat = |t: Tag| Monat::von(t) == monat;
+    if let Some(bis) = p.bis.filter(|b| im_monat(*b))
+        && let Some(q) = alle
+            .iter()
+            .find(|q| gleiche_zahlung(p, q) && bis.next_day() == Some(q.ab))
+    {
+        return Some(format!(
+            "Ab {} am {}. („{}“)",
+            Monat::von(q.ab).titel(),
+            q.faelligkeitstag,
+            q.name
+        ));
+    }
+    if im_monat(p.ab)
+        && let Some(q) = alle
+            .iter()
+            .find(|q| gleiche_zahlung(p, q) && q.bis.and_then(|b| b.next_day()) == Some(p.ab))
+    {
+        return Some(format!(
+            "Bis {} am {}. („{}“)",
+            Monat::von(q.bis.unwrap_or(p.ab)).titel(),
+            q.faelligkeitstag,
+            q.name
+        ));
+    }
+    None
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -310,6 +358,7 @@ pub fn monatsblatt(h: &Haushalt, monat: Monat, heute: Tag) -> Ergebnis<Monatsbla
         } else {
             format!("{:02}.", t.datum.day())
         };
+        let hinweis = tageswechsel(p, &posten, monat);
         let zeile = Blattzeile {
             posten_id: p.id,
             name: p.name.clone(),
@@ -330,9 +379,11 @@ pub fn monatsblatt(h: &Haushalt, monat: Monat, heute: Tag) -> Ergebnis<Monatsbla
             stand: w.stand,
             zustand: w.zustand.into(),
             ausnahme: t.ausnahme,
-            erledigt: w.erledigt && !t.ausnahme,
+            // Wechselt der Tag (Review 3, Befund 16), bleibt die Zeile offen: Der Satz soll zu sehen sein.
+            erledigt: w.erledigt && !t.ausnahme && hinweis.is_none(),
             buchungen: w.ist.anzahl,
             schluessel: zeilen_schluessel(monat, p.id),
+            hinweis,
         };
         inhalt[gruppe].push((t.datum, zeile, t.betrag, w.ist.ist));
     }

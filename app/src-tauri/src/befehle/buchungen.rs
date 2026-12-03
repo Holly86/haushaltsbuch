@@ -110,8 +110,20 @@ pub async fn buchung_vorschlag_bestaetigen(
     programm: State<'_, Programm>,
     id: i64,
 ) -> Antwort<Aenderung<BuchungDetail>> {
-    mit_detail(&programm, id, "Vorschlag übernommen.", |h| {
-        kategorien::vorschlag_bestaetigen(h, id)
+    // „Übernehmen“ bei einem Vorschlag, „Stimmt so“ bei einer Zuordnung der KI oder des
+    // Händlerwissens (Review 3, Befund 4).
+    let stand = programm.stand();
+    let haushalt = &stand.offen()?.haushalt;
+    let vorschlag = liste::detail(haushalt, id)?.vorschlag;
+    kategorien::vorschlag_bestaetigen(haushalt, id)?;
+    Ok(Aenderung {
+        meldung: if vorschlag {
+            "Vorschlag übernommen."
+        } else {
+            "Zuordnung bestätigt – sie gilt jetzt als von Hand gesetzt."
+        }
+        .into(),
+        daten: liste::detail(haushalt, id)?,
     })
 }
 

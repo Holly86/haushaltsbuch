@@ -161,7 +161,7 @@ export function KontenUndBanken() {
                   setGewaehlt('neu');
                 }}
               >
-                Konto hinzufügen
+                + Konto hinzufügen
               </button>
             </div>
             <div className="schiebekasten">

@@ -33,14 +33,17 @@ async function daten(aendern = false): Promise<BuchungenDaten> {
   return b;
 }
 
-function schluessel(monat: string, konto: number | null, kategorie: string, person: string): string {
-  return `${monat}|${konto ?? ''}|${kategorie}|${person}`;
+/** „Monat|Konto|Kategorie|Person“, mit Herkunftsfilter dahinter „|h=ki“ (Review 3). */
+function schluessel(monat: string, konto: number | null, kategorie: string, person: string, herkunft = ''): string {
+  const grund = `${monat}|${konto ?? ''}|${kategorie}|${person}`;
+  return herkunft === '' ? grund : `${grund}|h=${herkunft}`;
 }
 
 function ansicht(b: BuchungenDaten, a: BuchungsAnfrage): BuchungenAnsicht {
   const monat = a.monat ?? b.standard;
-  const genau = b.ansichten[schluessel(monat, a.konto, a.kategorie, a.person)];
-  const filterZahl = [a.konto !== null, a.kategorie !== '', a.person !== ''].filter(Boolean).length;
+  const herkunft = a.herkunft ?? '';
+  const genau = b.ansichten[schluessel(monat, a.konto, a.kategorie, a.person, herkunft)];
+  const filterZahl = [a.konto !== null, a.kategorie !== '', a.person !== '', herkunft !== ''].filter(Boolean).length;
   let gefunden = a.text.trim() === '' ? genau : undefined;
   let hinweis: string | null = null;
   if (!gefunden) {

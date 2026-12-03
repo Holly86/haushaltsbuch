@@ -847,6 +847,24 @@ pub struct Ergaenzung {
     pub satz: String,
 }
 
+/// Offene Vorschläge „regelmäßige Umbuchung“: (Aufgabe, Umsätze der Reihe). Für „Planen →“ in der
+/// Übersicht der Umbuchungen (Review 3, Befund 13).
+pub(crate) fn umbuchung_aufgaben(h: &Haushalt) -> Ergebnis<Vec<(i64, Vec<i64>)>> {
+    let offen: HashMap<String, i64> = aufgaben::offene(h)?
+        .into_iter()
+        .filter(|a| a.art == ART_UMBUCHUNG)
+        .map(|a| (a.schluessel, a.id))
+        .collect();
+    if offen.is_empty() {
+        return Ok(Vec::new());
+    }
+    Ok(funde(h)?
+        .into_iter()
+        .filter(|f| f.art == FundArt::Umbuchung)
+        .filter_map(|f| offen.get(&f.schluessel()).map(|id| (*id, f.umsaetze)))
+        .collect())
+}
+
 fn fund_zur_aufgabe(h: &Haushalt, aufgabe_id: i64) -> Ergebnis<(Aufgabe, Fund)> {
     let aufgabe = aufgaben::offene(h)?
         .into_iter()

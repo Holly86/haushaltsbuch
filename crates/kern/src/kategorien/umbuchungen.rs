@@ -201,6 +201,15 @@ impl Kontext {
             || (w.len() >= 2 && w.iter().all(|x| self.personen.contains(x)))
     }
 
+    /// Stehen in der Gegenpartei Wörter, die weder eine Person des Haushalts noch Teil eines
+    /// eigenen Namens sind („Lena Muster“, wenn der Haushalt „Lena Beispiel“ heißt)? Dann kann es
+    /// eine fremde Person mit gleichem Vornamen sein (Review 3, Befund 17c).
+    fn fremde_woerter(&self, gegenpartei: &str) -> bool {
+        namenswoerter(gegenpartei)
+            .iter()
+            .any(|w| !self.personen.contains(w) && !self.eigene_namen.iter().any(|n| n.contains(w)))
+    }
+
     /// Ist die IBAN eine weitere eigene (Konto außerhalb des Programms)?
     pub(crate) fn weitere_iban(&self, iban: &str) -> bool {
         let i = iban_normal(iban);
@@ -259,11 +268,45 @@ pub(crate) fn endziffern_im_text(text: &str, ziffern: &str) -> bool {
     })
 }
 
+/// Wie sicher zeigt die Gegenseite eines Umsatzes auf ein eigenes Konto?
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum Bindung {
+    Keine,
+    /// Nur über den Vornamen einer Person des Haushalts, mit fremden Wörtern daneben
+    /// („Lena Muster“): reicht nur, wenn auch die andere Seite zurückzeigt.
+    Vorname,
+    /// IBAN, Kontoname, Kartennummer, Bank, Bargeld oder ein eigener Name.
+    Sicher,
+}
+
 /// Zeigt die Gegenseite des Umsatzes auf dieses (andere) eigene Konto?
 fn zeigt_auf(u: &Umsatz, k: &Konto, eigenes: Option<&Konto>, kontext: &Kontext) -> bool {
+    bindung(u, k, eigenes, kontext) != Bindung::Keine
+}
+
+fn bindung(u: &Umsatz, k: &Konto, eigenes: Option<&Konto>, kontext: &Kontext) -> Bindung {
     if k.id == u.konto_id {
-        return false;
+        return Bindung::Keine;
     }
+    if zeigt_sicher_auf(u, k, eigenes, kontext) {
+        return Bindung::Sicher;
+    }
+    // Eine Person des Haushalts als Gegenpartei: ihr eigenes Konto; zwei oder mehr Personen
+    // („Lena und Tom Beispiel“): ein gemeinsames Konto.
+    let personen = kontext.personen_in(&u.gegenpartei);
+    let besitzer = normal(&k.besitzer);
+    let person_passt = (personen.len() == 1 && personen[0] == besitzer)
+        || (personen.len() >= 2 && !kontext.personen.contains(&besitzer));
+    match (person_passt, kontext.fremde_woerter(&u.gegenpartei)) {
+        (false, _) => Bindung::Keine,
+        (true, false) => Bindung::Sicher,
+        (true, true) => Bindung::Vorname,
+    }
+}
+
+/// Belege außer der Person: IBAN, Kontoname, Kartennummer, Bank der Kreditkarte, Bargeld.
+fn zeigt_sicher_auf(u: &Umsatz, k: &Konto, eigenes: Option<&Konto>, kontext: &Kontext) -> bool {
+    let _ = kontext;
     if let (Some(gi), Some(ki)) = (&u.gegen_iban, &k.iban)
         && !ki.trim().is_empty()
         && iban_normal(gi) == iban_normal(ki)
@@ -276,18 +319,6 @@ fn zeigt_auf(u: &Umsatz, k: &Konto, eigenes: Option<&Konto>, kontext: &Kontext) 
     let name = normal(&k.name);
     if name.chars().count() >= 4 && enthaelt_woerter(&text, &name) {
         return true;
-    }
-    // Eine Person des Haushalts als Gegenpartei: ihr eigenes Konto; zwei oder mehr Personen
-    // („Lena und Tom Beispiel“): ein gemeinsames Konto.
-    let personen = kontext.personen_in(&u.gegenpartei);
-    if !personen.is_empty() {
-        let besitzer = normal(&k.besitzer);
-        if personen.len() == 1 && personen[0] == besitzer {
-            return true;
-        }
-        if personen.len() >= 2 && !kontext.personen.contains(&besitzer) {
-            return true;
-        }
     }
     match k.art.as_str() {
         "kreditkarte" => {
@@ -412,13 +443,31 @@ pub(crate) fn erkennen(h: &Haushalt, ids: &[i64]) -> Ergebnis<usize> {
             continue;
         }
         let eigenes = kontext.konto(u.konto_id);
-        let partner = gegenstuecke(h, &u, tage)?.into_iter().find(|v| {
-            automatisch_moeglich(v, umbuchung) && {
-                let konto_v = kontext.konto(v.konto_id);
-                konto_v.is_some_and(|kv| zeigt_auf(&u, kv, eigenes, &kontext))
-                    || eigenes.is_some_and(|ku| zeigt_auf(v, ku, konto_v, &kontext))
+        // Gegenstücke nach Abstand (näher zuerst). Gewählt wird zuerst eines, bei dem beide Seiten
+        // aufeinander zeigen (zwei gleich hohe Umbuchungen im Fenster, Review 3, Befund 17b), sonst
+        // das nächste, bei dem eine Seite sicher zeigt. Nur über einen Vornamen mit fremden Wörtern
+        // reicht es nur, wenn auch die andere Seite zurückzeigt (Befund 17c).
+        let mut beste: Option<(bool, Umsatz)> = None;
+        for v in gegenstuecke(h, &u, tage)? {
+            if !automatisch_moeglich(&v, umbuchung) {
+                continue;
             }
-        });
+            let konto_v = kontext.konto(v.konto_id);
+            let hin = konto_v.map_or(Bindung::Keine, |kv| bindung(&u, kv, eigenes, &kontext));
+            let her = eigenes.map_or(Bindung::Keine, |ku| bindung(&v, ku, konto_v, &kontext));
+            let beide = hin != Bindung::Keine && her != Bindung::Keine;
+            if !(beide || hin == Bindung::Sicher || her == Bindung::Sicher) {
+                continue;
+            }
+            if beide {
+                beste = Some((true, v));
+                break;
+            }
+            if beste.is_none() {
+                beste = Some((false, v));
+            }
+        }
+        let partner = beste.map(|(_, v)| v);
         if let Some(v) = partner {
             paaren(h, &u, &v, false)?;
             paare += 1;
@@ -616,6 +665,10 @@ pub struct UmbuchungEintrag {
     pub regelmaessig: String,
     /// Erfüllt einen Termin im Plan.
     pub geplant: bool,
+    /// Review 3 (Befund 13): Regelmäßig, noch nicht geplant und es gibt den Vorschlag dazu – dann
+    /// öffnet „Planen →“ das vorausgefüllte Formular (Aufgabe „Umbuchung?“). Sonst `None`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub aufgabe_id: Option<i64>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -712,10 +765,27 @@ pub fn uebersicht(
             art: art.into(),
             regelmaessig: regel,
             geplant: u.planposten.is_some(),
+            aufgabe_id: None,
         });
     }
     if zeilen.is_empty() {
         return Ok(None);
+    }
+    // „Planen →“ nur, wo der Vorschlag noch offen ist (nicht abgelehnt, nicht schon geplant).
+    if zeilen
+        .iter()
+        .any(|z| !z.geplant && !z.regelmaessig.is_empty())
+    {
+        let offen = crate::vorschlaege::umbuchung_aufgaben(h)?;
+        for z in zeilen
+            .iter_mut()
+            .filter(|z| !z.geplant && !z.regelmaessig.is_empty())
+        {
+            z.aufgabe_id = offen
+                .iter()
+                .find(|(_, ids)| ids.contains(&z.umsatz_id))
+                .map(|(id, _)| *id);
+        }
     }
     let n = zeilen.len();
     let text = format!(

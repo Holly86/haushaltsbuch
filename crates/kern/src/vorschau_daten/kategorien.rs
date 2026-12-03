@@ -9,14 +9,19 @@ use crate::kategorien::{liste, verwaltung};
 use crate::{Ergebnis, Haushalt};
 use serde_json::{Map, Value, json};
 
+/// „Monat|Konto|Kategorie|Person“, mit Herkunftsfilter dahinter „|h=ki“ (Review 3).
 fn schluessel(a: &liste::Anfrage) -> String {
-    format!(
+    let mut s = format!(
         "{}|{}|{}|{}",
         a.monat.as_deref().unwrap_or_default(),
         a.konto.map(|k| k.to_string()).unwrap_or_default(),
         a.kategorie,
         a.person
-    )
+    );
+    if !a.herkunft.is_empty() {
+        s.push_str(&format!("|h={}", a.herkunft));
+    }
+    s
 }
 
 pub(super) fn eintraege(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>> {
@@ -41,6 +46,12 @@ pub(super) fn eintraege(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>
     for s in &basis.kategorie_summen {
         anfragen.push(liste::Anfrage {
             kategorie: s.wert.clone(),
+            ..aktuell()
+        });
+    }
+    for herkunft in basis.herkuenfte.iter().filter(|p| !p.wert.is_empty()) {
+        anfragen.push(liste::Anfrage {
+            herkunft: herkunft.wert.clone(),
             ..aktuell()
         });
     }

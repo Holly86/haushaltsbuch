@@ -216,6 +216,12 @@ test('Geld › Konten: „+ Konto hinzufügen“ öffnet gleich das Konto-Formul
   await page.getByRole('button', { name: '+ Konto hinzufügen' }).click();
   const dialog = page.locator('[data-neu-dialog]');
   await expect(dialog.getByRole('textbox', { name: 'Name' })).toBeVisible();
+  // Review 3 (Befund 25): „Abbrechen“ wie überall, kein „Zurück“; es schließt den Dialog.
+  await expect(dialog.getByRole('button', { name: 'Zurück' })).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Abbrechen' }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.getByRole('button', { name: '+ Konto hinzufügen' }).click();
+  await expect(dialog.getByRole('textbox', { name: 'Name' })).toBeVisible();
   // Der Erklärsatz steht hinter dem „?“, nicht mehr unter der Tabelle.
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);

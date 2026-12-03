@@ -32,6 +32,10 @@ pub struct Anfrage {
     pub person: String,
     #[serde(default)]
     pub text: String,
+    /// Review 3 (Befund 4): Woher die Kategorie kommt. „“ = alle, sonst „ki“, „haendler“, „regel“,
+    /// „hand“, „uebernommen“, „vorschlag“ oder „ohne“ (noch ohne Kategorie).
+    #[serde(default)]
+    pub herkunft: String,
     /// Seite, ab 1.
     #[serde(default)]
     pub seite: Option<usize>,
@@ -56,6 +60,104 @@ fn punkt(wert: impl Into<String>, text: impl Into<String>) -> Auswahlpunkt {
 pub struct KategoriePille {
     pub text: String,
     pub art: String,
+}
+
+/// Kleines Zeichen an der Kategorie: woher sie automatisch kam.
+#[derive(Clone, Debug, Serialize, PartialEq, Eq)]
+pub struct HerkunftMarke {
+    /// „ki“ oder „haendler“ (nur für Farbe und Tests).
+    pub art: String,
+    /// Kurz im Zeichen: „KI“ bzw. „Händler“.
+    pub kurz: String,
+    /// Ausgeschrieben für Beschriftung und Hinweis: „von der KI zugeordnet“.
+    pub text: String,
+}
+
+/// Herkunft einer Kategorie für Filter und Zeichen (eine Wahrheit für Liste, Filter und Dialog).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Woher {
+    Ki,
+    Haendler,
+    Regel,
+    Hand,
+    Uebernommen,
+    Vorschlag,
+    Ohne,
+    Sonst,
+}
+
+impl Woher {
+    fn wert(self) -> &'static str {
+        match self {
+            Woher::Ki => "ki",
+            Woher::Haendler => "haendler",
+            Woher::Regel => "regel",
+            Woher::Hand => "hand",
+            Woher::Uebernommen => "uebernommen",
+            Woher::Vorschlag => "vorschlag",
+            Woher::Ohne => "ohne",
+            Woher::Sonst => "",
+        }
+    }
+}
+
+/// Auswahl „Herkunft“ hinter „Filter ▾“.
+const HERKUNFT_PUNKTE: [(&str, &str); 8] = [
+    ("", "Alle"),
+    ("ki", "von der KI"),
+    ("haendler", "Händlerwissen"),
+    ("regel", "Regel"),
+    ("hand", "von Hand"),
+    ("uebernommen", "übernommen (Import)"),
+    ("vorschlag", "Vorschlag, unbestätigt"),
+    ("ohne", "ohne Kategorie"),
+];
+
+/// Umsätze, deren Kategorie ein (unbestätigter) Vorschlag der KI ist.
+fn ki_vorschlaege(h: &Haushalt) -> Ergebnis<std::collections::HashSet<i64>> {
+    let mut stmt = h.conn.prepare(
+        "SELECT u.id FROM umsatz u JOIN ki_entscheidung e
+           ON e.aktion = 'kategorie' AND e.bezug_art = 'umsatz' AND e.bezug_id = u.id
+          AND e.wert = CAST(u.kategorie_id AS TEXT)
+         WHERE u.kategorie_herkunft = 'vorschlag'",
+    )?;
+    let ids = stmt
+        .query_map([], |r| r.get(0))?
+        .collect::<Result<_, _>>()?;
+    Ok(ids)
+}
+
+fn woher(u: &Umsatz, ki_vorschlag: &std::collections::HashSet<i64>) -> Woher {
+    if u.aufgeteilt {
+        return Woher::Hand;
+    }
+    if u.gegenbuchung_id.is_some() {
+        return Woher::Sonst;
+    }
+    match u.herkunft {
+        _ if u.kategorie_id.is_none() => Woher::Ohne,
+        Some(Herkunft::Ki) => Woher::Ki,
+        Some(Herkunft::Vorschlag) if ki_vorschlag.contains(&u.id) => Woher::Ki,
+        Some(Herkunft::Vorschlag) => Woher::Vorschlag,
+        Some(Herkunft::Haendler) => Woher::Haendler,
+        Some(Herkunft::Regel) => Woher::Regel,
+        Some(Herkunft::Hand) => Woher::Hand,
+        Some(Herkunft::Uebernommen) => Woher::Uebernommen,
+        Some(Herkunft::Automatik) | None => Woher::Sonst,
+    }
+}
+
+fn marke(w: Woher) -> Option<HerkunftMarke> {
+    let (kurz, text) = match w {
+        Woher::Ki => ("KI", "von der KI zugeordnet"),
+        Woher::Haendler => ("Händler", "vom eingebauten Händlerwissen zugeordnet"),
+        _ => return None,
+    };
+    Some(HerkunftMarke {
+        art: w.wert().into(),
+        kurz: kurz.into(),
+        text: text.into(),
+    })
 }
 
 #[derive(Clone, Debug, Serialize, PartialEq, Eq)]
@@ -94,7 +196,15 @@ pub struct BuchungenAnsicht {
     pub konten: Vec<Auswahlpunkt>,
     pub kategorien: Vec<Auswahlpunkt>,
     pub personen: Vec<Auswahlpunkt>,
+    /// Auswahl „Herkunft“ (Review 3, Befund 4).
+    pub herkuenfte: Vec<Auswahlpunkt>,
+    /// Mit Herkunftsfilter ein Satz, was man hier tun kann; sonst `None`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub herkunft_hinweis: Option<String>,
     pub zeilen: Vec<BuchungZeile>,
+    /// Review 3 (Befund 4): Zeichen an der Kategorie je Zeile (Schlüssel: Kennung der Buchung als
+    /// Text), nur für Zuordnungen der KI und des Händlerwissens – damit man sie findet und prüft.
+    pub herkunft_marken: std::collections::BTreeMap<String, HerkunftMarke>,
     pub seite: usize,
     pub seiten: usize,
     pub seiten_text: String,
@@ -307,13 +417,36 @@ pub fn ansicht_mit_seitengroesse(
 ) -> Ergebnis<BuchungenAnsicht> {
     let f = filter(h, heute, a)?;
     let (jahr, monat) = (f.von.year(), f.von.month());
-    let auswahl = summen::auswaehlen(h, &f)?;
+    let ki_vorschlag = ki_vorschlaege(h)?;
+    let herkunft_wahl = HERKUNFT_PUNKTE
+        .iter()
+        .map(|(w, _)| *w)
+        .find(|w| *w == a.herkunft.trim())
+        .ok_or_else(|| Fehler::Ungueltig("Unbekannte Herkunft im Filter.".into()))?;
+    // Herkunft grenzt Buchungen und ihre Posten ein; Summen und Kennzahl-Namen tragen es mit.
+    let eingrenzen = |mut a: summen::Auswahl| {
+        if !herkunft_wahl.is_empty() {
+            a.umsaetze
+                .retain(|u| woher(u, &ki_vorschlag).wert() == herkunft_wahl);
+            let ids: std::collections::HashSet<i64> = a.umsaetze.iter().map(|u| u.id).collect();
+            a.posten.retain(|p| ids.contains(&p.umsatz_id));
+        }
+        a
+    };
+    let zusatz = |mut k: Kennzahl| {
+        if !herkunft_wahl.is_empty() {
+            k.schluessel = format!("{}|herkunft={herkunft_wahl}", k.schluessel);
+        }
+        k
+    };
+    let auswahl = eingrenzen(summen::auswaehlen(h, &f)?);
     let (einnahmen, ausgaben) = summen::einnahmen_ausgaben_aus(&auswahl, &f);
+    let (einnahmen, ausgaben) = (zusatz(einnahmen), zusatz(ausgaben));
     let ohne_kat = f.ohne_kategorie_wahl();
     let summen_auswahl = if ohne_kat == f {
         None
     } else {
-        Some(summen::auswaehlen(h, &ohne_kat)?)
+        Some(eingrenzen(summen::auswaehlen(h, &ohne_kat)?))
     };
     let je_kategorie =
         summen::je_kategorie_aus(summen_auswahl.as_ref().unwrap_or(&auswahl), &ohne_kat);
@@ -338,7 +471,7 @@ pub fn ansicht_mit_seitengroesse(
                 } else {
                     format!("{} Buchungen", s.anzahl)
                 },
-                kennzahl: s.kennzahl,
+                kennzahl: zusatz(s.kennzahl),
             }
         })
         .collect();
@@ -362,12 +495,16 @@ pub fn ansicht_mit_seitengroesse(
     let seiten = anzahl.div_ceil(groesse).max(1);
     let seite = a.seite.unwrap_or(1).clamp(1, seiten);
     let mut zeilen = Vec::new();
+    let mut herkunft_marken = std::collections::BTreeMap::new();
     for u in auswahl
         .umsaetze
         .iter()
         .skip((seite - 1) * groesse)
         .take(groesse)
     {
+        if let Some(m) = marke(woher(u, &ki_vorschlag)) {
+            herkunft_marken.insert(u.id.to_string(), m);
+        }
         zeilen.push(BuchungZeile {
             id: u.id,
             datum: datum::anzeigen_kurz(u.datum),
@@ -441,7 +578,22 @@ pub fn ansicht_mit_seitengroesse(
     let gefiltert = f.konto_id.is_some()
         || f.kategorie != KategorieFilter::Alle
         || f.person != PersonFilter::Alle
-        || !f.text.is_empty();
+        || !f.text.is_empty()
+        || !herkunft_wahl.is_empty();
+    let herkunft_hinweis = match herkunft_wahl {
+        "ki" | "haendler" if anzahl > 0 => Some(format!(
+            "{} {} {} im {}. Zum Prüfen eine Zeile öffnen: „Stimmt so“ bestätigt, „Ändern“ korrigiert – auf Wunsch künftig immer so.",
+            anzahl,
+            if anzahl == 1 { "Buchung" } else { "Buchungen" },
+            if herkunft_wahl == "ki" {
+                "von der KI zugeordnet"
+            } else {
+                "vom Händlerwissen zugeordnet"
+            },
+            monat_text(jahr, monat)
+        )),
+        _ => None,
+    };
     Ok(BuchungenAnsicht {
         monat: monat_wert(jahr, monat),
         monat_text: monat_text(jahr, monat),
@@ -451,7 +603,10 @@ pub fn ansicht_mit_seitengroesse(
         konten: konto_punkte,
         kategorien: kategorie_punkte,
         personen,
+        herkuenfte: HERKUNFT_PUNKTE.iter().map(|(w, t)| punkt(*w, *t)).collect(),
+        herkunft_hinweis,
         zeilen,
+        herkunft_marken,
         seite,
         seiten,
         seiten_text: format!("Seite {seite} von {seiten}"),
@@ -516,6 +671,12 @@ pub struct BuchungDetail {
     /// Schritt 7 · K: Die Kategorie hat die KI gesetzt (automatisch oder als Vorschlag) – die
     /// Buchung zeigt „von der KI“ und lädt zum schnellen Ändern ein.
     pub von_der_ki: bool,
+    /// Review 3 (Befund 4): Zeichen „KI“ bzw. „Händler“ wie in der Liste; sonst `None`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub herkunft_marke: Option<HerkunftMarke>,
+    /// Knopf zum Bestätigen einer automatischen Zuordnung: „Übernehmen“ (Vorschlag) oder
+    /// „Stimmt so“ (KI, Händlerwissen); `None`, wenn es nichts zu bestätigen gibt.
+    pub bestaetigen_text: Option<String>,
     /// Beschriftung für „künftig immer so“, falls eine Gegenpartei da ist.
     pub kuenftig_text: Option<String>,
     pub aufgeteilt: bool,
@@ -563,6 +724,7 @@ fn herkunft_text(h: &Haushalt, u: &Umsatz) -> Ergebnis<String> {
 
 pub fn detail(h: &Haushalt, id: i64) -> Ergebnis<BuchungDetail> {
     let u = super::umsatz(h, id)?;
+    let herkunft_detail = woher(&u, &ki_vorschlaege(h)?);
     let konten = konten_namen(h)?;
     let kategorien = super::alle(h)?;
     let pfad = |k: Option<i64>| {
@@ -698,6 +860,15 @@ pub fn detail(h: &Haushalt, id: i64) -> Ergebnis<BuchungDetail> {
         kategorie,
         kategorie_wahl: u.kategorie_id.map(|k| k.to_string()).unwrap_or_default(),
         vorschlag: u.herkunft == Some(Herkunft::Vorschlag),
+        herkunft_marke: marke(herkunft_detail),
+        bestaetigen_text: match (u.aufgeteilt, u.herkunft) {
+            (true, _) => None,
+            (false, Some(Herkunft::Vorschlag)) => Some("Übernehmen".into()),
+            (false, Some(Herkunft::Ki | Herkunft::Haendler)) if u.kategorie_id.is_some() => {
+                Some("Stimmt so".into())
+            }
+            _ => None,
+        },
         von_der_ki: !u.aufgeteilt
             && (u.herkunft == Some(Herkunft::Ki)
                 || (u.herkunft == Some(Herkunft::Vorschlag)

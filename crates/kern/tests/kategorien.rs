@@ -1148,3 +1148,103 @@ fn zuruecknehmen_ohne_kategorie_meldet_wieder_ohne_kategorie() {
     let offen = aufgaben::offene(&p.h).unwrap();
     assert!(offen.iter().any(|x| x.titel == "1 Buchung ohne Kategorie"));
 }
+
+/// Review 3 (Befund 4): Im Beispielhaushalt sind Zuordnungen der KI und des Händlerwissens zu sehen
+/// und zu filtern. Die Herkunft ändert keine Zahl: Der November bleibt bei 5.081,04 € Ausgaben.
+/// „Stimmt so“ macht daraus eine Zuordnung von Hand; Regeln lassen sich so nicht „bestätigen“.
+#[test]
+fn herkunft_ki_und_haendler_sichtbar_filterbar_und_bestaetigbar() {
+    let dir = tempfile::tempdir().unwrap();
+    let h = beispiel::anlegen(&dir.path().join("b.hhb")).unwrap();
+    let heute = date!(2026 - 11 - 30);
+    let anfrage = |herkunft: &str| Anfrage {
+        monat: Some("2026-11".into()),
+        herkunft: herkunft.into(),
+        ..Default::default()
+    };
+    let alle = liste::ansicht(&h, heute, &anfrage("")).unwrap();
+    assert_eq!(alle.ausgaben.betrag.text, "−5.081,04 €");
+    let arten: Vec<&str> = alle
+        .herkunft_marken
+        .values()
+        .map(|m| m.art.as_str())
+        .collect();
+    assert_eq!(arten.iter().filter(|a| **a == "ki").count(), 3);
+    assert_eq!(arten.iter().filter(|a| **a == "haendler").count(), 3);
+    assert!(alle.herkunft_hinweis.is_none());
+
+    let ki = liste::ansicht(&h, heute, &anfrage("ki")).unwrap();
+    assert_eq!(ki.zeilen.len(), 3);
+    assert!(
+        ki.zeilen
+            .iter()
+            .all(|z| ki.herkunft_marken[&z.id.to_string()].kurz == "KI")
+    );
+    assert_eq!(
+        ki.herkunft_hinweis.as_deref(),
+        Some(
+            "3 Buchungen von der KI zugeordnet im November 2026. Zum Prüfen eine Zeile öffnen: „Stimmt so“ bestätigt, „Ändern“ korrigiert – auf Wunsch künftig immer so."
+        )
+    );
+    assert!(ki.ausgaben.schluessel.ends_with("|herkunft=ki"));
+    // Die Summe passt zu den Zeilen (Onlineshop 178,27 + 39,95, Kinderkleidung 120,00).
+    assert_eq!(ki.ausgaben.betrag.text, "−338,22 €");
+
+    // Alle Herkünfte zusammen ergeben wieder die ganze Zahl der Buchungen.
+    let mut zeilen = 0;
+    for p in alle.herkuenfte.iter().filter(|p| !p.wert.is_empty()) {
+        zeilen += liste::ansicht(&h, heute, &anfrage(&p.wert))
+            .unwrap()
+            .anzahl_text
+            .split(' ')
+            .next()
+            .unwrap()
+            .parse::<usize>()
+            .unwrap();
+    }
+    let umbuchungen = alle
+        .zeilen
+        .iter()
+        .filter(|z| z.kategorie.art == "umbuchung")
+        .count();
+    let gesamt: usize = alle.anzahl_text.split(' ').next().unwrap().parse().unwrap();
+    assert_eq!(zeilen + umbuchungen, gesamt);
+    assert!(liste::ansicht(&h, heute, &anfrage("unsinn")).is_err());
+
+    // „Stimmt so“ für die KI und das Händlerwissen.
+    let id = ki.zeilen[0].id;
+    let d = liste::detail(&h, id).unwrap();
+    assert!(d.von_der_ki);
+    assert_eq!(d.bestaetigen_text.as_deref(), Some("Stimmt so"));
+    kategorien::vorschlag_bestaetigen(&h, id).unwrap();
+    let d = liste::detail(&h, id).unwrap();
+    assert_eq!(d.kategorie.notiz, "von Hand zugeordnet");
+    assert!(!d.von_der_ki && d.herkunft_marke.is_none() && d.bestaetigen_text.is_none());
+    let haendler = liste::ansicht(&h, heute, &anfrage("haendler")).unwrap();
+    let id = haendler.zeilen[0].id;
+    assert_eq!(
+        liste::detail(&h, id).unwrap().herkunft_marke.unwrap().kurz,
+        "Händler"
+    );
+    kategorien::vorschlag_bestaetigen(&h, id).unwrap();
+    assert_eq!(
+        liste::ansicht(&h, heute, &anfrage("haendler"))
+            .unwrap()
+            .zeilen
+            .len(),
+        2
+    );
+    // Eine Regel hat nichts zu bestätigen.
+    let regel = liste::ansicht(&h, heute, &anfrage("regel")).unwrap().zeilen[0].id;
+    assert!(liste::detail(&h, regel).unwrap().bestaetigen_text.is_none());
+    assert!(kategorien::vorschlag_bestaetigen(&h, regel).is_err());
+    // Und keine Zahl hat sich geändert.
+    assert_eq!(
+        liste::ansicht(&h, heute, &anfrage(""))
+            .unwrap()
+            .ausgaben
+            .betrag
+            .text,
+        "−5.081,04 €"
+    );
+}

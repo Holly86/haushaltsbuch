@@ -105585,6 +105585,41 @@
           "schluessel": "einnahmen:2026-10-01:2026-10-31",
           "titel": "Einnahmen vom 01.10.2026 bis 31.10.2026 · 4 Buchungen"
         },
+        "herkuenfte": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "von der KI",
+            "wert": "ki"
+          },
+          {
+            "text": "Händlerwissen",
+            "wert": "haendler"
+          },
+          {
+            "text": "Regel",
+            "wert": "regel"
+          },
+          {
+            "text": "von Hand",
+            "wert": "hand"
+          },
+          {
+            "text": "übernommen (Import)",
+            "wert": "uebernommen"
+          },
+          {
+            "text": "Vorschlag, unbestätigt",
+            "wert": "vorschlag"
+          },
+          {
+            "text": "ohne Kategorie",
+            "wert": "ohne"
+          }
+        ],
+        "herkunft_marken": {},
         "hinweis": null,
         "hinweis_umbuchungen": "Umbuchungen zwischen eigenen Konten zählen nicht mit.",
         "kategorie_summen": [
@@ -106108,6 +106143,7 @@
             },
             {
               "art": "beide Seiten verbunden",
+              "aufgabe_id": 14,
               "betrag": {
                 "cent": 5000,
                 "negativ": false,
@@ -107052,6 +107088,52 @@
           "schluessel": "einnahmen:2026-11-01:2026-11-30|konto=1",
           "titel": "Einnahmen vom 01.11.2026 bis 30.11.2026 · 1 Buchungen"
         },
+        "herkuenfte": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "von der KI",
+            "wert": "ki"
+          },
+          {
+            "text": "Händlerwissen",
+            "wert": "haendler"
+          },
+          {
+            "text": "Regel",
+            "wert": "regel"
+          },
+          {
+            "text": "von Hand",
+            "wert": "hand"
+          },
+          {
+            "text": "übernommen (Import)",
+            "wert": "uebernommen"
+          },
+          {
+            "text": "Vorschlag, unbestätigt",
+            "wert": "vorschlag"
+          },
+          {
+            "text": "ohne Kategorie",
+            "wert": "ohne"
+          }
+        ],
+        "herkunft_marken": {
+          "47": {
+            "art": "haendler",
+            "kurz": "Händler",
+            "text": "vom eingebauten Händlerwissen zugeordnet"
+          },
+          "55": {
+            "art": "haendler",
+            "kurz": "Händler",
+            "text": "vom eingebauten Händlerwissen zugeordnet"
+          }
+        },
         "hinweis": null,
         "hinweis_umbuchungen": "Umbuchungen zwischen eigenen Konten zählen nicht mit.",
         "kategorie_summen": [
@@ -107790,6 +107872,47 @@
           "schluessel": "einnahmen:2026-11-01:2026-11-30|konto=2",
           "titel": "Einnahmen vom 01.11.2026 bis 30.11.2026 · 1 Buchungen"
         },
+        "herkuenfte": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "von der KI",
+            "wert": "ki"
+          },
+          {
+            "text": "Händlerwissen",
+            "wert": "haendler"
+          },
+          {
+            "text": "Regel",
+            "wert": "regel"
+          },
+          {
+            "text": "von Hand",
+            "wert": "hand"
+          },
+          {
+            "text": "übernommen (Import)",
+            "wert": "uebernommen"
+          },
+          {
+            "text": "Vorschlag, unbestätigt",
+            "wert": "vorschlag"
+          },
+          {
+            "text": "ohne Kategorie",
+            "wert": "ohne"
+          }
+        ],
+        "herkunft_marken": {
+          "69": {
+            "art": "haendler",
+            "kurz": "Händler",
+            "text": "vom eingebauten Händlerwissen zugeordnet"
+          }
+        },
         "hinweis": null,
         "hinweis_umbuchungen": "Umbuchungen zwischen eigenen Konten zählen nicht mit.",
         "kategorie_summen": [
@@ -108292,6 +108415,47 @@
           "schluessel": "einnahmen:2026-11-01:2026-11-30|konto=3",
           "titel": "Einnahmen vom 01.11.2026 bis 30.11.2026 · 1 Buchungen"
         },
+        "herkuenfte": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "von der KI",
+            "wert": "ki"
+          },
+          {
+            "text": "Händlerwissen",
+            "wert": "haendler"
+          },
+          {
+            "text": "Regel",
+            "wert": "regel"
+          },
+          {
+            "text": "von Hand",
+            "wert": "hand"
+          },
+          {
+            "text": "übernommen (Import)",
+            "wert": "uebernommen"
+          },
+          {
+            "text": "Vorschlag, unbestätigt",
+            "wert": "vorschlag"
+          },
+          {
+            "text": "ohne Kategorie",
+            "wert": "ohne"
+          }
+        ],
+        "herkunft_marken": {
+          "73": {
+            "art": "ki",
+            "kurz": "KI",
+            "text": "von der KI zugeordnet"
+          }
+        },
         "hinweis": null,
         "hinweis_umbuchungen": "Umbuchungen zwischen eigenen Konten zählen nicht mit.",
         "kategorie_summen": [
@@ -108489,6 +108653,7 @@
             },
             {
               "art": "beide Seiten verbunden",
+              "aufgabe_id": 14,
               "betrag": {
                 "cent": 5000,
                 "negativ": false,
@@ -108645,6 +108810,41 @@
           "schluessel": "einnahmen:2026-11-01:2026-11-30|konto=4",
           "titel": "Einnahmen vom 01.11.2026 bis 30.11.2026 · 0 Buchungen"
         },
+        "herkuenfte": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "von der KI",
+            "wert": "ki"
+          },
+          {
+            "text": "Händlerwissen",
+            "wert": "haendler"
+          },
+          {
+            "text": "Regel",
+            "wert": "regel"
+          },
+          {
+            "text": "von Hand",
+            "wert": "hand"
+          },
+          {
+            "text": "übernommen (Import)",
+            "wert": "uebernommen"
+          },
+          {
+            "text": "Vorschlag, unbestätigt",
+            "wert": "vorschlag"
+          },
+          {
+            "text": "ohne Kategorie",
+            "wert": "ohne"
+          }
+        ],
+        "herkunft_marken": {},
         "hinweis": null,
         "hinweis_umbuchungen": "Umbuchungen zwischen eigenen Konten zählen nicht mit.",
         "kategorie_summen": [],
@@ -108720,6 +108920,7 @@
           "zeilen": [
             {
               "art": "beide Seiten verbunden",
+              "aufgabe_id": 14,
               "betrag": {
                 "cent": 5000,
                 "negativ": false,
@@ -108833,6 +109034,52 @@
           ],
           "schluessel": "einnahmen:2026-11-01:2026-11-30|konto=5",
           "titel": "Einnahmen vom 01.11.2026 bis 30.11.2026 · 0 Buchungen"
+        },
+        "herkuenfte": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "von der KI",
+            "wert": "ki"
+          },
+          {
+            "text": "Händlerwissen",
+            "wert": "haendler"
+          },
+          {
+            "text": "Regel",
+            "wert": "regel"
+          },
+          {
+            "text": "von Hand",
+            "wert": "hand"
+          },
+          {
+            "text": "übernommen (Import)",
+            "wert": "uebernommen"
+          },
+          {
+            "text": "Vorschlag, unbestätigt",
+            "wert": "vorschlag"
+          },
+          {
+            "text": "ohne Kategorie",
+            "wert": "ohne"
+          }
+        ],
+        "herkunft_marken": {
+          "77": {
+            "art": "ki",
+            "kurz": "KI",
+            "text": "von der KI zugeordnet"
+          },
+          "79": {
+            "art": "ki",
+            "kurz": "KI",
+            "text": "von der KI zugeordnet"
+          }
         },
         "hinweis": null,
         "hinweis_umbuchungen": "Umbuchungen zwischen eigenen Konten zählen nicht mit.",
@@ -109097,6 +109344,41 @@
           "schluessel": "einnahmen:2026-11-01:2026-11-30|konto=6",
           "titel": "Einnahmen vom 01.11.2026 bis 30.11.2026 · 0 Buchungen"
         },
+        "herkuenfte": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "von der KI",
+            "wert": "ki"
+          },
+          {
+            "text": "Händlerwissen",
+            "wert": "haendler"
+          },
+          {
+            "text": "Regel",
+            "wert": "regel"
+          },
+          {
+            "text": "von Hand",
+            "wert": "hand"
+          },
+          {
+            "text": "übernommen (Import)",
+            "wert": "uebernommen"
+          },
+          {
+            "text": "Vorschlag, unbestätigt",
+            "wert": "vorschlag"
+          },
+          {
+            "text": "ohne Kategorie",
+            "wert": "ohne"
+          }
+        ],
+        "herkunft_marken": {},
         "hinweis": null,
         "hinweis_umbuchungen": "Umbuchungen zwischen eigenen Konten zählen nicht mit.",
         "kategorie_summen": [
@@ -109405,6 +109687,41 @@
           "schluessel": "einnahmen:2026-11-01:2026-11-30|kategorie=10",
           "titel": "Einnahmen vom 01.11.2026 bis 30.11.2026 · 0 Buchungen"
         },
+        "herkuenfte": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "von der KI",
+            "wert": "ki"
+          },
+          {
+            "text": "Händlerwissen",
+            "wert": "haendler"
+          },
+          {
+            "text": "Regel",
+            "wert": "regel"
+          },
+          {
+            "text": "von Hand",
+            "wert": "hand"
+          },
+          {
+            "text": "übernommen (Import)",
+            "wert": "uebernommen"
+          },
+          {
+            "text": "Vorschlag, unbestätigt",
+            "wert": "vorschlag"
+          },
+          {
+            "text": "ohne Kategorie",
+            "wert": "ohne"
+          }
+        ],
+        "herkunft_marken": {},
         "hinweis": null,
         "hinweis_umbuchungen": "Umbuchungen zwischen eigenen Konten zählen nicht mit.",
         "kategorie_summen": [
@@ -109931,6 +110248,7 @@
             },
             {
               "art": "beide Seiten verbunden",
+              "aufgabe_id": 14,
               "betrag": {
                 "cent": 5000,
                 "negativ": false,
@@ -110046,6 +110364,47 @@
           "schluessel": "einnahmen:2026-11-01:2026-11-30|kategorie=11",
           "titel": "Einnahmen vom 01.11.2026 bis 30.11.2026 · 0 Buchungen"
         },
+        "herkuenfte": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "von der KI",
+            "wert": "ki"
+          },
+          {
+            "text": "Händlerwissen",
+            "wert": "haendler"
+          },
+          {
+            "text": "Regel",
+            "wert": "regel"
+          },
+          {
+            "text": "von Hand",
+            "wert": "hand"
+          },
+          {
+            "text": "übernommen (Import)",
+            "wert": "uebernommen"
+          },
+          {
+            "text": "Vorschlag, unbestätigt",
+            "wert": "vorschlag"
+          },
+          {
+            "text": "ohne Kategorie",
+            "wert": "ohne"
+          }
+        ],
+        "herkunft_marken": {
+          "47": {
+            "art": "haendler",
+            "kurz": "Händler",
+            "text": "vom eingebauten Händlerwissen zugeordnet"
+          }
+        },
         "hinweis": null,
         "hinweis_umbuchungen": "Umbuchungen zwischen eigenen Konten zählen nicht mit.",
         "kategorie_summen": [
@@ -110572,6 +110931,7 @@
             },
             {
               "art": "beide Seiten verbunden",
+              "aufgabe_id": 14,
               "betrag": {
                 "cent": 5000,
                 "negativ": false,
@@ -110651,6 +111011,41 @@
           "schluessel": "einnahmen:2026-11-01:2026-11-30|kategorie=12",
           "titel": "Einnahmen vom 01.11.2026 bis 30.11.2026 · 0 Buchungen"
         },
+        "herkuenfte": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "von der KI",
+            "wert": "ki"
+          },
+          {
+            "text": "Händlerwissen",
+            "wert": "haendler"
+          },
+          {
+            "text": "Regel",
+            "wert": "regel"
+          },
+          {
+            "text": "von Hand",
+            "wert": "hand"
+          },
+          {
+            "text": "übernommen (Import)",
+            "wert": "uebernommen"
+          },
+          {
+            "text": "Vorschlag, unbestätigt",
+            "wert": "vorschlag"
+          },
+          {
+            "text": "ohne Kategorie",
+            "wert": "ohne"
+          }
+        ],
+        "herkunft_marken": {},
         "hinweis": null,
         "hinweis_umbuchungen": "Umbuchungen zwischen eigenen Konten zählen nicht mit.",
         "kategorie_summen": [
@@ -111177,6 +111572,7 @@
             },
             {
               "art": "beide Seiten verbunden",
+              "aufgabe_id": 14,
               "betrag": {
                 "cent": 5000,
                 "negativ": false,
@@ -111256,6 +111652,41 @@
           "schluessel": "einnahmen:2026-11-01:2026-11-30|kategorie=13",
           "titel": "Einnahmen vom 01.11.2026 bis 30.11.2026 · 0 Buchungen"
         },
+        "herkuenfte": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "von der KI",
+            "wert": "ki"
+          },
+          {
+            "text": "Händlerwissen",
+            "wert": "haendler"
+          },
+          {
+            "text": "Regel",
+            "wert": "regel"
+          },
+          {
+            "text": "von Hand",
+            "wert": "hand"
+          },
+          {
+            "text": "übernommen (Import)",
+            "wert": "uebernommen"
+          },
+          {
+            "text": "Vorschlag, unbestätigt",
+            "wert": "vorschlag"
+          },
+          {
+            "text": "ohne Kategorie",
+            "wert": "ohne"
+          }
+        ],
+        "herkunft_marken": {},
         "hinweis": null,
         "hinweis_umbuchungen": "Umbuchungen zwischen eigenen Konten zählen nicht mit.",
         "kategorie_summen": [
@@ -111782,6 +112213,7 @@
             },
             {
               "art": "beide Seiten verbunden",
+              "aufgabe_id": 14,
               "betrag": {
                 "cent": 5000,
                 "negativ": false,
@@ -111861,6 +112293,47 @@
           "schluessel": "einnahmen:2026-11-01:2026-11-30|kategorie=14",
           "titel": "Einnahmen vom 01.11.2026 bis 30.11.2026 · 0 Buchungen"
         },
+        "herkuenfte": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "von der KI",
+            "wert": "ki"
+          },
+          {
+            "text": "Händlerwissen",
+            "wert": "haendler"
+          },
+          {
+            "text": "Regel",
+            "wert": "regel"
+          },
+          {
+            "text": "von Hand",
+            "wert": "hand"
+          },
+          {
+            "text": "übernommen (Import)",
+            "wert": "uebernommen"
+          },
+          {
+            "text": "Vorschlag, unbestätigt",
+            "wert": "vorschlag"
+          },
+          {
+            "text": "ohne Kategorie",
+            "wert": "ohne"
+          }
+        ],
+        "herkunft_marken": {
+          "73": {
+            "art": "ki",
+            "kurz": "KI",
+            "text": "von der KI zugeordnet"
+          }
+        },
         "hinweis": null,
         "hinweis_umbuchungen": "Umbuchungen zwischen eigenen Konten zählen nicht mit.",
         "kategorie_summen": [
@@ -112387,6 +112860,7 @@
             },
             {
               "art": "beide Seiten verbunden",
+              "aufgabe_id": 14,
               "betrag": {
                 "cent": 5000,
                 "negativ": false,
@@ -112502,6 +112976,41 @@
           "schluessel": "einnahmen:2026-11-01:2026-11-30|kategorie=16",
           "titel": "Einnahmen vom 01.11.2026 bis 30.11.2026 · 0 Buchungen"
         },
+        "herkuenfte": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "von der KI",
+            "wert": "ki"
+          },
+          {
+            "text": "Händlerwissen",
+            "wert": "haendler"
+          },
+          {
+            "text": "Regel",
+            "wert": "regel"
+          },
+          {
+            "text": "von Hand",
+            "wert": "hand"
+          },
+          {
+            "text": "übernommen (Import)",
+            "wert": "uebernommen"
+          },
+          {
+            "text": "Vorschlag, unbestätigt",
+            "wert": "vorschlag"
+          },
+          {
+            "text": "ohne Kategorie",
+            "wert": "ohne"
+          }
+        ],
+        "herkunft_marken": {},
         "hinweis": null,
         "hinweis_umbuchungen": "Umbuchungen zwischen eigenen Konten zählen nicht mit.",
         "kategorie_summen": [
@@ -113028,6 +113537,7 @@
             },
             {
               "art": "beide Seiten verbunden",
+              "aufgabe_id": 14,
               "betrag": {
                 "cent": 5000,
                 "negativ": false,
@@ -113125,6 +113635,41 @@
           "schluessel": "einnahmen:2026-11-01:2026-11-30|kategorie=19",
           "titel": "Einnahmen vom 01.11.2026 bis 30.11.2026 · 0 Buchungen"
         },
+        "herkuenfte": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "von der KI",
+            "wert": "ki"
+          },
+          {
+            "text": "Händlerwissen",
+            "wert": "haendler"
+          },
+          {
+            "text": "Regel",
+            "wert": "regel"
+          },
+          {
+            "text": "von Hand",
+            "wert": "hand"
+          },
+          {
+            "text": "übernommen (Import)",
+            "wert": "uebernommen"
+          },
+          {
+            "text": "Vorschlag, unbestätigt",
+            "wert": "vorschlag"
+          },
+          {
+            "text": "ohne Kategorie",
+            "wert": "ohne"
+          }
+        ],
+        "herkunft_marken": {},
         "hinweis": null,
         "hinweis_umbuchungen": "Umbuchungen zwischen eigenen Konten zählen nicht mit.",
         "kategorie_summen": [
@@ -113651,6 +114196,7 @@
             },
             {
               "art": "beide Seiten verbunden",
+              "aufgabe_id": 14,
               "betrag": {
                 "cent": 5000,
                 "negativ": false,
@@ -113730,6 +114276,47 @@
           "schluessel": "einnahmen:2026-11-01:2026-11-30|kategorie=1",
           "titel": "Einnahmen vom 01.11.2026 bis 30.11.2026 · 2 Buchungen"
         },
+        "herkuenfte": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "von der KI",
+            "wert": "ki"
+          },
+          {
+            "text": "Händlerwissen",
+            "wert": "haendler"
+          },
+          {
+            "text": "Regel",
+            "wert": "regel"
+          },
+          {
+            "text": "von Hand",
+            "wert": "hand"
+          },
+          {
+            "text": "übernommen (Import)",
+            "wert": "uebernommen"
+          },
+          {
+            "text": "Vorschlag, unbestätigt",
+            "wert": "vorschlag"
+          },
+          {
+            "text": "ohne Kategorie",
+            "wert": "ohne"
+          }
+        ],
+        "herkunft_marken": {
+          "69": {
+            "art": "haendler",
+            "kurz": "Händler",
+            "text": "vom eingebauten Händlerwissen zugeordnet"
+          }
+        },
         "hinweis": null,
         "hinweis_umbuchungen": "Umbuchungen zwischen eigenen Konten zählen nicht mit.",
         "kategorie_summen": [
@@ -114256,6 +114843,7 @@
             },
             {
               "art": "beide Seiten verbunden",
+              "aufgabe_id": 14,
               "betrag": {
                 "cent": 5000,
                 "negativ": false,
@@ -114353,6 +114941,47 @@
           "schluessel": "einnahmen:2026-11-01:2026-11-30|kategorie=2",
           "titel": "Einnahmen vom 01.11.2026 bis 30.11.2026 · 1 Buchungen"
         },
+        "herkuenfte": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "von der KI",
+            "wert": "ki"
+          },
+          {
+            "text": "Händlerwissen",
+            "wert": "haendler"
+          },
+          {
+            "text": "Regel",
+            "wert": "regel"
+          },
+          {
+            "text": "von Hand",
+            "wert": "hand"
+          },
+          {
+            "text": "übernommen (Import)",
+            "wert": "uebernommen"
+          },
+          {
+            "text": "Vorschlag, unbestätigt",
+            "wert": "vorschlag"
+          },
+          {
+            "text": "ohne Kategorie",
+            "wert": "ohne"
+          }
+        ],
+        "herkunft_marken": {
+          "55": {
+            "art": "haendler",
+            "kurz": "Händler",
+            "text": "vom eingebauten Händlerwissen zugeordnet"
+          }
+        },
         "hinweis": null,
         "hinweis_umbuchungen": "Umbuchungen zwischen eigenen Konten zählen nicht mit.",
         "kategorie_summen": [
@@ -114879,6 +115508,7 @@
             },
             {
               "art": "beide Seiten verbunden",
+              "aufgabe_id": 14,
               "betrag": {
                 "cent": 5000,
                 "negativ": false,
@@ -114958,6 +115588,41 @@
           "schluessel": "einnahmen:2026-11-01:2026-11-30|kategorie=6",
           "titel": "Einnahmen vom 01.11.2026 bis 30.11.2026 · 0 Buchungen"
         },
+        "herkuenfte": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "von der KI",
+            "wert": "ki"
+          },
+          {
+            "text": "Händlerwissen",
+            "wert": "haendler"
+          },
+          {
+            "text": "Regel",
+            "wert": "regel"
+          },
+          {
+            "text": "von Hand",
+            "wert": "hand"
+          },
+          {
+            "text": "übernommen (Import)",
+            "wert": "uebernommen"
+          },
+          {
+            "text": "Vorschlag, unbestätigt",
+            "wert": "vorschlag"
+          },
+          {
+            "text": "ohne Kategorie",
+            "wert": "ohne"
+          }
+        ],
+        "herkunft_marken": {},
         "hinweis": null,
         "hinweis_umbuchungen": "Umbuchungen zwischen eigenen Konten zählen nicht mit.",
         "kategorie_summen": [
@@ -115484,6 +116149,7 @@
             },
             {
               "art": "beide Seiten verbunden",
+              "aufgabe_id": 14,
               "betrag": {
                 "cent": 5000,
                 "negativ": false,
@@ -115581,6 +116247,41 @@
           "schluessel": "einnahmen:2026-11-01:2026-11-30|kategorie=7",
           "titel": "Einnahmen vom 01.11.2026 bis 30.11.2026 · 0 Buchungen"
         },
+        "herkuenfte": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "von der KI",
+            "wert": "ki"
+          },
+          {
+            "text": "Händlerwissen",
+            "wert": "haendler"
+          },
+          {
+            "text": "Regel",
+            "wert": "regel"
+          },
+          {
+            "text": "von Hand",
+            "wert": "hand"
+          },
+          {
+            "text": "übernommen (Import)",
+            "wert": "uebernommen"
+          },
+          {
+            "text": "Vorschlag, unbestätigt",
+            "wert": "vorschlag"
+          },
+          {
+            "text": "ohne Kategorie",
+            "wert": "ohne"
+          }
+        ],
+        "herkunft_marken": {},
         "hinweis": null,
         "hinweis_umbuchungen": "Umbuchungen zwischen eigenen Konten zählen nicht mit.",
         "kategorie_summen": [
@@ -116107,6 +116808,7 @@
             },
             {
               "art": "beide Seiten verbunden",
+              "aufgabe_id": 14,
               "betrag": {
                 "cent": 5000,
                 "negativ": false,
@@ -116194,6 +116896,41 @@
           "schluessel": "einnahmen:2026-11-01:2026-11-30|kategorie=8",
           "titel": "Einnahmen vom 01.11.2026 bis 30.11.2026 · 0 Buchungen"
         },
+        "herkuenfte": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "von der KI",
+            "wert": "ki"
+          },
+          {
+            "text": "Händlerwissen",
+            "wert": "haendler"
+          },
+          {
+            "text": "Regel",
+            "wert": "regel"
+          },
+          {
+            "text": "von Hand",
+            "wert": "hand"
+          },
+          {
+            "text": "übernommen (Import)",
+            "wert": "uebernommen"
+          },
+          {
+            "text": "Vorschlag, unbestätigt",
+            "wert": "vorschlag"
+          },
+          {
+            "text": "ohne Kategorie",
+            "wert": "ohne"
+          }
+        ],
+        "herkunft_marken": {},
         "hinweis": null,
         "hinweis_umbuchungen": "Umbuchungen zwischen eigenen Konten zählen nicht mit.",
         "kategorie_summen": [
@@ -116720,6 +117457,7 @@
             },
             {
               "art": "beide Seiten verbunden",
+              "aufgabe_id": 14,
               "betrag": {
                 "cent": 5000,
                 "negativ": false,
@@ -116961,6 +117699,52 @@
           "schluessel": "einnahmen:2026-11-01:2026-11-30|kategorie=9",
           "titel": "Einnahmen vom 01.11.2026 bis 30.11.2026 · 0 Buchungen"
         },
+        "herkuenfte": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "von der KI",
+            "wert": "ki"
+          },
+          {
+            "text": "Händlerwissen",
+            "wert": "haendler"
+          },
+          {
+            "text": "Regel",
+            "wert": "regel"
+          },
+          {
+            "text": "von Hand",
+            "wert": "hand"
+          },
+          {
+            "text": "übernommen (Import)",
+            "wert": "uebernommen"
+          },
+          {
+            "text": "Vorschlag, unbestätigt",
+            "wert": "vorschlag"
+          },
+          {
+            "text": "ohne Kategorie",
+            "wert": "ohne"
+          }
+        ],
+        "herkunft_marken": {
+          "77": {
+            "art": "ki",
+            "kurz": "KI",
+            "text": "von der KI zugeordnet"
+          },
+          "79": {
+            "art": "ki",
+            "kurz": "KI",
+            "text": "von der KI zugeordnet"
+          }
+        },
         "hinweis": null,
         "hinweis_umbuchungen": "Umbuchungen zwischen eigenen Konten zählen nicht mit.",
         "kategorie_summen": [
@@ -117487,6 +118271,7 @@
             },
             {
               "art": "beide Seiten verbunden",
+              "aufgabe_id": 14,
               "betrag": {
                 "cent": 5000,
                 "negativ": false,
@@ -117620,6 +118405,41 @@
           "schluessel": "einnahmen:2026-11-01:2026-11-30|kategorie=ohne",
           "titel": "Einnahmen vom 01.11.2026 bis 30.11.2026 · 0 Buchungen"
         },
+        "herkuenfte": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "von der KI",
+            "wert": "ki"
+          },
+          {
+            "text": "Händlerwissen",
+            "wert": "haendler"
+          },
+          {
+            "text": "Regel",
+            "wert": "regel"
+          },
+          {
+            "text": "von Hand",
+            "wert": "hand"
+          },
+          {
+            "text": "übernommen (Import)",
+            "wert": "uebernommen"
+          },
+          {
+            "text": "Vorschlag, unbestätigt",
+            "wert": "vorschlag"
+          },
+          {
+            "text": "ohne Kategorie",
+            "wert": "ohne"
+          }
+        ],
+        "herkunft_marken": {},
         "hinweis": null,
         "hinweis_umbuchungen": "Umbuchungen zwischen eigenen Konten zählen nicht mit.",
         "kategorie_summen": [
@@ -118146,6 +118966,7 @@
             },
             {
               "art": "beide Seiten verbunden",
+              "aufgabe_id": 14,
               "betrag": {
                 "cent": 5000,
                 "negativ": false,
@@ -118353,6 +119174,72 @@
           ],
           "schluessel": "einnahmen:2026-11-01:2026-11-30",
           "titel": "Einnahmen vom 01.11.2026 bis 30.11.2026 · 3 Buchungen"
+        },
+        "herkuenfte": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "von der KI",
+            "wert": "ki"
+          },
+          {
+            "text": "Händlerwissen",
+            "wert": "haendler"
+          },
+          {
+            "text": "Regel",
+            "wert": "regel"
+          },
+          {
+            "text": "von Hand",
+            "wert": "hand"
+          },
+          {
+            "text": "übernommen (Import)",
+            "wert": "uebernommen"
+          },
+          {
+            "text": "Vorschlag, unbestätigt",
+            "wert": "vorschlag"
+          },
+          {
+            "text": "ohne Kategorie",
+            "wert": "ohne"
+          }
+        ],
+        "herkunft_marken": {
+          "47": {
+            "art": "haendler",
+            "kurz": "Händler",
+            "text": "vom eingebauten Händlerwissen zugeordnet"
+          },
+          "55": {
+            "art": "haendler",
+            "kurz": "Händler",
+            "text": "vom eingebauten Händlerwissen zugeordnet"
+          },
+          "69": {
+            "art": "haendler",
+            "kurz": "Händler",
+            "text": "vom eingebauten Händlerwissen zugeordnet"
+          },
+          "73": {
+            "art": "ki",
+            "kurz": "KI",
+            "text": "von der KI zugeordnet"
+          },
+          "77": {
+            "art": "ki",
+            "kurz": "KI",
+            "text": "von der KI zugeordnet"
+          },
+          "79": {
+            "art": "ki",
+            "kurz": "KI",
+            "text": "von der KI zugeordnet"
+          }
         },
         "hinweis": null,
         "hinweis_umbuchungen": "Umbuchungen zwischen eigenen Konten zählen nicht mit.",
@@ -118880,6 +119767,7 @@
             },
             {
               "art": "beide Seiten verbunden",
+              "aufgabe_id": 14,
               "betrag": {
                 "cent": 5000,
                 "negativ": false,
@@ -119840,6 +120728,62 @@
           "schluessel": "einnahmen:2026-11-01:2026-11-30|person=gemeinsam",
           "titel": "Einnahmen vom 01.11.2026 bis 30.11.2026 · 1 Buchungen"
         },
+        "herkuenfte": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "von der KI",
+            "wert": "ki"
+          },
+          {
+            "text": "Händlerwissen",
+            "wert": "haendler"
+          },
+          {
+            "text": "Regel",
+            "wert": "regel"
+          },
+          {
+            "text": "von Hand",
+            "wert": "hand"
+          },
+          {
+            "text": "übernommen (Import)",
+            "wert": "uebernommen"
+          },
+          {
+            "text": "Vorschlag, unbestätigt",
+            "wert": "vorschlag"
+          },
+          {
+            "text": "ohne Kategorie",
+            "wert": "ohne"
+          }
+        ],
+        "herkunft_marken": {
+          "47": {
+            "art": "haendler",
+            "kurz": "Händler",
+            "text": "vom eingebauten Händlerwissen zugeordnet"
+          },
+          "55": {
+            "art": "haendler",
+            "kurz": "Händler",
+            "text": "vom eingebauten Händlerwissen zugeordnet"
+          },
+          "77": {
+            "art": "ki",
+            "kurz": "KI",
+            "text": "von der KI zugeordnet"
+          },
+          "79": {
+            "art": "ki",
+            "kurz": "KI",
+            "text": "von der KI zugeordnet"
+          }
+        },
         "hinweis": null,
         "hinweis_umbuchungen": "Umbuchungen zwischen eigenen Konten zählen nicht mit.",
         "kategorie_summen": [
@@ -120225,6 +121169,7 @@
             },
             {
               "art": "beide Seiten verbunden",
+              "aufgabe_id": 14,
               "betrag": {
                 "cent": 5000,
                 "negativ": false,
@@ -120883,6 +121828,47 @@
           "schluessel": "einnahmen:2026-11-01:2026-11-30|person=1",
           "titel": "Einnahmen vom 01.11.2026 bis 30.11.2026 · 1 Buchungen"
         },
+        "herkuenfte": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "von der KI",
+            "wert": "ki"
+          },
+          {
+            "text": "Händlerwissen",
+            "wert": "haendler"
+          },
+          {
+            "text": "Regel",
+            "wert": "regel"
+          },
+          {
+            "text": "von Hand",
+            "wert": "hand"
+          },
+          {
+            "text": "übernommen (Import)",
+            "wert": "uebernommen"
+          },
+          {
+            "text": "Vorschlag, unbestätigt",
+            "wert": "vorschlag"
+          },
+          {
+            "text": "ohne Kategorie",
+            "wert": "ohne"
+          }
+        ],
+        "herkunft_marken": {
+          "69": {
+            "art": "haendler",
+            "kurz": "Händler",
+            "text": "vom eingebauten Händlerwissen zugeordnet"
+          }
+        },
         "hinweis": null,
         "hinweis_umbuchungen": "Umbuchungen zwischen eigenen Konten zählen nicht mit.",
         "kategorie_summen": [
@@ -121186,6 +122172,7 @@
             },
             {
               "art": "beide Seiten verbunden",
+              "aufgabe_id": 14,
               "betrag": {
                 "cent": 5000,
                 "negativ": false,
@@ -121450,6 +122437,47 @@
           "schluessel": "einnahmen:2026-11-01:2026-11-30|person=2",
           "titel": "Einnahmen vom 01.11.2026 bis 30.11.2026 · 1 Buchungen"
         },
+        "herkuenfte": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "von der KI",
+            "wert": "ki"
+          },
+          {
+            "text": "Händlerwissen",
+            "wert": "haendler"
+          },
+          {
+            "text": "Regel",
+            "wert": "regel"
+          },
+          {
+            "text": "von Hand",
+            "wert": "hand"
+          },
+          {
+            "text": "übernommen (Import)",
+            "wert": "uebernommen"
+          },
+          {
+            "text": "Vorschlag, unbestätigt",
+            "wert": "vorschlag"
+          },
+          {
+            "text": "ohne Kategorie",
+            "wert": "ohne"
+          }
+        ],
+        "herkunft_marken": {
+          "73": {
+            "art": "ki",
+            "kurz": "KI",
+            "text": "von der KI zugeordnet"
+          }
+        },
         "hinweis": null,
         "hinweis_umbuchungen": "Umbuchungen zwischen eigenen Konten zählen nicht mit.",
         "kategorie_summen": [
@@ -121686,6 +122714,7 @@
             },
             {
               "art": "beide Seiten verbunden",
+              "aufgabe_id": 14,
               "betrag": {
                 "cent": 5000,
                 "negativ": false,
@@ -121823,11 +122852,2858 @@
             "zweck": "Umbuchung Haushaltsgeld"
           }
         ]
+      },
+      "2026-11||||h=haendler": {
+        "anzahl_text": "3 von 90 Buchungen",
+        "ausgaben": {
+          "betrag": {
+            "cent": -18640,
+            "negativ": true,
+            "text": "−186,40 €"
+          },
+          "rechenweg": [
+            {
+              "betrag": {
+                "cent": -18640,
+                "negativ": true,
+                "text": "−186,40 €"
+              },
+              "text": "Versicherungen"
+            }
+          ],
+          "schluessel": "ausgaben:2026-11-01:2026-11-30|herkunft=haendler",
+          "titel": "Ausgaben vom 01.11.2026 bis 30.11.2026 · 1 Buchungen"
+        },
+        "einnahmen": {
+          "betrag": {
+            "cent": 366800,
+            "negativ": false,
+            "text": "3.668,00 €"
+          },
+          "rechenweg": [
+            {
+              "betrag": {
+                "cent": 315000,
+                "negativ": false,
+                "text": "3.150,00 €"
+              },
+              "text": "Gehalt"
+            },
+            {
+              "betrag": {
+                "cent": 51800,
+                "negativ": false,
+                "text": "518,00 €"
+              },
+              "text": "Kindergeld"
+            }
+          ],
+          "schluessel": "einnahmen:2026-11-01:2026-11-30|herkunft=haendler",
+          "titel": "Einnahmen vom 01.11.2026 bis 30.11.2026 · 2 Buchungen"
+        },
+        "herkuenfte": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "von der KI",
+            "wert": "ki"
+          },
+          {
+            "text": "Händlerwissen",
+            "wert": "haendler"
+          },
+          {
+            "text": "Regel",
+            "wert": "regel"
+          },
+          {
+            "text": "von Hand",
+            "wert": "hand"
+          },
+          {
+            "text": "übernommen (Import)",
+            "wert": "uebernommen"
+          },
+          {
+            "text": "Vorschlag, unbestätigt",
+            "wert": "vorschlag"
+          },
+          {
+            "text": "ohne Kategorie",
+            "wert": "ohne"
+          }
+        ],
+        "herkunft_hinweis": "3 Buchungen vom Händlerwissen zugeordnet im November 2026. Zum Prüfen eine Zeile öffnen: „Stimmt so“ bestätigt, „Ändern“ korrigiert – auf Wunsch künftig immer so.",
+        "herkunft_marken": {
+          "47": {
+            "art": "haendler",
+            "kurz": "Händler",
+            "text": "vom eingebauten Händlerwissen zugeordnet"
+          },
+          "55": {
+            "art": "haendler",
+            "kurz": "Händler",
+            "text": "vom eingebauten Händlerwissen zugeordnet"
+          },
+          "69": {
+            "art": "haendler",
+            "kurz": "Händler",
+            "text": "vom eingebauten Händlerwissen zugeordnet"
+          }
+        },
+        "hinweis": null,
+        "hinweis_umbuchungen": "Umbuchungen zwischen eigenen Konten zählen nicht mit.",
+        "kategorie_summen": [
+          {
+            "anzahl_text": "1 Buchung",
+            "gewaehlt": false,
+            "kennzahl": {
+              "betrag": {
+                "cent": 315000,
+                "negativ": false,
+                "text": "3.150,00 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 315000,
+                    "negativ": false,
+                    "text": "3.150,00 €"
+                  },
+                  "text": "Gehalt (ohne Unterkategorie)"
+                }
+              ],
+              "schluessel": "kategorie:gehalt:2026-11-01:2026-11-30|herkunft=haendler",
+              "titel": "Gehalt"
+            },
+            "name": "Gehalt",
+            "wert": "1"
+          },
+          {
+            "anzahl_text": "1 Buchung",
+            "gewaehlt": false,
+            "kennzahl": {
+              "betrag": {
+                "cent": 51800,
+                "negativ": false,
+                "text": "518,00 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 51800,
+                    "negativ": false,
+                    "text": "518,00 €"
+                  },
+                  "text": "Kindergeld (ohne Unterkategorie)"
+                }
+              ],
+              "schluessel": "kategorie:kindergeld:2026-11-01:2026-11-30|herkunft=haendler",
+              "titel": "Kindergeld"
+            },
+            "name": "Kindergeld",
+            "wert": "2"
+          },
+          {
+            "anzahl_text": "1 Buchung",
+            "gewaehlt": false,
+            "kennzahl": {
+              "betrag": {
+                "cent": -18640,
+                "negativ": true,
+                "text": "−186,40 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": -18640,
+                    "negativ": true,
+                    "text": "−186,40 €"
+                  },
+                  "text": "Versicherungen (ohne Unterkategorie)"
+                }
+              ],
+              "schluessel": "kategorie:versicherungen:2026-11-01:2026-11-30|herkunft=haendler",
+              "titel": "Versicherungen"
+            },
+            "name": "Versicherungen",
+            "wert": "11"
+          }
+        ],
+        "konten": [
+          {
+            "text": "Alle Konten",
+            "wert": ""
+          },
+          {
+            "text": "Gemeinschaftskonto",
+            "wert": "1"
+          },
+          {
+            "text": "Girokonto Tom",
+            "wert": "2"
+          },
+          {
+            "text": "Girokonto Lena",
+            "wert": "3"
+          },
+          {
+            "text": "Tagesgeld",
+            "wert": "4"
+          },
+          {
+            "text": "Kreditkarte",
+            "wert": "5"
+          },
+          {
+            "text": "Bargeld",
+            "wert": "6"
+          }
+        ],
+        "leer_text": "Keine Buchungen für diese Filter.",
+        "monat": "2026-11",
+        "monat_text": "November 2026",
+        "monate": [
+          {
+            "text": "November 2026",
+            "wert": "2026-11"
+          },
+          {
+            "text": "Oktober 2026",
+            "wert": "2026-10"
+          }
+        ],
+        "naechster": "2026-12",
+        "personen": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "Tom",
+            "wert": "person:1"
+          },
+          {
+            "text": "Lena",
+            "wert": "person:2"
+          },
+          {
+            "text": "gemeinsam",
+            "wert": "gemeinsam"
+          }
+        ],
+        "seite": 1,
+        "seiten": 1,
+        "seiten_text": "Seite 1 von 1",
+        "summen_titel": "Je Kategorie · November 2026",
+        "umbuchungen": {
+          "hinweis": "Umbuchungen zwischen eigenen Konten – auch zu eigenen Konten außerhalb des Programms – zählen weder als Einnahme noch als Ausgabe. Regelmäßig heißt: im Plan oder mehrmals im gleichen Abstand mit ähnlichem Betrag.",
+          "text": "6 Umbuchungen erkannt, davon 6 regelmäßig",
+          "zeilen": [
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 180000,
+                "negativ": false,
+                "text": "1.800,00 €"
+              },
+              "datum": "01.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 61,
+              "weg": "Girokonto Tom → Gemeinschaftskonto"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 170200,
+                "negativ": false,
+                "text": "1.702,00 €"
+              },
+              "datum": "01.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 70,
+              "weg": "Girokonto Lena → Gemeinschaftskonto"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 29647,
+                "negativ": false,
+                "text": "296,47 €"
+              },
+              "datum": "05.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 49,
+              "weg": "Gemeinschaftskonto → Kreditkarte"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 20000,
+                "negativ": false,
+                "text": "200,00 €"
+              },
+              "datum": "06.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 50,
+              "weg": "Gemeinschaftskonto → Bargeld"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "aufgabe_id": 14,
+              "betrag": {
+                "cent": 5000,
+                "negativ": false,
+                "text": "50,00 €"
+              },
+              "datum": "16.11.2026",
+              "geplant": false,
+              "regelmaessig": "monatlich · noch nicht geplant",
+              "umsatz_id": 89,
+              "weg": "Girokonto Lena → Tagesgeld"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 30000,
+                "negativ": false,
+                "text": "300,00 €"
+              },
+              "datum": "27.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 58,
+              "weg": "Gemeinschaftskonto → Tagesgeld"
+            }
+          ]
+        },
+        "vorheriger": "2026-10",
+        "zeilen": [
+          {
+            "betrag": {
+              "cent": 315000,
+              "negativ": false,
+              "text": "+3.150,00 €"
+            },
+            "datum": "27.11.",
+            "eingang": true,
+            "id": 69,
+            "kategorie": {
+              "art": "normal",
+              "text": "Gehalt"
+            },
+            "konto": "Girokonto Tom",
+            "name": "Muster GmbH",
+            "stufe": "nachgewiesen",
+            "zweck": "Gehalt 11/2026"
+          },
+          {
+            "betrag": {
+              "cent": 51800,
+              "negativ": false,
+              "text": "+518,00 €"
+            },
+            "datum": "22.11.",
+            "eingang": true,
+            "id": 55,
+            "kategorie": {
+              "art": "normal",
+              "text": "Kindergeld"
+            },
+            "konto": "Gemeinschaftskonto",
+            "name": "Familienkasse",
+            "stufe": "nachgewiesen",
+            "zweck": "Kindergeld 11/2026"
+          },
+          {
+            "betrag": {
+              "cent": -18640,
+              "negativ": true,
+              "text": "−186,40 €"
+            },
+            "datum": "01.11.",
+            "eingang": false,
+            "id": 47,
+            "kategorie": {
+              "art": "normal",
+              "text": "Versicherungen"
+            },
+            "konto": "Gemeinschaftskonto",
+            "name": "Versicherung Muster AG",
+            "stufe": "nachgewiesen",
+            "zweck": "Beiträge 11/2026"
+          }
+        ]
+      },
+      "2026-11||||h=hand": {
+        "anzahl_text": "0 von 90 Buchungen",
+        "ausgaben": {
+          "betrag": {
+            "cent": 0,
+            "negativ": false,
+            "text": "0,00 €"
+          },
+          "rechenweg": [],
+          "schluessel": "ausgaben:2026-11-01:2026-11-30|herkunft=hand",
+          "titel": "Ausgaben vom 01.11.2026 bis 30.11.2026 · 0 Buchungen"
+        },
+        "einnahmen": {
+          "betrag": {
+            "cent": 0,
+            "negativ": false,
+            "text": "0,00 €"
+          },
+          "rechenweg": [],
+          "schluessel": "einnahmen:2026-11-01:2026-11-30|herkunft=hand",
+          "titel": "Einnahmen vom 01.11.2026 bis 30.11.2026 · 0 Buchungen"
+        },
+        "herkuenfte": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "von der KI",
+            "wert": "ki"
+          },
+          {
+            "text": "Händlerwissen",
+            "wert": "haendler"
+          },
+          {
+            "text": "Regel",
+            "wert": "regel"
+          },
+          {
+            "text": "von Hand",
+            "wert": "hand"
+          },
+          {
+            "text": "übernommen (Import)",
+            "wert": "uebernommen"
+          },
+          {
+            "text": "Vorschlag, unbestätigt",
+            "wert": "vorschlag"
+          },
+          {
+            "text": "ohne Kategorie",
+            "wert": "ohne"
+          }
+        ],
+        "herkunft_marken": {},
+        "hinweis": null,
+        "hinweis_umbuchungen": "Umbuchungen zwischen eigenen Konten zählen nicht mit.",
+        "kategorie_summen": [],
+        "konten": [
+          {
+            "text": "Alle Konten",
+            "wert": ""
+          },
+          {
+            "text": "Gemeinschaftskonto",
+            "wert": "1"
+          },
+          {
+            "text": "Girokonto Tom",
+            "wert": "2"
+          },
+          {
+            "text": "Girokonto Lena",
+            "wert": "3"
+          },
+          {
+            "text": "Tagesgeld",
+            "wert": "4"
+          },
+          {
+            "text": "Kreditkarte",
+            "wert": "5"
+          },
+          {
+            "text": "Bargeld",
+            "wert": "6"
+          }
+        ],
+        "leer_text": "Keine Buchungen für diese Filter.",
+        "monat": "2026-11",
+        "monat_text": "November 2026",
+        "monate": [
+          {
+            "text": "November 2026",
+            "wert": "2026-11"
+          },
+          {
+            "text": "Oktober 2026",
+            "wert": "2026-10"
+          }
+        ],
+        "naechster": "2026-12",
+        "personen": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "Tom",
+            "wert": "person:1"
+          },
+          {
+            "text": "Lena",
+            "wert": "person:2"
+          },
+          {
+            "text": "gemeinsam",
+            "wert": "gemeinsam"
+          }
+        ],
+        "seite": 1,
+        "seiten": 1,
+        "seiten_text": "Seite 1 von 1",
+        "summen_titel": "Je Kategorie · November 2026",
+        "umbuchungen": {
+          "hinweis": "Umbuchungen zwischen eigenen Konten – auch zu eigenen Konten außerhalb des Programms – zählen weder als Einnahme noch als Ausgabe. Regelmäßig heißt: im Plan oder mehrmals im gleichen Abstand mit ähnlichem Betrag.",
+          "text": "6 Umbuchungen erkannt, davon 6 regelmäßig",
+          "zeilen": [
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 180000,
+                "negativ": false,
+                "text": "1.800,00 €"
+              },
+              "datum": "01.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 61,
+              "weg": "Girokonto Tom → Gemeinschaftskonto"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 170200,
+                "negativ": false,
+                "text": "1.702,00 €"
+              },
+              "datum": "01.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 70,
+              "weg": "Girokonto Lena → Gemeinschaftskonto"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 29647,
+                "negativ": false,
+                "text": "296,47 €"
+              },
+              "datum": "05.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 49,
+              "weg": "Gemeinschaftskonto → Kreditkarte"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 20000,
+                "negativ": false,
+                "text": "200,00 €"
+              },
+              "datum": "06.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 50,
+              "weg": "Gemeinschaftskonto → Bargeld"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "aufgabe_id": 14,
+              "betrag": {
+                "cent": 5000,
+                "negativ": false,
+                "text": "50,00 €"
+              },
+              "datum": "16.11.2026",
+              "geplant": false,
+              "regelmaessig": "monatlich · noch nicht geplant",
+              "umsatz_id": 89,
+              "weg": "Girokonto Lena → Tagesgeld"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 30000,
+                "negativ": false,
+                "text": "300,00 €"
+              },
+              "datum": "27.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 58,
+              "weg": "Gemeinschaftskonto → Tagesgeld"
+            }
+          ]
+        },
+        "vorheriger": "2026-10",
+        "zeilen": []
+      },
+      "2026-11||||h=ki": {
+        "anzahl_text": "3 von 90 Buchungen",
+        "ausgaben": {
+          "betrag": {
+            "cent": -33822,
+            "negativ": true,
+            "text": "−338,22 €"
+          },
+          "rechenweg": [
+            {
+              "betrag": {
+                "cent": -21822,
+                "negativ": true,
+                "text": "−218,22 €"
+              },
+              "text": "Haushalt"
+            },
+            {
+              "betrag": {
+                "cent": -12000,
+                "negativ": true,
+                "text": "−120,00 €"
+              },
+              "text": "Kinder"
+            }
+          ],
+          "schluessel": "ausgaben:2026-11-01:2026-11-30|herkunft=ki",
+          "titel": "Ausgaben vom 01.11.2026 bis 30.11.2026 · 3 Buchungen"
+        },
+        "einnahmen": {
+          "betrag": {
+            "cent": 0,
+            "negativ": false,
+            "text": "0,00 €"
+          },
+          "rechenweg": [],
+          "schluessel": "einnahmen:2026-11-01:2026-11-30|herkunft=ki",
+          "titel": "Einnahmen vom 01.11.2026 bis 30.11.2026 · 0 Buchungen"
+        },
+        "herkuenfte": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "von der KI",
+            "wert": "ki"
+          },
+          {
+            "text": "Händlerwissen",
+            "wert": "haendler"
+          },
+          {
+            "text": "Regel",
+            "wert": "regel"
+          },
+          {
+            "text": "von Hand",
+            "wert": "hand"
+          },
+          {
+            "text": "übernommen (Import)",
+            "wert": "uebernommen"
+          },
+          {
+            "text": "Vorschlag, unbestätigt",
+            "wert": "vorschlag"
+          },
+          {
+            "text": "ohne Kategorie",
+            "wert": "ohne"
+          }
+        ],
+        "herkunft_hinweis": "3 Buchungen von der KI zugeordnet im November 2026. Zum Prüfen eine Zeile öffnen: „Stimmt so“ bestätigt, „Ändern“ korrigiert – auf Wunsch künftig immer so.",
+        "herkunft_marken": {
+          "73": {
+            "art": "ki",
+            "kurz": "KI",
+            "text": "von der KI zugeordnet"
+          },
+          "77": {
+            "art": "ki",
+            "kurz": "KI",
+            "text": "von der KI zugeordnet"
+          },
+          "79": {
+            "art": "ki",
+            "kurz": "KI",
+            "text": "von der KI zugeordnet"
+          }
+        },
+        "hinweis": null,
+        "hinweis_umbuchungen": "Umbuchungen zwischen eigenen Konten zählen nicht mit.",
+        "kategorie_summen": [
+          {
+            "anzahl_text": "2 Buchungen",
+            "gewaehlt": false,
+            "kennzahl": {
+              "betrag": {
+                "cent": -21822,
+                "negativ": true,
+                "text": "−218,22 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": -21822,
+                    "negativ": true,
+                    "text": "−218,22 €"
+                  },
+                  "text": "Haushalt (ohne Unterkategorie)"
+                }
+              ],
+              "schluessel": "kategorie:haushalt:2026-11-01:2026-11-30|herkunft=ki",
+              "titel": "Haushalt"
+            },
+            "name": "Haushalt",
+            "wert": "9"
+          },
+          {
+            "anzahl_text": "1 Buchung",
+            "gewaehlt": false,
+            "kennzahl": {
+              "betrag": {
+                "cent": -12000,
+                "negativ": true,
+                "text": "−120,00 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": -12000,
+                    "negativ": true,
+                    "text": "−120,00 €"
+                  },
+                  "text": "Kinder (ohne Unterkategorie)"
+                }
+              ],
+              "schluessel": "kategorie:kinder:2026-11-01:2026-11-30|herkunft=ki",
+              "titel": "Kinder"
+            },
+            "name": "Kinder",
+            "wert": "14"
+          }
+        ],
+        "konten": [
+          {
+            "text": "Alle Konten",
+            "wert": ""
+          },
+          {
+            "text": "Gemeinschaftskonto",
+            "wert": "1"
+          },
+          {
+            "text": "Girokonto Tom",
+            "wert": "2"
+          },
+          {
+            "text": "Girokonto Lena",
+            "wert": "3"
+          },
+          {
+            "text": "Tagesgeld",
+            "wert": "4"
+          },
+          {
+            "text": "Kreditkarte",
+            "wert": "5"
+          },
+          {
+            "text": "Bargeld",
+            "wert": "6"
+          }
+        ],
+        "leer_text": "Keine Buchungen für diese Filter.",
+        "monat": "2026-11",
+        "monat_text": "November 2026",
+        "monate": [
+          {
+            "text": "November 2026",
+            "wert": "2026-11"
+          },
+          {
+            "text": "Oktober 2026",
+            "wert": "2026-10"
+          }
+        ],
+        "naechster": "2026-12",
+        "personen": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "Tom",
+            "wert": "person:1"
+          },
+          {
+            "text": "Lena",
+            "wert": "person:2"
+          },
+          {
+            "text": "gemeinsam",
+            "wert": "gemeinsam"
+          }
+        ],
+        "seite": 1,
+        "seiten": 1,
+        "seiten_text": "Seite 1 von 1",
+        "summen_titel": "Je Kategorie · November 2026",
+        "umbuchungen": {
+          "hinweis": "Umbuchungen zwischen eigenen Konten – auch zu eigenen Konten außerhalb des Programms – zählen weder als Einnahme noch als Ausgabe. Regelmäßig heißt: im Plan oder mehrmals im gleichen Abstand mit ähnlichem Betrag.",
+          "text": "6 Umbuchungen erkannt, davon 6 regelmäßig",
+          "zeilen": [
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 180000,
+                "negativ": false,
+                "text": "1.800,00 €"
+              },
+              "datum": "01.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 61,
+              "weg": "Girokonto Tom → Gemeinschaftskonto"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 170200,
+                "negativ": false,
+                "text": "1.702,00 €"
+              },
+              "datum": "01.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 70,
+              "weg": "Girokonto Lena → Gemeinschaftskonto"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 29647,
+                "negativ": false,
+                "text": "296,47 €"
+              },
+              "datum": "05.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 49,
+              "weg": "Gemeinschaftskonto → Kreditkarte"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 20000,
+                "negativ": false,
+                "text": "200,00 €"
+              },
+              "datum": "06.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 50,
+              "weg": "Gemeinschaftskonto → Bargeld"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "aufgabe_id": 14,
+              "betrag": {
+                "cent": 5000,
+                "negativ": false,
+                "text": "50,00 €"
+              },
+              "datum": "16.11.2026",
+              "geplant": false,
+              "regelmaessig": "monatlich · noch nicht geplant",
+              "umsatz_id": 89,
+              "weg": "Girokonto Lena → Tagesgeld"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 30000,
+                "negativ": false,
+                "text": "300,00 €"
+              },
+              "datum": "27.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 58,
+              "weg": "Gemeinschaftskonto → Tagesgeld"
+            }
+          ]
+        },
+        "vorheriger": "2026-10",
+        "zeilen": [
+          {
+            "betrag": {
+              "cent": -3995,
+              "negativ": true,
+              "text": "−39,95 €"
+            },
+            "datum": "20.11.",
+            "eingang": false,
+            "id": 79,
+            "kategorie": {
+              "art": "normal",
+              "text": "Haushalt"
+            },
+            "konto": "Kreditkarte",
+            "name": "Onlineshop",
+            "stufe": "nachgewiesen",
+            "zweck": "Wasserkocher"
+          },
+          {
+            "betrag": {
+              "cent": -12000,
+              "negativ": true,
+              "text": "−120,00 €"
+            },
+            "datum": "19.11.",
+            "eingang": false,
+            "id": 73,
+            "kategorie": {
+              "art": "normal",
+              "text": "Kinder"
+            },
+            "konto": "Girokonto Lena",
+            "name": "Kinderkleidung Beispiel",
+            "stufe": "gebucht",
+            "zweck": "Kartenzahlung"
+          },
+          {
+            "betrag": {
+              "cent": -17827,
+              "negativ": true,
+              "text": "−178,27 €"
+            },
+            "datum": "08.11.",
+            "eingang": false,
+            "id": 77,
+            "kategorie": {
+              "art": "normal",
+              "text": "Haushalt"
+            },
+            "konto": "Kreditkarte",
+            "name": "Onlineshop",
+            "stufe": "nachgewiesen",
+            "zweck": "Bestellung"
+          }
+        ]
+      },
+      "2026-11||||h=ohne": {
+        "anzahl_text": "1 von 90 Buchungen",
+        "ausgaben": {
+          "betrag": {
+            "cent": -2990,
+            "negativ": true,
+            "text": "−29,90 €"
+          },
+          "rechenweg": [
+            {
+              "betrag": {
+                "cent": -2990,
+                "negativ": true,
+                "text": "−29,90 €"
+              },
+              "text": "ohne Kategorie"
+            }
+          ],
+          "schluessel": "ausgaben:2026-11-01:2026-11-30|herkunft=ohne",
+          "titel": "Ausgaben vom 01.11.2026 bis 30.11.2026 · 1 Buchungen"
+        },
+        "einnahmen": {
+          "betrag": {
+            "cent": 0,
+            "negativ": false,
+            "text": "0,00 €"
+          },
+          "rechenweg": [],
+          "schluessel": "einnahmen:2026-11-01:2026-11-30|herkunft=ohne",
+          "titel": "Einnahmen vom 01.11.2026 bis 30.11.2026 · 0 Buchungen"
+        },
+        "herkuenfte": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "von der KI",
+            "wert": "ki"
+          },
+          {
+            "text": "Händlerwissen",
+            "wert": "haendler"
+          },
+          {
+            "text": "Regel",
+            "wert": "regel"
+          },
+          {
+            "text": "von Hand",
+            "wert": "hand"
+          },
+          {
+            "text": "übernommen (Import)",
+            "wert": "uebernommen"
+          },
+          {
+            "text": "Vorschlag, unbestätigt",
+            "wert": "vorschlag"
+          },
+          {
+            "text": "ohne Kategorie",
+            "wert": "ohne"
+          }
+        ],
+        "herkunft_marken": {},
+        "hinweis": null,
+        "hinweis_umbuchungen": "Umbuchungen zwischen eigenen Konten zählen nicht mit.",
+        "kategorie_summen": [
+          {
+            "anzahl_text": "1 Buchung",
+            "gewaehlt": false,
+            "kennzahl": {
+              "betrag": {
+                "cent": -2990,
+                "negativ": true,
+                "text": "−29,90 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": -2990,
+                    "negativ": true,
+                    "text": "−29,90 €"
+                  },
+                  "text": "ohne Kategorie"
+                }
+              ],
+              "schluessel": "kategorie:ohne:2026-11-01:2026-11-30|herkunft=ohne",
+              "titel": "ohne Kategorie"
+            },
+            "name": "ohne Kategorie",
+            "wert": "ohne"
+          }
+        ],
+        "konten": [
+          {
+            "text": "Alle Konten",
+            "wert": ""
+          },
+          {
+            "text": "Gemeinschaftskonto",
+            "wert": "1"
+          },
+          {
+            "text": "Girokonto Tom",
+            "wert": "2"
+          },
+          {
+            "text": "Girokonto Lena",
+            "wert": "3"
+          },
+          {
+            "text": "Tagesgeld",
+            "wert": "4"
+          },
+          {
+            "text": "Kreditkarte",
+            "wert": "5"
+          },
+          {
+            "text": "Bargeld",
+            "wert": "6"
+          }
+        ],
+        "leer_text": "Keine Buchungen für diese Filter.",
+        "monat": "2026-11",
+        "monat_text": "November 2026",
+        "monate": [
+          {
+            "text": "November 2026",
+            "wert": "2026-11"
+          },
+          {
+            "text": "Oktober 2026",
+            "wert": "2026-10"
+          }
+        ],
+        "naechster": "2026-12",
+        "personen": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "Tom",
+            "wert": "person:1"
+          },
+          {
+            "text": "Lena",
+            "wert": "person:2"
+          },
+          {
+            "text": "gemeinsam",
+            "wert": "gemeinsam"
+          }
+        ],
+        "seite": 1,
+        "seiten": 1,
+        "seiten_text": "Seite 1 von 1",
+        "summen_titel": "Je Kategorie · November 2026",
+        "umbuchungen": {
+          "hinweis": "Umbuchungen zwischen eigenen Konten – auch zu eigenen Konten außerhalb des Programms – zählen weder als Einnahme noch als Ausgabe. Regelmäßig heißt: im Plan oder mehrmals im gleichen Abstand mit ähnlichem Betrag.",
+          "text": "6 Umbuchungen erkannt, davon 6 regelmäßig",
+          "zeilen": [
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 180000,
+                "negativ": false,
+                "text": "1.800,00 €"
+              },
+              "datum": "01.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 61,
+              "weg": "Girokonto Tom → Gemeinschaftskonto"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 170200,
+                "negativ": false,
+                "text": "1.702,00 €"
+              },
+              "datum": "01.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 70,
+              "weg": "Girokonto Lena → Gemeinschaftskonto"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 29647,
+                "negativ": false,
+                "text": "296,47 €"
+              },
+              "datum": "05.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 49,
+              "weg": "Gemeinschaftskonto → Kreditkarte"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 20000,
+                "negativ": false,
+                "text": "200,00 €"
+              },
+              "datum": "06.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 50,
+              "weg": "Gemeinschaftskonto → Bargeld"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "aufgabe_id": 14,
+              "betrag": {
+                "cent": 5000,
+                "negativ": false,
+                "text": "50,00 €"
+              },
+              "datum": "16.11.2026",
+              "geplant": false,
+              "regelmaessig": "monatlich · noch nicht geplant",
+              "umsatz_id": 89,
+              "weg": "Girokonto Lena → Tagesgeld"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 30000,
+                "negativ": false,
+                "text": "300,00 €"
+              },
+              "datum": "27.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 58,
+              "weg": "Gemeinschaftskonto → Tagesgeld"
+            }
+          ]
+        },
+        "vorheriger": "2026-10",
+        "zeilen": [
+          {
+            "betrag": {
+              "cent": -2990,
+              "negativ": true,
+              "text": "−29,90 €"
+            },
+            "datum": "26.11.",
+            "eingang": false,
+            "id": 57,
+            "kategorie": {
+              "art": "ohne",
+              "text": "ohne Kategorie"
+            },
+            "konto": "Gemeinschaftskonto",
+            "name": "Fitnessstudio Hafenkante",
+            "stufe": "nachgewiesen",
+            "zweck": "Lastschrift Mitgliedsbeitrag"
+          }
+        ]
+      },
+      "2026-11||||h=regel": {
+        "anzahl_text": "14 von 90 Buchungen, davon 1 vorgemerkt",
+        "ausgaben": {
+          "betrag": {
+            "cent": -353452,
+            "negativ": true,
+            "text": "−3.534,52 €"
+          },
+          "rechenweg": [
+            {
+              "betrag": {
+                "cent": -172000,
+                "negativ": true,
+                "text": "−1.720,00 €"
+              },
+              "text": "Wohnen"
+            },
+            {
+              "betrag": {
+                "cent": -9600,
+                "negativ": true,
+                "text": "−96,00 €"
+              },
+              "text": "Energie"
+            },
+            {
+              "betrag": {
+                "cent": -77717,
+                "negativ": true,
+                "text": "−777,17 €"
+              },
+              "text": "Lebensmittel"
+            },
+            {
+              "betrag": {
+                "cent": -20755,
+                "negativ": true,
+                "text": "−207,55 €"
+              },
+              "text": "Haushalt"
+            },
+            {
+              "betrag": {
+                "cent": -21861,
+                "negativ": true,
+                "text": "−218,61 €"
+              },
+              "text": "Mobilität"
+            },
+            {
+              "betrag": {
+                "cent": -4499,
+                "negativ": true,
+                "text": "−44,99 €"
+              },
+              "text": "Abos"
+            },
+            {
+              "betrag": {
+                "cent": -47020,
+                "negativ": true,
+                "text": "−470,20 €"
+              },
+              "text": "Kinder"
+            },
+            {
+              "betrag": {
+                "cent": -6240,
+                "negativ": true,
+                "text": "−62,40 €"
+              },
+              "text": "davon vorgemerkt (schon enthalten)"
+            }
+          ],
+          "schluessel": "ausgaben:2026-11-01:2026-11-30|herkunft=regel",
+          "titel": "Ausgaben vom 01.11.2026 bis 30.11.2026 · 14 Buchungen"
+        },
+        "einnahmen": {
+          "betrag": {
+            "cent": 0,
+            "negativ": false,
+            "text": "0,00 €"
+          },
+          "rechenweg": [],
+          "schluessel": "einnahmen:2026-11-01:2026-11-30|herkunft=regel",
+          "titel": "Einnahmen vom 01.11.2026 bis 30.11.2026 · 0 Buchungen"
+        },
+        "herkuenfte": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "von der KI",
+            "wert": "ki"
+          },
+          {
+            "text": "Händlerwissen",
+            "wert": "haendler"
+          },
+          {
+            "text": "Regel",
+            "wert": "regel"
+          },
+          {
+            "text": "von Hand",
+            "wert": "hand"
+          },
+          {
+            "text": "übernommen (Import)",
+            "wert": "uebernommen"
+          },
+          {
+            "text": "Vorschlag, unbestätigt",
+            "wert": "vorschlag"
+          },
+          {
+            "text": "ohne Kategorie",
+            "wert": "ohne"
+          }
+        ],
+        "herkunft_marken": {},
+        "hinweis": null,
+        "hinweis_umbuchungen": "Umbuchungen zwischen eigenen Konten zählen nicht mit.",
+        "kategorie_summen": [
+          {
+            "anzahl_text": "2 Buchungen",
+            "gewaehlt": false,
+            "kennzahl": {
+              "betrag": {
+                "cent": -172000,
+                "negativ": true,
+                "text": "−1.720,00 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": -124000,
+                    "negativ": true,
+                    "text": "−1.240,00 €"
+                  },
+                  "text": "Wohnen › Miete"
+                },
+                {
+                  "betrag": {
+                    "cent": -48000,
+                    "negativ": true,
+                    "text": "−480,00 €"
+                  },
+                  "text": "Wohnen › Reparatur"
+                }
+              ],
+              "schluessel": "kategorie:wohnen:2026-11-01:2026-11-30|herkunft=regel",
+              "titel": "Wohnen"
+            },
+            "name": "Wohnen",
+            "wert": "6"
+          },
+          {
+            "anzahl_text": "1 Buchung",
+            "gewaehlt": false,
+            "kennzahl": {
+              "betrag": {
+                "cent": -9600,
+                "negativ": true,
+                "text": "−96,00 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": -9600,
+                    "negativ": true,
+                    "text": "−96,00 €"
+                  },
+                  "text": "Energie › Strom"
+                }
+              ],
+              "schluessel": "kategorie:energie:2026-11-01:2026-11-30|herkunft=regel",
+              "titel": "Energie"
+            },
+            "name": "Energie",
+            "wert": "7"
+          },
+          {
+            "anzahl_text": "4 Buchungen",
+            "gewaehlt": false,
+            "kennzahl": {
+              "betrag": {
+                "cent": -77717,
+                "negativ": true,
+                "text": "−777,17 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": -77717,
+                    "negativ": true,
+                    "text": "−777,17 €"
+                  },
+                  "text": "Lebensmittel › Supermarkt"
+                }
+              ],
+              "schluessel": "kategorie:lebensmittel:2026-11-01:2026-11-30|herkunft=regel",
+              "titel": "Lebensmittel"
+            },
+            "name": "Lebensmittel",
+            "wert": "8"
+          },
+          {
+            "anzahl_text": "2 Buchungen",
+            "gewaehlt": false,
+            "kennzahl": {
+              "betrag": {
+                "cent": -20755,
+                "negativ": true,
+                "text": "−207,55 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": -20755,
+                    "negativ": true,
+                    "text": "−207,55 €"
+                  },
+                  "text": "Haushalt › Drogerie"
+                }
+              ],
+              "schluessel": "kategorie:haushalt:2026-11-01:2026-11-30|herkunft=regel",
+              "titel": "Haushalt"
+            },
+            "name": "Haushalt",
+            "wert": "9"
+          },
+          {
+            "anzahl_text": "3 Buchungen",
+            "gewaehlt": false,
+            "kennzahl": {
+              "betrag": {
+                "cent": -21861,
+                "negativ": true,
+                "text": "−218,61 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": -21861,
+                    "negativ": true,
+                    "text": "−218,61 €"
+                  },
+                  "text": "Mobilität › Tanken"
+                },
+                {
+                  "betrag": {
+                    "cent": -6240,
+                    "negativ": true,
+                    "text": "−62,40 €"
+                  },
+                  "text": "davon vorgemerkt (schon enthalten)"
+                }
+              ],
+              "schluessel": "kategorie:mobilitaet:2026-11-01:2026-11-30|herkunft=regel",
+              "titel": "Mobilität"
+            },
+            "name": "Mobilität",
+            "wert": "10"
+          },
+          {
+            "anzahl_text": "1 Buchung",
+            "gewaehlt": false,
+            "kennzahl": {
+              "betrag": {
+                "cent": -4499,
+                "negativ": true,
+                "text": "−44,99 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": -4499,
+                    "negativ": true,
+                    "text": "−44,99 €"
+                  },
+                  "text": "Abos › Telefon"
+                }
+              ],
+              "schluessel": "kategorie:abos:2026-11-01:2026-11-30|herkunft=regel",
+              "titel": "Abos"
+            },
+            "name": "Abos",
+            "wert": "13"
+          },
+          {
+            "anzahl_text": "1 Buchung",
+            "gewaehlt": false,
+            "kennzahl": {
+              "betrag": {
+                "cent": -47020,
+                "negativ": true,
+                "text": "−470,20 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": -47020,
+                    "negativ": true,
+                    "text": "−470,20 €"
+                  },
+                  "text": "Kinder › Kita und Schule"
+                }
+              ],
+              "schluessel": "kategorie:kinder:2026-11-01:2026-11-30|herkunft=regel",
+              "titel": "Kinder"
+            },
+            "name": "Kinder",
+            "wert": "14"
+          }
+        ],
+        "konten": [
+          {
+            "text": "Alle Konten",
+            "wert": ""
+          },
+          {
+            "text": "Gemeinschaftskonto",
+            "wert": "1"
+          },
+          {
+            "text": "Girokonto Tom",
+            "wert": "2"
+          },
+          {
+            "text": "Girokonto Lena",
+            "wert": "3"
+          },
+          {
+            "text": "Tagesgeld",
+            "wert": "4"
+          },
+          {
+            "text": "Kreditkarte",
+            "wert": "5"
+          },
+          {
+            "text": "Bargeld",
+            "wert": "6"
+          }
+        ],
+        "leer_text": "Keine Buchungen für diese Filter.",
+        "monat": "2026-11",
+        "monat_text": "November 2026",
+        "monate": [
+          {
+            "text": "November 2026",
+            "wert": "2026-11"
+          },
+          {
+            "text": "Oktober 2026",
+            "wert": "2026-10"
+          }
+        ],
+        "naechster": "2026-12",
+        "personen": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "Tom",
+            "wert": "person:1"
+          },
+          {
+            "text": "Lena",
+            "wert": "person:2"
+          },
+          {
+            "text": "gemeinsam",
+            "wert": "gemeinsam"
+          }
+        ],
+        "seite": 1,
+        "seiten": 1,
+        "seiten_text": "Seite 1 von 1",
+        "summen_titel": "Je Kategorie · November 2026",
+        "umbuchungen": {
+          "hinweis": "Umbuchungen zwischen eigenen Konten – auch zu eigenen Konten außerhalb des Programms – zählen weder als Einnahme noch als Ausgabe. Regelmäßig heißt: im Plan oder mehrmals im gleichen Abstand mit ähnlichem Betrag.",
+          "text": "6 Umbuchungen erkannt, davon 6 regelmäßig",
+          "zeilen": [
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 180000,
+                "negativ": false,
+                "text": "1.800,00 €"
+              },
+              "datum": "01.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 61,
+              "weg": "Girokonto Tom → Gemeinschaftskonto"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 170200,
+                "negativ": false,
+                "text": "1.702,00 €"
+              },
+              "datum": "01.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 70,
+              "weg": "Girokonto Lena → Gemeinschaftskonto"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 29647,
+                "negativ": false,
+                "text": "296,47 €"
+              },
+              "datum": "05.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 49,
+              "weg": "Gemeinschaftskonto → Kreditkarte"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 20000,
+                "negativ": false,
+                "text": "200,00 €"
+              },
+              "datum": "06.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 50,
+              "weg": "Gemeinschaftskonto → Bargeld"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "aufgabe_id": 14,
+              "betrag": {
+                "cent": 5000,
+                "negativ": false,
+                "text": "50,00 €"
+              },
+              "datum": "16.11.2026",
+              "geplant": false,
+              "regelmaessig": "monatlich · noch nicht geplant",
+              "umsatz_id": 89,
+              "weg": "Girokonto Lena → Tagesgeld"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 30000,
+                "negativ": false,
+                "text": "300,00 €"
+              },
+              "datum": "27.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 58,
+              "weg": "Gemeinschaftskonto → Tagesgeld"
+            }
+          ]
+        },
+        "vorheriger": "2026-10",
+        "zeilen": [
+          {
+            "betrag": {
+              "cent": -6240,
+              "negativ": true,
+              "text": "−62,40 €"
+            },
+            "datum": "29.11.",
+            "eingang": false,
+            "id": 74,
+            "kategorie": {
+              "art": "normal",
+              "text": "Mobilität › Tanken"
+            },
+            "konto": "Girokonto Lena",
+            "name": "Tankstelle Nord",
+            "stufe": "vorgemerkt",
+            "zweck": "Kartenzahlung"
+          },
+          {
+            "betrag": {
+              "cent": -5412,
+              "negativ": true,
+              "text": "−54,12 €"
+            },
+            "datum": "28.11.",
+            "eingang": false,
+            "id": 59,
+            "kategorie": {
+              "art": "normal",
+              "text": "Lebensmittel › Supermarkt"
+            },
+            "konto": "Gemeinschaftskonto",
+            "name": "REWE Markt",
+            "stufe": "gebucht",
+            "zweck": "Kartenzahlung"
+          },
+          {
+            "betrag": {
+              "cent": -4499,
+              "negativ": true,
+              "text": "−44,99 €"
+            },
+            "datum": "25.11.",
+            "eingang": false,
+            "id": 68,
+            "kategorie": {
+              "art": "normal",
+              "text": "Abos › Telefon"
+            },
+            "konto": "Girokonto Tom",
+            "name": "Mobilfunk Anbieter",
+            "stufe": "nachgewiesen",
+            "zweck": "Rechnung 11/2026"
+          },
+          {
+            "betrag": {
+              "cent": -48000,
+              "negativ": true,
+              "text": "−480,00 €"
+            },
+            "datum": "24.11.",
+            "eingang": false,
+            "id": 56,
+            "kategorie": {
+              "art": "normal",
+              "text": "Wohnen › Reparatur"
+            },
+            "konto": "Gemeinschaftskonto",
+            "name": "Elektro Brandt GmbH",
+            "stufe": "nachgewiesen",
+            "zweck": "RE 2026-1142 KD 5531"
+          },
+          {
+            "betrag": {
+              "cent": -7491,
+              "negativ": true,
+              "text": "−74,91 €"
+            },
+            "datum": "23.11.",
+            "eingang": false,
+            "id": 67,
+            "kategorie": {
+              "art": "normal",
+              "text": "Mobilität › Tanken"
+            },
+            "konto": "Girokonto Tom",
+            "name": "Tankstelle Nord",
+            "stufe": "nachgewiesen",
+            "zweck": "Kartenzahlung"
+          },
+          {
+            "betrag": {
+              "cent": -9600,
+              "negativ": true,
+              "text": "−96,00 €"
+            },
+            "datum": "21.11.",
+            "eingang": false,
+            "id": 54,
+            "kategorie": {
+              "art": "normal",
+              "text": "Energie › Strom"
+            },
+            "konto": "Gemeinschaftskonto",
+            "name": "Stadtwerke",
+            "stufe": "nachgewiesen",
+            "zweck": "Abschlag Strom 11/2026"
+          },
+          {
+            "betrag": {
+              "cent": -26140,
+              "negativ": true,
+              "text": "−261,40 €"
+            },
+            "datum": "18.11.",
+            "eingang": false,
+            "id": 53,
+            "kategorie": {
+              "art": "normal",
+              "text": "Lebensmittel › Supermarkt"
+            },
+            "konto": "Gemeinschaftskonto",
+            "name": "REWE Markt",
+            "stufe": "nachgewiesen",
+            "zweck": "Kartenzahlung"
+          },
+          {
+            "betrag": {
+              "cent": -12700,
+              "negativ": true,
+              "text": "−127,00 €"
+            },
+            "datum": "13.11.",
+            "eingang": false,
+            "id": 52,
+            "kategorie": {
+              "art": "normal",
+              "text": "Haushalt › Drogerie"
+            },
+            "konto": "Gemeinschaftskonto",
+            "name": "Drogerie Beispiel",
+            "stufe": "nachgewiesen",
+            "zweck": "Kartenzahlung"
+          },
+          {
+            "betrag": {
+              "cent": -8055,
+              "negativ": true,
+              "text": "−80,55 €"
+            },
+            "datum": "12.11.",
+            "eingang": false,
+            "id": 71,
+            "kategorie": {
+              "art": "normal",
+              "text": "Haushalt › Drogerie"
+            },
+            "konto": "Girokonto Lena",
+            "name": "Drogerie Beispiel",
+            "stufe": "gebucht",
+            "zweck": "Kartenzahlung"
+          },
+          {
+            "betrag": {
+              "cent": -21310,
+              "negativ": true,
+              "text": "−213,10 €"
+            },
+            "datum": "11.11.",
+            "eingang": false,
+            "id": 51,
+            "kategorie": {
+              "art": "normal",
+              "text": "Lebensmittel › Supermarkt"
+            },
+            "konto": "Gemeinschaftskonto",
+            "name": "REWE Markt",
+            "stufe": "nachgewiesen",
+            "zweck": "Kartenzahlung"
+          },
+          {
+            "betrag": {
+              "cent": -8130,
+              "negativ": true,
+              "text": "−81,30 €"
+            },
+            "datum": "09.11.",
+            "eingang": false,
+            "id": 64,
+            "kategorie": {
+              "art": "normal",
+              "text": "Mobilität › Tanken"
+            },
+            "konto": "Girokonto Tom",
+            "name": "Tankstelle Nord",
+            "stufe": "nachgewiesen",
+            "zweck": "Kartenzahlung"
+          },
+          {
+            "betrag": {
+              "cent": -24855,
+              "negativ": true,
+              "text": "−248,55 €"
+            },
+            "datum": "04.11.",
+            "eingang": false,
+            "id": 48,
+            "kategorie": {
+              "art": "normal",
+              "text": "Lebensmittel › Supermarkt"
+            },
+            "konto": "Gemeinschaftskonto",
+            "name": "REWE Markt",
+            "stufe": "nachgewiesen",
+            "zweck": "Kartenzahlung"
+          },
+          {
+            "betrag": {
+              "cent": -47020,
+              "negativ": true,
+              "text": "−470,20 €"
+            },
+            "datum": "02.11.",
+            "eingang": false,
+            "id": 63,
+            "kategorie": {
+              "art": "normal",
+              "text": "Kinder › Kita und Schule"
+            },
+            "konto": "Girokonto Tom",
+            "name": "Kita Sonnenschein",
+            "stufe": "nachgewiesen",
+            "zweck": "Beitrag 11/2026"
+          },
+          {
+            "betrag": {
+              "cent": -124000,
+              "negativ": true,
+              "text": "−1.240,00 €"
+            },
+            "datum": "01.11.",
+            "eingang": false,
+            "id": 46,
+            "kategorie": {
+              "art": "normal",
+              "text": "Wohnen › Miete"
+            },
+            "konto": "Gemeinschaftskonto",
+            "name": "Hausverwaltung Beispiel",
+            "stufe": "nachgewiesen",
+            "zweck": "Miete 11/2026"
+          }
+        ]
+      },
+      "2026-11||||h=uebernommen": {
+        "anzahl_text": "11 von 90 Buchungen",
+        "ausgaben": {
+          "betrag": {
+            "cent": -98720,
+            "negativ": true,
+            "text": "−987,20 €"
+          },
+          "rechenweg": [
+            {
+              "betrag": {
+                "cent": -16120,
+                "negativ": true,
+                "text": "−161,20 €"
+              },
+              "text": "Lebensmittel"
+            },
+            {
+              "betrag": {
+                "cent": -28900,
+                "negativ": true,
+                "text": "−289,00 €"
+              },
+              "text": "Kredite und Raten"
+            },
+            {
+              "betrag": {
+                "cent": -6100,
+                "negativ": true,
+                "text": "−61,00 €"
+              },
+              "text": "Kinder"
+            },
+            {
+              "betrag": {
+                "cent": -14600,
+                "negativ": true,
+                "text": "−146,00 €"
+              },
+              "text": "Freizeit"
+            },
+            {
+              "betrag": {
+                "cent": -33000,
+                "negativ": true,
+                "text": "−330,00 €"
+              },
+              "text": "Sonstiges"
+            }
+          ],
+          "schluessel": "ausgaben:2026-11-01:2026-11-30|herkunft=uebernommen",
+          "titel": "Ausgaben vom 01.11.2026 bis 30.11.2026 · 10 Buchungen"
+        },
+        "einnahmen": {
+          "betrag": {
+            "cent": 189000,
+            "negativ": false,
+            "text": "1.890,00 €"
+          },
+          "rechenweg": [
+            {
+              "betrag": {
+                "cent": 189000,
+                "negativ": false,
+                "text": "1.890,00 €"
+              },
+              "text": "Gehalt"
+            }
+          ],
+          "schluessel": "einnahmen:2026-11-01:2026-11-30|herkunft=uebernommen",
+          "titel": "Einnahmen vom 01.11.2026 bis 30.11.2026 · 1 Buchungen"
+        },
+        "herkuenfte": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "von der KI",
+            "wert": "ki"
+          },
+          {
+            "text": "Händlerwissen",
+            "wert": "haendler"
+          },
+          {
+            "text": "Regel",
+            "wert": "regel"
+          },
+          {
+            "text": "von Hand",
+            "wert": "hand"
+          },
+          {
+            "text": "übernommen (Import)",
+            "wert": "uebernommen"
+          },
+          {
+            "text": "Vorschlag, unbestätigt",
+            "wert": "vorschlag"
+          },
+          {
+            "text": "ohne Kategorie",
+            "wert": "ohne"
+          }
+        ],
+        "herkunft_marken": {},
+        "hinweis": null,
+        "hinweis_umbuchungen": "Umbuchungen zwischen eigenen Konten zählen nicht mit.",
+        "kategorie_summen": [
+          {
+            "anzahl_text": "1 Buchung",
+            "gewaehlt": false,
+            "kennzahl": {
+              "betrag": {
+                "cent": 189000,
+                "negativ": false,
+                "text": "1.890,00 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 189000,
+                    "negativ": false,
+                    "text": "1.890,00 €"
+                  },
+                  "text": "Gehalt (ohne Unterkategorie)"
+                }
+              ],
+              "schluessel": "kategorie:gehalt:2026-11-01:2026-11-30|herkunft=uebernommen",
+              "titel": "Gehalt"
+            },
+            "name": "Gehalt",
+            "wert": "1"
+          },
+          {
+            "anzahl_text": "5 Buchungen",
+            "gewaehlt": false,
+            "kennzahl": {
+              "betrag": {
+                "cent": -16120,
+                "negativ": true,
+                "text": "−161,20 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": -16120,
+                    "negativ": true,
+                    "text": "−161,20 €"
+                  },
+                  "text": "Lebensmittel (ohne Unterkategorie)"
+                }
+              ],
+              "schluessel": "kategorie:lebensmittel:2026-11-01:2026-11-30|herkunft=uebernommen",
+              "titel": "Lebensmittel"
+            },
+            "name": "Lebensmittel",
+            "wert": "8"
+          },
+          {
+            "anzahl_text": "1 Buchung",
+            "gewaehlt": false,
+            "kennzahl": {
+              "betrag": {
+                "cent": -28900,
+                "negativ": true,
+                "text": "−289,00 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": -28900,
+                    "negativ": true,
+                    "text": "−289,00 €"
+                  },
+                  "text": "Kredite und Raten (ohne Unterkategorie)"
+                }
+              ],
+              "schluessel": "kategorie:kredite:2026-11-01:2026-11-30|herkunft=uebernommen",
+              "titel": "Kredite und Raten"
+            },
+            "name": "Kredite und Raten",
+            "wert": "12"
+          },
+          {
+            "anzahl_text": "1 Buchung",
+            "gewaehlt": false,
+            "kennzahl": {
+              "betrag": {
+                "cent": -6100,
+                "negativ": true,
+                "text": "−61,00 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": -6100,
+                    "negativ": true,
+                    "text": "−61,00 €"
+                  },
+                  "text": "Kinder (ohne Unterkategorie)"
+                }
+              ],
+              "schluessel": "kategorie:kinder:2026-11-01:2026-11-30|herkunft=uebernommen",
+              "titel": "Kinder"
+            },
+            "name": "Kinder",
+            "wert": "14"
+          },
+          {
+            "anzahl_text": "2 Buchungen",
+            "gewaehlt": false,
+            "kennzahl": {
+              "betrag": {
+                "cent": -14600,
+                "negativ": true,
+                "text": "−146,00 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": -14600,
+                    "negativ": true,
+                    "text": "−146,00 €"
+                  },
+                  "text": "Freizeit (ohne Unterkategorie)"
+                }
+              ],
+              "schluessel": "kategorie:freizeit:2026-11-01:2026-11-30|herkunft=uebernommen",
+              "titel": "Freizeit"
+            },
+            "name": "Freizeit",
+            "wert": "16"
+          },
+          {
+            "anzahl_text": "1 Buchung",
+            "gewaehlt": false,
+            "kennzahl": {
+              "betrag": {
+                "cent": -33000,
+                "negativ": true,
+                "text": "−330,00 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": -33000,
+                    "negativ": true,
+                    "text": "−330,00 €"
+                  },
+                  "text": "Sonstiges › Geschenke"
+                }
+              ],
+              "schluessel": "kategorie:sonstiges:2026-11-01:2026-11-30|herkunft=uebernommen",
+              "titel": "Sonstiges"
+            },
+            "name": "Sonstiges",
+            "wert": "19"
+          }
+        ],
+        "konten": [
+          {
+            "text": "Alle Konten",
+            "wert": ""
+          },
+          {
+            "text": "Gemeinschaftskonto",
+            "wert": "1"
+          },
+          {
+            "text": "Girokonto Tom",
+            "wert": "2"
+          },
+          {
+            "text": "Girokonto Lena",
+            "wert": "3"
+          },
+          {
+            "text": "Tagesgeld",
+            "wert": "4"
+          },
+          {
+            "text": "Kreditkarte",
+            "wert": "5"
+          },
+          {
+            "text": "Bargeld",
+            "wert": "6"
+          }
+        ],
+        "leer_text": "Keine Buchungen für diese Filter.",
+        "monat": "2026-11",
+        "monat_text": "November 2026",
+        "monate": [
+          {
+            "text": "November 2026",
+            "wert": "2026-11"
+          },
+          {
+            "text": "Oktober 2026",
+            "wert": "2026-10"
+          }
+        ],
+        "naechster": "2026-12",
+        "personen": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "Tom",
+            "wert": "person:1"
+          },
+          {
+            "text": "Lena",
+            "wert": "person:2"
+          },
+          {
+            "text": "gemeinsam",
+            "wert": "gemeinsam"
+          }
+        ],
+        "seite": 1,
+        "seiten": 1,
+        "seiten_text": "Seite 1 von 1",
+        "summen_titel": "Je Kategorie · November 2026",
+        "umbuchungen": {
+          "hinweis": "Umbuchungen zwischen eigenen Konten – auch zu eigenen Konten außerhalb des Programms – zählen weder als Einnahme noch als Ausgabe. Regelmäßig heißt: im Plan oder mehrmals im gleichen Abstand mit ähnlichem Betrag.",
+          "text": "6 Umbuchungen erkannt, davon 6 regelmäßig",
+          "zeilen": [
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 180000,
+                "negativ": false,
+                "text": "1.800,00 €"
+              },
+              "datum": "01.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 61,
+              "weg": "Girokonto Tom → Gemeinschaftskonto"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 170200,
+                "negativ": false,
+                "text": "1.702,00 €"
+              },
+              "datum": "01.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 70,
+              "weg": "Girokonto Lena → Gemeinschaftskonto"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 29647,
+                "negativ": false,
+                "text": "296,47 €"
+              },
+              "datum": "05.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 49,
+              "weg": "Gemeinschaftskonto → Kreditkarte"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 20000,
+                "negativ": false,
+                "text": "200,00 €"
+              },
+              "datum": "06.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 50,
+              "weg": "Gemeinschaftskonto → Bargeld"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "aufgabe_id": 14,
+              "betrag": {
+                "cent": 5000,
+                "negativ": false,
+                "text": "50,00 €"
+              },
+              "datum": "16.11.2026",
+              "geplant": false,
+              "regelmaessig": "monatlich · noch nicht geplant",
+              "umsatz_id": 89,
+              "weg": "Girokonto Lena → Tagesgeld"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 30000,
+                "negativ": false,
+                "text": "300,00 €"
+              },
+              "datum": "27.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 58,
+              "weg": "Gemeinschaftskonto → Tagesgeld"
+            }
+          ]
+        },
+        "vorheriger": "2026-10",
+        "zeilen": [
+          {
+            "betrag": {
+              "cent": -6100,
+              "negativ": true,
+              "text": "−61,00 €"
+            },
+            "datum": "28.11.",
+            "eingang": false,
+            "id": 86,
+            "kategorie": {
+              "art": "normal",
+              "text": "Kinder"
+            },
+            "konto": "Bargeld",
+            "name": "Kinderflohmarkt",
+            "stufe": "gebucht",
+            "zweck": "bar"
+          },
+          {
+            "betrag": {
+              "cent": -640,
+              "negativ": true,
+              "text": "−6,40 €"
+            },
+            "datum": "24.11.",
+            "eingang": false,
+            "id": 85,
+            "kategorie": {
+              "art": "normal",
+              "text": "Lebensmittel"
+            },
+            "konto": "Bargeld",
+            "name": "Bäckerei Krume",
+            "stufe": "gebucht",
+            "zweck": "bar"
+          },
+          {
+            "betrag": {
+              "cent": -4860,
+              "negativ": true,
+              "text": "−48,60 €"
+            },
+            "datum": "21.11.",
+            "eingang": false,
+            "id": 84,
+            "kategorie": {
+              "art": "normal",
+              "text": "Lebensmittel"
+            },
+            "konto": "Bargeld",
+            "name": "Wochenmarkt",
+            "stufe": "gebucht",
+            "zweck": "bar"
+          },
+          {
+            "betrag": {
+              "cent": -33000,
+              "negativ": true,
+              "text": "−330,00 €"
+            },
+            "datum": "20.11.",
+            "eingang": false,
+            "id": 66,
+            "kategorie": {
+              "art": "normal",
+              "text": "Sonstiges › Geschenke"
+            },
+            "konto": "Girokonto Tom",
+            "name": "Spielwaren Beispiel",
+            "stufe": "nachgewiesen",
+            "zweck": "Geschenk"
+          },
+          {
+            "betrag": {
+              "cent": -10000,
+              "negativ": true,
+              "text": "−100,00 €"
+            },
+            "datum": "15.11.",
+            "eingang": false,
+            "id": 78,
+            "kategorie": {
+              "art": "normal",
+              "text": "Freizeit"
+            },
+            "konto": "Kreditkarte",
+            "name": "Restaurant Am Markt",
+            "stufe": "nachgewiesen",
+            "zweck": "Kartenzahlung"
+          },
+          {
+            "betrag": {
+              "cent": 189000,
+              "negativ": false,
+              "text": "+1.890,00 €"
+            },
+            "datum": "15.11.",
+            "eingang": true,
+            "id": 72,
+            "kategorie": {
+              "art": "normal",
+              "text": "Gehalt"
+            },
+            "konto": "Girokonto Lena",
+            "name": "Beispiel AG",
+            "stufe": "gebucht",
+            "zweck": "Gehalt 11/2026"
+          },
+          {
+            "betrag": {
+              "cent": -4930,
+              "negativ": true,
+              "text": "−49,30 €"
+            },
+            "datum": "14.11.",
+            "eingang": false,
+            "id": 83,
+            "kategorie": {
+              "art": "normal",
+              "text": "Lebensmittel"
+            },
+            "konto": "Bargeld",
+            "name": "Wochenmarkt",
+            "stufe": "gebucht",
+            "zweck": "bar"
+          },
+          {
+            "betrag": {
+              "cent": -4600,
+              "negativ": true,
+              "text": "−46,00 €"
+            },
+            "datum": "14.11.",
+            "eingang": false,
+            "id": 65,
+            "kategorie": {
+              "art": "normal",
+              "text": "Freizeit"
+            },
+            "konto": "Girokonto Tom",
+            "name": "Kino und Essen",
+            "stufe": "nachgewiesen",
+            "zweck": "Kartenzahlung"
+          },
+          {
+            "betrag": {
+              "cent": -5100,
+              "negativ": true,
+              "text": "−51,00 €"
+            },
+            "datum": "07.11.",
+            "eingang": false,
+            "id": 82,
+            "kategorie": {
+              "art": "normal",
+              "text": "Lebensmittel"
+            },
+            "konto": "Bargeld",
+            "name": "Wochenmarkt",
+            "stufe": "gebucht",
+            "zweck": "bar"
+          },
+          {
+            "betrag": {
+              "cent": -590,
+              "negativ": true,
+              "text": "−5,90 €"
+            },
+            "datum": "03.11.",
+            "eingang": false,
+            "id": 80,
+            "kategorie": {
+              "art": "normal",
+              "text": "Lebensmittel"
+            },
+            "konto": "Bargeld",
+            "name": "Bäckerei Krume",
+            "stufe": "gebucht",
+            "zweck": "bar"
+          },
+          {
+            "betrag": {
+              "cent": -28900,
+              "negativ": true,
+              "text": "−289,00 €"
+            },
+            "datum": "01.11.",
+            "eingang": false,
+            "id": 62,
+            "kategorie": {
+              "art": "normal",
+              "text": "Kredite und Raten"
+            },
+            "konto": "Girokonto Tom",
+            "name": "Autobank Muster",
+            "stufe": "nachgewiesen",
+            "zweck": "Kreditrate 11/2026"
+          }
+        ]
+      },
+      "2026-11||||h=vorschlag": {
+        "anzahl_text": "1 von 90 Buchungen, davon 1 vorgemerkt",
+        "ausgaben": {
+          "betrag": {
+            "cent": -480,
+            "negativ": true,
+            "text": "−4,80 €"
+          },
+          "rechenweg": [
+            {
+              "betrag": {
+                "cent": -480,
+                "negativ": true,
+                "text": "−4,80 €"
+              },
+              "text": "Lebensmittel"
+            },
+            {
+              "betrag": {
+                "cent": -480,
+                "negativ": true,
+                "text": "−4,80 €"
+              },
+              "text": "davon vorgemerkt (schon enthalten)"
+            }
+          ],
+          "schluessel": "ausgaben:2026-11-01:2026-11-30|herkunft=vorschlag",
+          "titel": "Ausgaben vom 01.11.2026 bis 30.11.2026 · 1 Buchungen"
+        },
+        "einnahmen": {
+          "betrag": {
+            "cent": 0,
+            "negativ": false,
+            "text": "0,00 €"
+          },
+          "rechenweg": [],
+          "schluessel": "einnahmen:2026-11-01:2026-11-30|herkunft=vorschlag",
+          "titel": "Einnahmen vom 01.11.2026 bis 30.11.2026 · 0 Buchungen"
+        },
+        "herkuenfte": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "von der KI",
+            "wert": "ki"
+          },
+          {
+            "text": "Händlerwissen",
+            "wert": "haendler"
+          },
+          {
+            "text": "Regel",
+            "wert": "regel"
+          },
+          {
+            "text": "von Hand",
+            "wert": "hand"
+          },
+          {
+            "text": "übernommen (Import)",
+            "wert": "uebernommen"
+          },
+          {
+            "text": "Vorschlag, unbestätigt",
+            "wert": "vorschlag"
+          },
+          {
+            "text": "ohne Kategorie",
+            "wert": "ohne"
+          }
+        ],
+        "herkunft_marken": {},
+        "hinweis": null,
+        "hinweis_umbuchungen": "Umbuchungen zwischen eigenen Konten zählen nicht mit.",
+        "kategorie_summen": [
+          {
+            "anzahl_text": "1 Buchung",
+            "gewaehlt": false,
+            "kennzahl": {
+              "betrag": {
+                "cent": -480,
+                "negativ": true,
+                "text": "−4,80 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": -480,
+                    "negativ": true,
+                    "text": "−4,80 €"
+                  },
+                  "text": "Lebensmittel (ohne Unterkategorie)"
+                },
+                {
+                  "betrag": {
+                    "cent": -480,
+                    "negativ": true,
+                    "text": "−4,80 €"
+                  },
+                  "text": "davon vorgemerkt (schon enthalten)"
+                }
+              ],
+              "schluessel": "kategorie:lebensmittel:2026-11-01:2026-11-30|herkunft=vorschlag",
+              "titel": "Lebensmittel"
+            },
+            "name": "Lebensmittel",
+            "wert": "8"
+          }
+        ],
+        "konten": [
+          {
+            "text": "Alle Konten",
+            "wert": ""
+          },
+          {
+            "text": "Gemeinschaftskonto",
+            "wert": "1"
+          },
+          {
+            "text": "Girokonto Tom",
+            "wert": "2"
+          },
+          {
+            "text": "Girokonto Lena",
+            "wert": "3"
+          },
+          {
+            "text": "Tagesgeld",
+            "wert": "4"
+          },
+          {
+            "text": "Kreditkarte",
+            "wert": "5"
+          },
+          {
+            "text": "Bargeld",
+            "wert": "6"
+          }
+        ],
+        "leer_text": "Keine Buchungen für diese Filter.",
+        "monat": "2026-11",
+        "monat_text": "November 2026",
+        "monate": [
+          {
+            "text": "November 2026",
+            "wert": "2026-11"
+          },
+          {
+            "text": "Oktober 2026",
+            "wert": "2026-10"
+          }
+        ],
+        "naechster": "2026-12",
+        "personen": [
+          {
+            "text": "Alle",
+            "wert": ""
+          },
+          {
+            "text": "Tom",
+            "wert": "person:1"
+          },
+          {
+            "text": "Lena",
+            "wert": "person:2"
+          },
+          {
+            "text": "gemeinsam",
+            "wert": "gemeinsam"
+          }
+        ],
+        "seite": 1,
+        "seiten": 1,
+        "seiten_text": "Seite 1 von 1",
+        "summen_titel": "Je Kategorie · November 2026",
+        "umbuchungen": {
+          "hinweis": "Umbuchungen zwischen eigenen Konten – auch zu eigenen Konten außerhalb des Programms – zählen weder als Einnahme noch als Ausgabe. Regelmäßig heißt: im Plan oder mehrmals im gleichen Abstand mit ähnlichem Betrag.",
+          "text": "6 Umbuchungen erkannt, davon 6 regelmäßig",
+          "zeilen": [
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 180000,
+                "negativ": false,
+                "text": "1.800,00 €"
+              },
+              "datum": "01.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 61,
+              "weg": "Girokonto Tom → Gemeinschaftskonto"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 170200,
+                "negativ": false,
+                "text": "1.702,00 €"
+              },
+              "datum": "01.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 70,
+              "weg": "Girokonto Lena → Gemeinschaftskonto"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 29647,
+                "negativ": false,
+                "text": "296,47 €"
+              },
+              "datum": "05.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 49,
+              "weg": "Gemeinschaftskonto → Kreditkarte"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 20000,
+                "negativ": false,
+                "text": "200,00 €"
+              },
+              "datum": "06.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 50,
+              "weg": "Gemeinschaftskonto → Bargeld"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "aufgabe_id": 14,
+              "betrag": {
+                "cent": 5000,
+                "negativ": false,
+                "text": "50,00 €"
+              },
+              "datum": "16.11.2026",
+              "geplant": false,
+              "regelmaessig": "monatlich · noch nicht geplant",
+              "umsatz_id": 89,
+              "weg": "Girokonto Lena → Tagesgeld"
+            },
+            {
+              "art": "beide Seiten verbunden",
+              "betrag": {
+                "cent": 30000,
+                "negativ": false,
+                "text": "300,00 €"
+              },
+              "datum": "27.11.2026",
+              "geplant": true,
+              "regelmaessig": "monatlich · geplant",
+              "umsatz_id": 58,
+              "weg": "Gemeinschaftskonto → Tagesgeld"
+            }
+          ]
+        },
+        "vorheriger": "2026-10",
+        "zeilen": [
+          {
+            "betrag": {
+              "cent": -480,
+              "negativ": true,
+              "text": "−4,80 €"
+            },
+            "datum": "30.11.",
+            "eingang": false,
+            "id": 60,
+            "kategorie": {
+              "art": "vorschlag",
+              "text": "Lebensmittel (Vorschlag)"
+            },
+            "konto": "Gemeinschaftskonto",
+            "name": "Bäckerei Krume",
+            "stufe": "vorgemerkt",
+            "zweck": "Kartenzahlung"
+          }
+        ]
       }
     },
     "details": {
       "1": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": 180000,
           "negativ": false,
@@ -121860,6 +125736,7 @@
       },
       "10": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -9130,
           "negativ": true,
@@ -121889,6 +125766,7 @@
       },
       "11": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -31277,
           "negativ": true,
@@ -121918,6 +125796,7 @@
       },
       "12": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -9600,
           "negativ": true,
@@ -121947,6 +125826,7 @@
       },
       "13": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": 51800,
           "negativ": false,
@@ -121976,6 +125856,7 @@
       },
       "14": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -24612,
           "negativ": true,
@@ -122005,6 +125886,7 @@
       },
       "15": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -30000,
           "negativ": true,
@@ -122037,6 +125919,7 @@
       },
       "16": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -4699,
           "negativ": true,
@@ -122066,6 +125949,7 @@
       },
       "17": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -180000,
           "negativ": true,
@@ -122098,6 +125982,7 @@
       },
       "18": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -28900,
           "negativ": true,
@@ -122127,6 +126012,7 @@
       },
       "19": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -47020,
           "negativ": true,
@@ -122156,6 +126042,7 @@
       },
       "2": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": 170200,
           "negativ": false,
@@ -122188,6 +126075,7 @@
       },
       "20": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -8496,
           "negativ": true,
@@ -122217,6 +126105,7 @@
       },
       "21": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -12000,
           "negativ": true,
@@ -122246,6 +126135,7 @@
       },
       "22": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -3999,
           "negativ": true,
@@ -122275,6 +126165,7 @@
       },
       "23": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -7600,
           "negativ": true,
@@ -122304,6 +126195,7 @@
       },
       "24": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": 315000,
           "negativ": false,
@@ -122333,6 +126225,7 @@
       },
       "25": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -16000,
           "negativ": true,
@@ -122362,6 +126255,7 @@
       },
       "26": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -170200,
           "negativ": true,
@@ -122394,6 +126288,7 @@
       },
       "27": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -6930,
           "negativ": true,
@@ -122423,6 +126318,7 @@
       },
       "28": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": 189000,
           "negativ": false,
@@ -122452,6 +126348,7 @@
       },
       "29": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -10000,
           "negativ": true,
@@ -122481,6 +126378,7 @@
       },
       "3": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -124000,
           "negativ": true,
@@ -122510,6 +126408,7 @@
       },
       "30": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": 20000,
           "negativ": false,
@@ -122539,6 +126438,7 @@
       },
       "31": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": 13500,
           "negativ": false,
@@ -122571,6 +126471,7 @@
       },
       "32": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": 30000,
           "negativ": false,
@@ -122603,6 +126504,7 @@
       },
       "33": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": 40218,
           "negativ": false,
@@ -122635,6 +126537,7 @@
       },
       "34": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -12000,
           "negativ": true,
@@ -122664,6 +126567,7 @@
       },
       "35": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -9647,
           "negativ": true,
@@ -122693,6 +126597,7 @@
       },
       "36": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -8000,
           "negativ": true,
@@ -122722,6 +126627,7 @@
       },
       "37": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -640,
           "negativ": true,
@@ -122751,6 +126657,7 @@
       },
       "38": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": 20000,
           "negativ": false,
@@ -122783,6 +126690,7 @@
       },
       "39": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -4590,
           "negativ": true,
@@ -122812,6 +126720,7 @@
       },
       "4": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -18640,
           "negativ": true,
@@ -122841,6 +126750,7 @@
       },
       "40": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -720,
           "negativ": true,
@@ -122870,6 +126780,7 @@
       },
       "41": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -1180,
           "negativ": true,
@@ -122899,6 +126810,7 @@
       },
       "42": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -5200,
           "negativ": true,
@@ -122928,6 +126840,7 @@
       },
       "43": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -8800,
           "negativ": true,
@@ -122957,6 +126870,7 @@
       },
       "44": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": 180000,
           "negativ": false,
@@ -122989,6 +126903,7 @@
       },
       "45": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": 170200,
           "negativ": false,
@@ -123021,6 +126936,7 @@
       },
       "46": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -124000,
           "negativ": true,
@@ -123050,16 +126966,22 @@
       },
       "47": {
         "aufgeteilt": false,
+        "bestaetigen_text": "Stimmt so",
         "betrag": {
           "cent": -18640,
           "negativ": true,
           "text": "−186,40 €"
         },
         "herkunft": "Herkunft: erfundene Beispieldaten",
+        "herkunft_marke": {
+          "art": "haendler",
+          "kurz": "Händler",
+          "text": "vom eingebauten Händlerwissen zugeordnet"
+        },
         "id": 47,
         "kandidaten": [],
         "kategorie": {
-          "notiz": "übernommen aus der Quelle („Versicherungen“)",
+          "notiz": "automatisch erkannt: Versicherung (eingebautes Händlerwissen)",
           "wert": "Versicherungen"
         },
         "kategorie_wahl": "11",
@@ -123079,6 +127001,7 @@
       },
       "48": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -24855,
           "negativ": true,
@@ -123108,6 +127031,7 @@
       },
       "49": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -29647,
           "negativ": true,
@@ -123140,6 +127064,7 @@
       },
       "5": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -23488,
           "negativ": true,
@@ -123169,6 +127094,7 @@
       },
       "50": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -20000,
           "negativ": true,
@@ -123201,6 +127127,7 @@
       },
       "51": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -21310,
           "negativ": true,
@@ -123230,6 +127157,7 @@
       },
       "52": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -12700,
           "negativ": true,
@@ -123259,6 +127187,7 @@
       },
       "53": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -26140,
           "negativ": true,
@@ -123288,6 +127217,7 @@
       },
       "54": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -9600,
           "negativ": true,
@@ -123317,16 +127247,22 @@
       },
       "55": {
         "aufgeteilt": false,
+        "bestaetigen_text": "Stimmt so",
         "betrag": {
           "cent": 51800,
           "negativ": false,
           "text": "+518,00 €"
         },
         "herkunft": "Herkunft: erfundene Beispieldaten",
+        "herkunft_marke": {
+          "art": "haendler",
+          "kurz": "Händler",
+          "text": "vom eingebauten Händlerwissen zugeordnet"
+        },
         "id": 55,
         "kandidaten": [],
         "kategorie": {
-          "notiz": "übernommen aus der Quelle („Kindergeld“)",
+          "notiz": "automatisch erkannt: Kindergeld (eingebautes Händlerwissen)",
           "wert": "Kindergeld"
         },
         "kategorie_wahl": "2",
@@ -123346,6 +127282,7 @@
       },
       "56": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -48000,
           "negativ": true,
@@ -123375,6 +127312,7 @@
       },
       "57": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -2990,
           "negativ": true,
@@ -123404,6 +127342,7 @@
       },
       "58": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -30000,
           "negativ": true,
@@ -123436,6 +127375,7 @@
       },
       "59": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -5412,
           "negativ": true,
@@ -123465,6 +127405,7 @@
       },
       "6": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -40218,
           "negativ": true,
@@ -123497,6 +127438,7 @@
       },
       "60": {
         "aufgeteilt": false,
+        "bestaetigen_text": "Übernehmen",
         "betrag": {
           "cent": -480,
           "negativ": true,
@@ -123526,6 +127468,7 @@
       },
       "61": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -180000,
           "negativ": true,
@@ -123558,6 +127501,7 @@
       },
       "62": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -28900,
           "negativ": true,
@@ -123587,6 +127531,7 @@
       },
       "63": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -47020,
           "negativ": true,
@@ -123616,6 +127561,7 @@
       },
       "64": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -8130,
           "negativ": true,
@@ -123645,6 +127591,7 @@
       },
       "65": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -4600,
           "negativ": true,
@@ -123674,6 +127621,7 @@
       },
       "66": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -33000,
           "negativ": true,
@@ -123703,6 +127651,7 @@
       },
       "67": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -7491,
           "negativ": true,
@@ -123732,6 +127681,7 @@
       },
       "68": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -4499,
           "negativ": true,
@@ -123761,16 +127711,22 @@
       },
       "69": {
         "aufgeteilt": false,
+        "bestaetigen_text": "Stimmt so",
         "betrag": {
           "cent": 315000,
           "negativ": false,
           "text": "+3.150,00 €"
         },
         "herkunft": "Herkunft: erfundene Beispieldaten",
+        "herkunft_marke": {
+          "art": "haendler",
+          "kurz": "Händler",
+          "text": "vom eingebauten Händlerwissen zugeordnet"
+        },
         "id": 69,
         "kandidaten": [],
         "kategorie": {
-          "notiz": "übernommen aus der Quelle („Gehalt“)",
+          "notiz": "automatisch erkannt: Lohn oder Gehalt (eingebautes Händlerwissen)",
           "wert": "Gehalt"
         },
         "kategorie_wahl": "1",
@@ -123790,6 +127746,7 @@
       },
       "7": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -13500,
           "negativ": true,
@@ -123822,6 +127779,7 @@
       },
       "70": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -170200,
           "negativ": true,
@@ -123854,6 +127812,7 @@
       },
       "71": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -8055,
           "negativ": true,
@@ -123883,6 +127842,7 @@
       },
       "72": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": 189000,
           "negativ": false,
@@ -123912,16 +127872,22 @@
       },
       "73": {
         "aufgeteilt": false,
+        "bestaetigen_text": "Stimmt so",
         "betrag": {
           "cent": -12000,
           "negativ": true,
           "text": "−120,00 €"
         },
         "herkunft": "Herkunft: erfundene Beispieldaten",
+        "herkunft_marke": {
+          "art": "ki",
+          "kurz": "KI",
+          "text": "von der KI zugeordnet"
+        },
         "id": 73,
         "kandidaten": [],
         "kategorie": {
-          "notiz": "übernommen aus der Quelle („Kinder“)",
+          "notiz": "von der KI zugeordnet",
           "wert": "Kinder"
         },
         "kategorie_wahl": "14",
@@ -123936,11 +127902,12 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "19.11.2026 · Girokonto Lena",
-        "von_der_ki": false,
+        "von_der_ki": true,
         "vorschlag": false
       },
       "74": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -6240,
           "negativ": true,
@@ -123970,6 +127937,7 @@
       },
       "75": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": 30000,
           "negativ": false,
@@ -124002,6 +127970,7 @@
       },
       "76": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": 29647,
           "negativ": false,
@@ -124034,16 +128003,22 @@
       },
       "77": {
         "aufgeteilt": false,
+        "bestaetigen_text": "Stimmt so",
         "betrag": {
           "cent": -17827,
           "negativ": true,
           "text": "−178,27 €"
         },
         "herkunft": "Herkunft: Kontoauszug Kreditkarte 20.10.–20.11.2026 · eingelesen am 21.11.2026",
+        "herkunft_marke": {
+          "art": "ki",
+          "kurz": "KI",
+          "text": "von der KI zugeordnet"
+        },
         "id": 77,
         "kandidaten": [],
         "kategorie": {
-          "notiz": "übernommen aus der Quelle („Haushalt“)",
+          "notiz": "von der KI zugeordnet",
           "wert": "Haushalt"
         },
         "kategorie_wahl": "9",
@@ -124058,11 +128033,12 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "08.11.2026 · Kreditkarte",
-        "von_der_ki": false,
+        "von_der_ki": true,
         "vorschlag": false
       },
       "78": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -10000,
           "negativ": true,
@@ -124092,16 +128068,22 @@
       },
       "79": {
         "aufgeteilt": false,
+        "bestaetigen_text": "Stimmt so",
         "betrag": {
           "cent": -3995,
           "negativ": true,
           "text": "−39,95 €"
         },
         "herkunft": "Herkunft: Kontoauszug Kreditkarte 20.10.–20.11.2026 · eingelesen am 21.11.2026",
+        "herkunft_marke": {
+          "art": "ki",
+          "kurz": "KI",
+          "text": "von der KI zugeordnet"
+        },
         "id": 79,
         "kandidaten": [],
         "kategorie": {
-          "notiz": "übernommen aus der Quelle („Haushalt“)",
+          "notiz": "von der KI zugeordnet",
           "wert": "Haushalt"
         },
         "kategorie_wahl": "9",
@@ -124116,11 +128098,12 @@
         "umbuchung": null,
         "umbuchung_moeglich": true,
         "unterzeile": "20.11.2026 · Kreditkarte",
-        "von_der_ki": false,
+        "von_der_ki": true,
         "vorschlag": false
       },
       "8": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -20000,
           "negativ": true,
@@ -124153,6 +128136,7 @@
       },
       "80": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -590,
           "negativ": true,
@@ -124182,6 +128166,7 @@
       },
       "81": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": 20000,
           "negativ": false,
@@ -124214,6 +128199,7 @@
       },
       "82": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -5100,
           "negativ": true,
@@ -124243,6 +128229,7 @@
       },
       "83": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -4930,
           "negativ": true,
@@ -124272,6 +128259,7 @@
       },
       "84": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -4860,
           "negativ": true,
@@ -124301,6 +128289,7 @@
       },
       "85": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -640,
           "negativ": true,
@@ -124330,6 +128319,7 @@
       },
       "86": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -6100,
           "negativ": true,
@@ -124359,6 +128349,7 @@
       },
       "87": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -5000,
           "negativ": true,
@@ -124391,6 +128382,7 @@
       },
       "88": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": 5000,
           "negativ": false,
@@ -124423,6 +128415,7 @@
       },
       "89": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -5000,
           "negativ": true,
@@ -124455,6 +128448,7 @@
       },
       "9": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": -28145,
           "negativ": true,
@@ -124484,6 +128478,7 @@
       },
       "90": {
         "aufgeteilt": false,
+        "bestaetigen_text": null,
         "betrag": {
           "cent": 5000,
           "negativ": false,
@@ -138484,8 +142479,9 @@
                 "abweichung": null,
                 "ausnahme": false,
                 "buchungen": 1,
-                "erledigt": true,
+                "erledigt": false,
                 "faellig": "01.",
+                "hinweis": "Ab Dezember 2026 am 28. („Haushaltsgeld Tom (nach Gehalt)“)",
                 "ist": {
                   "cent": 180000,
                   "negativ": false,
@@ -139563,6 +143559,7 @@
                 "buchungen": 0,
                 "erledigt": false,
                 "faellig": "28.",
+                "hinweis": "Bis November 2026 am 1. („Haushaltsgeld Tom“)",
                 "ist": null,
                 "konto": "Girokonto Tom → Gemeinschaftskonto",
                 "name": "Haushaltsgeld Tom (nach Gehalt)",
