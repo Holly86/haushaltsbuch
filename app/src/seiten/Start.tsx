@@ -72,7 +72,13 @@ export function Start({ ansicht, onKonto }: Eigenschaften) {
           </div>
           {ansicht.konten.length === 0 && <p className="karte__leer">Noch keine Konten angelegt.</p>}
           {ansicht.konten.map((konto) => (
-            <button key={konto.id} type="button" className="kontozeile" onClick={() => onKonto(konto.id)}>
+            <button
+              key={konto.id}
+              type="button"
+              className="kontozeile"
+              title={konto.erklaerung ?? undefined}
+              onClick={() => onKonto(konto.id)}
+            >
               <span className={`punkt punkt--${konto.zustand}`} aria-hidden="true" />
               <span className="kontozeile__text">
                 <span className="kontozeile__name">{konto.name}</span>

@@ -31038,6 +31038,7 @@
         "aktualitaet": "Nachweis bis 27.11.",
         "art": "Girokonto",
         "bank": "Sparkasse",
+        "erklaerung": null,
         "id": 1,
         "name": "Gemeinschaftskonto",
         "rechenweg": [
@@ -31079,6 +31080,7 @@
         "aktualitaet": "Nachweis bis 27.11.",
         "art": "Girokonto",
         "bank": "DKB",
+        "erklaerung": null,
         "id": 2,
         "name": "Girokonto Tom",
         "rechenweg": [
@@ -31112,6 +31114,7 @@
         "aktualitaet": "vorläufig · Nachweis bis 31.10.",
         "art": "Girokonto",
         "bank": "Commerzbank",
+        "erklaerung": "Kontoauszüge belegen den Stand bis 31.10.2026. Für die 30 Tage danach fehlt ein Nachweis. Umsätze aus dieser Zeit können noch fehlen. Abhilfe: den nächsten Kontoauszug einlesen (Eingang oder beobachteter Ordner); ein Export ergänzt die Umsätze, belegt den Stand aber nicht.",
         "id": 3,
         "name": "Girokonto Lena",
         "rechenweg": [
@@ -31153,6 +31156,7 @@
         "aktualitaet": "Nachweis bis 27.11.",
         "art": "Tagesgeld",
         "bank": "Openbank",
+        "erklaerung": null,
         "id": 4,
         "name": "Tagesgeld",
         "rechenweg": [
@@ -31186,6 +31190,7 @@
         "aktualitaet": "Nachweis bis 20.11.",
         "art": "Kreditkarte",
         "bank": "Consors Finanz",
+        "erklaerung": null,
         "id": 5,
         "name": "Kreditkarte",
         "rechenweg": [
@@ -31219,6 +31224,7 @@
         "aktualitaet": "von Hand geführt",
         "art": "Bargeld",
         "bank": "Kasse zu Hause",
+        "erklaerung": null,
         "id": 6,
         "name": "Bargeld",
         "rechenweg": [
@@ -31615,6 +31621,7 @@
             "aktualitaet": "Nachweis bis 27.11.",
             "art": "Girokonto",
             "bank": "Sparkasse",
+            "erklaerung": null,
             "id": 1,
             "name": "Gemeinschaftskonto",
             "rechenweg": [
@@ -31656,6 +31663,7 @@
             "aktualitaet": "Nachweis bis 27.11.",
             "art": "Girokonto",
             "bank": "DKB",
+            "erklaerung": null,
             "id": 2,
             "name": "Girokonto Tom",
             "rechenweg": [
@@ -31689,6 +31697,7 @@
             "aktualitaet": "vorläufig · Nachweis bis 31.10.",
             "art": "Girokonto",
             "bank": "Commerzbank",
+            "erklaerung": "Kontoauszüge belegen den Stand bis 31.10.2026. Für die 30 Tage danach fehlt ein Nachweis. Umsätze aus dieser Zeit können noch fehlen. Abhilfe: den nächsten Kontoauszug einlesen (Eingang oder beobachteter Ordner); ein Export ergänzt die Umsätze, belegt den Stand aber nicht.",
             "id": 3,
             "name": "Girokonto Lena",
             "rechenweg": [
@@ -31730,6 +31739,7 @@
             "aktualitaet": "Nachweis bis 27.11.",
             "art": "Tagesgeld",
             "bank": "Openbank",
+            "erklaerung": null,
             "id": 4,
             "name": "Tagesgeld",
             "rechenweg": [
@@ -31763,6 +31773,7 @@
             "aktualitaet": "Nachweis bis 20.11.",
             "art": "Kreditkarte",
             "bank": "Consors Finanz",
+            "erklaerung": null,
             "id": 5,
             "name": "Kreditkarte",
             "rechenweg": [
@@ -31796,6 +31807,7 @@
             "aktualitaet": "von Hand geführt",
             "art": "Bargeld",
             "bank": "Kasse zu Hause",
+            "erklaerung": null,
             "id": 6,
             "name": "Bargeld",
             "rechenweg": [
@@ -31829,6 +31841,7 @@
             "aktualitaet": "von Hand geführt",
             "art": "Girokonto",
             "bank": "Beispielbank",
+            "erklaerung": null,
             "id": 7,
             "name": "Reisekonto US-Dollar",
             "rechenweg": [
@@ -32208,6 +32221,7 @@
             "aktualitaet": "Nachweis bis 27.11.",
             "art": "Girokonto",
             "bank": "Sparkasse",
+            "erklaerung": null,
             "id": 1,
             "name": "Gemeinschaftskonto",
             "rechenweg": [
@@ -32249,6 +32263,7 @@
             "aktualitaet": "Nachweis bis 27.11.",
             "art": "Girokonto",
             "bank": "DKB",
+            "erklaerung": null,
             "id": 2,
             "name": "Girokonto Tom",
             "rechenweg": [
@@ -32282,6 +32297,7 @@
             "aktualitaet": "vorläufig · Nachweis bis 31.10.",
             "art": "Girokonto",
             "bank": "Commerzbank",
+            "erklaerung": "Kontoauszüge belegen den Stand bis 31.10.2026. Für die 30 Tage danach fehlt ein Nachweis. Umsätze aus dieser Zeit können noch fehlen. Abhilfe: den nächsten Kontoauszug einlesen (Eingang oder beobachteter Ordner); ein Export ergänzt die Umsätze, belegt den Stand aber nicht.",
             "id": 3,
             "name": "Girokonto Lena",
             "rechenweg": [
@@ -32323,6 +32339,7 @@
             "aktualitaet": "Nachweis bis 27.11.",
             "art": "Tagesgeld",
             "bank": "Openbank",
+            "erklaerung": null,
             "id": 4,
             "name": "Tagesgeld",
             "rechenweg": [
@@ -32356,6 +32373,7 @@
             "aktualitaet": "Nachweis bis 20.11.",
             "art": "Kreditkarte",
             "bank": "Consors Finanz",
+            "erklaerung": null,
             "id": 5,
             "name": "Kreditkarte",
             "rechenweg": [
@@ -32389,6 +32407,7 @@
             "aktualitaet": "von Hand geführt",
             "art": "Bargeld",
             "bank": "Kasse zu Hause",
+            "erklaerung": null,
             "id": 6,
             "name": "Bargeld",
             "rechenweg": [
@@ -32422,6 +32441,7 @@
             "aktualitaet": "von Hand geführt",
             "art": "Girokonto",
             "bank": "Beispielbank",
+            "erklaerung": null,
             "id": 7,
             "name": "Reisekonto US-Dollar",
             "rechenweg": [
@@ -32451,6 +32471,14 @@
             "zugang": "von Hand",
             "zustand": "neutral"
           }
+        ],
+        "vorlaeufig": [
+          {
+            "aktualitaet": "vorläufig · Nachweis bis 31.10.",
+            "erklaerung": "Kontoauszüge belegen den Stand bis 31.10.2026. Für die 30 Tage danach fehlt ein Nachweis. Umsätze aus dieser Zeit können noch fehlen. Abhilfe: den nächsten Kontoauszug einlesen (Eingang oder beobachteter Ordner); ein Export ergänzt die Umsätze, belegt den Stand aber nicht.",
+            "konto_id": 3,
+            "name": "Girokonto Lena"
+          }
         ]
       }
     },
@@ -32461,6 +32489,7 @@
             "aktualitaet": "Nachweis bis 27.11.",
             "art": "Girokonto",
             "bank": "Sparkasse",
+            "erklaerung": null,
             "id": 1,
             "name": "Gemeinschaftskonto",
             "rechenweg": [
@@ -32502,6 +32531,7 @@
             "aktualitaet": "Nachweis bis 27.11.",
             "art": "Girokonto",
             "bank": "DKB",
+            "erklaerung": null,
             "id": 2,
             "name": "Girokonto Tom",
             "rechenweg": [
@@ -32535,6 +32565,7 @@
             "aktualitaet": "vorläufig · Nachweis bis 31.10.",
             "art": "Girokonto",
             "bank": "Commerzbank",
+            "erklaerung": "Kontoauszüge belegen den Stand bis 31.10.2026. Für die 30 Tage danach fehlt ein Nachweis. Umsätze aus dieser Zeit können noch fehlen. Abhilfe: den nächsten Kontoauszug einlesen (Eingang oder beobachteter Ordner); ein Export ergänzt die Umsätze, belegt den Stand aber nicht.",
             "id": 3,
             "name": "Girokonto Lena",
             "rechenweg": [
@@ -32576,6 +32607,7 @@
             "aktualitaet": "Nachweis bis 27.11.",
             "art": "Tagesgeld",
             "bank": "Openbank",
+            "erklaerung": null,
             "id": 4,
             "name": "Tagesgeld",
             "rechenweg": [
@@ -32609,6 +32641,7 @@
             "aktualitaet": "Nachweis bis 20.11.",
             "art": "Kreditkarte",
             "bank": "Consors Finanz",
+            "erklaerung": null,
             "id": 5,
             "name": "Kreditkarte",
             "rechenweg": [
@@ -32642,6 +32675,7 @@
             "aktualitaet": "von Hand geführt",
             "art": "Bargeld",
             "bank": "Kasse zu Hause",
+            "erklaerung": null,
             "id": 6,
             "name": "Bargeld",
             "rechenweg": [
@@ -32675,6 +32709,7 @@
             "aktualitaet": "von Hand geführt",
             "art": "Girokonto",
             "bank": "Beispielbank",
+            "erklaerung": null,
             "id": 7,
             "name": "Reisekonto US-Dollar",
             "rechenweg": [
@@ -33064,6 +33099,7 @@
             "aktualitaet": "Nachweis bis 27.11.",
             "art": "Girokonto",
             "bank": "Sparkasse",
+            "erklaerung": null,
             "id": 1,
             "name": "Gemeinschaftskonto",
             "rechenweg": [
@@ -33105,6 +33141,7 @@
             "aktualitaet": "Nachweis bis 27.11.",
             "art": "Girokonto",
             "bank": "DKB",
+            "erklaerung": null,
             "id": 2,
             "name": "Girokonto Tom",
             "rechenweg": [
@@ -33138,6 +33175,7 @@
             "aktualitaet": "vorläufig · Nachweis bis 31.10.",
             "art": "Girokonto",
             "bank": "Commerzbank",
+            "erklaerung": "Kontoauszüge belegen den Stand bis 31.10.2026. Für die 30 Tage danach fehlt ein Nachweis. Umsätze aus dieser Zeit können noch fehlen. Abhilfe: den nächsten Kontoauszug einlesen (Eingang oder beobachteter Ordner); ein Export ergänzt die Umsätze, belegt den Stand aber nicht.",
             "id": 3,
             "name": "Girokonto Lena",
             "rechenweg": [
@@ -33179,6 +33217,7 @@
             "aktualitaet": "Nachweis bis 27.11.",
             "art": "Tagesgeld",
             "bank": "Openbank",
+            "erklaerung": null,
             "id": 4,
             "name": "Tagesgeld",
             "rechenweg": [
@@ -33212,6 +33251,7 @@
             "aktualitaet": "Nachweis bis 20.11.",
             "art": "Kreditkarte",
             "bank": "Consors Finanz",
+            "erklaerung": null,
             "id": 5,
             "name": "Kreditkarte",
             "rechenweg": [
@@ -33245,6 +33285,7 @@
             "aktualitaet": "von Hand geführt",
             "art": "Bargeld",
             "bank": "Kasse zu Hause",
+            "erklaerung": null,
             "id": 6,
             "name": "Bargeld",
             "rechenweg": [
@@ -33278,6 +33319,7 @@
             "aktualitaet": "von Hand geführt",
             "art": "Girokonto",
             "bank": "Beispielbank",
+            "erklaerung": null,
             "id": 7,
             "name": "Reisekonto US-Dollar",
             "rechenweg": [
@@ -33307,6 +33349,14 @@
             "zugang": "von Hand",
             "zustand": "neutral"
           }
+        ],
+        "vorlaeufig": [
+          {
+            "aktualitaet": "vorläufig · Nachweis bis 31.10.",
+            "erklaerung": "Kontoauszüge belegen den Stand bis 31.10.2026. Für die 30 Tage danach fehlt ein Nachweis. Umsätze aus dieser Zeit können noch fehlen. Abhilfe: den nächsten Kontoauszug einlesen (Eingang oder beobachteter Ordner); ein Export ergänzt die Umsätze, belegt den Stand aber nicht.",
+            "konto_id": 3,
+            "name": "Girokonto Lena"
+          }
         ]
       }
     },
@@ -33317,6 +33367,7 @@
             "aktualitaet": "Nachweis bis 27.11.",
             "art": "Girokonto",
             "bank": "Sparkasse",
+            "erklaerung": null,
             "id": 1,
             "name": "Gemeinschaftskonto",
             "rechenweg": [
@@ -33358,6 +33409,7 @@
             "aktualitaet": "Nachweis bis 27.11.",
             "art": "Girokonto",
             "bank": "DKB",
+            "erklaerung": null,
             "id": 2,
             "name": "Girokonto Tom",
             "rechenweg": [
@@ -33391,6 +33443,7 @@
             "aktualitaet": "vorläufig · Nachweis bis 31.10.",
             "art": "Girokonto",
             "bank": "Commerzbank",
+            "erklaerung": "Kontoauszüge belegen den Stand bis 31.10.2026. Für die 30 Tage danach fehlt ein Nachweis. Umsätze aus dieser Zeit können noch fehlen. Abhilfe: den nächsten Kontoauszug einlesen (Eingang oder beobachteter Ordner); ein Export ergänzt die Umsätze, belegt den Stand aber nicht.",
             "id": 3,
             "name": "Girokonto Lena",
             "rechenweg": [
@@ -33432,6 +33485,7 @@
             "aktualitaet": "Nachweis bis 27.11.",
             "art": "Tagesgeld",
             "bank": "Openbank",
+            "erklaerung": null,
             "id": 4,
             "name": "Tagesgeld",
             "rechenweg": [
@@ -33465,6 +33519,7 @@
             "aktualitaet": "Nachweis bis 20.11.",
             "art": "Kreditkarte",
             "bank": "Consors Finanz",
+            "erklaerung": null,
             "id": 5,
             "name": "Kreditkarte",
             "rechenweg": [
@@ -33498,6 +33553,7 @@
             "aktualitaet": "von Hand geführt",
             "art": "Bargeld",
             "bank": "Kasse zu Hause",
+            "erklaerung": null,
             "id": 6,
             "name": "Bargeld",
             "rechenweg": [
@@ -33531,6 +33587,7 @@
             "aktualitaet": "von Hand geführt",
             "art": "Girokonto",
             "bank": "Beispielbank",
+            "erklaerung": null,
             "id": 7,
             "name": "Reisekonto US-Dollar",
             "rechenweg": [
@@ -33931,6 +33988,7 @@
             "aktualitaet": "Nachweis bis 27.11.",
             "art": "Girokonto",
             "bank": "Sparkasse",
+            "erklaerung": null,
             "id": 1,
             "name": "Gemeinschaftskonto",
             "rechenweg": [
@@ -33972,6 +34030,7 @@
             "aktualitaet": "Nachweis bis 27.11.",
             "art": "Girokonto",
             "bank": "DKB",
+            "erklaerung": null,
             "id": 2,
             "name": "Girokonto Tom",
             "rechenweg": [
@@ -34005,6 +34064,7 @@
             "aktualitaet": "vorläufig · Nachweis bis 31.10.",
             "art": "Girokonto",
             "bank": "Commerzbank",
+            "erklaerung": "Kontoauszüge belegen den Stand bis 31.10.2026. Für die 30 Tage danach fehlt ein Nachweis. Umsätze aus dieser Zeit können noch fehlen. Abhilfe: den nächsten Kontoauszug einlesen (Eingang oder beobachteter Ordner); ein Export ergänzt die Umsätze, belegt den Stand aber nicht.",
             "id": 3,
             "name": "Girokonto Lena",
             "rechenweg": [
@@ -34046,6 +34106,7 @@
             "aktualitaet": "Nachweis bis 27.11.",
             "art": "Tagesgeld",
             "bank": "Openbank",
+            "erklaerung": null,
             "id": 4,
             "name": "Tagesgeld",
             "rechenweg": [
@@ -34079,6 +34140,7 @@
             "aktualitaet": "Nachweis bis 20.11.",
             "art": "Kreditkarte",
             "bank": "Consors Finanz",
+            "erklaerung": null,
             "id": 5,
             "name": "Kreditkarte",
             "rechenweg": [
@@ -34112,6 +34174,7 @@
             "aktualitaet": "von Hand geführt",
             "art": "Bargeld",
             "bank": "Kasse zu Hause",
+            "erklaerung": null,
             "id": 6,
             "name": "Bargeld",
             "rechenweg": [
@@ -34145,6 +34208,7 @@
             "aktualitaet": "von Hand geführt",
             "art": "Girokonto",
             "bank": "Beispielbank",
+            "erklaerung": null,
             "id": 7,
             "name": "Reisekonto US-Dollar",
             "rechenweg": [
@@ -34174,6 +34238,14 @@
             "zugang": "von Hand",
             "zustand": "neutral"
           }
+        ],
+        "vorlaeufig": [
+          {
+            "aktualitaet": "vorläufig · Nachweis bis 31.10.",
+            "erklaerung": "Kontoauszüge belegen den Stand bis 31.10.2026. Für die 30 Tage danach fehlt ein Nachweis. Umsätze aus dieser Zeit können noch fehlen. Abhilfe: den nächsten Kontoauszug einlesen (Eingang oder beobachteter Ordner); ein Export ergänzt die Umsätze, belegt den Stand aber nicht.",
+            "konto_id": 3,
+            "name": "Girokonto Lena"
+          }
         ]
       }
     },
@@ -34185,6 +34257,7 @@
             "aktualitaet": "Nachweis bis 27.11.",
             "art": "Girokonto",
             "bank": "Sparkasse",
+            "erklaerung": null,
             "id": 1,
             "name": "Gemeinschaftskonto",
             "rechenweg": [
@@ -34226,6 +34299,7 @@
             "aktualitaet": "Nachweis bis 27.11.",
             "art": "Girokonto",
             "bank": "DKB",
+            "erklaerung": null,
             "id": 2,
             "name": "Girokonto Tom",
             "rechenweg": [
@@ -34259,6 +34333,7 @@
             "aktualitaet": "vorläufig · Nachweis bis 31.10.",
             "art": "Girokonto",
             "bank": "Commerzbank",
+            "erklaerung": "Kontoauszüge belegen den Stand bis 31.10.2026. Für die 30 Tage danach fehlt ein Nachweis. Umsätze aus dieser Zeit können noch fehlen. Abhilfe: den nächsten Kontoauszug einlesen (Eingang oder beobachteter Ordner); ein Export ergänzt die Umsätze, belegt den Stand aber nicht.",
             "id": 3,
             "name": "Girokonto Lena",
             "rechenweg": [
@@ -34300,6 +34375,7 @@
             "aktualitaet": "Nachweis bis 27.11.",
             "art": "Tagesgeld",
             "bank": "Openbank",
+            "erklaerung": null,
             "id": 4,
             "name": "Tagesgeld",
             "rechenweg": [
@@ -34333,6 +34409,7 @@
             "aktualitaet": "Nachweis bis 20.11.",
             "art": "Kreditkarte",
             "bank": "Consors Finanz",
+            "erklaerung": null,
             "id": 5,
             "name": "Kreditkarte",
             "rechenweg": [
@@ -34366,6 +34443,7 @@
             "aktualitaet": "von Hand geführt",
             "art": "Bargeld",
             "bank": "Kasse zu Hause",
+            "erklaerung": null,
             "id": 6,
             "name": "Bargeld",
             "rechenweg": [
@@ -34399,6 +34477,7 @@
             "aktualitaet": "von Hand geführt",
             "art": "Girokonto",
             "bank": "Beispielbank",
+            "erklaerung": null,
             "id": 7,
             "name": "Reisekonto US-Dollar",
             "rechenweg": [
@@ -34739,6 +34818,7 @@
             "aktualitaet": "Nachweis bis 27.11.",
             "art": "Girokonto",
             "bank": "Sparkasse",
+            "erklaerung": null,
             "id": 1,
             "name": "Gemeinschaftskonto",
             "rechenweg": [
@@ -34780,6 +34860,7 @@
             "aktualitaet": "Nachweis bis 27.11.",
             "art": "Girokonto",
             "bank": "DKB",
+            "erklaerung": null,
             "id": 2,
             "name": "Girokonto Tom",
             "rechenweg": [
@@ -34813,6 +34894,7 @@
             "aktualitaet": "vorläufig · Nachweis bis 31.10.",
             "art": "Girokonto",
             "bank": "Commerzbank",
+            "erklaerung": "Kontoauszüge belegen den Stand bis 31.10.2026. Für die 30 Tage danach fehlt ein Nachweis. Umsätze aus dieser Zeit können noch fehlen. Abhilfe: den nächsten Kontoauszug einlesen (Eingang oder beobachteter Ordner); ein Export ergänzt die Umsätze, belegt den Stand aber nicht.",
             "id": 3,
             "name": "Girokonto Lena",
             "rechenweg": [
@@ -34854,6 +34936,7 @@
             "aktualitaet": "Nachweis bis 27.11.",
             "art": "Tagesgeld",
             "bank": "Openbank",
+            "erklaerung": null,
             "id": 4,
             "name": "Tagesgeld",
             "rechenweg": [
@@ -34887,6 +34970,7 @@
             "aktualitaet": "Nachweis bis 20.11.",
             "art": "Kreditkarte",
             "bank": "Consors Finanz",
+            "erklaerung": null,
             "id": 5,
             "name": "Kreditkarte",
             "rechenweg": [
@@ -34920,6 +35004,7 @@
             "aktualitaet": "von Hand geführt",
             "art": "Bargeld",
             "bank": "Kasse zu Hause",
+            "erklaerung": null,
             "id": 6,
             "name": "Bargeld",
             "rechenweg": [
@@ -34953,6 +35038,7 @@
             "aktualitaet": "von Hand geführt",
             "art": "Girokonto",
             "bank": "Beispielbank",
+            "erklaerung": null,
             "id": 7,
             "name": "Reisekonto US-Dollar",
             "rechenweg": [
@@ -34981,6 +35067,14 @@
             "stand_schluessel": "kontostand:7",
             "zugang": "von Hand",
             "zustand": "neutral"
+          }
+        ],
+        "vorlaeufig": [
+          {
+            "aktualitaet": "vorläufig · Nachweis bis 31.10.",
+            "erklaerung": "Kontoauszüge belegen den Stand bis 31.10.2026. Für die 30 Tage danach fehlt ein Nachweis. Umsätze aus dieser Zeit können noch fehlen. Abhilfe: den nächsten Kontoauszug einlesen (Eingang oder beobachteter Ordner); ein Export ergänzt die Umsätze, belegt den Stand aber nicht.",
+            "konto_id": 3,
+            "name": "Girokonto Lena"
           }
         ]
       }
@@ -56557,6 +56651,18 @@
     "speicherort": "C:\\Users\\Beispiel\\Documents\\Haushaltsbuch\\haushalt.hhb",
     "ziel": "\\\\nas\\backup\\haushaltsbuch"
   },
+  "speicherort": {
+    "onedrive": {
+      "ordner": "C:\\Users\\Beispiel\\OneDrive - Beispiel GmbH\\Dokumente\\Haushaltsbuch",
+      "ort_hinweis": "Die Haushaltsdatei liegt in „OneDrive - Beispiel GmbH“ – das ist meist das OneDrive einer Firma oder Schule, und private Finanzen gehören nicht dorthin. „Speicherort ändern …“ zieht sie an einen Ort nur auf diesem PC um.",
+      "speicherort": "C:\\Users\\Beispiel\\OneDrive - Beispiel GmbH\\Dokumente\\Haushaltsbuch\\haushalt.hhb"
+    },
+    "vorschlag": {
+      "ordner": "C:\\Users\\Beispiel\\Haushaltsbuch",
+      "ort_vorschlag": "Ihr Ordner „Dokumente“ wird mit OneDrive („OneDrive - Beispiel GmbH“) abgeglichen – das ist meist das Konto einer Firma oder Schule. Darum schlägt das Programm einen Ordner nur auf diesem PC vor.",
+      "speicherort": "C:\\Users\\Beispiel\\Haushaltsbuch\\haushalt.hhb"
+    }
+  },
   "start": {
     "datenstand": "1 Konto vorläufig",
     "datum": "Montag, 30.11.2026",
@@ -56771,6 +56877,7 @@
         "aktualitaet": "Nachweis bis 27.11.",
         "art": "Girokonto",
         "bank": "Sparkasse",
+        "erklaerung": null,
         "id": 1,
         "name": "Gemeinschaftskonto",
         "rechenweg": [
@@ -56812,6 +56919,7 @@
         "aktualitaet": "Nachweis bis 27.11.",
         "art": "Girokonto",
         "bank": "DKB",
+        "erklaerung": null,
         "id": 2,
         "name": "Girokonto Tom",
         "rechenweg": [
@@ -56845,6 +56953,7 @@
         "aktualitaet": "vorläufig · Nachweis bis 31.10.",
         "art": "Girokonto",
         "bank": "Commerzbank",
+        "erklaerung": "Kontoauszüge belegen den Stand bis 31.10.2026. Für die 30 Tage danach fehlt ein Nachweis. Umsätze aus dieser Zeit können noch fehlen. Abhilfe: den nächsten Kontoauszug einlesen (Eingang oder beobachteter Ordner); ein Export ergänzt die Umsätze, belegt den Stand aber nicht.",
         "id": 3,
         "name": "Girokonto Lena",
         "rechenweg": [
@@ -56886,6 +56995,7 @@
         "aktualitaet": "Nachweis bis 27.11.",
         "art": "Tagesgeld",
         "bank": "Openbank",
+        "erklaerung": null,
         "id": 4,
         "name": "Tagesgeld",
         "rechenweg": [
@@ -56919,6 +57029,7 @@
         "aktualitaet": "Nachweis bis 20.11.",
         "art": "Kreditkarte",
         "bank": "Consors Finanz",
+        "erklaerung": null,
         "id": 5,
         "name": "Kreditkarte",
         "rechenweg": [
@@ -56952,6 +57063,7 @@
         "aktualitaet": "von Hand geführt",
         "art": "Bargeld",
         "bank": "Kasse zu Hause",
+        "erklaerung": null,
         "id": 6,
         "name": "Bargeld",
         "rechenweg": [
@@ -56980,6 +57092,14 @@
         "stand_schluessel": "kontostand:6",
         "zugang": "von Hand",
         "zustand": "neutral"
+      }
+    ],
+    "vorlaeufig": [
+      {
+        "aktualitaet": "vorläufig · Nachweis bis 31.10.",
+        "erklaerung": "Kontoauszüge belegen den Stand bis 31.10.2026. Für die 30 Tage danach fehlt ein Nachweis. Umsätze aus dieser Zeit können noch fehlen. Abhilfe: den nächsten Kontoauszug einlesen (Eingang oder beobachteter Ordner); ein Export ergänzt die Umsätze, belegt den Stand aber nicht.",
+        "konto_id": 3,
+        "name": "Girokonto Lena"
       }
     ]
   },

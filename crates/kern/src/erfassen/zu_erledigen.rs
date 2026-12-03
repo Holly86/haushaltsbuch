@@ -95,6 +95,7 @@ pub fn aufgaben_aktualisieren(h: &Haushalt, heute: Tag) -> Ergebnis<()> {
     crate::nebenkosten::aufgaben_aktualisieren(h, heute)?;
     crate::betrieb::aufgaben_aktualisieren(h, heute)?; // ruft auch die Übergabe
     crate::betrieb::ki_uebernehmen(h)?; // KI-Vorschläge (Forderung, Betriebsausgabe) übernehmen
+    crate::auszug::anfangsstand::aktualisieren(h)?; // R2: Anfangsstand aus dem Kontoauszug
     Ok(())
 }
 
@@ -254,6 +255,7 @@ fn etikett(a: &Aufgabe) -> (&'static str, &'static str) {
         ART_AUSZUG_FEHLT => ("Nachweis fehlt", "neutral"),
         ART_IBAN_FEHLT => ("IBAN fehlt", "neutral"),
         "auszug.saldenprobe" => ("Saldenprobe", "neutral"),
+        "auszug.anfangsstand" => ("Anfangsstand", "info"),
         "plan.engpass" | "prognose.engpass" => ("Engpass", "neutral"),
         "kategorien.regelvorschlag" => ("Regelvorschlag", "neutral"),
         "kategorien.ohne_kategorie" => ("Ohne Kategorie", "neutral"),

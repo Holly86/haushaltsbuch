@@ -41,6 +41,18 @@ export interface KontoZeile {
   aktualitaet: string;
   /** Nur für die Farbe: „gut“ (grün), „achtung“ (orange), „neutral“ (grau). */
   zustand: 'gut' | 'achtung' | 'neutral';
+  /** R2: Bei „vorläufig“ und „Nachweis fehlt“: warum, und was hilft. Sonst null. */
+  erklaerung: string | null;
+}
+
+/** R2: Ein vorläufiges Konto für die kurze Liste hinter „1 Konto vorläufig“ (Kopfleiste). */
+export interface VorlaeufigZeile {
+  konto_id: number;
+  name: string;
+  /** z. B. „vorläufig · Nachweis bis 30.10.“ */
+  aktualitaet: string;
+  /** Warum, und was hilft. */
+  erklaerung: string;
 }
 
 export interface StartAnsicht {
@@ -53,6 +65,8 @@ export interface StartAnsicht {
   /** Kachel „Offene Fristen“ (eine Anzahl, kein Betrag). */
   fristen: FristenKachel;
   konten: KontoZeile[];
+  /** R2: Konten hinter `datenstand`, mit Grund. Leer, wenn alle belegt sind. */
+  vorlaeufig: VorlaeufigZeile[];
 }
 
 /** Offener Punkt aus „Zu erledigen“ mit Frist (Liste hinter der Kachel). */
@@ -132,6 +146,14 @@ export interface Zustand {
   /** Ist die Datei woanders geöffnet? Dann Hinweis wie im Mockup „Entsperren“. */
   sperre: SperrAnzeige | null;
   sperren_nach_minuten: number;
+  /** R2: Ordner der Haushaltsdatei. */
+  ordner: string;
+  /** R2: Warnung zum Ort (liegt in OneDrive, gemerkter Ort nicht erreichbar). */
+  ort_hinweis: string | null;
+  /** R2: Erster Start – warum nicht „Dokumente“ vorgeschlagen wird. */
+  ort_vorschlag: string | null;
+  /** R2: Alte Datei nach einem Umzug, bis entschieden ist: entfernen oder behalten. */
+  alte_datei: string | null;
 }
 
 /** So kommen Fehler aus dem Kern. `text` ist immer für Menschen lesbar und wird so angezeigt. */
@@ -144,21 +166,33 @@ export interface Fehlermeldung {
 /** Befehle aus Schritt 0. */
 export interface BasisBefehle {
   zustand: { args: undefined; antwort: Zustand };
-  entsperren: { args: { passphrase: string; nurLesen: boolean }; antwort: Zustand };
+  entsperren: {
+    args: { passphrase: string; nurLesen: boolean };
+    antwort: Zustand;
+  };
   sperre_uebernehmen: { args: { passphrase: string }; antwort: Zustand };
-  haushalt_anlegen: { args: { name: string; passphrase: string }; antwort: Zustand };
+  haushalt_anlegen: {
+    args: { name: string; passphrase: string };
+    antwort: Zustand;
+  };
   beispiel_oeffnen: { args: undefined; antwort: Zustand };
   sperren: { args: undefined; antwort: Zustand };
   start_ansicht: { args: undefined; antwort: StartAnsicht };
   konten_ansicht: { args: undefined; antwort: KontenAnsicht };
   sicherung_ansicht: { args: undefined; antwort: SicherungsAnsicht };
   /** Öffnet den Ordnerdialog von Windows und speichert das Ziel. null = abgebrochen. */
-  sicherungsziel_waehlen: { args: undefined; antwort: SicherungsAnsicht | null };
+  sicherungsziel_waehlen: {
+    args: undefined;
+    antwort: SicherungsAnsicht | null;
+  };
   /** Sichert sofort ins eingestellte Ziel. Antwort: fertiger Meldungstext. */
   sicherung_erstellen: { args: undefined; antwort: string };
   /** Prüft die neueste Sicherung im Ziel. */
   sicherung_pruefen: { args: undefined; antwort: Pruefbericht };
-  einstellung_setzen: { args: { schluessel: string; wert: string }; antwort: SicherungsAnsicht };
+  einstellung_setzen: {
+    args: { schluessel: string; wert: string };
+    antwort: SicherungsAnsicht;
+  };
   /** Öffnet den Datenordner im Windows-Explorer. */
   ordner_oeffnen: { args: undefined; antwort: null };
 }
@@ -186,6 +220,8 @@ import type { EinstellungenBefehle } from './vertrag/einstellungen';
 import type { KurseBefehle } from './vertrag/kurse';
 import type { NotfallBefehle } from './vertrag/notfall';
 import type { OrdnerBefehle } from './vertrag/ordner';
+// Schritt 6 (docs/PLAN-SCHRITT-6.md)
+import type { SpeicherortBefehle } from './vertrag/speicherort';
 
 /** Alle Befehle mit Argumenten und Rückgabe. */
 export interface Befehle
@@ -209,4 +245,5 @@ export interface Befehle
     EinstellungenBefehle,
     KurseBefehle,
     NotfallBefehle,
-    OrdnerBefehle {}
+    OrdnerBefehle,
+    SpeicherortBefehle {}

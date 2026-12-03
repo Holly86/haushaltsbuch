@@ -109,7 +109,7 @@ const THEMEN: Thema[] = [
       {
         frage: 'Wie wird eine Zahl wieder endgültig?',
         antwort:
-          'Indem der fehlende Nachweis kommt: Kontoauszug oder Export in den Eingang legen, Umsätze abrufen oder den Beleg zuordnen. Was fehlt, steht in „Zu erledigen“ auf Start.',
+          'Indem der fehlende Nachweis kommt. Einen Kontostand belegt nur der Kontoauszug der Bank (mit stimmender Saldenprobe) – Exporte und zugeordnete Kategorien zählen mit, belegen ihn aber nicht. Bei anderen Zahlen fehlt etwa ein Kurs oder ein Beleg. Warum genau, steht bei der Zahl und hinter „1 Konto vorläufig“ oben; was zu tun ist, in „Zu erledigen“ auf Start.',
         ziel: { text: 'Zum Eingang →', sprung: { seite: 'eingang', reiter: null, id: null } },
       },
       {

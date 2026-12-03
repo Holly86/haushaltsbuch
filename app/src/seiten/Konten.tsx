@@ -111,6 +111,14 @@ export function Konten({ gewaehlt, onWahl }: Eigenschaften) {
                 {daten.summe.untertitel ?? ''}
               </span>
             </div>
+            {/* R2: Warum „vorläufig“ – der Satz aus dem Kern, sichtbar unter der Tabelle. */}
+            {sortiert
+              .filter((z) => z.erklaerung)
+              .map((z) => (
+                <p key={z.id} className="tabelle__fuss" data-vorlaeufig-grund={z.id}>
+                  <strong>{z.name}:</strong> {z.erklaerung}
+                </p>
+              ))}
             <p className="tabelle__fuss">
               Den Stand rechnet das Programm selbst. Zeile anklicken öffnet das Konto mit dem Rechenweg.
             </p>
@@ -138,6 +146,16 @@ export function Konten({ gewaehlt, onWahl }: Eigenschaften) {
               </span>
             </span>
           </div>
+          {konto.erklaerung && (
+            <div
+              className="hinweis hinweis--achtung"
+              role="status"
+              data-vorlaeufig-grund={konto.id}
+              style={{ margin: '0 18px 12px' }}
+            >
+              {konto.erklaerung}
+            </div>
+          )}
           <h3 className="abschnitt-titel">Wie gerechnet?</h3>
           <Rechenweg zeilen={konto.rechenweg} ergebnisTitel="Stand" ergebnis={konto.stand} schluessel={konto.stand_schluessel} />
           {kontoKurse && kurse.daten && (

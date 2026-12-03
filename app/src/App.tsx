@@ -258,6 +258,7 @@ function Programm({ zustand, onSperren, onZustandNeu }: ProgrammEigenschaften) {
       <Kopfleiste
         zustand={zustand}
         datenstand={start.daten?.datenstand ?? null}
+        vorlaeufig={start.daten?.vorlaeufig}
         leisteOffen={leisteOffen}
         onLeiste={leisteUmschalten}
         onSuche={sucheZeigen}

@@ -7,6 +7,8 @@
 //   &seite=start | konten | sicherung | eingang | …
 //   &nurlesen=1    nur zum Ansehen geöffnet (zusammen mit zustand=offen)
 //   &veraltet=1    die fremde Sperre ist vermutlich übrig geblieben (zusammen mit zustand=fremd)
+//   &ort=onedrive  R2: Haushaltsdatei liegt im dienstlichen OneDrive (mit zustand=neu: Vorschlag lokal)
+//   &alte=1        R2: nach einem Umzug – die alte Datei liegt noch da (Rückfrage entfernen/behalten)
 
 import { antworten as aufgabenAntworten } from './vorschau/aufgaben';
 import { antworten as buchungenAntworten } from './vorschau/buchungen';
@@ -27,6 +29,7 @@ import { antworten as einstellungenAntworten } from './vorschau/einstellungen';
 import { antworten as kurseAntworten } from './vorschau/kurse';
 import { antworten as notfallAntworten } from './vorschau/notfall';
 import { antworten as ordnerAntworten } from './vorschau/ordner';
+import { antworten as speicherortAntworten, ortAusAdresse } from './vorschau/speicherort';
 import type {
   BasisBefehle,
   Befehle,
@@ -69,7 +72,11 @@ export function fehler(art: Fehlermeldung['art'], text: string, sperre: SperrAnz
 let zustand: Zustand | null = null;
 let sicherung: SicherungsAnsicht | null = null;
 
-async function vorbereiten(): Promise<{ daten: VorschauDaten; z: Zustand; s: SicherungsAnsicht }> {
+async function vorbereiten(): Promise<{
+  daten: VorschauDaten;
+  z: Zustand;
+  s: SicherungsAnsicht;
+}> {
   const daten = await datenLaden();
   if (!zustand || !sicherung) {
     const adresse = new URLSearchParams(window.location.search);
@@ -95,8 +102,13 @@ async function vorbereiten(): Promise<{ daten: VorschauDaten; z: Zustand; s: Sic
             }
           : null,
       sperren_nach_minuten: Number.isFinite(minuten) && minuten > 0 ? minuten : 15,
+      ordner: daten.sicherung.ordner,
+      ort_hinweis: null,
+      ort_vorschlag: null,
+      alte_datei: null,
     };
     sicherung = { ...daten.sicherung, nur_lesen: nurLesen };
+    ortAusAdresse(daten, zustand, sicherung, gewuenscht === 'neu');
   }
   return { daten, z: zustand, s: sicherung };
 }
@@ -118,6 +130,15 @@ export function mussAendernDuerfen(z: Zustand): void {
   if (z.nur_lesen) {
     throw fehler('nur_lesen', 'Der Haushalt ist nur zum Ansehen geöffnet. Ändern geht hier nicht.');
   }
+}
+
+/** R2: Der nachgespielte Zustand, ob offen oder nicht (für die Befehle am Speicherort). */
+export async function vorschauZustand(): Promise<{
+  daten: VorschauDaten;
+  zustand: Zustand;
+}> {
+  const { daten, z } = await vorbereiten();
+  return { daten, zustand: z };
 }
 
 /** Antworten für eine Gruppe von Befehlen (z. B. die eines Arbeitspakets). */
@@ -285,6 +306,7 @@ const antworten = {
   ...kurseAntworten,
   ...notfallAntworten,
   ...ordnerAntworten,
+  ...speicherortAntworten,
 } satisfies TeilAntworten<Befehle>;
 
 export async function vorschauAufrufen<K extends keyof Befehle>(
