@@ -2,7 +2,7 @@
 
 Ein privates Haushaltsbuch für Windows. Es zeigt jeden Morgen, was zu erledigen ist, wie viel Geld auf welchem Konto liegt und ob es bis zum nächsten Gehalt reicht.
 
-**Stand:** Schritt 0 – Grundgerüst. Verschlüsselte Haushaltsdatei, Sperre gegen gleichzeitiges Öffnen, Sicherung und Rücksicherung, Kontenübersicht mit Rechenweg, Beispielhaushalt mit erfundenen Daten. Bankabruf, Eingang, Planung, Verträge und Steuern folgen in den nächsten Schritten.
+**Stand:** Schritt 0 – Grundgerüst. Verschlüsselte Haushaltsdatei, Sperre gegen gleichzeitiges Öffnen, Sicherung und Rücksicherung, Kontenübersicht mit Rechenweg, Beispielhaushalt mit erfundenen Daten. Eingang, Planung, Verträge und Steuern folgen in den nächsten Schritten.
 
 ## Grundsätze
 
@@ -11,13 +11,15 @@ Ein privates Haushaltsbuch für Windows. Es zeigt jeden Morgen, was zu erledigen
 - **Jede Zahl ist nachvollziehbar.** Ein Klick auf „Wie gerechnet?“ zeigt den Rechenweg.
 - **Sicherungen kannst du ohne das Programm öffnen.** Sie sind normale ZIP-Dateien mit AES-256-Verschlüsselung (zum Beispiel mit 7-Zip und deiner Passphrase). Darin liegen die Datenbank und alle Tabellen als CSV.
 
-## Für eigene Bankzugänge
+## Woher die Umsätze kommen
 
-Wer das Programm für sich nutzt, richtet eigene Zugänge ein. Im Programm stehen **keine** Zugangsdaten:
+Das Programm spricht nicht selbst mit der Bank. Umsätze kommen über:
 
-- **FinTS (direkt zur Bank):** Die Produktnummer beantragt jeder selbst kostenlos bei der Deutschen Kreditwirtschaft und trägt sie unter *Einstellungen › Konten und Banken* ein.
-- **PSD2-Dienst** (für Banken ohne FinTS): pro Konto einschaltbar, standardmäßig aus; Zugang ebenfalls selbst einrichten.
-- **Import aus Apps** wie Finanzguru oder finanzblick per CSV.
+- **Kontoauszüge** (PDF) – sie belegen den Kontostand.
+- **Exporte** aus Bank oder App (CSV, camt, Excel), z. B. aus Finanzguru oder finanzblick.
+- den **beobachteten Ordner**, **Paperless-ngx** oder **von Hand**.
+
+Zugänge (KI-Schlüssel, Paperless-Token) richtet jeder selbst ein; im Programm stehen **keine** Zugangsdaten.
 
 ## Entwickeln
 

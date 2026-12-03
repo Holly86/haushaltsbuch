@@ -32,10 +32,9 @@ Diese Liste führt einmal durch alles, was sich nur auf einem echten PC mit echt
 - [ ] KI und Automatik › Ordner: Kamera-Upload-Ordner (OneDrive/Dropbox) oder NAS-Ordner wählen, ein Foto hineinlegen, nach ein paar Minuten im Eingang?
 - [ ] Optional Paperless (KI und Automatik › Paperless): Adresse und Token eines nur lesenden Benutzers, „Verbindung prüfen“.
 
-## 6. Bankabruf (optional, braucht Vorlauf)
-- [ ] FinTS-Produktregistrierung bei der Deutschen Kreditwirtschaft beantragen (kostenlos, die Antwort kann einige Zeit dauern).
-- [ ] Danach: Konto › Bankzugang (BLZ, FinTS-Adresse der Bank, Benutzerkennung) → „Verbindung prüfen“ → Eingang › „Umsätze abrufen“ mit PIN und TAN.
-- [ ] Hinweis: chipTAN mit Flickercode wird nicht unterstützt; photoTAN und Freigabe in der App schon.
+## 6. Exporte aus Apps
+- [ ] Einen Export aus Finanzguru oder finanzblick (CSV/Excel) in den Eingang ziehen: dem richtigen Konto zugeordnet? Umsätze, die schon aus dem Kontoauszug da sind, nicht doppelt?
+- [ ] Hinweis: Einen direkten Abruf bei der Bank gibt es nicht mehr – Umsätze kommen über Kontoauszüge, Exporte, den beobachteten Ordner, Paperless oder von Hand.
 
 ## 7. KI (optional)
 - [ ] KI und Automatik › Anbindung: eigenen API-Schlüssel eintragen, Monatsbudget setzen, „Verbindung testen“.

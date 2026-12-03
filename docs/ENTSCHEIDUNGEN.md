@@ -2,6 +2,15 @@
 
 Getroffene Festlegungen mit Grund. Neue Einträge oben.
 
+## Schritt 6 · FinTS und PSD2 ausgebaut (03.12.2026)
+
+- **Grund: Entscheidung des Nutzers** („Ach, die FinTS- und PSD2-Anbindung können wir wieder ausbauen, die werden wir nicht verwenden.“). Daten kommen künftig nur über Kontoauszüge, Exporte (CSV, camt, Excel aus Bank, Finanzguru, finanzblick), den beobachteten Ordner, Paperless und von Hand. Den Stand eines Kontos belegt wie bisher nur der Kontoauszug.
+- **Ganz entfernt:** Kern-Module `bankabruf` (FinTS, MT940, TAN) und `psd2` samt Tests, Vorschau- und Beispieldaten; Zugänge „FinTS direkt“ und „PSD2-Dienst“ (Auswahl im Konto: nur Kontoauszüge, Import aus App, von Hand); Einstellungen `fints.*` (auch die Produktnummer) und `psd2.*`; Orte „Anbindungen › Bank“ und „Bankzugang im Konto“, Gruppe „Bankabruf“ unter Berechnung; Aufgaben `bankabruf.*`/`psd2.*`; alle Befehle des Programmfensters dazu; Oberfläche (Bankzugang und PSD2 im Konto-Dialog, Abschnitt Bank unter Anbindungen, Bank-Pille und „Umsätze abrufen“ in den Quellen des Eingangs). Abhängigkeiten `zeroize` und (nur für Tests) `openssl-sys` fallen weg; `ring` (Ansichtsfassung), `ureq` (KI, Paperless) und `quick-xml` (camt, E-Rechnung) bleiben.
+- **Beispielhaushalt:** Gemeinschaftskonto, Girokonto Lena und Tagesgeld sind „nur Kontoauszüge“, Girokonto Tom „Import aus App“. Damit Berechnung weiter eine geänderte Einstellung zeigt, steht „Steuermappe: an das Vorjahr erinnern ab“ auf Februar (vorher die Wartezeit auf die TAN); am festen Tag 30.11. ändert das keine Zahl.
+- **Alte Haushaltsdateien** (Stand 28, `schema/v28.sql`): Konten mit Zugang FinTS oder PSD2 werden „nur Kontoauszüge“. Die Prüfung der Spalte `konto.zugang` erlaubt die alten Werte weiter (eine Tabelle neu aufzubauen wäre riskanter als ein Wert, den das Programm nie mehr schreibt). Einstellungen `fints.*`/`psd2.*` werden gelöscht, die Tabellen `bank_zugang`, `bank_abruf`, `psd2_zugang` (las nur der Abruf) samt Auslöser geleert und entfernt – mit `secure_delete`, damit gelöschte Zugangsdaten auch in freien Seiten der Datei mit Nullen überschrieben sind. Umsätze, die früher per Abruf kamen, bleiben unverändert; die Herkunft „abruf“ bleibt lesbar. Offene Aufgaben des Abrufs werden vom System als erledigt markiert (nicht gelöscht: Verweise anderer Tabellen auf Aufgaben bleiben gültig). Einträge im Änderungsprotokoll bleiben (sie enthalten keine Zugangsdaten).
+- **Alte Adressen:** `…&reiter=bank` öffnet weiter System › Anbindungen (KI offen, wie ohne Ziel), ohne Fehler.
+- **Neuigkeiten:** eigener Abschnitt „Schritt 6 · Sicher im Alltag“ oben in `docs/WAS-IST-NEU.md`; frühere Einträge zu Bankabruf und PSD2 bleiben als Geschichte stehen.
+
 ## Schritt 6 · R1 Dialoge und Formulare (03.12.2026)
 
 - **Nach dem Speichern schließt der Dialog**, die Meldung unten rechts (`melden()`) sagt, was geschah. Wurde etwas **neu angelegt** (Konto, Gegenstand, Nebenkosten-Abrechnung, Steuerfall), öffnet sich nicht mehr von selbst die Ansicht „ändern“ bzw. die Einzelheiten; die Meldung trägt „Ansehen →“ (aus „+ Neu“ springt das zu System › Konten und Banken und öffnet das Konto). Fehler bleiben im Dialog stehen.

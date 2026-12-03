@@ -4,6 +4,9 @@ Kurze Liste je Schritt, neuester zuerst. Das Programm zeigt sie unter Einstellun
 
 Aufbau: je Schritt eine Überschrift `## …`, darunter Punkte `- …` in einfachen Sätzen.
 
+## Schritt 6 · Sicher im Alltag
+- Bankabruf (FinTS) und PSD2 entfernt – Daten kommen über Kontoauszüge und Exporte (CSV, camt, Excel aus Bank, Finanzguru oder finanzblick), den beobachteten Ordner, Paperless und von Hand. Konten, die bisher abgerufen wurden, gelten als „nur Kontoauszüge“; gespeicherte Bank-Zugangsdaten werden beim Öffnen gelöscht, schon abgerufene Umsätze bleiben.
+
 ## Übersichtlicher (nach der Vorlage KITTEN)
 - Feste Kopfleiste oben: Haushalt, Zeitraum und Person der Seite, Suche, „+ Neu“ und ein Menü mit Darstellung, Hilfe und Sperren.
 - Seitenleiste mit Menügruppen zum Auf- und Zuklappen; die früheren Reiter sind Unterseiten. Mit ☰ lässt sie sich einklappen.

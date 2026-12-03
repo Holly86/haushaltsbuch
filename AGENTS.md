@@ -13,7 +13,7 @@ Ein privates Haushaltsbuch für Windows: Konten, Buchungen, Liquidität, Verträ
 ## Unverhandelbar
 
 1. **Keine echten Daten.** Kontoauszüge, Namen, IBAN, Beträge, Adressen echter Menschen gehören nicht in Code, Tests, Beispiele, Commit-Texte oder Screenshots. Nur erfundene Daten (Beispielhaushalt „Tom und Lena“). Der Commit-Prüfer (`.githooks/pre-commit`) sucht nach gültigen IBANs und Schlüsseln.
-2. **Keine Zugangsdaten im Code.** FinTS-Produktnummer, API-Schlüssel, Passwörter trägt jeder Nutzer selbst in den Einstellungen ein; sie liegen nur verschlüsselt in seiner Haushaltsdatei. Auch keine „Test-Schlüssel“ im Repository.
+2. **Keine Zugangsdaten im Code.** API-Schlüssel, Tokens, Passwörter trägt jeder Nutzer selbst in den Einstellungen ein; sie liegen nur verschlüsselt in seiner Haushaltsdatei. Auch keine „Test-Schlüssel“ im Repository.
 3. **Keine echten Handlungen.** Das Programm löst nie selbst Zahlungen, Vertragsänderungen oder Steuerabgaben aus. Es schlägt vor und formuliert; ausführen tut der Mensch.
 4. **Geld nur in Cent.** Beträge sind `kern::Cent` (ganze Zahl). Keine Fließkommazahlen für Geld – nirgends, auch nicht in TypeScript.
 5. **Eine Wahrheit je Zahl.** Jede angezeigte Zahl wird an genau einer Stelle in `crates/kern/src/rechnen.rs` (oder einem Nachbarmodul dort) berechnet und hat einen Rechenweg. Die Oberfläche rechnet und formatiert nichts; sie zeigt die fertigen Texte aus dem Kern. Jede angezeigte Kennzahl trägt `data-kennzahl="<schlüssel>"`, der Test „gleiche Zahl = gleicher Wert“ prüft das.
