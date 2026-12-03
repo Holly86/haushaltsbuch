@@ -1648,3 +1648,28 @@ fn kreditrate_zins_kommt_aus_dem_tilgungsplan_des_verknuepften_kredits() {
     // Die Tilgung (Rate − Zins) ändert den Gewinn nicht.
     assert_eq!(euer(&t.h, bid, 2026).ausgaben, plan[0].zins);
 }
+
+#[test]
+fn uebergabe_zugeklappt_nur_kurzform_statt_saetzen() {
+    let t = haushalt();
+    let bid = betrieb(&t.h, "Grafikdesign", vec![]);
+    bar_ausgabe(&t.h, bid, "Papier", "03.11.2026", "20,00");
+    let p = uebergabe::paket(&t.h, 2026, HEUTE).unwrap();
+    for a in &p.abschnitte {
+        // Kurzform nur, wo es einen Hinweis gibt – und immer kürzer als der Hinweis selbst.
+        assert_eq!(a.hinweis.is_some(), a.hinweis_kurz.is_some(), "{}", a.titel);
+        if let (Some(lang), Some(kurz)) = (&a.hinweis, &a.hinweis_kurz) {
+            assert!(
+                kurz.chars().count() <= 30 && kurz.len() < lang.len(),
+                "{kurz}"
+            );
+        }
+    }
+    let privat = p.abschnitte.iter().find(|a| !a.betrieb).unwrap();
+    assert_eq!(
+        privat.hinweis_kurz.as_deref(),
+        Some("nichts in der Steuermappe")
+    );
+    let betrieb = p.abschnitte.iter().find(|a| a.betrieb).unwrap();
+    assert_eq!(betrieb.hinweis_kurz.as_deref(), Some("vorläufig"));
+}

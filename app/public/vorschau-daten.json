@@ -59337,6 +59337,7 @@
           "belege": [],
           "betrieb": false,
           "hinweis": "Für dieses Jahr steht nichts in der Steuermappe.",
+          "hinweis_kurz": "nichts in der Steuermappe",
           "journal": [],
           "kurz": "privat-tom",
           "posten": [],
@@ -59349,6 +59350,7 @@
           "belege": [],
           "betrieb": false,
           "hinweis": "Für dieses Jahr steht nichts in der Steuermappe.",
+          "hinweis_kurz": "nichts in der Steuermappe",
           "journal": [],
           "kurz": "privat-lena",
           "posten": [],
@@ -59361,6 +59363,7 @@
           "belege": [],
           "betrieb": true,
           "hinweis": null,
+          "hinweis_kurz": null,
           "journal": [],
           "kurz": "betrieb-grafikdesign",
           "posten": [],
@@ -59423,6 +59426,7 @@
           "belege": [],
           "betrieb": true,
           "hinweis": null,
+          "hinweis_kurz": null,
           "journal": [],
           "kurz": "betrieb-fotografie",
           "posten": [
@@ -59546,6 +59550,7 @@
           "belege": [],
           "betrieb": false,
           "hinweis": "Offen in der Steuermappe: „Elektro Brandt GmbH“: Es fehlt die Rechnung. In den Eingang legen und hier anhängen – oder „Beleg liegt auf Papier vor“ ankreuzen. Versicherung Muster AG: 2 Beiträge 2026 gebucht, aber keine Beitragsbescheinigung in der Mappe.",
+          "hinweis_kurz": "2 Punkte offen",
           "journal": [],
           "kurz": "privat-tom",
           "posten": [
@@ -59625,6 +59630,7 @@
           "belege": [],
           "betrieb": false,
           "hinweis": "Offen in der Steuermappe: „Schornsteinfeger Beispiel“: Arbeitskosten fehlen. Es zählt nur der Arbeitsanteil laut Rechnung – bitte von der Rechnung übernehmen. Geschätzt wird nichts. Versicherung Muster AG: 2 Beiträge 2026 gebucht, aber keine Beitragsbescheinigung in der Mappe. „Schornsteinfeger Beispiel“ wurde bar bezahlt. Für Handwerkerleistungen erkennt das Finanzamt in der Regel nur Überweisungen an. Bitte selbst prüfen – das Programm entscheidet das nicht.",
+          "hinweis_kurz": "3 Punkte offen",
           "journal": [],
           "kurz": "privat-lena",
           "posten": [
@@ -59759,6 +59765,7 @@
           "belege": [],
           "betrieb": true,
           "hinweis": "Vorläufig: das Jahr läuft noch.",
+          "hinweis_kurz": "vorläufig",
           "journal": [
             {
               "art": "Einnahme",
@@ -60096,6 +60103,7 @@
           "belege": [],
           "betrieb": true,
           "hinweis": "Vorläufig: das Jahr läuft noch.",
+          "hinweis_kurz": "vorläufig",
           "journal": [
             {
               "art": "Einnahme",
@@ -80186,24 +80194,32 @@
       "aktion": "Vertrag anlegen …",
       "art": "vertrag",
       "aufgabe_id": 13,
+      "nein": "Nein, kein Vertrag",
+      "nein_kennung": "nein",
       "text": "Steckt ein Vertrag hinter „Stadtwerke“?"
     },
     "3": {
       "aktion": "Vertrag anlegen …",
       "art": "vertrag",
       "aufgabe_id": 12,
+      "nein": "Nein, kein Vertrag",
+      "nein_kennung": "nein",
       "text": "Steckt ein Vertrag hinter „Hausverwaltung Beispiel“?"
     },
     "46": {
       "aktion": "Vertrag anlegen …",
       "art": "vertrag",
       "aufgabe_id": 12,
+      "nein": "Nein, kein Vertrag",
+      "nein_kennung": "nein",
       "text": "Steckt ein Vertrag hinter „Hausverwaltung Beispiel“?"
     },
     "54": {
       "aktion": "Vertrag anlegen …",
       "art": "vertrag",
       "aufgabe_id": 13,
+      "nein": "Nein, kein Vertrag",
+      "nein_kennung": "nein",
       "text": "Steckt ein Vertrag hinter „Stadtwerke“?"
     }
   },

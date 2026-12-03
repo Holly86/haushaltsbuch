@@ -23,7 +23,7 @@ import { Steuern } from './seiten/Steuern';
 import { Start } from './seiten/Start';
 import { Ablage } from './teile/Ablage';
 import { Hinweisfenster } from './teile/Hinweisfenster';
-import { NeuDialog } from './teile/NeuDialog';
+import { NEU_EREIGNIS, NeuDialog } from './teile/NeuDialog';
 import { Seitenleiste } from './teile/Seitenleiste';
 import type { Zustand } from './vertrag';
 
@@ -199,7 +199,13 @@ function Programm({ zustand, onSperren, onZustandNeu }: ProgrammEigenschaften) {
 
   const [sucheOffen, setSucheOffen] = useState(false);
   const sucheZeigen = useCallback(() => setSucheOffen(true), []);
-  const [neuOffen, setNeuOffen] = useState(false);
+  // „+ Neu“: zu (false), Auswahl (null) oder gleich ein Formular („konto“ …).
+  const [neuOffen, setNeuOffen] = useState<false | string | null>(false);
+  useEffect(() => {
+    const oeffnen = (ereignis: Event) => setNeuOffen((ereignis as CustomEvent<string | null>).detail ?? null);
+    window.addEventListener(NEU_EREIGNIS, oeffnen);
+    return () => window.removeEventListener(NEU_EREIGNIS, oeffnen);
+  }, []);
 
   // Strg K öffnet die Suche von überall; Esc schließt die übergelagerte Leiste.
   useEffect(() => {
@@ -263,7 +269,7 @@ function Programm({ zustand, onSperren, onZustandNeu }: ProgrammEigenschaften) {
         leisteOffen={leisteOffen}
         onLeiste={leisteUmschalten}
         onSuche={sucheZeigen}
-        onNeu={() => setNeuOffen(true)}
+        onNeu={() => setNeuOffen(null)}
         onDarstellung={() => setDarstellungOffen(true)}
         onHilfe={() => zuUnterseite(HILFE)}
         onSperren={onSperren}
@@ -312,7 +318,7 @@ function Programm({ zustand, onSperren, onZustandNeu }: ProgrammEigenschaften) {
         </main>
       </Ablage>
 
-      {neuOffen && <NeuDialog onSchliessen={() => setNeuOffen(false)} />}
+      {neuOffen !== false && <NeuDialog start={neuOffen} onSchliessen={() => setNeuOffen(false)} />}
       {sucheOffen && <Suche onSchliessen={() => setSucheOffen(false)} />}
       {darstellungOffen && (
         <Dialog titel="Darstellung auf diesem PC" breite="schmal" onSchliessen={() => setDarstellungOffen(false)} merkmale={{ 'data-darstellung-dialog': '' }}>

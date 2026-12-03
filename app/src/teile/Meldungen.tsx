@@ -15,17 +15,21 @@ interface Meldung {
   id: number;
   text: string;
   art: MeldungArt;
-  aktion?: MeldungAktion;
+  aktionen: MeldungAktion[];
 }
 
 const EREIGNIS = 'hhb-meldung';
 const DAUER_MS = 5000;
 let zaehler = 0;
 
-/** Zeigt eine kurze Rückmeldung. Von überall aufrufbar. */
-export function melden(text: string, art: MeldungArt = 'gut', aktion?: MeldungAktion): void {
+/**
+ * Zeigt eine kurze Rückmeldung. Von überall aufrufbar. Höchstens zwei Knöpfe (z. B. eine Folgefrage
+ * mit „Vertrag anlegen …“ und „Nein, kein Vertrag“); der erste ist der Hauptweg.
+ */
+export function melden(text: string, art: MeldungArt = 'gut', aktion?: MeldungAktion | MeldungAktion[]): void {
   zaehler += 1;
-  window.dispatchEvent(new CustomEvent<Meldung>(EREIGNIS, { detail: { id: zaehler, text, art, aktion } }));
+  const aktionen = aktion === undefined ? [] : Array.isArray(aktion) ? aktion.slice(0, 2) : [aktion];
+  window.dispatchEvent(new CustomEvent<Meldung>(EREIGNIS, { detail: { id: zaehler, text, art, aktionen } }));
 }
 
 /** Einmal im Programmrahmen eingebunden. */
@@ -83,17 +87,22 @@ export function Meldungen() {
             {m.art === 'gut' ? '✓' : m.art === 'fehler' ? '!' : 'i'}
           </span>
           <span className="meldung__text">{m.text}</span>
-          {m.aktion && (
-            <button
-              type="button"
-              className="meldung__aktion"
-              onClick={() => {
-                m.aktion?.tun();
-                weg(m.id);
-              }}
-            >
-              {m.aktion.text}
-            </button>
+          {m.aktionen.length > 0 && (
+            <span className="meldung__aktionen">
+              {m.aktionen.map((a, i) => (
+                <button
+                  key={a.text}
+                  type="button"
+                  className={`meldung__aktion${i > 0 ? ' meldung__aktion--leise' : ''}`}
+                  onClick={() => {
+                    a.tun();
+                    weg(m.id);
+                  }}
+                >
+                  {a.text}
+                </button>
+              ))}
+            </span>
           )}
           <button type="button" className="meldung__zu" aria-label="Meldung schließen" onClick={() => weg(m.id)}>
             ×

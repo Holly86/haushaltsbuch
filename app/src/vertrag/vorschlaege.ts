@@ -45,6 +45,10 @@ export interface Folgefrage {
   text: string;
   /** „Vertrag anlegen …“ */
   aktion: string;
+  /** „Nein, kein Vertrag“ – gilt für diese Gegenpartei dauerhaft. */
+  nein: string;
+  /** Antwort-Kennung dafür (an `aufgabe_beantworten`). */
+  nein_kennung: string;
 }
 
 export interface VorschlaegeAnsicht {

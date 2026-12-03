@@ -653,6 +653,8 @@ fn einzelne_lastschrift_mit_vertragskategorie_fragt_nach_dem_zuordnen() {
     let f = vorschlaege::zur_buchung(&t.h, ids[0]).unwrap().unwrap();
     assert_eq!(f.text, "Steckt ein Vertrag hinter „Muster AG“?");
     assert_eq!(f.aktion, "Vertrag anlegen …");
+    assert_eq!(f.nein, "Nein, kein Vertrag");
+    assert_eq!(f.nein_kennung, ANTWORT_NEIN);
     assert_eq!(f.art, "vertrag");
     let v = vorschlaege::vorlage(&t.h, f.aufgabe_id, "vertrag", HEUTE).unwrap();
     let e = v.vertrag.unwrap();

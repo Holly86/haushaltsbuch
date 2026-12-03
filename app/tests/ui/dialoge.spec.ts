@@ -210,3 +210,14 @@ test('Konto-Dialog dunkel und bei 900 px: nichts läuft seitlich über', async (
   expect(masse[0]).toBeLessThanOrEqual(masse[1] ?? 0);
   await expect(page.locator('dialog[open] .knopf--haupt:visible')).toHaveCount(1);
 });
+
+test('Geld › Konten: „+ Konto hinzufügen“ öffnet gleich das Konto-Formular', async ({ page }) => {
+  await oeffneSeite(page, 'geld&reiter=konten');
+  await page.getByRole('button', { name: '+ Konto hinzufügen' }).click();
+  const dialog = page.locator('[data-neu-dialog]');
+  await expect(dialog.getByRole('textbox', { name: 'Name' })).toBeVisible();
+  // Der Erklärsatz steht hinter dem „?“, nicht mehr unter der Tabelle.
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByText('Den Stand rechnet das Programm selbst')).toHaveCount(0);
+});

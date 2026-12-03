@@ -337,6 +337,8 @@ export interface UebergabeAbschnitt {
   kurz: string;
   betrieb: boolean;
   hinweis: string | null;
+  /** Kurzform für die zugeklappte Zeile („2 Punkte offen“, „vorläufig“). */
+  hinweis_kurz: string | null;
   posten: UebergabePosten[];
   summen: UebergabeSumme[];
   journal: JournalDruck[];

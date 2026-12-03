@@ -249,6 +249,8 @@ pub struct Abschnitt {
     pub betrieb: bool,
     /// z. B. „folgt mit der Steuermappe“ oder „vorläufig: …“.
     pub hinweis: Option<String>,
+    /// Kurzform für die zugeklappte Zeile, z. B. „2 Punkte offen“ (die Sätze stehen aufgeklappt).
+    pub hinweis_kurz: Option<String>,
     pub posten: Vec<Posten>,
     pub summen: Vec<Summe>,
     pub journal: Vec<JournalDruck>,
@@ -736,6 +738,7 @@ fn betrieb_abschnitt(
         kurz: format!("betrieb-{}", kurzname(&b.name)),
         betrieb: true,
         hinweis: (!gruende.is_empty()).then(|| format!("Vorläufig: {}.", gruende.join(", "))),
+        hinweis_kurz: (!gruende.is_empty()).then(|| "vorläufig".to_string()),
         posten,
         summen: vec![
             Summe {
@@ -789,6 +792,15 @@ pub fn paket(h: &Haushalt, jahr: i32, heute: Tag) -> Ergebnis<Paket> {
                 None
             } else {
                 Some(format!("Offen in der Steuermappe: {}", offen.join(" ")))
+            },
+            hinweis_kurz: if leer {
+                Some("nichts in der Steuermappe".to_string())
+            } else {
+                match offen.len() {
+                    0 => None,
+                    1 => Some("1 Punkt offen".to_string()),
+                    n => Some(format!("{n} Punkte offen")),
+                }
             },
             posten,
             summen: Vec::new(),

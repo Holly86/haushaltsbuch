@@ -65,6 +65,7 @@ pub fn starten() {
             befehle::buchungen::buchungen_ansicht,
             befehle::buchungen::buchung_detail,
             befehle::buchungen::buchung_kategorie_setzen,
+            befehle::buchungen::buchung_kategorie_zuruecknehmen,
             befehle::buchungen::buchung_vorschlag_bestaetigen,
             befehle::buchungen::buchung_notiz_setzen,
             befehle::buchungen::buchung_aufteilen,

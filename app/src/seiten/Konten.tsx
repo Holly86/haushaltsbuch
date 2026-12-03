@@ -5,6 +5,8 @@ import { useCallback } from 'react';
 import { useAnsicht } from '../ansicht';
 import { Umrechnung } from '../kurse/Umrechnung';
 import '../kurse/kurse.css';
+import { Hilfe } from '../teile/Hilfe';
+import { neuOeffnen } from '../teile/NeuDialog';
 import { Rechenweg } from '../teile/Rechenweg';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import { SortKopf, useSortierung } from '../teile/Sortieren';
@@ -55,6 +57,21 @@ export function Konten({ gewaehlt, onWahl }: Eigenschaften) {
       )}
 
       {daten && (
+        <div className="konten-leiste">
+          <span className="karte__hinweis">
+            Zeile anklicken öffnet das Konto mit dem Rechenweg.{' '}
+            <Hilfe titel="Woher der Stand kommt">
+              Den Stand rechnet das Programm selbst: Anfangsstand plus alle Buchungen. Belegt ist er bis zum letzten
+              Kontoauszug; danach steht „vorläufig“ dabei.
+            </Hilfe>
+          </span>
+          <button type="button" className="knopf knopf--haupt" data-konto-neu onClick={() => neuOeffnen('konto')}>
+            + Konto hinzufügen
+          </button>
+        </div>
+      )}
+
+      {daten && (
         <section className="karte schiebekasten" aria-label="Konten">
           <div className="tabelle konten-tabelle">
             <div className="tabelle__kopf">
@@ -72,7 +89,10 @@ export function Konten({ gewaehlt, onWahl }: Eigenschaften) {
               </SortKopf>
             </div>
             {daten.konten.length === 0 && (
-              <p className="karte__leer">Noch keine Konten angelegt. Das kommt im nächsten Schritt.</p>
+              <p className="karte__leer">
+                Noch keine Konten. Mit „+ Konto hinzufügen“ ein Konto mit Anfangsstand anlegen; Umsätze kommen
+                danach über Kontoauszüge im Eingang.
+              </p>
             )}
             {sortiert.map((zeile) => (
               <button
@@ -119,9 +139,6 @@ export function Konten({ gewaehlt, onWahl }: Eigenschaften) {
                   <strong>{z.name}:</strong> {z.erklaerung}
                 </p>
               ))}
-            <p className="tabelle__fuss">
-              Den Stand rechnet das Programm selbst. Zeile anklicken öffnet das Konto mit dem Rechenweg.
-            </p>
           </div>
         </section>
       )}

@@ -79,7 +79,12 @@ export const antworten: TeilAntworten<BuchungenBefehle> = {
   async buchung_detail(args) {
     return detail(await daten(), args.id);
   },
-  buchung_kategorie_setzen: (args) => unveraendert(args.id),
+  async buchung_kategorie_setzen(args) {
+    // Wie im Programm: ohne „künftig immer so“ gibt es einen Rückweg für „Rückgängig“.
+    const antwort = await unveraendert(args.id);
+    return { ...antwort, rueckweg: args.kuenftig ? null : { kategorie_id: null, herkunft: null, regel_id: null } };
+  },
+  buchung_kategorie_zuruecknehmen: (args) => unveraendert(args.id),
   buchung_vorschlag_bestaetigen: (args) => unveraendert(args.id),
   buchung_notiz_setzen: (args) => unveraendert(args.id),
   buchung_aufteilen: (args) => unveraendert(args.id),

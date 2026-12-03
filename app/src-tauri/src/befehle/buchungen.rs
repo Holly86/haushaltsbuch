@@ -2,6 +2,7 @@
 //! Muster: siehe befehle/mod.rs (async, `Antwort<T>`, Fehler als `Fehlermeldung`).
 //! Hier wird nichts berechnet; alles kommt fertig aus `kern::kategorien`.
 
+use kern::kategorien::KategorieRueckweg;
 use kern::kategorien::liste::{self, Anfrage, BuchungDetail, BuchungenAnsicht, TeilWunsch};
 use kern::kategorien::verwaltung::{self, KategorienAnsicht, RegelWunsch};
 use kern::kategorien::{self, aufteilen, regeln, umbuchungen};
@@ -62,20 +63,45 @@ pub async fn buchung_detail(programm: State<'_, Programm>, id: i64) -> Antwort<B
     Ok(liste::detail(&stand.offen()?.haushalt, id)?)
 }
 
+/// Nach dem Zuordnen: wie [`Aenderung`], dazu der Rückweg für „Rückgängig“ (fehlt bei „künftig immer so“).
+#[derive(Serialize)]
+pub struct KategorieGesetzt {
+    meldung: String,
+    daten: BuchungDetail,
+    rueckweg: Option<KategorieRueckweg>,
+}
+
 #[tauri::command]
 pub async fn buchung_kategorie_setzen(
     programm: State<'_, Programm>,
     id: i64,
     kategorie: Option<i64>,
     kuenftig: bool,
-) -> Antwort<Aenderung<BuchungDetail>> {
+) -> Antwort<KategorieGesetzt> {
     let meldung = if kuenftig {
         "Kategorie gespeichert. Künftige Buchungen dieser Gegenpartei bekommen sie automatisch."
     } else {
         "Kategorie gespeichert."
     };
-    mit_detail(&programm, id, meldung, |h| {
-        kategorien::kategorie_setzen(h, id, kategorie, kuenftig).map(|_| ())
+    let stand = programm.stand();
+    let haushalt = &stand.offen()?.haushalt;
+    let rueckweg = kategorien::kategorie_setzen_mit_rueckweg(haushalt, id, kategorie, kuenftig)?;
+    Ok(KategorieGesetzt {
+        meldung: meldung.into(),
+        daten: liste::detail(haushalt, id)?,
+        rueckweg,
+    })
+}
+
+/// „Rückgängig“ in der Meldung nach dem Zuordnen.
+#[tauri::command]
+pub async fn buchung_kategorie_zuruecknehmen(
+    programm: State<'_, Programm>,
+    id: i64,
+    rueckweg: KategorieRueckweg,
+) -> Antwort<Aenderung<BuchungDetail>> {
+    mit_detail(&programm, id, "Zuordnung zurückgenommen.", |h| {
+        kategorien::kategorie_zuruecknehmen(h, id, &rueckweg)
     })
 }
 

@@ -14,13 +14,22 @@ import { melden } from './Meldungen';
 
 interface Eigenschaften {
   onSchliessen: () => void;
+  /** Gleich mit diesem Formular öffnen (z. B. „konto“ vom Knopf auf Geld › Konten). */
+  start?: string | null;
 }
 
-export function NeuDialog({ onSchliessen }: Eigenschaften) {
+export const NEU_EREIGNIS = 'hhb-neu-oeffnen';
+
+/** Öffnet „+ Neu“ von überall, auf Wunsch gleich mit einem Formular („konto“, „buchung“ …). */
+export function neuOeffnen(wahl: string | null = null): void {
+  window.dispatchEvent(new CustomEvent<string | null>(NEU_EREIGNIS, { detail: wahl }));
+}
+
+export function NeuDialog({ onSchliessen, start = null }: Eigenschaften) {
   const inhalt = useRef<HTMLDivElement>(null);
   const neu = useAnsicht('neu_ansicht');
   const verwaltung = useAnsicht('konten_verwaltung');
-  const [wahl, setWahl] = useState<string | null>(null);
+  const [wahl, setWahl] = useState<string | null>(start);
 
   const eintrag = neu.daten?.eintraege.find((e) => e.kennung === wahl) ?? null;
   const titel = eintrag ? `Neu: ${eintrag.text}` : 'Neu anlegen';

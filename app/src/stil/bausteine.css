@@ -432,6 +432,25 @@
   cursor: pointer;
 }
 
+.meldung__aktionen {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+/* Zweiter Knopf einer Folgefrage („Nein, kein Vertrag“): gleich groß, aber ohne Rahmen. */
+.meldung__aktion--leise {
+  border-color: transparent;
+  color: #c9ced6;
+  font-weight: 500;
+}
+
+.meldung__aktion:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
 .meldung__zu {
   flex: none;
   border: 0;

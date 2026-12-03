@@ -75,8 +75,16 @@ function Teil({
       <Abschnitt
         titel={a.titel}
         merken={`uebergabe.${a.titel}`}
-        status={<span className="bt-summe">{a.unter}</span>}
-        kurz={a.hinweis ?? undefined}
+        status={
+          <>
+            <span className="bt-summe">{a.unter}</span>
+            {a.hinweis_kurz && (
+              <span className={`pille pille--${a.betrieb ? 'neutral' : 'achtung'}`} data-hinweis-kurz>
+                {a.hinweis_kurz}
+              </span>
+            )}
+          </>
+        }
         rechts={
           letzte ? (
             <>

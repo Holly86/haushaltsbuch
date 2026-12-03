@@ -2,6 +2,13 @@
 
 Getroffene Festlegungen mit Grund. Neue Einträge oben.
 
+## Schritt 6 · Restpakete aus dem UI/UX-Review 2 (03.12.2026)
+
+- **„Rückgängig“ nach dem Zuordnen einer Kategorie** stellt Kategorie, Herkunft („per Regel“, „übernommen“ …) und Regelbezug so her, wie sie vorher waren (`kategorien::kategorie_zuruecknehmen`). Den Rückweg liefert der Kern beim Speichern; die Oberfläche gibt ihn nur unverändert zurück. Mit „künftig immer so“ gibt es kein „Rückgängig“: Die Regel hat dann schon andere Buchungen zugeordnet; zurück geht es dort über System › Kategorien und Regeln. Ist die Regel von damals inzwischen gelöscht, bleibt die Kategorie als „übernommen“ stehen.
+- **Folgefrage als Meldung mit zwei Knöpfen:** „Vertrag anlegen …“ und „Nein, kein Vertrag“ (Texte aus dem Kern, wie in „Zu erledigen“). „Nein“ beantwortet dieselbe Aufgabe und gilt für die Gegenpartei dauerhaft. Eine Meldung trägt höchstens zwei Knöpfe.
+- **Geld › Konten:** eigener Hauptknopf „+ Konto hinzufügen“. Er öffnet dasselbe Formular wie „+ Neu › Konto“ (ein Formular, zwei Wege dorthin); verwaltet (Zugang, auflösen) wird weiter unter System › Konten und Banken. Der Satz „Den Stand rechnet das Programm selbst …“ steht hinter einem „?“; die Begründung für „vorläufig“ bleibt sichtbar unter der Tabelle (sie war der Anlass der Rückfrage).
+- **Übergabe an WISO, zugeklappt:** nur eine Kurzform als Pille („2 Punkte offen“, „vorläufig“, „nichts in der Steuermappe“, Feld `hinweis_kurz`); die ganzen Sätze stehen aufgeklappt.
+
 ## Schritt 6 · FinTS und PSD2 ausgebaut (03.12.2026)
 
 - **Grund: Entscheidung des Nutzers** („Ach, die FinTS- und PSD2-Anbindung können wir wieder ausbauen, die werden wir nicht verwenden.“). Daten kommen künftig nur über Kontoauszüge, Exporte (CSV, camt, Excel aus Bank, Finanzguru, finanzblick), den beobachteten Ordner, Paperless und von Hand. Den Stand eines Kontos belegt wie bisher nur der Kontoauszug.

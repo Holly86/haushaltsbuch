@@ -483,6 +483,10 @@ pub struct Folgefrage {
     pub text: String,
     /// Beschriftung des Knopfs, z. B. „Vertrag anlegen …“.
     pub aktion: String,
+    /// Zweiter Knopf, z. B. „Nein, kein Vertrag“; gilt für diese Gegenpartei dauerhaft.
+    pub nein: String,
+    /// Antwort-Kennung für „Nein“ (an `aufgabe_beantworten`).
+    pub nein_kennung: String,
 }
 
 /// Gibt es zu dieser Buchung (jetzt, nach dem Zuordnen) einen offenen Vorschlag?
@@ -494,18 +498,21 @@ pub fn zur_buchung(h: &Haushalt, umsatz_id: i64) -> Ergebnis<Option<Folgefrage>>
         .find(|(f, id)| offen.contains(id) && f.umsaetze.contains(&umsatz_id))
         .map(|(f, id)| {
             let wer = wer(&f).to_string();
-            let (text, aktion) = match f.art {
+            let (text, aktion, nein) = match f.art {
                 FundArt::Vertrag => (
                     format!("Steckt ein Vertrag hinter „{wer}“?"),
                     "Vertrag anlegen …",
+                    "Nein, kein Vertrag",
                 ),
                 FundArt::Planposten => (
                     format!("„{wer}“ kommt regelmäßig – als Planposten aufnehmen?"),
                     "Als Planposten …",
+                    "Nein, nicht planen",
                 ),
                 FundArt::Besitz => (
                     format!("„{wer}“ als Gegenstand mit Garantie aufnehmen?"),
                     "In Besitz aufnehmen …",
+                    "Nein, nicht aufnehmen",
                 ),
             };
             Folgefrage {
@@ -513,6 +520,8 @@ pub fn zur_buchung(h: &Haushalt, umsatz_id: i64) -> Ergebnis<Option<Folgefrage>>
                 art: f.art.kennung().into(),
                 text,
                 aktion: aktion.into(),
+                nein: nein.into(),
+                nein_kennung: ANTWORT_NEIN.into(),
             }
         }))
 }

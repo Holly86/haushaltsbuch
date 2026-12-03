@@ -1057,3 +1057,90 @@ fn kern_abfrage(h: &Haushalt, sql: &str) -> i64 {
     let conn = rusqlite_offen(h.speicherort(), beispiel::PASSPHRASE);
     conn.query_row(sql, [], |r| r.get(0)).unwrap()
 }
+
+#[test]
+fn kategorie_von_hand_laesst_sich_zuruecknehmen_herkunft_und_regel_wie_vorher() {
+    let p = probe();
+    let miete = kategorie(&p.h, "wohnen.miete");
+    regeln::anlegen(
+        &p.h,
+        &NeueRegel {
+            art: RegelArt::Gegenpartei,
+            muster: "Hausverwaltung Beispiel",
+            kategorie_id: miete,
+            vorrang: 0,
+        },
+        RegelHerkunft::Hand,
+    )
+    .unwrap();
+    let a = buchen(
+        &p.h,
+        p.giro,
+        "01.11.2026",
+        -124_000,
+        "Hausverwaltung Beispiel",
+        "Miete 11/2026",
+    );
+    kategorien::nach_dem_buchen(&p.h, &[a]).unwrap();
+    let vorher = detail(&p.h, a);
+    assert_eq!(vorher.kategorie.wert, "Wohnen › Miete");
+
+    let rueckweg = kategorien::kategorie_setzen_mit_rueckweg(
+        &p.h,
+        a,
+        Some(kategorie(&p.h, "freizeit")),
+        false,
+    )
+    .unwrap()
+    .expect("ohne Regel lässt sich zurücknehmen");
+    assert_eq!(detail(&p.h, a).kategorie.wert, "Freizeit");
+
+    kategorien::kategorie_zuruecknehmen(&p.h, a, &rueckweg).unwrap();
+    let danach = detail(&p.h, a);
+    assert_eq!(danach.kategorie.wert, vorher.kategorie.wert);
+    assert_eq!(
+        danach.kategorie.notiz, vorher.kategorie.notiz,
+        "wieder „per Regel“, nicht „von Hand“"
+    );
+}
+
+#[test]
+fn kategorie_mit_kuenftig_immer_so_bietet_kein_zuruecknehmen() {
+    let p = probe();
+    let a = buchen(
+        &p.h,
+        p.giro,
+        "03.11.2026",
+        -2_990,
+        "Fitnessstudio Hafenkante",
+        "Beitrag",
+    );
+    let rueckweg =
+        kategorien::kategorie_setzen_mit_rueckweg(&p.h, a, Some(kategorie(&p.h, "freizeit")), true)
+            .unwrap();
+    assert!(
+        rueckweg.is_none(),
+        "die Regel wirkt schon auf andere Buchungen"
+    );
+}
+
+#[test]
+fn zuruecknehmen_ohne_kategorie_meldet_wieder_ohne_kategorie() {
+    let p = probe();
+    let a = buchen(&p.h, p.giro, "04.11.2026", -1_000, "Kiosk Beispiel", "bar");
+    kategorien::nach_dem_buchen(&p.h, &[a]).unwrap();
+    assert_eq!(kategorien::anzahl_ohne_kategorie(&p.h).unwrap(), 1);
+    let rueckweg = kategorien::kategorie_setzen_mit_rueckweg(
+        &p.h,
+        a,
+        Some(kategorie(&p.h, "freizeit")),
+        false,
+    )
+    .unwrap()
+    .unwrap();
+    assert_eq!(kategorien::anzahl_ohne_kategorie(&p.h).unwrap(), 0);
+    kategorien::kategorie_zuruecknehmen(&p.h, a, &rueckweg).unwrap();
+    assert_eq!(kategorien::anzahl_ohne_kategorie(&p.h).unwrap(), 1);
+    let offen = aufgaben::offene(&p.h).unwrap();
+    assert!(offen.iter().any(|x| x.titel == "1 Buchung ohne Kategorie"));
+}

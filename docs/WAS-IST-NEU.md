@@ -5,6 +5,13 @@ Kurze Liste je Schritt, neuester zuerst. Das Programm zeigt sie unter Einstellun
 Aufbau: je Schritt eine Überschrift `## …`, darunter Punkte `- …` in einfachen Sätzen.
 
 ## Schritt 6 · Sicher im Alltag
+- Popups schließen nur noch, wenn man es will (Speichern, Esc, Klick auf den abgedunkelten Hintergrund); jedes Datumsfeld hat einen Kalender.
+- Nach jedem Speichern kommt unten rechts eine kurze Meldung – nach dem Zuordnen einer Kategorie mit „Rückgängig“.
+- Speicherort der Haushaltsdatei frei wählbar, mit Hinweis, wenn ein Ordner mit OneDrive abgeglichen wird, und sicherem Umzug.
+- „vorläufig“ sagt jetzt, warum und was hilft; der Anfangsstand lässt sich aus dem ersten Kontoauszug übernehmen.
+- Aus Buchungen schlägt das Programm Verträge, Planposten und Gegenstände vor, mit fertig ausgefülltem Formular; nach dem Zuordnen fragt es kurz nach („Vertrag anlegen …“ oder „Nein, kein Vertrag“).
+- Übergabe an WISO mit den Belegen als Dateien für die Steuer-Box und einer Schritt-für-Schritt-Anleitung.
+- Geld › Konten hat einen eigenen Knopf „+ Konto hinzufügen“.
 - Bankabruf (FinTS) und PSD2 entfernt – Daten kommen über Kontoauszüge und Exporte (CSV, camt, Excel aus Bank, Finanzguru oder finanzblick), den beobachteten Ordner, Paperless und von Hand. Konten, die bisher abgerufen wurden, gelten als „nur Kontoauszüge“; gespeicherte Bank-Zugangsdaten werden beim Öffnen gelöscht, schon abgerufene Umsätze bleiben.
 
 ## Übersichtlicher (nach der Vorlage KITTEN)

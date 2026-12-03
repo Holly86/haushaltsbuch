@@ -173,6 +173,21 @@ test('Nach dem Zuordnen einer Kategorie: Folgefrage als Meldung mit „Vertrag a
   await expect(dialog).toHaveCount(0);
 });
 
+test('Nach dem Zuordnen: „Rückgängig“ in der Meldung, „Nein, kein Vertrag“ in der Folgefrage', async ({ page }) => {
+  await oeffne(page, 'zustand=offen&seite=geld&reiter=buchungen');
+  await page.locator('[data-buchung-zeile]').filter({ hasText: 'Hausverwaltung Beispiel' }).first().click();
+  const panel = page.locator('[data-seitenpanel]');
+  await panel.getByRole('button', { name: 'Kategorie ändern' }).click();
+  await panel.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.locator('.meldung--gut').getByRole('button', { name: 'Rückgängig' })).toBeVisible();
+  const frage = page.locator('.meldung--hinweis');
+  await expect(frage.getByRole('button', { name: 'Vertrag anlegen …' })).toBeVisible();
+  await frage.getByRole('button', { name: 'Nein, kein Vertrag' }).click();
+  await expect(page.locator('.meldung--gut').last()).toContainText('kommt die Frage nicht wieder');
+  await page.locator('.meldung--gut').first().getByRole('button', { name: 'Rückgängig' }).click();
+  await expect(page.locator('.meldung').last()).toContainText('Vorschau');
+});
+
 /** Öffnet einen Beispiel-Vorschlag der Vorschau (Kauf, Nebenjob) wie ein Klick in „Zu erledigen“. */
 async function beispielOeffnen(page: Page, art: 'besitz' | 'planposten') {
   await oeffneSeite(page, 'start');

@@ -160,3 +160,13 @@
   align-items: flex-start;
   gap: 2px;
 }
+
+/* Geld › Konten: Hinweis links, der eine Hauptknopf rechts (über der Tabelle). */
+.konten-leiste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}

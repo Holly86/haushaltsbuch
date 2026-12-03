@@ -185,12 +185,29 @@ export interface Aenderung<T> {
   daten: T;
 }
 
+/** So stand die Buchung vor dem Zuordnen (nur für „Rückgängig“; die Oberfläche liest nichts daraus). */
+export interface KategorieRueckweg {
+  kategorie_id: number | null;
+  herkunft: string | null;
+  regel_id: number | null;
+}
+
+export interface KategorieGesetzt extends Aenderung<BuchungDetail> {
+  /** Fehlt bei „künftig immer so“: Die Regel hat dann schon andere Buchungen zugeordnet. */
+  rueckweg: KategorieRueckweg | null;
+}
+
 export interface BuchungenBefehle {
   buchungen_ansicht: { args: { anfrage: BuchungsAnfrage }; antwort: BuchungenAnsicht };
   buchung_detail: { args: { id: number }; antwort: BuchungDetail };
   /** kuenftig = „künftig immer so“: legt eine Regel für die Gegenpartei an. */
   buchung_kategorie_setzen: {
     args: { id: number; kategorie: number | null; kuenftig: boolean };
+    antwort: KategorieGesetzt;
+  };
+  /** „Rückgängig“: den Rückweg aus `buchung_kategorie_setzen` unverändert zurückgeben. */
+  buchung_kategorie_zuruecknehmen: {
+    args: { id: number; rueckweg: KategorieRueckweg };
     antwort: Aenderung<BuchungDetail>;
   };
   buchung_vorschlag_bestaetigen: { args: { id: number }; antwort: Aenderung<BuchungDetail> };

@@ -18,7 +18,7 @@ use crate::datum::{self, Tag};
 use crate::geld::Cent;
 use crate::{Ergebnis, Fehler, Haushalt, einstellungen};
 use rusqlite::{OptionalExtension, params, params_from_iter};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
 /// Feste Kennung der Kategorie für Umbuchungen zwischen eigenen Konten.
@@ -30,7 +30,7 @@ const SCHLUESSEL_OHNE_KATEGORIE: &str = "kategorien.ohne_kategorie";
 const ART_REGELVORSCHLAG: &str = "kategorien.regelvorschlag";
 
 /// Woher die Kategorie eines Umsatzes stammt.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Herkunft {
     /// Von Hand gesetzt. Die Automatik ändert das nie.
@@ -635,6 +635,75 @@ pub fn kategorie_setzen(
         }
         ohne_kategorie_melden(h)?;
         Ok(regel)
+    })
+}
+
+/// Rückweg nach einer Zuordnung von Hand: so stand die Buchung vorher. Die Oberfläche hält ihn
+/// nur für den Knopf „Rückgängig“ in der Meldung fest und gibt ihn unverändert zurück.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct KategorieRueckweg {
+    pub kategorie_id: Option<i64>,
+    pub herkunft: Option<Herkunft>,
+    pub regel_id: Option<i64>,
+}
+
+/// Wie [`kategorie_setzen`], liefert aber den Rückweg für „Rückgängig“. Mit „künftig immer so“
+/// gibt es keinen: Die Regel hat dann schon andere Buchungen zugeordnet; zurück geht es dort
+/// über System › Kategorien und Regeln.
+pub fn kategorie_setzen_mit_rueckweg(
+    h: &Haushalt,
+    umsatz_id: i64,
+    kategorie_id: Option<i64>,
+    kuenftig_immer_so: bool,
+) -> Ergebnis<Option<KategorieRueckweg>> {
+    let vorher = umsatz(h, umsatz_id)?;
+    kategorie_setzen(h, umsatz_id, kategorie_id, kuenftig_immer_so)?;
+    Ok((!kuenftig_immer_so).then_some(KategorieRueckweg {
+        kategorie_id: vorher.kategorie_id,
+        herkunft: vorher.herkunft,
+        regel_id: vorher.regel_id,
+    }))
+}
+
+/// „Rückgängig“: stellt Kategorie, Herkunft und Regel wieder her, wie sie vor der Zuordnung waren.
+pub fn kategorie_zuruecknehmen(
+    h: &Haushalt,
+    umsatz_id: i64,
+    rueckweg: &KategorieRueckweg,
+) -> Ergebnis<()> {
+    h.schreibbar()?;
+    let u = umsatz(h, umsatz_id)?;
+    if u.aufgeteilt {
+        return Err(Fehler::Ungueltig(
+            "Diese Buchung wurde inzwischen aufgeteilt. Zurücknehmen geht nicht mehr.".into(),
+        ));
+    }
+    let kategorie = rueckweg.kategorie_id.map(|k| finden(h, k)).transpose()?;
+    // Eine inzwischen gelöschte Regel nicht wieder eintragen; die Kategorie bleibt dann als übernommen.
+    let regel_id = match rueckweg.regel_id {
+        Some(id) if regeln::alle(h)?.iter().any(|r| r.id == id) => Some(id),
+        _ => None,
+    };
+    let herkunft = match (rueckweg.herkunft, regel_id) {
+        (Some(Herkunft::Regel), None) => Some(Herkunft::Uebernommen),
+        (herkunft, _) => herkunft,
+    };
+    sicher(h, || {
+        kategorie_schreiben(h, umsatz_id, rueckweg.kategorie_id, herkunft, regel_id)?;
+        h.protokollieren(
+            Quelle::Hand,
+            "kategorie",
+            &format!(
+                "Buchung {umsatz_id} ({}) zurückgenommen → {}",
+                u.gegenpartei,
+                kategorie
+                    .as_ref()
+                    .map(|k| k.pfad.as_str())
+                    .unwrap_or("ohne Kategorie")
+            ),
+        )?;
+        ohne_kategorie_melden(h)?;
+        Ok(())
     })
 }
 

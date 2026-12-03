@@ -3,9 +3,9 @@ import { datenGeaendert } from '../ansicht';
 import { folgefrageNachKategorie } from '../vorschlaege/oeffnen';
 import { aufrufen, fehlertext } from '../api';
 import { springen } from '../springen';
-import { melden } from '../teile/Meldungen';
+import { melden, type MeldungAktion } from '../teile/Meldungen';
 import { Seitenpanel } from '../teile/Seitenpanel';
-import type { Aenderung, BuchungDetail, TeilWunsch } from '../vertrag/buchungen';
+import type { Aenderung, BuchungDetail, KategorieRueckweg, TeilWunsch } from '../vertrag/buchungen';
 import { useLaden } from './laden';
 
 type Modus = 'ansehen' | 'kategorie' | 'aufteilen' | 'notiz' | 'umbuchung';
@@ -59,14 +59,17 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
     setModus(neu);
   }
 
-  async function ausfuehren(arbeit: () => Promise<Aenderung<BuchungDetail>>) {
+  async function ausfuehren<A extends Aenderung<BuchungDetail>>(
+    arbeit: () => Promise<A>,
+    aktion?: (antwort: A) => MeldungAktion | undefined,
+  ) {
     setBeschaeftigt(true);
     setFehler(null);
     try {
       const antwort = await arbeit();
       datenGeaendert();
       onSchliessen();
-      melden(antwort.meldung);
+      melden(antwort.meldung, 'gut', aktion?.(antwort));
     } catch (grund) {
       setFehler(fehlertext(grund));
     } finally {
@@ -86,7 +89,18 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
         void folgefrageNachKategorie(id);
         return antwort;
       }),
+      (antwort) => (antwort.rueckweg ? { text: 'Rückgängig', tun: () => zuruecknehmen(antwort.rueckweg!) } : undefined),
     );
+  };
+
+  /** „Rückgängig“ aus der Meldung: Der Dialog ist dann schon zu, Fehler kommen als Meldung. */
+  const zuruecknehmen = (rueckweg: KategorieRueckweg) => {
+    aufrufen('buchung_kategorie_zuruecknehmen', { id, rueckweg })
+      .then((antwort) => {
+        datenGeaendert();
+        melden(antwort.meldung);
+      })
+      .catch((grund: unknown) => melden(fehlertext(grund), 'fehler'));
   };
 
   const notizSpeichern = (e: FormEvent) => {

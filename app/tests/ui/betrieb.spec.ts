@@ -237,11 +237,15 @@ test('Übergabe an WISO: Status je Posten, Jahresstand, Export und Druck', async
   await expect(page.locator('[data-einzelheiten]')).toContainText('lädt nichts hoch, schickt keine E-Mail');
   // Privat: Erfassungsliste aus der Steuermappe (dieselben Summen), mit offenen Fragen.
   const privat = page.getByRole('region', { name: 'Privat · Tom' });
-  // Zugeklappt: offene Fragen und „vorläufig“ stehen in der Kopfzeile.
-  await expect(privat).toContainText('Offen in der Steuermappe');
-  await expect(page.getByRole('region', { name: 'Betrieb Grafikdesign' })).toContainText('Vorläufig: das Jahr läuft noch.');
-  await expect(page.getByRole('region', { name: 'Betrieb Grafikdesign' })).toContainText('Verlust −120,90 €');
+  // Zugeklappt: nur die Kurzform („2 Punkte offen“, „vorläufig“) in der Kopfzeile, keine Sätze.
+  await expect(privat.locator('[data-hinweis-kurz]')).toHaveText('2 Punkte offen');
+  await expect(privat).not.toContainText('Offen in der Steuermappe');
+  const grafik = page.getByRole('region', { name: 'Betrieb Grafikdesign' });
+  await expect(grafik.locator('[data-hinweis-kurz]')).toHaveText('vorläufig');
+  await expect(grafik).toContainText('Verlust −120,90 €');
   await teil(page, 'Privat · Tom');
+  // Aufgeklappt stehen die Sätze.
+  await expect(privat).toContainText('Offen in der Steuermappe');
   await expect(privat).toContainText('Handwerkerleistungen (nur Arbeitskosten)');
   await expect(privat).toContainText('180,00 €');
   // Je Posten der Stand der Belege: fehlt oder auf Papier.
