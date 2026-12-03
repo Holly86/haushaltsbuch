@@ -6,6 +6,7 @@ import { springen } from '../springen';
 import type { VorlaeufigZeile, Zustand } from '../vertrag';
 import { Dialog } from './Dialog';
 import { KOPF_KONTEXT_ID } from './ImKopf';
+import { Ladebalken } from './Laden';
 import { Pfad } from './Pfad';
 import './speicherort.css';
 
@@ -84,6 +85,8 @@ export function Kopfleiste({ zustand, datenstand, vorlaeufig = [], leisteOffen, 
         </button>
         <Haushaltsmenue zustand={zustand} onDarstellung={onDarstellung} onHilfe={onHilfe} onSperren={onSperren} />
       </div>
+      {/* Schritt 7 · B: Balken, solange der Kern länger als 300 ms an etwas arbeitet. */}
+      <Ladebalken />
     </header>
   );
 }

@@ -1,0 +1,110 @@
+/* Schritt 7 · B: Laden und Fehler (teile/Laden.tsx). */
+
+/* Der Seitenbereich ist nur eine Klammer um die Seite: Abstände und Raster der Seite bleiben. */
+.seitenbereich {
+  display: contents;
+}
+
+/* Schmaler Balken am unteren Rand der Kopfleiste (über dem roten Strich), solange der Kern arbeitet.
+   Blau wie „Info“: Rot bleibt „Achtung“ vorbehalten. */
+.ladebalken {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 3px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ladebalken__lauf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 30%;
+  background: var(--info);
+  animation: ladebalken-lauf 1.1s ease-in-out infinite;
+}
+
+@keyframes ladebalken-lauf {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+
+/* „Lädt …“ im Seitenbereich */
+.seite-laedt {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 28px 20px;
+  border: 1px dashed var(--rand);
+  border-radius: var(--radius-karte);
+  background: var(--flaeche-karte);
+  color: var(--text-mittel);
+  font-size: 14px;
+}
+
+.seite-laedt__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.seite-laedt__unter {
+  color: var(--text-leise);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.kreisel {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 3px solid var(--info-flaeche);
+  border-top-color: var(--info);
+  animation: kreisel-drehen 0.8s linear infinite;
+}
+
+@keyframes kreisel-drehen {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Wer Bewegung abgeschaltet hat, sieht einen ruhigen Balken und einen stehenden Kreisel. */
+@media (prefers-reduced-motion: reduce) {
+  .ladebalken__lauf {
+    animation: none;
+    width: 100%;
+    opacity: 0.6;
+  }
+
+  .kreisel {
+    animation: none;
+    border-color: var(--info);
+    border-right-color: var(--info-flaeche);
+  }
+}
+
+/* Fehler beim Laden: Satz und „Erneut laden“ in einer Zeile (bei wenig Platz darunter). */
+.lade-fehler {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.lade-fehler > span {
+  flex: 1 1 260px;
+  min-width: 0;
+}

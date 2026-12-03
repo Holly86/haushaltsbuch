@@ -32,6 +32,87 @@ export function fehlertext(fehler: unknown): string {
   return alsFehlermeldung(fehler).text;
 }
 
+// ── Schritt 7 · B: Was gerade läuft ──────────────────────────────────────────────────────────
+// Jeder Aufruf meldet sich hier an und ab. Daraus zeigt die Oberfläche den Ladebalken unter der
+// Kopfleiste und „Lädt …“ im Seitenbereich (teile/Laden.tsx) – für alle Seiten gleich, ohne dass
+// eine Seite selbst etwas tun muss.
+
+/** Ein Aufruf, der noch keine Antwort hat. */
+export interface LaufenderAufruf {
+  nr: number;
+  befehl: string;
+  /** `performance.now()` beim Start. */
+  seit: number;
+}
+
+/** Der zuletzt fehlgeschlagene Aufruf (für „Erneut laden“ auf einer leeren Seite). */
+export interface FehlgeschlagenerAufruf {
+  befehl: string;
+  text: string;
+  /** `performance.now()` beim Fehlschlag. */
+  zeit: number;
+}
+
+const laufend = new Map<number, LaufenderAufruf>();
+let naechsteNr = 1;
+let letzterFehler: FehlgeschlagenerAufruf | null = null;
+const beobachter = new Set<() => void>();
+
+function benachrichtigen(): void {
+  beobachter.forEach((f) => f());
+}
+
+/** Meldet sich für Änderungen an (Start, Ende, Fehler eines Aufrufs). Liefert die Abmeldung. */
+export function aufrufeBeobachten(f: () => void): () => void {
+  beobachter.add(f);
+  return () => {
+    beobachter.delete(f);
+  };
+}
+
+/** Alle Aufrufe ohne Antwort, ältester zuerst. */
+export function laufendeAufrufe(): LaufenderAufruf[] {
+  return [...laufend.values()];
+}
+
+export function letzterFehlschlag(): FehlgeschlagenerAufruf | null {
+  return letzterFehler;
+}
+
+/**
+ * Nur in der Vorschau (Browser): langsame oder fehlschlagende Aufrufe nachspielen, um Laden und
+ * Fehler zu zeigen und zu testen. `?langsam=konten_ansicht:3000` verzögert, `?fehlschlag=konten_ansicht:2000`
+ * lässt den Befehl 2 s lang ab seinem ersten Aufruf scheitern (danach klappt er wieder – wie „Erneut laden“
+ * nach einer vorübergehenden Störung).
+ */
+const vorschauStoerung = (() => {
+  if (imProgramm) return null;
+  const adresse = new URLSearchParams(window.location.search);
+  const langsam = new Map<string, number>();
+  for (const eintrag of (adresse.get('langsam') ?? '').split(',').filter(Boolean)) {
+    const [befehl = '', ms] = eintrag.split(':');
+    langsam.set(befehl, Number(ms) || 2500);
+  }
+  const fehlschlag = new Map<string, { dauer: number; ab: number | null }>();
+  for (const eintrag of (adresse.get('fehlschlag') ?? '').split(',').filter(Boolean)) {
+    const [befehl = '', ms] = eintrag.split(':');
+    fehlschlag.set(befehl, { dauer: Number(ms) || 2000, ab: null });
+  }
+  return { langsam, fehlschlag };
+})();
+
+async function vorschauStoeren(befehl: string): Promise<void> {
+  if (!vorschauStoerung) return;
+  const ms = vorschauStoerung.langsam.get(befehl);
+  if (ms) await new Promise((fertig) => window.setTimeout(fertig, ms));
+  const stoerung = vorschauStoerung.fehlschlag.get(befehl);
+  if (stoerung) {
+    stoerung.ab ??= performance.now();
+    if (performance.now() - stoerung.ab >= stoerung.dauer) return;
+    throw { art: 'sonstiges', text: 'Vorschau: Dieser Aufruf scheitert absichtlich (Adresse „fehlschlag“).', sperre: null };
+  }
+}
+
 /**
  * Ruft einen Befehl des Kerns auf.
  * Bei einem Fehler wird immer eine `Fehlermeldung` geworfen.
@@ -40,13 +121,26 @@ export async function aufrufen<K extends keyof Befehle>(
   befehl: K,
   args?: Befehle[K]['args'],
 ): Promise<Befehle[K]['antwort']> {
+  const nr = naechsteNr++;
+  laufend.set(nr, { nr, befehl, seit: performance.now() });
+  benachrichtigen();
   try {
+    let antwort: Befehle[K]['antwort'];
     if (imProgramm) {
-      return await invoke<Befehle[K]['antwort']>(befehl, args as Record<string, unknown> | undefined);
+      antwort = await invoke<Befehle[K]['antwort']>(befehl, args as Record<string, unknown> | undefined);
+    } else {
+      await vorschauStoeren(befehl);
+      const { vorschauAufrufen } = await import('./vorschau');
+      antwort = await vorschauAufrufen(befehl, args);
     }
-    const { vorschauAufrufen } = await import('./vorschau');
-    return await vorschauAufrufen(befehl, args);
+    if (letzterFehler?.befehl === befehl) letzterFehler = null;
+    return antwort;
   } catch (fehler) {
-    throw alsFehlermeldung(fehler);
+    const meldung = alsFehlermeldung(fehler);
+    letzterFehler = { befehl, text: meldung.text, zeit: performance.now() };
+    throw meldung;
+  } finally {
+    laufend.delete(nr);
+    benachrichtigen();
   }
 }
