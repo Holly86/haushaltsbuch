@@ -1,0 +1,129 @@
+/* Schritt 7 · B: Bankzeichen – eigene, ruhige Palette (bewusst nicht die Markenfarben der Banken,
+   kein Rot: Rot bleibt „Achtung“ und dem Hauptknopf vorbehalten). Weiße Schrift auf jeder Farbe hält den Kontrast (mind. 4,5 : 1), hell wie dunkel. */
+:root {
+  --bankzeichen-0: #2f6f73;
+  --bankzeichen-1: #5b6b2f;
+  --bankzeichen-2: #5c4b8a;
+  --bankzeichen-3: #8a6420;
+  --bankzeichen-4: #3d5a80;
+  --bankzeichen-5: #7a4a6b;
+  --bankzeichen-6: #2f6b4f;
+  --bankzeichen-7: #5a5f6b;
+  --bankzeichen-text: #ffffff;
+}
+
+.bankzeichen {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 50%;
+  color: var(--bankzeichen-text);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  user-select: none;
+  vertical-align: middle;
+}
+
+.bankzeichen--klein {
+  width: 20px;
+  height: 20px;
+  font-size: 9px;
+}
+
+.bankzeichen--mittel {
+  width: 30px;
+  height: 30px;
+  font-size: 12px;
+}
+
+.bankzeichen--gross {
+  width: 48px;
+  height: 48px;
+  font-size: 17px;
+}
+
+.bankzeichen--lang.bankzeichen--klein {
+  font-size: 7px;
+}
+
+.bankzeichen--lang.bankzeichen--mittel {
+  font-size: 10px;
+}
+
+.bankzeichen--lang.bankzeichen--gross {
+  font-size: 14px;
+}
+
+.bankzeichen--leer {
+  background: var(--flaeche-leise);
+}
+
+.bankzeichen--bild {
+  background: var(--flaeche-karte);
+  box-shadow: inset 0 0 0 1px var(--rand);
+}
+
+.bankzeichen--bild img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bankzeichen--farbe-0 { background: var(--bankzeichen-0); }
+.bankzeichen--farbe-1 { background: var(--bankzeichen-1); }
+.bankzeichen--farbe-2 { background: var(--bankzeichen-2); }
+.bankzeichen--farbe-3 { background: var(--bankzeichen-3); }
+.bankzeichen--farbe-4 { background: var(--bankzeichen-4); }
+.bankzeichen--farbe-5 { background: var(--bankzeichen-5); }
+.bankzeichen--farbe-6 { background: var(--bankzeichen-6); }
+.bankzeichen--farbe-7 { background: var(--bankzeichen-7); }
+
+/* Name mit Zeichen davor (Listen, Tabellen, Dialogkopf). */
+.mit-bankzeichen {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mit-bankzeichen > :last-child {
+  min-width: 0;
+}
+
+/* Konto-Formular: Bild wählen */
+.konto-bild__titel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.konto-bild__reihe {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Geld › Buchungen: Kontospalte mit kleinem Zeichen (Text bleibt auf einer Grundlinie). */
+.bu-konto-zelle > .bankzeichen {
+  align-self: center;
+}
+
+/* Geld › Konten: Zeichen neben dem Stand im Konto-Dialog. */
+.konto-dialog__stand {
+  display: flex;
+  flex-direction: column;
+}
+
+.konten-tabelle__unter {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bu-konto-zelle:has(> .bankzeichen) {
+  gap: 6px;
+}

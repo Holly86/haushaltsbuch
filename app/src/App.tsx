@@ -7,6 +7,7 @@ import { TEIL_EREIGNIS, useTeilAusAdresse } from './unterseite';
 import { Darstellung } from './einstellungen/Darstellung';
 import { Dialog } from './teile/Dialog';
 import { Kopfleiste } from './teile/Kopfleiste';
+import { SeitenBereich } from './teile/Laden';
 import { Meldungen } from './teile/Meldungen';
 import { VorschlagHost } from './vorschlaege/VorschlagHost';
 import { Entsperren } from './seiten/Entsperren';
@@ -250,6 +251,14 @@ function Programm({ zustand, onSperren, onZustandNeu }: ProgrammEigenschaften) {
     return () => window.removeEventListener(SPRUNG_EREIGNIS, beiSprung);
   }, []);
 
+  // Schritt 7 · B: „Erneut laden“ baut die Seite neu auf und holt alle Ansichten neu.
+  const [neuGeladen, setNeuGeladen] = useState(0);
+  const erneutLaden = useCallback(() => {
+    setNeuGeladen((n) => n + 1);
+    datenGeaendert();
+  }, []);
+  const k = `${sprung}-${neuGeladen}`;
+
   const zuUnterseite = (ziel: Unterseite) =>
     springen({ seite: ziel.seite, reiter: ziel.teil ? teilKennung(ziel.teil) : null, id: null });
 
@@ -296,25 +305,20 @@ function Programm({ zustand, onSperren, onZustandNeu }: ProgrammEigenschaften) {
             </div>
           </header>
 
-          {seite === 'start' &&
-            (start.daten ? (
-              <Start ansicht={start.daten} onKonto={zuKonto} />
-            ) : (
-              start.fehler && (
-                <div className="hinweis hinweis--fehler" role="alert">
-                  {start.fehler}
-                </div>
-              )
-            ))}
-          {seite === 'eingang' && <Eingang key={sprung} />}
-          {seite === 'geld' && <Geld key={sprung} gewaehltesKonto={gewaehltesKonto} onKontoWahl={setGewaehltesKonto} />}
-          {seite === 'plan' && <Plan key={sprung} />}
-          {seite === 'vertraege' && <Vertraege key={sprung} />}
-          {seite === 'besitz' && <Besitz key={sprung} />}
-          {seite === 'steuern' && <Steuern key={sprung} />}
-          {seite === 'ki' && <Ki key={sprung} />}
-          {seite === 'einstellungen' && <Einstellungen key={sprung} onGeaendert={onZustandNeu} />}
-          {seite === 'hilfe' && <Hilfe key={sprung} />}
+          {/* Schritt 7 · B: Laden und Fehler für jede Seite gleich (Lädt …, Erneut laden). */}
+          <SeitenBereich schluessel={`${seite}|${teil ?? ''}|${k}`} onErneut={erneutLaden}>
+            {/* Start: Ohne Daten bleibt der Bereich leer – „Lädt …“ bzw. der Fehler kommen vom Seitenbereich. */}
+            {seite === 'start' && start.daten && <Start key={k} ansicht={start.daten} onKonto={zuKonto} />}
+            {seite === 'eingang' && <Eingang key={k} />}
+            {seite === 'geld' && <Geld key={k} gewaehltesKonto={gewaehltesKonto} onKontoWahl={setGewaehltesKonto} />}
+            {seite === 'plan' && <Plan key={k} />}
+            {seite === 'vertraege' && <Vertraege key={k} />}
+            {seite === 'besitz' && <Besitz key={k} />}
+            {seite === 'steuern' && <Steuern key={k} />}
+            {seite === 'ki' && <Ki key={k} />}
+            {seite === 'einstellungen' && <Einstellungen key={k} onGeaendert={onZustandNeu} />}
+            {seite === 'hilfe' && <Hilfe key={k} />}
+          </SeitenBereich>
         </main>
       </Ablage>
 

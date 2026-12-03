@@ -473,6 +473,8 @@ fn fremdwaehrung_zeigt_waehrung_und_wird_nicht_in_euro_addiert() {
                 name: name.into(),
                 bank: "Bank Beispiel".into(),
                 iban: String::new(),
+                kartennummer: String::new(),
+                bild: String::new(),
                 art: "tagesgeld".into(),
                 besitzer: "gemeinsam".into(),
                 waehrung: waehrung.into(),

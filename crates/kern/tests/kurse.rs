@@ -20,6 +20,8 @@ fn konto(h: &Haushalt, name: &str, saldo: &str, waehrung: &str) -> i64 {
             name: name.into(),
             bank: "Revolut".into(),
             iban: String::new(),
+            kartennummer: String::new(),
+            bild: String::new(),
             art: "giro".into(),
             besitzer: "gemeinsam".into(),
             waehrung: waehrung.into(),

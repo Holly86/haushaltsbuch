@@ -10,6 +10,7 @@ import '../aufgaben/aufgaben.css';
 import { KontoFormular } from '../aufgaben/KontoFormular';
 import { Rueckfrage } from '../aufgaben/Rueckfrage';
 import { Abschnitt } from '../teile/Abschnitt';
+import { Bankzeichen } from '../teile/Bankzeichen';
 import { melden } from '../teile/Meldungen';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import { SPRUNG_EREIGNIS, type SprungZiel } from '../springen';
@@ -100,9 +101,15 @@ export function KontenUndBanken() {
         setGewaehlt(k.id);
       }}
     >
-      <span>
-        <span className="kontoliste__name">{k.name}</span>
-        <span className="kontoliste__unter">{[k.bank, k.iban].filter(Boolean).join(' · ') || 'ohne Bank und IBAN'}</span>
+      <span className="mit-bankzeichen">
+        <Bankzeichen konto={k.id} />
+        <span>
+          <span className="kontoliste__name">{k.name}</span>
+          <span className="kontoliste__unter" data-konto-nummer>
+            {[k.bank, k.nummer].filter(Boolean).join(' · ') ||
+              (k.eingabe.art === 'kreditkarte' ? 'ohne Bank und Kartennummer' : 'ohne Bank und IBAN')}
+          </span>
+        </span>
       </span>
       <span>
         <span className="kontoliste__name">{k.art_text}</span>
@@ -130,7 +137,8 @@ export function KontenUndBanken() {
 
   return (
     <>
-      {fehler && (
+      {/* Ohne Daten zeigt der Seitenbereich den Fehler mit „Erneut laden“ (teile/Laden.tsx). */}
+      {fehler && daten && (
         <div className="hinweis hinweis--fehler" role="alert">
           {fehler}
         </div>

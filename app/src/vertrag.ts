@@ -33,6 +33,8 @@ export interface KontoZeile {
   name: string;
   bank: string;
   art: string;
+  /** Schritt 7 · B: IBAN oder „Karte 5100 00•• •••• 4711“; leer, wenn keine bekannt ist. */
+  nummer: string;
   zugang: string;
   stand: BetragAnzeige;
   /** Kennzahl-Name des Stands, z. B. „kontostand:3“. */

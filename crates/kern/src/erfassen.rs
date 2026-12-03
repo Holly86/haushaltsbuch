@@ -6,11 +6,14 @@
 //! - [`buchung_erfassen`], [`umbuchung_erfassen`], [`neu_ansicht`]: der Dialog „+ Neu“.
 //! - [`konten_verwaltung`], [`konto_speichern`] …: Einstellungen › Konten und Banken.
 
+pub mod bankzeichen; // Schritt 7 · B
 mod buchen;
 mod iban;
+pub mod karte; // Schritt 7 · B
 mod konten;
 mod zu_erledigen;
 
+pub use bankzeichen::{Bankzeichen, BankzeichenAnsicht, bankzeichen_ansicht};
 pub use buchen::{
     BuchungEingabe, Erfasst, KategorieWahl, KontoWahl, NeuAnsicht, NeuEintrag, UmbuchungEingabe,
     betrag_lesen, buchung_erfassen, neu_ansicht, umbuchung_erfassen,
@@ -19,7 +22,7 @@ pub use iban::iban_pruefen;
 pub use konten::{
     KontenVerwaltung, KontoEingabe, KontoEintrag, Speicherergebnis, Wahl, ZugangWahl,
     konten_verwaltung, konto_aufloesen, konto_loeschen, konto_speichern, konto_verschieben,
-    konto_wieder_oeffnen,
+    konto_wieder_oeffnen, nummer_anzeige,
 };
 pub use zu_erledigen::{
     ART_AUSZUG_FEHLT, ART_IBAN_FEHLT, AufgabeAnzeige, SOFORT_SICHTBAR, Sprung, ZuErledigenAnsicht,

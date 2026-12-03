@@ -90,6 +90,7 @@ pub fn starten() {
             befehle::aufgaben::konto_wieder_oeffnen,
             befehle::aufgaben::konto_loeschen,
             befehle::aufgaben::konto_verschieben,
+            befehle::aufgaben::bankzeichen_ansicht, // Schritt 7 · B
             // ── AP5 Plan und Liquidität ──
             befehle::plan::plan_monatsblatt,
             befehle::plan::plan_posten,

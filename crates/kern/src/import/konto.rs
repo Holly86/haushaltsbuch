@@ -302,6 +302,10 @@ fn konto_anlegen(h: &Haushalt, zeilen: &[Zeile]) -> Ergebnis<i64> {
             a.waehrung
         ],
     )?;
+    // Schritt 7 · B: Kartennummer einer neuen Kreditkarte (nur maskiert) gleich mitmerken.
+    if art == KontoArt::Kreditkarte {
+        crate::eingang::karte_merken(h, id, &a.konto)?;
+    }
     if !bekannt {
         aufgaben::melden(
             h,
@@ -370,6 +374,8 @@ pub fn beantwortet(h: &Haushalt, aufgabe: &Aufgabe, antwort: Option<&str>) -> Er
             )?;
         }
     }
+    // Schritt 7 · B: ebenso die Kartennummer am gewählten Kreditkartenkonto.
+    crate::eingang::karte_merken(h, konto_id, &zeilen[0].auszug.konto)?;
     let jetzt = zeit_schreiben(OffsetDateTime::now_utc());
     for z in &zeilen {
         if let Some(s) = &z.hinweis {

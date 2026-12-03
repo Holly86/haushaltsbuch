@@ -578,6 +578,8 @@ fn fremdwaehrung_getrennt() {
             name: "Reisekonto".into(),
             bank: "Erfundene Bank".into(),
             iban: String::new(),
+            kartennummer: String::new(),
+            bild: String::new(),
             art: "giro".into(),
             besitzer: "gemeinsam".into(),
             waehrung: "USD".into(),

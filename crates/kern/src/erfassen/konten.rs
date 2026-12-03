@@ -2,6 +2,7 @@
 
 use super::buchen::{art_text, arten};
 use super::iban::iban_pruefen;
+use super::{bankzeichen, karte};
 use crate::buchungen::{self, KontoArt, NeuesKonto, Zugang};
 use crate::datei::Quelle;
 use crate::datum::{self, Tag};
@@ -27,11 +28,17 @@ pub struct ZugangWahl {
 }
 
 /// Die Felder des Kontoformulars, so wie sie im Formular stehen (alles Text).
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct KontoEingabe {
     pub name: String,
     pub bank: String,
     pub iban: String,
+    /// Schritt 7 · B: nur bei Art Kreditkarte; gespeichert wird nur die maskierte Form.
+    #[serde(default)]
+    pub kartennummer: String,
+    /// Schritt 7 · B: eigenes Bild als `data:`-Adresse (leer = Bankzeichen).
+    #[serde(default)]
+    pub bild: String,
     pub art: String,
     pub besitzer: String,
     pub waehrung: String,
@@ -50,6 +57,10 @@ pub struct KontoEintrag {
     pub bank: String,
     /// Gruppiert, z. B. „DE00 1234 …“, oder leer.
     pub iban: String,
+    /// Schritt 7 · B: Kartennummer (maskiert) bei Kreditkarten, sonst leer.
+    pub kartennummer: String,
+    /// Was die Liste unter dem Namen zeigt: Kartennummer bei Kreditkarten, sonst IBAN.
+    pub nummer: String,
     pub art_text: String,
     pub besitzer_text: String,
     pub zugang_text: String,
@@ -170,7 +181,8 @@ pub fn konten_verwaltung(h: &Haushalt, heute: Tag) -> Ergebnis<KontenVerwaltung>
         "SELECT k.id, k.name, k.bank, COALESCE(k.iban, ''), k.art, k.besitzer, k.waehrung, k.zugang,
                 k.anfangsdatum, k.anfangssaldo_cent, k.haushaltskonto, k.aktiv,
                 (SELECT count(*) FROM umsatz u WHERE u.konto_id = k.id),
-                (SELECT count(*) FROM nachweis n WHERE n.konto_id = k.id)
+                (SELECT count(*) FROM nachweis n WHERE n.konto_id = k.id),
+                COALESCE(k.kartennummer, '')
          FROM konto k ORDER BY k.aktiv DESC, k.sortierung, k.id",
     )?;
     type Roh = (
@@ -188,6 +200,7 @@ pub fn konten_verwaltung(h: &Haushalt, heute: Tag) -> Ergebnis<KontenVerwaltung>
         bool,
         i64,
         i64,
+        String,
     );
     let roh: Vec<Roh> = stmt
         .query_map([], |r| {
@@ -206,6 +219,7 @@ pub fn konten_verwaltung(h: &Haushalt, heute: Tag) -> Ergebnis<KontenVerwaltung>
                 r.get(11)?,
                 r.get(12)?,
                 r.get(13)?,
+                r.get(14)?,
             ))
         })?
         .collect::<Result<_, _>>()?;
@@ -227,7 +241,9 @@ pub fn konten_verwaltung(h: &Haushalt, heute: Tag) -> Ergebnis<KontenVerwaltung>
             aktiv,
             umsaetze,
             nachweise,
+            kartennummer,
         ) = z;
+        let bild = bankzeichen::bild_lesen(h, id)?;
         let anfang_tag = datum::lesen(&anfang);
         let saldo = Cent::new(saldo);
         konten.push(KontoEintrag {
@@ -235,6 +251,8 @@ pub fn konten_verwaltung(h: &Haushalt, heute: Tag) -> Ergebnis<KontenVerwaltung>
             name: name.clone(),
             bank: bank.clone(),
             iban: iban.clone(),
+            kartennummer: kartennummer.clone(),
+            nummer: nummer_anzeige(&art, &iban, &kartennummer),
             art_text: art_text(&art).into(),
             besitzer_text: besitzer_text(&besitzer),
             zugang_text: Zugang::anzeige(&zugang).into(),
@@ -263,6 +281,8 @@ pub fn konten_verwaltung(h: &Haushalt, heute: Tag) -> Ergebnis<KontenVerwaltung>
                 name,
                 bank,
                 iban,
+                kartennummer,
+                bild,
                 art,
                 besitzer,
                 waehrung,
@@ -316,6 +336,8 @@ pub fn konten_verwaltung(h: &Haushalt, heute: Tag) -> Ergebnis<KontenVerwaltung>
             name: String::new(),
             bank: String::new(),
             iban: String::new(),
+            kartennummer: String::new(),
+            bild: String::new(),
             art: "giro".into(),
             besitzer: "gemeinsam".into(),
             waehrung: "EUR".into(),
@@ -327,11 +349,33 @@ pub fn konten_verwaltung(h: &Haushalt, heute: Tag) -> Ergebnis<KontenVerwaltung>
     })
 }
 
+/// Was unter dem Kontonamen steht: bei Kreditkarten die Kartennummer, sonst die IBAN.
+pub fn nummer_anzeige(art: &str, iban: &str, kartennummer: &str) -> String {
+    if art == "kreditkarte" && !kartennummer.trim().is_empty() {
+        format!("Karte {}", kartennummer.trim())
+    } else {
+        iban.trim().to_string()
+    }
+}
+
+/// Hinweis, wenn eine ganze Kartennummer eingegeben und nur gekürzt gespeichert wurde.
+fn gekuerzt_hinweis(g: &Geprueft) -> String {
+    match &g.kartennummer {
+        Some(k) if k.gekuerzt => format!(
+            " Die Kartennummer ist nur gekürzt gespeichert ({}) – die ganze Nummer braucht das Programm nicht.",
+            k.anzeige
+        ),
+        _ => String::new(),
+    }
+}
+
 /// Geprüfte Werte aus dem Formular.
 struct Geprueft {
     name: String,
     bank: String,
     iban: Option<String>,
+    kartennummer: Option<karte::Kartennummer>,
+    bild: Option<bankzeichen::Bild>,
     art: KontoArt,
     besitzer: String,
     waehrung: String,
@@ -371,7 +415,43 @@ fn pruefen(h: &Haushalt, id: Option<i64>, e: &KontoEingabe, heute: Tag) -> Ergeb
     if waehrung.len() != 3 || !waehrung.chars().all(|c| c.is_ascii_uppercase()) {
         return ungueltig("Die Währung braucht drei Buchstaben, z. B. EUR.");
     }
-    let iban = iban_pruefen(&e.iban)?;
+    // Schritt 7 · B: Kreditkarten haben eine Kartennummer. Steht sie (wie früher üblich) im Feld
+    // „IBAN“, gilt sie als Kartennummer; bei anderen Arten sagt die Meldung, was zu tun ist.
+    let (iban_text, karten_text) = if art == KontoArt::Kreditkarte
+        && karte::sieht_aus_wie_karte(&e.iban)
+        && e.kartennummer.trim().is_empty()
+    {
+        ("", e.iban.as_str())
+    } else {
+        (e.iban.as_str(), e.kartennummer.as_str())
+    };
+    if art != KontoArt::Kreditkarte && karte::sieht_aus_wie_karte(iban_text) {
+        return ungueltig(
+            "Das sieht nach einer Kartennummer aus, nicht nach einer IBAN. Für eine Kreditkarte bitte als Art „Kreditkarte“ wählen – dann gibt es das Feld „Kartennummer“.",
+        );
+    }
+    let kartennummer = if art == KontoArt::Kreditkarte {
+        karte::kartennummer_pruefen(karten_text)?
+    } else {
+        None
+    };
+    if let Some(k) = &kartennummer {
+        let andere: Option<String> = h
+            .conn
+            .query_row(
+                "SELECT name FROM konto WHERE kartennummer = ?1 AND id IS NOT ?2",
+                params![k.anzeige, id],
+                |r| r.get(0),
+            )
+            .optional()?;
+        if let Some(n) = andere {
+            return Err(Fehler::Ungueltig(format!(
+                "Diese Kartennummer gehört schon zum Konto „{n}“."
+            )));
+        }
+    }
+    let bild = bankzeichen::bild_pruefen(&e.bild)?;
+    let iban = iban_pruefen(iban_text)?;
     if let Some(i) = &iban {
         let normal = crate::auszug::iban_normal(i);
         let mut stmt = h
@@ -420,6 +500,8 @@ fn pruefen(h: &Haushalt, id: Option<i64>, e: &KontoEingabe, heute: Tag) -> Ergeb
         name,
         bank: e.bank.trim().to_string(),
         iban,
+        kartennummer,
+        bild,
         art,
         besitzer,
         waehrung,
@@ -459,15 +541,21 @@ pub fn konto_speichern(
             },
         )?;
         h.conn.execute(
-            "UPDATE konto SET iban = ?2, waehrung = ?3 WHERE id = ?1",
-            params![neu, g.iban, g.waehrung],
+            "UPDATE konto SET iban = ?2, waehrung = ?3, kartennummer = ?4 WHERE id = ?1",
+            params![
+                neu,
+                g.iban,
+                g.waehrung,
+                g.kartennummer.as_ref().map(|k| k.anzeige.as_str())
+            ],
         )?;
+        bankzeichen::bild_setzen(h, neu, g.bild.as_ref())?;
         tx.commit()?;
         return Ok(Speicherergebnis {
             gespeichert: true,
             id: Some(neu),
             rueckfrage: None,
-            text: format!("Konto „{}“ angelegt.", g.name),
+            text: format!("Konto „{}“ angelegt.{}", g.name, gekuerzt_hinweis(&g)),
         });
     };
 
@@ -482,7 +570,8 @@ pub fn konto_speichern(
     let stand_vorher = rechnen::kontostand(h, id, heute)?;
     h.conn.execute(
         "UPDATE konto SET name = ?2, bank = ?3, iban = ?4, art = ?5, besitzer = ?6, waehrung = ?7,
-                zugang = ?8, anfangsdatum = ?9, anfangssaldo_cent = ?10, haushaltskonto = ?11
+                zugang = ?8, anfangsdatum = ?9, anfangssaldo_cent = ?10, haushaltskonto = ?11,
+                kartennummer = ?12
          WHERE id = ?1",
         params![
             id,
@@ -495,9 +584,11 @@ pub fn konto_speichern(
             g.zugang.als_text(),
             datum::iso(g.anfangsdatum),
             g.anfangssaldo.als_cent(),
-            e.haushaltskonto
+            e.haushaltskonto,
+            g.kartennummer.as_ref().map(|k| k.anzeige.as_str())
         ],
     )?;
+    bankzeichen::bild_setzen(h, id, g.bild.as_ref())?;
     if g.anfangssaldo != alter_saldo && !bestaetigt {
         let stand_nachher = rechnen::kontostand(h, id, heute)?;
         // Nur probehalber geändert: zurückrollen und fragen.
@@ -520,6 +611,12 @@ pub fn konto_speichern(
         name: g.name.clone(),
         bank: g.bank.clone(),
         iban: g.iban.clone().unwrap_or_default(),
+        kartennummer: g
+            .kartennummer
+            .as_ref()
+            .map(|k| k.anzeige.clone())
+            .unwrap_or_default(),
+        bild: bankzeichen::bild_lesen(h, id)?,
         art: g.art.als_text().into(),
         besitzer: g.besitzer.clone(),
         waehrung: g.waehrung.clone(),
@@ -533,6 +630,8 @@ pub fn konto_speichern(
         ("Name", &alt.eingabe.name, &neu.name),
         ("Bank", &alt.eingabe.bank, &neu.bank),
         ("IBAN", &alt.eingabe.iban, &neu.iban),
+        ("Kartennummer", &alt.eingabe.kartennummer, &neu.kartennummer),
+        ("Bild", &alt.eingabe.bild, &neu.bild),
         ("Art", &alt.eingabe.art, &neu.art),
         ("Besitzer", &alt.eingabe.besitzer, &neu.besitzer),
         ("Währung", &alt.eingabe.waehrung, &neu.waehrung),
@@ -551,7 +650,12 @@ pub fn konto_speichern(
     let text = if geaendert.is_empty() {
         format!("Konto „{}“: nichts geändert.", g.name)
     } else {
-        let t = format!("Konto „{}“ geändert: {}.", g.name, geaendert.join(", "));
+        let t = format!(
+            "Konto „{}“ geändert: {}.{}",
+            g.name,
+            geaendert.join(", "),
+            gekuerzt_hinweis(&g)
+        );
         h.protokollieren(Quelle::Hand, "konto", &t)?;
         t
     };
@@ -642,6 +746,8 @@ pub fn konto_loeschen(h: &Haushalt, id: i64) -> Ergebnis<String> {
          WHERE status = 'offen' AND bezug_art = 'konto' AND bezug_id = ?1",
         params![id],
     )?;
+    h.conn
+        .execute("DELETE FROM konto_bild WHERE konto_id = ?1", params![id])?;
     h.conn
         .execute("DELETE FROM konto WHERE id = ?1", params![id])?;
     let text = format!("Konto „{name}“ gelöscht.");

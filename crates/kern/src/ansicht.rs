@@ -21,6 +21,8 @@ pub struct KontoZeile {
     pub name: String,
     pub bank: String,
     pub art: String,
+    /// Schritt 7 · B: IBAN (gruppiert) oder bei Kreditkarten „Karte 5100 00•• •••• 4711“; sonst leer.
+    pub nummer: String,
     pub zugang: String,
     pub stand: BetragAnzeige,
     /// Name der Kennzahl, aus der `stand` kommt.
@@ -92,10 +94,21 @@ pub fn wochentag(tag: Tag) -> &'static str {
 pub fn konten(h: &Haushalt, heute: Tag) -> Ergebnis<KontenAnsicht> {
     let mut stmt = h.conn.prepare(
         "SELECT k.id, k.name, k.bank, k.art, k.zugang,
-                (SELECT MAX(bis) FROM nachweis n WHERE n.konto_id = k.id), k.anfangsdatum
+                (SELECT MAX(bis) FROM nachweis n WHERE n.konto_id = k.id), k.anfangsdatum,
+                COALESCE(k.iban, ''), COALESCE(k.kartennummer, '')
          FROM konto k WHERE k.aktiv = 1 ORDER BY k.sortierung, k.id",
     )?;
-    type Roh = (i64, String, String, String, String, Option<String>, String);
+    type Roh = (
+        i64,
+        String,
+        String,
+        String,
+        String,
+        Option<String>,
+        String,
+        String,
+        String,
+    );
     let roh: Vec<Roh> = stmt
         .query_map([], |r| {
             Ok((
@@ -106,11 +119,13 @@ pub fn konten(h: &Haushalt, heute: Tag) -> Ergebnis<KontenAnsicht> {
                 r.get(4)?,
                 r.get(5)?,
                 r.get(6)?,
+                r.get(7)?,
+                r.get(8)?,
             ))
         })?
         .collect::<Result<_, _>>()?;
     let mut konten = Vec::new();
-    for (id, name, bank, art, zugang, nachweis, anfang) in roh {
+    for (id, name, bank, art, zugang, nachweis, anfang, iban, kartennummer) in roh {
         // Konten in Fremdwährung zeigen ihre Währung statt „€“ (`rechnen::kontostand` formatiert).
         let k = rechnen::kontostand(h, id, heute)?;
         let nachweis = nachweis.as_deref().and_then(datum::lesen);
@@ -130,6 +145,7 @@ pub fn konten(h: &Haushalt, heute: Tag) -> Ergebnis<KontenAnsicht> {
             name,
             bank,
             art: art_anzeige(&art).into(),
+            nummer: crate::erfassen::nummer_anzeige(&art, &iban, &kartennummer),
             zugang: Zugang::anzeige(&zugang).into(),
             stand: k.betrag,
             stand_schluessel: k.schluessel,

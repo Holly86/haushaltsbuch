@@ -653,6 +653,29 @@ fn zeitraum_text(a: &Auszug) -> String {
     }
 }
 
+/// Merkt die Kartennummer aus einem Hinweis an einem Kreditkartenkonto ohne Kartennummer.
+pub(crate) fn karte_merken(
+    h: &Haushalt,
+    konto_id: i64,
+    hinweis: &auszug::KontoHinweis,
+) -> Ergebnis<()> {
+    if let Some(m) = auszug::karte_im_hinweis(hinweis) {
+        let text = if m.erste.is_empty() {
+            format!("****{}", m.letzte)
+        } else {
+            format!("{}XXXXXX{}", m.erste, m.letzte)
+        };
+        if let Ok(Some(k)) = crate::erfassen::karte::kartennummer_pruefen(&text) {
+            h.conn.execute(
+                "UPDATE konto SET kartennummer = ?2
+                 WHERE id = ?1 AND art = 'kreditkarte' AND trim(COALESCE(kartennummer, '')) = ''",
+                params![konto_id, k.anzeige],
+            )?;
+        }
+    }
+    Ok(())
+}
+
 fn iban_lesbar(iban: &str) -> String {
     auszug::iban_normal(iban)
         .chars()
@@ -1003,6 +1026,10 @@ fn teil_verarbeiten(
             "UPDATE konto SET iban = ?2 WHERE id = ?1 AND (iban IS NULL OR trim(iban) = '')",
             params![konto_id, iban_lesbar(iban)],
         )?;
+    }
+    // Schritt 7 · B: ebenso die Kartennummer einer Kreditkarte (nur maskiert).
+    if teil.konto_gewaehlt && ibans.is_empty() {
+        karte_merken(h, konto_id, &a.konto)?;
     }
     teil.herkunft_id = Some(bericht.herkunft_id);
     teil.neu = bericht.neu;
