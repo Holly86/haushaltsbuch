@@ -281,6 +281,22 @@ export interface UebergabePosten {
   status: UebergabeStatus;
   status_text: string;
   einzel: UebergabeEinzel[];
+  /** Belege für die WISO-Steuer-Box, je Einzelposten. */
+  belege: SteuerboxBeleg[];
+  /** „1 Beleg · 1 fehlt“ – leer ohne Einzelposten. */
+  belege_text: string;
+}
+
+/** Ein Beleg zu einem Posten: Datei im ZIP oder ehrliche Lücke. */
+export interface SteuerboxBeleg {
+  /** „24.11.2026 · Elektro Brandt GmbH“ */
+  wozu: string;
+  /** `datei`, `papier` oder `fehlt` */
+  art: string;
+  /** Dateiname im Ordner für die Steuer-Box; nur bei `datei`. */
+  datei: string | null;
+  /** „Im ZIP: 01-….pdf“, „Liegt auf Papier vor – …“, „Fehlt – …“ */
+  text: string;
 }
 
 export interface UebergabeSumme {
@@ -357,6 +373,10 @@ export interface UebergabeAnsicht {
   abschnitte: UebergabeAbschnitt[];
   leer: string;
   export_hinweis: string;
+  /** „2 Belege als Datei · 1 auf Papier · 3 fehlen“ – leer ohne Einzelposten. */
+  steuerbox_text: string;
+  /** Wie es weitergeht: ZIP speichern, Belege in die Steuer-Box, eintragen und abhaken. */
+  schritte: string[];
 }
 
 export interface BetriebBefehle {

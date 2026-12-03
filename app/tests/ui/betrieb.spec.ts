@@ -223,6 +223,18 @@ test('Übergabe an WISO: Status je Posten, Jahresstand, Export und Druck', async
   await oeffneUebergabe(page);
   await expect(page.locator('[data-fassung]')).toHaveText('Noch nicht bestätigt');
   await expect(page.getByText('16 Posten · 14 offen · 1 in WISO vorhanden · 1 abgeglichen')).toBeVisible();
+  // Oben: wie es weitergeht; Hauptzeile „Stand …“, die Prüfsumme nur unter „Einzelheiten“.
+  const schritte = page.locator('[data-schritte] li');
+  await expect(schritte).toHaveCount(3);
+  await expect(schritte.nth(0)).toHaveText('Als ZIP speichern und entpacken.');
+  await expect(schritte.nth(1)).toContainText('„Fuer-die-WISO-Steuer-Box“ in die WISO-Steuer-Box ziehen');
+  await expect(schritte.nth(2)).toContainText('je Zeile abhaken');
+  await expect(page.locator('[data-stand]')).toHaveText('Stand 30.11.2026');
+  await expect(page.locator('[data-steuerbox]')).toHaveText('Keine Belege als Datei · 4 auf Papier · 10 fehlen');
+  await expect(page.getByText('Prüfsumme über den heutigen Inhalt')).toBeHidden();
+  await page.locator('[data-einzelheiten] .abschnitt__knopf').click();
+  await expect(page.getByText('Prüfsumme über den heutigen Inhalt')).toBeVisible();
+  await expect(page.locator('[data-einzelheiten]')).toContainText('lädt nichts hoch, schickt keine E-Mail');
   // Privat: Erfassungsliste aus der Steuermappe (dieselben Summen), mit offenen Fragen.
   const privat = page.getByRole('region', { name: 'Privat · Tom' });
   // Zugeklappt: offene Fragen und „vorläufig“ stehen in der Kopfzeile.
@@ -232,6 +244,9 @@ test('Übergabe an WISO: Status je Posten, Jahresstand, Export und Druck', async
   await teil(page, 'Privat · Tom');
   await expect(privat).toContainText('Handwerkerleistungen (nur Arbeitskosten)');
   await expect(privat).toContainText('180,00 €');
+  // Je Posten der Stand der Belege: fehlt oder auf Papier.
+  await expect(privat.locator('[data-uebergabe-posten="privat:1:handwerker"] [data-belege]')).toHaveText('Beleg fehlt');
+  await expect(privat.locator('[data-uebergabe-posten="privat:1:arbeitsmittel"] [data-belege]')).toHaveText('auf Papier');
   await expect(privat).toContainText('Offen in der Steuermappe');
   // Posten im Seitenpanel: Einzelposten und Status.
   await teil(page, 'Betrieb Grafikdesign');
@@ -239,13 +254,17 @@ test('Übergabe an WISO: Status je Posten, Jahresstand, Export und Druck', async
   const panel = page.locator('[data-seitenpanel]');
   await expect(panel.getByRole('button', { name: 'abgeglichen', pressed: true })).toBeVisible();
   await expect(panel).toContainText('22.10.2026 · Fachbuch Typografie');
+  // Belege für die WISO-Steuer-Box: ehrlich, wenn einer fehlt.
+  await expect(panel.locator('[data-steuerbox-belege]')).toContainText('22.10.2026 · Fachbuch Typografie');
+  await expect(panel.locator('[data-steuerbox-belege]')).toContainText('Fehlt – im Haushaltsbuch liegt kein Beleg dazu.');
+  // Stand setzen: Dialog schließt, kurze Meldung, Fokus zurück auf die Zeile.
   await panel.getByRole('button', { name: 'in WISO vorhanden' }).click();
-  await expect(panel.getByRole('alert')).toHaveCount(0);
-  await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+  await expect(page.locator('.meldungen')).toContainText('„Fortbildung und Fachliteratur“: in WISO vorhanden.');
   await expect(page.getByRole('button', { name: /^Fortbildung und Fachliteratur/ })).toBeFocused();
   // Export: Meldung aus dem Kern (in der Vorschau nachgespielt).
   await page.getByRole('button', { name: 'Als ZIP speichern' }).click();
-  await expect(page.locator('.ub-stand [role="status"]')).toContainText('Uebergabe-WISO-2026.zip');
+  await expect(page.locator('.meldungen')).toContainText('Uebergabe-WISO-2026.zip');
   await expect(page.getByRole('button', { name: 'Jahresstand 2026 bestätigen' })).toHaveClass(/knopf--haupt/);
   // Druckfassung: ohne Seitenleiste und Knöpfe, dafür mit Journal, Anlagenverzeichnis und Prüfsumme.
   await page.emulateMedia({ media: 'print' });

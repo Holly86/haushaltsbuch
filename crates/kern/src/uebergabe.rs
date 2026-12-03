@@ -14,6 +14,11 @@
 //!   was neu ist, sich geändert hat oder entfallen ist; bestätigt wird als nächste Fassung.
 //! - **Export**: ZIP mit CSV-Dateien (Semikolon, UTF-8 mit BOM, Beträge `1234,56`). Es gibt keinen
 //!   direkten Import in WISO; nichts wird an das Finanzamt übermittelt.
+//! - **Belege für die WISO-Steuer-Box** (Schritt 6, R4): Je Posten liegen die Belege, die der
+//!   Haushalt als Datei hat, im Ordner [`STEUERBOX_ORDNER`] des ZIP (sprechende Namen ohne
+//!   Sonderzeichen, jede Datei nur einmal). Fehlt ein Beleg oder liegt er nur auf Papier, steht das
+//!   in der Liste. Dazu eine Anleitung (`Anleitung-WISO.html`), welche Angabe wohin gehört. Das
+//!   Programm lädt nichts hoch und schickt keine E-Mail.
 
 use crate::aufgaben::{self, Bezug, NeueAufgabe};
 use crate::betrieb::{self, Betrieb, anlagen, journal};
@@ -29,6 +34,10 @@ use std::io::Write;
 use time::OffsetDateTime;
 
 pub const AUFGABE_NACHTRAG: &str = "uebergabe.nachtrag";
+
+/// Ordner im ZIP mit den Belegen zum Hochladen in die WISO-Steuer-Box. Ohne Umlaut und Leerzeichen,
+/// damit ihn jedes Entpackprogramm unter Windows richtig anzeigt.
+pub const STEUERBOX_ORDNER: &str = "Fuer-die-WISO-Steuer-Box";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -78,6 +87,103 @@ pub struct Einzel {
     pub betrag: BetragAnzeige,
 }
 
+/// Ein Beleg zu einem Posten für die WISO-Steuer-Box: eine Datei im ZIP oder eine ehrliche Lücke.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct BoxBeleg {
+    /// Wozu er gehört: „24.11.2026 · Elektro Brandt GmbH“.
+    pub wozu: String,
+    /// `datei` (liegt im ZIP), `papier` (nur auf Papier) oder `fehlt`.
+    pub art: String,
+    /// Dateiname im Ordner für die Steuer-Box; nur bei `datei`.
+    pub datei: Option<String>,
+    /// „Im ZIP: 01-…pdf“, „Liegt auf Papier vor – …“ oder „Fehlt – …“.
+    pub text: String,
+    #[serde(skip)]
+    dokument_id: Option<i64>,
+    #[serde(skip)]
+    datum: Option<Tag>,
+    /// Betrag des Einzelpostens, für die Liste im ZIP („fehlt“, wenn er fehlt).
+    #[serde(skip)]
+    betrag: Option<BetragAnzeige>,
+    /// Kurzer Text für den Dateinamen (ohne Datum).
+    #[serde(skip)]
+    name: String,
+}
+
+const TEXT_FEHLT: &str = "Fehlt – im Haushaltsbuch liegt kein Beleg dazu.";
+const TEXT_PAPIER: &str = "Liegt auf Papier vor – zum Hochladen einscannen oder fotografieren und selbst in die Steuer-Box legen.";
+
+impl BoxBeleg {
+    fn datei(wozu: String, dokument_id: i64, datum: Option<Tag>, name: String) -> BoxBeleg {
+        BoxBeleg {
+            wozu,
+            art: "datei".into(),
+            datei: None,
+            text: String::new(),
+            dokument_id: Some(dokument_id),
+            datum,
+            betrag: None,
+            name,
+        }
+    }
+
+    fn ohne(wozu: String, papier: bool) -> BoxBeleg {
+        BoxBeleg {
+            wozu,
+            art: if papier { "papier" } else { "fehlt" }.into(),
+            datei: None,
+            text: if papier { TEXT_PAPIER } else { TEXT_FEHLT }.into(),
+            dokument_id: None,
+            datum: None,
+            betrag: None,
+            name: String::new(),
+        }
+    }
+
+    fn mit_betrag(mut self, betrag: BetragAnzeige) -> BoxBeleg {
+        self.betrag = Some(betrag);
+        self
+    }
+}
+
+/// „1 Beleg“, „2 Belege · 1 fehlt“, „auf Papier“, „Beleg fehlt“ – kurz für die Zeile eines Postens.
+fn belege_kurz(belege: &[BoxBeleg]) -> String {
+    let zahl = |art: &str| belege.iter().filter(|b| b.art == art).count();
+    let (dateien, papier, fehlt) = (zahl("datei"), zahl("papier"), zahl("fehlt"));
+    if belege.is_empty() {
+        return String::new();
+    }
+    if dateien == 0 && papier == 0 {
+        return if fehlt == 1 {
+            "Beleg fehlt".into()
+        } else {
+            format!("{fehlt} Belege fehlen")
+        };
+    }
+    if dateien == 0 && fehlt == 0 {
+        return "auf Papier".into();
+    }
+    let mut teile = Vec::new();
+    if dateien > 0 {
+        teile.push(if dateien == 1 {
+            "1 Beleg".to_string()
+        } else {
+            format!("{dateien} Belege")
+        });
+    }
+    if papier > 0 {
+        teile.push(format!("{papier} auf Papier"));
+    }
+    if fehlt > 0 {
+        teile.push(if fehlt == 1 {
+            "1 fehlt".to_string()
+        } else {
+            format!("{fehlt} fehlen")
+        });
+    }
+    teile.join(" · ")
+}
+
 /// Ein Posten des Pakets: eine Zeile der Anlage EÜR eines Betriebs oder eine private Position.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Posten {
@@ -91,6 +197,10 @@ pub struct Posten {
     pub status: Status,
     pub status_text: String,
     pub einzel: Vec<Einzel>,
+    /// Belege für die WISO-Steuer-Box, je Einzelposten (eine Datei nur einmal je Posten).
+    pub belege: Vec<BoxBeleg>,
+    /// „1 Beleg · 1 fehlt“ – leer ohne Einzelposten.
+    pub belege_text: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -152,6 +262,134 @@ pub struct Paket {
     pub jahr: i32,
     pub abschnitte: Vec<Abschnitt>,
     pub inhalt: Vec<Inhalt>,
+    /// Dateien für die WISO-Steuer-Box: (Dokument, Dateiname im Ordner), jede nur einmal.
+    pub steuerbox: Vec<(i64, String)>,
+}
+
+/// Dateiendung für die Steuer-Box: aus dem Namen im Eingang, sonst aus der Art der Datei.
+fn endung(dateiname: &str, medientyp: &str) -> String {
+    dateiname
+        .rsplit_once('.')
+        .map(|(_, e)| e.to_ascii_lowercase())
+        .filter(|e| !e.is_empty() && e.len() <= 5 && e.chars().all(|c| c.is_ascii_alphanumeric()))
+        .unwrap_or_else(|| {
+            match medientyp {
+                "application/pdf" => "pdf",
+                "image/jpeg" => "jpg",
+                "image/png" => "png",
+                "application/xml" | "text/xml" => "xml",
+                "text/plain" => "txt",
+                _ => "bin",
+            }
+            .to_string()
+        })
+}
+
+/// Sprechender Dateiname ohne Sonderzeichen: „01-privat-tom-2026-11-24-handwerker-elektro.pdf“.
+fn boxname(nr: usize, teil: &str, datum: Option<Tag>, text: &str, endung: &str) -> String {
+    let mut kurz = kurzname(text);
+    if kurz.len() > 40 {
+        kurz.truncate(40);
+        if let Some(stelle) = kurz.rfind('-') {
+            kurz.truncate(stelle);
+        }
+    }
+    let mut teile = vec![format!("{nr:02}"), teil.to_string()];
+    if let Some(tag) = datum {
+        teile.push(datum::iso(tag));
+    }
+    if !kurz.is_empty() {
+        teile.push(kurz);
+    }
+    format!("{}.{endung}", teile.join("-"))
+}
+
+/// Vergibt die Dateinamen im Ordner für die Steuer-Box (laufende Nummer, Teil, Datum, Text) und
+/// die Kurztexte je Posten. Dieselbe Datei bekommt überall denselben Namen und liegt nur einmal im
+/// ZIP. Ein Dokument, das es nicht mehr gibt, zählt als fehlend.
+fn dateinamen_vergeben(h: &Haushalt, abschnitte: &mut [Abschnitt]) -> Ergebnis<Vec<(i64, String)>> {
+    let mut vergeben: Vec<(i64, String)> = Vec::new();
+    for a in abschnitte.iter_mut() {
+        for p in a.posten.iter_mut() {
+            for b in p.belege.iter_mut() {
+                let Some(id) = b.dokument_id else {
+                    continue;
+                };
+                let name = match vergeben.iter().find(|(d, _)| *d == id) {
+                    Some((_, n)) => Some(n.clone()),
+                    None => {
+                        let da: Option<(String, String)> = h
+                            .conn
+                            .query_row(
+                                "SELECT dateiname, medientyp FROM dokument WHERE id = ?1",
+                                params![id],
+                                |r| Ok((r.get(0)?, r.get(1)?)),
+                            )
+                            .optional()?;
+                        da.map(|(dateiname, medientyp)| {
+                            let n = boxname(
+                                vergeben.len() + 1,
+                                &a.kurz,
+                                b.datum,
+                                &b.name,
+                                &endung(&dateiname, &medientyp),
+                            );
+                            vergeben.push((id, n.clone()));
+                            n
+                        })
+                    }
+                };
+                match name {
+                    Some(n) => {
+                        b.text = format!("Im ZIP: {n}");
+                        b.datei = Some(n);
+                    }
+                    None => {
+                        let betrag = b.betrag.take();
+                        *b = BoxBeleg::ohne(b.wozu.clone(), false);
+                        b.betrag = betrag;
+                    }
+                }
+            }
+            p.belege_text = belege_kurz(&p.belege);
+        }
+    }
+    Ok(vergeben)
+}
+
+/// „2 Belege als Datei · 1 auf Papier · 3 fehlen“ für das ganze Jahr; leer ohne Einzelposten.
+fn steuerbox_text(abschnitte: &[Abschnitt], dateien: usize) -> String {
+    let mut ohne: Vec<(&str, &str)> = Vec::new();
+    let mut irgendwas = false;
+    for b in abschnitte
+        .iter()
+        .flat_map(|a| a.posten.iter())
+        .flat_map(|p| p.belege.iter())
+    {
+        irgendwas = true;
+        if b.art != "datei" && !ohne.contains(&(b.art.as_str(), b.wozu.as_str())) {
+            ohne.push((b.art.as_str(), b.wozu.as_str()));
+        }
+    }
+    if !irgendwas {
+        return String::new();
+    }
+    let papier = ohne.iter().filter(|(a, _)| *a == "papier").count();
+    let fehlt = ohne.iter().filter(|(a, _)| *a == "fehlt").count();
+    let mut teile = vec![match dateien {
+        0 => "Keine Belege als Datei".to_string(),
+        1 => "1 Beleg als Datei".to_string(),
+        n => format!("{n} Belege als Datei"),
+    }];
+    if papier > 0 {
+        teile.push(format!("{papier} auf Papier"));
+    }
+    match fehlt {
+        0 => {}
+        1 => teile.push("1 fehlt".into()),
+        n => teile.push(format!("{n} fehlen")),
+    }
+    teile.join(" · ")
 }
 
 fn status_laden(h: &Haushalt, jahr: i32) -> Ergebnis<Vec<(String, Status, i64)>> {
@@ -250,8 +488,29 @@ fn privat(
             text: format!("{} · {}", liste.person, p.position),
             cent: p.summe_cent,
         });
+        let mut belege = Vec::new();
+        for e in &p.einzelposten {
+            let wozu = format!("{} · {}", e.datum_anzeige, e.text);
+            let tag = e.datum.as_deref().and_then(datum::lesen);
+            let betrag = e
+                .betrag
+                .clone()
+                .unwrap_or_else(crate::steuermappe::summen::betrag_fehlt);
+            if e.beleg_ids.is_empty() {
+                belege
+                    .push(BoxBeleg::ohne(wozu.clone(), e.beleg_papier).mit_betrag(betrag.clone()));
+            }
+            for id in &e.beleg_ids {
+                belege.push(
+                    BoxBeleg::datei(wozu.clone(), *id, tag, format!("{} {}", p.art, e.text))
+                        .mit_betrag(betrag.clone()),
+                );
+            }
+        }
         posten.push(Posten {
             schluessel: key,
+            belege_text: String::new(),
+            belege,
             text: if p.vorlaeufig {
                 format!("{} (vorläufig)", p.position)
             } else {
@@ -293,8 +552,40 @@ fn betrieb_abschnitt(
     inhalt: &mut Vec<Inhalt>,
 ) -> Ergebnis<Abschnitt> {
     let e = journal::euer(h, b, jahr)?;
+    let alle_posten = journal::posten(h, b.id, jahr)?;
+    let alle_anlagen = anlagen::alle(h, b.id)?;
     let mut posten = Vec::new();
     for z in &e.zeilen {
+        let mut belege: Vec<BoxBeleg> = Vec::new();
+        for x in &z.beitraege {
+            let wozu = format!("{} · {}", datum::anzeigen(x.datum), x.text);
+            let ids = if let Some(id) = x.posten_id {
+                match alle_posten.iter().find(|p| p.id == id) {
+                    Some(p) => belege_zum_posten(h, p)?,
+                    None => Vec::new(),
+                }
+            } else if let Some(id) = x.anlage_id {
+                alle_anlagen
+                    .iter()
+                    .find(|a| a.id == id)
+                    .and_then(|a| a.dokument_id)
+                    .into_iter()
+                    .collect()
+            } else {
+                Vec::new()
+            };
+            if ids.is_empty() {
+                belege.push(BoxBeleg::ohne(wozu.clone(), false).mit_betrag(x.betrag.into()));
+            }
+            for id in ids {
+                if !belege.iter().any(|b| b.dokument_id == Some(id)) {
+                    belege.push(
+                        BoxBeleg::datei(wozu.clone(), id, Some(x.datum), x.text.clone())
+                            .mit_betrag(x.betrag.into()),
+                    );
+                }
+            }
+        }
         let key = format!("betrieb:{}:zeile:{}", b.id, z.zeile.kennung);
         let (status, status_text) = status_fuer(gespeichert, &key, z.summe.als_cent());
         inhalt.push(Inhalt {
@@ -304,6 +595,8 @@ fn betrieb_abschnitt(
         });
         posten.push(Posten {
             schluessel: key,
+            belege_text: String::new(),
+            belege,
             text: z.zeile.text.into(),
             unter: if z.zeile.einnahme {
                 "Anlage EÜR · Betriebseinnahmen".into()
@@ -349,9 +642,9 @@ fn betrieb_abschnitt(
         });
         Ok(Some(nr))
     };
-    for p in journal::posten(h, b.id, jahr)? {
+    for p in &alle_posten {
         let mut nummern = Vec::new();
-        for id in belege_zum_posten(h, &p)? {
+        for id in belege_zum_posten(h, p)? {
             let wozu = format!("{} {}", datum::anzeigen(p.zahlungsdatum), p.titel());
             if let Some(nr) = beleg_nr(h, id, &wozu, &mut belege)? {
                 nummern.push(format!("Nr. {nr}"));
@@ -394,10 +687,7 @@ fn betrieb_abschnitt(
         });
     }
     let mut anlagen_druck = Vec::new();
-    for a in anlagen::alle(h, b.id)?
-        .into_iter()
-        .filter(|a| a.gehoert_ins_jahr(b, jahr))
-    {
+    for a in alle_anlagen.iter().filter(|a| a.gehoert_ins_jahr(b, jahr)) {
         let abzug = a.abzug_im_jahr(b, jahr);
         if let Some(id) = a.dokument_id {
             beleg_nr(h, id, &format!("Anlage {}", a.name), &mut belege)?;
@@ -515,10 +805,12 @@ pub fn paket(h: &Haushalt, jahr: i32, heute: Tag) -> Ergebnis<Paket> {
         }
     }
     inhalt.sort_by(|a, b| a.schluessel.cmp(&b.schluessel));
+    let steuerbox = dateinamen_vergeben(h, &mut abschnitte)?;
     Ok(Paket {
         jahr,
         abschnitte,
         inhalt,
+        steuerbox,
     })
 }
 
@@ -767,6 +1059,21 @@ pub struct UebergabeAnsicht {
     pub abschnitte: Vec<Abschnitt>,
     pub leer: String,
     pub export_hinweis: String,
+    /// „2 Belege als Datei · 1 auf Papier · 3 fehlen“ – leer, wenn es keine Einzelposten gibt.
+    pub steuerbox_text: String,
+    /// Wie es weitergeht, in drei kurzen Schritten (ZIP, Steuer-Box, Eintragen und Abhaken).
+    pub schritte: Vec<String>,
+}
+
+/// Die drei Schritte nach dem Export – auf der Seite und in der Anleitung im ZIP gleich.
+pub fn schritte() -> Vec<String> {
+    vec![
+        "Als ZIP speichern und entpacken.".to_string(),
+        format!(
+            "Die Dateien aus dem Ordner „{STEUERBOX_ORDNER}“ in die WISO-Steuer-Box ziehen (oder per E-Mail an Ihre Steuer-Box schicken)."
+        ),
+        "Die Angaben laut Liste in WISO Steuer eintragen und je Zeile abhaken („in WISO vorhanden“).".to_string(),
+    ]
 }
 
 /// Jahre zur Auswahl: alle mit Journalzeilen oder Fassungen, das laufende und das Vorjahr immer.
@@ -885,8 +1192,10 @@ pub fn ansicht(h: &Haushalt, jahr: Option<i32>, heute: Tag) -> Ergebnis<Uebergab
             })
             .collect(),
         leer: format!("Für {jahr} gibt es noch nichts zu übergeben."),
+        steuerbox_text: steuerbox_text(&p.abschnitte, p.steuerbox.len()),
+        schritte: schritte(),
         abschnitte: p.abschnitte,
-        export_hinweis: "Der Export ist ein ZIP mit Tabellen (CSV) zum Abtippen oder Abgleichen in WISO. Es wird nichts an WISO oder das Finanzamt übermittelt.".into(),
+        export_hinweis: "Im ZIP: Tabellen (CSV), eine Anleitung (Anleitung-WISO.html) und die vorhandenen Belege als Dateien. Das Programm lädt nichts hoch, schickt keine E-Mail und übermittelt nichts an WISO oder das Finanzamt.".into(),
     })
 }
 
@@ -935,7 +1244,11 @@ fn kopf(spalten: &[&str]) -> Vec<String> {
 
 /// Alle Tabellen des Pakets: (Dateiname, Zeilen). Die erste Zeile ist jeweils die Überschrift.
 pub fn tabellen(h: &Haushalt, jahr: i32, heute: Tag) -> Ergebnis<Vec<(String, Vec<Vec<String>>)>> {
-    let p = paket(h, jahr, heute)?;
+    tabellen_von(h, &paket(h, jahr, heute)?, heute)
+}
+
+fn tabellen_von(h: &Haushalt, p: &Paket, heute: Tag) -> Ergebnis<Vec<(String, Vec<Vec<String>>)>> {
+    let jahr = p.jahr;
     let summe = pruefsumme(jahr, &p.inhalt);
     let alle = fassungen(h, jahr)?;
     let mut dateien = Vec::new();
@@ -985,6 +1298,36 @@ pub fn tabellen(h: &Haushalt, jahr: i32, heute: Tag) -> Ergebnis<Vec<(String, Ve
         summe,
     ]);
     dateien.push(("01-jahresstand.csv".to_string(), stand));
+
+    let mut box_liste = vec![kopf(&[
+        "Teil",
+        "Posten",
+        "Gehört zu",
+        "Betrag",
+        "Datei",
+        "Stand",
+    ])];
+    for a in &p.abschnitte {
+        for x in &a.posten {
+            for b in &x.belege {
+                box_liste.push(vec![
+                    a.titel.clone(),
+                    x.text.clone(),
+                    b.wozu.clone(),
+                    b.betrag
+                        .as_ref()
+                        .map(csv_betrag_oder_fehlt)
+                        .unwrap_or_default(),
+                    b.datei.clone().unwrap_or_default(),
+                    match &b.datei {
+                        Some(_) => format!("liegt im Ordner „{STEUERBOX_ORDNER}“"),
+                        None => b.text.clone(),
+                    },
+                ]);
+            }
+        }
+    }
+    dateien.push(("02-belege-fuer-die-steuer-box.csv".to_string(), box_liste));
 
     for a in &p.abschnitte {
         let mut einzel = vec![kopf(&["Posten", "Datum", "Text", "Betrag"])];
@@ -1090,7 +1433,8 @@ pub fn tabellen(h: &Haushalt, jahr: i32, heute: Tag) -> Ergebnis<Vec<(String, Ve
 /// Das Paket als ZIP: (vorgeschlagener Dateiname, Inhalt). Gleicher Stand am selben Tag ergibt
 /// dieselbe Datei – die Einträge tragen kein Datum der Erzeugung.
 pub fn zip_erstellen(h: &Haushalt, jahr: i32, heute: Tag) -> Ergebnis<(String, Vec<u8>)> {
-    let dateien = tabellen(h, jahr, heute)?;
+    let p = paket(h, jahr, heute)?;
+    let dateien = tabellen_von(h, &p, heute)?;
     let mut zip = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
     let opt: zip::write::FileOptions<'_, '_, ()> = zip::write::FileOptions::default()
         .compression_method(zip::CompressionMethod::Deflated)
@@ -1099,15 +1443,29 @@ pub fn zip_erstellen(h: &Haushalt, jahr: i32, heute: Tag) -> Ergebnis<(String, V
         zip.start_file(name.as_str(), opt)?;
         zip.write_all(&csv_datei(zeilen)?)?;
     }
+    for (id, name) in &p.steuerbox {
+        let inhalt: Vec<u8> = h.conn.query_row(
+            "SELECT inhalt FROM dokument WHERE id = ?1",
+            params![id],
+            |r| r.get(0),
+        )?;
+        zip.start_file(format!("{STEUERBOX_ORDNER}/{name}"), opt)?;
+        zip.write_all(&inhalt)?;
+    }
+    zip.start_file("Anleitung-WISO.html", opt)?;
+    zip.write_all(anleitung_html(&p, &h.name()?, heute).as_bytes())?;
     zip.start_file("LIESMICH.txt", opt)?;
     let liesmich = format!(
         "Übergabe an WISO für {jahr}\r\nStand {}\r\n\r\n\
+         Zuerst lesen: Anleitung-WISO.html (im Browser öffnen) – was wohin gehört.\r\n\
+         {STEUERBOX_ORDNER}: die Belege, die im Haushaltsbuch als Datei vorliegen, zum Hochladen in die WISO-Steuer-Box.\r\n\r\n\
          Die Tabellen (CSV, Semikolon, UTF-8) lassen sich in einer Tabellenkalkulation öffnen.\r\n\
          00-uebersicht.csv: alle Posten mit Betrag und Status.\r\n\
          01-jahresstand.csv: bestätigte Fassungen mit Prüfsumme.\r\n\
+         02-belege-fuer-die-steuer-box.csv: je Posten der Beleg – als Datei, auf Papier oder fehlt.\r\n\
          Je Betrieb: Summen nach Zeilen der Anlage EÜR, Einzelposten, Journal, Anlagenverzeichnis, Belegindex.\r\n\
          Je Person: private Erfassungsliste.\r\n\r\n\
-         Es wird nichts an WISO oder das Finanzamt übermittelt. Das Programm berechnet keine Steuer.\r\n",
+         Das Programm lädt nichts hoch, schickt keine E-Mail und übermittelt nichts an WISO oder das Finanzamt. Es berechnet keine Steuer.\r\n",
         datum::anzeigen(heute)
     );
     let mut text = vec![0xEF, 0xBB, 0xBF];
@@ -1115,6 +1473,130 @@ pub fn zip_erstellen(h: &Haushalt, jahr: i32, heute: Tag) -> Ergebnis<(String, V
     zip.write_all(&text)?;
     let fertig = zip.finish()?;
     Ok((format!("Uebergabe-WISO-{jahr}.zip"), fertig.into_inner()))
+}
+
+/// Text für HTML: `<`, `>`, `&` und Anführungszeichen maskiert.
+fn html(text: &str) -> String {
+    let mut aus = String::with_capacity(text.len());
+    for c in text.chars() {
+        match c {
+            '<' => aus.push_str("&lt;"),
+            '>' => aus.push_str("&gt;"),
+            '&' => aus.push_str("&amp;"),
+            '"' => aus.push_str("&quot;"),
+            _ => aus.push(c),
+        }
+    }
+    aus
+}
+
+/// Wo eine Angabe in WISO Steuer meist steht – vorsichtig, weil die Wege je Version abweichen.
+fn wiso_weg(unter: &str) -> String {
+    let weg = if unter.starts_with("Anlage EÜR") {
+        "Bereich für die selbstständige Tätigkeit bzw. den Gewerbebetrieb, dort die Einnahmen-Überschuss-Rechnung (Anlage EÜR)"
+    } else if unter.contains("Haushaltsnahe") {
+        "Bereich „Haushaltsnahe Aufwendungen“ (Handwerkerleistungen, haushaltsnahe Dienstleistungen)"
+    } else if unter.contains("Sonderausgaben") {
+        "Bereich „Sonderausgaben“ (z. B. Spenden und Mitgliedsbeiträge, Kinderbetreuung)"
+    } else if unter.contains("Vorsorgeaufwand") {
+        "Bereich „Versicherungen“ bzw. „Vorsorgeaufwand“"
+    } else if unter == "Anlage N" {
+        "Bereich für Arbeitnehmer, dort „Werbungskosten“"
+    } else if unter.contains("Kind") {
+        "Bereich „Kinder“"
+    } else if unter.contains("Außergewöhnliche") {
+        "Bereich „Außergewöhnliche Belastungen“ (z. B. Krankheitskosten)"
+    } else {
+        return "Stelle in WISO selbst suchen (Suche mit dem Namen des Postens).".into();
+    };
+    format!("meist im {weg}")
+}
+
+/// Kurze Anleitung im ZIP: wie es weitergeht und welche Angabe wohin gehört, mit den Belegen.
+fn anleitung_html(p: &Paket, haushalt: &str, heute: Tag) -> String {
+    let mut t = String::new();
+    t.push_str("<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n<meta charset=\"utf-8\">\n");
+    t.push_str(&format!(
+        "<title>Übergabe an WISO Steuer {} · {}</title>\n",
+        p.jahr,
+        html(haushalt)
+    ));
+    t.push_str(
+        "<style>body{font-family:Segoe UI,Arial,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#1d2026}\
+         h1{border-bottom:3px solid #c4122f;padding-bottom:.3rem}table{border-collapse:collapse;width:100%;margin:.5rem 0 1.5rem}\
+         th,td{border:1px solid #d0d3da;padding:.35rem .5rem;text-align:left;vertical-align:top}th{background:#f0f1f4}\
+         .betrag{text-align:right;white-space:nowrap}.leise{color:#5a606b}.fehlt{color:#c4122f}.hinweis{background:#f6f7f9;padding:.6rem .8rem;border-radius:6px}</style>\n</head>\n<body>\n",
+    );
+    t.push_str(&format!(
+        "<h1>Übergabe an WISO Steuer · {}</h1>\n<p class=\"leise\">{} · Stand {}</p>\n",
+        p.jahr,
+        html(haushalt),
+        datum::anzeigen(heute)
+    ));
+    t.push_str("<h2>So geht es weiter</h2>\n<ol>\n");
+    for s in schritte() {
+        t.push_str(&format!("<li>{}</li>\n", html(&s)));
+    }
+    t.push_str("</ol>\n");
+    t.push_str(
+        "<p class=\"hinweis\">WISO Steuer kann diese Angaben nicht direkt einlesen. Darum gehen die Belege über die \
+         Steuer-Box und die Beträge von Hand. Das Haushaltsbuch lädt nichts hoch, schickt keine E-Mail und \
+         übermittelt nichts an WISO oder das Finanzamt. Es berechnet keine Steuer.</p>\n",
+    );
+    t.push_str(&format!(
+        "<h2>Belege in die Steuer-Box</h2>\n<p>In WISO Steuer die Steuer-Box öffnen und die Dateien aus dem Ordner \
+         „{STEUERBOX_ORDNER}“ hineinziehen oder hochladen. Die Steuer-Box liest die Belege aus und schlägt vor, \
+         wohin sie gehören – bitte jeden Vorschlag prüfen. Wer mag, schickt die Dateien stattdessen per E-Mail an \
+         die eigene Adresse der Steuer-Box (sie steht in WISO bei der Steuer-Box). Belege, die nur auf Papier \
+         vorliegen, vorher einscannen oder fotografieren.</p>\n"
+    ));
+    t.push_str(
+        "<h2>Welche Angabe wohin</h2>\n<p class=\"hinweis\">Die Menüwege heißen je nach Version und Jahr von WISO \
+         Steuer etwas anders. Die Angaben unten sind darum nur ein Wegweiser. Am sichersten: in WISO die Suche \
+         öffnen und den Namen der Anlage oder des Postens eingeben. Nach dem Eintragen die Zeile im Haushaltsbuch \
+         auf „in WISO vorhanden“ setzen.</p>\n",
+    );
+    for a in &p.abschnitte {
+        t.push_str(&format!(
+            "<h3>{}</h3>\n<p class=\"leise\">{}</p>\n",
+            html(&a.titel),
+            html(&a.unter)
+        ));
+        if let Some(hinweis) = &a.hinweis {
+            t.push_str(&format!("<p>{}</p>\n", html(hinweis)));
+        }
+        if a.posten.is_empty() {
+            continue;
+        }
+        t.push_str("<table>\n<tr><th>Posten</th><th>Wohin in WISO</th><th class=\"betrag\">Betrag</th><th>Belege</th></tr>\n");
+        for x in &a.posten {
+            let mut belege = String::new();
+            for b in &x.belege {
+                let stand = match &b.datei {
+                    Some(name) => format!("Datei {}", html(name)),
+                    None => format!("<span class=\"fehlt\">{}</span>", html(&b.text)),
+                };
+                belege.push_str(&format!("<div>{} – {stand}</div>", html(&b.wozu)));
+            }
+            t.push_str(&format!(
+                "<tr><td>{}<div class=\"leise\">{}</div></td><td>{}</td><td class=\"betrag\">{}</td><td>{belege}</td></tr>\n",
+                html(&x.text),
+                html(&x.unter),
+                html(&wiso_weg(&x.unter)),
+                html(&x.betrag.text)
+            ));
+        }
+        for s in &a.summen {
+            t.push_str(&format!(
+                "<tr><th colspan=\"2\">{}</th><th class=\"betrag\">{}</th><th></th></tr>\n",
+                html(&s.text),
+                html(&s.betrag.text)
+            ));
+        }
+        t.push_str("</table>\n");
+    }
+    t.push_str("</body>\n</html>\n");
+    t
 }
 
 // ── Aufgaben ─────────────────────────────────────────────────────────────────

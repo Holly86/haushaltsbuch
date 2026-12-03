@@ -61065,6 +61065,15 @@
           "kurz": "betrieb-fotografie",
           "posten": [
             {
+              "belege": [
+                {
+                  "art": "fehlt",
+                  "datei": null,
+                  "text": "Fehlt – im Haushaltsbuch liegt kein Beleg dazu.",
+                  "wozu": "31.12.2025 · Kamera mit Objektiv"
+                }
+              ],
+              "belege_text": "Beleg fehlt",
               "betrag": {
                 "cent": 28571,
                 "negativ": false,
@@ -61125,7 +61134,7 @@
       "bestaetigen_moeglich": true,
       "bestaetigen_text": "Jahresstand 2025 bestätigen",
       "differenzen": [],
-      "export_hinweis": "Der Export ist ein ZIP mit Tabellen (CSV) zum Abtippen oder Abgleichen in WISO. Es wird nichts an WISO oder das Finanzamt übermittelt.",
+      "export_hinweis": "Im ZIP: Tabellen (CSV), eine Anleitung (Anleitung-WISO.html) und die vorhandenen Belege als Dateien. Das Programm lädt nichts hoch, schickt keine E-Mail und übermittelt nichts an WISO oder das Finanzamt.",
       "fassung_text": "Noch nicht bestätigt",
       "fassung_ton": "neutral",
       "fassungen": [],
@@ -61145,6 +61154,11 @@
       "nur_lesen": false,
       "pruefsumme": "558272af439147ad12c08af793c2b03ccea3681d458c7232d27888f4089b0f6f",
       "pruefsumme_kurz": "5582 72af 4391",
+      "schritte": [
+        "Als ZIP speichern und entpacken.",
+        "Die Dateien aus dem Ordner „Fuer-die-WISO-Steuer-Box“ in die WISO-Steuer-Box ziehen (oder per E-Mail an Ihre Steuer-Box schicken).",
+        "Die Angaben laut Liste in WISO Steuer eintragen und je Zeile abhaken („in WISO vorhanden“)."
+      ],
       "stand": "Stand 30.11.2026",
       "status_wahl": [
         {
@@ -61160,6 +61174,7 @@
           "wert": "abgeglichen"
         }
       ],
+      "steuerbox_text": "Keine Belege als Datei · 1 fehlt",
       "zusammenfassung": "1 Posten · 1 offen · 0 in WISO vorhanden · 0 abgeglichen"
     },
     "2026": {
@@ -61173,6 +61188,15 @@
           "kurz": "privat-tom",
           "posten": [
             {
+              "belege": [
+                {
+                  "art": "fehlt",
+                  "datei": null,
+                  "text": "Fehlt – im Haushaltsbuch liegt kein Beleg dazu.",
+                  "wozu": "24.11.2026 · Elektro Brandt GmbH · Austausch Sicherungskasten"
+                }
+              ],
+              "belege_text": "Beleg fehlt",
               "betrag": {
                 "cent": 18000,
                 "negativ": false,
@@ -61197,6 +61221,15 @@
               "unter": "Anlage Haushaltsnahe Aufwendungen"
             },
             {
+              "belege": [
+                {
+                  "art": "papier",
+                  "datei": null,
+                  "text": "Liegt auf Papier vor – zum Hochladen einscannen oder fotografieren und selbst in die Steuer-Box legen.",
+                  "wozu": "17.10.2026 · Buchhandlung Beispiel · Fachbücher für den Beruf"
+                }
+              ],
+              "belege_text": "auf Papier",
               "betrag": {
                 "cent": 9647,
                 "negativ": false,
@@ -61234,6 +61267,15 @@
           "kurz": "privat-lena",
           "posten": [
             {
+              "belege": [
+                {
+                  "art": "papier",
+                  "datei": null,
+                  "text": "Liegt auf Papier vor – zum Hochladen einscannen oder fotografieren und selbst in die Steuer-Box legen.",
+                  "wozu": "12.03.2026 · Schornsteinfeger Beispiel · Kehren und Messen"
+                }
+              ],
+              "belege_text": "auf Papier",
               "betrag": {
                 "cent": 0,
                 "negativ": false,
@@ -61258,6 +61300,15 @@
               "unter": "Anlage Haushaltsnahe Aufwendungen"
             },
             {
+              "belege": [
+                {
+                  "art": "papier",
+                  "datei": null,
+                  "text": "Liegt auf Papier vor – zum Hochladen einscannen oder fotografieren und selbst in die Steuer-Box legen.",
+                  "wozu": "12.05.2026 · Tierheim Beispielstadt e. V. · Spende beim Sommerfest"
+                }
+              ],
+              "belege_text": "auf Papier",
               "betrag": {
                 "cent": 5000,
                 "negativ": false,
@@ -61282,6 +61333,15 @@
               "unter": "Anlage Sonderausgaben"
             },
             {
+              "belege": [
+                {
+                  "art": "papier",
+                  "datei": null,
+                  "text": "Liegt auf Papier vor – zum Hochladen einscannen oder fotografieren und selbst in die Steuer-Box legen.",
+                  "wozu": "02.11.2026 · Vorsorge Beispiel Versicherung a. G. · Beitragsbescheinigung Berufsunfähigkeit 2026"
+                }
+              ],
+              "belege_text": "auf Papier",
               "betrag": {
                 "cent": 62400,
                 "negativ": false,
@@ -61381,6 +61441,15 @@
           "kurz": "betrieb-grafikdesign",
           "posten": [
             {
+              "belege": [
+                {
+                  "art": "fehlt",
+                  "datei": null,
+                  "text": "Fehlt – im Haushaltsbuch liegt kein Beleg dazu.",
+                  "wozu": "20.10.2026 · Rechnung RE-2026-011 · Kurs Bildbearbeitung Oktober"
+                }
+              ],
+              "belege_text": "Beleg fehlt",
               "betrag": {
                 "cent": 16807,
                 "negativ": false,
@@ -61405,6 +61474,15 @@
               "unter": "Anlage EÜR · Betriebseinnahmen"
             },
             {
+              "belege": [
+                {
+                  "art": "fehlt",
+                  "datei": null,
+                  "text": "Fehlt – im Haushaltsbuch liegt kein Beleg dazu.",
+                  "wozu": "20.10.2026 · Rechnung RE-2026-011 · Kurs Bildbearbeitung Oktober"
+                }
+              ],
+              "belege_text": "Beleg fehlt",
               "betrag": {
                 "cent": 3193,
                 "negativ": false,
@@ -61429,6 +61507,15 @@
               "unter": "Anlage EÜR · Betriebseinnahmen"
             },
             {
+              "belege": [
+                {
+                  "art": "fehlt",
+                  "datei": null,
+                  "text": "Fehlt – im Haushaltsbuch liegt kein Beleg dazu.",
+                  "wozu": "31.12.2026 · Rechner mit Bildschirm"
+                }
+              ],
+              "belege_text": "Beleg fehlt",
               "betrag": {
                 "cent": 24000,
                 "negativ": false,
@@ -61453,6 +61540,15 @@
               "unter": "Anlage EÜR · Betriebsausgaben"
             },
             {
+              "belege": [
+                {
+                  "art": "fehlt",
+                  "datei": null,
+                  "text": "Fehlt – im Haushaltsbuch liegt kein Beleg dazu.",
+                  "wozu": "06.11.2026 · Druckerpatronen"
+                }
+              ],
+              "belege_text": "Beleg fehlt",
               "betrag": {
                 "cent": 3269,
                 "negativ": false,
@@ -61477,6 +61573,15 @@
               "unter": "Anlage EÜR · Betriebsausgaben"
             },
             {
+              "belege": [
+                {
+                  "art": "fehlt",
+                  "datei": null,
+                  "text": "Fehlt – im Haushaltsbuch liegt kein Beleg dazu.",
+                  "wozu": "22.10.2026 · Fachbuch Typografie"
+                }
+              ],
+              "belege_text": "Beleg fehlt",
               "betrag": {
                 "cent": 3925,
                 "negativ": false,
@@ -61501,6 +61606,21 @@
               "unter": "Anlage EÜR · Betriebsausgaben"
             },
             {
+              "belege": [
+                {
+                  "art": "fehlt",
+                  "datei": null,
+                  "text": "Fehlt – im Haushaltsbuch liegt kein Beleg dazu.",
+                  "wozu": "22.10.2026 · Fachbuch Typografie"
+                },
+                {
+                  "art": "fehlt",
+                  "datei": null,
+                  "text": "Fehlt – im Haushaltsbuch liegt kein Beleg dazu.",
+                  "wozu": "06.11.2026 · Druckerpatronen"
+                }
+              ],
+              "belege_text": "2 Belege fehlen",
               "betrag": {
                 "cent": 896,
                 "negativ": false,
@@ -61658,6 +61778,15 @@
           "kurz": "betrieb-fotografie",
           "posten": [
             {
+              "belege": [
+                {
+                  "art": "fehlt",
+                  "datei": null,
+                  "text": "Fehlt – im Haushaltsbuch liegt kein Beleg dazu.",
+                  "wozu": "07.11.2026 · Rechnung 2026-07 · Fotos Familienfeier"
+                }
+              ],
+              "belege_text": "Beleg fehlt",
               "betrag": {
                 "cent": 35000,
                 "negativ": false,
@@ -61682,6 +61811,15 @@
               "unter": "Anlage EÜR · Betriebseinnahmen"
             },
             {
+              "belege": [
+                {
+                  "art": "fehlt",
+                  "datei": null,
+                  "text": "Fehlt – im Haushaltsbuch liegt kein Beleg dazu.",
+                  "wozu": "31.12.2026 · Kamera mit Objektiv"
+                }
+              ],
+              "belege_text": "Beleg fehlt",
               "betrag": {
                 "cent": 34286,
                 "negativ": false,
@@ -61706,6 +61844,15 @@
               "unter": "Anlage EÜR · Betriebsausgaben"
             },
             {
+              "belege": [
+                {
+                  "art": "fehlt",
+                  "datei": null,
+                  "text": "Fehlt – im Haushaltsbuch liegt kein Beleg dazu.",
+                  "wozu": "04.05.2026 · Stativ"
+                }
+              ],
+              "belege_text": "Beleg fehlt",
               "betrag": {
                 "cent": 18900,
                 "negativ": false,
@@ -61730,6 +61877,15 @@
               "unter": "Anlage EÜR · Betriebsausgaben"
             },
             {
+              "belege": [
+                {
+                  "art": "fehlt",
+                  "datei": null,
+                  "text": "Fehlt – im Haushaltsbuch liegt kein Beleg dazu.",
+                  "wozu": "25.11.2026 · Mobilfunk 11/2026, betrieblicher Anteil 50 %"
+                }
+              ],
+              "belege_text": "Beleg fehlt",
               "betrag": {
                 "cent": 2250,
                 "negativ": false,
@@ -61754,6 +61910,15 @@
               "unter": "Anlage EÜR · Betriebsausgaben"
             },
             {
+              "belege": [
+                {
+                  "art": "fehlt",
+                  "datei": null,
+                  "text": "Fehlt – im Haushaltsbuch liegt kein Beleg dazu.",
+                  "wozu": "14.11.2026 · Speicherkarten"
+                }
+              ],
+              "belege_text": "Beleg fehlt",
               "betrag": {
                 "cent": 5990,
                 "negativ": false,
@@ -61814,7 +61979,7 @@
       "bestaetigen_moeglich": true,
       "bestaetigen_text": "Jahresstand 2026 bestätigen",
       "differenzen": [],
-      "export_hinweis": "Der Export ist ein ZIP mit Tabellen (CSV) zum Abtippen oder Abgleichen in WISO. Es wird nichts an WISO oder das Finanzamt übermittelt.",
+      "export_hinweis": "Im ZIP: Tabellen (CSV), eine Anleitung (Anleitung-WISO.html) und die vorhandenen Belege als Dateien. Das Programm lädt nichts hoch, schickt keine E-Mail und übermittelt nichts an WISO oder das Finanzamt.",
       "fassung_text": "Noch nicht bestätigt",
       "fassung_ton": "neutral",
       "fassungen": [],
@@ -61834,6 +61999,11 @@
       "nur_lesen": false,
       "pruefsumme": "c90524acb2f7ddf5a13d33ba083f937a98fd17e13d5d9c2fcc4ae970e43f53b7",
       "pruefsumme_kurz": "c905 24ac b2f7",
+      "schritte": [
+        "Als ZIP speichern und entpacken.",
+        "Die Dateien aus dem Ordner „Fuer-die-WISO-Steuer-Box“ in die WISO-Steuer-Box ziehen (oder per E-Mail an Ihre Steuer-Box schicken).",
+        "Die Angaben laut Liste in WISO Steuer eintragen und je Zeile abhaken („in WISO vorhanden“)."
+      ],
       "stand": "Stand 30.11.2026",
       "status_wahl": [
         {
@@ -61849,6 +62019,7 @@
           "wert": "abgeglichen"
         }
       ],
+      "steuerbox_text": "Keine Belege als Datei · 4 auf Papier · 10 fehlen",
       "zusammenfassung": "16 Posten · 14 offen · 1 in WISO vorhanden · 1 abgeglichen"
     }
   },
