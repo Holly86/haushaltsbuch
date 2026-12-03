@@ -1,5 +1,6 @@
 import { useId, useState, type FormEvent } from 'react';
 import { datenGeaendert } from '../ansicht';
+import { folgefrageNachKategorie } from '../vorschlaege/oeffnen';
 import { aufrufen, fehlertext } from '../api';
 import { springen } from '../springen';
 import { Seitenpanel } from '../teile/Seitenpanel';
@@ -80,6 +81,10 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
         id,
         kategorie: kategorie === '' ? null : Number(kategorie),
         kuenftig,
+      }).then((antwort) => {
+        // R3: kurze Folgefrage – steckt ein Vertrag dahinter?
+        void folgefrageNachKategorie(id);
+        return antwort;
       }),
     );
   };

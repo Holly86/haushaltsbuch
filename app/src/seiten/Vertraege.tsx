@@ -1,6 +1,11 @@
 // P3 · Verträge (Verträge, Kredite, Versicherungen, Wächter) (docs/PLAN-SCHRITT-2.md). Nur dieses Arbeitspaket ändert diese Datei.
 import { useCallback, useState } from 'react';
 import { useAnsicht } from '../ansicht';
+import { imProgramm } from '../api';
+import { useLaden } from '../buchungen/laden';
+import { Abschnitt } from '../teile/Abschnitt';
+import { melden } from '../teile/Meldungen';
+import { VorschlagListe } from '../vorschlaege/VorschlagListe';
 import { idAusAdresse } from '../springen';
 import { useUnterseite } from '../unterseite';
 import { SchreibenEntwurf } from '../teile/SchreibenEntwurf';
@@ -31,6 +36,8 @@ type Panel =
 
 export function Vertraege() {
   const { daten, fehler } = useAnsicht('vertraege_ansicht');
+  // R3: Verträge, die in den Buchungen stecken könnten (dieselben Vorgänge wie in „Zu erledigen“).
+  const vorschlaege = useLaden('vorschlaege_ansicht', { art: 'vertrag' }).daten;
   const [reiter, setReiter] = useUnterseite(NAMEN);
   const [gewaehlt, setGewaehlt] = useState<number | null>(idAusAdresse);
   const [panel, setPanel] = useState<Panel | null>(null);
@@ -101,9 +108,28 @@ export function Vertraege() {
 
           </div>
 
+          {alle.length > 0 && vorschlaege && vorschlaege.aufgaben.length > 0 && (
+            <Abschnitt
+              titel={vorschlaege.titel}
+              merken="vertraege.vorschlaege"
+              status={<span className="pille pille--info">{vorschlaege.aufgaben.length}</span>}
+              merkmale={{ 'data-vertrag-vorschlaege': '' }}
+            >
+              <VorschlagListe aufgaben={vorschlaege.aufgaben} />
+            </Abschnitt>
+          )}
+
           {alle.length === 0 ? (
-            <section className="karte">
-              <p className="karte__leer">{daten.leer}</p>
+            <section className="karte" data-vertrag-vorschlaege={vorschlaege?.aufgaben.length ? '' : undefined}>
+              {vorschlaege && vorschlaege.aufgaben.length > 0 ? (
+                <div className="karte__inhalt">
+                  <h2 className="karte__titel">{vorschlaege.titel}</h2>
+                  <p className="leise vs-seite__hinweis">{vorschlaege.hinweis}</p>
+                  <VorschlagListe aufgaben={vorschlaege.aufgaben} />
+                </div>
+              ) : (
+                <p className="karte__leer">{daten.leer}</p>
+              )}
             </section>
           ) : (
             <div className="vt-spalten">
@@ -178,9 +204,19 @@ export function Vertraege() {
           ansicht={daten}
           start={panel.eingabe}
           onSchliessen={schliessen}
-          onGespeichert={(id) => {
+          onGespeichert={(id, name) => {
+            const neu = panel.eingabe.id === null;
             setPanel(null);
+            if (!imProgramm) {
+              melden('Vorschau: Hier würde jetzt gespeichert. Es wurde nichts geändert.');
+              return;
+            }
+            melden(neu ? `Vertrag „${name}“ angelegt.` : `Vertrag „${name}“ gespeichert.`);
             zuVertrag(id);
+          }}
+          onGeloescht={(name) => {
+            setPanel(null);
+            melden(imProgramm ? `Vertrag „${name}“ gelöscht.` : 'Vorschau: Hier würde jetzt gelöscht. Es wurde nichts geändert.');
           }}
         />
       )}

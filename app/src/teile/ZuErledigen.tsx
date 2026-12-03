@@ -8,6 +8,7 @@ import { datenGeaendert, useAnsicht } from '../ansicht';
 import { Antworten } from '../aufgaben/Antworten';
 import '../aufgaben/aufgaben.css';
 import type { AufgabeAnzeige } from '../vertrag/aufgaben';
+import { formularDerAntwort, vorschlagOeffnen } from '../vorschlaege/oeffnen';
 
 export { SPRUNG_EREIGNIS, springen } from '../springen';
 import { springen } from '../springen';
@@ -34,6 +35,13 @@ export function ZuErledigen() {
 
   const antworten = (aufgabe: AufgabeAnzeige, antwort: string | null, position: number) => {
     if (beschaeftigt !== null) return;
+    // R3: „Vertrag anlegen …“ usw. öffnet das vorausgefüllte Formular; beantwortet ist die Aufgabe
+    // erst, wenn dort gespeichert wird.
+    const formular = antwort === null ? null : formularDerAntwort(antwort);
+    if (formular) {
+      vorschlagOeffnen(aufgabe.id, formular);
+      return;
+    }
     setBeschaeftigt(aufgabe.id);
     aufrufen('aufgabe_beantworten', { id: aufgabe.id, antwort })
       .then((neu) => {

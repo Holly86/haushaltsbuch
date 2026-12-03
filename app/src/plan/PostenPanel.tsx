@@ -1,7 +1,9 @@
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from 'react';
 import { datenGeaendert } from '../ansicht';
 import { aufrufen, fehlertext, imProgramm } from '../api';
-import { Seitenpanel } from '../teile/Seitenpanel';
+import { DatumFeld } from '../teile/DatumFeld';
+import { Dialog } from '../teile/Dialog';
+import { melden } from '../teile/Meldungen';
 import type { Befehle } from '../vertrag';
 import type { Monatsblatt, PlanArt, PostenAngaben, PostenEingabe, Rhythmus, Richtung } from '../vertrag/plan';
 import { Rueckfrage } from './Rueckfrage';
@@ -11,6 +13,13 @@ interface Eigenschaften {
   /** null = neuer Planposten */
   postenId: number | null;
   onSchliessen: () => void;
+  /** R3: Vorbelegung für einen neuen Posten (z. B. aus einem Vorschlag aus Buchungen). */
+  vorlage?: PostenEingabe;
+  /** Über dem Formular, z. B. woraus vorausgefüllt wurde. */
+  kopf?: ReactNode;
+  merkmale?: Record<string, string>;
+  /** Nach dem Speichern eines neuen Postens; ohne Angabe meldet das Panel selbst. */
+  onGespeichert?: (id: number) => void;
 }
 
 type Sorte = 'einnahme' | 'ausgabe' | 'budget' | 'umbuchung';
@@ -64,8 +73,8 @@ function nummer(wert: string): number | null {
   return wert === '' ? null : Number(wert);
 }
 
-/** Seitenpanel zum Anlegen und Ändern eines Planpostens. Betrag und Daten liest der Kern. */
-export function PostenPanel({ blatt, postenId, onSchliessen }: Eigenschaften) {
+/** Dialog zum Anlegen und Ändern eines Planpostens. Betrag und Daten liest der Kern. */
+export function PostenPanel({ blatt, postenId, onSchliessen, vorlage, kopf, merkmale, onGespeichert }: Eigenschaften) {
   const formId = useId();
   const [angaben, setAngaben] = useState<PostenAngaben | null>(null);
   const [eingabe, setEingabe] = useState<PostenEingabe | null>(null);
@@ -73,12 +82,15 @@ export function PostenPanel({ blatt, postenId, onSchliessen }: Eigenschaften) {
   const [meldung, setMeldung] = useState<string | null>(null);
   const [verschieben, setVerschieben] = useState('');
   const [loeschen, setLoeschen] = useState(false);
-  const [stand, setStand] = useState(0);
 
   useEffect(() => {
     let aktuell = true;
     if (postenId === null) {
       setAngaben(null);
+      if (vorlage) {
+        setEingabe(vorlage);
+        return;
+      }
       setEingabe({
         id: null,
         name: '',
@@ -112,21 +124,19 @@ export function PostenPanel({ blatt, postenId, onSchliessen }: Eigenschaften) {
       aktuell = false;
     };
     // Die Auswahl im Blatt ändert sich beim Neuladen nicht; neu geladen wird bei anderem Posten, Monat oder nach einer Ausnahme.
-  }, [postenId, blatt.monat, stand]);
+  }, [postenId, blatt.monat]);
 
-  const fertig = (text: string | null) => {
+  /** Gespeichert: Dialog schließen und kurz melden (Fehler bleiben im Dialog stehen). */
+  const geschafft = (satz: string) => {
     datenGeaendert();
-    if (!imProgramm) {
-      setMeldung('Vorschau: Hier würde jetzt gespeichert. Es wurde nichts geändert.');
-    } else if (text) {
-      setMeldung(text);
-    }
+    melden(imProgramm ? satz : 'Vorschau: Hier würde jetzt gespeichert. Es wurde nichts geändert.');
+    onSchliessen();
   };
 
   const ausfuehren = <K extends keyof Befehle>(
     befehl: K,
     args: Befehle[K]['args'],
-    danach: () => void,
+    danach: (antwort: Befehle[K]['antwort']) => void,
   ) => {
     setFehler(null);
     setMeldung(null);
@@ -138,9 +148,14 @@ export function PostenPanel({ blatt, postenId, onSchliessen }: Eigenschaften) {
   const speichern = (ereignis: FormEvent) => {
     ereignis.preventDefault();
     if (!eingabe) return;
-    ausfuehren('plan_posten_speichern', { posten: eingabe }, () => {
-      fertig(null);
-      if (imProgramm) onSchliessen();
+    const name = eingabe.name.trim();
+    ausfuehren('plan_posten_speichern', { posten: eingabe }, (id) => {
+      if (postenId === null && onGespeichert) {
+        datenGeaendert();
+        onGespeichert(id);
+        return;
+      }
+      geschafft(postenId === null ? `Planposten „${name}“ angelegt.` : `Planposten „${name}“ gespeichert.`);
     });
   };
 
@@ -149,16 +164,18 @@ export function PostenPanel({ blatt, postenId, onSchliessen }: Eigenschaften) {
     ausfuehren(
       'plan_ausnahme_setzen',
       { id: postenId, monat: blatt.monat, art, datum: art === 'verschoben' ? verschieben : null },
-      () => {
-        fertig(null);
-        setStand((n) => n + 1);
-      },
+      () =>
+        geschafft(
+          art === 'entfaellt'
+            ? `„${eingabe?.name ?? ''}“ entfällt im ${angaben?.monat_titel ?? 'Monat'}.`
+            : `„${eingabe?.name ?? ''}“ auf ${verschieben.trim()} verschoben.`,
+        ),
     );
   };
 
   if (!eingabe) {
     return (
-      <Seitenpanel titel="Planposten" onSchliessen={onSchliessen} schwebend>
+      <Dialog titel="Planposten" onSchliessen={onSchliessen} merkmale={{ 'data-seitenpanel': '', ...merkmale }}>
         {fehler && (
           <div className="karte__inhalt">
             <div className="hinweis hinweis--fehler" role="alert">
@@ -166,7 +183,7 @@ export function PostenPanel({ blatt, postenId, onSchliessen }: Eigenschaften) {
             </div>
           </div>
         )}
-      </Seitenpanel>
+      </Dialog>
     );
   }
 
@@ -191,8 +208,15 @@ export function PostenPanel({ blatt, postenId, onSchliessen }: Eigenschaften) {
   );
 
   return (
-    <Seitenpanel titel={titel} untertitel="Planposten" onSchliessen={onSchliessen} fuss={fuss}>
+    <Dialog
+      titel={titel}
+      untertitel={vorlage ? 'Planposten · Vorschlag aus Buchungen' : 'Planposten'}
+      onSchliessen={onSchliessen}
+      fuss={fuss}
+      merkmale={{ 'data-seitenpanel': '', ...merkmale }}
+    >
       <form id={formId} className="plan-formular" onSubmit={speichern}>
+        {kopf}
         <Feld titel="Name">
           {(id) => (
           <>
@@ -328,11 +352,12 @@ export function PostenPanel({ blatt, postenId, onSchliessen }: Eigenschaften) {
           <Feld titel={eingabe.rhythmus === 'einmalig' ? 'Am (Datum)' : 'Gilt ab (Datum)'}>
             {(id) => (
             <>
-            <input id={id}
+            <DatumFeld
+              id={id}
               className="eingabe"
-              value={eingabe.ab}
+              wert={eingabe.ab}
               placeholder="TT.MM.JJJJ"
-              onChange={(e) => setze({ ab: e.target.value })}
+              onWert={(wert) => setze({ ab: wert })}
               required
             />
                       </>
@@ -342,11 +367,12 @@ export function PostenPanel({ blatt, postenId, onSchliessen }: Eigenschaften) {
             <Feld titel="Gilt bis (leer = ohne Ende)">
               {(id) => (
               <>
-              <input id={id}
+              <DatumFeld
+                id={id}
                 className="eingabe"
-                value={eingabe.bis}
+                wert={eingabe.bis}
                 placeholder="TT.MM.JJJJ"
-                onChange={(e) => setze({ bis: e.target.value })}
+                onWert={(wert) => setze({ bis: wert })}
               />
                           </>
               )}
@@ -449,10 +475,9 @@ export function PostenPanel({ blatt, postenId, onSchliessen }: Eigenschaften) {
                   type="button"
                   className="knopf knopf--klein"
                   onClick={() =>
-                    ausfuehren('plan_ausnahme_entfernen', { id: postenId, monat: blatt.monat }, () => {
-                      fertig(null);
-                      setStand((n) => n + 1);
-                    })
+                    ausfuehren('plan_ausnahme_entfernen', { id: postenId, monat: blatt.monat }, () =>
+                      geschafft(`Ausnahme für „${eingabe.name}“ aufgehoben.`),
+                    )
                   }
                 >
                   Ausnahme aufheben
@@ -462,10 +487,9 @@ export function PostenPanel({ blatt, postenId, onSchliessen }: Eigenschaften) {
                     type="button"
                     className="knopf knopf--klein"
                     onClick={() =>
-                      ausfuehren('plan_ausnahme_uebernehmen', { id: postenId, monat: blatt.monat }, () => {
-                        fertig(null);
-                        setStand((n) => n + 1);
-                      })
+                      ausfuehren('plan_ausnahme_uebernehmen', { id: postenId, monat: blatt.monat }, () =>
+                        geschafft(`„${eingabe.name}“ gilt ab jetzt immer so.`),
+                      )
                     }
                   >
                     Ab jetzt immer so
@@ -487,13 +511,13 @@ export function PostenPanel({ blatt, postenId, onSchliessen }: Eigenschaften) {
             <label className="nur-vorlesen" htmlFor="plan-verschieben">
               Verschieben auf (Datum)
             </label>
-            <input
+            <DatumFeld
               id="plan-verschieben"
               className="eingabe reihe__dehnen"
               style={{ height: 30, fontSize: 13, minWidth: 120 }}
               placeholder="TT.MM.JJJJ"
-              value={verschieben}
-              onChange={(e) => setVerschieben(e.target.value)}
+              wert={verschieben}
+              onWert={setVerschieben}
             />
             <button type="button" className="knopf knopf--klein" onClick={() => ausnahme('verschoben')}>
               Auf dieses Datum verschieben
@@ -510,13 +534,12 @@ export function PostenPanel({ blatt, postenId, onSchliessen }: Eigenschaften) {
           onNein={() => setLoeschen(false)}
           onJa={() => {
             setLoeschen(false);
-            ausfuehren('plan_posten_loeschen', { id: postenId }, () => {
-              fertig(null);
-              if (imProgramm) onSchliessen();
-            });
+            ausfuehren('plan_posten_loeschen', { id: postenId }, () =>
+              geschafft(`Planposten „${eingabe.name}“ gelöscht.`),
+            );
           }}
         />
       )}
-    </Seitenpanel>
+    </Dialog>
   );
 }

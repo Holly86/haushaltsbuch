@@ -1,6 +1,7 @@
 // Gegenstand erfassen oder ändern. Alle Werte gehen als Text an den Kern; er prüft und liest sie.
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { aufrufen } from '../api';
+import { DatumFeld } from '../teile/DatumFeld';
 import type { GegenstandEingabe } from '../vertrag/besitz';
 import { useAktion } from './aktion';
 
@@ -34,9 +35,11 @@ interface Eigenschaften {
   onFertig: (id: number) => void;
   /** „Speichern“ steht in der Fußleiste des Dialogs und gehört über diese Kennung zum Formular. */
   formId: string;
+  /** Über den Feldern, z. B. woraus ein Vorschlag vorausgefüllt wurde (R3). */
+  kopf?: ReactNode;
 }
 
-export function GegenstandFormular({ start, onFertig, formId }: Eigenschaften) {
+export function GegenstandFormular({ start, onFertig, formId, kopf }: Eigenschaften) {
   const [e, setE] = useState<GegenstandEingabe>(start);
   const aktion = useAktion();
   const setze = (teil: Partial<GegenstandEingabe>) => setE((alt) => ({ ...alt, ...teil }));
@@ -52,6 +55,7 @@ export function GegenstandFormular({ start, onFertig, formId }: Eigenschaften) {
 
   return (
     <form id={formId} className="bz-formular" onSubmit={(ereignis) => void speichern(ereignis)} aria-label="Gegenstand">
+      {kopf}
       <Feld titel="Gegenstand">
         {(id) => (
           <input id={id} className="eingabe" value={e.name} onChange={(x) => setze({ name: x.target.value })} required />
@@ -63,23 +67,23 @@ export function GegenstandFormular({ start, onFertig, formId }: Eigenschaften) {
       <div className="bz-formular__zeile">
         <Feld titel="Kaufdatum">
           {(id) => (
-            <input
+            <DatumFeld
               id={id}
               className="eingabe"
               placeholder="TT.MM.JJJJ"
-              value={e.kaufdatum}
-              onChange={(x) => setze({ kaufdatum: x.target.value })}
+              wert={e.kaufdatum}
+              onWert={(wert) => setze({ kaufdatum: wert })}
             />
           )}
         </Feld>
         <Feld titel="Geliefert am" hinweis="leer = Kaufdatum">
           {(id) => (
-            <input
+            <DatumFeld
               id={id}
               className="eingabe"
               placeholder="TT.MM.JJJJ"
-              value={e.lieferdatum}
-              onChange={(x) => setze({ lieferdatum: x.target.value })}
+              wert={e.lieferdatum}
+              onWert={(wert) => setze({ lieferdatum: wert })}
             />
           )}
         </Feld>

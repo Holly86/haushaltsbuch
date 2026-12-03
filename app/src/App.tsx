@@ -8,6 +8,7 @@ import { Darstellung } from './einstellungen/Darstellung';
 import { Dialog } from './teile/Dialog';
 import { Kopfleiste } from './teile/Kopfleiste';
 import { Meldungen } from './teile/Meldungen';
+import { VorschlagHost } from './vorschlaege/VorschlagHost';
 import { Entsperren } from './seiten/Entsperren';
 import { Eingang } from './seiten/Eingang';
 import { Einstellungen } from './seiten/Einstellungen';
@@ -318,6 +319,7 @@ function Programm({ zustand, onSperren, onZustandNeu }: ProgrammEigenschaften) {
         </Dialog>
       )}
       {fenster && <Hinweisfenster titel={fenster.titel} text={fenster.text} onSchliessen={() => setFenster(null)} />}
+      <VorschlagHost />
       <Meldungen />
     </div>
   );

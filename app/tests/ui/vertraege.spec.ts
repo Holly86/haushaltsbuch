@@ -313,7 +313,7 @@ test('Autokredit: Tilgungsplan, Varianten und Fristen', async ({ page }) => {
   await expect(page.locator('[data-meldung="gut"]')).toContainText('Vorschau');
 });
 
-test('Vertrag anlegen: Formular im Seitenpanel, Liste bleibt sichtbar', async ({ page }) => {
+test('Vertrag anlegen: Formular im Dialog, Liste bleibt sichtbar, danach Meldung', async ({ page }) => {
   await oeffneVertraege(page);
   await page.getByRole('button', { name: 'Vertrag anlegen' }).click();
   const panel = page.locator('[data-seitenpanel]');
@@ -321,8 +321,12 @@ test('Vertrag anlegen: Formular im Seitenpanel, Liste bleibt sichtbar', async ({
   await expect(page.locator('[data-vertragsliste]')).toBeVisible();
   await panel.getByLabel('Name').fill('Streaming');
   await panel.getByLabel('Betrag je Zahlung in €').fill('17,99');
+  // Mit Kalender am Datumsfeld.
+  await expect(panel.getByRole('button', { name: 'Kalender öffnen' }).first()).toBeVisible();
   await panel.getByRole('button', { name: 'Speichern' }).click();
-  await expect(panel.locator('[data-meldung="gut"]')).toContainText('Vorschau');
+  // Nach dem Speichern schließt der Dialog; die Meldung sagt ehrlich, dass die Vorschau nichts speichert.
+  await expect(panel).toHaveCount(0);
+  await expect(page.locator('.meldung')).toContainText('Vorschau');
 });
 
 test('Wächter und Erstattungen; schmales Fenster ohne Überlauf', async ({ page }) => {
