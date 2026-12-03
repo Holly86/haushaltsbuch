@@ -1,0 +1,86 @@
+/* R3 · Vorschläge aus Buchungen: Kopf über dem vorausgefüllten Formular und kurze Liste. */
+
+.vs-kopf {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--rand);
+}
+
+.vs-kopf__hinweis,
+.vs-kopf__ki {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-leise);
+}
+
+.vs-kopf__ki {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  color: var(--text);
+}
+
+.vs-buchungen {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.vs-buchung {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  min-height: 32px;
+  font-size: 13px;
+  border-top: 1px solid var(--rand);
+}
+
+.vs-buchung__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vs-laedt {
+  margin: 0;
+  color: var(--text-leise);
+}
+
+.vs-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.vs-eintrag {
+  padding: 10px 0;
+  border-top: 1px solid var(--rand);
+}
+
+.vs-eintrag:first-child {
+  border-top: 0;
+}
+
+.vs-eintrag__titel {
+  font-weight: 600;
+}
+
+.vs-eintrag__text {
+  margin: 4px 0 8px;
+  font-size: 13px;
+  color: var(--text-leise);
+}
+
+.vs-eintrag__knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.vs-seite__hinweis {
+  margin: 4px 0 8px;
+  font-size: 13px;
+}

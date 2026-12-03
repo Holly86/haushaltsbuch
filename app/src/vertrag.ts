@@ -223,6 +223,8 @@ import type { OrdnerBefehle } from './vertrag/ordner';
 // Schritt 6 (docs/PLAN-SCHRITT-6.md)
 import type { SpeicherortBefehle } from './vertrag/speicherort';
 
+import type { VorschlaegeBefehle } from './vertrag/vorschlaege';
+
 /** Alle Befehle mit Argumenten und Rückgabe. */
 export interface Befehle
   extends
@@ -246,4 +248,5 @@ export interface Befehle
     KurseBefehle,
     NotfallBefehle,
     OrdnerBefehle,
-    SpeicherortBefehle {}
+    SpeicherortBefehle,
+    VorschlaegeBefehle {}

@@ -23,6 +23,7 @@ pub mod schwaerzen;
 pub mod schwellen;
 pub mod szenario;
 pub mod texterkennung;
+pub mod vorschlag; // Schritt 6 · R3: Vorschläge aus Buchungen ergänzen
 
 pub use aktionen::{Vorschlag, vorschlaege, vorschlag};
 pub use anbindung::{Anbieter, Anfrage, Rohantwort, mit_anbieter};

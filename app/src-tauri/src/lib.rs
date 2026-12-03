@@ -304,6 +304,12 @@ pub fn starten() {
             befehle::speicherort::speicherort_aendern,
             befehle::speicherort::speicherort_alte_datei,
             befehle::speicherort::haushaltsdatei_waehlen,
+
+            // ── R3 Vorschläge aus Buchungen ──
+            befehle::vorschlaege::vorschlaege_ansicht,
+            befehle::vorschlaege::vorschlag_vorlage,
+            befehle::vorschlaege::vorschlag_angenommen,
+            befehle::vorschlaege::vorschlag_zur_buchung,
         ])
         .build(tauri::generate_context!())
         .expect("Das Programmfenster konnte nicht gestartet werden.");

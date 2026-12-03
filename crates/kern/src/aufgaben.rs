@@ -181,6 +181,8 @@ pub fn beantworten(h: &Haushalt, id: i64, antwort: Option<&str>, quelle: Quelle)
         "kurse" => crate::kurse::aufgabe_beantwortet(h, &aufgabe, antwort)?,
         "ordner" => crate::ordner::aufgabe_beantwortet(h, &aufgabe, antwort)?,
         "auszug" => crate::auszug::aufgabe_beantwortet(h, &aufgabe, antwort)?, // R2 Anfangsstand
+
+        "vorschlaege" => crate::vorschlaege::aufgabe_beantwortet(h, &aufgabe, antwort)?,
         _ => {}
     }
     erledigen(h, id, antwort, quelle)?;

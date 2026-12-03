@@ -1,8 +1,10 @@
-// P3 · Formular zum Anlegen und Ändern eines Vertrags (Seitenpanel, die Liste bleibt sichtbar).
+// P3 · Formular zum Anlegen und Ändern eines Vertrags (Dialog, die Liste bleibt sichtbar).
 // Beträge, Zins und Daten liest der Kern; hier wird nichts gerechnet.
-import { useId, useState, type FormEvent } from 'react';
-import { imProgramm } from '../api';
-import { Seitenpanel } from '../teile/Seitenpanel';
+// R3: auch vorausgefüllt aus einem Vorschlag (`kopf` zeigt, woraus). Nach dem Speichern schließt
+// der Dialog; die Meldung gibt, wer ihn geöffnet hat.
+import { useId, useState, type FormEvent, type ReactNode } from 'react';
+import { DatumFeld } from '../teile/DatumFeld';
+import { Dialog } from '../teile/Dialog';
 import type { Rhythmus } from '../vertrag/plan';
 import type { Einheit, VertraegeAnsicht, VertragArt, VertragEingabe } from '../vertrag/vertraege';
 import { Feld, Meldung, ausfuehren, type Rueckmeldung } from './teile';
@@ -11,7 +13,14 @@ interface Eigenschaften {
   ansicht: VertraegeAnsicht;
   start: VertragEingabe;
   onSchliessen: () => void;
-  onGespeichert: (id: number) => void;
+  /** Gespeichert (auch in der Vorschau, dort mit id 0). `name` für die Meldung. */
+  onGespeichert: (id: number, name: string) => void;
+  /** Gelöscht (nur beim Ändern). */
+  onGeloescht?: (name: string) => void;
+  /** Über dem Formular, z. B. woraus ein Vorschlag vorausgefüllt wurde. */
+  kopf?: ReactNode;
+  untertitel?: string;
+  merkmale?: Record<string, string>;
 }
 
 const ARTEN: { wert: VertragArt; text: string }[] = [
@@ -36,7 +45,7 @@ const EINHEITEN: { wert: Einheit; text: string }[] = [
   { wert: 'monate', text: 'Monate' },
 ];
 
-export function VertragFormular({ ansicht, start, onSchliessen, onGespeichert }: Eigenschaften) {
+export function VertragFormular({ ansicht, start, onSchliessen, onGespeichert, onGeloescht, kopf, untertitel, merkmale }: Eigenschaften) {
   const [e, setE] = useState<VertragEingabe>(start);
   const [meldung, setMeldung] = useState<Rueckmeldung | null>(null);
   const [loeschen, setLoeschen] = useState(false);
@@ -47,9 +56,7 @@ export function VertragFormular({ ansicht, start, onSchliessen, onGespeichert }:
 
   const speichern = (ereignis: FormEvent) => {
     ereignis.preventDefault();
-    ausfuehren('vertrag_speichern', { vertrag: e }, setMeldung, (id) => {
-      if (imProgramm) onGespeichert(id);
-    });
+    ausfuehren('vertrag_speichern', { vertrag: e }, setMeldung, (id) => onGespeichert(id, e.name.trim()));
   };
 
   const text = (feld: keyof VertragEingabe, titel: string, platz = '', hilfe?: string, pflicht = false) => (
@@ -68,12 +75,29 @@ export function VertragFormular({ ansicht, start, onSchliessen, onGespeichert }:
     </Feld>
   );
 
+  const datum = (feld: keyof VertragEingabe, titel: string, platz = 'TT.MM.JJJJ', hilfe?: string, pflicht = false) => (
+    <Feld titel={titel} hilfe={hilfe}>
+      {(id) => (
+        <DatumFeld
+          id={id}
+          className="eingabe"
+          wert={e[feld] as string}
+          placeholder={platz}
+          required={pflicht}
+          data-vertrag-feld={feld}
+          onWert={(wert) => setze({ [feld]: wert } as Partial<VertragEingabe>)}
+        />
+      )}
+    </Feld>
+  );
+
   const planWert = e.plan === 'vorhanden' ? String(e.planposten_id ?? '') : e.plan;
 
   return (
-    <Seitenpanel
+    <Dialog
       titel={neu ? 'Neuer Vertrag' : e.name || 'Vertrag'}
-      untertitel={neu ? 'Vertrag anlegen' : 'Vertrag bearbeiten'}
+      untertitel={untertitel ?? (neu ? 'Vertrag anlegen' : 'Vertrag bearbeiten')}
+      merkmale={{ 'data-seitenpanel': '', ...merkmale }}
       onSchliessen={onSchliessen}
       fuss={
         <>
@@ -92,6 +116,7 @@ export function VertragFormular({ ansicht, start, onSchliessen, onGespeichert }:
       }
     >
       <form id={formId} className="vt-formular" onSubmit={speichern}>
+        {kopf}
         <Meldung meldung={meldung} />
         <div className="vt-formular__paar">
           <Feld titel="Art">
@@ -154,11 +179,11 @@ export function VertragFormular({ ansicht, start, onSchliessen, onGespeichert }:
           </Feld>
         </div>
         <div className="vt-formular__paar">
-          {text('erste_faelligkeit', 'Erste Fälligkeit', 'TT.MM.JJJJ', undefined, true)}
-          {text('letzte_faelligkeit', 'Letzte Fälligkeit', 'leer = ohne Ende')}
+          {datum('erste_faelligkeit', 'Erste Fälligkeit', 'TT.MM.JJJJ', undefined, true)}
+          {datum('letzte_faelligkeit', 'Letzte Fälligkeit', 'leer = ohne Ende')}
         </div>
         {!neu &&
-          text(
+          datum(
             'kondition_ab',
             'Rate, Zins und Gebühr gelten ab',
             'leer = bisherige Angaben ändern',
@@ -177,7 +202,7 @@ export function VertragFormular({ ansicht, start, onSchliessen, onGespeichert }:
               {text('gebuehr', 'Gebühr je Rate in €', 'falls vereinbart')}
             </div>
             <div className="vt-formular__paar">
-              {text('bindung_bis', e.zins.trim() === '' || /^0([.,]0+)?$/.test(e.zins.trim()) ? '0 % gilt bis' : 'Zinsbindung bis', 'TT.MM.JJJJ')}
+              {datum('bindung_bis', e.zins.trim() === '' || /^0([.,]0+)?$/.test(e.zins.trim()) ? '0 % gilt bis' : 'Zinsbindung bis', 'TT.MM.JJJJ')}
               {text('bindung_fundstelle', 'Fundstelle im Vertrag', 'z. B. § 3, Seite 1')}
             </div>
           </>
@@ -185,7 +210,7 @@ export function VertragFormular({ ansicht, start, onSchliessen, onGespeichert }:
 
         <h3 className="vt-formular__gruppe">Laufzeit und Kündigung</h3>
         <div className="vt-formular__paar">
-          {text('laufzeit_bis', 'Läuft mindestens bis', 'TT.MM.JJJJ')}
+          {datum('laufzeit_bis', 'Läuft mindestens bis')}
           {text('verlaengerung_monate', 'Verlängert sich um (Monate)', 'z. B. 12')}
         </div>
         <div className="vt-formular__paar">
@@ -295,7 +320,8 @@ export function VertragFormular({ ansicht, start, onSchliessen, onGespeichert }:
                 className="knopf knopf--haupt"
                 onClick={() =>
                   ausfuehren('vertrag_loeschen', { id: e.id ?? 0 }, setMeldung, () => {
-                    if (imProgramm) onSchliessen();
+                    onGeloescht?.(e.name.trim());
+                    onSchliessen();
                   })
                 }
               >
@@ -308,6 +334,6 @@ export function VertragFormular({ ansicht, start, onSchliessen, onGespeichert }:
           </div>
         )}
       </form>
-    </Seitenpanel>
+    </Dialog>
   );
 }

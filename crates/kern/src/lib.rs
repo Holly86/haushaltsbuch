@@ -59,6 +59,8 @@ pub mod ordner; // U3
 // Schritt 6 (docs/PLAN-SCHRITT-6.md)
 pub mod speicherort; // R2
 
+pub mod vorschlaege; // R3
+
 pub use datei::Haushalt;
 pub use fehler::{Ergebnis, Fehler};
 pub use geld::Cent;

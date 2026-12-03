@@ -31,6 +31,8 @@ mod ordner;
 // Schritt 6
 mod speicherort;
 
+mod vorschlaege;
+
 /// Alle Einträge zusammen. Ein Schlüssel darf nur einmal vorkommen.
 pub fn alle(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>> {
     let mut alle = Map::new();
@@ -54,6 +56,8 @@ pub fn alle(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>> {
         notfall::eintraege(h, heute)?,       // T5
         ordner::eintraege(h, heute)?,        // U3
         speicherort::eintraege(h, heute)?,   // R2
+
+        vorschlaege::eintraege(h, heute)?,   // R3
     ] {
         for (schluessel, wert) in teil {
             assert!(

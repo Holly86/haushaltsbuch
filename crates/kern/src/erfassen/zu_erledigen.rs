@@ -96,6 +96,8 @@ pub fn aufgaben_aktualisieren(h: &Haushalt, heute: Tag) -> Ergebnis<()> {
     crate::betrieb::aufgaben_aktualisieren(h, heute)?; // ruft auch die Übergabe
     crate::betrieb::ki_uebernehmen(h)?; // KI-Vorschläge (Forderung, Betriebsausgabe) übernehmen
     crate::auszug::anfangsstand::aktualisieren(h)?; // R2: Anfangsstand aus dem Kontoauszug
+
+    crate::vorschlaege::aktualisieren(h)?; // Schritt 6 · R3: Vertrag, Planposten, Besitz aus Buchungen
     Ok(())
 }
 
@@ -285,6 +287,10 @@ fn etikett(a: &Aufgabe) -> (&'static str, &'static str) {
         "betrieb.jahreswechsel" => ("Jahr prüfen", "neutral"),
         "betrieb.rechnung_lesen" => ("Beleg", "info"),
         "uebergabe.nachtrag" => ("Nachtrag", "neutral"),
+        // Schritt 6 · R3: Vorschläge aus Buchungen
+        crate::vorschlaege::ART_VERTRAG => ("Vertrag?", "info"),
+        crate::vorschlaege::ART_PLANPOSTEN => ("Planposten?", "info"),
+        crate::vorschlaege::ART_BESITZ => ("Gegenstand?", "info"),
         _ if !a.antworten.is_empty() => ("Rückfrage", "info"),
         _ => ("Hinweis", "neutral"),
     };
@@ -388,6 +394,34 @@ fn sprung(a: &Aufgabe) -> Option<Sprung> {
     }
 }
 
+/// Eine Aufgabe, wie „Zu erledigen“ sie zeigt (auch für andere Seiten, z. B. Vorschläge unter
+/// Verträge – ein Vorgang, eine Darstellung).
+pub fn anzeige(a: &Aufgabe, heute: Tag) -> AufgabeAnzeige {
+    let (etikett, ton) = etikett(a);
+    let (faellig, ueberfaellig) = match a.faellig {
+        Some(f) => {
+            let (t, u) = faellig_text(f, heute);
+            (Some(t), u)
+        }
+        None => (None, false),
+    };
+    AufgabeAnzeige {
+        id: a.id,
+        art: a.art.clone(),
+        etikett: etikett.into(),
+        ton: ton.into(),
+        wichtig: a.wichtig,
+        titel: a.titel.clone(),
+        text: a.text.clone(),
+        faellig,
+        ueberfaellig,
+        antworten: a.antworten.clone(),
+        // Sammelaufgaben verschwinden, wenn nichts mehr offen ist; „Erledigt“ würde nichts lösen.
+        von_selbst: a.art == "kategorien.ohne_kategorie",
+        sprung: sprung(a),
+    }
+}
+
 /// Fertige Ansicht „Zu erledigen“. Aktualisiert vorher die selbst erzeugten Aufgaben
 /// (nicht, wenn die Datei nur zum Ansehen geöffnet ist).
 /// Reihenfolge: wichtige zuerst, dann nach Fälligkeit, dann nach Alter.
@@ -398,34 +432,7 @@ pub fn zu_erledigen(h: &Haushalt, heute: Tag) -> Ergebnis<ZuErledigenAnsicht> {
     let offen = aufgaben::offene(h)?;
     let anzahl = offen.len();
     let wichtige = offen.iter().filter(|a| a.wichtig).count();
-    let aufgaben = offen
-        .iter()
-        .map(|a| {
-            let (etikett, ton) = etikett(a);
-            let (faellig, ueberfaellig) = match a.faellig {
-                Some(f) => {
-                    let (t, u) = faellig_text(f, heute);
-                    (Some(t), u)
-                }
-                None => (None, false),
-            };
-            AufgabeAnzeige {
-                id: a.id,
-                art: a.art.clone(),
-                etikett: etikett.into(),
-                ton: ton.into(),
-                wichtig: a.wichtig,
-                titel: a.titel.clone(),
-                text: a.text.clone(),
-                faellig,
-                ueberfaellig,
-                antworten: a.antworten.clone(),
-                // Sammelaufgaben verschwinden, wenn nichts mehr offen ist; „Erledigt“ würde nichts lösen.
-                von_selbst: a.art == "kategorien.ohne_kategorie",
-                sprung: sprung(a),
-            }
-        })
-        .collect();
+    let aufgaben = offen.iter().map(|a| anzeige(a, heute)).collect();
     Ok(ZuErledigenAnsicht {
         titel: match anzahl {
             0 => "Zu erledigen".into(),
