@@ -438,10 +438,31 @@ pub fn neu_ansicht(h: &Haushalt, heute: Tag) -> Ergebnis<NeuAnsicht> {
             "Girokonto, Karte, Tagesgeld oder Bargeldkasse",
             true,
         ),
-        eintrag("planposten", "Planposten", "folgt", false),
-        eintrag("kauf", "Kauf", "folgt", false),
-        eintrag("vertrag", "Vertrag", "folgt", false),
-        eintrag("zaehlerstand", "Zählerstand", "folgt", false),
+        // Review 3 · Befund 26: Diese öffnen die Formulare ihrer Bereiche (kein „folgt“ mehr).
+        eintrag(
+            "planposten",
+            "Planposten",
+            "Feste Zahlung, Einnahme oder Budget im Monatsplan",
+            true,
+        ),
+        eintrag(
+            "kauf",
+            "Kauf",
+            "Gegenstand mit Kaufpreis, Beleg und Garantie",
+            true,
+        ),
+        eintrag(
+            "vertrag",
+            "Vertrag",
+            "Kredit, Versicherung, Abo oder Miete",
+            true,
+        ),
+        eintrag(
+            "zaehlerstand",
+            "Zählerstand",
+            "Ablesung eintragen – unter Besitz › Energie beim Zähler",
+            true,
+        ),
     ];
 
     let mut stmt = h

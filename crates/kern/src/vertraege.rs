@@ -12,6 +12,7 @@ pub mod ansicht;
 pub mod briefe;
 pub mod forderungen;
 pub mod fristen;
+pub mod gruppe; // Review 3: eine Gruppenliste für Vorschläge und Vertragsliste
 pub mod markt;
 pub mod massnahmen;
 pub mod tilgung;
@@ -332,6 +333,9 @@ pub struct Vertrag {
     pub status: Status,
     pub beendet_zum: Option<Tag>,
     pub notiz: String,
+    /// Gespeicherte Gruppe (z. B. „Wohnen und Energie“ für Miete); `None` = passend zur Art.
+    /// Siehe [`Vertrag::gruppe`].
+    pub gruppe_gespeichert: Option<gruppe::Gruppe>,
     /// Aufsteigend nach `gueltig_ab`; mindestens eine.
     pub konditionen: Vec<Kondition>,
     pub dokumente: Vec<i64>,
@@ -479,6 +483,11 @@ impl Vertrag {
         self.rhythmus.monate().map_or(0, |m| 12 / m as i64)
     }
 
+    /// Gruppe in der Vertragsliste (gleiche Liste wie die Vertragsvorschläge).
+    pub fn gruppe(&self) -> gruppe::Gruppe {
+        gruppe::Gruppe::von_vertrag(self.art, self.gruppe_gespeichert)
+    }
+
     /// Läuft der Vertrag an diesem Tag noch (nicht beendet, Ende nicht überschritten)?
     pub fn aktiv_am(&self, tag: Tag) -> bool {
         self.status != Status::Abgezahlt && self.ende().is_none_or(|e| e >= tag)
@@ -489,7 +498,7 @@ const SPALTEN: &str = "id, art, name, anbieter, anbieter_anschrift, referenz, ko
     erste_faelligkeit, letzte_faelligkeit, schlussrate_cent, darlehen_cent, suchtext, glaeubiger_id,
     mandatsreferenz, gegen_iban, laufzeit_bis, verlaengerung_monate, kuendigungsfrist_zahl,
     kuendigungsfrist_einheit, kuendigung_fundstelle, planposten_id, planposten_eigen, status,
-    beendet_zum, notiz";
+    beendet_zum, notiz, gruppe";
 
 fn aus_zeile(r: &rusqlite::Row) -> rusqlite::Result<Vertrag> {
     let tag = |i: usize| -> rusqlite::Result<Option<Tag>> {
@@ -526,6 +535,10 @@ fn aus_zeile(r: &rusqlite::Row) -> rusqlite::Result<Vertrag> {
         status: Status::lesen(&r.get::<_, String>(23)?),
         beendet_zum: tag(24)?,
         notiz: r.get(25)?,
+        gruppe_gespeichert: r
+            .get::<_, Option<String>>(26)?
+            .as_deref()
+            .and_then(gruppe::Gruppe::fuer_vertrag),
         konditionen: Vec::new(),
         dokumente: Vec::new(),
     })
@@ -1027,6 +1040,24 @@ pub fn rate_aendern_ab(h: &Haushalt, id: i64, ab: Tag, rate: Cent, quelle: Quell
             bisher.rate.anzeigen()
         ),
     )
+}
+
+/// Speichert die Gruppe eines Vertrags (`None` oder die zur Art passende = passend zur Art).
+pub fn gruppe_setzen(h: &Haushalt, id: i64, g: Option<gruppe::Gruppe>) -> Ergebnis<()> {
+    h.schreibbar()?;
+    let art: String = h
+        .conn
+        .query_row("SELECT art FROM vertrag WHERE id = ?1", params![id], |r| {
+            r.get(0)
+        })
+        .optional()?
+        .ok_or_else(|| Fehler::Ungueltig("Diesen Vertrag gibt es nicht mehr.".into()))?;
+    let g = gruppe::Gruppe::zum_speichern(Art::lesen(&art), g);
+    h.conn.execute(
+        "UPDATE vertrag SET gruppe = ?2 WHERE id = ?1",
+        params![id, g.map(gruppe::Gruppe::kennung)],
+    )?;
+    Ok(())
 }
 
 /// Schritt 7 · V: Ein neu angelegter Vertrag mit einer Kondition hatte bis `ab` eine andere Rate

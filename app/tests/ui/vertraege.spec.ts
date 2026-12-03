@@ -223,10 +223,13 @@ test('Maßnahmen: gemeinsam rechnen, Ausschluss, Wirkung messen', async ({ page 
 test('Liste nach Art mit Belastung; gleiche Zahl = gleicher Wert', async ({ page }) => {
   await oeffneVertraege(page);
   const liste = page.locator('[data-vertragsliste]');
-  await expect(liste).toContainText('Kredite und Ratenkäufe');
-  await expect(liste).toContainText('Versicherungen');
-  await expect(liste).toContainText('Abos und Verträge');
-  await expect(liste).toContainText('Beendet');
+  // Review 3 · Befund 10: dieselben Gruppen wie die Vertragsvorschläge.
+  await expect(liste.locator('.vt-gruppe > span:first-child')).toHaveText([
+    'Versicherungen',
+    'Kredite und Finanzierungen',
+    'Abos, Telefon und Mitgliedschaften',
+    'Beendet',
+  ]);
   await expect(liste.getByRole('button', { name: /^Mobilfunk/ })).toContainText('+60,00 € im Jahr');
 
   // Jede Kennzahl hat überall denselben Text – auch im Rechenweg.

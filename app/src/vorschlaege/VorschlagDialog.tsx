@@ -149,6 +149,7 @@ export function VorschlagDialog({ aufgabeId, art, onSchliessen }: Eigenschaften)
           />
         }
         fuss={<VorschlagBuchungen vorlage={vorlage} />}
+        betragVorher={vorlage.betrag_vorher}
         untertitel="Vorschlag aus Buchungen"
         merkmale={{ 'data-vorschlag-dialog': 'vertrag' }}
         onSchliessen={onSchliessen}
@@ -171,7 +172,16 @@ export function VorschlagDialog({ aufgabeId, art, onSchliessen }: Eigenschaften)
   }
   if (art === 'umbuchung' && vorlage.umbuchung) {
     // Speichert selbst (Planposten anlegen und Vorschlag annehmen in einem Schritt im Kern).
-    return <UmbuchungFormular vorlage={vorlage} start={vorlage.umbuchung} kopf={kopf} onSchliessen={onSchliessen} />;
+    // Review 3: wie beim Vertrag – Übersicht oben, Buchungen zugeklappt am Ende.
+    return (
+      <UmbuchungFormular
+        vorlage={vorlage}
+        start={vorlage.umbuchung}
+        kopf={<VorschlagKopf vorlage={vorlage} gegliedert />}
+        fuss={<VorschlagBuchungen vorlage={vorlage} />}
+        onSchliessen={onSchliessen}
+      />
+    );
   }
   if (art === 'besitz' && vorlage.besitz) {
     return (

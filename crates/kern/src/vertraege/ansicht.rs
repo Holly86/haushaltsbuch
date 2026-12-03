@@ -6,6 +6,7 @@
 
 use super::forderungen::{self, Forderung, NeueForderung};
 use super::fristen::{self, FristArt, NeueFrist};
+use super::gruppe::{self as vertrag_gruppe, Gruppe as VertragGruppe, GruppeWahl};
 use super::tilgung::{self, VarianteArt, Wuensche};
 use super::zahlungen::{self, Jahressicht, Zustand, mehrzahl};
 use super::{Art, Einheit, NeuerVertrag, PlanWahl, Status, Vertrag, schluessel};
@@ -82,6 +83,9 @@ pub struct VertragEingabe {
     pub planposten_id: Option<i64>,
     pub dokumente: Vec<i64>,
     pub notiz: String,
+    /// Gruppe in der Liste (`wohnen` …); leer = passend zur Art. Review 3.
+    #[serde(default)]
+    pub gruppe: String,
 }
 
 pub(super) fn tag_wenn(text: &str, feld: &str) -> Ergebnis<Option<Tag>> {
@@ -157,13 +161,23 @@ fn eingabe_lesen(e: &VertragEingabe) -> Ergebnis<NeuerVertrag> {
 /// Speichert das Formular: legt an (ohne `id`) oder ändert. Gibt die Nummer des Vertrags zurück.
 pub fn speichern(h: &Haushalt, e: &VertragEingabe, heute: Tag) -> Ergebnis<i64> {
     let angaben = eingabe_lesen(e)?;
-    match e.id {
+    let gruppe = if e.gruppe.trim().is_empty() {
+        None
+    } else {
+        Some(
+            VertragGruppe::fuer_vertrag(&e.gruppe)
+                .ok_or_else(|| Fehler::Ungueltig("Diese Gruppe gibt es nicht.".into()))?,
+        )
+    };
+    let id = match e.id {
         Some(id) => {
             super::aendern(h, id, &angaben, heute)?;
-            Ok(id)
+            id
         }
-        None => super::anlegen(h, &angaben, heute),
-    }
+        None => super::anlegen(h, &angaben, heute)?,
+    };
+    super::gruppe_setzen(h, id, gruppe)?;
+    Ok(id)
 }
 
 fn eingabe_von(v: &Vertrag) -> VertragEingabe {
@@ -219,6 +233,10 @@ fn eingabe_von(v: &Vertrag) -> VertragEingabe {
         planposten_id: v.planposten_id.filter(|_| !v.planposten_eigen),
         dokumente: v.dokumente.clone(),
         notiz: v.notiz.clone(),
+        gruppe: v
+            .gruppe_gespeichert
+            .map(|g| g.kennung().to_string())
+            .unwrap_or_default(),
     }
 }
 
@@ -255,6 +273,7 @@ fn leere_eingabe(konto_id: i64, heute: Tag) -> VertragEingabe {
         planposten_id: None,
         dokumente: Vec::new(),
         notiz: String::new(),
+        gruppe: String::new(),
     }
 }
 
@@ -353,6 +372,10 @@ pub struct VertraegeAnsicht {
     pub leer: String,
     pub neu: VertragEingabe,
     pub neue_forderung: ForderungEingabe,
+    /// Auswahl „Gruppe“ im Formular – dieselbe Liste wie die Vertragsvorschläge.
+    pub gruppen_wahl: Vec<GruppeWahl>,
+    /// Auswahl „Wie oft“ im Formular (Texte aus `plan::Rhythmus::wahl_text`).
+    pub rhythmen: Vec<plan::RhythmusWahl>,
 }
 
 /// **Belastung im Jahr** eines Vertrags bei gleichbleibender Rate: Rate × Zahlungen im Jahr.
@@ -660,33 +683,31 @@ pub fn uebersicht(h: &Haushalt, heute: Tag) -> Ergebnis<VertraegeAnsicht> {
     }
     let alle = super::alle(h)?;
     let hinweise = waechter::hinweise(h)?;
-    let mut gruppen: Vec<Gruppe> = [
-        ("kredite", "Kredite und Ratenkäufe"),
-        ("versicherungen", "Versicherungen"),
-        ("abos", "Abos und Verträge"),
-        ("beendet", "Beendet"),
-    ]
-    .into_iter()
-    .map(|(kennung, titel)| Gruppe {
-        kennung: kennung.into(),
-        titel: titel.into(),
-        summe: None,
-        zeilen: Vec::new(),
-    })
-    .collect();
-    let mut summen: Vec<Vec<RechenZeile>> = vec![Vec::new(); 3];
+    // Review 3: dieselben Gruppen wie die Vertragsvorschläge (`vertraege::gruppe`), dann „Beendet“.
+    let mut gruppen: Vec<Gruppe> = VertragGruppe::VERTRAEGE
+        .iter()
+        .map(|g| (g.kennung(), g.titel()))
+        .chain(std::iter::once(("beendet", "Beendet")))
+        .map(|(kennung, titel)| Gruppe {
+            kennung: kennung.into(),
+            titel: titel.into(),
+            summe: None,
+            zeilen: Vec::new(),
+        })
+        .collect();
+    let beendet = VertragGruppe::VERTRAEGE.len();
+    let mut summen: Vec<Vec<RechenZeile>> = vec![Vec::new(); beendet];
     let mut gesamt = Cent::NULL;
     let mut gesamt_weg = Vec::new();
     for v in &alle {
         let laeuft = v.aktiv_am(heute);
         let stelle = if !laeuft {
-            3
+            beendet
         } else {
-            match v.art {
-                Art::Kredit | Art::Ratenkauf => 0,
-                Art::Versicherung => 1,
-                Art::Abo | Art::Sonstiges => 2,
-            }
+            VertragGruppe::VERTRAEGE
+                .iter()
+                .position(|g| *g == v.gruppe())
+                .unwrap_or(beendet - 1)
         };
         if laeuft {
             let jahr = im_jahr(v, heute);
@@ -780,6 +801,8 @@ pub fn uebersicht(h: &Haushalt, heute: Tag) -> Ergebnis<VertraegeAnsicht> {
         )?,
         leer: "Noch keine Verträge. Mit „Vertrag anlegen“ kommen Kredit, Versicherung oder Abo dazu – das Programm prüft dann jede Abbuchung dagegen.".into(),
         neu: leere_eingabe(erstes_konto, heute),
+        gruppen_wahl: vertrag_gruppe::wahl(),
+        rhythmen: Rhythmus::wahl(true),
         neue_forderung: ForderungEingabe {
             id: None,
             name: String::new(),

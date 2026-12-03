@@ -7,7 +7,7 @@ import type { Antwort as AufgabenAntwort, AufgabeAnzeige } from './aufgaben';
 import type { KiArbeitAnzeige } from './ki';
 import type { GegenstandEingabe } from './besitz';
 import type { PostenEingabe } from './plan';
-import type { VertragEingabe } from './vertraege';
+import type { RhythmusWahl, VertragEingabe } from './vertraege';
 
 /** Welches Formular ein Vorschlag öffnet. */
 export type VorschlagArt = 'vertrag' | 'planposten' | 'besitz' | 'umbuchung';
@@ -76,6 +76,12 @@ export interface Vorlage {
   uebersicht: VorschlagUebersicht | null;
   /** KI bereit, aber noch nicht eingeordnet: „Mit KI ergänzen“ (im Hintergrund). */
   ki_moeglich: boolean;
+  /** Review 3: „Zugehörige Buchungen: 4 (2 Umbuchungen, je zwei Seiten)“ */
+  buchungen_titel: string;
+  /** Review 3: bei einer Betragsänderung die Zeile unter dem Betrag („Bis 30.09.2026: 1.120,00 € – …“). */
+  betrag_vorher: string | null;
+  /** Review 3: Auswahl „Wie oft“ beim Umbuchungs-Formular (sonst leer). */
+  rhythmen: RhythmusWahl[];
 }
 
 /** Schritt 7 · V: große Angaben eines Vorschlags (Liste und Dialog). Alle Texte aus dem Kern. */

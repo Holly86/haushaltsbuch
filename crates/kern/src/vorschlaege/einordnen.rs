@@ -19,68 +19,9 @@ use super::erkennen::{Fund, FundArt, name_normal};
 use crate::geld::Cent;
 use crate::kategorien::haendler;
 use crate::vertraege::Art as VertragArt;
-use serde::Serialize;
 
-/// Gruppen der Liste „In den Buchungen gefunden“, in dieser Reihenfolge.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Gruppe {
-    Wohnen,
-    Versicherungen,
-    Kredite,
-    Abos,
-    Sonstiges,
-    Umbuchungen,
-}
-
-impl Gruppe {
-    pub const ALLE: [Gruppe; 6] = [
-        Gruppe::Wohnen,
-        Gruppe::Versicherungen,
-        Gruppe::Kredite,
-        Gruppe::Abos,
-        Gruppe::Sonstiges,
-        Gruppe::Umbuchungen,
-    ];
-
-    pub fn kennung(self) -> &'static str {
-        match self {
-            Gruppe::Wohnen => "wohnen",
-            Gruppe::Versicherungen => "versicherungen",
-            Gruppe::Kredite => "kredite",
-            Gruppe::Abos => "abos",
-            Gruppe::Sonstiges => "sonstiges",
-            Gruppe::Umbuchungen => "umbuchungen",
-        }
-    }
-
-    pub fn lesen(text: &str) -> Option<Gruppe> {
-        let t = text.trim().to_lowercase();
-        Gruppe::ALLE.into_iter().find(|g| g.kennung() == t)
-    }
-
-    pub fn titel(self) -> &'static str {
-        match self {
-            Gruppe::Wohnen => "Wohnen und Energie",
-            Gruppe::Versicherungen => "Versicherungen",
-            Gruppe::Kredite => "Kredite und Finanzierungen",
-            Gruppe::Abos => "Abos, Telefon und Mitgliedschaften",
-            Gruppe::Sonstiges => "Sonstige Verträge",
-            Gruppe::Umbuchungen => "Umbuchungen zwischen eigenen Konten",
-        }
-    }
-
-    /// Passende Art des Vertrags, wenn die Gruppe eine nahelegt.
-    pub fn vertrag_art(self) -> Option<VertragArt> {
-        match self {
-            Gruppe::Versicherungen => Some(VertragArt::Versicherung),
-            Gruppe::Kredite => Some(VertragArt::Kredit),
-            Gruppe::Abos => Some(VertragArt::Abo),
-            Gruppe::Wohnen => Some(VertragArt::Sonstiges),
-            _ => None,
-        }
-    }
-}
+/// Gruppen der Liste „In den Buchungen gefunden“ – dieselbe Liste wie die Vertragsliste.
+pub use crate::vertraege::gruppe::Gruppe;
 
 /// Ergebnis der Einordnung eines Fundes (ohne KI).
 #[derive(Clone, Debug, PartialEq, Eq)]

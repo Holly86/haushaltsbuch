@@ -205,6 +205,7 @@ interface ZeileEigenschaften {
 function Zeile({ eintrag: e, gewaehlt, gesperrt, onWahl, onAntwort }: ZeileEigenschaften) {
   const u = e.uebersicht;
   const ton = u.sicherheit_ton === 'leise' ? 'neutral' : u.sicherheit_ton;
+  const neben = e.weitere.length === 1 ? e.weitere[0] : undefined;
   return (
     <li className={`vs-zeile${gewaehlt ? ' vs-zeile--gewaehlt' : ''}`} data-vorschlag={e.aufgabe_id} title={e.text}>
       <input
@@ -246,7 +247,21 @@ function Zeile({ eintrag: e, gewaehlt, gesperrt, onWahl, onAntwort }: ZeileEigen
         <button type="button" className="knopf knopf--klein" disabled={gesperrt} onClick={() => onAntwort(e.hauptweg.kennung)}>
           {e.hauptweg.text}
         </button>
-        <Menue titel={u.titel} punkte={e.weitere} gesperrt={gesperrt} onWahl={onAntwort} />
+        {/* Review 3: Bei nur einer weiteren Antwort kein Menü, sondern ein kleiner umrandeter Knopf. */}
+        {neben ? (
+          <button
+            type="button"
+            className="knopf knopf--klein"
+            disabled={gesperrt}
+            onClick={() => onAntwort(neben.kennung)}
+            aria-label={`${u.titel}: ${neben.text}`}
+            data-vorschlag-neben
+          >
+            {neben.text}
+          </button>
+        ) : (
+          <Menue titel={u.titel} punkte={e.weitere} gesperrt={gesperrt} onWahl={onAntwort} />
+        )}
       </div>
     </li>
   );

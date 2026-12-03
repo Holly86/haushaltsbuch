@@ -1,4 +1,4 @@
-//! Schritt 7 · A: „Was möchtest du wissen?“ mit der KI-Attrappe. Kein Test spricht mit einem echten
+//! Schritt 7 · A: „Was möchten Sie wissen?“ mit der KI-Attrappe. Kein Test spricht mit einem echten
 //! Anbieter. Die KI liefert nur eine Abfrage; das Programm prüft sie und rechnet selbst.
 //! Erfundene Daten (Beispielhaushalt), der „Schlüssel“ ist erkennbar ausgedacht.
 

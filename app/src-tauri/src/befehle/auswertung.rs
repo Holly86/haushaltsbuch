@@ -56,7 +56,7 @@ pub async fn auswertung_buchungen(
     )?)
 }
 
-/// „Was möchtest du wissen?“ – mit KI (nur Abfrage) oder nach Stichworten.
+/// „Was möchten Sie wissen?“ – mit KI (nur Abfrage) oder nach Stichworten.
 #[tauri::command]
 pub async fn auswertung_fragen(
     programm: State<'_, Programm>,

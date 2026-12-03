@@ -270,7 +270,7 @@ test.describe('Bildvergleich Vertragsvorschläge', () => {
     await page.emulateMedia({ colorScheme: 'dark' });
     const abschnitt = await vieleVorschlaege(page, 900);
     await abschnitt.evaluate((e) => e.scrollIntoView());
-    await eintrag(abschnitt, 'Strom').getByRole('button', { name: /^Weitere Möglichkeiten/ }).click();
+    await eintrag(abschnitt, 'Autobank').getByRole('button', { name: /^Weitere Möglichkeiten/ }).click();
     await expect(page).toHaveScreenshot('vorschlaege-liste-dunkel-schmal.png');
     const masse = await page.evaluate(() => ({
       inhalt: document.documentElement.scrollWidth,
@@ -300,16 +300,20 @@ test('Liste: gruppiert und nach Bedeutung sortiert, ein Hauptweg je Eintrag, Res
   await expect(wohnen.nth(1)).toContainText('Strom');
   // Große Angaben und die Betragsänderung als Text aus dem Kern.
   const miete = wohnen.first();
-  await expect(miete).toContainText('−1.240,00 €');
+  // Review 3 · Befund 22: ohne Vorzeichen, wie die Rate in der Vertragsliste.
+  await expect(miete.locator('.vs-zeile__betrag .zahl')).toHaveText('1.240,00 €');
   await expect(miete).toContainText('monatlich');
   await expect(miete).toContainText('nächste 01.12.2026');
   await expect(miete).toContainText('Vertrag: sehr wahrscheinlich');
   await expect(miete.locator('[data-vorschlag-aenderung]')).toHaveText(
     '▲ Zuletzt 1.240,00 €, vorher 1.120,00 € – Erhöhung ab 10/2026?',
   );
-  // Ein Hauptweg als Knopf, keine drei gleichrangigen.
+  // Ein Hauptweg als Knopf, keine drei gleichrangigen. Review 3 · Befund 21: Die Miete hat schon einen
+  // Planposten – neben dem Hauptweg nur noch „Nein, kein Vertrag“, als kleiner Knopf statt Menü.
   await expect(miete.getByRole('button', { name: 'Vertrag anlegen …' })).toBeVisible();
-  await expect(miete.getByRole('button', { name: 'Nein, kein Vertrag' })).toHaveCount(0);
+  await expect(miete.getByRole('button', { name: /^Weitere Möglichkeiten/ })).toHaveCount(0);
+  await expect(miete.locator('[data-vorschlag-neben]')).toHaveText('Nein, kein Vertrag');
+  await expect(miete.locator('[data-vorschlag-neben]')).not.toHaveClass(/knopf--haupt/);
   // Das Menü „…“ mit der Tastatur: öffnen, Pfeil, Esc (Kredit ohne Planposten: zwei Punkte).
   const kredit = eintrag(abschnitt, 'Autobank');
   const menue = kredit.getByRole('button', { name: /^Weitere Möglichkeiten/ });
@@ -323,11 +327,10 @@ test('Liste: gruppiert und nach Bedeutung sortiert, ein Hauptweg je Eintrag, Res
   await page.keyboard.press('Escape');
   await expect(punkte).toHaveCount(0);
   await expect(menue).toBeFocused();
-  // Strom hat schon einen Planposten: im Menü nur „Nein, kein Vertrag“ – das nimmt den Eintrag weg.
+  // Strom hat schon einen Planposten: kein Menü, nur der Knopf „Nein, kein Vertrag“ – er nimmt den Eintrag weg.
   const strom = eintrag(abschnitt, 'Stadtwerke');
-  await strom.getByRole('button', { name: /^Weitere Möglichkeiten/ }).click();
-  await expect(strom.getByRole('menuitem')).toHaveText(['Nein, kein Vertrag']);
-  await strom.getByRole('menuitem', { name: 'Nein, kein Vertrag' }).click();
+  await expect(strom.getByRole('button', { name: /^Weitere Möglichkeiten/ })).toHaveCount(0);
+  await strom.getByRole('button', { name: 'Strom: Nein, kein Vertrag' }).click();
   await expect(eintrag(abschnitt, 'Stadtwerke')).toHaveCount(0);
   await expect(page.locator('.meldung').last()).toContainText('Erledigt: Strom');
   // Doppelte: der Verein auf zwei Konten steht einmal da.
@@ -380,7 +383,7 @@ test('Mit KI einordnen: Fortschritt unten rechts, danach Namen der KI und „kei
   await abschnitt.locator('[data-vorschlag-ki-knopf]').click();
   await expect(page.locator('[data-ki-status]')).toBeVisible();
   await expect(page.locator('[data-ki-status]')).toContainText('Vorschläge einordnen');
-  await expect(abschnitt.locator('[data-vorschlag-ki-stand]')).toContainText('Alle 7 Vertragsvorschläge sind von der KI eingeordnet.', {
+  await expect(abschnitt.locator('[data-vorschlag-ki-stand]')).toContainText('Alle Vertragsvorschläge sind von der KI eingeordnet.', {
     timeout: 15_000,
   });
   await expect(page.locator('.meldung').last()).toContainText('Die KI hat 8 Vorschläge eingeordnet.');
@@ -400,12 +403,26 @@ test('Dialog aus der Liste: Übersicht oben, wenige Felder, Rest zugeklappt, „
   await eintrag(abschnitt, 'Hausverwaltung Beispiel').getByRole('button', { name: 'Vertrag anlegen …' }).click();
   const dialog = page.locator('[data-vorschlag-dialog="vertrag"]');
   const uebersicht = dialog.locator('[data-vorschlag-uebersicht]');
-  await expect(uebersicht.locator('[data-vorschlag-betrag]')).toHaveText('−1.240,00 €');
+  await expect(uebersicht.locator('[data-vorschlag-betrag]')).toHaveText('1.240,00 €');
   await expect(uebersicht).toContainText('Gemeinschaftskonto');
   await expect(uebersicht).toContainText('01.12.2026');
   await expect(uebersicht.locator('[data-vorschlag-sicherheit]')).toHaveText('Vertrag: sehr wahrscheinlich');
   await expect(uebersicht.locator('[data-vorschlag-aenderung]')).toContainText('Erhöhung ab 10/2026?');
   await expect(dialog.locator('[data-vorschlag-kopf]')).toContainText('Beim Speichern gilt der frühere Betrag bis zur Änderung');
+  // Review 3 · Befund 30: der frühere Betrag direkt beim Feld, mit ihm verbunden.
+  const vorher = dialog.locator('[data-vertrag-vorher]');
+  await expect(vorher).toHaveText('Bis 30.09.2026: 1.120,00 € (wird mitgespeichert) – dieser Betrag ab 01.10.2026.');
+  await expect(dialog.locator('[data-vertrag-feld="rate"]')).toHaveAttribute('aria-describedby', (await vorher.getAttribute('id')) ?? '');
+  // Review 3 · Befund 10: Die Gruppe des Vorschlags steht im Formular und wird mitgespeichert.
+  await expect(dialog.locator('[data-vertrag-feld="gruppe"] option:checked')).toHaveText('Wohnen und Energie');
+  // Review 3 · Befund 23: Rhythmus-Texte aus dem Kern.
+  await expect(dialog.getByLabel('Wie oft').locator('option')).toHaveText([
+    'jeden Monat',
+    'alle 3 Monate',
+    'alle 6 Monate',
+    'einmal im Jahr',
+    'nur einmal',
+  ]);
   // Oben nur das Nötige; Laufzeit, Erkennen, Monatsplan, Unterlagen und Buchungen zugeklappt.
   for (const kennung of ['laufzeit', 'erkennen', 'monatsplan', 'unterlagen']) {
     await expect(dialog.locator(`[data-vertrag-abschnitt="${kennung}"] .abschnitt__knopf`)).toHaveAttribute('aria-expanded', 'false');

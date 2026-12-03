@@ -3,6 +3,7 @@
 // Schritt 7 · V: Beim Vertrag zuerst eine Übersicht mit den großen Angaben (Anbieter, Betrag,
 // Rhythmus, Konto, nächste Fälligkeit, Sicherheit) und einer Betragsänderung; die Buchungen stehen
 // dann zugeklappt am Ende des Formulars (`VorschlagBuchungen`).
+// Review 3: auch beim Umbuchungs-Formular; die Überschrift der Buchungen kommt aus dem Kern.
 import { Abschnitt } from '../teile/Abschnitt';
 import type { KiArbeitAnzeige } from '../vertrag/ki';
 import type { Vorlage, VorschlagUebersicht } from '../vertrag/vorschlaege';
@@ -11,7 +12,7 @@ import './vorschlaege.css';
 /** Die zugehörigen Buchungen, zugeklappt. */
 export function VorschlagBuchungen({ vorlage }: { vorlage: Vorlage }) {
   return (
-    <Abschnitt flach titel={`Zugehörige Buchungen (${vorlage.buchungen.length})`} merkmale={{ 'data-vorschlag-buchungen': '' }}>
+    <Abschnitt flach titel={vorlage.buchungen_titel} merkmale={{ 'data-vorschlag-buchungen': '' }}>
       <ul className="vs-buchungen">
         {vorlage.buchungen.map((b) => (
           <li key={b.umsatz_id} className="vs-buchung">

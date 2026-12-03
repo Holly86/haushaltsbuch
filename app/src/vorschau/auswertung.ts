@@ -124,7 +124,7 @@ export const antworten: TeilAntworten<AuswertungBefehle> = {
     return {
       ergebnis: null,
       quelle: 'stichworte',
-      text: 'Vorschau: Für diese Frage liegt keine vorbereitete Antwort vor – im Programm erkennt der Kern Stichworte oder fragt die KI. Probiere eine der Beispielfragen.',
+      text: 'Vorschau: Für diese Frage liegt keine vorbereitete Antwort vor – im Programm erkennt der Kern Stichworte oder fragt die KI. Probieren Sie eine der Beispielfragen.',
       ton: 'info',
       verstanden: [],
       verworfen: [],

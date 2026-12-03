@@ -43,7 +43,7 @@ test('Seite: fertige Ansichten links, Ring mit Summe, Hinweise sichtbar', async 
   // Kopfleiste: Zeitraum (und im breiten Fenster Konto und Person).
   await expect(page.locator('[data-kopf-zeitraum]')).toHaveValue('dieses_jahr');
   // Die Frage ist immer da, auch ohne KI – mit Hinweis.
-  await expect(page.getByLabel('Was möchtest du wissen?')).toBeVisible();
+  await expect(page.getByLabel('Was möchten Sie wissen?')).toBeVisible();
   await expect(page.locator('[data-ki-hinweis]')).toContainText('Die KI ist aus');
 });
 
@@ -185,7 +185,7 @@ test('Frage mit vorbereiteter KI-Antwort: Filter-Chips änderbar, „Auf den Sta
 
 test('Frage ohne vorbereitete Antwort und ohne KI: ehrlicher Satz, nichts erfunden', async ({ page }) => {
   await auswertungen(page);
-  await page.getByLabel('Was möchtest du wissen?').fill('Wie wird das Wetter?');
+  await page.getByLabel('Was möchten Sie wissen?').fill('Wie wird das Wetter?');
   await page.getByRole('button', { name: 'Fragen' }).click();
   await expect(page.locator('[data-antwort]')).toContainText('keine vorbereitete Antwort');
   // Die bisherige Auswertung bleibt stehen.

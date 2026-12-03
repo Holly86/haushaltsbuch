@@ -13,13 +13,6 @@ import { melden } from '../teile/Meldungen';
 import type { UmbuchungEingabe, UmbuchungRhythmus, Vorlage } from '../vertrag/vorschlaege';
 import './vorschlaege.css';
 
-const RHYTHMEN: { wert: UmbuchungRhythmus; text: string }[] = [
-  { wert: 'monatlich', text: 'jeden Monat' },
-  { wert: 'vierteljaehrlich', text: 'alle drei Monate' },
-  { wert: 'halbjaehrlich', text: 'jedes halbe Jahr' },
-  { wert: 'jaehrlich', text: 'einmal im Jahr' },
-];
-
 /** Wert der Auswahl „an Konto“ für ein eigenes Konto außerhalb des Programms. */
 const AUSSERHALB = 'ausserhalb';
 
@@ -37,10 +30,12 @@ interface Eigenschaften {
   vorlage: Vorlage;
   start: UmbuchungEingabe;
   kopf: ReactNode;
+  /** Review 3: am Ende des Formulars, z. B. die zugehörigen Buchungen (zugeklappt). */
+  fuss?: ReactNode;
   onSchliessen: () => void;
 }
 
-export function UmbuchungFormular({ vorlage, start, kopf, onSchliessen }: Eigenschaften) {
+export function UmbuchungFormular({ vorlage, start, kopf, fuss, onSchliessen }: Eigenschaften) {
   const formId = useId();
   const [eingabe, setEingabe] = useState<UmbuchungEingabe>(start);
   const [fehler, setFehler] = useState<string | null>(null);
@@ -151,7 +146,7 @@ export function UmbuchungFormular({ vorlage, start, kopf, onSchliessen }: Eigens
                 onChange={(e) => setze({ rhythmus: e.target.value as UmbuchungRhythmus })}
                 data-umbuchung-feld="rhythmus"
               >
-                {RHYTHMEN.map((r) => (
+                {vorlage.rhythmen.map((r) => (
                   <option key={r.wert} value={r.wert}>
                     {r.text}
                   </option>
@@ -173,13 +168,14 @@ export function UmbuchungFormular({ vorlage, start, kopf, onSchliessen }: Eigens
           )}
         </Feld>
         <span className="plan-formular__hilfe">
-          Das Programm plant nur – überweisen tut ihr selbst (z. B. als Dauerauftrag bei der Bank).
+          Das Programm plant nur – überweisen Sie selbst (z. B. als Dauerauftrag bei der Bank).
         </span>
         {fehler && (
           <div className="hinweis hinweis--fehler" role="alert">
             {fehler}
           </div>
         )}
+        {fuss}
       </form>
     </Dialog>
   );

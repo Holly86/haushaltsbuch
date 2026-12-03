@@ -103,6 +103,74 @@ const THEMEN: Thema[] = [
     ],
   },
   {
+    // Review 3 · Befund 27: die neuen Wege aus Schritt 7, je kurz mit Sprung.
+    kennung: 'neu',
+    titel: 'Auswertungen, KI und Vorschläge',
+    kurz: 'Auswertungen, Frage an die KI, Start anpassen, Rückfragen, Händlerwissen, Karten, Vorschläge',
+    fragen: [
+      {
+        frage: 'Wie sehe ich, wofür das Geld ausgegeben wird?',
+        antwort:
+          'Unter Überblick › Auswertungen: fertige Ansichten wie „Ausgaben nach Kategorie“ oder „Überschuss je Monat“. Zeitraum, Konto und Person stehen oben, die Abfrage darüber lässt sich ändern. Ein Klick auf einen Wert zeigt die Buchungen dazu. Umbuchungen zwischen eigenen Konten zählen nie als Ausgabe.',
+        ziel: { text: 'Zu den Auswertungen →', sprung: { seite: 'auswertungen', reiter: null, id: null } },
+      },
+      {
+        frage: 'Kann ich der KI eine Frage zu meinen Finanzen stellen?',
+        antwort:
+          'Ja, in den Auswertungen unter „Was möchten Sie wissen?“. Die KI übersetzt die Frage nur in eine Abfrage – gerechnet wird im Programm, und die Abfrage steht danach als änderbare Auswahl da. Ohne KI erkennt das Programm Stichworte wie „Lebensmittel je Monat im Oktober“.',
+        ziel: { text: 'Zu den Auswertungen →', sprung: { seite: 'auswertungen', reiter: null, id: null } },
+      },
+      {
+        frage: 'Wie passe ich den Start an?',
+        antwort:
+          'Unten auf Start mit „Start anpassen …“: Kacheln ein- und ausblenden und verschieben. Eine Auswertung kommt mit „Auf den Start legen“ als eigene Kachel dazu; gespeichert wird die Abfrage, gerechnet wird bei jedem Anzeigen neu.',
+        ziel: { text: 'Zu Start →', sprung: { seite: 'start', reiter: null, id: null } },
+      },
+      {
+        frage: 'Was sind Rückfragen der KI?',
+        antwort:
+          'Ist sich die KI beim Vergeben der Kategorien nicht sicher, fragt sie nach statt zu raten: Sie sehen die Buchung, die Frage und zwei bis vier Antworten, dazu „Andere Kategorie“, „Nicht zuordnen“ und „Später“. Mit dem Haken gilt die Antwort künftig als Regel. Offene Rückfragen stehen in „Zu erledigen“.',
+        ziel: { text: 'Zu KI und Automatik →', sprung: { seite: 'ki', reiter: 'automatik-und-datenschutz', id: null } },
+      },
+      {
+        frage: 'Was ist das Händlerwissen?',
+        antwort:
+          'Eine eingebaute Liste bekannter Händler und Anbieter (Supermärkte, Tankstellen, Versandhandel …). Damit ordnet das Programm viele Buchungen auch ohne KI einer Kategorie zu. Passt eine Zuordnung nicht, ändern Sie sie in der Buchung – auf Wunsch „künftig immer so“.',
+        ziel: { text: 'Zu den Buchungen →', sprung: { seite: 'geld', reiter: 'buchungen', id: null } },
+      },
+      {
+        frage: 'Wo trage ich die Kartennummer einer Kreditkarte ein?',
+        antwort:
+          'Im Konto mit der Art „Kreditkarte“ im Feld „Kartennummer“. Gespeichert wird nur die gekürzte Form (z. B. die letzten vier Ziffern). Damit findet das Programm beim Einlesen einer Abrechnung das richtige Konto.',
+        ziel: { text: 'Zu Konten und Banken →', sprung: { seite: 'einstellungen', reiter: 'konten-und-banken', id: null } },
+      },
+      {
+        frage: 'Woher kommen die Bankzeichen, und kann ich ein eigenes Bild nehmen?',
+        antwort:
+          'Das Zeichen vor einem Konto entsteht aus dem Namen der Bank; gleiche Bank, gleiche Farbe. Im Konto lässt sich stattdessen ein eigenes Bild wählen (PNG, JPEG oder WebP). Es wird verkleinert gespeichert und lässt sich wieder entfernen.',
+        ziel: { text: 'Zu Konten und Banken →', sprung: { seite: 'einstellungen', reiter: 'konten-und-banken', id: null } },
+      },
+      {
+        frage: 'Kann ich ein KI-Modell auf dem eigenen PC nutzen?',
+        antwort:
+          'Ja. Unter System › Anbindungen die Adresse des eigenen Modells eintragen (Programme wie Ollama oder LM Studio bieten eine passende Schnittstelle). Lokale Modelle antworten oft langsam: Unten rechts zeigt das Programm, woran die KI arbeitet, mit „Abbrechen“. Die Seiten bleiben währenddessen benutzbar; die Wartezeit lässt sich bei der Anbindung verlängern.',
+        ziel: { text: 'Zu Anbindungen →', sprung: { seite: 'ki', reiter: 'anbindungen', id: null } },
+      },
+      {
+        frage: 'Wie plane ich eine regelmäßige Umbuchung?',
+        antwort:
+          'Erkannte Umbuchungen zwischen eigenen Konten (z. B. eine Sparrate) stehen unter Verträge › „In den Buchungen gefunden“ und in „Zu erledigen“. „Als regelmäßige Umbuchung planen …“ öffnet das Formular: von Konto, an Konto, Betrag, wie oft, nächster Termin. Die Umbuchung erscheint dann in Vorschau und Monatsblatt und zählt nicht als Ausgabe. Überwiesen wird nichts.',
+        ziel: { text: 'Zu den Verträgen →', sprung: { seite: 'vertraege', reiter: null, id: null } },
+      },
+      {
+        frage: 'Was sind Vertragsvorschläge?',
+        antwort:
+          'Wiederkehrende Abbuchungen, hinter denen ein Vertrag stecken kann, gruppiert wie die Vertragsliste (Wohnen und Energie, Versicherungen, Kredite …). „Vertrag anlegen …“ öffnet das Formular vorausgefüllt; „Ausgewählte anlegen“ legt mehrere auf einmal an, mit „Rückgängig“. Offensichtlich keine Verträge (Einkäufe, Kreditkarten-Abrechnungen) stehen unter „ausgeblendet“. Angelegt wird nur, was Sie bestätigen.',
+        ziel: { text: 'Zu den Verträgen →', sprung: { seite: 'vertraege', reiter: null, id: null } },
+      },
+    ],
+  },
+  {
     kennung: 'vorlaeufig',
     titel: 'Was heißt „vorläufig“?',
     kurz: 'Warum manche Zahlen ein „vorläufig“ tragen',

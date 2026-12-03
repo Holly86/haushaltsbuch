@@ -9,7 +9,7 @@ use time::OffsetDateTime;
 pub const MINDESTLAENGE_PASSPHRASE: usize = 8;
 
 /// Aktueller Stand des Datenbankaufbaus. Jede Änderung bekommt eine neue Migration.
-pub const SCHEMA_STAND: i64 = 32;
+pub const SCHEMA_STAND: i64 = 33;
 
 /// Migrationen in Reihenfolge; Eintrag `i` hebt die Datei von Stand `i` auf `i + 1`.
 const MIGRATIONEN: &[&str] = &[
@@ -51,6 +51,7 @@ const MIGRATIONEN: &[&str] = &[
     include_str!("schema/v30.sql"), // K: Händlerwissen, KI-Rückfragen, Kategorien der KI
     include_str!("schema/v31.sql"), // A: gespeicherte Auswertungen, Anordnung der Startseite
     include_str!("schema/v32.sql"), // Schritt 7 · V: Vertragsvorschläge einordnen
+    include_str!("schema/v33.sql"), // Schritt 7 · Review 3: Gruppe eines Vertrags
 ];
 
 /// Woher eine Änderung kommt. Steht im Protokoll und entscheidet später,

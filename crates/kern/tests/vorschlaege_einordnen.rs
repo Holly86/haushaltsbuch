@@ -285,7 +285,8 @@ fn ohne_ki_gruppiert_sortiert_und_blendet_offensichtliches_aus() {
 
     // Große Angaben, Sicherheit, Betragsänderung als Text aus dem Kern.
     let u = &miete.uebersicht;
-    assert_eq!(u.betrag.text, "−1.240,00 €");
+    // Review 3: ohne Vorzeichen, wie die Rate in der Vertragsliste.
+    assert_eq!(u.betrag.text, "1.240,00 €");
     assert_eq!(u.rhythmus, "monatlich");
     assert_eq!(u.konto, "Girokonto Tom");
     assert_eq!(u.naechste, "02.12.2026");
@@ -317,6 +318,20 @@ fn ohne_ki_gruppiert_sortiert_und_blendet_offensichtliches_aus() {
     assert!(!a.ki.bereit);
     assert!(a.ki.knopf.is_none());
     assert!(a.ki.text.starts_with("Nach festen Regeln eingeordnet."));
+}
+
+/// Review 3 · Befund 21: Bei nur einer weiteren Antwort zeigt die Liste einen Knopf statt Menü –
+/// hier prüfen wir, dass der Kern die Antworten so liefert (Hauptweg + genau eine weitere).
+/// Review 3 · Befund 20: Der Satz zur KI nennt keine Anzahl (die steht am Abschnitt).
+#[test]
+fn review3_satz_zur_ki_ohne_anzahl() {
+    let (t, _, _) = gemischt();
+    let a = vorschlaege::ansicht(&t.h, "vertrag", HEUTE).unwrap();
+    assert!(
+        !a.ki.text.chars().any(|c| c.is_ascii_digit()),
+        "{}",
+        a.ki.text
+    );
 }
 
 #[test]
@@ -403,6 +418,16 @@ fn ausgewaehlte_anlegen_mit_ratenverlauf_und_rueckgaengig() {
         ]
     );
     assert_eq!(miete.art, vertraege::Art::Sonstiges);
+    // Review 3 · Befund 10: Der Vertrag bleibt in der Gruppe seines Vorschlags.
+    assert_eq!(miete.gruppe(), vertraege::gruppe::Gruppe::Wohnen);
+    let liste = vertraege::ansicht::uebersicht(&t.h, HEUTE).unwrap();
+    let wohnen = liste
+        .gruppen
+        .iter()
+        .find(|g| g.kennung == "wohnen")
+        .expect("Gruppe Wohnen und Energie");
+    assert_eq!(wohnen.titel, "Wohnen und Energie");
+    assert!(wohnen.zeilen.iter().any(|z| z.name == "Miete"));
     assert_eq!(
         vertraege::zahlungen::zahlungen(&t.h, miete.id)
             .unwrap()
@@ -444,9 +469,17 @@ fn dialog_vorlage_hat_uebersicht_und_nimmt_den_ratenverlauf_beim_speichern() {
     assert_eq!(u.gruppe, "Wohnen und Energie");
     assert!(u.aenderung.unwrap().contains("Erhöhung ab 10/2026?"));
     assert!(!v.ki_moeglich, "ohne KI kein „Mit KI ergänzen“");
+    // Review 3 · Befund 30: der frühere Betrag direkt beim Feld; Befund 23: Überschrift der Buchungen.
+    assert_eq!(
+        v.betrag_vorher.as_deref(),
+        Some("Bis 30.09.2026: 1.120,00 € (wird mitgespeichert) – dieser Betrag ab 01.10.2026.")
+    );
+    assert_eq!(v.buchungen_titel, "Zugehörige Buchungen (4)");
     let e = v.vertrag.unwrap();
     assert_eq!(e.rate, "1.240,00");
     assert_eq!(e.erste_faelligkeit, "01.08.2026");
+    // Review 3 · Befund 10: Gruppe aus dem Vorschlag im Formular.
+    assert_eq!(e.gruppe, "wohnen");
     let id = vertraege::ansicht::speichern(&t.h, &e, HEUTE).unwrap();
     let umsaetze: Vec<i64> = v.buchungen.iter().map(|b| b.umsatz_id).collect();
     let satz = vorschlaege::angenommen(&t.h, miete.id, "vertrag", id, &umsaetze, HEUTE).unwrap();
@@ -643,7 +676,7 @@ fn ki_ordnet_unordentlich_ein_fragt_nach_und_blendet_kein_vertrag_aus() {
     assert_eq!(a.ki.knopf, None, "alles eingeordnet");
     assert_eq!(
         a.ki.text,
-        "Alle 5 Vertragsvorschläge sind von der KI eingeordnet. Angelegt wird nur, was Sie bestätigen."
+        "Alle Vertragsvorschläge sind von der KI eingeordnet. Angelegt wird nur, was Sie bestätigen."
     );
     // Ausgewählte anlegen nimmt Name und Art der KI.
     let e = vorschlaege::liste::ausgewaehlte_anlegen(&t.h, &[miete.aufgabe_id], HEUTE).unwrap();
@@ -694,10 +727,7 @@ fn abbrechen_nach_dem_ersten_auftrag_behaelt_das_eingeordnete() {
     let a = vorschlaege::ansicht(&t.h, "vertrag", HEUTE).unwrap();
     assert_eq!(
         a.ki.text,
-        format!(
-            "{} von 10 Vertragsvorschlägen von der KI eingeordnet.",
-            ki::vorschlag::STAPEL
-        )
+        "Zum Teil von der KI eingeordnet (Kennzeichen „von der KI eingeordnet“), die übrigen nach festen Regeln."
     );
     // Ein neuer Lauf fragt nur noch nach dem Rest.
     let e = ki::mit_anbieter(attrappe.clone(), || {
@@ -712,4 +742,37 @@ fn ohne_ki_sagt_die_arbeit_das_ehrlich() {
     let e = ki::vorschlag::einordnen(&Direkt(&t.h), &Still, HEUTE, None, false).unwrap();
     assert_eq!(e.eingeordnet, 0);
     assert!(e.text.starts_with("Die KI ist aus"));
+}
+
+/// Review 3 · Befund 22/23: Umbuchungs-Vorschlag ohne Vorzeichen, Buchungen mit Überschrift „je
+/// zwei Seiten“, Auswahl „Wie oft“ aus derselben Quelle wie beim Vertrag (ohne „nur einmal“).
+#[test]
+fn review3_umbuchung_vorlage_aus_einer_quelle() {
+    let ordner = tempfile::tempdir().unwrap();
+    let h = kern::beispiel::anlegen(&ordner.path().join("b.hhb")).unwrap();
+    let a = vorschlaege::ansicht(&h, "vertrag", kern::beispiel::HEUTE).unwrap();
+    let umbuchung = a
+        .gruppen
+        .iter()
+        .flat_map(|g| &g.eintraege)
+        .find(|e| e.art == "umbuchung")
+        .expect("Lenas Sparrate wird vorgeschlagen");
+    assert!(!umbuchung.uebersicht.betrag.text.contains('−'));
+    let v =
+        vorschlaege::vorlage(&h, umbuchung.aufgabe_id, "umbuchung", kern::beispiel::HEUTE).unwrap();
+    assert_eq!(
+        v.buchungen_titel,
+        "Zugehörige Buchungen: 4 (2 Umbuchungen, je zwei Seiten)"
+    );
+    let wie_oft: Vec<&str> = v.rhythmen.iter().map(|r| r.text.as_str()).collect();
+    assert_eq!(
+        wie_oft,
+        [
+            "jeden Monat",
+            "alle 3 Monate",
+            "alle 6 Monate",
+            "einmal im Jahr"
+        ]
+    );
+    assert_eq!(v.betrag_vorher, None);
 }

@@ -258,14 +258,16 @@ test('Zu erledigen: viele Antworten – drei als Knopf, der Rest unter „Weiter
   await expect(karte.locator('[data-meldung="gut"]')).toHaveText('Erledigt: Was ist das? Rechnung Druckerei Nordlicht.pdf');
 });
 
-test('+ Neu: Auswahl mit „folgt“, Buchung per Tastatur, Esc schließt', async ({ page }) => {
+test('+ Neu: Auswahl ohne „folgt“, Buchung per Tastatur, Esc schließt', async ({ page }) => {
   await oeffneSeite(page, 'start');
   await page.getByRole('button', { name: '+ Neu' }).click();
   const dialog = page.getByRole('dialog', { name: 'Neu anlegen' });
   await expect(dialog).toBeVisible();
-  for (const folgt of ['Planposten', 'Kauf', 'Vertrag', 'Zählerstand']) {
-    await expect(dialog.getByRole('button', { name: new RegExp(`^${folgt}`) })).toBeDisabled();
+  // Review 3 · Befund 26: Alle Kacheln führen zu einem Formular, keine steht auf „folgt“.
+  for (const name of ['Planposten', 'Kauf', 'Vertrag', 'Zählerstand']) {
+    await expect(dialog.getByRole('button', { name: new RegExp(`^${name}`) })).toBeEnabled();
   }
+  await expect(dialog).not.toContainText('folgt');
   // Der Fokus steht auf „Buchung“; Enter wählt.
   await expect(dialog.getByRole('button', { name: /^Buchung/ })).toBeFocused();
   await page.keyboard.press('Enter');
@@ -288,6 +290,41 @@ test('+ Neu: Auswahl mit „folgt“, Buchung per Tastatur, Esc schließt', asyn
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(meldung(page)).toContainText('Buchung');
   await expect(page.locator('.meldung--gut')).toBeVisible();
+});
+
+test('+ Neu: Vertrag, Planposten und Kauf öffnen die Formulare ihrer Bereiche, Zählerstand springt zu Energie', async ({ page }) => {
+  await oeffneSeite(page, 'start');
+  const waehlen = async (name: string) => {
+    await page.getByRole('button', { name: '+ Neu' }).click();
+    await page.getByRole('dialog', { name: 'Neu anlegen' }).getByRole('button', { name: new RegExp(`^${name}`) }).click();
+  };
+
+  await waehlen('Vertrag');
+  const vertrag = page.locator('[data-neu-dialog="vertrag"]');
+  await expect(vertrag.locator('[data-vertrag-feld="name"]')).toBeVisible();
+  await expect(vertrag.locator('[data-vertrag-feld="gruppe"] option:checked')).toHaveText('Passend zur Art');
+  await expect(vertrag.locator('.knopf--haupt')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+
+  await waehlen('Planposten');
+  const posten = page.locator('[data-neu-dialog="planposten"]');
+  await expect(posten.locator('form')).toBeVisible();
+  await expect(posten.locator('.knopf--haupt')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+
+  await waehlen('Kauf');
+  const kauf = page.getByRole('dialog', { name: 'Neu: Kauf' });
+  await expect(kauf.locator('form')).toBeVisible();
+  await expect(kauf.locator('.knopf--haupt')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+
+  await waehlen('Zählerstand');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page).toHaveURL(/seite=besitz/);
+  await expect(page).toHaveURL(/reiter=energie/);
 });
 
 test('+ Neu: Umbuchung schlägt Bargeld als Ziel vor und prüft gleiche Konten', async ({ page }) => {
