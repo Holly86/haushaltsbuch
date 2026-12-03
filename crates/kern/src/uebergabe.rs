@@ -1525,7 +1525,7 @@ fn anleitung_html(p: &Paket, haushalt: &str, heute: Tag) -> String {
         "<style>body{font-family:Segoe UI,Arial,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#1d2026}\
          h1{border-bottom:3px solid #c4122f;padding-bottom:.3rem}table{border-collapse:collapse;width:100%;margin:.5rem 0 1.5rem}\
          th,td{border:1px solid #d0d3da;padding:.35rem .5rem;text-align:left;vertical-align:top}th{background:#f0f1f4}\
-         .betrag{text-align:right;white-space:nowrap}.leise{color:#5a606b}.fehlt{color:#c4122f}.hinweis{background:#f6f7f9;padding:.6rem .8rem;border-radius:6px}</style>\n</head>\n<body>\n",
+         .betrag{text-align:right;white-space:nowrap}.leise{color:#5a606b}.fehlt{color:#c4122f}.papier{color:#8a4b08}.hinweis{background:#f6f7f9;padding:.6rem .8rem;border-radius:6px}</style>\n</head>\n<body>\n",
     );
     t.push_str(&format!(
         "<h1>Übergabe an WISO Steuer · {}</h1>\n<p class=\"leise\">{} · Stand {}</p>\n",
@@ -1574,7 +1574,11 @@ fn anleitung_html(p: &Paket, haushalt: &str, heute: Tag) -> String {
             for b in &x.belege {
                 let stand = match &b.datei {
                     Some(name) => format!("Datei {}", html(name)),
-                    None => format!("<span class=\"fehlt\">{}</span>", html(&b.text)),
+                    None => format!(
+                        "<span class=\"{}\">{}</span>",
+                        if b.art == "papier" { "papier" } else { "fehlt" },
+                        html(&b.text)
+                    ),
                 };
                 belege.push_str(&format!("<div>{} – {stand}</div>", html(&b.wozu)));
             }
