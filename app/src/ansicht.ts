@@ -108,3 +108,23 @@ export function useAnsicht<K extends AnsichtBefehl>(befehl: K): Geladen<Befehle[
 
   return { daten, fehler, setzen, laedt, neuLaden };
 }
+
+/**
+ * Review 3: Für Seiten, die mit Angaben oder eigenem Code laden (`useLaden`, `useGeladen`, Monatsabschluss):
+ * meldet dem Seitenbereich, ob die Seite noch auf Inhalt wartet oder das Laden gescheitert ist. Dann zeigt
+ * der Seitenbereich „Lädt …“ bzw. den Fehler mit „Erneut laden“ – wie bei `useAnsicht`. Anders als dort
+ * zählt ein Fehler auch, wenn noch ältere Daten zu sehen sind (z. B. ein anderer Monat scheiterte): Die Seite
+ * zeigt den Ladefehler nicht selbst, der Seitenbereich zeigt ihn einmal, mit „Erneut laden“.
+ */
+export function useLadeStand(name: string, geladen: boolean, fehler: string | null, aktiv = true): void {
+  const register = useContext(AnsichtRegisterKontext);
+  const [kennung] = useState(() => Symbol(name));
+  useEffect(() => {
+    if (!register) return;
+    register.melden(kennung, aktiv ? { wartet: !geladen && fehler === null, fehler } : null);
+  }, [register, kennung, geladen, fehler, aktiv]);
+  useEffect(() => {
+    if (!register) return;
+    return () => register.melden(kennung, null);
+  }, [register, kennung]);
+}

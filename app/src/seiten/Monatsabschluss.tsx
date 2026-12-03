@@ -46,7 +46,7 @@ export function Monatsabschluss() {
   // Ohne Sprung gilt der Monat, der in dieser Sitzung zuletzt gewählt war (Buchungen, Monatsblatt);
   // sonst wählt der Kern den ältesten offenen Monat. Ist ein älterer offen, zeigt die Seite das an.
   const [monat, setMonat] = useState<string | null>(() => monatAusAdresse() ?? kontextLesen('zeitraum'));
-  const { ansicht, fehler: ladefehler, setzen } = useAbschluss(monat);
+  const { ansicht, setzen } = useAbschluss(monat);
   const [panel, setPanel] = useState<Panel>(null);
   const [frage, setFrage] = useState<Rueckfrage>(null);
   const [fehler, setFehler] = useState<string | null>(null);
@@ -83,13 +83,8 @@ export function Monatsabschluss() {
       .catch((grund: unknown) => setFehler(fehlertext(grund)));
   };
 
-  if (!ansicht) {
-    return ladefehler ? (
-      <div className="hinweis hinweis--fehler" role="alert">
-        {ladefehler}
-      </div>
-    ) : null;
-  }
+  // Review 3: Warten und Ladefehler (mit „Erneut laden“) zeigt der Seitenbereich (`useAbschluss`).
+  if (!ansicht) return null;
 
   const a = ansicht;
   const knopf = a.abschliessen;

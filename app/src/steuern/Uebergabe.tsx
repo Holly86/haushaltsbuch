@@ -291,7 +291,8 @@ export function Uebergabe() {
   // Jahr wie zuletzt in dieser Sitzung gewählt (Steuermappe, Betriebe).
   const [jahr, setJahr] = useState<number | null>(kontextJahr);
   const [gewaehlt, setGewaehlt] = useState<string | null>(null);
-  const { daten, fehler } = useGeladen(() => aufrufen('uebergabe_ansicht', { jahr }), String(jahr));
+  // Review 3: Warten und Ladefehler (mit „Erneut laden“) zeigt der Seitenbereich.
+  const { daten } = useGeladen(() => aufrufen('uebergabe_ansicht', { jahr }), String(jahr), true);
 
   // Ein gemerktes Jahr, das die Übergabe nicht anbietet, gilt hier nicht.
   useEffect(() => {
@@ -314,11 +315,6 @@ export function Uebergabe() {
 
   return (
     <>
-      {fehler && (
-        <div className="hinweis hinweis--fehler" role="alert">
-          {fehler}
-        </div>
-      )}
       {daten && (
         <div className="ub-seite">
           <div className="ub-druckkopf">

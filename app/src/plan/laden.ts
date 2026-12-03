@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { fehlertext } from '../api';
+import { useLadeStand } from '../ansicht';
 
 // Derselbe Name wie in ansicht.ts (`datenGeaendert()` löst ihn aus): Nach jeder Änderung laden auch
 // die Ansichten dieses Pakets neu, damit überall dieselbe Zahl steht.
@@ -13,8 +14,9 @@ export interface Geladen<T> {
 /**
  * Wie `useAnsicht`, aber für Befehle mit Angaben (z. B. das Monatsblatt eines Monats).
  * Ändert sich `schluessel`, gelten andere Angaben; dann wird neu geladen.
+ * `seite`: Inhalt der Seite – Warten und Ladefehler zeigt der Seitenbereich (Review 3).
  */
-export function useGeladen<T>(holen: () => Promise<T>, schluessel: string): Geladen<T> {
+export function useGeladen<T>(holen: () => Promise<T>, schluessel: string, seite = false): Geladen<T> {
   const [stand, setStand] = useState<Geladen<T>>({ daten: null, fehler: null });
   const aktuellesHolen = useRef(holen);
   aktuellesHolen.current = holen;
@@ -39,5 +41,6 @@ export function useGeladen<T>(holen: () => Promise<T>, schluessel: string): Gela
     };
   }, [schluessel]);
 
+  useLadeStand(schluessel, stand.daten !== null, stand.fehler, seite);
   return stand;
 }

@@ -14,10 +14,13 @@ import { kontextLesen, kontextSetzen } from '../teile/ImKopf';
 import { Rechenweg } from '../teile/Rechenweg';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { Kennzahl } from '../vertrag';
-import type { BuchungsAnfrage } from '../vertrag/buchungen';
+import type { BuchungenAnsicht, BuchungsAnfrage } from '../vertrag/buchungen';
 
 /** Hat dieser Teil schon Inhalt? Erst auf true setzen, wenn er fertig ist. */
 export const VERFUEGBAR = true;
+
+/** Review 3: die zuletzt geladene Ansicht dieser Sitzung – für Monat und Person in der Kopfleiste, falls das Laden scheitert. */
+let letzteAnsicht: BuchungenAnsicht | null = null;
 
 type Panel = { art: 'buchung'; id: number } | { art: 'rechenweg'; kennzahl: Kennzahl } | null;
 
@@ -42,7 +45,13 @@ export function Buchungen() {
     const id = idAusAdresse();
     return id !== null && reiterAusAdresse() === 'buchungen' ? { art: 'buchung', id } : null;
   });
-  const { daten, fehler } = useLaden('buchungen_ansicht', { anfrage });
+  // Review 3: Warten und Ladefehler (mit „Erneut laden“) zeigt der Seitenbereich.
+  const { daten, fehler } = useLaden('buchungen_ansicht', { anfrage }, true);
+  useEffect(() => {
+    if (daten) letzteAnsicht = daten;
+  }, [daten]);
+  // Monat und Person bleiben in der Kopfleiste, auch wenn das Laden scheitert (letzte Ansicht dieser Sitzung).
+  const kopf = daten ?? letzteAnsicht;
 
   // Die Textsuche wartet kurz, bis nicht mehr getippt wird.
   useEffect(() => {
@@ -88,11 +97,7 @@ export function Buchungen() {
 
   return (
     <>
-      {fehler && (
-        <div className="hinweis hinweis--fehler" role="alert">
-          {fehler}
-        </div>
-      )}
+      {!daten && kopf && <BuchungenKopf ansicht={kopf} anfrage={anfrage} onFilter={filtern} />}
 
       {daten && (
         <>
