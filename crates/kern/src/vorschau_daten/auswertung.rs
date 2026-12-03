@@ -1,0 +1,177 @@
+//! Vorschau-Daten von Schritt 7 · A: Auswertungen. Gelesen in app/src/vorschau/auswertung.ts.
+//!
+//! Die Vorschau hat keinen Rechenkern. Darum liegen hier fertige Ergebnisse für jede fertige
+//! Ansicht in jedem Zeitraum der Kopfleiste (dazu je Person für „Dieses Jahr“, je Konto für zwei
+//! Ansichten), die
+//! Buchungen hinter jedem Wert für „Dieses Jahr“ und „Dieser Monat“, und vorbereitete Antworten
+//! auf Beispielfragen – im Stil eines lokalen Modells (Denk-Text, Sätze, Codeblock), vom Kern
+//! tolerant gelesen und geprüft.
+
+use crate::auswertung::{self, Abfrage, AuswertungErgebnis};
+use crate::datum::Tag;
+use crate::ki::auswerten;
+use crate::{Ergebnis, Haushalt};
+use serde_json::{Map, Value, json};
+
+/// Schlüssel einer Frage in der Vorschau – dieselbe Form baut `app/src/vorschau/auswertung.ts`.
+fn frage_schluessel(frage: &str) -> String {
+    frage
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+        .to_lowercase()
+        .trim_end_matches(['?', '!', '.'])
+        .trim()
+        .to_string()
+}
+
+/// Vorbereitete Antworten, wie ein lokales Modell sie schickt (unordentlich, aber mit Abfrage).
+const FRAGEN: &[(&str, &str)] = &[
+    (
+        "Was habe ich dieses Jahr für Tanken ausgegeben, je Monat?",
+        "<think>\nGefragt sind Ausgaben für Tanken. Die Kennung steht in KATEGORIEN: mobilitaet.tanken. Zeitraum dieses Jahr, je Monat.\n</think>\n\
+         Gern, hier ist die Abfrage:\n```json\n{\"kennzahl\": \"ausgaben\", \"gruppe\": \"monat\", \"zeitraum\": \"dieses_jahr\", \"kategorien\": [\"mobilitaet.tanken\"], \"darstellung\": \"balken\", \"titel\": \"Tanken je Monat\"}\n```",
+    ),
+    (
+        "Wofür geben wir am meisten aus?",
+        "{\"kennzahl\": \"Ausgaben\", \"gruppe\": \"nach Kategorie\", \"zeitraum\": \"dieses_jahr\", \"darstellung\": \"Ring\", \"titel\": \"Ausgaben nach Kategorie\",}",
+    ),
+    (
+        "Wie hat sich unser Kontostand entwickelt?",
+        "<think>Kontostand im Verlauf, wöchentlich.</think>{\"abfrage\": {\"kennzahl\": \"kontostand\", \"gruppe\": \"woche\", \"zeitraum\": \"dieses_jahr\", \"darstellung\": \"linie\"}, \"titel\": \"Kontostand im Verlauf\"}",
+    ),
+    (
+        "Einnahmen und Ausgaben seit Oktober",
+        "Die passende Abfrage lautet: {\"kennzahl\": \"einnahmen_ausgaben\", \"gruppe\": \"monat\", \"zeitraum\": {\"von\": \"01.10.2026\", \"bis\": \"30.11.2026\"}, \"titel\": \"Einnahmen und Ausgaben seit Oktober\"} Ich hoffe, das hilft.",
+    ),
+    (
+        "Bei wem kaufen wir Lebensmittel?",
+        "```\n{\"kennzahl\": \"ausgaben\", \"gruppe\": \"gegenpartei\", \"kategorien\": [\"Lebensmittel\"], \"zeitraum\": \"dieses_jahr\", \"darstellung\": \"balken\", \"titel\": \"Lebensmittel nach Gegenpartei\"}\n```",
+    ),
+];
+
+fn rein(ergebnisse: &mut Map<String, Value>, e: &AuswertungErgebnis) -> Ergebnis<()> {
+    if !ergebnisse.contains_key(&e.schluessel) {
+        ergebnisse.insert(e.schluessel.clone(), serde_json::to_value(e)?);
+    }
+    Ok(())
+}
+
+fn buchungen_rein(
+    h: &Haushalt,
+    heute: Tag,
+    buchungen: &mut Map<String, Value>,
+    e: &AuswertungErgebnis,
+) -> Ergebnis<()> {
+    if !e.buchungen_moeglich {
+        return Ok(());
+    }
+    let reihen: Vec<&str> = if e.reihen.len() == 1 {
+        vec![""]
+    } else {
+        e.reihen.iter().map(|r| r.schluessel.as_str()).collect()
+    };
+    for s in &e.spalten {
+        let mut ziele: Vec<&str> = vec![&s.schluessel];
+        ziele.extend(s.unter.iter().map(|u| u.schluessel.as_str()));
+        for spalte in ziele {
+            for reihe in &reihen {
+                let schluessel = format!("{}#{spalte}#{reihe}", e.schluessel);
+                if buchungen.contains_key(&schluessel) {
+                    continue;
+                }
+                let b = auswertung::buchungen(h, heute, &e.abfrage, spalte, reihe)?;
+                if b.zeilen.is_empty() {
+                    continue;
+                }
+                buchungen.insert(schluessel, serde_json::to_value(b)?);
+            }
+        }
+    }
+    Ok(())
+}
+
+pub(super) fn eintraege(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>> {
+    let seite = auswertung::seite(h, heute)?;
+    let mut ergebnisse = Map::new();
+    let mut buchungen = Map::new();
+    let mit = |a: &Abfrage, f: &dyn Fn(&mut Abfrage)| {
+        let mut b = a.clone();
+        f(&mut b);
+        b
+    };
+    for ansicht in &seite.ansichten {
+        for z in &seite.zeitraeume {
+            let a = mit(&ansicht.abfrage, &|b| b.zeitraum = z.wert.clone());
+            let e = auswertung::rechnen(h, heute, &a)?;
+            if z.wert == "dieses_jahr" || z.wert == "dieser_monat" {
+                buchungen_rein(h, heute, &mut buchungen, &e)?;
+            }
+            rein(&mut ergebnisse, &e)?;
+        }
+        for p in seite.personen.iter().filter(|p| !p.wert.is_empty()) {
+            let a = mit(&ansicht.abfrage, &|b| {
+                b.zeitraum = "dieses_jahr".into();
+                b.person = p.wert.clone();
+            });
+            if let Ok(e) = auswertung::rechnen(h, heute, &a) {
+                rein(&mut ergebnisse, &e)?;
+            }
+        }
+        // Je Konto nur zwei Ansichten, damit die Datei klein bleibt (sonst ein ehrlicher Hinweis).
+        let je_konto = ["ausgaben_kategorie", "kontostand"].contains(&ansicht.kennung.as_str());
+        for k in seite.konten.iter().filter(|k| je_konto && !k.wert.is_empty()) {
+            let a = mit(&ansicht.abfrage, &|b| {
+                b.zeitraum = "dieses_jahr".into();
+                b.konto = k.wert.parse().ok();
+            });
+            rein(&mut ergebnisse, &auswertung::rechnen(h, heute, &a)?)?;
+        }
+    }
+    // Vorbereitete Fragen (wie von einer KI) und die Beispielfragen (nach Stichworten).
+    let mut fragen = Map::new();
+    let mut antworten: Vec<(String, auswerten::FrageAntwort)> = Vec::new();
+    for (frage, roh) in FRAGEN {
+        let mut a = auswerten::antwort_verarbeiten(h, heute, frage, roh)?;
+        a.text = "Vorschau: vorbereitete Antwort im Stil eines lokalen Modells (mit Denk-Text und Sätzen) – \
+                  das Programm hat daraus nur die Abfrage gelesen, geprüft und selbst gerechnet."
+            .into();
+        antworten.push((frage.to_string(), a));
+    }
+    for frage in &seite.beispiele {
+        let e = auswertung::erkennen(h, heute, frage)?;
+        let ergebnis = auswertung::rechnen(h, heute, &e.abfrage)?;
+        antworten.push((
+            frage.clone(),
+            auswerten::FrageAntwort {
+                titel: ergebnis.titel.clone(),
+                ergebnis: Some(ergebnis),
+                quelle: "stichworte".into(),
+                text: "Die KI ist aus. Nach Stichworten erkannt – die Filter oben lassen sich ändern.".into(),
+                ton: "info".into(),
+                verstanden: e.verstanden,
+                verworfen: Vec::new(),
+            },
+        ));
+    }
+    for (frage, a) in antworten {
+        if let Some(e) = &a.ergebnis {
+            buchungen_rein(h, heute, &mut buchungen, e)?;
+            rein(&mut ergebnisse, e)?;
+        }
+        fragen.insert(frage_schluessel(&frage), serde_json::to_value(a)?);
+    }
+    let mut alle = Map::new();
+    alle.insert(
+        "auswertung".into(),
+        json!({
+            "seite": seite,
+            "vorbereitete_fragen": FRAGEN.iter().map(|(f, _)| *f).collect::<Vec<_>>(),
+            "ki_hinweis_an": "Die KI übersetzt die Frage nur in Filter; gerechnet wird im Programm.",
+            "ergebnisse": ergebnisse,
+            "buchungen": buchungen,
+            "fragen": fragen,
+        }),
+    );
+    Ok(alle)
+}

@@ -31,6 +31,7 @@ import { antworten as ordnerAntworten } from './vorschau/ordner';
 import { antworten as speicherortAntworten, ortAusAdresse } from './vorschau/speicherort';
 
 import { antworten as vorschlaegeAntworten } from './vorschau/vorschlaege';
+import { antworten as auswertungAntworten } from './vorschau/auswertung';
 import type {
   BasisBefehle,
   Befehle,
@@ -309,6 +310,7 @@ const antworten = {
   ...speicherortAntworten,
 
   ...vorschlaegeAntworten,
+  ...auswertungAntworten,
 } satisfies TeilAntworten<Befehle>;
 
 export async function vorschauAufrufen<K extends keyof Befehle>(

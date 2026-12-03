@@ -293,6 +293,15 @@ pub fn starten() {
             befehle::vorschlaege::vorschlag_angenommen,
             befehle::vorschlaege::vorschlag_zur_buchung,
             befehle::vorschlaege::vorschlag_umbuchung_planen,
+            // Schritt 7 · A Auswertungen und Dashboard
+            befehle::auswertung::auswertung_seite,
+            befehle::auswertung::auswertung_rechnen,
+            befehle::auswertung::auswertung_buchungen,
+            befehle::auswertung::auswertung_fragen,
+            befehle::auswertung::auswertung_speichern,
+            befehle::auswertung::auswertung_loeschen,
+            befehle::auswertung::start_anordnung_speichern,
+            befehle::auswertung::start_anordnung_zuruecksetzen,
         ])
         .build(tauri::generate_context!())
         .expect("Das Programmfenster konnte nicht gestartet werden.");
