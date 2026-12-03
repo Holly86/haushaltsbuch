@@ -31,6 +31,9 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 use time::{Duration, OffsetDateTime};
 
+// Schritt 6 · R2: Anfangsstand aus dem ersten Kontoauszug vorschlagen.
+pub mod anfangsstand;
+
 /// Woran das Konto eines Auszugs erkannt wird.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct KontoHinweis {
@@ -719,6 +722,22 @@ pub fn buchen(
         nachweis_bis = Some(auszug.bis);
     }
 
+    // R2: Passt der Anfangsstand des Kontos nicht zum Anfangssaldo des Auszugs, nachfragen.
+    if saldenprobe == Saldenprobe::Stimmt
+        && let Some(anfang) = auszug.anfangssaldo
+        && let Some(von) = auszug
+            .von
+            .or_else(|| auszug.umsaetze.iter().map(|u| u.datum).min())
+    {
+        anfangsstand::nach_dem_einlesen(
+            h,
+            konto_id,
+            von,
+            anfang,
+            herkunft.art == HerkunftArt::Auszug,
+        )?;
+    }
+
     let mut text = format!(
         "{}, {} schon vorhanden.",
         mehrzahl(neu, "neuer Umsatz", "neue Umsätze"),
@@ -792,6 +811,18 @@ pub fn buchen(
         vormerkungen_gebucht: gebucht_jetzt,
         vormerkungen_entfallen: entfallen,
     })
+}
+
+/// Antwort auf eine Aufgabe dieses Moduls (`auszug.anfangsstand`; `auszug.saldenprobe` hat keine).
+pub fn aufgabe_beantwortet(
+    h: &Haushalt,
+    aufgabe: &aufgaben::Aufgabe,
+    antwort: Option<&str>,
+) -> Ergebnis<()> {
+    if aufgabe.art == anfangsstand::ART {
+        anfangsstand::aufgabe_beantwortet(h, aufgabe, antwort)?;
+    }
+    Ok(())
 }
 
 #[cfg(test)]

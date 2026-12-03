@@ -29,6 +29,19 @@ pub struct KontoZeile {
     pub aktualitaet: String,
     /// „gut“, „achtung“ oder „neutral“ – bestimmt nur die Farbe.
     pub zustand: String,
+    /// R2: Bei „vorläufig“ und „Nachweis fehlt“ ein Satz, warum – und was hilft. Sonst leer.
+    pub erklaerung: Option<String>,
+}
+
+/// R2: Ein vorläufiges Konto für die kurze Liste hinter „1 Konto vorläufig“ in der Kopfleiste.
+#[derive(Clone, Debug, Serialize)]
+pub struct VorlaeufigZeile {
+    pub konto_id: i64,
+    pub name: String,
+    /// Wie in der Kontenliste, z. B. „vorläufig · Nachweis bis 30.10.“
+    pub aktualitaet: String,
+    /// Warum, und was hilft.
+    pub erklaerung: String,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -40,6 +53,8 @@ pub struct StartAnsicht {
     /// Kachel „Offene Fristen“ (eine Anzahl, kein Betrag – darum nicht unter `kennzahlen`).
     pub fristen: crate::aufgaben::FristenKachel,
     pub konten: Vec<KontoZeile>,
+    /// R2: die Konten hinter `datenstand` („1 Konto vorläufig“), mit Grund. Leer, wenn alle belegt.
+    pub vorlaeufig: Vec<VorlaeufigZeile>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -77,10 +92,10 @@ pub fn wochentag(tag: Tag) -> &'static str {
 pub fn konten(h: &Haushalt, heute: Tag) -> Ergebnis<KontenAnsicht> {
     let mut stmt = h.conn.prepare(
         "SELECT k.id, k.name, k.bank, k.art, k.zugang,
-                (SELECT MAX(bis) FROM nachweis n WHERE n.konto_id = k.id)
+                (SELECT MAX(bis) FROM nachweis n WHERE n.konto_id = k.id), k.anfangsdatum
          FROM konto k WHERE k.aktiv = 1 ORDER BY k.sortierung, k.id",
     )?;
-    type Roh = (i64, String, String, String, String, Option<String>);
+    type Roh = (i64, String, String, String, String, Option<String>, String);
     let roh: Vec<Roh> = stmt
         .query_map([], |r| {
             Ok((
@@ -90,11 +105,12 @@ pub fn konten(h: &Haushalt, heute: Tag) -> Ergebnis<KontenAnsicht> {
                 r.get(3)?,
                 r.get(4)?,
                 r.get(5)?,
+                r.get(6)?,
             ))
         })?
         .collect::<Result<_, _>>()?;
     let mut konten = Vec::new();
-    for (id, name, bank, art, zugang, nachweis) in roh {
+    for (id, name, bank, art, zugang, nachweis, anfang) in roh {
         // Konten in Fremdwährung zeigen ihre Währung statt „€“ (`rechnen::kontostand` formatiert).
         let k = rechnen::kontostand(h, id, heute)?;
         let nachweis = nachweis.as_deref().and_then(datum::lesen);
@@ -107,6 +123,8 @@ pub fn konten(h: &Haushalt, heute: Tag) -> Ergebnis<KontenAnsicht> {
             (_, Some(n)) => (format!("Nachweis bis {}", datum::anzeigen_kurz(n)), "gut"),
             (_, None) => ("Nachweis fehlt".to_string(), "achtung"),
         };
+        let erklaerung = (zustand == "achtung")
+            .then(|| vorlaeufig_erklaerung(&zugang, nachweis, datum::lesen(&anfang), heute));
         konten.push(KontoZeile {
             id,
             name,
@@ -118,6 +136,7 @@ pub fn konten(h: &Haushalt, heute: Tag) -> Ergebnis<KontenAnsicht> {
             rechenweg: k.rechenweg,
             aktualitaet,
             zustand: zustand.into(),
+            erklaerung,
         });
     }
     Ok(KontenAnsicht {
@@ -136,6 +155,17 @@ pub fn start(h: &Haushalt, heute: Tag) -> Ergebnis<StartAnsicht> {
         1 => "1 Konto vorläufig".to_string(),
         n => format!("{n} Konten vorläufig"),
     };
+    let vorlaeufig = k
+        .konten
+        .iter()
+        .filter(|z| z.zustand == "achtung")
+        .map(|z| VorlaeufigZeile {
+            konto_id: z.id,
+            name: z.name.clone(),
+            aktualitaet: z.aktualitaet.clone(),
+            erklaerung: z.erklaerung.clone().unwrap_or_default(),
+        })
+        .collect();
     let mut kennzahlen = vec![k.summe];
     // AP5: „Frei bis zum nächsten Eingang“ – nur wenn es einen Plan gibt.
     kennzahlen.extend(crate::prognose::start_kennzahl(h, heute)?);
@@ -148,7 +178,45 @@ pub fn start(h: &Haushalt, heute: Tag) -> Ergebnis<StartAnsicht> {
         kennzahlen,
         fristen: crate::aufgaben::fristen_kachel(h, heute)?,
         konten: k.konten,
+        vorlaeufig,
     })
+}
+
+/// R2: Warum ein Kontostand „vorläufig“ ist (oder der Nachweis fehlt) – und was hilft.
+/// Nachweis ist nur ein Kontoauszug mit stimmender Saldenprobe: Er belegt den Endsaldo an seinem
+/// letzten Tag. Exporte, abgerufene Umsätze und zugeordnete Kategorien sind kein Nachweis.
+fn vorlaeufig_erklaerung(
+    zugang: &str,
+    nachweis: Option<Tag>,
+    anfang: Option<Tag>,
+    heute: Tag,
+) -> String {
+    let umsaetze = match zugang {
+        "import" => {
+            "Umsätze aus Exporten zählen schon mit, belegt sind sie aber erst durch den Kontoauszug."
+        }
+        _ => "Umsätze aus dieser Zeit können noch fehlen.",
+    };
+    const ABHILFE: &str = "(Eingang oder beobachteter Ordner); ein Export ergänzt die Umsätze, belegt den Stand aber nicht.";
+    match nachweis {
+        Some(n) => {
+            let tage = (heute - n).whole_days();
+            format!(
+                "Kontoauszüge belegen den Stand bis {}. Für die {} Tage danach fehlt ein Nachweis. {umsaetze} Abhilfe: den nächsten Kontoauszug einlesen {ABHILFE}",
+                datum::anzeigen(n),
+                tage
+            )
+        }
+        None => format!(
+            "Für dieses Konto gibt es noch keinen Kontoauszug als Nachweis{}. {umsaetze} Abhilfe: einen Kontoauszug einlesen {ABHILFE}",
+            anfang
+                .map(|a| format!(
+                    " – der Stand rechnet mit dem Anfangssaldo vom {}",
+                    datum::anzeigen(a)
+                ))
+                .unwrap_or_default()
+        ),
+    }
 }
 
 pub fn sicherung(h: &Haushalt) -> Ergebnis<SicherungsAnsicht> {
@@ -199,5 +267,93 @@ pub fn groesse_anzeigen(bytes: u64) -> String {
         format!("{:.1} MB", b / KB / KB).replace('.', ",")
     } else {
         format!("{:.1} GB", b / KB / KB / KB).replace('.', ",")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::buchungen::{self, KontoArt, NeuesKonto};
+    use crate::geld::Cent;
+    use time::macros::date;
+
+    fn konto(h: &Haushalt, zugang: Zugang) -> i64 {
+        buchungen::konto_anlegen(
+            h,
+            &NeuesKonto {
+                name: "Girokonto Lena",
+                bank: "Erfundene Bank",
+                art: KontoArt::Giro,
+                besitzer: "gemeinsam",
+                zugang,
+                haushaltskonto: true,
+                anfangsdatum: date!(2026 - 09 - 29),
+                anfangssaldo: Cent::new(90_000),
+            },
+        )
+        .unwrap()
+    }
+
+    /// Gemeldet: Auszug bis 30.10. eingelesen, heute 03.12. – warum „vorläufig“?
+    #[test]
+    fn vorlaeufig_sagt_warum_und_was_hilft() {
+        let tmp = tempfile::tempdir().unwrap();
+        let h = Haushalt::anlegen(&tmp.path().join("t.hhb"), "erfunden-123", "Test").unwrap();
+        let k = konto(&h, Zugang::Auszug);
+        buchungen::nachweis_erfassen(&h, k, date!(2026 - 10 - 30), Cent::new(77_447), "test")
+            .unwrap();
+        let heute = date!(2026 - 12 - 03);
+        let zeile = konten(&h, heute).unwrap().konten.remove(0);
+        assert_eq!(zeile.aktualitaet, "vorläufig · Nachweis bis 30.10.");
+        assert_eq!(
+            zeile.erklaerung.as_deref(),
+            Some(
+                "Kontoauszüge belegen den Stand bis 30.10.2026. Für die 34 Tage danach fehlt ein Nachweis. Umsätze aus dieser Zeit können noch fehlen. Abhilfe: den nächsten Kontoauszug einlesen (Eingang oder beobachteter Ordner); ein Export ergänzt die Umsätze, belegt den Stand aber nicht."
+            )
+        );
+        let start = start(&h, heute).unwrap();
+        assert_eq!(start.datenstand, "1 Konto vorläufig");
+        assert_eq!(start.vorlaeufig.len(), 1);
+        assert_eq!(start.vorlaeufig[0].konto_id, k);
+        assert_eq!(
+            Some(start.vorlaeufig[0].erklaerung.clone()),
+            zeile.erklaerung
+        );
+
+        // Belegt bis vor 20 Tagen: nicht vorläufig, keine Erklärung, leere Liste.
+        let frisch = date!(2026 - 11 - 19);
+        let zeile = konten(&h, frisch).unwrap().konten.remove(0);
+        assert_eq!(zeile.zustand, "gut");
+        assert_eq!(zeile.erklaerung, None);
+        assert!(start_vorlaeufig_leer(&h, frisch));
+    }
+
+    fn start_vorlaeufig_leer(h: &Haushalt, heute: Tag) -> bool {
+        start(h, heute).unwrap().vorlaeufig.is_empty()
+    }
+
+    #[test]
+    fn ohne_nachweis_und_bei_exporten() {
+        let tmp = tempfile::tempdir().unwrap();
+        let h = Haushalt::anlegen(&tmp.path().join("t.hhb"), "erfunden-123", "Test").unwrap();
+        konto(&h, Zugang::Import);
+        let zeile = konten(&h, date!(2026 - 12 - 03)).unwrap().konten.remove(0);
+        assert_eq!(zeile.aktualitaet, "Nachweis fehlt");
+        let text = zeile.erklaerung.unwrap();
+        assert!(text.contains("noch keinen Kontoauszug"), "{text}");
+        assert!(text.contains("Anfangssaldo vom 29.09.2026"), "{text}");
+        assert!(
+            text.contains("Umsätze aus Exporten zählen schon mit"),
+            "{text}"
+        );
+        assert!(text.contains("beobachteter Ordner"), "{text}");
+        assert!(!text.contains("Bankabruf"), "{text}");
+        assert!(text.contains("Abhilfe"), "{text}");
+        // Von Hand geführte Konten sind nie vorläufig.
+        let tmp2 = tempfile::tempdir().unwrap();
+        let h2 = Haushalt::anlegen(&tmp2.path().join("t.hhb"), "erfunden-123", "Test").unwrap();
+        konto(&h2, Zugang::VonHand);
+        let zeile = konten(&h2, date!(2026 - 12 - 03)).unwrap().konten.remove(0);
+        assert_eq!(zeile.erklaerung, None);
     }
 }
