@@ -35,8 +35,21 @@ async function einschalten(page: Page) {
 
 async function oeffneKonto(page: Page, name: string) {
   await oeffne(page, 'zustand=offen&seite=einstellungen&reiter=konten-und-banken');
+  await kontoWaehlen(page, name);
+}
+
+/**
+ * Öffnet ein Konto. R1: Der PSD2-Abschnitt steht nur da, wenn im Konto der Zugang „PSD2-Dienst“
+ * gewählt ist (oder PSD2 schon an ist); sonst wird er im Formular gewählt.
+ */
+async function kontoWaehlen(page: Page, name: string) {
   await page.locator('[data-konto-verwaltung]').filter({ hasText: name }).first().click();
-  await page.locator('[data-seitenpanel]').waitFor();
+  const panel = page.locator('[data-seitenpanel]');
+  await panel.waitFor();
+  if ((await panel.getByLabel('Zugang').inputValue()) !== 'psd2') {
+    await expect(panel.locator('[data-psd2]')).toHaveCount(0);
+    await panel.getByLabel('Zugang').selectOption('psd2');
+  }
   await page.locator('[data-psd2]').waitFor();
 }
 
@@ -219,8 +232,8 @@ test('PSD2: Standard ist aus, mit Erklärung zum fremden Dienst', async ({ page 
   await expect(psd2.getByLabel('Umsätze für dieses Konto über einen PSD2-Dienst abrufen')).not.toBeChecked();
   await expect(psd2).toContainText('Dafür ist ein fremder Dienst nötig (Enable Banking)');
   await expect(psd2).toContainText('Zahlungen löst es nie aus');
-  // Ausgeschaltet gibt es nichts einzutragen und nichts abzurufen.
-  await expect(psd2.getByRole('button')).toHaveCount(0);
+  // Ausgeschaltet gibt es nichts einzutragen und nichts abzurufen (nur den Knopf zum Zuklappen).
+  await expect(psd2.locator('.abschnitt__inhalt').getByRole('button')).toHaveCount(0);
 });
 
 test('PSD2: Schritt für Schritt bis zum Abruf, Kennung und Schlüssel bleiben verborgen', async ({ page }) => {
@@ -238,7 +251,7 @@ test('PSD2: Schritt für Schritt bis zum Abruf, Kennung und Schlüssel bleiben v
 
   // Die Angaben zur Anwendung gelten für alle Konten: Ein zweites Konto fragt nur noch nach der Bank.
   await page.keyboard.press('Escape');
-  await page.locator('[data-konto-verwaltung]').filter({ hasText: 'Girokonto Lena' }).first().click();
+  await kontoWaehlen(page, 'Girokonto Lena');
   const zweites = page.locator('[data-psd2]');
   await expect(zweites).toHaveAttribute('data-psd2', 'aus');
   await zweites.getByLabel('Umsätze für dieses Konto über einen PSD2-Dienst abrufen').click(); // gesetzt wird erst nach der Antwort des Kerns – darum click statt check

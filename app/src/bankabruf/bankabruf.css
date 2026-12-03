@@ -68,7 +68,6 @@
 /* ---------- Abschnitt „Bankzugang“ im Konto-Seitenpanel ---------- */
 
 .ba-zugang {
-  border-top: 1px solid var(--rand-innen);
   padding: 14px 18px 18px;
   display: flex;
   flex-direction: column;

@@ -3,13 +3,15 @@
 import { useId, useState, type FormEvent } from 'react';
 import { aufrufen, fehlertext } from '../api';
 import { datenGeaendert } from '../ansicht';
+import { DatumFeld } from '../teile/DatumFeld';
 import type { NeuAnsicht } from '../vertrag/aufgaben';
 import './aufgaben.css';
 
 interface Eigenschaften {
   ansicht: NeuAnsicht;
   onZurueck: () => void;
-  onFertig: () => void;
+  /** Nach dem Speichern: fertiger Satz aus dem Kern (der Dialog schließt und meldet ihn). */
+  onFertig: (text: string) => void;
 }
 
 export function UmbuchungFormular({ ansicht, onZurueck, onFertig }: Eigenschaften) {
@@ -23,7 +25,7 @@ export function UmbuchungFormular({ ansicht, onZurueck, onFertig }: Eigenschafte
   const [betrag, setBetrag] = useState('');
   const [datum, setDatum] = useState(ansicht.heute);
   const [zweck, setZweck] = useState('');
-  const [meldung, setMeldung] = useState<{ art: 'gut' | 'fehler'; text: string } | null>(null);
+  const [meldung, setMeldung] = useState<string | null>(null);
   const [beschaeftigt, setBeschaeftigt] = useState(false);
 
   const zielIstBargeld = konten.find((x) => String(x.id) === nach)?.bargeld ?? false;
@@ -35,12 +37,10 @@ export function UmbuchungFormular({ ansicht, onZurueck, onFertig }: Eigenschafte
       umbuchung: { von_konto_id: Number(von), nach_konto_id: Number(nach), datum, betrag, zweck },
     })
       .then((erfasst) => {
-        setMeldung({ art: 'gut', text: erfasst.text });
-        setBetrag('');
-        setZweck('');
         datenGeaendert();
+        onFertig(erfasst.text);
       })
-      .catch((grund: unknown) => setMeldung({ art: 'fehler', text: fehlertext(grund) }))
+      .catch((grund: unknown) => setMeldung(fehlertext(grund)))
       .finally(() => setBeschaeftigt(false));
   };
 
@@ -105,14 +105,7 @@ export function UmbuchungFormular({ ansicht, onZurueck, onFertig }: Eigenschafte
         </label>
         <label className="feld" htmlFor={`${k}-datum`}>
           Datum
-          <input
-            id={`${k}-datum`}
-            className="eingabe"
-            autoComplete="off"
-            placeholder="TT.MM.JJJJ"
-            value={datum}
-            onChange={(e) => setDatum(e.target.value)}
-          />
+          <DatumFeld id={`${k}-datum`} wert={datum} onWert={setDatum} />
         </label>
       </div>
       <label className="feld" htmlFor={`${k}-zweck`}>
@@ -127,24 +120,17 @@ export function UmbuchungFormular({ ansicht, onZurueck, onFertig }: Eigenschafte
         />
       </label>
 
-      <div role="status" aria-live="polite">
-        {meldung && (
-          <div className={`hinweis hinweis--${meldung.art}`} data-meldung={meldung.art}>
-            {meldung.text}
-          </div>
-        )}
-      </div>
+      {meldung && (
+        <div className="hinweis hinweis--fehler" role="alert" data-meldung="fehler">
+          {meldung}
+        </div>
+      )}
 
       <div className="formular__knoepfe">
         <button type="button" className="knopf" onClick={onZurueck}>
           Zurück
         </button>
-        {meldung?.art === 'gut' && (
-          <button type="button" className="knopf" onClick={onFertig}>
-            Fertig
-          </button>
-        )}
-        <button type="submit" className="knopf knopf--dunkel" disabled={beschaeftigt}>
+        <button type="submit" className="knopf knopf--haupt" disabled={beschaeftigt}>
           Umbuchung speichern
         </button>
       </div>

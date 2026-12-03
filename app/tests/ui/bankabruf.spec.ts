@@ -17,10 +17,17 @@ async function oeffneEingang(page: Page) {
   await quellenOeffnen(page);
 }
 
+/** R1: Der Bankzugang ist im Konto-Dialog ein aufklappbarer Abschnitt (offen, solange etwas fehlt). */
+async function bankzugangOeffnen(page: Page) {
+  const knopf = page.locator('[data-bankzugang] .abschnitt__knopf');
+  await knopf.waitFor();
+  if ((await knopf.getAttribute('aria-expanded')) !== 'true') await knopf.click();
+}
+
 async function oeffneKontoPanel(page: Page, name: RegExp) {
   await oeffneSeite(page, 'einstellungen&reiter=konten-und-banken');
   await page.getByRole('button', { name }).first().click();
-  await page.locator('[data-bankzugang]').waitFor();
+  await bankzugangOeffnen(page);
 }
 
 /**
@@ -45,6 +52,7 @@ async function produktnummerEintragen(page: Page) {
   // Zurück in den Konto-Dialog.
   await unterseite(page, 'Konten und Banken').click();
   await page.locator(`[data-konto-verwaltung="${kontoId}"]`).click();
+  await bankzugangOeffnen(page);
   await expect(page.locator('[data-bankzugang] [data-produktnummer]')).toContainText('eingetragen');
 }
 
@@ -217,6 +225,41 @@ test('Bankzugang: Prüfungen, Verbindung prüfen holt Verfahren und Konten der B
     'IBAN dieses Kontos',
     'DE00 1203 0000 0000 2222 02 · Girokonto',
   ]);
+});
+
+test('R1: Zugang „nur Kontoauszüge“ oder „von Hand“ zeigt keinen FinTS-Abschnitt, „FinTS direkt“ schon', async ({ page }) => {
+  await oeffneSeite(page, 'einstellungen&reiter=konten-und-banken');
+  const panel = page.locator('[data-seitenpanel]');
+  // Bargeld: Zugang „von Hand“, kein Bankzugang eingerichtet.
+  await page.locator('[data-konto-verwaltung="6"]').click();
+  await expect(panel.locator('[data-konto-verwalten]')).toBeVisible();
+  await expect(panel.locator('[data-bankzugang]')).toHaveCount(0);
+  await expect(panel.locator('[data-psd2]')).toHaveCount(0);
+  await expect(panel).not.toContainText('FinTS-Produktnummer');
+  // Im Formular „FinTS direkt“ wählen: der Abschnitt erscheint sofort (offen, weil noch nichts eingerichtet ist) …
+  await panel.getByLabel('Zugang').selectOption('fints');
+  await expect(panel.locator('[data-bankzugang] .abschnitt__knopf')).toHaveAttribute('aria-expanded', 'true');
+  await expect(panel.locator('[data-bankzugang]')).toContainText('Bankleitzahl');
+  // … und „nur Kontoauszüge“ blendet ihn wieder aus.
+  await panel.getByLabel('Zugang').selectOption('auszug');
+  await expect(panel.locator('[data-bankzugang]')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+
+  // Neues Konto mit „nur Kontoauszüge“ (Standard): nur die Felder, kein FinTS.
+  await page.locator('[data-konto-neu]').click();
+  await expect(panel.getByLabel('Zugang')).toHaveValue('auszug');
+  await expect(panel).not.toContainText('Bankleitzahl');
+  await expect(panel).not.toContainText('FinTS-Produktnummer');
+  await expect(panel.locator('[data-bankzugang]')).toHaveCount(0);
+});
+
+test('R1: eingerichteter Bankzugang bleibt sichtbar, wenn ein anderer Zugang gewählt wird', async ({ page }) => {
+  await oeffneKontoPanel(page, /^Gemeinschaftskonto/);
+  const panel = page.locator('[data-seitenpanel]');
+  await panel.getByLabel('Zugang').selectOption('auszug');
+  await expect(panel.locator('[data-bankzugang]')).toBeVisible();
+  await expect(panel.locator('[data-hinweis="bankzugang-ohne-fints"]')).toContainText('Bankzugang entfernen');
+  await expect(panel.getByRole('button', { name: 'Bankzugang entfernen' })).toBeVisible();
 });
 
 test('Karte und Panel laufen bei 900 px nicht über', async ({ page }) => {

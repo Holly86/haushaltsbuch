@@ -1,13 +1,16 @@
 // AP4 · „+ Neu“: von überall etwas von Hand anlegen (docs/PLAN-SCHRITT-1.md). Nur AP4 ändert diese Datei.
 // Mittiger Dialog (teile/Dialog: dunkle Titelleiste, roter Strich). Erst wählen (Buchung,
 // Umbuchung / Bargeld abheben, Konto; Weiteres „folgt“), dann das passende Formular. Esc schließt.
+// Schritt 6 (R1): Nach dem Speichern schließt der Dialog; eine Meldung unten rechts sagt, was geschah.
 import { useRef, useState } from 'react';
 import { useAnsicht } from '../ansicht';
 import '../aufgaben/aufgaben.css';
 import { BuchungFormular } from '../aufgaben/BuchungFormular';
 import { KontoFormular } from '../aufgaben/KontoFormular';
 import { UmbuchungFormular } from '../aufgaben/UmbuchungFormular';
+import { springen } from '../springen';
 import { Dialog } from './Dialog';
+import { melden } from './Meldungen';
 
 interface Eigenschaften {
   onSchliessen: () => void;
@@ -18,10 +21,15 @@ export function NeuDialog({ onSchliessen }: Eigenschaften) {
   const neu = useAnsicht('neu_ansicht');
   const verwaltung = useAnsicht('konten_verwaltung');
   const [wahl, setWahl] = useState<string | null>(null);
-  const [meldung, setMeldung] = useState<string | null>(null);
 
   const eintrag = neu.daten?.eintraege.find((e) => e.kennung === wahl) ?? null;
   const titel = eintrag ? `Neu: ${eintrag.text}` : 'Neu anlegen';
+
+  /** Gespeichert: Dialog zu, Meldung unten rechts. */
+  const fertig = (text: string) => {
+    onSchliessen();
+    melden(text);
+  };
 
   const zurueck = () => {
     const vorher = wahl;
@@ -47,11 +55,6 @@ export function NeuDialog({ onSchliessen }: Eigenschaften) {
 
         {neu.daten && wahl === null && (
           <>
-            {meldung && (
-              <div className="hinweis hinweis--gut" role="status" data-meldung="gut">
-                {meldung}
-              </div>
-            )}
             <div className="neu-auswahl" role="group" aria-label="Was anlegen?">
               {neu.daten.eintraege.map((e, i) => (
                 <button
@@ -62,10 +65,7 @@ export function NeuDialog({ onSchliessen }: Eigenschaften) {
                   disabled={!e.verfuegbar}
                   title={e.verfuegbar ? undefined : 'folgt'}
                   autoFocus={i === 0}
-                  onClick={() => {
-                    setMeldung(null);
-                    setWahl(e.kennung);
-                  }}
+                  onClick={() => setWahl(e.kennung)}
                 >
                   <span className="neu-auswahl__name">{e.text}</span>
                   <span className="neu-auswahl__erklaerung">{e.verfuegbar ? e.erklaerung : 'folgt'}</span>
@@ -76,10 +76,10 @@ export function NeuDialog({ onSchliessen }: Eigenschaften) {
         )}
 
         {neu.daten && wahl === 'buchung' && (
-          <BuchungFormular ansicht={neu.daten} onZurueck={zurueck} onFertig={onSchliessen} />
+          <BuchungFormular ansicht={neu.daten} onZurueck={zurueck} onFertig={fertig} />
         )}
         {neu.daten && wahl === 'umbuchung' && (
-          <UmbuchungFormular ansicht={neu.daten} onZurueck={zurueck} onFertig={onSchliessen} />
+          <UmbuchungFormular ansicht={neu.daten} onZurueck={zurueck} onFertig={fertig} />
         )}
         {wahl === 'konto' && verwaltung.daten && (
           <KontoFormular
@@ -88,9 +88,15 @@ export function NeuDialog({ onSchliessen }: Eigenschaften) {
             start={verwaltung.daten.neu}
             zurueckText="Zurück"
             onZurueck={zurueck}
-            onGespeichert={(text) => {
-              setMeldung(text);
-              setWahl(null);
+            onGespeichert={(text, id) => {
+              onSchliessen();
+              melden(
+                text,
+                'gut',
+                id === null
+                  ? undefined
+                  : { text: 'Ansehen →', tun: () => springen({ seite: 'einstellungen', reiter: 'konten-und-banken', id }) },
+              );
             }}
           />
         )}

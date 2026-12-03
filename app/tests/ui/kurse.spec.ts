@@ -41,6 +41,9 @@ async function zumTanDialog(page: Page, art: string) {
   await unterseite(page, 'Konten und Banken').click();
   await page.getByRole('button', { name: /^Gemeinschaftskonto/ }).first().click();
   const panel = page.locator('[data-bankzugang="1"]');
+  // R1: Der Bankzugang ist ein aufklappbarer Abschnitt; eingerichtet ist er zu.
+  const auf = panel.locator('.abschnitt__knopf');
+  if ((await auf.getAttribute('aria-expanded')) !== 'true') await auf.click();
   await panel.getByRole('button', { name: 'Ändern', exact: true }).last().click();
   await panel.getByLabel('TAN-Verfahren').selectOption({ label: 'SMS-TAN' });
   await panel.getByRole('button', { name: 'Bankzugang speichern' }).click();

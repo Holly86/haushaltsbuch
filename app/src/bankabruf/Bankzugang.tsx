@@ -1,5 +1,8 @@
 // S3 · Bankabruf (FinTS) (docs/PLAN-SCHRITT-3.md). Nur dieses Arbeitspaket ändert diese Datei.
 // Abschnitt im Konto-Dialog (System › Konten und Banken): Bankzugang einrichten, „Verbindung prüfen“.
+// Schritt 6 (R1): aufklappbarer Abschnitt, nur wenn der Zugang „FinTS direkt“ gewählt ist – oder schon ein
+// Bankzugang eingerichtet ist (der Abruf benutzt ihn sonst weiter; hier lässt er sich entfernen).
+// Offen, solange noch etwas einzurichten ist.
 // Die FinTS-Produktnummer (gilt für alle Konten) steht unter System › Anbindungen › Bank; hier nur ihr Stand.
 // Geprüft wird nur im Kern.
 import { useCallback, useEffect, useId, useState, type FormEvent } from 'react';
@@ -8,6 +11,7 @@ import { datenGeaendert } from '../ansicht';
 import '../aufgaben/aufgaben.css';
 import type { BankzugangAnsicht, BankzugangEingabe, BankzugangGespeichert } from '../vertrag/bankabruf';
 import { springen } from '../springen';
+import { Abschnitt } from '../teile/Abschnitt';
 import { AbrufDialog } from './AbrufDialog';
 import './bankabruf.css';
 
@@ -16,7 +20,13 @@ export const VERFUEGBAR = true;
 
 type Meldung = { art: 'gut' | 'fehler' | 'achtung'; text: string };
 
-export function Bankzugang({ kontoId }: { kontoId: number }) {
+interface Eigenschaften {
+  kontoId: number;
+  /** Ist im Konto gerade der Zugang „FinTS direkt“ gewählt? Ohne Angabe: ja. */
+  gewaehlt?: boolean;
+}
+
+export function Bankzugang({ kontoId, gewaehlt: zugangGewaehlt = true }: Eigenschaften) {
   const k = useId();
   const [ansicht, setAnsicht] = useState<BankzugangAnsicht | null>(null);
   const [werte, setWerte] = useState<BankzugangEingabe | null>(null);
@@ -47,12 +57,13 @@ export function Bankzugang({ kontoId }: { kontoId: number }) {
   }, [kontoId, uebernehmen]);
 
   if (!ansicht || !werte) {
-    return meldung ? (
+    return meldung && zugangGewaehlt ? (
       <div className="hinweis hinweis--fehler" role="alert">
         {meldung.text}
       </div>
     ) : null;
   }
+  if (!zugangGewaehlt && !ansicht.eingerichtet) return null;
 
   const ausfuehren = (aufruf: Promise<BankzugangGespeichert>, danach?: () => void) => {
     setBeschaeftigt(true);
@@ -101,8 +112,25 @@ export function Bankzugang({ kontoId }: { kontoId: number }) {
   );
 
   return (
-    <section className="ba-zugang" aria-labelledby={`${k}-titel`} data-bankzugang={kontoId}>
-      <h3 id={`${k}-titel`}>Bankzugang (FinTS)</h3>
+    <Abschnitt
+      titel="Bankzugang (FinTS)"
+      flach
+      offen={!ansicht.eingerichtet || !ansicht.produktnummer_eingetragen}
+      status={
+        <span className={`pille pille--${ansicht.eingerichtet ? 'gut' : 'neutral'}`} data-bankzugang-zustand>
+          {ansicht.eingerichtet ? 'eingerichtet' : 'nicht eingerichtet'}
+        </span>
+      }
+      kurz={ansicht.stand}
+      merkmale={{ 'data-bankzugang': String(kontoId) }}
+    >
+    <div className="ba-zugang">
+      {!zugangGewaehlt && (
+        <div className="hinweis hinweis--info" data-hinweis="bankzugang-ohne-fints">
+          Als Zugang ist nicht „FinTS direkt“ gewählt, der Bankzugang ist aber noch eingerichtet und wird beim
+          Abruf weiter benutzt. Wird er nicht mehr gebraucht: „Bankzugang entfernen“.
+        </div>
+      )}
       <p className="feld__hilfe" data-bankzugang-stand>
         {ansicht.stand}
         {ansicht.eingerichtet && <> · {ansicht.zuletzt}</>}
@@ -261,6 +289,7 @@ export function Bankzugang({ kontoId }: { kontoId: number }) {
           onAbbruch={() => setPruefen(false)}
         />
       )}
-    </section>
+    </div>
+    </Abschnitt>
   );
 }

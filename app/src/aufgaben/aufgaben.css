@@ -567,14 +567,11 @@
   padding-top: 12px;
 }
 
-.konto-panel__inhalt .formular__knoepfe--fuss {
-  position: sticky;
-  bottom: 0;
-  z-index: 1;
-  margin: 4px -18px -18px;
-  padding: 12px 18px;
-  background: var(--flaeche-leise);
-  border-top: 1px solid var(--rand-innen);
+/* Formular und Knöpfe (im Dialog „+ Neu“; in Konten und Banken stehen die Knöpfe in der Fußleiste des Dialogs). */
+.konto-formular {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .konto-panel__inhalt {
@@ -584,18 +581,24 @@
   gap: 14px;
 }
 
-.konto-panel__verwalten {
+/* Bankzugang, PSD2 und Verwalten als aufklappbare Abschnitte unter den Feldern. */
+.konto-panel__abschnitte > .abschnitt {
   border-top: 1px solid var(--rand-innen);
+}
+
+.konto-panel__abschnitte > .abschnitt:last-child.abschnitt--auf {
+  padding-bottom: 4px;
+}
+
+.konto-panel__abschnitte .psd2 {
+  border-top: 0;
+}
+
+.konto-panel__verwalten {
   padding: 14px 18px 18px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-}
-
-.konto-panel__verwalten h3 {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-leise);
 }
 
 /* Echte Rückfrage mittig (nicht die Rückfrage an einer Dokumentzeile im Eingang) */

@@ -1,6 +1,10 @@
-// AP4 · Formular für ein Konto: im Seitenpanel von Einstellungen › Konten und Banken
-// und im Dialog „+ Neu › Konto“. Gespeichert und geprüft wird nur im Kern.
-import { useId, useState, type FormEvent } from 'react';
+// AP4 · Formular für ein Konto: im Dialog von System › Konten und Banken und im Dialog „+ Neu › Konto“.
+// Gespeichert und geprüft wird nur im Kern.
+//
+// Schritt 6 (R1): Enter in einem Feld schickt das Formular nicht ab (man tippt z. B. gerade ein Datum);
+// angelegt wird nur mit dem Knopf (oder Strg + Enter). Ein Fehler wird ins Bild geholt. Mit `rahmen`
+// stellt der Aufrufer Felder und Knöpfe selbst in einen Dialog (Knöpfe in dessen Fußleiste).
+import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { aufrufen, fehlertext } from '../api';
 import { datenGeaendert } from '../ansicht';
 import { DatumFeld } from '../teile/DatumFeld';
@@ -8,23 +12,53 @@ import type { KontenVerwaltung, KontoEingabe } from '../vertrag/aufgaben';
 import './aufgaben.css';
 import { Rueckfrage } from './Rueckfrage';
 
+/** Zugänge, deren Abruf im Konto selbst eingerichtet wird. */
+const MIT_EINRICHTUNG = new Set(['fints', 'psd2']);
+
+interface Teile {
+  /** Die Felder (mit Fehler und Rückfrage). */
+  formular: ReactNode;
+  /** „Abbrechen“ und der Hauptknopf, für die Fußleiste des Dialogs. */
+  knoepfe: ReactNode;
+  /** Die Werte, wie sie gerade im Formular stehen (z. B. der gewählte Zugang). */
+  werte: KontoEingabe;
+}
+
 interface Eigenschaften {
   verwaltung: KontenVerwaltung;
   /** null = neues Konto */
   id: number | null;
   start: KontoEingabe;
-  onGespeichert: (text: string, id: number | null) => void;
+  /** Nach erfolgreichem Speichern: fertiger Satz aus dem Kern und die Id des Kontos. */
+  onGespeichert: (text: string, id: number | null, werte: KontoEingabe) => void;
   /** Beschriftung und Aktion des linken Knopfs („Abbrechen“ oder „Zurück“). */
   zurueckText?: string;
   onZurueck: () => void;
+  /** Ohne Angabe stehen die Knöpfe unter den Feldern (im Dialog „+ Neu“ als Fußleiste angeheftet). */
+  rahmen?: (teile: Teile) => ReactNode;
 }
 
-export function KontoFormular({ verwaltung, id, start, onGespeichert, zurueckText = 'Abbrechen', onZurueck }: Eigenschaften) {
+export function KontoFormular({
+  verwaltung,
+  id,
+  start,
+  onGespeichert,
+  zurueckText = 'Abbrechen',
+  onZurueck,
+  rahmen,
+}: Eigenschaften) {
   const k = useId();
+  const formId = `${k}-formular`;
   const [werte, setWerte] = useState<KontoEingabe>(start);
   const [fehler, setFehler] = useState<string | null>(null);
   const [rueckfrage, setRueckfrage] = useState<string | null>(null);
   const [beschaeftigt, setBeschaeftigt] = useState(false);
+  const fehlerFeld = useRef<HTMLDivElement>(null);
+
+  // Ein Fehler steht unter den Feldern; liegt er außerhalb des Bildes, wird er hergeholt.
+  useEffect(() => {
+    if (fehler) fehlerFeld.current?.scrollIntoView({ block: 'nearest' });
+  }, [fehler]);
 
   const setze = <F extends keyof KontoEingabe>(feld: F, wert: KontoEingabe[F]) =>
     setWerte((bisher) => ({ ...bisher, [feld]: wert }));
@@ -32,6 +66,7 @@ export function KontoFormular({ verwaltung, id, start, onGespeichert, zurueckTex
   const zugang = verwaltung.zugaenge.find((z) => z.wert === werte.zugang) ?? null;
 
   const speichern = (bestaetigt: boolean) => {
+    if (beschaeftigt) return;
     setBeschaeftigt(true);
     setFehler(null);
     aufrufen('konto_speichern', { id, konto: werte, bestaetigt })
@@ -42,7 +77,7 @@ export function KontoFormular({ verwaltung, id, start, onGespeichert, zurueckTex
         }
         setRueckfrage(null);
         datenGeaendert();
-        onGespeichert(ergebnis.text, ergebnis.id);
+        onGespeichert(ergebnis.text, ergebnis.id, werte);
       })
       .catch((grund: unknown) => {
         setRueckfrage(null);
@@ -54,6 +89,13 @@ export function KontoFormular({ verwaltung, id, start, onGespeichert, zurueckTex
   const absenden = (ereignis: FormEvent) => {
     ereignis.preventDefault();
     speichern(false);
+  };
+
+  // Enter in einem Eingabefeld schickt nicht ab – nur der Knopf oder Strg + Enter.
+  const tasten = (ereignis: KeyboardEvent<HTMLFormElement>) => {
+    if (ereignis.key !== 'Enter' || !(ereignis.target instanceof HTMLInputElement)) return;
+    ereignis.preventDefault();
+    if (ereignis.ctrlKey || ereignis.metaKey) ereignis.currentTarget.requestSubmit();
   };
 
   const feld = (name: keyof KontoEingabe, titel: string, extra: Record<string, string> = {}) => (
@@ -88,8 +130,8 @@ export function KontoFormular({ verwaltung, id, start, onGespeichert, zurueckTex
     </label>
   );
 
-  return (
-    <form className="formular" onSubmit={absenden} noValidate data-konto-formular>
+  const formular = (
+    <form id={formId} className="formular" onSubmit={absenden} onKeyDown={tasten} noValidate data-konto-formular>
       <div className="formular__reihe">
         {feld('name', 'Name', { placeholder: 'z. B. Girokonto Tom' })}
         {feld('bank', 'Bank', { placeholder: 'z. B. Sparkasse' })}
@@ -133,6 +175,9 @@ export function KontoFormular({ verwaltung, id, start, onGespeichert, zurueckTex
           data-hinweis={zugang?.folgt ? 'abruf-folgt' : undefined}
         >
           {zugang?.erklaerung}
+          {id === null && MIT_EINRICHTUNG.has(werte.zugang) && (
+            <> Eingerichtet wird der Abruf nach dem Anlegen im Konto selbst.</>
+          )}
         </span>
       </label>
       <div className="formular__reihe">
@@ -175,20 +220,10 @@ export function KontoFormular({ verwaltung, id, start, onGespeichert, zurueckTex
       </label>
 
       {fehler && (
-        <div className="hinweis hinweis--fehler" role="alert">
+        <div className="hinweis hinweis--fehler" role="alert" ref={fehlerFeld}>
           {fehler}
         </div>
       )}
-
-      {/* Im Dialog als Fußleiste unten angeheftet (aufgaben.css). */}
-      <div className="formular__knoepfe formular__knoepfe--fuss">
-        <button type="button" className="knopf" onClick={onZurueck}>
-          {zurueckText}
-        </button>
-        <button type="submit" className="knopf knopf--haupt" disabled={beschaeftigt}>
-          {id === null ? 'Konto anlegen' : 'Änderungen speichern'}
-        </button>
-      </div>
 
       {rueckfrage && (
         <Rueckfrage
@@ -200,5 +235,26 @@ export function KontoFormular({ verwaltung, id, start, onGespeichert, zurueckTex
         />
       )}
     </form>
+  );
+
+  const knoepfe = (
+    <>
+      <button type="button" className="knopf" onClick={onZurueck}>
+        {zurueckText}
+      </button>
+      <button type="submit" form={formId} className="knopf knopf--haupt" disabled={beschaeftigt}>
+        {id === null ? 'Konto anlegen' : 'Änderungen speichern'}
+      </button>
+    </>
+  );
+
+  if (rahmen) return <>{rahmen({ formular, knoepfe, werte })}</>;
+
+  return (
+    <div className="konto-formular">
+      {formular}
+      {/* Im Dialog „+ Neu“ als Fußleiste unten angeheftet (aufgaben.css). */}
+      <div className="formular__knoepfe formular__knoepfe--fuss">{knoepfe}</div>
+    </div>
   );
 }

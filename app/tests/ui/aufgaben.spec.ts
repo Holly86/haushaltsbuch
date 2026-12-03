@@ -8,6 +8,17 @@ async function oeffneKontenUndBanken(page: Page, zusatz = ''): Promise<void> {
   await page.evaluate(() => document.fonts.ready);
 }
 
+/** R1: Rückmeldungen unten rechts (teile/Meldungen). */
+function meldung(page: Page) {
+  return page.locator('.meldungen .meldung').last();
+}
+
+/** R1: „Verwalten“ im Konto-Dialog ist ein aufklappbarer Abschnitt. */
+async function verwaltenOeffnen(page: Page) {
+  const knopf = page.locator('[data-seitenpanel] [data-konto-verwalten] .abschnitt__knopf');
+  if ((await knopf.getAttribute('aria-expanded')) !== 'true') await knopf.click();
+}
+
 async function ohneUeberlauf(page: Page, was: string) {
   const masse = await page.evaluate(() => ({
     inhalt: document.documentElement.scrollWidth,
@@ -273,11 +284,10 @@ test('+ Neu: Auswahl mit „folgt“, Buchung per Tastatur, Esc schließt', asyn
   await formular.getByLabel('Einnahme').check();
   await formular.getByLabel('Ausgabe').check();
   await formular.getByLabel('Gegenpartei').press('Enter');
-  await expect(formular.locator('[data-meldung="gut"]')).toBeVisible();
-  await expect(formular.getByLabel('Betrag')).toHaveValue('');
-
-  await page.keyboard.press('Escape');
+  // R1: Gespeichert → Dialog zu, Meldung unten rechts.
   await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(meldung(page)).toContainText('Buchung');
+  await expect(page.locator('.meldung--gut')).toBeVisible();
 });
 
 test('+ Neu: Umbuchung schlägt Bargeld als Ziel vor und prüft gleiche Konten', async ({ page }) => {
@@ -294,11 +304,16 @@ test('+ Neu: Umbuchung schlägt Bargeld als Ziel vor und prüft gleiche Konten',
   await formular.getByRole('button', { name: 'Umbuchung speichern' }).click();
   await expect(formular.locator('[data-meldung="fehler"]')).toContainText('dasselbe Konto');
   await formular.getByLabel('Auf Konto').selectOption({ label: 'Bargeld · Kasse zu Hause' });
-  await formular.getByRole('button', { name: 'Umbuchung speichern' }).click();
-  await expect(formular.locator('[data-meldung="gut"]')).toBeVisible();
-  // „Zurück“ führt zur Auswahl.
+  // „Zurück“ führt zur Auswahl, die Eingaben bleiben beim erneuten Wählen nicht erhalten.
   await formular.getByRole('button', { name: 'Zurück' }).click();
   await expect(page.getByRole('dialog', { name: 'Neu anlegen' })).toBeVisible();
+  await page.getByRole('button', { name: /^Umbuchung \/ Bargeld abheben/ }).click();
+  await formular.getByLabel('Betrag').fill('200');
+  await formular.getByLabel('Auf Konto').selectOption({ label: 'Bargeld · Kasse zu Hause' });
+  await formular.getByRole('button', { name: 'Umbuchung speichern' }).click();
+  // R1: Gespeichert → Dialog zu, Meldung unten rechts.
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('.meldung--gut')).toBeVisible();
 });
 
 test('+ Neu › Konto legt ein Konto an, das in Konten und Banken erscheint', async ({ page }) => {
@@ -312,18 +327,15 @@ test('+ Neu › Konto legt ein Konto an, das in Konten und Banken erscheint', as
   await formular.getByLabel('Art').selectOption('bargeld');
   await formular.getByLabel('Zugang').selectOption('von_hand');
   await formular.getByRole('button', { name: 'Konto anlegen' }).click();
-  await expect(page.getByRole('dialog', { name: 'Neu anlegen' }).locator('[data-meldung="gut"]')).toHaveText(
-    'Konto „Urlaubskasse“ angelegt.',
-  );
-  await page.keyboard.press('Escape');
+  // R1: Dialog zu, Meldung mit „Ansehen →“; nie in einen anderen Dialog weiterspringen.
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(meldung(page)).toContainText('Konto „Urlaubskasse“ angelegt.');
 
-  // Zu Einstellungen › Konten und Banken (über den Sprung, wie aus „Zu erledigen“).
-  await page.evaluate(() =>
-    window.dispatchEvent(
-      new CustomEvent('hhb-springen', { detail: { seite: 'einstellungen', reiter: 'konten-und-banken', id: null } }),
-    ),
-  );
+  // „Ansehen →“ führt zu System › Konten und Banken und öffnet das neue Konto.
+  await meldung(page).getByRole('button', { name: 'Ansehen →' }).click();
   await expect(unterseite(page, 'Konten und Banken')).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('[data-seitenpanel] h2')).toHaveText('Urlaubskasse ändern');
+  await page.keyboard.press('Escape');
   await expect(page.locator('[data-konto-verwaltung]').filter({ hasText: 'Urlaubskasse' })).toBeVisible();
 });
 
@@ -352,13 +364,18 @@ test('Konten und Banken: Liste, Ändern im Seitenpanel, Rückfrage beim Anfangss
   await expect(panel).toBeVisible();
   await panel.getByRole('button', { name: 'Änderungen speichern' }).click();
   await frage.getByRole('button', { name: 'Trotzdem speichern' }).click();
-  await expect(page.locator('[data-meldung="gut"]')).toHaveText('Konto „Gemeinschaftskonto“ geändert.');
+  // R1: gespeichert → Dialog zu, Meldung.
+  await expect(panel).toHaveCount(0);
+  await expect(meldung(page)).toContainText('Konto „Gemeinschaftskonto“ geändert.');
 
-  // Konto mit Buchungen: auflösen nur bei Stand 0, löschen gar nicht.
+  // Konto mit Buchungen: auflösen nur bei Stand 0, löschen gar nicht. Der Fehler steht im Dialog.
+  await zeilen.first().click();
+  await verwaltenOeffnen(page);
   await expect(panel.getByRole('button', { name: 'Konto löschen' })).toHaveCount(0);
   await panel.getByRole('button', { name: 'Konto auflösen' }).click();
   await page.locator('[data-rueckfrage]').getByRole('button', { name: 'Auflösen', exact: true }).click();
-  await expect(page.locator('[data-meldung="fehler"]')).toContainText('Erst den Rest umbuchen');
+  await expect(panel.locator('[data-meldung="fehler"]')).toContainText('Erst den Rest umbuchen');
+  await expect(panel).toBeVisible();
 });
 
 test('Konten und Banken: neues Konto anlegen, verschieben, auflösen, löschen', async ({ page }) => {
@@ -370,26 +387,38 @@ test('Konten und Banken: neues Konto anlegen, verschieben, auflösen, löschen',
   await panel.getByLabel('Zugang').selectOption('fints');
   await expect(panel.locator('[data-hinweis="abruf-folgt"]')).toHaveCount(0); // Abruf gibt es seit Schritt 3
   await panel.getByRole('button', { name: 'Konto anlegen' }).click();
-  await expect(page.locator('[data-meldung="gut"]')).toHaveText('Konto „Sparbuch Kinder“ angelegt.');
+  // R1: Dialog zu, Meldung; „Ansehen →“ öffnet das neue Konto (statt von selbst „ändern“ zu öffnen).
+  await expect(panel).toHaveCount(0);
+  await expect(meldung(page)).toContainText('Konto „Sparbuch Kinder“ angelegt.');
+  await meldung(page).getByRole('button', { name: 'Ansehen →' }).click();
   await expect(panel.getByRole('heading', { level: 2 })).toHaveText('Sparbuch Kinder ändern');
+  // FinTS gewählt, noch nicht eingerichtet: der Bankzugang steht offen da.
+  await expect(panel.locator('[data-bankzugang] .abschnitt__knopf')).toHaveAttribute('aria-expanded', 'true');
 
   const zeilen = page.locator('[data-konto-verwaltung]');
   await expect(zeilen).toHaveCount(7);
+  await verwaltenOeffnen(page);
   await panel.getByRole('button', { name: 'Nach oben' }).click();
   await expect(zeilen.nth(5)).toContainText('Sparbuch Kinder');
   await expect(panel.getByRole('button', { name: 'Nach unten' })).toBeEnabled();
 
   await panel.getByRole('button', { name: 'Konto auflösen' }).click();
   await page.locator('[data-rueckfrage]').getByRole('button', { name: 'Auflösen', exact: true }).click();
+  await expect(panel).toHaveCount(0);
   await expect(page.locator('.kontoliste__abschnitt')).toBeVisible();
   await expect(zeilen.last()).toContainText('aufgelöst');
+  await zeilen.last().click();
+  await verwaltenOeffnen(page);
   await panel.getByRole('button', { name: 'Wieder in Gebrauch nehmen' }).click();
   await expect(page.locator('.kontoliste__abschnitt')).toHaveCount(0);
 
+  await zeilen.filter({ hasText: 'Sparbuch Kinder' }).click();
+  await verwaltenOeffnen(page);
   await panel.getByRole('button', { name: 'Konto löschen' }).click();
   await page.locator('[data-rueckfrage]').getByRole('button', { name: 'Löschen', exact: true }).click();
   await expect(zeilen).toHaveCount(6);
   await expect(panel).toHaveCount(0);
+  await expect(meldung(page)).toContainText('gelöscht');
 });
 
 test('Konten und Banken: Tastatur – Enter öffnet, Esc schließt, Fokus zurück; Sprung öffnet Konto', async ({

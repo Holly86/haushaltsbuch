@@ -1,5 +1,6 @@
 // S4 · PSD2 (docs/PLAN-SCHRITT-3.md). Nur dieses Arbeitspaket ändert diese Datei.
 // Abschnitt im Seitenpanel eines Kontos: PSD2-Zugang je Konto einschalten (Standard: aus).
+// Schritt 6 (R1): aufklappbar; nur, wenn im Konto der Zugang „PSD2-Dienst“ gewählt ist oder PSD2 schon an ist.
 // Zeigt nur an: Jeder Satz und der Kontostand laut Bank kommen fertig aus dem Kern (kern::psd2::ansicht).
 // Kennung und Schlüssel der Anwendung werden nur hingeschickt und nie zurückgegeben.
 import { useEffect, useState } from 'react';
@@ -7,6 +8,7 @@ import { aufrufen, fehlertext } from '../api';
 import { datenGeaendert } from '../ansicht';
 import { EinstellungAmOrt } from '../einstellungen/EinstellungAmOrt';
 import { springen } from '../springen';
+import { Abschnitt } from '../teile/Abschnitt';
 import type { Psd2Ansicht, Psd2Meldung } from '../vertrag/paperless';
 import '../paperless/paperless.css';
 
@@ -15,7 +17,11 @@ export const VERFUEGBAR = true;
 
 type Meldung = Pick<Psd2Meldung, 'text' | 'ton'>;
 
-export function Psd2Zugang({ kontoId }: { kontoId: number }) {
+/** Schritte, in denen nichts zu tun ist: Abschnitt anfangs zu. */
+const RUHIG = new Set(['verbunden']);
+
+/** `gewaehlt`: Ist im Konto gerade der Zugang „PSD2-Dienst“ gewählt? Ohne Angabe: ja. */
+export function Psd2Zugang({ kontoId, gewaehlt = true }: { kontoId: number; gewaehlt?: boolean }) {
   const [daten, setDaten] = useState<Psd2Ansicht | null>(null);
   const [beschaeftigt, setBeschaeftigt] = useState(false);
   const [fehler, setFehler] = useState<string | null>(null);
@@ -61,7 +67,7 @@ export function Psd2Zugang({ kontoId }: { kontoId: number }) {
     });
 
   if (!daten) {
-    return fehler ? (
+    return fehler && gewaehlt ? (
       <section className="psd2" aria-label="PSD2-Dienst">
         <div className="hinweis hinweis--fehler" role="alert">
           {fehler}
@@ -72,15 +78,22 @@ export function Psd2Zugang({ kontoId }: { kontoId: number }) {
 
   const a = daten;
   const gesperrt = beschaeftigt || a.nur_lesen;
+  if (!gewaehlt && !a.eingeschaltet) return null;
 
   return (
-    <section className="psd2" aria-label="PSD2-Dienst" data-psd2={a.schritt}>
-      <div className="psd2__kopf">
-        <h3>Abruf über einen PSD2-Dienst</h3>
+    <Abschnitt
+      titel="Abruf über einen PSD2-Dienst"
+      flach
+      offen={!RUHIG.has(a.schritt)}
+      status={
         <span className={`pille pille--${a.ton}`} data-psd2-zustand>
           {a.zustand}
         </span>
-      </div>
+      }
+      kurz={a.eingeschaltet ? a.stand : undefined}
+      merkmale={{ 'data-psd2': a.schritt, 'aria-label': 'PSD2-Dienst' }}
+    >
+    <div className="psd2">
       <label className="psd2__schalter">
         <input
           type="checkbox"
@@ -125,7 +138,8 @@ export function Psd2Zugang({ kontoId }: { kontoId: number }) {
           {meldung.text}
         </div>
       )}
-    </section>
+    </div>
+    </Abschnitt>
   );
 }
 

@@ -48,8 +48,14 @@ async function holen(aendern = false): Promise<Stand> {
 }
 
 function zugang(s: Stand, kontoId: number): BankzugangAnsicht {
-  const z = s.zugaenge[String(kontoId)];
-  if (!z) throw fehler('ungueltig', 'Dieses Konto gibt es nicht (mehr).');
+  let z = s.zugaenge[String(kontoId)];
+  if (!z) {
+    // Ein in der Vorschau neu angelegtes Konto hat noch keinen Bankzugang: wie ein anderes ohne.
+    const vorlage = Object.values(s.zugaenge).find((x) => !x.eingerichtet);
+    if (!vorlage) throw fehler('ungueltig', 'Dieses Konto gibt es nicht (mehr).');
+    z = structuredClone(vorlage);
+    s.zugaenge[String(kontoId)] = z;
+  }
   z.produktnummer_eingetragen = s.produktnummer;
   return z;
 }

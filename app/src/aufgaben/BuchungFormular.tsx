@@ -1,15 +1,17 @@
 // AP4 · „+ Neu › Buchung“: Ein- oder Ausgabe von Hand, auch bar.
 // Betrag und Datum gehen als Text an den Kern; er liest und prüft sie.
-import { useId, useRef, useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { aufrufen, fehlertext } from '../api';
 import { datenGeaendert } from '../ansicht';
+import { DatumFeld } from '../teile/DatumFeld';
 import type { NeuAnsicht } from '../vertrag/aufgaben';
 import './aufgaben.css';
 
 interface Eigenschaften {
   ansicht: NeuAnsicht;
   onZurueck: () => void;
-  onFertig: () => void;
+  /** Nach dem Speichern: fertiger Satz aus dem Kern (der Dialog schließt und meldet ihn). */
+  onFertig: (text: string) => void;
 }
 
 export function BuchungFormular({ ansicht, onZurueck, onFertig }: Eigenschaften) {
@@ -22,9 +24,8 @@ export function BuchungFormular({ ansicht, onZurueck, onFertig }: Eigenschaften)
   const [zweck, setZweck] = useState('');
   const [kategorie, setKategorie] = useState('');
   const [notiz, setNotiz] = useState('');
-  const [meldung, setMeldung] = useState<{ art: 'gut' | 'fehler'; text: string } | null>(null);
+  const [meldung, setMeldung] = useState<string | null>(null);
   const [beschaeftigt, setBeschaeftigt] = useState(false);
-  const betragFeld = useRef<HTMLInputElement>(null);
 
   const kategorien = ansicht.kategorien.filter((x) => x.richtung === richtung || x.richtung === 'neutral');
 
@@ -44,15 +45,10 @@ export function BuchungFormular({ ansicht, onZurueck, onFertig }: Eigenschaften)
       },
     })
       .then((erfasst) => {
-        setMeldung({ art: 'gut', text: erfasst.text });
-        setBetrag('');
-        setGegenpartei('');
-        setZweck('');
-        setNotiz('');
         datenGeaendert();
-        betragFeld.current?.focus();
+        onFertig(erfasst.text);
       })
-      .catch((grund: unknown) => setMeldung({ art: 'fehler', text: fehlertext(grund) }))
+      .catch((grund: unknown) => setMeldung(fehlertext(grund)))
       .finally(() => setBeschaeftigt(false));
   };
 
@@ -110,7 +106,6 @@ export function BuchungFormular({ ansicht, onZurueck, onFertig }: Eigenschaften)
           <span className="betragsfeld">
             <input
               id={`${k}-betrag`}
-              ref={betragFeld}
               className="eingabe"
               inputMode="decimal"
               autoComplete="off"
@@ -126,14 +121,7 @@ export function BuchungFormular({ ansicht, onZurueck, onFertig }: Eigenschaften)
         </label>
         <label className="feld" htmlFor={`${k}-datum`}>
           Datum
-          <input
-            id={`${k}-datum`}
-            className="eingabe"
-            autoComplete="off"
-            placeholder="TT.MM.JJJJ"
-            value={datum}
-            onChange={(e) => setDatum(e.target.value)}
-          />
+          <DatumFeld id={`${k}-datum`} wert={datum} onWert={setDatum} />
         </label>
       </div>
 
@@ -186,24 +174,17 @@ export function BuchungFormular({ ansicht, onZurueck, onFertig }: Eigenschaften)
         <textarea id={`${k}-notiz`} className="eingabe" value={notiz} onChange={(e) => setNotiz(e.target.value)} />
       </label>
 
-      <div role="status" aria-live="polite">
-        {meldung && (
-          <div className={`hinweis hinweis--${meldung.art}`} data-meldung={meldung.art}>
-            {meldung.text}
-          </div>
-        )}
-      </div>
+      {meldung && (
+        <div className="hinweis hinweis--fehler" role="alert" data-meldung="fehler">
+          {meldung}
+        </div>
+      )}
 
       <div className="formular__knoepfe">
         <button type="button" className="knopf" onClick={onZurueck}>
           Zurück
         </button>
-        {meldung?.art === 'gut' && (
-          <button type="button" className="knopf" onClick={onFertig}>
-            Fertig
-          </button>
-        )}
-        <button type="submit" className="knopf knopf--dunkel" disabled={beschaeftigt}>
+        <button type="submit" className="knopf knopf--haupt" disabled={beschaeftigt}>
           Buchung speichern
         </button>
       </div>

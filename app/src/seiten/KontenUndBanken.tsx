@@ -1,5 +1,8 @@
-// AP4 · Einstellungen › Konten und Banken (docs/PLAN-SCHRITT-1.md). Nur dieses Arbeitspaket ändert diese Datei.
-// Liste aller Konten (aufgelöste abgesetzt), Anlegen und Ändern im Seitenpanel, die Liste bleibt sichtbar.
+// AP4 · System › Konten und Banken (docs/PLAN-SCHRITT-1.md).
+// Liste aller Konten (aufgelöste abgesetzt), Anlegen und Ändern im Dialog, die Liste bleibt dahinter stehen.
+// Schritt 6 (R1): Nach dem Speichern schließt der Dialog, eine Meldung sagt, was geschah („Ansehen →“
+// öffnet ein neues Konto). Bankzugang, PSD2 und Verwalten sind aufklappbare Abschnitte; Bankzugang
+// und PSD2 erscheinen nur zum gewählten Zugang. Fehler bleiben im Dialog stehen.
 import { useCallback, useEffect, useState } from 'react';
 import { aufrufen, fehlertext } from '../api';
 import { datenGeaendert, useAnsicht } from '../ansicht';
@@ -8,6 +11,8 @@ import { KontoFormular } from '../aufgaben/KontoFormular';
 import { Rueckfrage } from '../aufgaben/Rueckfrage';
 import { Bankzugang } from '../bankabruf/Bankzugang';
 import { Psd2Zugang } from '../psd2/Psd2Zugang';
+import { Abschnitt } from '../teile/Abschnitt';
+import { melden } from '../teile/Meldungen';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import { SPRUNG_EREIGNIS, type SprungZiel } from '../springen';
 import type { KontoEintrag } from '../vertrag/aufgaben';
@@ -31,7 +36,7 @@ type Frage = { art: 'aufloesen' | 'loeschen'; konto: KontoEintrag };
 export function KontenUndBanken() {
   const { daten, fehler, setzen } = useAnsicht('konten_verwaltung');
   const [gewaehlt, setGewaehlt] = useState<number | 'neu' | null>(kontoAusAdresse);
-  const [meldung, setMeldung] = useState<{ art: 'gut' | 'fehler'; text: string } | null>(null);
+  const [verwaltenFehler, setVerwaltenFehler] = useState<string | null>(null);
   const [frage, setFrage] = useState<Frage | null>(null);
 
   // Sprung aus „Zu erledigen“, während diese Seite schon offen ist.
@@ -61,13 +66,16 @@ export function KontenUndBanken() {
     });
   }, []);
 
+  /** Auflösen, wieder öffnen, löschen: bei Erfolg Dialog zu und melden, sonst Fehler im Dialog. */
   const ausfuehren = (aufruf: Promise<string>) => {
+    setVerwaltenFehler(null);
     aufruf
       .then((text) => {
-        setMeldung({ art: 'gut', text });
+        schliessen();
+        melden(text);
         datenGeaendert();
       })
-      .catch((grund: unknown) => setMeldung({ art: 'fehler', text: fehlertext(grund) }));
+      .catch((grund: unknown) => setVerwaltenFehler(fehlertext(grund)));
   };
 
   const verschieben = (id: number, richtung: 'oben' | 'unten') => {
@@ -79,7 +87,7 @@ export function KontenUndBanken() {
           document.querySelector<HTMLElement>(`[data-verschieben="${richtung}"]:not(:disabled)`)?.focus(),
         );
       })
-      .catch((grund: unknown) => setMeldung({ art: 'fehler', text: fehlertext(grund) }));
+      .catch((grund: unknown) => setVerwaltenFehler(fehlertext(grund)));
   };
 
   const zeile = (k: KontoEintrag) => (
@@ -90,7 +98,7 @@ export function KontenUndBanken() {
       data-konto-verwaltung={k.id}
       aria-expanded={k.id === gewaehlt}
       onClick={() => {
-        setMeldung(null);
+        setVerwaltenFehler(null);
         setGewaehlt(k.id);
       }}
     >
@@ -129,13 +137,6 @@ export function KontenUndBanken() {
           {fehler}
         </div>
       )}
-      <div role="status" aria-live="polite">
-        {meldung && (
-          <div className={`hinweis hinweis--${meldung.art}`} data-meldung={meldung.art}>
-            {meldung.text}
-          </div>
-        )}
-      </div>
 
       {daten && (
         <div className="spalten">
@@ -150,7 +151,7 @@ export function KontenUndBanken() {
                 data-konto-neu
                 aria-expanded={gewaehlt === 'neu'}
                 onClick={() => {
-                  setMeldung(null);
+                  setVerwaltenFehler(null);
                   setGewaehlt('neu');
                 }}
               >
@@ -182,89 +183,108 @@ export function KontenUndBanken() {
           </section>
 
           {gewaehlt === 'neu' && (
-            <Seitenpanel titel="Neues Konto" onSchliessen={schliessen}>
-              <div className="konto-panel__inhalt">
-                <KontoFormular
-                  key="neu"
-                  verwaltung={daten}
-                  id={null}
-                  start={daten.neu}
-                  onZurueck={schliessen}
-                  onGespeichert={(text, id) => {
-                    setMeldung({ art: 'gut', text });
-                    setGewaehlt(id);
-                  }}
-                />
-              </div>
-            </Seitenpanel>
+            <KontoFormular
+              key="neu"
+              verwaltung={daten}
+              id={null}
+              start={daten.neu}
+              onZurueck={schliessen}
+              onGespeichert={(text, id) => {
+                // Schließen und melden; „Ansehen →“ öffnet das neue Konto (z. B. für den Bankzugang).
+                schliessen();
+                melden(text, 'gut', id === null ? undefined : { text: 'Ansehen →', tun: () => setGewaehlt(id) });
+              }}
+              rahmen={({ formular, knoepfe }) => (
+                <Seitenpanel titel="Neues Konto" onSchliessen={schliessen} fuss={knoepfe}>
+                  <div className="konto-panel__inhalt">{formular}</div>
+                </Seitenpanel>
+              )}
+            />
           )}
 
           {konto && (
-            <Seitenpanel titel={`${konto.name} ändern`} onSchliessen={schliessen}>
-              <div className="konto-panel__inhalt">
-                <KontoFormular
-                  key={konto.id}
-                  verwaltung={daten}
-                  id={konto.id}
-                  start={konto.eingabe}
-                  onZurueck={schliessen}
-                  onGespeichert={(text) => setMeldung({ art: 'gut', text })}
-                />
-              </div>
-              {/* Schritt 3: Bankzugang per FinTS (S3) und PSD2 (S4); zeigen nichts, solange nicht fertig. */}
-              <Bankzugang kontoId={konto.id} />
-              <Psd2Zugang kontoId={konto.id} />
-              <div className="konto-panel__verwalten">
-                <h3>Verwalten · {konto.buchungen_text}</h3>
-                {konto.aktiv && (
-                  <div className="formular__knoepfe formular__knoepfe--links">
-                    <button
-                      type="button"
-                      className="knopf"
-                      data-verschieben="oben"
-                      disabled={!konto.nach_oben}
-                      onClick={() => verschieben(konto.id, 'oben')}
+            <KontoFormular
+              key={konto.id}
+              verwaltung={daten}
+              id={konto.id}
+              start={konto.eingabe}
+              onZurueck={schliessen}
+              onGespeichert={(text) => {
+                schliessen();
+                melden(text);
+              }}
+              rahmen={({ formular, knoepfe, werte }) => (
+                <Seitenpanel titel={`${konto.name} ändern`} onSchliessen={schliessen} fuss={knoepfe}>
+                  <div className="konto-panel__inhalt">{formular}</div>
+                  {/* Nur der Abruf, der zum gewählten Zugang passt (ein eingerichteter bleibt sichtbar). */}
+                  <div className="konto-panel__abschnitte">
+                    <Bankzugang kontoId={konto.id} gewaehlt={werte.zugang === 'fints'} />
+                    <Psd2Zugang kontoId={konto.id} gewaehlt={werte.zugang === 'psd2'} />
+                    <Abschnitt
+                      titel="Verwalten"
+                      flach
+                      kurz={konto.aktiv ? konto.buchungen_text : `aufgelöst · ${konto.buchungen_text}`}
+                      merkmale={{ 'data-konto-verwalten': '' }}
                     >
-                      Nach oben
-                    </button>
-                    <button
-                      type="button"
-                      className="knopf"
-                      data-verschieben="unten"
-                      disabled={!konto.nach_unten}
-                      onClick={() => verschieben(konto.id, 'unten')}
-                    >
-                      Nach unten
-                    </button>
+                      <div className="konto-panel__verwalten">
+                        {konto.aktiv && (
+                          <div className="formular__knoepfe formular__knoepfe--links">
+                            <button
+                              type="button"
+                              className="knopf"
+                              data-verschieben="oben"
+                              disabled={!konto.nach_oben}
+                              onClick={() => verschieben(konto.id, 'oben')}
+                            >
+                              Nach oben
+                            </button>
+                            <button
+                              type="button"
+                              className="knopf"
+                              data-verschieben="unten"
+                              disabled={!konto.nach_unten}
+                              onClick={() => verschieben(konto.id, 'unten')}
+                            >
+                              Nach unten
+                            </button>
+                          </div>
+                        )}
+                        <div className="formular__knoepfe formular__knoepfe--links">
+                          {konto.aktiv ? (
+                            <button type="button" className="knopf" onClick={() => setFrage({ art: 'aufloesen', konto })}>
+                              Konto auflösen
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              className="knopf"
+                              onClick={() => ausfuehren(aufrufen('konto_wieder_oeffnen', { id: konto.id }))}
+                            >
+                              Wieder in Gebrauch nehmen
+                            </button>
+                          )}
+                          {konto.loeschbar && (
+                            <button type="button" className="knopf" onClick={() => setFrage({ art: 'loeschen', konto })}>
+                              Konto löschen
+                            </button>
+                          )}
+                        </div>
+                        <span className="feld__hilfe">
+                          {konto.loeschbar
+                            ? 'Ohne Buchungen lässt sich das Konto ganz löschen.'
+                            : 'Konten mit Buchungen werden aufgelöst statt gelöscht; die alten Buchungen bleiben.'}
+                        </span>
+                        {verwaltenFehler && (
+                          <div className="hinweis hinweis--fehler" role="alert" data-meldung="fehler">
+                            {verwaltenFehler}
+                          </div>
+                        )}
+                      </div>
+                    </Abschnitt>
                   </div>
-                )}
-                <div className="formular__knoepfe formular__knoepfe--links">
-                  {konto.aktiv ? (
-                    <button type="button" className="knopf" onClick={() => setFrage({ art: 'aufloesen', konto })}>
-                      Konto auflösen
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      className="knopf"
-                      onClick={() => ausfuehren(aufrufen('konto_wieder_oeffnen', { id: konto.id }))}
-                    >
-                      Wieder in Gebrauch nehmen
-                    </button>
-                  )}
-                  {konto.loeschbar && (
-                    <button type="button" className="knopf" onClick={() => setFrage({ art: 'loeschen', konto })}>
-                      Konto löschen
-                    </button>
-                  )}
-                </div>
-                <span className="feld__hilfe">
-                  {konto.loeschbar
-                    ? 'Ohne Buchungen lässt sich das Konto ganz löschen.'
-                    : 'Konten mit Buchungen werden aufgelöst statt gelöscht; die alten Buchungen bleiben.'}
-                </span>
-              </div>
-            </Seitenpanel>
+                </Seitenpanel>
+              )}
+            />
           )}
         </div>
       )}
@@ -282,7 +302,6 @@ export function KontenUndBanken() {
           onJa={() => {
             const { art, konto: k } = frage;
             setFrage(null);
-            if (art === 'loeschen') setGewaehlt(null);
             ausfuehren(aufrufen(art === 'aufloesen' ? 'konto_aufloesen' : 'konto_loeschen', { id: k.id }));
           }}
         />
