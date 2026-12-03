@@ -229,6 +229,9 @@ fn zeitraum_lesen(v: &Value, heute: Tag) -> Option<String> {
         .find_map(|v| abfrage::zeitraum_normal(v, heute))
 }
 
+/// Abfrage aus der Antwort, verworfene Angaben (je ein Satz) und der Titel-Vorschlag der KI.
+pub(crate) type Gelesen = (Abfrage, Vec<String>, Option<String>);
+
 /// Liest die Abfrage aus der (schon tolerant gelesenen) Antwort. Jede Angabe wird gegen den
 /// Vorrat geprüft; Unbekanntes wird verworfen und genannt. `None`: keine Kennzahl erkennbar.
 pub(crate) fn abfrage_aus_json(
@@ -236,7 +239,7 @@ pub(crate) fn abfrage_aus_json(
     heute: Tag,
     json: &Value,
     zurueck: &dyn Fn(&str) -> String,
-) -> Ergebnis<Option<(Abfrage, Vec<String>, Option<String>)>> {
+) -> Ergebnis<Option<Gelesen>> {
     let v = json
         .get("abfrage")
         .filter(|a| a.is_object())

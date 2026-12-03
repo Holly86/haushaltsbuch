@@ -356,7 +356,7 @@ function Inhalt({ seite }: { seite: AuswertungSeite }) {
                   ))}
                 </div>
               )}
-              <div className={laedt ? 'aw-alt' : undefined}>
+              <div className={laedt ? 'aw-alt' : undefined} data-haupt-diagramm>
                 <Diagramm ergebnis={ergebnis} onWert={setWert} offen={offen} onUmschalten={umschalten} />
               </div>
               {ergebnis.darstellung !== 'tabelle' && ergebnis.darstellung !== 'ring' && ergebnis.zeitachse && !ergebnis.leer && (
