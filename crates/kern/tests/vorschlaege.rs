@@ -12,6 +12,7 @@ use kern::auszug::{self, Auszug, AuszugUmsatz, HerkunftArt, Herkunftsangabe, Kon
 use kern::buchungen::{self, KontoArt, NeuesKonto, Zugang};
 use kern::datei::Quelle;
 use kern::datum::Tag;
+use kern::hintergrund::{Direkt, Still};
 use kern::ki::{self, Anbieter, Anfrage, Rohantwort};
 use kern::plan::Rhythmus;
 use kern::vertraege::{self, Art};
@@ -287,8 +288,10 @@ fn schwankender_strom_nimmt_den_letzten_abschlag() {
         "{}",
         a.text
     );
+    // Schritt 7 · V: Eine einmalige Änderung wird als solche genannt (statt „zwischen … und …“).
     assert!(
-        a.text.contains("zwischen 96,00 € und 112,00 €"),
+        a.text
+            .contains("Zuletzt 112,00 €, vorher 96,00 € – Erhöhung ab 10/2026?"),
         "{}",
         a.text
     );
@@ -839,9 +842,11 @@ fn ki_ein(t: &Test) {
 
 #[test]
 fn ki_ergaenzt_art_und_namen_aber_keine_betraege_und_nur_einmal() {
+    // Schritt 7 · V: Die KI ordnet im Hintergrund ein („Mit KI einordnen“); das Formular wartet
+    // nie auf sie und nimmt ihr gespeichertes Ergebnis.
     let t = haushalt();
     let k = giro(&t.h, "Girokonto", 100_000);
-    let ids = einlesen(
+    einlesen(
         &t.h,
         k,
         &[
@@ -863,18 +868,24 @@ fn ki_ergaenzt_art_und_namen_aber_keine_betraege_und_nur_einmal() {
             ),
         ],
     );
-    let _ = ids;
     let a = einzige(&t.h, ART_VERTRAG);
     ki_ein(&t);
+    // Vor der Einordnung: Das Formular fragt die KI nicht, bietet aber „Mit KI ergänzen“ an.
+    let v = vorschlaege::vorlage(&t.h, a.id, "vertrag", HEUTE).unwrap();
+    assert!(v.ki_moeglich);
+    assert_eq!(v.ki, None);
     let attrappe = Rc::new(Attrappe {
         antworten: RefCell::new(vec![
-            r#"{"art": "vertrag", "vertragsart": "versicherung", "anbieter": "Muster AG", "name": "Hausratversicherung", "gegenstand": null, "sicherheit": 88}"#.into(),
+            r#"{"ergebnisse": [{"nr": 1, "vertrag": true, "gruppe": "versicherungen", "vertragsart": "versicherung", "anbieter": "Muster AG", "name": "Hausratversicherung", "hinweis": "Hausratversicherungen verlängern sich meist um ein Jahr; Kündigung drei Monate vor Ablauf.", "sicherheit": 88}]}"#.into(),
         ]),
         ..Attrappe::default()
     });
-    let v = ki::mit_anbieter(attrappe.clone(), || {
-        vorschlaege::vorlage(&t.h, a.id, "vertrag", HEUTE).unwrap()
+    let ergebnis = ki::mit_anbieter(attrappe.clone(), || {
+        ki::vorschlag::einordnen(&Direkt(&t.h), &Still, HEUTE, None, false).unwrap()
     });
+    assert_eq!(ergebnis.eingeordnet, 1);
+    let v = vorschlaege::vorlage(&t.h, a.id, "vertrag", HEUTE).unwrap();
+    assert!(!v.ki_moeglich);
     let e = v.vertrag.unwrap();
     assert_eq!(e.art, Art::Versicherung);
     assert_eq!(e.name, "Hausratversicherung");
@@ -888,14 +899,23 @@ fn ki_ergaenzt_art_und_namen_aber_keine_betraege_und_nur_einmal() {
             "Von der KI ergänzt: Art „Versicherung“, Anbieter „Muster AG“, Name „Hausratversicherung“ – bitte prüfen."
         )
     );
+    // Der Hinweis zu Laufzeit/Kündigung ist als Hinweis gekennzeichnet – kein Feld wird gefüllt.
+    let u = v.uebersicht.unwrap();
+    assert!(
+        u.ki_hinweis
+            .unwrap()
+            .starts_with("Hinweis der KI (allgemein, bitte im Vertrag prüfen):")
+    );
+    assert_eq!(e.kuendigungsfrist_zahl, "");
+    assert_eq!(e.laufzeit_bis, "");
     // Gesendet werden keine Beträge.
     let gesendet = attrappe.gefragt.borrow()[0].clone();
     assert!(gesendet.contains("GEGENSEITE: Muster AG"));
     assert!(!gesendet.contains("18,64"));
-    // Ein zweites Öffnen fragt nicht noch einmal (die Attrappe hat keine Antwort mehr).
-    let v2 = ki::mit_anbieter(attrappe.clone(), || {
-        vorschlaege::vorlage(&t.h, a.id, "vertrag", HEUTE).unwrap()
+    // Ein zweiter Lauf fragt nicht noch einmal (die Attrappe hat keine Antwort mehr).
+    let zweiter = ki::mit_anbieter(attrappe.clone(), || {
+        ki::vorschlag::einordnen(&Direkt(&t.h), &Still, HEUTE, None, false).unwrap()
     });
-    assert_eq!(v2.vertrag.unwrap().name, "Hausratversicherung");
+    assert_eq!(zweiter.eingeordnet, 0);
     assert_eq!(attrappe.gefragt.borrow().len(), 1);
 }

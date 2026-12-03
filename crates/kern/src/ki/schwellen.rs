@@ -134,6 +134,7 @@ pub fn titel(kennung: &str) -> String {
         ERKLAEREN => "Rechenweg erklären".into(),
         SZENARIO => "Szenario vorschlagen".into(),
         super::vorschlag::KI_AKTION => "Vorschlag aus Buchungen ergänzen".into(),
+        super::vorschlag::EINORDNEN_AKTION => "Vorschläge aus Buchungen einordnen".into(),
         k => AKTIONEN
             .iter()
             .find(|a| a.kennung == k)

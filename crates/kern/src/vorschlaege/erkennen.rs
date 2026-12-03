@@ -153,6 +153,8 @@ pub struct Fund {
     pub naechste: Option<Tag>,
     pub kategorie_id: Option<i64>,
     pub kategorie_pfad: String,
+    /// Kennung der Kategorie (z. B. `wohnen.miete`), leer bei eigenen Kategorien oder ohne.
+    pub kennung: String,
     pub vertrag_art: VertragArt,
     pub gehalt: bool,
     pub glaeubiger: String,
@@ -165,6 +167,21 @@ pub struct Fund {
     pub gegenkonto_id: Option<i64>,
     /// Nur bei Umbuchungen: wie viele Umbuchungen die Reihe hat (ein Paar zählt einmal).
     pub umbuchungen: usize,
+    /// Schritt 7 · V: Der Betrag hat sich einmal geändert – (Betrag vorher, erste Zahlung mit dem
+    /// neuen Betrag). Nur bei genau zwei gleichbleibenden Stufen (z. B. Mieterhöhung).
+    pub aenderung: Option<(Cent, Tag)>,
+    /// Schritt 7 · V: Gleiche Gegenpartei (gleiche Herkunft) auch auf anderen Konten – als ein
+    /// Vorschlag zusammengefasst. Eine Antwort gilt für alle (siehe `vorschlaege::funde`).
+    pub doppelt: Vec<Doppelt>,
+}
+
+/// Dieselbe Gegenpartei auf einem weiteren Konto (Schritt 7 · V).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Doppelt {
+    pub konto_id: i64,
+    pub umsaetze: Vec<i64>,
+    pub betrag: Cent,
+    pub letzte: Tag,
 }
 
 impl Fund {
@@ -439,13 +456,20 @@ pub fn besitz_kategorie(z: &Zeile) -> bool {
 
 /// Die jüngste Reihe im gleichen Rhythmus mit ähnlichem Betrag (von hinten gezählt).
 /// `toleranz` in Prozent des jüngsten Betrags.
-fn reihe<'a>(zahlungen: &[&'a Zeile], toleranz: i64) -> (Vec<&'a Zeile>, Option<Rhythmus>) {
+/// `auch`: ein früherer Betrag, der ebenfalls dazugehört (eine erkannte Änderung, Schritt 7 · V).
+fn reihe<'a>(
+    zahlungen: &[&'a Zeile],
+    toleranz: i64,
+    auch: Option<Cent>,
+) -> (Vec<&'a Zeile>, Option<Rhythmus>) {
     let Some(letzte) = zahlungen.last() else {
         return (Vec::new(), None);
     };
     let bezug = letzte.betrag.betrag().als_cent();
-    let aehnlich =
-        |z: &Zeile| (z.betrag.betrag().als_cent() - bezug).abs() * 100 <= bezug * toleranz;
+    let aehnlich = |z: &Zeile| {
+        (z.betrag.betrag().als_cent() - bezug).abs() * 100 <= bezug * toleranz
+            || auch == Some(z.betrag.betrag())
+    };
     let mut reihe = vec![*letzte];
     let mut rhythmus = None;
     for z in zahlungen.iter().rev().skip(1) {
@@ -461,6 +485,47 @@ fn reihe<'a>(zahlungen: &[&'a Zeile], toleranz: i64) -> (Vec<&'a Zeile>, Option<
     }
     reihe.reverse();
     (reihe, rhythmus)
+}
+
+/// Hat sich der Betrag einmal geändert? Betrachtet wird die jüngste Kette von Zahlungen im
+/// gleichen Abstand (mindestens drei, höchstens sechs – bei nur zwei verschiedenen Zahlungen lässt
+/// sich eine Änderung nicht von Schwankung unterscheiden). Besteht sie aus genau zwei gleichbleibenden Stufen – erst
+/// immer `vorher`, dann immer der neue Betrag –, ist das eine Änderung (z. B. Mieterhöhung):
+/// Rückgabe `(vorher, Tag der ersten Zahlung mit dem neuen Betrag)`. Schwankt der Betrag (drei oder
+/// mehr verschiedene Beträge) oder hat er sich mehr als verdoppelt bzw. halbiert, ist es keine.
+/// `zahlungen`: (Tag, Betrag ohne Vorzeichen), älteste zuerst.
+pub fn aenderung(zahlungen: &[(Tag, Cent)]) -> Option<(Cent, Tag)> {
+    let n = zahlungen.len();
+    if n < 2 {
+        return None;
+    }
+    // Kette im Rhythmus von hinten.
+    let mut start = n - 1;
+    let mut rhythmus = None;
+    while start > 0 && n - start < 6 {
+        let Some(r) =
+            rhythmus_aus_tagen((zahlungen[start].0 - zahlungen[start - 1].0).whole_days())
+        else {
+            break;
+        };
+        if rhythmus.is_some_and(|alt| alt != r) {
+            break;
+        }
+        rhythmus = Some(r);
+        start -= 1;
+    }
+    let kette = &zahlungen[start..];
+    if kette.len() < 3 {
+        return None;
+    }
+    let neu = kette.last()?.1;
+    let ab = kette.iter().rposition(|(_, b)| *b != neu)? + 1;
+    let vorher = kette[ab - 1].1;
+    let zwei_stufen = kette[..ab].iter().all(|(_, b)| *b == vorher);
+    let massvoll = vorher.als_cent() > 0
+        && neu.als_cent() <= vorher.als_cent() * 2
+        && vorher.als_cent() <= neu.als_cent() * 2;
+    (zwei_stufen && massvoll).then_some((vorher, kette[ab].0))
 }
 
 /// Nächster Termin im Rhythmus: gleicher Tag im Monat (am Monatsende der letzte Tag).
@@ -512,7 +577,17 @@ pub fn finden(zeilen: &[Zeile], regeln: &Regeln) -> Vec<Fund> {
         let schwankend = jung.eltern_kennung == "energie"
             || jung.kennung == "energie"
             || normalisieren(&jung.zweck).contains("abschlag");
-        let (reihe, rhythmus) = reihe(&zahlungen, if schwankend { 50 } else { 15 });
+        // Eine einmalige Änderung (Mieterhöhung) gehört zur Reihe, auch wenn sie groß ist.
+        let stufen: Vec<(Tag, Cent)> = zahlungen
+            .iter()
+            .map(|z| (z.datum, z.betrag.betrag()))
+            .collect();
+        let aenderung = aenderung(&stufen);
+        let (reihe, rhythmus) = reihe(
+            &zahlungen,
+            if schwankend { 50 } else { 15 },
+            aenderung.map(|(vorher, _)| vorher),
+        );
         let regelmaessig = rhythmus.is_some() && reihe.len() >= mindestens;
 
         let einnahme_art = if eingang { einkommen(jung) } else { None };
@@ -593,6 +668,7 @@ pub fn finden(zeilen: &[Zeile], regeln: &Regeln) -> Vec<Fund> {
             naechste: rhythmus.and_then(|r| naechster_termin(letzte, r)),
             kategorie_id: jung.kategorie_id,
             kategorie_pfad: jung.kategorie_pfad.clone(),
+            kennung: jung.kennung.clone(),
             vertrag_art: vertrag_art.unwrap_or(VertragArt::Sonstiges),
             gehalt: einnahme_art == Some(true),
             glaeubiger: jung.glaeubiger.clone(),
@@ -601,6 +677,9 @@ pub fn finden(zeilen: &[Zeile], regeln: &Regeln) -> Vec<Fund> {
             planposten_id,
             gegenkonto_id: None,
             umbuchungen: 0,
+            // Nur, wenn beide Stufen in der Reihe stehen.
+            aenderung: aenderung.filter(|(_, ab)| reihe.iter().any(|z| z.datum < *ab)),
+            doppelt: Vec::new(),
         });
     }
     if regeln.besitz {
@@ -640,6 +719,7 @@ fn besitz_finden(zeilen: &[Zeile], regeln: &Regeln) -> Vec<Fund> {
             naechste: None,
             kategorie_id: z.kategorie_id,
             kategorie_pfad: z.kategorie_pfad.clone(),
+            kennung: z.kennung.clone(),
             vertrag_art: VertragArt::Sonstiges,
             gehalt: false,
             glaeubiger: String::new(),
@@ -648,6 +728,8 @@ fn besitz_finden(zeilen: &[Zeile], regeln: &Regeln) -> Vec<Fund> {
             planposten_id: None,
             gegenkonto_id: None,
             umbuchungen: 0,
+            aenderung: None,
+            doppelt: Vec::new(),
         })
         .collect()
 }
@@ -717,7 +799,7 @@ pub fn umbuchungs_reihen(
             })
             .collect();
         let bezuege: Vec<&Zeile> = zeilen.iter().collect();
-        let (reihe, rhythmus) = reihe(&bezuege, 15);
+        let (reihe, rhythmus) = reihe(&bezuege, 15, None);
         if let Some(r) = rhythmus
             && reihe.len() >= mindestens.max(2)
         {
@@ -774,6 +856,7 @@ pub fn umbuchungen_finden(
             naechste: naechster_termin(letzte, rhythmus),
             kategorie_id: None,
             kategorie_pfad: String::new(),
+            kennung: String::new(),
             vertrag_art: VertragArt::Sonstiges,
             gehalt: false,
             glaeubiger: String::new(),
@@ -782,6 +865,8 @@ pub fn umbuchungen_finden(
             planposten_id: None,
             gegenkonto_id: jung.an,
             umbuchungen: glieder.len(),
+            aenderung: None,
+            doppelt: Vec::new(),
         });
     }
     funde
@@ -942,5 +1027,88 @@ mod tests {
         let f = finden(&ohne, &Regeln::default());
         assert_eq!(f.len(), 1);
         assert_eq!(f[0].art, FundArt::Planposten);
+    }
+
+    // ── Schritt 7 · V: Betragsänderung ──
+
+    fn c(cent: i64) -> Cent {
+        Cent::new(cent)
+    }
+
+    #[test]
+    fn mieterhoehung_ist_eine_aenderung_mit_tag() {
+        let z = [
+            (date!(2026 - 08 - 01), c(112_000)),
+            (date!(2026 - 09 - 01), c(112_000)),
+            (date!(2026 - 10 - 01), c(124_000)),
+            (date!(2026 - 11 - 02), c(124_000)),
+        ];
+        assert_eq!(aenderung(&z), Some((c(112_000), date!(2026 - 10 - 01))));
+        // Erhöhung genau im letzten Monat (Monatswechsel, Wochenende verschiebt den Tag).
+        assert_eq!(
+            aenderung(&z[..3]),
+            Some((c(112_000), date!(2026 - 10 - 01)))
+        );
+        // Ohne Änderung, schwankend oder nur eine Zahlung: keine.
+        assert_eq!(aenderung(&[z[2], z[3]]), None);
+        assert_eq!(aenderung(&z[..1]), None);
+        let schwankend = [
+            (date!(2026 - 09 - 03), c(2_341)),
+            (date!(2026 - 10 - 03), c(2_512)),
+            (date!(2026 - 11 - 03), c(2_280)),
+        ];
+        assert_eq!(aenderung(&schwankend), None);
+        // Nur zwei verschiedene Zahlungen: Änderung oder Schwankung? Nicht zu sagen.
+        assert_eq!(aenderung(&[z[1], z[2]]), None);
+        // Mehr als verdoppelt: kein Preisschritt, sondern etwas anderes.
+        assert_eq!(
+            aenderung(&[
+                (date!(2026 - 09 - 01), c(1_000)),
+                (date!(2026 - 10 - 01), c(1_000)),
+                (date!(2026 - 11 - 01), c(2_500))
+            ]),
+            None
+        );
+        // Lücke (kein Rhythmus) vor der Änderung: nicht vergleichbar.
+        assert_eq!(
+            aenderung(&[
+                (date!(2026 - 05 - 01), c(1_000)),
+                (date!(2026 - 06 - 01), c(1_000)),
+                (date!(2026 - 10 - 01), c(1_100)),
+                (date!(2026 - 11 - 01), c(1_100))
+            ]),
+            None
+        );
+    }
+
+    #[test]
+    fn grosse_mieterhoehung_bleibt_eine_reihe_mit_aenderung() {
+        // 1.000 € → 1.200 € (20 %): ohne Änderungserkennung bräche die Reihe ab.
+        let z: Vec<Zeile> = [
+            ("2026-08-01", -100_000),
+            ("2026-09-01", -100_000),
+            ("2026-10-01", -120_000),
+            ("2026-11-02", -120_000),
+        ]
+        .iter()
+        .enumerate()
+        .map(|(i, (tag, cent))| {
+            let mut x = zeile(
+                i as i64 + 1,
+                crate::datum::lesen(tag).unwrap(),
+                *cent,
+                "Wohnungsbau Muster eG",
+                "Miete",
+            );
+            x.mandat = "M-1".into();
+            x
+        })
+        .collect();
+        let f = finden(&z, &Regeln::default());
+        assert_eq!(f.len(), 1);
+        assert_eq!(f[0].art, FundArt::Vertrag);
+        assert_eq!(f[0].anzahl(), 4);
+        assert_eq!(f[0].aenderung, Some((c(100_000), date!(2026 - 10 - 01))));
+        assert_eq!(f[0].betrag, c(120_000));
     }
 }
