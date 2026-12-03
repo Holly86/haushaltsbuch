@@ -69,7 +69,7 @@ export interface HaushaltAnsicht {
   nur_lesen: boolean;
 }
 
-/** U4: Eine Einstellung an ihrem eigenen Ort (Sicherung, KI, PSD2 …). */
+/** U4: Eine Einstellung an ihrem eigenen Ort (Sicherung, KI, Nebenkosten …). */
 export interface EinstellungAmOrt {
   zeile: EinstellungZeile;
   /** „KI und Automatik“ – wo sie steht. */
@@ -81,7 +81,6 @@ export interface EinstellungAmOrt {
 export type EinstellungOrt =
   | 'haushalt'
   | 'kategorien-und-regeln'
-  | 'bankzugang'
   | 'daten-und-sicherung'
   | 'ki'
   | 'nebenkosten';

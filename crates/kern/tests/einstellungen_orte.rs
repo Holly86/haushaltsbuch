@@ -8,7 +8,7 @@
 
 use kern::einstellungen::orte::{self, Ort};
 use kern::einstellungen::{self, DEFINITIONEN, seite};
-use kern::{Haushalt, bankabruf, ki, nebenkosten, notfall, paperless, psd2};
+use kern::{Haushalt, ki, nebenkosten, notfall, paperless};
 use std::path::PathBuf;
 
 /// (Schlüssel, Befehl, Oberflächen-Datei unter app/src, Merkmal in der Datei, Eingabe oder `None`,
@@ -73,57 +73,6 @@ const WEGE: &[Weg] = &[
         "seiten/KategorienUndRegeln.tsx",
         "einstellung_setzen",
         Some("5"),
-    ),
-    // System › Anbindungen › Bank (V6)
-    (
-        "fints.produktnummer",
-        "bankabruf_produktnummer_setzen",
-        "bankabruf/Produktnummer.tsx",
-        "bankabruf_produktnummer_setzen",
-        Some("ERFUNDEN-0001"),
-    ),
-    (
-        "psd2.adresse",
-        "psd2_einstellung_setzen",
-        "psd2/Psd2Zugang.tsx",
-        "psd2.adresse",
-        Some("https://psd2.beispiel.example"),
-    ),
-    (
-        "psd2.anwendung",
-        "psd2_einstellung_setzen",
-        "psd2/Psd2Zugang.tsx",
-        "psd2.anwendung",
-        Some("erfundene-anwendung"),
-    ),
-    // Ein gültiger Schlüssel wird nur zur Laufzeit erzeugt (tests/psd2.rs), nie im Repository.
-    (
-        "psd2.schluessel",
-        "psd2_einstellung_setzen",
-        "psd2/Psd2Zugang.tsx",
-        "psd2.schluessel",
-        None,
-    ),
-    (
-        "psd2.rueckkehr_adresse",
-        "psd2_einstellung_setzen",
-        "psd2/Psd2Zugang.tsx",
-        "psd2.rueckkehr_adresse",
-        Some("https://rueckkehr.beispiel.example/"),
-    ),
-    (
-        "psd2.gueltigkeit_tage",
-        "psd2_einstellung_setzen",
-        "psd2/Psd2Zugang.tsx",
-        "psd2.gueltigkeit_tage",
-        Some("180"),
-    ),
-    (
-        "psd2.erinnern_tage_vorher",
-        "einstellung_am_ort_eingeben",
-        "psd2/Psd2Zugang.tsx",
-        "psd2.erinnern_tage_vorher",
-        Some("21 Tage"),
     ),
     // KI und Automatik
     (
@@ -356,8 +305,6 @@ fn ausfuehren(h: &Haushalt, schluessel: &str, befehl: &str, eingabe: &str) -> ke
             seite::am_ort_eingeben(h, ort.kennung(), schluessel, eingabe).map(|_| ())
         }
         "notfall_mit_sicherung_setzen" => notfall::mit_sicherung_setzen(h, eingabe == "ja"),
-        "bankabruf_produktnummer_setzen" => bankabruf::produktnummer_setzen(h, eingabe).map(|_| ()),
-        "psd2_einstellung_setzen" => psd2::einstellung_setzen(h, schluessel, eingabe),
         "ki_einstellung_setzen" => {
             // Das Monatsbudget gibt die Oberfläche in Euro ein („ki.monatsbudget“).
             let als = if schluessel == "ki.monatsbudget_cent" {
@@ -514,22 +461,22 @@ fn an_ihrem_ort_nur_dort_ohne_geheimnisse_und_mit_den_pruefungen_des_orts() {
         "{falsch}"
     );
 
-    // PSD2: 0 bis 60 Tage, der Standard gilt wieder als Standard.
+    // Nebenkosten: 0 bis 1000 Tage (Prüfung des Orts), der Standard gilt wieder als Standard.
     assert!(
-        seite::am_ort_eingeben(&h, "bankzugang", "psd2.erinnern_tage_vorher", "61")
+        seite::am_ort_eingeben(&h, "nebenkosten", "nebenkosten.vorlauf_tage", "1001")
             .unwrap_err()
             .to_string()
-            .contains("0 bis 60")
+            .contains("0 bis 1000")
     );
-    seite::am_ort_eingeben(&h, "bankzugang", "psd2.erinnern_tage_vorher", "0").unwrap();
+    seite::am_ort_eingeben(&h, "nebenkosten", "nebenkosten.vorlauf_tage", "0").unwrap();
     assert_eq!(
-        einstellungen::lesen(&h, "psd2.erinnern_tage_vorher").unwrap(),
+        einstellungen::lesen(&h, "nebenkosten.vorlauf_tage").unwrap(),
         "0"
     );
-    seite::am_ort_eingeben(&h, "bankzugang", "psd2.erinnern_tage_vorher", "14 Tage").unwrap();
-    let z = seite::am_ort(&h, "bankzugang", "psd2.erinnern_tage_vorher").unwrap();
+    seite::am_ort_eingeben(&h, "nebenkosten", "nebenkosten.vorlauf_tage", "30 Tage").unwrap();
+    let z = seite::am_ort(&h, "nebenkosten", "nebenkosten.vorlauf_tage").unwrap();
     assert!(!z.zeile.geaendert);
-    assert_eq!(z.zeile.wert_text, "14 Tage");
+    assert_eq!(z.zeile.wert_text, "30 Tage");
 }
 
 #[test]

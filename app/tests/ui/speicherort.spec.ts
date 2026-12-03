@@ -126,7 +126,7 @@ test.describe('vorläufig', () => {
     await expect(liste).toContainText('Girokonto Lena');
     await expect(liste).toContainText('vorläufig · Nachweis bis 31.10.');
     await expect(liste).toContainText(GRUND_LENA);
-    await expect(liste).not.toContainText('Bankabruf');
+    await expect(liste).not.toContainText('Abruf');
     await expect(page).toHaveScreenshot('vorlaeufig-liste.png');
     await liste.getByRole('button', { name: 'Konto ansehen →' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Konten' })).toBeVisible();

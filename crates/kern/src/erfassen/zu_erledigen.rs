@@ -11,7 +11,7 @@ use std::collections::HashSet;
 /// So viele Aufgaben stehen sofort auf dem Start; der Rest hinter „Alle n zeigen“.
 pub const SOFORT_SICHTBAR: usize = 6;
 
-/// Konto mit Abruf, Auszug oder Import hat zu lange keinen Kontoauszug als Nachweis.
+/// Konto mit Auszug oder Import hat zu lange keinen Kontoauszug als Nachweis.
 pub const ART_AUSZUG_FEHLT: &str = "erfassen.auszug_fehlt";
 /// Konto mit Zugang Auszug oder Import hat keine IBAN – der Eingang findet es dann schlecht.
 pub const ART_IBAN_FEHLT: &str = "erfassen.iban_fehlt";
@@ -91,7 +91,6 @@ pub fn aufgaben_aktualisieren(h: &Haushalt, heute: Tag) -> Ergebnis<()> {
     crate::steuermappe::aufgaben_aktualisieren(h, heute)?;
     crate::paperless::aufgaben_aktualisieren(h, heute)?;
     crate::ordner::aufgaben_aktualisieren(h, heute)?;
-    crate::psd2::aufgaben_aktualisieren(h, heute)?;
     crate::nebenkosten::aufgaben_aktualisieren(h, heute)?;
     crate::betrieb::aufgaben_aktualisieren(h, heute)?; // ruft auch die Übergabe
     crate::betrieb::ki_uebernehmen(h)?; // KI-Vorschläge (Forderung, Betriebsausgabe) übernehmen
@@ -130,7 +129,7 @@ fn auszug_fehlt(h: &Haushalt, heute: Tag) -> Ergebnis<HashSet<String>> {
     let mut stmt = h.conn.prepare(
         "SELECT k.id, k.name, k.anfangsdatum, (SELECT MAX(bis) FROM nachweis n WHERE n.konto_id = k.id)
          FROM konto k
-         WHERE k.aktiv = 1 AND k.zugang IN ('auszug', 'import', 'fints', 'psd2')
+         WHERE k.aktiv = 1 AND k.zugang IN ('auszug', 'import')
          ORDER BY k.sortierung, k.id",
     )?;
     let konten: Vec<(i64, String, String, Option<String>)> = stmt
@@ -276,11 +275,9 @@ fn etikett(a: &Aufgabe) -> (&'static str, &'static str) {
         "steuermappe.person" => ("Steuerbeleg", "info"),
         "steuermappe.zahlung" => ("Zahlung", "info"),
         "steuermappe.jahr" => ("Steuermappe", "neutral"),
-        "bankabruf.saldo" => ("Kontostand", "neutral"),
         "paperless.nicht_erreichbar" => ("Paperless", "neutral"),
         "ordner.nicht_erreichbar" => ("Ordner", "neutral"),
         "energie.foto" => ("Zählerfoto", "info"),
-        "psd2.zustimmung_ablauf" => ("Bankzugang", "neutral"),
         "nebenkosten.einwand" => ("Einwand", "neutral"),
         "betrieb.forderung_ueberfaellig" => ("Forderung", "neutral"),
         "betrieb.steuer_faellig" => ("Steuer", "neutral"),
@@ -314,12 +311,6 @@ fn sprung(a: &Aufgabe) -> Option<Sprung> {
         ("paperless.nicht_erreichbar", _) => {
             Some(ziel("Zu Paperless", "ki", Some("paperless"), None))
         }
-        ("psd2.zustimmung_ablauf", Some(b)) => Some(ziel(
-            "Bankzugang ansehen",
-            "einstellungen",
-            Some("konten-und-banken"),
-            Some(b.id),
-        )),
         (ART_IBAN_FEHLT, Some(b)) => Some(ziel(
             "IBAN eintragen",
             "einstellungen",

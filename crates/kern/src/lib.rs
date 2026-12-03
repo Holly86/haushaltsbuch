@@ -40,11 +40,9 @@ pub mod vertraege; // P3
 pub mod waechter; // P3
 
 // Schritt 3 (docs/PLAN-SCHRITT-3.md). Jedes Paket ändert nur seine Module.
-pub mod bankabruf; // S3
 pub mod betrieb; // S2
 pub mod nebenkosten; // S5
 pub mod paperless; // S4
-pub mod psd2; // S4
 pub mod steuermappe; // S1
 pub mod steuern; // AP0: steuerliche Zuordnung (gemeinsam)
 pub mod uebergabe; // S2

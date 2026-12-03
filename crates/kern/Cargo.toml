@@ -22,13 +22,8 @@ thiserror = "2.0.21"
 time = { version = "0.3.55", features = ["macros", "serde", "formatting", "parsing", "local-offset"] }
 ureq = { version = "3.5.2", default-features = false, features = ["rustls"] }
 zip = { version = "9.9.0", default-features = false, features = ["aes-crypto", "deflate"] }
-# S3 Bankabruf: PIN und TAN nach Gebrauch im Speicher überschreiben (ohnehin über rustls im Baum).
-zeroize = "1.8"
 
 [dev-dependencies]
-# Nur für die Tests von S4 (PSD2): erzeugt zur Laufzeit einen RSA-Schlüssel, damit kein
-# Schlüssel im Repository liegen muss. Ohnehin vorhanden (SQLCipher bringt OpenSSL mit).
-openssl-sys = "0.9.118"
 tempfile = "3.27.0"
 
 [target."cfg(windows)".dependencies]

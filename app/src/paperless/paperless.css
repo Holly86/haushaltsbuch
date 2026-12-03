@@ -1,4 +1,4 @@
-/* S4 · Paperless-ngx und PSD2. Nur Klassen dieser Teile; alles Allgemeine steht in stil/oberflaeche.css. */
+/* S4 · Paperless-ngx. Nur Klassen dieser Teile; alles Allgemeine steht in stil/oberflaeche.css. */
 
 .pl-felder {
   display: flex;
@@ -133,92 +133,4 @@
 
 .pl-eingang__meldung {
   flex: 1 1 100%;
-}
-
-/* Abschnitt PSD2 im Seitenpanel eines Kontos */
-.psd2 {
-  border-top: 1px solid var(--rand-innen);
-  padding: 14px 18px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.psd2__kopf {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.psd2__kopf h3 {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-leise);
-}
-
-.psd2__schalter {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.45;
-  cursor: pointer;
-}
-
-.psd2__schalter input {
-  margin-top: 3px;
-  accent-color: var(--text);
-}
-
-.psd2__text {
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.psd2__adresse {
-  font-family: var(--schrift-fest);
-  font-size: 12px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-  background: var(--flaeche-leise);
-  border-radius: 8px;
-  padding: 8px 10px;
-  user-select: all;
-}
-
-.psd2__saldo {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 12px;
-  font-size: 13px;
-}
-
-.psd2__saldo .zahl {
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.psd2__schluessel {
-  height: auto;
-  min-height: 84px;
-  padding: 8px 10px;
-  font-family: var(--schrift-fest);
-  font-size: 12px;
-  line-height: 1.4;
-  resize: vertical;
-}
-
-.psd2 details > summary {
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.psd2 details[open] > summary {
-  margin-bottom: 12px;
 }

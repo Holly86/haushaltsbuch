@@ -72,7 +72,7 @@ fn auswahl_einstellungen_haben_klartext() {
 #[test]
 fn setzen_prueft_nach_art_und_bestehende_aufrufer_bleiben_gueltig() {
     let (_d, h) = leer();
-    // Werte, wie sie andere Bereiche schreiben (KI, Paperless, Bankabruf, Sicherung, Tests).
+    // Werte, wie sie andere Bereiche schreiben (KI, Paperless, Ordner, Sicherung, Tests).
     for (s, w) in [
         ("rechnen.mindestreserve_cent", "50000"),
         ("plan.untergrenze_je_konto_cent", "0"),
@@ -83,13 +83,13 @@ fn setzen_prueft_nach_art_und_bestehende_aufrufer_bleiben_gueltig() {
         ("paperless.melden_nach_tagen", "3"),
         ("sicherung.automatisch", "aus"),
         ("sicherung.ziel", "/irgendwo/sicherung"),
-        ("fints.ueberlappung_tage", "0"),
+        ("import.abgleich_tage", "0"),
         ("energie.abweichung_prozent", "90"),
         ("nebenkosten.abweichung_prozent", "150"),
         ("aufgaben.auszug_fehlt_nach_tagen", "28"),
         ("steuermappe.erinnern_ab_monat", "3"),
         (
-            "psd2.schluessel",
+            "ki.schluessel",
             "-----BEGIN ERFUNDEN-----\nAAAA\n-----END ERFUNDEN-----",
         ),
     ] {
@@ -152,7 +152,6 @@ fn jede_einstellung_hat_genau_einen_ort() {
             "Verträge und Wächter",
             "Besitz und Energie",
             "Steuern und Betriebe",
-            "Bankabruf",
             "Eingang und Kontoauszüge",
         ]
     );
@@ -163,13 +162,11 @@ fn jede_einstellung_hat_genau_einen_ort() {
         [
             "System › Haushalt",
             "System › Kategorien und Regeln",
-            "System › Konten und Banken › Bankzugang im Konto",
             "System › Daten und Sicherung",
             "System › KI und Automatik",
             "System › Anbindungen › KI",
             "System › Anbindungen › Paperless",
             "System › Anbindungen › Ordner",
-            "System › Anbindungen › Bank",
             "Besitz › Nebenkosten",
         ]
     );
@@ -220,22 +217,25 @@ fn berechnung_im_beispiel_klartext_und_geaendert() {
     assert_eq!(auszug.standard_text, "35 Tage");
     assert!(auszug.geaendert);
 
-    let tan = finde("fints.tan_warten_minuten");
-    assert_eq!(tan.wert_text, "10 Minuten");
-    assert!(tan.geaendert);
+    let steuermappe = finde("steuermappe.erinnern_ab_monat");
+    assert_eq!(steuermappe.wert_text, "Februar");
+    assert_eq!(steuermappe.standard_text, "Januar");
+    assert!(steuermappe.geaendert);
 
     assert_eq!(finde("rechnen.gehaelter_prozent").wert_text, "90 %");
-    assert_eq!(finde("steuermappe.erinnern_ab_monat").wert_text, "Januar");
     // Hinweise sprechen von Euro, nicht von Cent.
     assert!(
         !finde("steuermappe.spende_kontoauszug_bis_cent")
             .hinweis
             .contains("Cent")
     );
+    let plan = a.gruppen.iter().find(|g| g.kennung == "plan").unwrap();
+    assert_eq!(plan.geaendert_text, "");
     let steuern = a.gruppen.iter().find(|g| g.kennung == "steuern").unwrap();
-    assert_eq!(steuern.geaendert_text, "");
-    let bank = a.gruppen.iter().find(|g| g.kennung == "bankabruf").unwrap();
-    assert_eq!(bank.geaendert_text, "1 von 4 geändert");
+    assert_eq!(
+        steuern.geaendert_text,
+        format!("1 von {} geändert", steuern.eintraege.len())
+    );
 }
 
 #[test]
@@ -279,15 +279,15 @@ fn eingeben_prueft_im_kern_mit_verstaendlichen_saetzen() {
     );
     // Was woanders steht, wird hier nicht eingegeben.
     assert!(seite::eingeben(&h, "paperless.adresse", "http://x").is_err());
-    assert!(seite::eingeben(&h, "fints.produktnummer", "ERFUNDEN").is_err());
+    assert!(seite::eingeben(&h, "paperless.token", "ERFUNDEN").is_err());
     assert!(seite::standard_wiederherstellen(&h, "ki.schluessel").is_err());
 }
 
 #[test]
 fn geheimnisse_kommen_nie_zurueck() {
     let (_d, h) = beispiel();
-    einstellungen::setzen(&h, "fints.produktnummer", "ERFUNDEN-GEHEIM-1").unwrap();
-    let d = einstellungen::definition("fints.produktnummer").unwrap();
+    einstellungen::setzen(&h, "paperless.token", "ERFUNDEN-GEHEIM-1").unwrap();
+    let d = einstellungen::definition("paperless.token").unwrap();
     assert_eq!(wert::anzeigen(d, "ERFUNDEN-GEHEIM-1"), "eingetragen");
     let json = serde_json::to_string(&seite::berechnung(&h).unwrap()).unwrap()
         + &serde_json::to_string(&haushalt::ansicht(&h).unwrap()).unwrap();

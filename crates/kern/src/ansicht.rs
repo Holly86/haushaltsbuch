@@ -347,7 +347,7 @@ mod tests {
             "{text}"
         );
         assert!(text.contains("beobachteter Ordner"), "{text}");
-        assert!(!text.contains("Bankabruf"), "{text}");
+        assert!(!text.contains("Abruf"), "{text}");
         assert!(text.contains("Abhilfe"), "{text}");
         // Von Hand geführte Konten sind nie vorläufig.
         let tmp2 = tempfile::tempdir().unwrap();

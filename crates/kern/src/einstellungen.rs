@@ -1,5 +1,5 @@
 //! Einstellungen des Haushalts. Jede Einstellung hat einen Standardwert.
-//! Geheimnisse (FinTS-Nummer, Schlüssel) liegen nur in der verschlüsselten Datei
+//! Geheimnisse (Zugänge, Schlüssel) liegen nur in der verschlüsselten Datei
 //! und werden nirgends im Klartext angezeigt oder exportiert.
 
 use crate::datei::{Haushalt, Quelle};
@@ -92,14 +92,6 @@ pub const DEFINITIONEN: &[Definition] = &[
             ("taeglich", "täglich, beim ersten Öffnen nach 03:00"),
             ("aus", "aus"),
         ]),
-    },
-    Definition {
-        schluessel: "fints.produktnummer",
-        titel: "FinTS-Produktregistrierungsnummer",
-        hinweis: "Bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein.",
-        standard: "",
-        geheim: true,
-        art: Art::Text,
     },
     Definition {
         schluessel: "ki.schluessel",
@@ -539,40 +531,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         geheim: false,
         art: Art::Zahl("Tage"),
     },
-    // ── S3 Bankabruf ──
-    Definition {
-        schluessel: "fints.erster_abruf_tage",
-        titel: "Bankabruf: beim ersten Mal zurück bis",
-        hinweis: "So viele Tage reicht der erste Abruf eines Kontos zurück (nie vor das Anfangsdatum des Kontos). Viele Banken geben ohne TAN nur 90 Tage heraus.",
-        standard: "90",
-        geheim: false,
-        art: Art::Zahl("Tage"),
-    },
-    Definition {
-        schluessel: "fints.ueberlappung_tage",
-        titel: "Bankabruf: Überlappung",
-        hinweis: "So viele Tage vor dem Ende des letzten Abrufs beginnt der nächste, damit spät gebuchte Umsätze nicht fehlen. Doppelte erkennt das Programm.",
-        standard: "14",
-        geheim: false,
-        art: Art::Zahl("Tage"),
-    },
-    Definition {
-        schluessel: "fints.tan_warten_minuten",
-        titel: "Bankabruf: auf TAN oder Freigabe warten",
-        hinweis: "Minuten, die eine offene Rückfrage der Bank (TAN oder Freigabe in der App) gültig bleibt. Danach wird der Abruf verworfen und die PIN aus dem Speicher gelöscht.",
-        standard: "5",
-        geheim: false,
-        art: Art::Zahl("Minuten"),
-    },
-    Definition {
-        schluessel: "fints.zeitlimit_sekunden",
-        titel: "Bankabruf: auf Antwort der Bank warten",
-        hinweis: "Sekunden je Nachricht an die Bank, dann gilt sie als nicht erreichbar.",
-        standard: "60",
-        geheim: false,
-        art: Art::Zahl("Sekunden"),
-    },
-    // ── S4 Paperless und PSD2 ──
+    // ── S4 Paperless ──
     Definition {
         schluessel: "paperless.aktiv",
         titel: "Dokumente aus Paperless abholen",
@@ -610,54 +569,6 @@ pub const DEFINITIONEN: &[Definition] = &[
         titel: "Paperless nicht erreichbar: melden nach",
         hinweis: "Tage ohne Verbindung, bis „Zu erledigen“ darauf hinweist. Vorher wird still später nachgeholt.",
         standard: "3",
-        geheim: false,
-        art: Art::Zahl("Tage"),
-    },
-    Definition {
-        schluessel: "psd2.adresse",
-        titel: "PSD2-Dienst: Adresse",
-        hinweis: "Adresse der Schnittstelle des Dienstes, bei dem Sie selbst eine Anwendung registriert haben (Enable Banking).",
-        standard: "https://api.enablebanking.com",
-        geheim: false,
-        art: Art::Text,
-    },
-    Definition {
-        schluessel: "psd2.anwendung",
-        titel: "PSD2-Dienst: Kennung der Anwendung",
-        hinweis: "Die Kennung Ihrer eigenen, beim Dienst registrierten Anwendung.",
-        standard: "",
-        geheim: true,
-        art: Art::Text,
-    },
-    Definition {
-        schluessel: "psd2.schluessel",
-        titel: "PSD2-Dienst: privater Schlüssel",
-        hinweis: "Inhalt der Schlüsseldatei (.pem) Ihrer Anwendung. Liegt nur verschlüsselt in Ihrer Haushaltsdatei.",
-        standard: "",
-        geheim: true,
-        art: Art::Text,
-    },
-    Definition {
-        schluessel: "psd2.rueckkehr_adresse",
-        titel: "PSD2-Dienst: Rückkehr-Adresse",
-        hinweis: "Die Adresse, die Sie beim Dienst für Ihre Anwendung hinterlegt haben. Nach der Zustimmung bei der Bank steht dort der Code in der Adresszeile.",
-        standard: "",
-        geheim: false,
-        art: Art::Text,
-    },
-    Definition {
-        schluessel: "psd2.gueltigkeit_tage",
-        titel: "PSD2: Zustimmung erbitten für",
-        hinweis: "Tage, für die die Zustimmung bei der Bank erbeten wird (üblich 90, manche Banken erlauben 180).",
-        standard: "90",
-        geheim: false,
-        art: Art::Zahl("Tage"),
-    },
-    Definition {
-        schluessel: "psd2.erinnern_tage_vorher",
-        titel: "PSD2: erinnern vor Ablauf",
-        hinweis: "So viele Tage vor Ablauf der Zustimmung erinnert „Zu erledigen“ an die Erneuerung.",
-        standard: "14",
         geheim: false,
         art: Art::Zahl("Tage"),
     },
@@ -927,14 +838,14 @@ mod tests {
         zuruecksetzen(&h, "rechnen.gehaelter_prozent").unwrap();
         assert_eq!(lesen(&h, "rechnen.gehaelter_prozent").unwrap(), "90");
 
-        setzen(&h, "fints.produktnummer", "ERFUNDEN-1234").unwrap();
-        assert_eq!(lesen(&h, "fints.produktnummer").unwrap(), "ERFUNDEN-1234");
+        setzen(&h, "paperless.token", "ERFUNDEN-1234").unwrap();
+        assert_eq!(lesen(&h, "paperless.token").unwrap(), "ERFUNDEN-1234");
         let liste = uebersicht(&h).unwrap();
-        let fints = liste
+        let token = liste
             .iter()
-            .find(|e| e.schluessel == "fints.produktnummer")
+            .find(|e| e.schluessel == "paperless.token")
             .unwrap();
-        assert_eq!(fints.wert, "eingetragen");
+        assert_eq!(token.wert, "eingetragen");
         let protokoll: String = h
             .conn
             .query_row("SELECT group_concat(inhalt, '|') FROM protokoll", [], |r| {

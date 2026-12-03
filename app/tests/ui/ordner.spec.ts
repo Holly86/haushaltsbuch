@@ -41,7 +41,7 @@ async function oeffneEingang(page: Page, angaben = '&ordner=ein') {
   if (angaben.includes('ordner=ein')) await page.locator('[data-ordner-zeile]').waitFor();
 }
 
-/** V3: Bankabruf, Paperless und Ordner stehen im Eingang im Abschnitt „Quellen“ – aufklappen. */
+/** V3: Paperless und Ordner stehen im Eingang im Abschnitt „Quellen“ – aufklappen. */
 async function quellenOeffnen(page: Page) {
   const knopf = page.locator('[data-quellen] .abschnitt__knopf');
   await knopf.waitFor();

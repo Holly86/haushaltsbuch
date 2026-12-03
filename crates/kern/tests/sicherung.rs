@@ -47,7 +47,7 @@ fn sichern_pruefen_wiederherstellen() {
 fn archiv_ist_verschluesselt_und_mit_passphrase_lesbar() {
     let pc = tempfile::tempdir().unwrap();
     let h = beispiel::anlegen(&pc.path().join("haushalt.hhb")).unwrap();
-    kern::einstellungen::setzen(&h, "fints.produktnummer", "ERFUNDEN-GEHEIM").unwrap();
+    kern::einstellungen::setzen(&h, "paperless.token", "ERFUNDEN-GEHEIM").unwrap();
     let zip = sicherung::erstellen(&h, beispiel::PASSPHRASE, pc.path()).unwrap();
 
     let roh = std::fs::read(&zip).unwrap();

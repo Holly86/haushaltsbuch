@@ -12,9 +12,6 @@ import type { KontenVerwaltung, KontoEingabe } from '../vertrag/aufgaben';
 import './aufgaben.css';
 import { Rueckfrage } from './Rueckfrage';
 
-/** Zugänge, deren Abruf im Konto selbst eingerichtet wird. */
-const MIT_EINRICHTUNG = new Set(['fints', 'psd2']);
-
 interface Teile {
   /** Die Felder (mit Fehler und Rückfrage). */
   formular: ReactNode;
@@ -175,9 +172,6 @@ export function KontoFormular({
           data-hinweis={zugang?.folgt ? 'abruf-folgt' : undefined}
         >
           {zugang?.erklaerung}
-          {id === null && MIT_EINRICHTUNG.has(werte.zugang) && (
-            <> Eingerichtet wird der Abruf nach dem Anlegen im Konto selbst.</>
-          )}
         </span>
       </label>
       <div className="formular__reihe">

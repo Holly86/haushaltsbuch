@@ -37,7 +37,6 @@ mod ki;
 mod plan;
 mod vertraege;
 // Schritt 3
-mod bankabruf;
 mod betrieb;
 mod nebenkosten;
 mod paperless;
@@ -852,7 +851,7 @@ fn fuellen(h: &Haushalt) -> Ergebnis<()> {
             "Sparkasse",
             KontoArt::Giro,
             "gemeinsam",
-            Zugang::Fints,
+            Zugang::Auszug,
             165520,
         ),
         (
@@ -860,7 +859,7 @@ fn fuellen(h: &Haushalt) -> Ergebnis<()> {
             "DKB",
             KontoArt::Giro,
             "Tom",
-            Zugang::Fints,
+            Zugang::Import,
             48895,
         ),
         (
@@ -868,7 +867,7 @@ fn fuellen(h: &Haushalt) -> Ergebnis<()> {
             "Commerzbank",
             KontoArt::Giro,
             "Lena",
-            Zugang::Fints,
+            Zugang::Auszug,
             90240,
         ),
         (
@@ -876,7 +875,7 @@ fn fuellen(h: &Haushalt) -> Ergebnis<()> {
             "Openbank",
             KontoArt::Tagesgeld,
             "gemeinsam",
-            Zugang::Psd2,
+            Zugang::Auszug,
             376500,
         ),
         (
@@ -973,7 +972,6 @@ fn fuellen(h: &Haushalt) -> Ergebnis<()> {
     ki::ergaenzen(h)?;
     steuermappe::ergaenzen(h)?; // S1
     betrieb::ergaenzen(h)?; // S2
-    bankabruf::ergaenzen(h)?; // S3
     paperless::ergaenzen(h)?; // S4
     nebenkosten::ergaenzen(h)?; // S5
     einstellungen::ergaenzen(h)?; // T1

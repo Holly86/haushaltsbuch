@@ -1,16 +1,14 @@
 // AP4 · System › Konten und Banken (docs/PLAN-SCHRITT-1.md).
 // Liste aller Konten (aufgelöste abgesetzt), Anlegen und Ändern im Dialog, die Liste bleibt dahinter stehen.
 // Schritt 6 (R1): Nach dem Speichern schließt der Dialog, eine Meldung sagt, was geschah („Ansehen →“
-// öffnet ein neues Konto). Bankzugang, PSD2 und Verwalten sind aufklappbare Abschnitte; Bankzugang
-// und PSD2 erscheinen nur zum gewählten Zugang. Fehler bleiben im Dialog stehen.
+// öffnet ein neues Konto). „Verwalten“ ist ein aufklappbarer Abschnitt. Fehler bleiben im Dialog stehen.
+// Schritt 6: Der Abruf bei der Bank (direkt und über einen Dienst) ist ausgebaut – Umsätze kommen über Kontoauszüge und Exporte.
 import { useCallback, useEffect, useState } from 'react';
 import { aufrufen, fehlertext } from '../api';
 import { datenGeaendert, useAnsicht } from '../ansicht';
 import '../aufgaben/aufgaben.css';
 import { KontoFormular } from '../aufgaben/KontoFormular';
 import { Rueckfrage } from '../aufgaben/Rueckfrage';
-import { Bankzugang } from '../bankabruf/Bankzugang';
-import { Psd2Zugang } from '../psd2/Psd2Zugang';
 import { Abschnitt } from '../teile/Abschnitt';
 import { melden } from '../teile/Meldungen';
 import { Seitenpanel } from '../teile/Seitenpanel';
@@ -177,8 +175,8 @@ export function KontenUndBanken() {
               </div>
             </div>
             <p className="tabelle__fuss kontoliste__fuss">
-              Umsätze kommen über Kontoauszüge und Exporte im Eingang oder – wenn im Konto eingerichtet – direkt per
-              FinTS oder PSD2-Dienst. Das Programm liest nur – Zahlungen löst es nie aus.
+              Umsätze kommen über Kontoauszüge und Exporte (CSV, camt, Excel) im Eingang, über den beobachteten Ordner
+              oder von Hand. Das Programm liest nur – Zahlungen löst es nie aus.
             </p>
           </section>
 
@@ -190,7 +188,7 @@ export function KontenUndBanken() {
               start={daten.neu}
               onZurueck={schliessen}
               onGespeichert={(text, id) => {
-                // Schließen und melden; „Ansehen →“ öffnet das neue Konto (z. B. für den Bankzugang).
+                // Schließen und melden; „Ansehen →“ öffnet das neue Konto.
                 schliessen();
                 melden(text, 'gut', id === null ? undefined : { text: 'Ansehen →', tun: () => setGewaehlt(id) });
               }}
@@ -213,13 +211,10 @@ export function KontenUndBanken() {
                 schliessen();
                 melden(text);
               }}
-              rahmen={({ formular, knoepfe, werte }) => (
+              rahmen={({ formular, knoepfe }) => (
                 <Seitenpanel titel={`${konto.name} ändern`} onSchliessen={schliessen} fuss={knoepfe}>
                   <div className="konto-panel__inhalt">{formular}</div>
-                  {/* Nur der Abruf, der zum gewählten Zugang passt (ein eingerichteter bleibt sichtbar). */}
                   <div className="konto-panel__abschnitte">
-                    <Bankzugang kontoId={konto.id} gewaehlt={werte.zugang === 'fints'} />
-                    <Psd2Zugang kontoId={konto.id} gewaehlt={werte.zugang === 'psd2'} />
                     <Abschnitt
                       titel="Verwalten"
                       flach

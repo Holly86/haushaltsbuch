@@ -33,8 +33,6 @@ impl KontoArt {
 /// Wie die Daten eines Kontos hereinkommen.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Zugang {
-    Fints,
-    Psd2,
     Import,
     Auszug,
     VonHand,
@@ -43,8 +41,6 @@ pub enum Zugang {
 impl Zugang {
     pub fn als_text(self) -> &'static str {
         match self {
-            Zugang::Fints => "fints",
-            Zugang::Psd2 => "psd2",
             Zugang::Import => "import",
             Zugang::Auszug => "auszug",
             Zugang::VonHand => "von_hand",
@@ -53,8 +49,6 @@ impl Zugang {
 
     pub fn anzeige(text: &str) -> &'static str {
         match text {
-            "fints" => "FinTS direkt",
-            "psd2" => "PSD2-Dienst",
             "import" => "Import aus App (CSV)",
             "auszug" => "nur Kontoauszüge",
             _ => "von Hand",

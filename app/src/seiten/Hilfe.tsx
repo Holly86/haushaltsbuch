@@ -61,7 +61,7 @@ const THEMEN: Thema[] = [
   {
     kennung: 'daten',
     titel: 'Daten und Sicherheit',
-    kurz: 'Wo die Daten liegen, Sicherung, KI, Bank',
+    kurz: 'Wo die Daten liegen, woher sie kommen, Sicherung, KI',
     fragen: [
       {
         frage: 'Wo liegen meine Daten?',
@@ -71,6 +71,12 @@ const THEMEN: Thema[] = [
           text: 'Zu Daten und Sicherung →',
           sprung: { seite: 'einstellungen', reiter: 'daten-und-sicherung', id: null },
         },
+      },
+      {
+        frage: 'Wie kommen Umsätze ins Programm?',
+        antwort:
+          'Über Kontoauszüge (PDF) und Exporte aus Bank oder Finanz-App (CSV, camt, Excel – z. B. aus Finanzguru oder finanzblick) im Eingang, über den beobachteten Ordner, Paperless oder von Hand über „+ Neu“. Einen direkten Abruf bei der Bank gibt es bewusst nicht. Den Stand eines Kontos belegt der Kontoauszug.',
+        ziel: { text: 'Zum Eingang →', sprung: { seite: 'eingang', reiter: null, id: null } },
       },
       {
         frage: 'Wie sichere ich den Haushalt?',
@@ -89,9 +95,9 @@ const THEMEN: Thema[] = [
         ziel: { text: 'Zu KI und Automatik →', sprung: { seite: 'ki', reiter: 'automatik-und-datenschutz', id: null } },
       },
       {
-        frage: 'Wo trage ich Zugänge ein (KI, Paperless, Bank)?',
+        frage: 'Wo trage ich Zugänge ein (KI, Paperless, Ordner)?',
         antwort:
-          'Unter System › Anbindungen. Schlüssel, Token und Produktnummer liegen nur verschlüsselt in Ihrer Haushaltsdatei und werden nirgends angezeigt. Der Bankzugang je Konto steht im Konto unter System › Konten und Banken.',
+          'Unter System › Anbindungen. Schlüssel und Token liegen nur verschlüsselt in Ihrer Haushaltsdatei und werden nirgends angezeigt.',
         ziel: { text: 'Zu Anbindungen →', sprung: { seite: 'ki', reiter: 'anbindungen', id: null } },
       },
     ],

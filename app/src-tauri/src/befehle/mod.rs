@@ -28,7 +28,6 @@ pub mod schreiben; // AP0
 pub mod vertraege; // P3
 
 // Schritt 3 (docs/PLAN-SCHRITT-3.md)
-pub mod bankabruf; // S3
 pub mod betrieb; // S2
 pub mod nebenkosten; // S5
 pub mod paperless; // S4

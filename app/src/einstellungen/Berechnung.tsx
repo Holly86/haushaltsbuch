@@ -260,7 +260,7 @@ export function EinstellungDialog({ zeile, nurLesen, ort, nachher, onSchliessen 
 }
 
 /**
- * Eingebettete Fassung (z. B. im Konto-Dialog unter PSD2): klappt unter der Zeile auf, „Speichern“
+ * Eingebettete Fassung (z. B. in einem Dialog mit eigenem Hauptknopf): klappt unter der Zeile auf, „Speichern“
  * ist dort umrandet, weil der Dialog darum seinen eigenen Hauptknopf hat.
  */
 export function EinstellungPanel({ zeile, nurLesen, ort, nachher }: Bearbeiten) {

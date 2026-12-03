@@ -1,15 +1,15 @@
 // System › KI und Automatik und System › Anbindungen (V6). Zwei Teile einer Seite:
 // - „Automatik und Datenschutz“ (Seitenleiste: KI und Automatik): Schwellen, Schwärzen, Vorbereiten,
 //   automatische Schritte, Protokoll – je als aufklappbarer Abschnitt.
-// - „Anbindungen“: KI, Paperless, Ordner, Bank – je als aufklappbarer Abschnitt, Ändern im Dialog.
-// Alte Adressen (…&reiter=protokoll, anbindung-und-kosten, paperless, ordner, bank) führen über
-// `WEITERLEITUNGEN` (bereiche.ts) zum Teil und klappen den passenden Abschnitt auf.
+// - „Anbindungen“: KI, Paperless, Ordner – je als aufklappbarer Abschnitt, Ändern im Dialog.
+// Alte Adressen (…&reiter=protokoll, anbindung-und-kosten, paperless, ordner) führen über
+// `WEITERLEITUNGEN` (bereiche.ts) zum Teil und klappen den passenden Abschnitt auf; `bank` (seit
+// Schritt 6 ausgebaut) öffnet die Anbindungen wie ohne Ziel.
 // Die Seite zeigt nur an: Jede Zahl und jeder Satz kommt fertig aus dem Kern (kern::ki::ansicht).
 import { useEffect, useState } from 'react';
 import { aufrufen, fehlertext } from '../api';
 import { useAnsicht } from '../ansicht';
 import { reiterAusAdresse } from '../bereiche';
-import { BankAnbindung } from '../bankabruf/Produktnummer';
 import '../einstellungen/einstellungen.css';
 import { Anbindung } from '../ki/Anbindung';
 import { Automatik } from '../ki/Automatik';
@@ -99,7 +99,7 @@ function KiUndAutomatik({ ziel }: { ziel: string | null }) {
 function Anbindungen({ ziel }: { ziel: string | null }) {
   const { teil, fehler } = useKi();
   // Ohne Ziel aus der Adresse ist die KI offen (sonst wie zuletzt gemerkt); mit Ziel genau dieses.
-  const mitZiel = ziel === 'paperless' || ziel === 'ordner' || ziel === 'bank';
+  const mitZiel = ziel === 'paperless' || ziel === 'ordner';
   const kiOffen = !mitZiel;
   // Sprung zu einem Abschnitt weiter unten: dorthin rollen, sobald er gezeichnet ist (einmal).
   const geladen = teil !== null;
@@ -138,7 +138,6 @@ function Anbindungen({ ziel }: { ziel: string | null }) {
       </Abschnitt>
       <PaperlessEinstellungen offen={ziel === 'paperless'} />
       <OrdnerEinstellungen offen={ziel === 'ordner'} />
-      <BankAnbindung offen={ziel === 'bank'} />
     </div>
   );
 }

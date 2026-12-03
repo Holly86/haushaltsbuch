@@ -581,17 +581,13 @@
   gap: 14px;
 }
 
-/* Bankzugang, PSD2 und Verwalten als aufklappbare Abschnitte unter den Feldern. */
+/* Verwalten als aufklappbarer Abschnitt unter den Feldern. */
 .konto-panel__abschnitte > .abschnitt {
   border-top: 1px solid var(--rand-innen);
 }
 
 .konto-panel__abschnitte > .abschnitt:last-child.abschnitt--auf {
   padding-bottom: 4px;
-}
-
-.konto-panel__abschnitte .psd2 {
-  border-top: 0;
 }
 
 .konto-panel__verwalten {

@@ -164,51 +164,6 @@
   font-size: 12px;
 }
 
-/* Bank: Hinweis und Konten unter der Kopfzeile, eingerückt wie die Zeilen. */
-.quelle-bank .ba-karte__hinweis {
-  padding: 0 16px 10px calc(16px + 76px + 12px);
-}
-
-.quelle-bank .ba-konten {
-  padding-left: calc(76px + 12px);
-}
-
-.quelle-bank .ba-konto {
-  padding: 8px 16px;
-}
-
-.quelle-bank .ba-konto__knoepfe {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-
-.quellen > .ba-karte__ergebnis:empty {
-  display: none;
-}
-
-.ba-ergebnis {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.ba-ergebnis .hinweis {
-  margin: 0;
-  padding: 8px 12px;
-}
-
-@media (max-width: 700px) {
-  .quelle-bank .ba-karte__hinweis {
-    padding-left: 16px;
-  }
-
-  .quelle-bank .ba-konten {
-    padding-left: 0;
-  }
-}
-
 /* Dokumente: eine Zeile je Dokument, Ergebnis und Rückfrage darunter. */
 .dokumente {
   list-style: none;

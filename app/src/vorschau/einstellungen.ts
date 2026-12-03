@@ -30,7 +30,6 @@ async function ortStand(ort: string, schluessel: string, aendern = false) {
 /** Nachgespielt: die eigenen Prüfungen der Orte (im Kern z. B. ki::einstellung_setzen). */
 const GRENZEN: Record<string, [number, number, string]> = {
   'ki.zeitlimit_sekunden': [5, 600, 'Wartezeit in Sekunden: bitte eine ganze Zahl von 5 bis 600 eingeben.'],
-  'psd2.erinnern_tage_vorher': [0, 60, 'Tage vor Ablauf: Bitte eine ganze Zahl von 0 bis 60 eingeben.'],
 };
 
 async function stand(aendern = false) {

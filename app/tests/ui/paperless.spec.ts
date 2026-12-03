@@ -1,12 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 import { oeffne, oeffneSeite } from './hilfen';
 
-// S4 · Paperless-ngx und PSD2. Daten: Beispielhaushalt aus dem Kern (vorschau-daten.json).
-// Im Browser geht nie etwas ins Netz: Paperless und der PSD2-Dienst werden nur nachgespielt.
+// S4 · Paperless-ngx. Daten: Beispielhaushalt aus dem Kern (vorschau-daten.json).
+// Im Browser geht nie etwas ins Netz: Paperless wird nur nachgespielt.
 
 const AUSGEDACHT = 'ausgedachtes-kennzeichen-nur-fuer-den-test';
 
-/** V3: Bankabruf, Paperless und Ordner stehen im Eingang im Abschnitt „Quellen“ – aufklappen. */
+/** V3: Paperless und Ordner stehen im Eingang im Abschnitt „Quellen“ – aufklappen. */
 async function quellenOeffnen(page: Page) {
   const knopf = page.locator('[data-quellen] .abschnitt__knopf');
   await knopf.waitFor();
@@ -33,26 +33,6 @@ async function einschalten(page: Page) {
   await expect(page.locator('[data-paperless-zustand]')).toHaveText('verbunden');
 }
 
-async function oeffneKonto(page: Page, name: string) {
-  await oeffne(page, 'zustand=offen&seite=einstellungen&reiter=konten-und-banken');
-  await kontoWaehlen(page, name);
-}
-
-/**
- * Öffnet ein Konto. R1: Der PSD2-Abschnitt steht nur da, wenn im Konto der Zugang „PSD2-Dienst“
- * gewählt ist (oder PSD2 schon an ist); sonst wird er im Formular gewählt.
- */
-async function kontoWaehlen(page: Page, name: string) {
-  await page.locator('[data-konto-verwaltung]').filter({ hasText: name }).first().click();
-  const panel = page.locator('[data-seitenpanel]');
-  await panel.waitFor();
-  if ((await panel.getByLabel('Zugang').inputValue()) !== 'psd2') {
-    await expect(panel.locator('[data-psd2]')).toHaveCount(0);
-    await panel.getByLabel('Zugang').selectOption('psd2');
-  }
-  await page.locator('[data-psd2]').waitFor();
-}
-
 async function ohneUeberlauf(page: Page, was: string) {
   const masse = await page.evaluate(() => ({
     inhalt: document.documentElement.scrollWidth,
@@ -61,34 +41,7 @@ async function ohneUeberlauf(page: Page, was: string) {
   expect(masse.inhalt, `${was}: kein seitliches Überlaufen`).toBeLessThanOrEqual(masse.fenster);
 }
 
-/** Geht im Abschnitt PSD2 bis „verbunden“ (alles nur nachgespielt). */
-async function psd2Verbinden(page: Page) {
-  const psd2 = page.locator('[data-psd2]');
-  await psd2.getByLabel('Umsätze für dieses Konto über einen PSD2-Dienst abrufen').click(); // gesetzt wird erst nach der Antwort des Kerns – darum click statt check
-  await expect(psd2).toHaveAttribute('data-psd2', 'dienst_fehlt');
-  await psd2.getByLabel('Kennung der Anwendung').fill(AUSGEDACHT);
-  await psd2.getByRole('button', { name: 'Eintragen' }).first().click();
-  await expect(psd2.locator('[data-psd2-anwendung]')).toHaveText('eingetragen');
-  await psd2.getByLabel('Privater Schlüssel der Anwendung').fill(AUSGEDACHT);
-  await psd2.getByRole('button', { name: 'Eintragen' }).nth(1).click();
-  await expect(psd2.locator('[data-psd2-schluessel]')).toHaveText('eingetragen');
-  await psd2.getByLabel('Rückkehr-Adresse').fill('https://localhost/haushaltsbuch');
-  await psd2.getByRole('button', { name: 'Angaben speichern' }).click();
-  await expect(psd2).toHaveAttribute('data-psd2', 'bank_fehlt');
-  await psd2.getByLabel('Bank beim Dienst').fill('Beispielbank');
-  await psd2.getByRole('button', { name: 'Bank speichern' }).click();
-  await expect(psd2).toHaveAttribute('data-psd2', 'zustimmung_fehlt');
-  await psd2.getByRole('button', { name: 'Zustimmung bei der Bank beginnen' }).click();
-  await expect(psd2).toHaveAttribute('data-psd2', 'wartet_auf_code');
-  await expect(psd2.locator('[data-psd2-adresse]')).toContainText('https://bank.beispiel.example/');
-  await psd2
-    .getByLabel('Adresse nach der Zustimmung')
-    .fill('https://localhost/haushaltsbuch?code=erfunden&state=vorschau');
-  await psd2.getByRole('button', { name: 'Eintragen' }).click();
-  await expect(psd2).toHaveAttribute('data-psd2', 'verbunden');
-}
-
-test.describe('Bildvergleich Paperless und PSD2', () => {
+test.describe('Bildvergleich Paperless', () => {
   test('paperless-reiter', async ({ page }) => {
     await oeffnePaperless(page);
     await einschalten(page);
@@ -116,19 +69,6 @@ test.describe('Bildvergleich Paperless und PSD2', () => {
     await page.locator('.dokumente').waitFor();
     await page.mouse.move(700, 895);
     await expect(page).toHaveScreenshot('eingang-paperless.png');
-  });
-
-  test('konto-psd2', async ({ page }) => {
-    await oeffneKonto(page, 'Tagesgeld');
-    await psd2Verbinden(page);
-    await page.mouse.move(400, 895);
-    await expect(page.locator('[data-seitenpanel]')).toHaveScreenshot('konto-psd2.png');
-  });
-
-  test('konto-psd2-aus', async ({ page }) => {
-    await oeffneKonto(page, 'Tagesgeld');
-    await page.mouse.move(400, 895);
-    await expect(page.locator('[data-psd2]')).toHaveScreenshot('konto-psd2-aus.png');
   });
 });
 
@@ -222,50 +162,4 @@ test('Paperless: nur zum Ansehen geöffnet lässt sich nichts ändern', async ({
   await expect(page.getByLabel('Dokumente aus Paperless abholen')).toBeDisabled();
   await expect(page.getByRole('button', { name: /^Ändern Adresse/ })).toBeDisabled();
   await expect(page.getByRole('button', { name: /^(Eintragen|Ändern) Zugang/ })).toBeDisabled();
-});
-
-test('PSD2: Standard ist aus, mit Erklärung zum fremden Dienst', async ({ page }) => {
-  await oeffneKonto(page, 'Girokonto Tom');
-  const psd2 = page.locator('[data-psd2]');
-  await expect(psd2).toHaveAttribute('data-psd2', 'aus');
-  await expect(psd2.locator('[data-psd2-zustand]')).toHaveText('aus');
-  await expect(psd2.getByLabel('Umsätze für dieses Konto über einen PSD2-Dienst abrufen')).not.toBeChecked();
-  await expect(psd2).toContainText('Dafür ist ein fremder Dienst nötig (Enable Banking)');
-  await expect(psd2).toContainText('Zahlungen löst es nie aus');
-  // Ausgeschaltet gibt es nichts einzutragen und nichts abzurufen (nur den Knopf zum Zuklappen).
-  await expect(psd2.locator('.abschnitt__inhalt').getByRole('button')).toHaveCount(0);
-});
-
-test('PSD2: Schritt für Schritt bis zum Abruf, Kennung und Schlüssel bleiben verborgen', async ({ page }) => {
-  await oeffneKonto(page, 'Tagesgeld');
-  await psd2Verbinden(page);
-  const psd2 = page.locator('[data-psd2]');
-  await expect(psd2.locator('[data-psd2-zustand]')).toHaveText('verbunden');
-  await expect(psd2.locator('[data-psd2-gueltig]')).toHaveText('Zustimmung gültig bis 28.02.2027 (noch 90 Tage).');
-  await expect(page.locator('body')).not.toContainText(AUSGEDACHT);
-  // T4: Abgerufen wird nur noch an einem Ort – in der Karte „Umsätze abrufen“ im Eingang
-  // (geprüft in kurse.spec.ts). Im Konto steht die Einrichtung und der Sprung dorthin.
-  await expect(psd2.getByRole('button', { name: 'Jetzt abrufen' })).toHaveCount(0);
-  await expect(psd2.locator('[data-psd2-abruf-ort]')).toContainText('Abgerufen wird im Eingang');
-  await expect(psd2.getByRole('button', { name: 'Zum Abruf im Eingang →' })).toBeVisible();
-
-  // Die Angaben zur Anwendung gelten für alle Konten: Ein zweites Konto fragt nur noch nach der Bank.
-  await page.keyboard.press('Escape');
-  await kontoWaehlen(page, 'Girokonto Lena');
-  const zweites = page.locator('[data-psd2]');
-  await expect(zweites).toHaveAttribute('data-psd2', 'aus');
-  await zweites.getByLabel('Umsätze für dieses Konto über einen PSD2-Dienst abrufen').click(); // gesetzt wird erst nach der Antwort des Kerns – darum click statt check
-  await expect(zweites).toHaveAttribute('data-psd2', 'bank_fehlt');
-
-  // Ausschalten: zurück auf „aus“.
-  await zweites.getByLabel('Umsätze für dieses Konto über einen PSD2-Dienst abrufen').click();
-  await expect(zweites).toHaveAttribute('data-psd2', 'aus');
-});
-
-test('PSD2: schmales Fenster und dunkel ohne seitliches Überlaufen', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'dark' });
-  await page.setViewportSize({ width: 900, height: 900 });
-  await oeffneKonto(page, 'Tagesgeld');
-  await psd2Verbinden(page);
-  await ohneUeberlauf(page, 'Konto-Panel mit PSD2 bei 900 px');
 });

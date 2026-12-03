@@ -135,8 +135,9 @@ export function reiterAusAdresse(): string | null {
  * Weiterleitungen alter Adressen (V6): frühere Teile, die heute Abschnitt eines anderen Teils sind.
  * Kennung in der Adresse → Name des Teils, der sie heute zeigt. Die Seite liest die alte Kennung
  * selbst (`reiterAusAdresse()` beim Öffnen) und klappt den passenden Abschnitt auf.
- * Sprünge aus dem Kern (`?seite=ki&reiter=paperless`, `…&reiter=ordner`, `…&reiter=bank`) landen so
- * am richtigen Ort, ohne dass sich die Kennungen ändern.
+ * Sprünge aus dem Kern (`?seite=ki&reiter=paperless`, `…&reiter=ordner`) landen so am richtigen Ort,
+ * ohne dass sich die Kennungen ändern. `bank` (der Abschnitt ist seit Schritt 6 ausgebaut) führt
+ * weiter zu den Anbindungen, damit alte Lesezeichen nicht ins Leere gehen.
  */
 export const WEITERLEITUNGEN: Record<string, string> = {
   protokoll: 'Automatik und Datenschutz',

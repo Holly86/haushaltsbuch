@@ -350,7 +350,7 @@ test('Konten und Banken: Liste, Ändern im Seitenpanel, Rückfrage beim Anfangss
   const panel = page.locator('[data-seitenpanel]');
   await expect(panel.getByRole('heading', { level: 2 })).toHaveText('Gemeinschaftskonto ändern');
   await expect(panel.getByLabel('Anfangssaldo')).toHaveValue('1.655,20');
-  await expect(panel.locator('[data-hinweis="abruf-folgt"]')).toHaveCount(0); // Abruf gibt es seit Schritt 3
+  await expect(panel.locator('[data-hinweis="abruf-folgt"]')).toHaveCount(0);
   // Die Liste bleibt sichtbar.
   await expect(zeilen.first()).toBeVisible();
 
@@ -384,16 +384,27 @@ test('Konten und Banken: neues Konto anlegen, verschieben, auflösen, löschen',
   const panel = page.locator('[data-seitenpanel]');
   await expect(panel.getByRole('heading', { level: 2 })).toHaveText('Neues Konto');
   await panel.getByLabel('Name').fill('Sparbuch Kinder');
-  await panel.getByLabel('Zugang').selectOption('fints');
-  await expect(panel.locator('[data-hinweis="abruf-folgt"]')).toHaveCount(0); // Abruf gibt es seit Schritt 3
+  // Schritt 6: Zugänge sind Kontoauszüge, Exporte und von Hand – kein direkter Abruf bei der Bank.
+  await expect(panel.getByLabel('Zugang').locator('option')).toHaveText([
+    'nur Kontoauszüge',
+    'Import aus App (CSV)',
+    'von Hand',
+  ]);
+  await panel.getByLabel('Zugang').selectOption('import');
+  await expect(panel.locator('#' + (await panel.getByLabel('Zugang').getAttribute('aria-describedby')))).toContainText(
+    'Exporte aus Bank oder Finanz-App',
+  );
+  await expect(panel.locator('[data-hinweis="abruf-folgt"]')).toHaveCount(0);
   await panel.getByRole('button', { name: 'Konto anlegen' }).click();
   // R1: Dialog zu, Meldung; „Ansehen →“ öffnet das neue Konto (statt von selbst „ändern“ zu öffnen).
   await expect(panel).toHaveCount(0);
   await expect(meldung(page)).toContainText('Konto „Sparbuch Kinder“ angelegt.');
   await meldung(page).getByRole('button', { name: 'Ansehen →' }).click();
   await expect(panel.getByRole('heading', { level: 2 })).toHaveText('Sparbuch Kinder ändern');
-  // FinTS gewählt, noch nicht eingerichtet: der Bankzugang steht offen da.
-  await expect(panel.locator('[data-bankzugang] .abschnitt__knopf')).toHaveAttribute('aria-expanded', 'true');
+  // Gespeichert mit dem gewählten Zugang; unter den Feldern steht nur „Verwalten“ (zu).
+  await expect(panel.getByLabel('Zugang')).toHaveValue('import');
+  await expect(panel.locator('.konto-panel__abschnitte > .abschnitt')).toHaveCount(1);
+  await expect(panel.locator('[data-konto-verwalten] .abschnitt__knopf')).toHaveAttribute('aria-expanded', 'false');
 
   const zeilen = page.locator('[data-konto-verwaltung]');
   await expect(zeilen).toHaveCount(7);

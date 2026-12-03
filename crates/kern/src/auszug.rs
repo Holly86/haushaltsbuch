@@ -1,6 +1,6 @@
 //! Ein Kontoauszug oder Export als gemeinsame Zwischenform – egal, woher er kommt.
 //!
-//! Wer Umsätze einliest (PDF-Auszug in AP2, CSV/camt-Export in AP1, später Bankabruf),
+//! Wer Umsätze einliest (PDF-Auszug in AP2, CSV/camt-Export in AP1, Ordner, Paperless),
 //! baut daraus einen [`Auszug`] und übergibt ihn an [`buchen`]. Nur hier werden Umsätze
 //! aus fremden Quellen in den Haushalt geschrieben.
 //!
@@ -78,7 +78,8 @@ pub enum HerkunftArt {
     Auszug,
     /// Export aus Bank oder App (CSV, camt). Belegt Umsätze, aber keinen Monatsabschluss.
     Export,
-    /// Direkter Abruf bei der Bank (FinTS/PSD2), später.
+    /// Früherer direkter Abruf bei der Bank (seit Schritt 6 ausgebaut). Bleibt, damit so
+    /// eingelesene Umsätze alter Haushaltsdateien lesbar bleiben.
     Abruf,
 }
 

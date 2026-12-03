@@ -119,28 +119,6 @@ test('KI: „Höchstens warten“ an ihrem Ort, mit der Prüfung der KI (5 bis 6
   await expect(zeile.locator('[data-am-ort-wert]')).toHaveText('90 Sekunden');
 });
 
-test('PSD2: „An die Erneuerung erinnern“ klappt im Konto-Panel auf', async ({ page }) => {
-  await oeffne(page, 'zustand=offen&seite=einstellungen&reiter=konten-und-banken');
-  await page.locator('[data-konto-verwaltung]').filter({ hasText: 'Tagesgeld' }).first().click();
-  const psd2 = page.locator('[data-psd2]');
-  await psd2.getByLabel('Umsätze für dieses Konto über einen PSD2-Dienst abrufen').click();
-  await expect(psd2).toHaveAttribute('data-psd2', 'dienst_fehlt');
-  const zeile = amOrt(page, 'psd2.erinnern_tage_vorher');
-  await expect(zeile.locator('[data-am-ort-wert]')).toHaveText('14 Tage');
-  await zeile.getByRole('button', { name: /^Ändern/ }).click();
-  // Kein zweites Seitenpanel: Die Eingabe klappt darunter auf.
-  await expect(page.locator('[data-seitenpanel]')).toHaveCount(1);
-  await zeile.getByRole('textbox', { name: /^PSD2: erinnern vor Ablauf/ }).fill('61');
-  await zeile.getByRole('button', { name: 'Speichern' }).click();
-  await expect(zeile.locator('[data-meldung="fehler"]')).toContainText('0 bis 60');
-  await zeile.getByRole('textbox', { name: /^PSD2: erinnern vor Ablauf/ }).fill('21 Tage');
-  await zeile.getByRole('button', { name: 'Speichern' }).click();
-  await expect(zeile.locator('[data-am-ort-wert]')).toHaveText('21 Tage');
-  await zeile.getByRole('button', { name: /^Zuklappen/ }).click();
-  await expect(zeile.getByRole('button', { name: 'Speichern' })).toHaveCount(0);
-  await ohneUeberlauf(page, 'PSD2 im Konto-Panel');
-});
-
 test('Notwendige Budgets: Kategorienamen, Kästchen, gespeichert als Kennungen', async ({ page }) => {
   await oeffneBudgets(page);
   const zeile = page.locator('[data-einstellung="plan.notwendige_budgets"]');

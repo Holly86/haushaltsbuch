@@ -148,9 +148,8 @@ test('Konto ändern: Speichern schließt mit Meldung, Abschnitte sind zu bediene
   await page.locator('[data-konto-verwaltung="5"]').click();
   const dialog = page.locator('[data-seitenpanel]');
   await expect(dialog.getByRole('heading', { level: 2 })).toHaveText('Kreditkarte ändern');
-  // Zugang „Import aus App“: weder FinTS noch PSD2, nur „Verwalten“ (zu).
-  await expect(dialog.locator('[data-bankzugang]')).toHaveCount(0);
-  await expect(dialog.locator('[data-psd2]')).toHaveCount(0);
+  // Unter den Feldern steht nur „Verwalten“ (zu).
+  await expect(dialog.locator('.konto-panel__abschnitte > .abschnitt')).toHaveCount(1);
   const verwalten = dialog.locator('[data-konto-verwalten] .abschnitt__knopf');
   await expect(verwalten).toHaveAttribute('aria-expanded', 'false');
   await expect(dialog.locator('[data-konto-verwalten]')).toContainText('8 Buchungen');
@@ -206,7 +205,7 @@ test('Konto-Dialog dunkel und bei 900 px: nichts läuft seitlich über', async (
   await page.setViewportSize({ width: 900, height: 800 });
   await oeffneSeite(page, 'einstellungen&reiter=konten-und-banken');
   await page.locator('[data-konto-verwaltung="1"]').click();
-  await page.locator('[data-bankzugang]').waitFor();
+  await page.locator('[data-seitenpanel] [data-konto-verwalten]').waitFor();
   const masse = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
   expect(masse[0]).toBeLessThanOrEqual(masse[1] ?? 0);
   await expect(page.locator('dialog[open] .knopf--haupt:visible')).toHaveCount(1);

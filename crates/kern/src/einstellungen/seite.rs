@@ -4,7 +4,7 @@
 //! Schritt 5 · U4: Dieselbe Anzeige und Eingabe gibt es für Einstellungen an ihrem eigenen Ort
 //! ([`am_ort`], [`am_ort_eingeben`], [`am_ort_standard`]): Die aufrufende Seite nennt ihren Ort, und
 //! nur Einstellungen dieses Orts werden angenommen. Geprüft wird erst nach der Art, dann mit den
-//! eigenen Prüfungen und Folgen des Orts (z. B. KI: 5 bis 600 Sekunden; PSD2: Erinnerungen neu).
+//! eigenen Prüfungen und Folgen des Orts (z. B. KI: 5 bis 600 Sekunden; Nebenkosten: Vergleichswerte).
 //! Geheimnisse gehen hier nie durch – sie haben an ihrem Ort ein eigenes Feld.
 
 use super::orte::{self, Gruppe, Ort};
@@ -196,13 +196,11 @@ pub fn berechnung(h: &Haushalt) -> Ergebnis<BerechnungAnsicht> {
     let andere = [
         Ort::Haushalt,
         Ort::KategorienUndRegeln,
-        Ort::Bankzugang,
         Ort::DatenUndSicherung,
         Ort::Ki,
         Ort::KiAnbindung,
         Ort::Paperless,
         Ort::Ordner,
-        Ort::Bank,
         Ort::Nebenkosten,
     ];
     let mut anderswo = Vec::new();
@@ -271,9 +269,6 @@ fn am_ort_eingebbar(ort: &str, schluessel: &str) -> Ergebnis<(&'static Definitio
 fn am_ort_schreiben(h: &Haushalt, d: &Definition, ort: Ort, neu: &str) -> Ergebnis<()> {
     match ort {
         Ort::Ki | Ort::KiAnbindung => crate::ki::einstellung_setzen(h, d.schluessel, neu),
-        Ort::Bankzugang if d.schluessel.starts_with("psd2.") => {
-            crate::psd2::einstellung_setzen(h, d.schluessel, neu)
-        }
         Ort::Nebenkosten => crate::nebenkosten::einstellung_setzen(h, d.schluessel, neu),
         // Paperless beginnt bei manchen Änderungen neu und braucht dafür die Uhrzeit: nur dort.
         Ort::Paperless => Err(Fehler::Ungueltig(format!(
@@ -363,7 +358,7 @@ pub struct EinstellungAmOrt {
 }
 
 /// Anzeige einer Einstellung an ihrem Ort. `ort` ist die Kennung der aufrufenden Seite
-/// (z. B. „ki“, „daten-und-sicherung“, „bankzugang“); andere Einstellungen gibt es hier nicht.
+/// (z. B. „ki“, „daten-und-sicherung“, „nebenkosten“); andere Einstellungen gibt es hier nicht.
 pub fn am_ort(h: &Haushalt, ort: &str, schluessel: &str) -> Ergebnis<EinstellungAmOrt> {
     let (d, o) = am_ort_eingebbar(ort, schluessel)?;
     Ok(EinstellungAmOrt {

@@ -2833,367 +2833,6 @@
     },
     "standard": "2026-11"
   },
-  "bankabruf": {
-    "abruf": {
-      "ansicht": {
-        "einrichten_konto_id": 1,
-        "gruppen": [
-          {
-            "konto_id": 1,
-            "text": "Gemeinschaftskonto · Benutzerkennung tom-und-lena",
-            "titel": "PIN für Musterbank"
-          },
-          {
-            "konto_id": 2,
-            "text": "Girokonto Tom · Benutzerkennung tom-muster",
-            "titel": "PIN für DKB"
-          }
-        ],
-        "hinweis": "Für den Abruf fehlt noch die FinTS-Produktnummer. Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
-        "konten": [
-          {
-            "konto_id": 1,
-            "name": "Gemeinschaftskonto",
-            "unter": "Musterbank · DE00 2505 0180 0000 1111 01",
-            "vergleich": {
-              "bank": {
-                "cent": 218437,
-                "negativ": false,
-                "text": "2.184,37 €"
-              },
-              "bank_schluessel": "bank_saldo:1",
-              "bank_text": "Bank meldet am 30.11.2026",
-              "buch": {
-                "betrag": {
-                  "cent": 218437,
-                  "negativ": false,
-                  "text": "2.184,37 €"
-                },
-                "rechenweg": [
-                  {
-                    "betrag": {
-                      "cent": 165520,
-                      "negativ": false,
-                      "text": "1.655,20 €"
-                    },
-                    "text": "Anfangssaldo am 30.09.2026"
-                  },
-                  {
-                    "betrag": {
-                      "cent": 52917,
-                      "negativ": false,
-                      "text": "529,17 €"
-                    },
-                    "text": "33 Umsätze bis 30.11.2026"
-                  },
-                  {
-                    "betrag": {
-                      "cent": -480,
-                      "negativ": true,
-                      "text": "−4,80 €"
-                    },
-                    "text": "davon vorgemerkt (schon enthalten)"
-                  }
-                ],
-                "schluessel": "kontostand:1",
-                "titel": "Gemeinschaftskonto"
-              },
-              "satz": "Bank meldet am 30.11.2026 2.184,37 €, im Haushaltsbuch 2.184,37 €.",
-              "stimmt": true,
-              "urteil": "stimmt überein"
-            },
-            "zuletzt": "Zuletzt abgerufen am 30.11.2026"
-          },
-          {
-            "konto_id": 2,
-            "name": "Girokonto Tom",
-            "unter": "DKB · DE00 1203 0000 0000 2222 02",
-            "vergleich": null,
-            "zuletzt": "Noch nie abgerufen"
-          }
-        ],
-        "nur_lesen": false,
-        "produktnummer_fehlt": true
-      },
-      "bericht": {
-        "erfolg": true,
-        "konten": [
-          {
-            "konto_id": 1,
-            "name": "Gemeinschaftskonto",
-            "neu": 0,
-            "schon_vorhanden": 8,
-            "text": "Gemeinschaftskonto: 0 neue Umsätze, 8 schon vorhanden. Bank meldet am 30.11.2026 2.184,37 €, im Haushaltsbuch 2.184,37 €."
-          }
-        ],
-        "text": "Gemeinschaftskonto: 0 neue Umsätze, 8 schon vorhanden. Bank meldet am 30.11.2026 2.184,37 €, im Haushaltsbuch 2.184,37 €."
-      },
-      "konto_id": 1
-    },
-    "ansicht": {
-      "einrichten_konto_id": 1,
-      "gruppen": [
-        {
-          "konto_id": 1,
-          "text": "Gemeinschaftskonto · Benutzerkennung tom-und-lena",
-          "titel": "PIN für Musterbank"
-        },
-        {
-          "konto_id": 2,
-          "text": "Girokonto Tom · Benutzerkennung tom-muster",
-          "titel": "PIN für DKB"
-        }
-      ],
-      "hinweis": "Für den Abruf fehlt noch die FinTS-Produktnummer. Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
-      "konten": [
-        {
-          "konto_id": 1,
-          "name": "Gemeinschaftskonto",
-          "unter": "Musterbank · DE00 2505 0180 0000 1111 01",
-          "vergleich": {
-            "bank": {
-              "cent": 224329,
-              "negativ": false,
-              "text": "2.243,29 €"
-            },
-            "bank_schluessel": "bank_saldo:1",
-            "bank_text": "Bank meldet am 27.11.2026",
-            "buch": {
-              "betrag": {
-                "cent": 224329,
-                "negativ": false,
-                "text": "2.243,29 €"
-              },
-              "rechenweg": [
-                {
-                  "betrag": {
-                    "cent": 165520,
-                    "negativ": false,
-                    "text": "1.655,20 €"
-                  },
-                  "text": "Anfangssaldo am 30.09.2026"
-                },
-                {
-                  "betrag": {
-                    "cent": 58809,
-                    "negativ": false,
-                    "text": "588,09 €"
-                  },
-                  "text": "31 Umsätze bis 27.11.2026"
-                }
-              ],
-              "schluessel": "kontostand:1:2026-11-27",
-              "titel": "Gemeinschaftskonto"
-            },
-            "satz": "Bank meldet am 27.11.2026 2.243,29 €, im Haushaltsbuch 2.243,29 €.",
-            "stimmt": true,
-            "urteil": "stimmt überein"
-          },
-          "zuletzt": "Zuletzt abgerufen am 28.11.2026"
-        },
-        {
-          "konto_id": 2,
-          "name": "Girokonto Tom",
-          "unter": "DKB · DE00 1203 0000 0000 2222 02",
-          "vergleich": null,
-          "zuletzt": "Noch nie abgerufen"
-        }
-      ],
-      "nur_lesen": false,
-      "produktnummer_fehlt": true
-    },
-    "produktnummer_erklaerung": "Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
-    "pruefung": {
-      "2": {
-        "bericht": {
-          "erfolg": true,
-          "konten": [],
-          "text": "Verbindung steht: Direktbank, 1 Konto bei der Bank. TAN-Verfahren: „SMS-TAN“ und „App-Freigabe“."
-        },
-        "zugang": {
-          "bank_konten": [
-            {
-              "medium_noetig": false,
-              "text": "DE00 1203 0000 0000 2222 02 · Girokonto",
-              "wert": "DE00120300000000222202"
-            }
-          ],
-          "eingabe": {
-            "adresse": "https://fints.example.invalid/direktbank",
-            "bank_iban": "",
-            "benutzerkennung": "tom-muster",
-            "blz": "09876543",
-            "tan_medium": "",
-            "tan_verfahren": ""
-          },
-          "eingerichtet": true,
-          "hinweis": "Das Programm liest nur Kontostand und Umsätze – Zahlungen löst es nie aus. Die PIN wird bei jedem Abruf abgefragt und nie gespeichert.",
-          "konto_id": 2,
-          "nur_lesen": false,
-          "produktnummer_eingetragen": false,
-          "produktnummer_erklaerung": "Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
-          "stand": "Verbindung geprüft am 30.11.2026 · Direktbank",
-          "verfahren": [
-            {
-              "medium_noetig": false,
-              "text": "SMS-TAN",
-              "wert": "912"
-            },
-            {
-              "medium_noetig": false,
-              "text": "App-Freigabe",
-              "wert": "946"
-            }
-          ],
-          "zuletzt": "Noch nie abgerufen."
-        }
-      }
-    },
-    "zugaenge": {
-      "1": {
-        "bank_konten": [
-          {
-            "medium_noetig": false,
-            "text": "DE00 2505 0180 0000 1111 01 · Girokonto",
-            "wert": "DE00250501800000111101"
-          },
-          {
-            "medium_noetig": false,
-            "text": "DE00 0123 4567 0000 0099 99 · Sparkonto",
-            "wert": "DE00012345670000009999"
-          }
-        ],
-        "eingabe": {
-          "adresse": "https://fints.example.invalid/musterbank",
-          "bank_iban": "DE00250501800000111101",
-          "benutzerkennung": "tom-und-lena",
-          "blz": "01234567",
-          "tan_medium": "",
-          "tan_verfahren": "946"
-        },
-        "eingerichtet": true,
-        "hinweis": "Das Programm liest nur Kontostand und Umsätze – Zahlungen löst es nie aus. Die PIN wird bei jedem Abruf abgefragt und nie gespeichert.",
-        "konto_id": 1,
-        "nur_lesen": false,
-        "produktnummer_eingetragen": false,
-        "produktnummer_erklaerung": "Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
-        "stand": "Verbindung geprüft am 28.11.2026 · Musterbank",
-        "verfahren": [
-          {
-            "medium_noetig": false,
-            "text": "App-Freigabe",
-            "wert": "946"
-          },
-          {
-            "medium_noetig": false,
-            "text": "SMS-TAN",
-            "wert": "912"
-          }
-        ],
-        "zuletzt": "Zuletzt abgerufen am 28.11.2026."
-      },
-      "2": {
-        "bank_konten": [],
-        "eingabe": {
-          "adresse": "https://fints.example.invalid/direktbank",
-          "bank_iban": "",
-          "benutzerkennung": "tom-muster",
-          "blz": "09876543",
-          "tan_medium": "",
-          "tan_verfahren": ""
-        },
-        "eingerichtet": true,
-        "hinweis": "Das Programm liest nur Kontostand und Umsätze – Zahlungen löst es nie aus. Die PIN wird bei jedem Abruf abgefragt und nie gespeichert.",
-        "konto_id": 2,
-        "nur_lesen": false,
-        "produktnummer_eingetragen": false,
-        "produktnummer_erklaerung": "Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
-        "stand": "Noch nicht geprüft. „Verbindung prüfen“ holt TAN-Verfahren und Konten der Bank.",
-        "verfahren": [],
-        "zuletzt": "Noch nie abgerufen."
-      },
-      "3": {
-        "bank_konten": [],
-        "eingabe": {
-          "adresse": "",
-          "bank_iban": "",
-          "benutzerkennung": "",
-          "blz": "",
-          "tan_medium": "",
-          "tan_verfahren": ""
-        },
-        "eingerichtet": false,
-        "hinweis": "Das Programm liest nur Kontostand und Umsätze – Zahlungen löst es nie aus. Die PIN wird bei jedem Abruf abgefragt und nie gespeichert.",
-        "konto_id": 3,
-        "nur_lesen": false,
-        "produktnummer_eingetragen": false,
-        "produktnummer_erklaerung": "Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
-        "stand": "Noch kein Bankzugang. Bankleitzahl, FinTS-Adresse und Benutzerkennung stehen in den Unterlagen der Bank zum Online-Banking mit Finanzsoftware.",
-        "verfahren": [],
-        "zuletzt": "Noch nie abgerufen."
-      },
-      "4": {
-        "bank_konten": [],
-        "eingabe": {
-          "adresse": "",
-          "bank_iban": "",
-          "benutzerkennung": "",
-          "blz": "",
-          "tan_medium": "",
-          "tan_verfahren": ""
-        },
-        "eingerichtet": false,
-        "hinweis": "Das Programm liest nur Kontostand und Umsätze – Zahlungen löst es nie aus. Die PIN wird bei jedem Abruf abgefragt und nie gespeichert.",
-        "konto_id": 4,
-        "nur_lesen": false,
-        "produktnummer_eingetragen": false,
-        "produktnummer_erklaerung": "Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
-        "stand": "Noch kein Bankzugang. Bankleitzahl, FinTS-Adresse und Benutzerkennung stehen in den Unterlagen der Bank zum Online-Banking mit Finanzsoftware.",
-        "verfahren": [],
-        "zuletzt": "Noch nie abgerufen."
-      },
-      "5": {
-        "bank_konten": [],
-        "eingabe": {
-          "adresse": "",
-          "bank_iban": "",
-          "benutzerkennung": "",
-          "blz": "",
-          "tan_medium": "",
-          "tan_verfahren": ""
-        },
-        "eingerichtet": false,
-        "hinweis": "Das Programm liest nur Kontostand und Umsätze – Zahlungen löst es nie aus. Die PIN wird bei jedem Abruf abgefragt und nie gespeichert.",
-        "konto_id": 5,
-        "nur_lesen": false,
-        "produktnummer_eingetragen": false,
-        "produktnummer_erklaerung": "Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
-        "stand": "Noch kein Bankzugang. Bankleitzahl, FinTS-Adresse und Benutzerkennung stehen in den Unterlagen der Bank zum Online-Banking mit Finanzsoftware.",
-        "verfahren": [],
-        "zuletzt": "Noch nie abgerufen."
-      },
-      "6": {
-        "bank_konten": [],
-        "eingabe": {
-          "adresse": "",
-          "bank_iban": "",
-          "benutzerkennung": "",
-          "blz": "",
-          "tan_medium": "",
-          "tan_verfahren": ""
-        },
-        "eingerichtet": false,
-        "hinweis": "Das Programm liest nur Kontostand und Umsätze – Zahlungen löst es nie aus. Die PIN wird bei jedem Abruf abgefragt und nie gespeichert.",
-        "konto_id": 6,
-        "nur_lesen": false,
-        "produktnummer_eingetragen": false,
-        "produktnummer_erklaerung": "Die FinTS-Produktregistrierungsnummer bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein; sie gilt für alle Konten und liegt nur verschlüsselt in der Haushaltsdatei.",
-        "stand": "Noch kein Bankzugang. Bankleitzahl, FinTS-Adresse und Benutzerkennung stehen in den Unterlagen der Bank zum Online-Banking mit Finanzsoftware.",
-        "verfahren": [],
-        "zuletzt": "Noch nie abgerufen."
-      }
-    }
-  },
   "besitz": {
     "fuss": "6 Gegenstände · Fristen erscheinen 30 Tage vorher in „Zu erledigen“, die Rückgabe 7 Tage vorher",
     "gegenstaende": [
@@ -27702,82 +27341,6 @@
     "zusammenfassung": "3 Dokumente, 1 wartet auf eine Antwort"
   },
   "einstellungen_am_ort": {
-    "bankzugang|psd2.adresse": {
-      "nur_lesen": false,
-      "ort": "System › Konten und Banken › Bankzugang im Konto",
-      "zeile": {
-        "eingabe": {
-          "art": "text",
-          "einheit": "",
-          "wahl": [],
-          "wert": "https://api.enablebanking.com"
-        },
-        "geaendert": false,
-        "geheim": false,
-        "hinweis": "Adresse der Schnittstelle des Dienstes, bei dem Sie selbst eine Anwendung registriert haben (Enable Banking).",
-        "schluessel": "psd2.adresse",
-        "standard_text": "https://api.enablebanking.com",
-        "titel": "PSD2-Dienst: Adresse",
-        "wert_text": "https://api.enablebanking.com"
-      }
-    },
-    "bankzugang|psd2.erinnern_tage_vorher": {
-      "nur_lesen": false,
-      "ort": "System › Konten und Banken › Bankzugang im Konto",
-      "zeile": {
-        "eingabe": {
-          "art": "zahl",
-          "einheit": "Tage",
-          "wahl": [],
-          "wert": "14"
-        },
-        "geaendert": false,
-        "geheim": false,
-        "hinweis": "So viele Tage vor Ablauf der Zustimmung erinnert „Zu erledigen“ an die Erneuerung.",
-        "schluessel": "psd2.erinnern_tage_vorher",
-        "standard_text": "14 Tage",
-        "titel": "PSD2: erinnern vor Ablauf",
-        "wert_text": "14 Tage"
-      }
-    },
-    "bankzugang|psd2.gueltigkeit_tage": {
-      "nur_lesen": false,
-      "ort": "System › Konten und Banken › Bankzugang im Konto",
-      "zeile": {
-        "eingabe": {
-          "art": "zahl",
-          "einheit": "Tage",
-          "wahl": [],
-          "wert": "90"
-        },
-        "geaendert": false,
-        "geheim": false,
-        "hinweis": "Tage, für die die Zustimmung bei der Bank erbeten wird (üblich 90, manche Banken erlauben 180).",
-        "schluessel": "psd2.gueltigkeit_tage",
-        "standard_text": "90 Tage",
-        "titel": "PSD2: Zustimmung erbitten für",
-        "wert_text": "90 Tage"
-      }
-    },
-    "bankzugang|psd2.rueckkehr_adresse": {
-      "nur_lesen": false,
-      "ort": "System › Konten und Banken › Bankzugang im Konto",
-      "zeile": {
-        "eingabe": {
-          "art": "text",
-          "einheit": "",
-          "wahl": [],
-          "wert": ""
-        },
-        "geaendert": false,
-        "geheim": false,
-        "hinweis": "Die Adresse, die Sie beim Dienst für Ihre Anwendung hinterlegt haben. Nach der Zustimmung bei der Bank steht dort der Code in der Adresszeile.",
-        "schluessel": "psd2.rueckkehr_adresse",
-        "standard_text": "nicht festgelegt",
-        "titel": "PSD2-Dienst: Rückkehr-Adresse",
-        "wert_text": "nicht festgelegt"
-      }
-    },
     "daten-und-sicherung|notfall.mit_sicherung": {
       "nur_lesen": false,
       "ort": "System › Daten und Sicherung",
@@ -28502,13 +28065,6 @@
         "titel": "System › Kategorien und Regeln"
       },
       {
-        "anzahl_text": "6 Einstellungen",
-        "inhalt": "PSD2-Dienst: Adresse, PSD2-Dienst: Kennung der Anwendung, PSD2-Dienst: privater Schlüssel, PSD2-Dienst: Rückkehr-Adresse, PSD2: Zustimmung erbitten für, PSD2: erinnern vor Ablauf",
-        "reiter": "konten-und-banken",
-        "seite": "einstellungen",
-        "titel": "System › Konten und Banken › Bankzugang im Konto"
-      },
-      {
         "anzahl_text": "4 Einstellungen",
         "inhalt": "Automatisch sperren nach, Sicherungsziel, Automatisch sichern, Ansichtsfassung mit jeder Sicherung",
         "reiter": "daten-und-sicherung",
@@ -28542,13 +28098,6 @@
         "reiter": "ordner",
         "seite": "ki",
         "titel": "System › Anbindungen › Ordner"
-      },
-      {
-        "anzahl_text": "1 Einstellung",
-        "inhalt": "FinTS-Produktregistrierungsnummer",
-        "reiter": "bank",
-        "seite": "ki",
-        "titel": "System › Anbindungen › Bank"
       },
       {
         "anzahl_text": "5 Einstellungen",
@@ -29192,15 +28741,15 @@
                   "wert": "12"
                 }
               ],
-              "wert": "1"
+              "wert": "2"
             },
-            "geaendert": false,
+            "geaendert": true,
             "geheim": false,
             "hinweis": "Ab diesem Monat steht in „Zu erledigen“, wie viele Angaben in der Mappe des Vorjahres fehlen.",
             "schluessel": "steuermappe.erinnern_ab_monat",
             "standard_text": "Januar",
             "titel": "Steuermappe: an das Vorjahr erinnern ab",
-            "wert_text": "Januar"
+            "wert_text": "Februar"
           },
           {
             "eingabe": {
@@ -29308,76 +28857,9 @@
             "wert_text": "14 Tage"
           }
         ],
-        "geaendert_text": "",
+        "geaendert_text": "1 von 10 geändert",
         "kennung": "steuern",
         "titel": "Steuern und Betriebe"
-      },
-      {
-        "eintraege": [
-          {
-            "eingabe": {
-              "art": "zahl",
-              "einheit": "Tage",
-              "wahl": [],
-              "wert": "90"
-            },
-            "geaendert": false,
-            "geheim": false,
-            "hinweis": "So viele Tage reicht der erste Abruf eines Kontos zurück (nie vor das Anfangsdatum des Kontos). Viele Banken geben ohne TAN nur 90 Tage heraus.",
-            "schluessel": "fints.erster_abruf_tage",
-            "standard_text": "90 Tage",
-            "titel": "Bankabruf: beim ersten Mal zurück bis",
-            "wert_text": "90 Tage"
-          },
-          {
-            "eingabe": {
-              "art": "zahl",
-              "einheit": "Tage",
-              "wahl": [],
-              "wert": "14"
-            },
-            "geaendert": false,
-            "geheim": false,
-            "hinweis": "So viele Tage vor dem Ende des letzten Abrufs beginnt der nächste, damit spät gebuchte Umsätze nicht fehlen. Doppelte erkennt das Programm.",
-            "schluessel": "fints.ueberlappung_tage",
-            "standard_text": "14 Tage",
-            "titel": "Bankabruf: Überlappung",
-            "wert_text": "14 Tage"
-          },
-          {
-            "eingabe": {
-              "art": "zahl",
-              "einheit": "Minuten",
-              "wahl": [],
-              "wert": "10"
-            },
-            "geaendert": true,
-            "geheim": false,
-            "hinweis": "Minuten, die eine offene Rückfrage der Bank (TAN oder Freigabe in der App) gültig bleibt. Danach wird der Abruf verworfen und die PIN aus dem Speicher gelöscht.",
-            "schluessel": "fints.tan_warten_minuten",
-            "standard_text": "5 Minuten",
-            "titel": "Bankabruf: auf TAN oder Freigabe warten",
-            "wert_text": "10 Minuten"
-          },
-          {
-            "eingabe": {
-              "art": "zahl",
-              "einheit": "Sekunden",
-              "wahl": [],
-              "wert": "60"
-            },
-            "geaendert": false,
-            "geheim": false,
-            "hinweis": "Sekunden je Nachricht an die Bank, dann gilt sie als nicht erreichbar.",
-            "schluessel": "fints.zeitlimit_sekunden",
-            "standard_text": "60 Sekunden",
-            "titel": "Bankabruf: auf Antwort der Bank warten",
-            "wert_text": "60 Sekunden"
-          }
-        ],
-        "geaendert_text": "1 von 4 geändert",
-        "kennung": "bankabruf",
-        "titel": "Bankabruf"
       },
       {
         "eintraege": [
@@ -31175,7 +30657,7 @@
           "text": "2.184,37 €"
         },
         "stand_schluessel": "kontostand:1",
-        "zugang": "FinTS direkt",
+        "zugang": "nur Kontoauszüge",
         "zustand": "gut"
       },
       {
@@ -31209,7 +30691,7 @@
           "text": "612,40 €"
         },
         "stand_schluessel": "kontostand:2",
-        "zugang": "FinTS direkt",
+        "zugang": "Import aus App (CSV)",
         "zustand": "gut"
       },
       {
@@ -31251,7 +30733,7 @@
           "text": "1.046,15 €"
         },
         "stand_schluessel": "kontostand:3",
-        "zugang": "FinTS direkt",
+        "zugang": "nur Kontoauszüge",
         "zustand": "achtung"
       },
       {
@@ -31285,7 +30767,7 @@
           "text": "4.500,00 €"
         },
         "stand_schluessel": "kontostand:4",
-        "zugang": "PSD2-Dienst",
+        "zugang": "nur Kontoauszüge",
         "zustand": "gut"
       },
       {
@@ -31477,7 +30959,7 @@
           "iban": "DE00 2505 0180 0000 1111 01",
           "name": "Gemeinschaftskonto",
           "waehrung": "EUR",
-          "zugang": "fints"
+          "zugang": "auszug"
         },
         "haushaltskonto": true,
         "iban": "DE00 2505 0180 0000 1111 01",
@@ -31487,7 +30969,7 @@
         "nach_unten": true,
         "name": "Gemeinschaftskonto",
         "waehrung": "EUR",
-        "zugang_text": "FinTS direkt",
+        "zugang_text": "nur Kontoauszüge",
         "zustand_text": ""
       },
       {
@@ -31508,7 +30990,7 @@
           "iban": "DE00 1203 0000 0000 2222 02",
           "name": "Girokonto Tom",
           "waehrung": "EUR",
-          "zugang": "fints"
+          "zugang": "import"
         },
         "haushaltskonto": true,
         "iban": "DE00 1203 0000 0000 2222 02",
@@ -31518,7 +31000,7 @@
         "nach_unten": true,
         "name": "Girokonto Tom",
         "waehrung": "EUR",
-        "zugang_text": "FinTS direkt",
+        "zugang_text": "Import aus App (CSV)",
         "zustand_text": ""
       },
       {
@@ -31539,7 +31021,7 @@
           "iban": "DE00 2504 0066 0000 3333 03",
           "name": "Girokonto Lena",
           "waehrung": "EUR",
-          "zugang": "fints"
+          "zugang": "auszug"
         },
         "haushaltskonto": true,
         "iban": "DE00 2504 0066 0000 3333 03",
@@ -31549,7 +31031,7 @@
         "nach_unten": true,
         "name": "Girokonto Lena",
         "waehrung": "EUR",
-        "zugang_text": "FinTS direkt",
+        "zugang_text": "nur Kontoauszüge",
         "zustand_text": ""
       },
       {
@@ -31570,7 +31052,7 @@
           "iban": "ES00 0073 0100 5000 4444 0404",
           "name": "Tagesgeld",
           "waehrung": "EUR",
-          "zugang": "psd2"
+          "zugang": "auszug"
         },
         "haushaltskonto": true,
         "iban": "ES00 0073 0100 5000 4444 0404",
@@ -31580,7 +31062,7 @@
         "nach_unten": true,
         "name": "Tagesgeld",
         "waehrung": "EUR",
-        "zugang_text": "PSD2-Dienst",
+        "zugang_text": "nur Kontoauszüge",
         "zustand_text": ""
       },
       {
@@ -31694,18 +31176,6 @@
         "folgt": false,
         "text": "von Hand",
         "wert": "von_hand"
-      },
-      {
-        "erklaerung": "Das Programm ruft Kontostand und Umsätze selbst bei der Bank ab (Bankzugang unten im Konto einrichten).",
-        "folgt": false,
-        "text": "FinTS direkt",
-        "wert": "fints"
-      },
-      {
-        "erklaerung": "Abruf über einen zugelassenen Dienst, bei dem du selbst eine Anwendung registrierst (unten im Konto einschalten).",
-        "folgt": false,
-        "text": "PSD2-Dienst",
-        "wert": "psd2"
       }
     ]
   },
@@ -31758,7 +31228,7 @@
               "text": "2.184,37 €"
             },
             "stand_schluessel": "kontostand:1",
-            "zugang": "FinTS direkt",
+            "zugang": "nur Kontoauszüge",
             "zustand": "gut"
           },
           {
@@ -31792,7 +31262,7 @@
               "text": "612,40 €"
             },
             "stand_schluessel": "kontostand:2",
-            "zugang": "FinTS direkt",
+            "zugang": "Import aus App (CSV)",
             "zustand": "gut"
           },
           {
@@ -31834,7 +31304,7 @@
               "text": "1.046,15 €"
             },
             "stand_schluessel": "kontostand:3",
-            "zugang": "FinTS direkt",
+            "zugang": "nur Kontoauszüge",
             "zustand": "achtung"
           },
           {
@@ -31868,7 +31338,7 @@
               "text": "4.500,00 €"
             },
             "stand_schluessel": "kontostand:4",
-            "zugang": "PSD2-Dienst",
+            "zugang": "nur Kontoauszüge",
             "zustand": "gut"
           },
           {
@@ -32358,7 +31828,7 @@
               "text": "2.184,37 €"
             },
             "stand_schluessel": "kontostand:1",
-            "zugang": "FinTS direkt",
+            "zugang": "nur Kontoauszüge",
             "zustand": "gut"
           },
           {
@@ -32392,7 +31862,7 @@
               "text": "612,40 €"
             },
             "stand_schluessel": "kontostand:2",
-            "zugang": "FinTS direkt",
+            "zugang": "Import aus App (CSV)",
             "zustand": "gut"
           },
           {
@@ -32434,7 +31904,7 @@
               "text": "1.046,15 €"
             },
             "stand_schluessel": "kontostand:3",
-            "zugang": "FinTS direkt",
+            "zugang": "nur Kontoauszüge",
             "zustand": "achtung"
           },
           {
@@ -32468,7 +31938,7 @@
               "text": "4.500,00 €"
             },
             "stand_schluessel": "kontostand:4",
-            "zugang": "PSD2-Dienst",
+            "zugang": "nur Kontoauszüge",
             "zustand": "gut"
           },
           {
@@ -32626,7 +32096,7 @@
               "text": "2.184,37 €"
             },
             "stand_schluessel": "kontostand:1",
-            "zugang": "FinTS direkt",
+            "zugang": "nur Kontoauszüge",
             "zustand": "gut"
           },
           {
@@ -32660,7 +32130,7 @@
               "text": "612,40 €"
             },
             "stand_schluessel": "kontostand:2",
-            "zugang": "FinTS direkt",
+            "zugang": "Import aus App (CSV)",
             "zustand": "gut"
           },
           {
@@ -32702,7 +32172,7 @@
               "text": "1.046,15 €"
             },
             "stand_schluessel": "kontostand:3",
-            "zugang": "FinTS direkt",
+            "zugang": "nur Kontoauszüge",
             "zustand": "achtung"
           },
           {
@@ -32736,7 +32206,7 @@
               "text": "4.500,00 €"
             },
             "stand_schluessel": "kontostand:4",
-            "zugang": "PSD2-Dienst",
+            "zugang": "nur Kontoauszüge",
             "zustand": "gut"
           },
           {
@@ -33236,7 +32706,7 @@
               "text": "2.184,37 €"
             },
             "stand_schluessel": "kontostand:1",
-            "zugang": "FinTS direkt",
+            "zugang": "nur Kontoauszüge",
             "zustand": "gut"
           },
           {
@@ -33270,7 +32740,7 @@
               "text": "612,40 €"
             },
             "stand_schluessel": "kontostand:2",
-            "zugang": "FinTS direkt",
+            "zugang": "Import aus App (CSV)",
             "zustand": "gut"
           },
           {
@@ -33312,7 +32782,7 @@
               "text": "1.046,15 €"
             },
             "stand_schluessel": "kontostand:3",
-            "zugang": "FinTS direkt",
+            "zugang": "nur Kontoauszüge",
             "zustand": "achtung"
           },
           {
@@ -33346,7 +32816,7 @@
               "text": "4.500,00 €"
             },
             "stand_schluessel": "kontostand:4",
-            "zugang": "PSD2-Dienst",
+            "zugang": "nur Kontoauszüge",
             "zustand": "gut"
           },
           {
@@ -33504,7 +32974,7 @@
               "text": "2.184,37 €"
             },
             "stand_schluessel": "kontostand:1",
-            "zugang": "FinTS direkt",
+            "zugang": "nur Kontoauszüge",
             "zustand": "gut"
           },
           {
@@ -33538,7 +33008,7 @@
               "text": "612,40 €"
             },
             "stand_schluessel": "kontostand:2",
-            "zugang": "FinTS direkt",
+            "zugang": "Import aus App (CSV)",
             "zustand": "gut"
           },
           {
@@ -33580,7 +33050,7 @@
               "text": "1.046,15 €"
             },
             "stand_schluessel": "kontostand:3",
-            "zugang": "FinTS direkt",
+            "zugang": "nur Kontoauszüge",
             "zustand": "achtung"
           },
           {
@@ -33614,7 +33084,7 @@
               "text": "4.500,00 €"
             },
             "stand_schluessel": "kontostand:4",
-            "zugang": "PSD2-Dienst",
+            "zugang": "nur Kontoauszüge",
             "zustand": "gut"
           },
           {
@@ -34125,7 +33595,7 @@
               "text": "2.184,37 €"
             },
             "stand_schluessel": "kontostand:1",
-            "zugang": "FinTS direkt",
+            "zugang": "nur Kontoauszüge",
             "zustand": "gut"
           },
           {
@@ -34159,7 +33629,7 @@
               "text": "612,40 €"
             },
             "stand_schluessel": "kontostand:2",
-            "zugang": "FinTS direkt",
+            "zugang": "Import aus App (CSV)",
             "zustand": "gut"
           },
           {
@@ -34201,7 +33671,7 @@
               "text": "1.046,15 €"
             },
             "stand_schluessel": "kontostand:3",
-            "zugang": "FinTS direkt",
+            "zugang": "nur Kontoauszüge",
             "zustand": "achtung"
           },
           {
@@ -34235,7 +33705,7 @@
               "text": "4.500,00 €"
             },
             "stand_schluessel": "kontostand:4",
-            "zugang": "PSD2-Dienst",
+            "zugang": "nur Kontoauszüge",
             "zustand": "gut"
           },
           {
@@ -34394,7 +33864,7 @@
               "text": "2.184,37 €"
             },
             "stand_schluessel": "kontostand:1",
-            "zugang": "FinTS direkt",
+            "zugang": "nur Kontoauszüge",
             "zustand": "gut"
           },
           {
@@ -34428,7 +33898,7 @@
               "text": "612,40 €"
             },
             "stand_schluessel": "kontostand:2",
-            "zugang": "FinTS direkt",
+            "zugang": "Import aus App (CSV)",
             "zustand": "gut"
           },
           {
@@ -34470,7 +33940,7 @@
               "text": "1.046,15 €"
             },
             "stand_schluessel": "kontostand:3",
-            "zugang": "FinTS direkt",
+            "zugang": "nur Kontoauszüge",
             "zustand": "achtung"
           },
           {
@@ -34504,7 +33974,7 @@
               "text": "4.500,00 €"
             },
             "stand_schluessel": "kontostand:4",
-            "zugang": "PSD2-Dienst",
+            "zugang": "nur Kontoauszüge",
             "zustand": "gut"
           },
           {
@@ -34955,7 +34425,7 @@
               "text": "2.184,37 €"
             },
             "stand_schluessel": "kontostand:1",
-            "zugang": "FinTS direkt",
+            "zugang": "nur Kontoauszüge",
             "zustand": "gut"
           },
           {
@@ -34989,7 +34459,7 @@
               "text": "612,40 €"
             },
             "stand_schluessel": "kontostand:2",
-            "zugang": "FinTS direkt",
+            "zugang": "Import aus App (CSV)",
             "zustand": "gut"
           },
           {
@@ -35031,7 +34501,7 @@
               "text": "1.046,15 €"
             },
             "stand_schluessel": "kontostand:3",
-            "zugang": "FinTS direkt",
+            "zugang": "nur Kontoauszüge",
             "zustand": "achtung"
           },
           {
@@ -35065,7 +34535,7 @@
               "text": "4.500,00 €"
             },
             "stand_schluessel": "kontostand:4",
-            "zugang": "PSD2-Dienst",
+            "zugang": "nur Kontoauszüge",
             "zustand": "gut"
           },
           {
@@ -36380,8 +35850,14 @@
     "schutz": "Mit der Passphrase des Haushalts verschlüsselt (AES-256). Ohne Passphrase ist nichts lesbar.",
     "text": "Eine einzelne Datei zum Ansehen im Notfall: Sie öffnet sich ohne Installation und ohne Internet in jedem aktuellen Browser. Sie zeigt den Stand von heute – was danach geschieht, fehlt darin.",
     "version": {
-      "datenstand": "Aufbau der Haushaltsdatei: Stand 27",
+      "datenstand": "Aufbau der Haushaltsdatei: Stand 28",
       "neuigkeiten": [
+        {
+          "punkte": [
+            "Bankabruf (FinTS) und PSD2 entfernt – Daten kommen über Kontoauszüge und Exporte (CSV, camt, Excel aus Bank, Finanzguru oder finanzblick), den beobachteten Ordner, Paperless und von Hand. Konten, die bisher abgerufen wurden, gelten als „nur Kontoauszüge“; gespeicherte Bank-Zugangsdaten werden beim Öffnen gelöscht, schon abgerufene Umsätze bleiben."
+          ],
+          "titel": "Schritt 6 · Sicher im Alltag"
+        },
         {
           "punkte": [
             "Feste Kopfleiste oben: Haushalt, Zeitraum und Person der Seite, Suche, „+ Neu“ und ein Menü mit Darstellung, Hilfe und Sperren.",
@@ -54711,1288 +54187,6 @@
       ]
     }
   },
-  "psd2_abruf_vorschau": {
-    "1": {
-      "bank_fehlt": {
-        "abrufbar": false,
-        "konto_id": 1,
-        "name": "Gemeinschaftskonto",
-        "saldo_satz": null,
-        "saldo_stimmt": null,
-        "ton": "neutral",
-        "unter": "Sparkasse · über PSD2-Dienst",
-        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
-        "zustand": "Bank fehlt"
-      },
-      "dienst_fehlt": {
-        "abrufbar": false,
-        "konto_id": 1,
-        "name": "Gemeinschaftskonto",
-        "saldo_satz": null,
-        "saldo_stimmt": null,
-        "ton": "achtung",
-        "unter": "Sparkasse · über PSD2-Dienst",
-        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
-        "zustand": "Angaben fehlen"
-      },
-      "verbunden": {
-        "abrufbar": true,
-        "konto_id": 1,
-        "name": "Gemeinschaftskonto",
-        "saldo_satz": "Kontostand laut Bank am 30.11.2026: 2.184,37 € – stimmt mit dem Haushaltsbuch überein.",
-        "saldo_stimmt": true,
-        "ton": "gut",
-        "unter": "Sparkasse · über PSD2-Dienst",
-        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
-        "zustand": "verbunden"
-      },
-      "wartet_auf_code": {
-        "abrufbar": false,
-        "konto_id": 1,
-        "name": "Gemeinschaftskonto",
-        "saldo_satz": null,
-        "saldo_stimmt": null,
-        "ton": "neutral",
-        "unter": "Sparkasse · über PSD2-Dienst",
-        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
-        "zustand": "wartet auf Zustimmung"
-      },
-      "zustimmung_fehlt": {
-        "abrufbar": false,
-        "konto_id": 1,
-        "name": "Gemeinschaftskonto",
-        "saldo_satz": null,
-        "saldo_stimmt": null,
-        "ton": "neutral",
-        "unter": "Sparkasse · über PSD2-Dienst",
-        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
-        "zustand": "Zustimmung fehlt"
-      }
-    },
-    "2": {
-      "bank_fehlt": {
-        "abrufbar": false,
-        "konto_id": 2,
-        "name": "Girokonto Tom",
-        "saldo_satz": null,
-        "saldo_stimmt": null,
-        "ton": "neutral",
-        "unter": "DKB · über PSD2-Dienst",
-        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
-        "zustand": "Bank fehlt"
-      },
-      "dienst_fehlt": {
-        "abrufbar": false,
-        "konto_id": 2,
-        "name": "Girokonto Tom",
-        "saldo_satz": null,
-        "saldo_stimmt": null,
-        "ton": "achtung",
-        "unter": "DKB · über PSD2-Dienst",
-        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
-        "zustand": "Angaben fehlen"
-      },
-      "verbunden": {
-        "abrufbar": true,
-        "konto_id": 2,
-        "name": "Girokonto Tom",
-        "saldo_satz": "Kontostand laut Bank am 30.11.2026: 612,40 € – stimmt mit dem Haushaltsbuch überein.",
-        "saldo_stimmt": true,
-        "ton": "gut",
-        "unter": "DKB · über PSD2-Dienst",
-        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
-        "zustand": "verbunden"
-      },
-      "wartet_auf_code": {
-        "abrufbar": false,
-        "konto_id": 2,
-        "name": "Girokonto Tom",
-        "saldo_satz": null,
-        "saldo_stimmt": null,
-        "ton": "neutral",
-        "unter": "DKB · über PSD2-Dienst",
-        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
-        "zustand": "wartet auf Zustimmung"
-      },
-      "zustimmung_fehlt": {
-        "abrufbar": false,
-        "konto_id": 2,
-        "name": "Girokonto Tom",
-        "saldo_satz": null,
-        "saldo_stimmt": null,
-        "ton": "neutral",
-        "unter": "DKB · über PSD2-Dienst",
-        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
-        "zustand": "Zustimmung fehlt"
-      }
-    },
-    "3": {
-      "bank_fehlt": {
-        "abrufbar": false,
-        "konto_id": 3,
-        "name": "Girokonto Lena",
-        "saldo_satz": null,
-        "saldo_stimmt": null,
-        "ton": "neutral",
-        "unter": "Commerzbank · über PSD2-Dienst",
-        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
-        "zustand": "Bank fehlt"
-      },
-      "dienst_fehlt": {
-        "abrufbar": false,
-        "konto_id": 3,
-        "name": "Girokonto Lena",
-        "saldo_satz": null,
-        "saldo_stimmt": null,
-        "ton": "achtung",
-        "unter": "Commerzbank · über PSD2-Dienst",
-        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
-        "zustand": "Angaben fehlen"
-      },
-      "verbunden": {
-        "abrufbar": true,
-        "konto_id": 3,
-        "name": "Girokonto Lena",
-        "saldo_satz": "Kontostand laut Bank am 30.11.2026: 1.046,15 € – stimmt mit dem Haushaltsbuch überein.",
-        "saldo_stimmt": true,
-        "ton": "gut",
-        "unter": "Commerzbank · über PSD2-Dienst",
-        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
-        "zustand": "verbunden"
-      },
-      "wartet_auf_code": {
-        "abrufbar": false,
-        "konto_id": 3,
-        "name": "Girokonto Lena",
-        "saldo_satz": null,
-        "saldo_stimmt": null,
-        "ton": "neutral",
-        "unter": "Commerzbank · über PSD2-Dienst",
-        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
-        "zustand": "wartet auf Zustimmung"
-      },
-      "zustimmung_fehlt": {
-        "abrufbar": false,
-        "konto_id": 3,
-        "name": "Girokonto Lena",
-        "saldo_satz": null,
-        "saldo_stimmt": null,
-        "ton": "neutral",
-        "unter": "Commerzbank · über PSD2-Dienst",
-        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
-        "zustand": "Zustimmung fehlt"
-      }
-    },
-    "4": {
-      "bank_fehlt": {
-        "abrufbar": false,
-        "konto_id": 4,
-        "name": "Tagesgeld",
-        "saldo_satz": null,
-        "saldo_stimmt": null,
-        "ton": "neutral",
-        "unter": "Openbank · über PSD2-Dienst",
-        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
-        "zustand": "Bank fehlt"
-      },
-      "dienst_fehlt": {
-        "abrufbar": false,
-        "konto_id": 4,
-        "name": "Tagesgeld",
-        "saldo_satz": null,
-        "saldo_stimmt": null,
-        "ton": "achtung",
-        "unter": "Openbank · über PSD2-Dienst",
-        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
-        "zustand": "Angaben fehlen"
-      },
-      "verbunden": {
-        "abrufbar": true,
-        "konto_id": 4,
-        "name": "Tagesgeld",
-        "saldo_satz": "Kontostand laut Bank am 30.11.2026: 4.500,00 € – stimmt mit dem Haushaltsbuch überein.",
-        "saldo_stimmt": true,
-        "ton": "gut",
-        "unter": "Openbank · über PSD2-Dienst",
-        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
-        "zustand": "verbunden"
-      },
-      "wartet_auf_code": {
-        "abrufbar": false,
-        "konto_id": 4,
-        "name": "Tagesgeld",
-        "saldo_satz": null,
-        "saldo_stimmt": null,
-        "ton": "neutral",
-        "unter": "Openbank · über PSD2-Dienst",
-        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
-        "zustand": "wartet auf Zustimmung"
-      },
-      "zustimmung_fehlt": {
-        "abrufbar": false,
-        "konto_id": 4,
-        "name": "Tagesgeld",
-        "saldo_satz": null,
-        "saldo_stimmt": null,
-        "ton": "neutral",
-        "unter": "Openbank · über PSD2-Dienst",
-        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
-        "zustand": "Zustimmung fehlt"
-      }
-    },
-    "5": {
-      "bank_fehlt": {
-        "abrufbar": false,
-        "konto_id": 5,
-        "name": "Kreditkarte",
-        "saldo_satz": null,
-        "saldo_stimmt": null,
-        "ton": "neutral",
-        "unter": "Consors Finanz · über PSD2-Dienst",
-        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
-        "zustand": "Bank fehlt"
-      },
-      "dienst_fehlt": {
-        "abrufbar": false,
-        "konto_id": 5,
-        "name": "Kreditkarte",
-        "saldo_satz": null,
-        "saldo_stimmt": null,
-        "ton": "achtung",
-        "unter": "Consors Finanz · über PSD2-Dienst",
-        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
-        "zustand": "Angaben fehlen"
-      },
-      "verbunden": {
-        "abrufbar": true,
-        "konto_id": 5,
-        "name": "Kreditkarte",
-        "saldo_satz": "Kontostand laut Bank am 30.11.2026: −318,22 € – stimmt mit dem Haushaltsbuch überein.",
-        "saldo_stimmt": true,
-        "ton": "gut",
-        "unter": "Consors Finanz · über PSD2-Dienst",
-        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
-        "zustand": "verbunden"
-      },
-      "wartet_auf_code": {
-        "abrufbar": false,
-        "konto_id": 5,
-        "name": "Kreditkarte",
-        "saldo_satz": null,
-        "saldo_stimmt": null,
-        "ton": "neutral",
-        "unter": "Consors Finanz · über PSD2-Dienst",
-        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
-        "zustand": "wartet auf Zustimmung"
-      },
-      "zustimmung_fehlt": {
-        "abrufbar": false,
-        "konto_id": 5,
-        "name": "Kreditkarte",
-        "saldo_satz": null,
-        "saldo_stimmt": null,
-        "ton": "neutral",
-        "unter": "Consors Finanz · über PSD2-Dienst",
-        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
-        "zustand": "Zustimmung fehlt"
-      }
-    },
-    "6": {
-      "bank_fehlt": {
-        "abrufbar": false,
-        "konto_id": 6,
-        "name": "Bargeld",
-        "saldo_satz": null,
-        "saldo_stimmt": null,
-        "ton": "neutral",
-        "unter": "Kasse zu Hause · über PSD2-Dienst",
-        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
-        "zustand": "Bank fehlt"
-      },
-      "dienst_fehlt": {
-        "abrufbar": false,
-        "konto_id": 6,
-        "name": "Bargeld",
-        "saldo_satz": null,
-        "saldo_stimmt": null,
-        "ton": "achtung",
-        "unter": "Kasse zu Hause · über PSD2-Dienst",
-        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
-        "zustand": "Angaben fehlen"
-      },
-      "verbunden": {
-        "abrufbar": true,
-        "konto_id": 6,
-        "name": "Bargeld",
-        "saldo_satz": "Kontostand laut Bank am 30.11.2026: 86,50 € – stimmt mit dem Haushaltsbuch überein.",
-        "saldo_stimmt": true,
-        "ton": "gut",
-        "unter": "Kasse zu Hause · über PSD2-Dienst",
-        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
-        "zustand": "verbunden"
-      },
-      "wartet_auf_code": {
-        "abrufbar": false,
-        "konto_id": 6,
-        "name": "Bargeld",
-        "saldo_satz": null,
-        "saldo_stimmt": null,
-        "ton": "neutral",
-        "unter": "Kasse zu Hause · über PSD2-Dienst",
-        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
-        "zustand": "wartet auf Zustimmung"
-      },
-      "zustimmung_fehlt": {
-        "abrufbar": false,
-        "konto_id": 6,
-        "name": "Bargeld",
-        "saldo_satz": null,
-        "saldo_stimmt": null,
-        "ton": "neutral",
-        "unter": "Kasse zu Hause · über PSD2-Dienst",
-        "zuletzt": "Die Einrichtung im Konto ist noch nicht abgeschlossen.",
-        "zustand": "Zustimmung fehlt"
-      }
-    }
-  },
-  "psd2_vorschau": {
-    "1": {
-      "aus": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": false,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "",
-          "schluessel_eingetragen": false,
-          "vollstaendig": false
-        },
-        "eingeschaltet": false,
-        "gueltig": null,
-        "konto_id": 1,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "aus",
-        "stand": "Für dieses Konto ist kein PSD2-Dienst eingeschaltet. Umsätze kommen über Kontoauszüge und Exporte im Eingang.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "aus",
-        "zustimmung_adresse": null
-      },
-      "bank_fehlt": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 1,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "bank_fehlt",
-        "stand": "Bitte eintragen, wie die Bank beim Dienst heißt.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "Bank fehlt",
-        "zustimmung_adresse": null
-      },
-      "dienst_fehlt": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": false,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "",
-          "schluessel_eingetragen": false,
-          "vollstaendig": false
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 1,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "dienst_fehlt",
-        "stand": "Es fehlen noch Angaben zu Ihrer Anwendung beim Dienst.",
-        "ton": "achtung",
-        "zuletzt": null,
-        "zustand": "Angaben fehlen",
-        "zustimmung_adresse": null
-      },
-      "verbunden": {
-        "abrufbar": true,
-        "bank": "Sparkasse",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": "Zustimmung gültig bis 28.02.2027 (noch 90 Tage).",
-        "konto_id": 1,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": {
-          "betrag": {
-            "cent": 218437,
-            "negativ": false,
-            "text": "2.184,37 €"
-          },
-          "gerechnet": null,
-          "hinweis": null,
-          "schluessel": "psd2_saldo:1",
-          "titel": "Kontostand laut Bank am 30.11.2026"
-        },
-        "schritt": "verbunden",
-        "stand": "Umsätze und Kontostand lassen sich abrufen. Das Programm liest nur – Zahlungen löst es nie aus.",
-        "ton": "gut",
-        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
-        "zustand": "verbunden",
-        "zustimmung_adresse": null
-      },
-      "wartet_auf_code": {
-        "abrufbar": false,
-        "bank": "Sparkasse",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 1,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "wartet_auf_code",
-        "stand": "Bitte die Adresse der Bank im Browser öffnen und dort zustimmen. Danach die Adresse einfügen, auf der Sie landen.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "wartet auf Zustimmung",
-        "zustimmung_adresse": "https://bank.beispiel.example/zustimmung?vorgang=vorschau"
-      },
-      "zustimmung_fehlt": {
-        "abrufbar": false,
-        "bank": "Sparkasse",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 1,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "zustimmung_fehlt",
-        "stand": "Als Nächstes stimmen Sie bei Ihrer Bank zu, dass der Dienst Umsätze und Kontostand lesen darf.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "Zustimmung fehlt",
-        "zustimmung_adresse": null
-      }
-    },
-    "2": {
-      "aus": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": false,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "",
-          "schluessel_eingetragen": false,
-          "vollstaendig": false
-        },
-        "eingeschaltet": false,
-        "gueltig": null,
-        "konto_id": 2,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "aus",
-        "stand": "Für dieses Konto ist kein PSD2-Dienst eingeschaltet. Umsätze kommen über Kontoauszüge und Exporte im Eingang.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "aus",
-        "zustimmung_adresse": null
-      },
-      "bank_fehlt": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 2,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "bank_fehlt",
-        "stand": "Bitte eintragen, wie die Bank beim Dienst heißt.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "Bank fehlt",
-        "zustimmung_adresse": null
-      },
-      "dienst_fehlt": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": false,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "",
-          "schluessel_eingetragen": false,
-          "vollstaendig": false
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 2,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "dienst_fehlt",
-        "stand": "Es fehlen noch Angaben zu Ihrer Anwendung beim Dienst.",
-        "ton": "achtung",
-        "zuletzt": null,
-        "zustand": "Angaben fehlen",
-        "zustimmung_adresse": null
-      },
-      "verbunden": {
-        "abrufbar": true,
-        "bank": "DKB",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": "Zustimmung gültig bis 28.02.2027 (noch 90 Tage).",
-        "konto_id": 2,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": {
-          "betrag": {
-            "cent": 61240,
-            "negativ": false,
-            "text": "612,40 €"
-          },
-          "gerechnet": null,
-          "hinweis": null,
-          "schluessel": "psd2_saldo:2",
-          "titel": "Kontostand laut Bank am 30.11.2026"
-        },
-        "schritt": "verbunden",
-        "stand": "Umsätze und Kontostand lassen sich abrufen. Das Programm liest nur – Zahlungen löst es nie aus.",
-        "ton": "gut",
-        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
-        "zustand": "verbunden",
-        "zustimmung_adresse": null
-      },
-      "wartet_auf_code": {
-        "abrufbar": false,
-        "bank": "DKB",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 2,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "wartet_auf_code",
-        "stand": "Bitte die Adresse der Bank im Browser öffnen und dort zustimmen. Danach die Adresse einfügen, auf der Sie landen.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "wartet auf Zustimmung",
-        "zustimmung_adresse": "https://bank.beispiel.example/zustimmung?vorgang=vorschau"
-      },
-      "zustimmung_fehlt": {
-        "abrufbar": false,
-        "bank": "DKB",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 2,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "zustimmung_fehlt",
-        "stand": "Als Nächstes stimmen Sie bei Ihrer Bank zu, dass der Dienst Umsätze und Kontostand lesen darf.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "Zustimmung fehlt",
-        "zustimmung_adresse": null
-      }
-    },
-    "3": {
-      "aus": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": false,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "",
-          "schluessel_eingetragen": false,
-          "vollstaendig": false
-        },
-        "eingeschaltet": false,
-        "gueltig": null,
-        "konto_id": 3,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "aus",
-        "stand": "Für dieses Konto ist kein PSD2-Dienst eingeschaltet. Umsätze kommen über Kontoauszüge und Exporte im Eingang.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "aus",
-        "zustimmung_adresse": null
-      },
-      "bank_fehlt": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 3,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "bank_fehlt",
-        "stand": "Bitte eintragen, wie die Bank beim Dienst heißt.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "Bank fehlt",
-        "zustimmung_adresse": null
-      },
-      "dienst_fehlt": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": false,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "",
-          "schluessel_eingetragen": false,
-          "vollstaendig": false
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 3,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "dienst_fehlt",
-        "stand": "Es fehlen noch Angaben zu Ihrer Anwendung beim Dienst.",
-        "ton": "achtung",
-        "zuletzt": null,
-        "zustand": "Angaben fehlen",
-        "zustimmung_adresse": null
-      },
-      "verbunden": {
-        "abrufbar": true,
-        "bank": "Commerzbank",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": "Zustimmung gültig bis 28.02.2027 (noch 90 Tage).",
-        "konto_id": 3,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": {
-          "betrag": {
-            "cent": 104615,
-            "negativ": false,
-            "text": "1.046,15 €"
-          },
-          "gerechnet": null,
-          "hinweis": null,
-          "schluessel": "psd2_saldo:3",
-          "titel": "Kontostand laut Bank am 30.11.2026"
-        },
-        "schritt": "verbunden",
-        "stand": "Umsätze und Kontostand lassen sich abrufen. Das Programm liest nur – Zahlungen löst es nie aus.",
-        "ton": "gut",
-        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
-        "zustand": "verbunden",
-        "zustimmung_adresse": null
-      },
-      "wartet_auf_code": {
-        "abrufbar": false,
-        "bank": "Commerzbank",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 3,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "wartet_auf_code",
-        "stand": "Bitte die Adresse der Bank im Browser öffnen und dort zustimmen. Danach die Adresse einfügen, auf der Sie landen.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "wartet auf Zustimmung",
-        "zustimmung_adresse": "https://bank.beispiel.example/zustimmung?vorgang=vorschau"
-      },
-      "zustimmung_fehlt": {
-        "abrufbar": false,
-        "bank": "Commerzbank",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 3,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "zustimmung_fehlt",
-        "stand": "Als Nächstes stimmen Sie bei Ihrer Bank zu, dass der Dienst Umsätze und Kontostand lesen darf.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "Zustimmung fehlt",
-        "zustimmung_adresse": null
-      }
-    },
-    "4": {
-      "aus": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": false,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "",
-          "schluessel_eingetragen": false,
-          "vollstaendig": false
-        },
-        "eingeschaltet": false,
-        "gueltig": null,
-        "konto_id": 4,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "aus",
-        "stand": "Für dieses Konto ist kein PSD2-Dienst eingeschaltet. Umsätze kommen über Kontoauszüge und Exporte im Eingang.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "aus",
-        "zustimmung_adresse": null
-      },
-      "bank_fehlt": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 4,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "bank_fehlt",
-        "stand": "Bitte eintragen, wie die Bank beim Dienst heißt.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "Bank fehlt",
-        "zustimmung_adresse": null
-      },
-      "dienst_fehlt": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": false,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "",
-          "schluessel_eingetragen": false,
-          "vollstaendig": false
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 4,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "dienst_fehlt",
-        "stand": "Es fehlen noch Angaben zu Ihrer Anwendung beim Dienst.",
-        "ton": "achtung",
-        "zuletzt": null,
-        "zustand": "Angaben fehlen",
-        "zustimmung_adresse": null
-      },
-      "verbunden": {
-        "abrufbar": true,
-        "bank": "Openbank",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": "Zustimmung gültig bis 28.02.2027 (noch 90 Tage).",
-        "konto_id": 4,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": {
-          "betrag": {
-            "cent": 450000,
-            "negativ": false,
-            "text": "4.500,00 €"
-          },
-          "gerechnet": null,
-          "hinweis": null,
-          "schluessel": "psd2_saldo:4",
-          "titel": "Kontostand laut Bank am 30.11.2026"
-        },
-        "schritt": "verbunden",
-        "stand": "Umsätze und Kontostand lassen sich abrufen. Das Programm liest nur – Zahlungen löst es nie aus.",
-        "ton": "gut",
-        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
-        "zustand": "verbunden",
-        "zustimmung_adresse": null
-      },
-      "wartet_auf_code": {
-        "abrufbar": false,
-        "bank": "Openbank",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 4,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "wartet_auf_code",
-        "stand": "Bitte die Adresse der Bank im Browser öffnen und dort zustimmen. Danach die Adresse einfügen, auf der Sie landen.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "wartet auf Zustimmung",
-        "zustimmung_adresse": "https://bank.beispiel.example/zustimmung?vorgang=vorschau"
-      },
-      "zustimmung_fehlt": {
-        "abrufbar": false,
-        "bank": "Openbank",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 4,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "zustimmung_fehlt",
-        "stand": "Als Nächstes stimmen Sie bei Ihrer Bank zu, dass der Dienst Umsätze und Kontostand lesen darf.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "Zustimmung fehlt",
-        "zustimmung_adresse": null
-      }
-    },
-    "5": {
-      "aus": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": false,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "",
-          "schluessel_eingetragen": false,
-          "vollstaendig": false
-        },
-        "eingeschaltet": false,
-        "gueltig": null,
-        "konto_id": 5,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "aus",
-        "stand": "Für dieses Konto ist kein PSD2-Dienst eingeschaltet. Umsätze kommen über Kontoauszüge und Exporte im Eingang.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "aus",
-        "zustimmung_adresse": null
-      },
-      "bank_fehlt": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 5,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "bank_fehlt",
-        "stand": "Bitte eintragen, wie die Bank beim Dienst heißt.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "Bank fehlt",
-        "zustimmung_adresse": null
-      },
-      "dienst_fehlt": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": false,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "",
-          "schluessel_eingetragen": false,
-          "vollstaendig": false
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 5,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "dienst_fehlt",
-        "stand": "Es fehlen noch Angaben zu Ihrer Anwendung beim Dienst.",
-        "ton": "achtung",
-        "zuletzt": null,
-        "zustand": "Angaben fehlen",
-        "zustimmung_adresse": null
-      },
-      "verbunden": {
-        "abrufbar": true,
-        "bank": "Consors Finanz",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": "Zustimmung gültig bis 28.02.2027 (noch 90 Tage).",
-        "konto_id": 5,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": {
-          "betrag": {
-            "cent": -31822,
-            "negativ": true,
-            "text": "−318,22 €"
-          },
-          "gerechnet": null,
-          "hinweis": null,
-          "schluessel": "psd2_saldo:5",
-          "titel": "Kontostand laut Bank am 30.11.2026"
-        },
-        "schritt": "verbunden",
-        "stand": "Umsätze und Kontostand lassen sich abrufen. Das Programm liest nur – Zahlungen löst es nie aus.",
-        "ton": "gut",
-        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
-        "zustand": "verbunden",
-        "zustimmung_adresse": null
-      },
-      "wartet_auf_code": {
-        "abrufbar": false,
-        "bank": "Consors Finanz",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 5,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "wartet_auf_code",
-        "stand": "Bitte die Adresse der Bank im Browser öffnen und dort zustimmen. Danach die Adresse einfügen, auf der Sie landen.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "wartet auf Zustimmung",
-        "zustimmung_adresse": "https://bank.beispiel.example/zustimmung?vorgang=vorschau"
-      },
-      "zustimmung_fehlt": {
-        "abrufbar": false,
-        "bank": "Consors Finanz",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 5,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "zustimmung_fehlt",
-        "stand": "Als Nächstes stimmen Sie bei Ihrer Bank zu, dass der Dienst Umsätze und Kontostand lesen darf.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "Zustimmung fehlt",
-        "zustimmung_adresse": null
-      }
-    },
-    "6": {
-      "aus": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": false,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "",
-          "schluessel_eingetragen": false,
-          "vollstaendig": false
-        },
-        "eingeschaltet": false,
-        "gueltig": null,
-        "konto_id": 6,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "aus",
-        "stand": "Für dieses Konto ist kein PSD2-Dienst eingeschaltet. Umsätze kommen über Kontoauszüge und Exporte im Eingang.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "aus",
-        "zustimmung_adresse": null
-      },
-      "bank_fehlt": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 6,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "bank_fehlt",
-        "stand": "Bitte eintragen, wie die Bank beim Dienst heißt.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "Bank fehlt",
-        "zustimmung_adresse": null
-      },
-      "dienst_fehlt": {
-        "abrufbar": false,
-        "bank": "",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": false,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "",
-          "schluessel_eingetragen": false,
-          "vollstaendig": false
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 6,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "dienst_fehlt",
-        "stand": "Es fehlen noch Angaben zu Ihrer Anwendung beim Dienst.",
-        "ton": "achtung",
-        "zuletzt": null,
-        "zustand": "Angaben fehlen",
-        "zustimmung_adresse": null
-      },
-      "verbunden": {
-        "abrufbar": true,
-        "bank": "Kasse zu Hause",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": "Zustimmung gültig bis 28.02.2027 (noch 90 Tage).",
-        "konto_id": 6,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": {
-          "betrag": {
-            "cent": 8650,
-            "negativ": false,
-            "text": "86,50 €"
-          },
-          "gerechnet": null,
-          "hinweis": null,
-          "schluessel": "psd2_saldo:6",
-          "titel": "Kontostand laut Bank am 30.11.2026"
-        },
-        "schritt": "verbunden",
-        "stand": "Umsätze und Kontostand lassen sich abrufen. Das Programm liest nur – Zahlungen löst es nie aus.",
-        "ton": "gut",
-        "zuletzt": "Zuletzt abgerufen am 30.11.2026: Nichts Neues: 4 Umsätze waren schon vorhanden.",
-        "zustand": "verbunden",
-        "zustimmung_adresse": null
-      },
-      "wartet_auf_code": {
-        "abrufbar": false,
-        "bank": "Kasse zu Hause",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 6,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "wartet_auf_code",
-        "stand": "Bitte die Adresse der Bank im Browser öffnen und dort zustimmen. Danach die Adresse einfügen, auf der Sie landen.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "wartet auf Zustimmung",
-        "zustimmung_adresse": "https://bank.beispiel.example/zustimmung?vorgang=vorschau"
-      },
-      "zustimmung_fehlt": {
-        "abrufbar": false,
-        "bank": "Kasse zu Hause",
-        "dienst": {
-          "adresse": "https://api.enablebanking.com",
-          "anwendung_eingetragen": true,
-          "gueltigkeit_tage": "90",
-          "rueckkehr_adresse": "https://localhost/haushaltsbuch",
-          "schluessel_eingetragen": true,
-          "vollstaendig": true
-        },
-        "eingeschaltet": true,
-        "gueltig": null,
-        "konto_id": 6,
-        "land": "DE",
-        "nur_lesen": false,
-        "saldo": null,
-        "schritt": "zustimmung_fehlt",
-        "stand": "Als Nächstes stimmen Sie bei Ihrer Bank zu, dass der Dienst Umsätze und Kontostand lesen darf.",
-        "ton": "neutral",
-        "zuletzt": null,
-        "zustand": "Zustimmung fehlt",
-        "zustimmung_adresse": null
-      }
-    }
-  },
   "sicherung": {
     "aufbewahrung": "7 tägliche, 4 wöchentliche, 12 monatliche",
     "automatisch": "täglich, beim ersten Öffnen nach 03:00",
@@ -56024,15 +54218,6 @@
         "standard": "taeglich",
         "titel": "Automatisch sichern",
         "wert": "taeglich"
-      },
-      {
-        "geaendert": false,
-        "geheim": true,
-        "hinweis": "Bekommt man kostenlos bei der Registrierung des FinTS-Produkts bei der Deutschen Kreditwirtschaft. Jeder Haushalt trägt seine eigene Nummer ein.",
-        "schluessel": "fints.produktnummer",
-        "standard": "",
-        "titel": "FinTS-Produktregistrierungsnummer",
-        "wert": ""
       },
       {
         "geaendert": false,
@@ -56431,13 +54616,13 @@
         "wert": "60"
       },
       {
-        "geaendert": false,
+        "geaendert": true,
         "geheim": false,
         "hinweis": "Ab diesem Monat steht in „Zu erledigen“, wie viele Angaben in der Mappe des Vorjahres fehlen.",
         "schluessel": "steuermappe.erinnern_ab_monat",
         "standard": "1",
         "titel": "Steuermappe: an das Vorjahr erinnern ab",
-        "wert": "1"
+        "wert": "2"
       },
       {
         "geaendert": false,
@@ -56505,42 +54690,6 @@
       {
         "geaendert": false,
         "geheim": false,
-        "hinweis": "So viele Tage reicht der erste Abruf eines Kontos zurück (nie vor das Anfangsdatum des Kontos). Viele Banken geben ohne TAN nur 90 Tage heraus.",
-        "schluessel": "fints.erster_abruf_tage",
-        "standard": "90",
-        "titel": "Bankabruf: beim ersten Mal zurück bis",
-        "wert": "90"
-      },
-      {
-        "geaendert": false,
-        "geheim": false,
-        "hinweis": "So viele Tage vor dem Ende des letzten Abrufs beginnt der nächste, damit spät gebuchte Umsätze nicht fehlen. Doppelte erkennt das Programm.",
-        "schluessel": "fints.ueberlappung_tage",
-        "standard": "14",
-        "titel": "Bankabruf: Überlappung",
-        "wert": "14"
-      },
-      {
-        "geaendert": true,
-        "geheim": false,
-        "hinweis": "Minuten, die eine offene Rückfrage der Bank (TAN oder Freigabe in der App) gültig bleibt. Danach wird der Abruf verworfen und die PIN aus dem Speicher gelöscht.",
-        "schluessel": "fints.tan_warten_minuten",
-        "standard": "5",
-        "titel": "Bankabruf: auf TAN oder Freigabe warten",
-        "wert": "10"
-      },
-      {
-        "geaendert": false,
-        "geheim": false,
-        "hinweis": "Sekunden je Nachricht an die Bank, dann gilt sie als nicht erreichbar.",
-        "schluessel": "fints.zeitlimit_sekunden",
-        "standard": "60",
-        "titel": "Bankabruf: auf Antwort der Bank warten",
-        "wert": "60"
-      },
-      {
-        "geaendert": false,
-        "geheim": false,
         "hinweis": "„ja“ oder „nein“. Abgeholt wird nur, was nach dem Einschalten in Paperless dazukommt. Das Programm liest dort nur.",
         "schluessel": "paperless.aktiv",
         "standard": "nein",
@@ -56582,60 +54731,6 @@
         "standard": "3",
         "titel": "Paperless nicht erreichbar: melden nach",
         "wert": "3"
-      },
-      {
-        "geaendert": false,
-        "geheim": false,
-        "hinweis": "Adresse der Schnittstelle des Dienstes, bei dem Sie selbst eine Anwendung registriert haben (Enable Banking).",
-        "schluessel": "psd2.adresse",
-        "standard": "https://api.enablebanking.com",
-        "titel": "PSD2-Dienst: Adresse",
-        "wert": "https://api.enablebanking.com"
-      },
-      {
-        "geaendert": false,
-        "geheim": true,
-        "hinweis": "Die Kennung Ihrer eigenen, beim Dienst registrierten Anwendung.",
-        "schluessel": "psd2.anwendung",
-        "standard": "",
-        "titel": "PSD2-Dienst: Kennung der Anwendung",
-        "wert": ""
-      },
-      {
-        "geaendert": false,
-        "geheim": true,
-        "hinweis": "Inhalt der Schlüsseldatei (.pem) Ihrer Anwendung. Liegt nur verschlüsselt in Ihrer Haushaltsdatei.",
-        "schluessel": "psd2.schluessel",
-        "standard": "",
-        "titel": "PSD2-Dienst: privater Schlüssel",
-        "wert": ""
-      },
-      {
-        "geaendert": false,
-        "geheim": false,
-        "hinweis": "Die Adresse, die Sie beim Dienst für Ihre Anwendung hinterlegt haben. Nach der Zustimmung bei der Bank steht dort der Code in der Adresszeile.",
-        "schluessel": "psd2.rueckkehr_adresse",
-        "standard": "",
-        "titel": "PSD2-Dienst: Rückkehr-Adresse",
-        "wert": ""
-      },
-      {
-        "geaendert": false,
-        "geheim": false,
-        "hinweis": "Tage, für die die Zustimmung bei der Bank erbeten wird (üblich 90, manche Banken erlauben 180).",
-        "schluessel": "psd2.gueltigkeit_tage",
-        "standard": "90",
-        "titel": "PSD2: Zustimmung erbitten für",
-        "wert": "90"
-      },
-      {
-        "geaendert": false,
-        "geheim": false,
-        "hinweis": "So viele Tage vor Ablauf der Zustimmung erinnert „Zu erledigen“ an die Erneuerung.",
-        "schluessel": "psd2.erinnern_tage_vorher",
-        "standard": "14",
-        "titel": "PSD2: erinnern vor Ablauf",
-        "wert": "14"
       },
       {
         "geaendert": false,
@@ -57059,7 +55154,7 @@
           "text": "2.184,37 €"
         },
         "stand_schluessel": "kontostand:1",
-        "zugang": "FinTS direkt",
+        "zugang": "nur Kontoauszüge",
         "zustand": "gut"
       },
       {
@@ -57093,7 +55188,7 @@
           "text": "612,40 €"
         },
         "stand_schluessel": "kontostand:2",
-        "zugang": "FinTS direkt",
+        "zugang": "Import aus App (CSV)",
         "zustand": "gut"
       },
       {
@@ -57135,7 +55230,7 @@
           "text": "1.046,15 €"
         },
         "stand_schluessel": "kontostand:3",
-        "zugang": "FinTS direkt",
+        "zugang": "nur Kontoauszüge",
         "zustand": "achtung"
       },
       {
@@ -57169,7 +55264,7 @@
           "text": "4.500,00 €"
         },
         "stand_schluessel": "kontostand:4",
-        "zugang": "PSD2-Dienst",
+        "zugang": "nur Kontoauszüge",
         "zustand": "gut"
       },
       {

@@ -283,11 +283,6 @@ const DIALOGE: { was: string; adresse: string; oeffnen: (page: Page) => Promise<
     oeffnen: (page) => page.getByRole('button', { name: 'Pfad eintragen' }).click(),
   },
   {
-    was: 'Bank: Produktnummer',
-    adresse: 'ki&reiter=bank',
-    oeffnen: (page) => page.getByRole('button', { name: /^Eintragen FinTS-Produktnummer/ }).click(),
-  },
-  {
     was: 'Darstellung (Haushaltsmenü)',
     adresse: 'einstellungen&reiter=darstellung',
     oeffnen: async () => undefined,

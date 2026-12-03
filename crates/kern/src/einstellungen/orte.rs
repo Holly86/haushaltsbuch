@@ -1,12 +1,13 @@
 //! Wo steht welche Einstellung? Jede Einstellung hat genau einen Ort.
 //!
-//! Was einen eigenen Bereich mit eigener Eingabe hat (KI, Paperless, Bankzugang, Sicherung,
+//! Was einen eigenen Bereich mit eigener Eingabe hat (KI, Paperless, Ordner, Sicherung,
 //! Kategorien, Nebenkosten), bleibt dort. Alle übrigen stehen unter System › Berechnung,
 //! gruppiert nach Bereich. Festgelegt wird das hier – nicht in der Oberfläche.
 //!
 //! V6 (Oberfläche nach KITTEN): Die Texte nennen den Weg in der Seitenleiste (Gruppe › Seite ›
-//! Abschnitt). Die Sprungziele behalten ihre Kennungen; alte Kennungen wie `paperless`, `ordner`
-//! oder `bank` leitet die Oberfläche zum richtigen Teil weiter und klappt den Abschnitt auf.
+//! Abschnitt). Die Sprungziele behalten ihre Kennungen; alte Kennungen wie `paperless` oder
+//! `ordner` leitet die Oberfläche zum richtigen Teil weiter und klappt den Abschnitt auf (`bank`,
+//! seit Schritt 6 ohne eigenen Abschnitt, führt zu den Anbindungen).
 //!
 //! Neue Einstellungen: Präfix (oder ganzen Schlüssel) in [`ORTE`] eintragen. Der Test
 //! `jede_einstellung_hat_genau_einen_ort` schlägt sonst fehl.
@@ -21,20 +22,18 @@ pub enum Gruppe {
     VertraegeUndWaechter,
     BesitzUndEnergie,
     SteuernUndBetriebe,
-    Bankabruf,
     Eingang,
     /// Nur für Einstellungen, die noch in keiner Liste stehen (sollte nicht vorkommen).
     Weitere,
 }
 
 impl Gruppe {
-    pub const ALLE: [Gruppe; 8] = [
+    pub const ALLE: [Gruppe; 7] = [
         Gruppe::PlanUndVorschau,
         Gruppe::Monatsabschluss,
         Gruppe::VertraegeUndWaechter,
         Gruppe::BesitzUndEnergie,
         Gruppe::SteuernUndBetriebe,
-        Gruppe::Bankabruf,
         Gruppe::Eingang,
         Gruppe::Weitere,
     ];
@@ -46,7 +45,6 @@ impl Gruppe {
             Gruppe::VertraegeUndWaechter => "Verträge und Wächter",
             Gruppe::BesitzUndEnergie => "Besitz und Energie",
             Gruppe::SteuernUndBetriebe => "Steuern und Betriebe",
-            Gruppe::Bankabruf => "Bankabruf",
             Gruppe::Eingang => "Eingang und Kontoauszüge",
             Gruppe::Weitere => "Weitere",
         }
@@ -59,7 +57,6 @@ impl Gruppe {
             Gruppe::VertraegeUndWaechter => "vertraege",
             Gruppe::BesitzUndEnergie => "besitz",
             Gruppe::SteuernUndBetriebe => "steuern",
-            Gruppe::Bankabruf => "bankabruf",
             Gruppe::Eingang => "eingang",
             Gruppe::Weitere => "weitere",
         }
@@ -75,10 +72,6 @@ pub enum Ort {
     Haushalt,
     /// Einstellungen › Kategorien und Regeln (Karte „Automatik“).
     KategorienUndRegeln,
-    /// System › Konten und Banken › Bankzugang im Konto (PSD2-Dienst).
-    Bankzugang,
-    /// System › Anbindungen › Bank: Grundeinstellung für alle Konten (FinTS-Produktnummer).
-    Bank,
     /// Einstellungen › Daten und Sicherung.
     DatenUndSicherung,
     /// System › KI und Automatik (Schwellen, Schwärzen, Protokoll).
@@ -111,8 +104,6 @@ pub const ORTE: &[(&str, Ort)] = &[
     ("ki.preis_ausgabe_cent_je_million", Ort::KiAnbindung),
     ("paperless.", Ort::Paperless),
     ("ordner.", Ort::Ordner),
-    ("psd2.", Ort::Bankzugang),
-    ("fints.produktnummer", Ort::Bank),
     ("kategorien.", Ort::KategorienUndRegeln),
     ("nebenkosten.", Ort::Nebenkosten),
     ("kalender.bundesland", Ort::Haushalt),
@@ -146,7 +137,6 @@ pub const ORTE: &[(&str, Ort)] = &[
     ("energie.", Ort::Berechnung(Gruppe::BesitzUndEnergie)),
     ("steuermappe.", Ort::Berechnung(Gruppe::SteuernUndBetriebe)),
     ("betrieb.", Ort::Berechnung(Gruppe::SteuernUndBetriebe)),
-    ("fints.", Ort::Berechnung(Gruppe::Bankabruf)),
     ("import.", Ort::Berechnung(Gruppe::Eingang)),
     ("aufgaben.", Ort::Berechnung(Gruppe::Eingang)),
 ];
@@ -180,8 +170,6 @@ impl Ort {
             Ort::Berechnung(g) => format!("System › Berechnung › {}", g.titel()),
             Ort::Haushalt => "System › Haushalt".into(),
             Ort::KategorienUndRegeln => "System › Kategorien und Regeln".into(),
-            Ort::Bankzugang => "System › Konten und Banken › Bankzugang im Konto".into(),
-            Ort::Bank => "System › Anbindungen › Bank".into(),
             Ort::DatenUndSicherung => "System › Daten und Sicherung".into(),
             Ort::Ki => "System › KI und Automatik".into(),
             Ort::KiAnbindung => "System › Anbindungen › KI".into(),
@@ -197,8 +185,6 @@ impl Ort {
             Ort::Berechnung(_) => ("einstellungen", Some("berechnung")),
             Ort::Haushalt => ("einstellungen", Some("haushalt")),
             Ort::KategorienUndRegeln => ("einstellungen", Some("kategorien-und-regeln")),
-            Ort::Bankzugang => ("einstellungen", Some("konten-und-banken")),
-            Ort::Bank => ("ki", Some("bank")),
             Ort::DatenUndSicherung => ("einstellungen", Some("daten-und-sicherung")),
             Ort::Ki => ("ki", Some("automatik-und-datenschutz")),
             Ort::KiAnbindung => ("ki", Some("anbindungen")),
@@ -215,8 +201,6 @@ impl Ort {
             Ort::Berechnung(_) => "berechnung",
             Ort::Haushalt => "haushalt",
             Ort::KategorienUndRegeln => "kategorien-und-regeln",
-            Ort::Bankzugang => "bankzugang",
-            Ort::Bank => "bank",
             Ort::DatenUndSicherung => "daten-und-sicherung",
             Ort::Ki | Ort::KiAnbindung => "ki",
             Ort::Paperless => "paperless",
@@ -281,12 +265,7 @@ mod tests {
         assert_eq!(ort("ki.modell"), Ort::KiAnbindung);
         assert_eq!(ort("ki.voreinstellung"), Ort::Ki);
         assert_eq!(ort("paperless.adresse"), Ort::Paperless);
-        assert_eq!(ort("fints.produktnummer"), Ort::Bank);
-        assert_eq!(
-            ort("fints.ueberlappung_tage"),
-            Ort::Berechnung(Gruppe::Bankabruf)
-        );
-        assert_eq!(ort("psd2.gueltigkeit_tage"), Ort::Bankzugang);
+        assert_eq!(ort("ordner.pfad"), Ort::Ordner);
         assert_eq!(ort("sicherung.ziel"), Ort::DatenUndSicherung);
         assert_eq!(ort("kalender.bundesland"), Ort::Haushalt);
         assert_eq!(
@@ -296,6 +275,6 @@ mod tests {
         assert_eq!(ort("gibt.es.nicht"), Ort::Berechnung(Gruppe::Weitere));
         assert_eq!(Ort::Paperless.text(), "System › Anbindungen › Paperless");
         assert_eq!(Ort::Paperless.sprung(), ("ki", Some("paperless")));
-        assert_eq!(Ort::Bank.sprung(), ("ki", Some("bank")));
+        assert_eq!(Ort::Ordner.sprung(), ("ki", Some("ordner")));
     }
 }

@@ -1,5 +1,5 @@
 // AP2 · Eingang (docs/PLAN-SCHRITT-1.md). V3: oben Ablegen, darunter die Zeile „Quellen“
-// (Bankabruf, Paperless, Ordner; Einzelheiten aufklappbar), dann die Dokumente dicht.
+// (Paperless, Ordner; Einzelheiten aufklappbar), dann die Dokumente dicht.
 import { useEffect, useState } from 'react';
 import { idAusAdresse } from '../springen';
 import { datenGeaendert, useAnsicht } from '../ansicht';

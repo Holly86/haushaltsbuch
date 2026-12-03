@@ -1,15 +1,15 @@
-//! Vorschau-Daten von S4 · Paperless-ngx und PSD2.
+//! Vorschau-Daten von S4 · Paperless-ngx.
 //!
-//! Im Beispielhaushalt sind beide **aus** (Standard). Damit die Vorschau im Browser zeigen kann,
+//! Im Beispielhaushalt ist Paperless **aus** (Standard). Damit die Vorschau im Browser zeigen kann,
 //! wie es eingeschaltet aussieht, entstehen die weiteren Zustände hier in einem Schritt, der
 //! danach verworfen wird – die Texte kommen so trotzdem aus dem Kern. Alles ist erfunden; ins
 //! Netz geht dabei nichts.
 
 use crate::datum::Tag;
 use crate::sperre::zeit_schreiben;
-use crate::{Ergebnis, Haushalt, einstellungen, paperless, psd2};
+use crate::{Ergebnis, Haushalt, paperless};
 use rusqlite::params;
-use serde_json::{Map, Value, json};
+use serde_json::{Map, Value};
 use time::{Duration, OffsetDateTime, Time};
 
 pub(super) fn eintraege(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>> {
@@ -20,10 +20,6 @@ pub(super) fn eintraege(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>
         serde_json::to_value(paperless::ansicht(h, jetzt)?)?,
     );
     m.insert("paperless_ansicht_ein".into(), paperless_ein(h, jetzt)?);
-    let (zustaende, abruf) = psd2_zustaende(h, heute, jetzt)?;
-    m.insert("psd2_vorschau".into(), zustaende);
-    // T4: dieselben Zustände als Zeile der Karte „Umsätze abrufen“ (fehlt bei „aus“).
-    m.insert("psd2_abruf_vorschau".into(), abruf);
     Ok(m)
 }
 
@@ -109,85 +105,4 @@ fn paperless_ein(h: &Haushalt, jetzt: OffsetDateTime) -> Ergebnis<Value> {
     let ansicht = serde_json::to_value(paperless::ansicht(h, jetzt)?)?;
     schritt.rollback()?;
     Ok(ansicht)
-}
-
-/// Je Konto alle Zustände des PSD2-Abschnitts: aus → Angaben fehlen → Bank fehlt → Zustimmung
-/// fehlt → wartet auf den Code → verbunden.
-fn psd2_zustaende(h: &Haushalt, heute: Tag, jetzt: OffsetDateTime) -> Ergebnis<(Value, Value)> {
-    let konten: Vec<(i64, String)> = h
-        .conn
-        .prepare("SELECT id, bank FROM konto ORDER BY id")?
-        .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
-        .collect::<Result<_, _>>()?;
-    let mut alle = Map::new();
-    let mut alle_abruf = Map::new();
-    for (konto_id, bank) in konten {
-        let mut zustaende = Map::new();
-        let mut abruf = Map::new();
-        let mut merken = |name: &str, h: &Haushalt| -> Ergebnis<()> {
-            zustaende.insert(
-                name.into(),
-                serde_json::to_value(psd2::ansicht(h, konto_id, heute)?)?,
-            );
-            if let Some(zeile) = psd2::abruf_konten(h, heute)?
-                .into_iter()
-                .find(|k| k.konto_id == konto_id)
-            {
-                abruf.insert(name.into(), serde_json::to_value(zeile)?);
-            }
-            Ok(())
-        };
-        let schritt = h.schritt()?;
-        merken("aus", h)?;
-        psd2::einschalten(h, konto_id)?;
-        merken("dienst_fehlt", h)?;
-        // Platzhalter statt echter Angaben: Die Ansicht zeigt ohnehin nur „eingetragen“.
-        einstellungen::setzen(h, "psd2.anwendung", "vorschau")?;
-        einstellungen::setzen(h, "psd2.schluessel", "vorschau")?;
-        einstellungen::setzen(
-            h,
-            "psd2.rueckkehr_adresse",
-            "https://localhost/haushaltsbuch",
-        )?;
-        merken("bank_fehlt", h)?;
-        psd2::bank_setzen(
-            h,
-            konto_id,
-            if bank.is_empty() {
-                "Beispielbank"
-            } else {
-                &bank
-            },
-            "DE",
-        )?;
-        merken("zustimmung_fehlt", h)?;
-        h.conn.execute(
-            "UPDATE psd2_zugang SET vorgang = 'vorschau',
-             zustimmung_adresse = 'https://bank.beispiel.example/zustimmung?vorgang=vorschau'
-             WHERE konto_id = ?1",
-            params![konto_id],
-        )?;
-        merken("wartet_auf_code", h)?;
-        // Verbunden: Die „Bank“ meldet genau den Stand, den das Programm rechnet.
-        let stand = crate::rechnen::kontostand(h, konto_id, heute)?.betrag.cent;
-        h.conn.execute(
-            "UPDATE psd2_zugang SET vorgang = NULL, zustimmung_adresse = NULL, sitzung = 'vorschau',
-             konto_kennung = 'vorschau', gueltig_bis = ?2, zuletzt_abgerufen = ?3, abgerufen_bis = ?4,
-             saldo_cent = ?5, saldo_tag = ?4,
-             letzter_text = 'Nichts Neues: 4 Umsätze waren schon vorhanden.'
-             WHERE konto_id = ?1",
-            params![
-                konto_id,
-                crate::datum::iso(heute + Duration::days(90)),
-                zeit_schreiben(jetzt),
-                crate::datum::iso(heute),
-                stand
-            ],
-        )?;
-        merken("verbunden", h)?;
-        schritt.rollback()?;
-        alle.insert(konto_id.to_string(), json!(zustaende));
-        alle_abruf.insert(konto_id.to_string(), json!(abruf));
-    }
-    Ok((Value::Object(alle), Value::Object(alle_abruf)))
 }

@@ -1,4 +1,4 @@
-// U4 · Eine Einstellung an ihrem eigenen Ort ändern (Sicherung, KI, PSD2 …): Zeile mit Klartext
+// U4 · Eine Einstellung an ihrem eigenen Ort ändern (Sicherung, KI, Nebenkosten …): Zeile mit Klartext
 // und „Ändern“; der Dialog ist derselbe wie unter System › Berechnung. Der Kern nimmt
 // nur Einstellungen dieses Orts an und prüft mit den Regeln des Orts (kern::einstellungen::seite).
 import { useCallback, useEffect, useRef, useState } from 'react';

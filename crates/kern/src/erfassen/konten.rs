@@ -109,16 +109,6 @@ const ZUGAENGE: &[(&str, &str, bool)] = &[
         "Jede Buchung wird über „+ Neu“ erfasst, z. B. für die Bargeldkasse.",
         false,
     ),
-    (
-        "fints",
-        "Das Programm ruft Kontostand und Umsätze selbst bei der Bank ab (Bankzugang unten im Konto einrichten).",
-        false,
-    ),
-    (
-        "psd2",
-        "Abruf über einen zugelassenen Dienst, bei dem du selbst eine Anwendung registrierst (unten im Konto einschalten).",
-        false,
-    ),
 ];
 
 const WAEHRUNGEN: &[(&str, &str)] = &[
@@ -142,8 +132,6 @@ fn art_aus_text(t: &str) -> Option<KontoArt> {
 
 fn zugang_aus_text(t: &str) -> Option<Zugang> {
     Some(match t {
-        "fints" => Zugang::Fints,
-        "psd2" => Zugang::Psd2,
         "import" => Zugang::Import,
         "auszug" => Zugang::Auszug,
         "von_hand" => Zugang::VonHand,

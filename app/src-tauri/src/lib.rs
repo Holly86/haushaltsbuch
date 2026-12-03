@@ -211,30 +211,12 @@ pub fn starten() {
             befehle::betrieb::uebergabe_status_setzen,
             befehle::betrieb::uebergabe_bestaetigen,
             befehle::betrieb::uebergabe_exportieren,
-            // ── S3 Bankabruf (FinTS) ──
-            befehle::bankabruf::bankabruf_ansicht,
-            befehle::bankabruf::bankzugang_ansicht,
-            befehle::bankabruf::bankzugang_speichern,
-            befehle::bankabruf::bankzugang_entfernen,
-            befehle::bankabruf::bankabruf_produktnummer_setzen,
-            befehle::bankabruf::bankabruf_starten,
-            befehle::bankabruf::bankabruf_tan,
-            befehle::bankabruf::bankabruf_weiter,
-            befehle::bankabruf::bankabruf_abbrechen,
-            // ── S4 Paperless-ngx und PSD2 ──
+            // ── S4 Paperless-ngx ──
             befehle::paperless::paperless_ansicht,
             befehle::paperless::paperless_einstellung_setzen,
             befehle::paperless::paperless_typ_zuordnen,
             befehle::paperless::paperless_verbindung_pruefen,
             befehle::paperless::paperless_jetzt_abholen,
-            befehle::paperless::psd2_ansicht,
-            befehle::paperless::psd2_schalten,
-            befehle::paperless::psd2_einstellung_setzen,
-            befehle::paperless::psd2_bank_setzen,
-            befehle::paperless::psd2_zustimmung_beginnen,
-            befehle::paperless::psd2_zustimmung_oeffnen,
-            befehle::paperless::psd2_code_eintragen,
-            befehle::paperless::psd2_abrufen,
             // ── S5 Nebenkosten und KI-Aktionen ──
             befehle::nebenkosten::nebenkosten_ansicht,
             befehle::nebenkosten::nebenkosten_details,
@@ -274,11 +256,10 @@ pub fn starten() {
             befehle::ki::ki_korrigieren,
             befehle::ki::ki_zeitraum_schaetzen,
             befehle::ki::ki_zeitraum_kategorisieren,
-            // ── T4 Fremdwährung, Bank, Suche ──
+            // ── T4 Fremdwährung, Suche ──
             befehle::kurse::kurse_ansicht,
             befehle::kurse::kurs_eintragen,
             befehle::kurse::kurs_loeschen,
-            befehle::paperless::psd2_abruf_konten,
             // ── T5 Notfallfassung ──
             befehle::notfall::notfall_ansicht,
             befehle::notfall::notfall_mit_sicherung_setzen,

@@ -3,7 +3,7 @@ import { oeffne, unterseite } from './hilfen';
 
 // T1 · Einstellungen › Haushalt, Berechnung, Darstellung. Daten: Beispielhaushalt aus dem Kern
 // (vorschau-daten.json). Geändert sind im Beispiel „Kontoauszug fehlt nach“ (28 statt 35 Tage) und
-// „Bankabruf: auf TAN oder Freigabe warten“ (10 statt 5 Minuten).
+// „Steuermappe: an das Vorjahr erinnern ab“ (Februar statt Januar).
 
 async function oeffneReiter(page: Page, reiter: string) {
   await oeffne(page, `zustand=offen&seite=einstellungen&reiter=${reiter}`);
@@ -94,7 +94,6 @@ test('Berechnung: Gruppen, Klartext und „geändert“; Einstellungen anderer B
     'Verträge und Wächter',
     'Besitz und Energie',
     'Steuern und Betriebe',
-    'Bankabruf',
     'Eingang und Kontoauszüge',
   ]);
   await expect(zeile(page, 'rechnen.mindestreserve_cent')).toContainText('Mindestreserve');
@@ -102,30 +101,28 @@ test('Berechnung: Gruppen, Klartext und „geändert“; Einstellungen anderer B
   await expect(zeile(page, 'rechnen.gehaelter_prozent').locator('.es-zeile__text')).toHaveText('90 %');
   // Zugeklappte Gruppen zeigen „geändert“ schon in der Kopfzeile; ihre Zeilen erst nach dem Aufklappen.
   await expect(zeile(page, 'steuermappe.erinnern_ab_monat')).toHaveCount(0);
-  await expect(page.locator('[data-es-gruppe="bankabruf"]')).toContainText('1 von 4 geändert');
-  for (const kennung of ['steuern', 'eingang', 'bankabruf']) await gruppeAuf(page, kennung);
-  await expect(zeile(page, 'steuermappe.erinnern_ab_monat').locator('.es-zeile__text')).toHaveText('Januar');
+  await expect(page.locator('[data-es-gruppe="steuern"]')).toContainText('1 von 10 geändert');
+  for (const kennung of ['steuern', 'eingang']) await gruppeAuf(page, kennung);
+  await expect(zeile(page, 'steuermappe.erinnern_ab_monat')).toContainText('geändert');
+  await expect(zeile(page, 'steuermappe.erinnern_ab_monat').locator('.es-zeile__text')).toHaveText('Februar');
   await expect(zeile(page, 'aufgaben.auszug_fehlt_nach_tagen')).toContainText('geändert');
   await expect(zeile(page, 'aufgaben.auszug_fehlt_nach_tagen').locator('.es-zeile__text')).toHaveText('28 Tage');
-  await expect(zeile(page, 'fints.tan_warten_minuten').locator('.es-zeile__text')).toHaveText('10 Minuten');
   await expect(zeile(page, 'rechnen.mindestreserve_cent')).not.toContainText('geändert');
-  await expect(page.locator('[data-es-gruppe="bankabruf"]')).toContainText('1 von 4 geändert');
+  await expect(page.locator('[data-es-gruppe="steuern"]')).toContainText('1 von 10 geändert');
 
   // Einstellungen mit eigenem Ort stehen hier nicht, nur der Sprung dorthin.
   await expect(zeile(page, 'ki.modell')).toHaveCount(0);
-  await expect(zeile(page, 'fints.produktnummer')).toHaveCount(0);
+  await expect(zeile(page, 'paperless.token')).toHaveCount(0);
   await expect(zeile(page, 'kalender.bundesland')).toHaveCount(0);
   await anderswoAuf(page);
   await expect(page.locator('[data-ort]')).toHaveText([
     /^System › Haushalt/,
     /^System › Kategorien und Regeln/,
-    /^System › Konten und Banken › Bankzugang im Konto/,
     /^System › Daten und Sicherung/,
     /^System › KI und Automatik/,
     /^System › Anbindungen › KI/,
     /^System › Anbindungen › Paperless/,
     /^System › Anbindungen › Ordner/,
-    /^System › Anbindungen › Bank/,
     /^Besitz › Nebenkosten/,
   ]);
   await page.locator('[data-ort="System › Anbindungen › Paperless"]').click();
@@ -140,13 +137,11 @@ test('Berechnung: Gruppen, Klartext und „geändert“; Einstellungen anderer B
 
 test('Sprünge aus „An ihrem eigenen Ort“ landen am richtigen Ort und Abschnitt', async ({ page }) => {
   const ziele: [string, string, string | null][] = [
-    ['System › Anbindungen › Bank', 'Anbindungen', 'bank'],
     ['System › Anbindungen › Ordner', 'Anbindungen', 'ordner'],
     ['System › Anbindungen › KI', 'Anbindungen', 'ki'],
     ['System › KI und Automatik', 'KI und Automatik', null],
     ['System › Haushalt', 'Haushalt', null],
     ['System › Daten und Sicherung', 'Daten und Sicherung', null],
-    ['System › Konten und Banken › Bankzugang im Konto', 'Konten und Banken', null],
     ['System › Kategorien und Regeln', 'Kategorien und Regeln', null],
     ['Besitz › Nebenkosten', 'Nebenkosten', null],
   ];
@@ -168,7 +163,8 @@ test('alte Adressen führen zum neuen Ort', async ({ page }) => {
   const ziele: [string, string, string | null][] = [
     ['ki&reiter=paperless', 'Anbindungen', 'paperless'],
     ['ki&reiter=ordner', 'Anbindungen', 'ordner'],
-    ['ki&reiter=bank', 'Anbindungen', 'bank'],
+    // Schritt 6: Der Abschnitt Bank ist ausgebaut – die alte Adresse öffnet die Anbindungen (KI offen).
+    ['ki&reiter=bank', 'Anbindungen', 'ki'],
     ['ki&reiter=anbindung-und-kosten', 'Anbindungen', 'ki'],
     ['ki&reiter=automatik-und-datenschutz', 'KI und Automatik', null],
     ['ki&reiter=protokoll', 'KI und Automatik', null],
@@ -201,9 +197,10 @@ test('Paperless und Ordner sind über die Seitenleiste erreichbar', async ({ pag
   await page.locator('[data-gruppe="system"]').click();
   await unterseite(page, 'Anbindungen').click();
   await expect(page.getByRole('heading', { level: 1, name: 'Anbindungen' })).toBeVisible();
-  for (const abschnitt of ['ki', 'paperless', 'ordner', 'bank']) {
+  for (const abschnitt of ['ki', 'paperless', 'ordner']) {
     await expect(page.locator(`[data-anbindung="${abschnitt}"]`)).toBeVisible();
   }
+  await expect(page.locator('[data-anbindung="bank"]')).toHaveCount(0);
 });
 
 test('Berechnung: Seitenpanel prüft im Kern, speichert und stellt den Standard wieder her; Liste bleibt sichtbar', async ({

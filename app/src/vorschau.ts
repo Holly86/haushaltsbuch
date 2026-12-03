@@ -20,7 +20,6 @@ import { antworten as besitzAntworten } from './vorschau/besitz';
 import { antworten as kiAntworten } from './vorschau/ki';
 import { antworten as schreibenAntworten } from './vorschau/schreiben';
 import { antworten as vertraegeAntworten } from './vorschau/vertraege';
-import { antworten as bankabrufAntworten } from './vorschau/bankabruf';
 import { antworten as betriebAntworten } from './vorschau/betrieb';
 import { antworten as nebenkostenAntworten } from './vorschau/nebenkosten';
 import { antworten as paperlessAntworten } from './vorschau/paperless';
@@ -301,7 +300,6 @@ const antworten = {
   ...kiAntworten,
   ...steuermappeAntworten,
   ...betriebAntworten,
-  ...bankabrufAntworten,
   ...paperlessAntworten,
   ...nebenkostenAntworten,
   ...einstellungenAntworten,

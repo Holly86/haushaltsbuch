@@ -4,9 +4,10 @@
 use crate::{Ergebnis, Haushalt, einstellungen};
 
 pub(super) fn ergaenzen(h: &Haushalt) -> Ergebnis<()> {
-    // Tom lässt sich mit der TAN gern Zeit (Standard: 5 Minuten). Das ändert keine Zahl des
-    // Beispiels, zeigt aber unter Einstellungen › Berechnung eine geänderte Einstellung.
+    // Tom und Lena denken erst ab Februar an die Steuermappe des Vorjahres (Standard: Januar).
+    // Das ändert keine Zahl des Beispiels (der feste Tag liegt im November), zeigt aber unter
+    // Einstellungen › Berechnung eine geänderte Einstellung.
     // (Geändert ist außerdem „Kontoauszug fehlt nach“, siehe beispiel/aufgaben.rs.)
-    einstellungen::setzen(h, "fints.tan_warten_minuten", "10")?;
+    einstellungen::setzen(h, "steuermappe.erinnern_ab_monat", "2")?;
     Ok(())
 }

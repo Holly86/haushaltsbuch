@@ -17,7 +17,6 @@ mod ki;
 mod plan;
 mod vertraege;
 // Schritt 3
-mod bankabruf;
 mod betrieb;
 mod nebenkosten;
 mod paperless;
@@ -48,7 +47,6 @@ pub fn alle(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>> {
         ki::eintraege(h, heute)?,
         steuermappe::eintraege(h, heute)?,   // S1
         betrieb::eintraege(h, heute)?,       // S2
-        bankabruf::eintraege(h, heute)?,     // S3
         paperless::eintraege(h, heute)?,     // S4
         nebenkosten::eintraege(h, heute)?,   // S5
         einstellungen::eintraege(h, heute)?, // T1

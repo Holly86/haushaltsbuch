@@ -9,7 +9,7 @@ use time::OffsetDateTime;
 pub const MINDESTLAENGE_PASSPHRASE: usize = 8;
 
 /// Aktueller Stand des Datenbankaufbaus. Jede Änderung bekommt eine neue Migration.
-pub const SCHEMA_STAND: i64 = 27;
+pub const SCHEMA_STAND: i64 = 28;
 
 /// Migrationen in Reihenfolge; Eintrag `i` hebt die Datei von Stand `i` auf `i + 1`.
 const MIGRATIONEN: &[&str] = &[
@@ -44,6 +44,8 @@ const MIGRATIONEN: &[&str] = &[
     include_str!("schema/v25.sql"), // U2: Zählerstand per Foto
     include_str!("schema/v26.sql"), // U3: Beobachteter Ordner
     include_str!("schema/v27.sql"), // U4: Kleinigkeiten
+    // Schritt 6 (docs/PLAN-SCHRITT-6.md)
+    include_str!("schema/v28.sql"), // Bankabruf und PSD2 ausgebaut
 ];
 
 /// Woher eine Änderung kommt. Steht im Protokoll und entscheidet später,
@@ -370,5 +372,179 @@ mod tests {
             Err(Fehler::FalschePassphrase)
         ));
         Haushalt::oeffnen(&pfad, "neu-geheim-99", true).unwrap();
+    }
+
+    /// Schritt 6: Eine Datei mit Stand 27 mit FinTS-Konto, Produktnummer und PSD2-Zugang öffnet
+    /// sich weiter. Danach ist das Konto „nur Kontoauszüge“, Zugangsdaten stehen nirgends mehr in
+    /// der Datei, abgerufene Umsätze bleiben, offene Aufgaben des Abrufs sind erledigt.
+    #[test]
+    fn stand_27_mit_bankabruf_und_psd2_oeffnet_ohne_zugangsdaten() {
+        let dir = tempfile::tempdir().unwrap();
+        let pfad = dir.path().join("alt.hhb");
+        {
+            let conn = Connection::open(&pfad).unwrap();
+            schluessel_setzen(&conn, "geheim-1234").unwrap();
+            for (i, sql) in MIGRATIONEN.iter().take(27).enumerate() {
+                conn.execute_batch(sql).unwrap();
+                conn.pragma_update(None, "user_version", i as i64 + 1)
+                    .unwrap();
+            }
+            conn.execute_batch(
+                "INSERT INTO meta(schluessel, wert) VALUES ('name', 'Alt'), ('angelegt', '2026-01-01T00:00:00Z');
+                 INSERT INTO konto(id, name, bank, art, zugang, anfangsdatum, anfangssaldo_cent)
+                 VALUES (1, 'Girokonto Tom', 'Erfundene Bank', 'giro', 'fints', '2026-09-30', 10000),
+                        (2, 'Tagesgeld', 'Erfundene Bank', 'tagesgeld', 'psd2', '2026-09-30', 50000),
+                        (3, 'Bargeld', '', 'bargeld', 'von_hand', '2026-09-30', 1200);
+                 INSERT INTO einstellung(schluessel, wert, geheim) VALUES
+                        ('fints.produktnummer', 'ERFUNDEN-PRODUKT-77', 1),
+                        ('fints.ueberlappung_tage', '7', 0),
+                        ('psd2.anwendung', 'ERFUNDENE-ANWENDUNG-88', 1),
+                        ('psd2.schluessel', 'ERFUNDENER-SCHLUESSEL-99', 1),
+                        ('rechnen.gehaelter_prozent', '85', 0);
+                 INSERT INTO bank_zugang(konto_id, blz, adresse, benutzerkennung, system_id, erstellt)
+                 VALUES (1, '12345678', 'https://bank.beispiel.example/fints', 'ERFUNDENE-KENNUNG-55',
+                         'ERFUNDENE-SYSTEM-ID', '2026-10-01T08:00:00Z');
+                 INSERT INTO psd2_zugang(konto_id, zugang_vorher, bank, sitzung, konto_kennung)
+                 VALUES (2, 'auszug', 'Erfundene Bank', 'ERFUNDENE-SITZUNG-66', 'ERFUNDENES-KONTO');
+                 INSERT INTO herkunft(id, art, bezeichnung, eingelesen)
+                 VALUES (1, 'abruf', 'Abruf bei der Bank', '2026-10-01T08:00:00Z');
+                 INSERT INTO bank_abruf(konto_id, zeitpunkt, tag, von, bis, herkunft_id, format, neu, text)
+                 VALUES (1, '2026-10-01T08:00:00Z', '2026-10-01', '2026-09-30', '2026-10-01', 1, 'camt', 1, 'Ein Umsatz neu.');
+                 INSERT INTO umsatz(id, konto_id, datum, betrag_cent, gegenpartei, stufe, quelle, herkunft_id)
+                 VALUES (1, 1, '2026-10-01', -1234, 'Bäckerei Beispiel', 'gebucht', 'abruf', 1);
+                 INSERT INTO aufgabe(schluessel, art, titel, erstellt) VALUES
+                        ('bankabruf.saldo:konto:1', 'bankabruf.saldo', 'Kontostand weicht ab', '2026-10-01T08:00:00Z'),
+                        ('psd2.zustimmung_ablauf:konto:2', 'psd2.zustimmung_ablauf', 'Zustimmung läuft ab', '2026-10-01T08:00:00Z'),
+                        ('anderes:1', 'erfassen.auszug_fehlt', 'Kontoauszug fehlt', '2026-10-01T08:00:00Z');",
+            )
+            .unwrap();
+        }
+
+        let h = Haushalt::oeffnen(&pfad, "geheim-1234", false).unwrap();
+        assert_eq!(h.schema_stand().unwrap(), SCHEMA_STAND);
+        let zugaenge: Vec<(String, String)> = h
+            .conn
+            .prepare("SELECT name, zugang FROM konto ORDER BY id")
+            .unwrap()
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap();
+        assert_eq!(
+            zugaenge,
+            vec![
+                ("Girokonto Tom".into(), "auszug".into()),
+                ("Tagesgeld".into(), "auszug".into()),
+                ("Bargeld".into(), "von_hand".into()),
+            ]
+        );
+        assert_eq!(
+            crate::buchungen::Zugang::anzeige(&zugaenge[0].1),
+            "nur Kontoauszüge"
+        );
+
+        // Andere Einstellungen bleiben, die des Abrufs sind weg.
+        let einstellungen: Vec<String> = h
+            .conn
+            .prepare("SELECT schluessel FROM einstellung ORDER BY schluessel")
+            .unwrap()
+            .query_map([], |r| r.get(0))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap();
+        assert_eq!(einstellungen, vec!["rechnen.gehaelter_prozent".to_string()]);
+
+        // Die Tabellen des Abrufs gibt es nicht mehr.
+        let tabellen: i64 = h
+            .conn
+            .query_row(
+                "SELECT count(*) FROM sqlite_master
+                 WHERE name IN ('bank_zugang', 'bank_abruf', 'psd2_zugang', 'bank_zugang_konto_geloescht')",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(tabellen, 0);
+
+        // Kein Zugangsdatum steht mehr in irgendeiner Tabelle.
+        let namen: Vec<String> = h
+            .conn
+            .prepare("SELECT name FROM sqlite_master WHERE type = 'table'")
+            .unwrap()
+            .query_map([], |r| r.get(0))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap();
+        let mut inhalt = String::new();
+        for name in namen {
+            let mut stmt = h
+                .conn
+                .prepare(&format!("SELECT * FROM \"{name}\""))
+                .unwrap();
+            let spalten = stmt.column_count();
+            let mut zeilen = stmt.query([]).unwrap();
+            while let Some(z) = zeilen.next().unwrap() {
+                for i in 0..spalten {
+                    if let Ok(rusqlite::types::ValueRef::Text(t)) = z.get_ref(i) {
+                        inhalt.push_str(&String::from_utf8_lossy(t));
+                        inhalt.push('|');
+                    }
+                }
+            }
+        }
+        for geheim in [
+            "ERFUNDEN-PRODUKT-77",
+            "ERFUNDENE-ANWENDUNG-88",
+            "ERFUNDENER-SCHLUESSEL-99",
+            "ERFUNDENE-KENNUNG-55",
+            "ERFUNDENE-SYSTEM-ID",
+            "ERFUNDENE-SITZUNG-66",
+        ] {
+            assert!(!inhalt.contains(geheim), "{geheim} steht noch in der Datei");
+        }
+
+        // Der früher abgerufene Umsatz bleibt unverändert.
+        let umsatz: (i64, String, String) = h
+            .conn
+            .query_row(
+                "SELECT u.betrag_cent, u.gegenpartei, q.art FROM umsatz u JOIN herkunft q ON q.id = u.herkunft_id",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            )
+            .unwrap();
+        assert_eq!(umsatz, (-1234, "Bäckerei Beispiel".into(), "abruf".into()));
+
+        // Offene Aufgaben des Abrufs sind vom System erledigt, andere bleiben offen.
+        let aufgaben: Vec<(String, String, Option<String>)> = h
+            .conn
+            .prepare("SELECT art, status, erledigt_durch FROM aufgabe ORDER BY id")
+            .unwrap()
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap();
+        assert_eq!(
+            aufgaben,
+            vec![
+                (
+                    "bankabruf.saldo".into(),
+                    "erledigt".into(),
+                    Some("system".into())
+                ),
+                (
+                    "psd2.zustimmung_ablauf".into(),
+                    "erledigt".into(),
+                    Some("system".into())
+                ),
+                ("erfassen.auszug_fehlt".into(), "offen".into(), None),
+            ]
+        );
+        drop(h);
+
+        // Die Datei öffnet sich danach auch zum Ansehen, und ein Konto lässt sich weiter löschen.
+        let h = Haushalt::oeffnen(&pfad, "geheim-1234", false).unwrap();
+        h.conn
+            .execute("DELETE FROM konto WHERE id = 3", [])
+            .unwrap();
     }
 }

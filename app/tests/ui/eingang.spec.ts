@@ -124,23 +124,23 @@ test('Tastatur: Tab erreicht „Weitere …“, Pfeile wählen im Menü, Enter a
   );
 });
 
-test('Quellen: zu nur Pillen und „Umsätze abrufen“, aufgeklappt Bank, Paperless und Ordner', async ({ page }) => {
-  await oeffneEingang(page, '&ordner=ein&psd2=verbunden');
+test('Quellen: zu nur Pillen, aufgeklappt Paperless und Ordner – kein Abruf bei der Bank', async ({ page }) => {
+  await oeffneEingang(page, '&ordner=ein');
   const quellen = page.locator('[data-quellen]');
   const knopf = quellen.getByRole('button', { name: /^Quellen/ });
   await expect(knopf).toHaveAttribute('aria-expanded', 'false');
-  await expect(quellen.locator('[data-quelle]')).toHaveText(['Bankbereit', 'Paperlessaus', 'Ordnerbeobachtet']);
-  await expect(quellen.getByRole('button', { name: 'Umsätze abrufen' })).toBeVisible();
-  await expect(page.locator('[data-abruf-konto]')).toHaveCount(0);
-  // Aufklappen (Tastatur): Konten des Abrufs, Paperless aus mit Weg zu den Einstellungen, Ordner mit Stand.
+  await expect(quellen.locator('[data-quelle]')).toHaveText(['Paperlessaus', 'Ordnerbeobachtet']);
+  // Schritt 6: Abruf bei der Bank ausgebaut – keine Bank-Pille, kein „Umsätze abrufen“.
+  await expect(quellen.locator('[data-quelle="Bank"]')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Umsätze abrufen' })).toHaveCount(0);
+  // Aufklappen (Tastatur): Paperless aus mit Weg zu den Einstellungen, Ordner mit Stand.
   await knopf.focus();
   await page.keyboard.press('Enter');
   await expect(knopf).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.locator('[data-abruf-konto="1"]')).toContainText('Zuletzt abgerufen am 28.11.2026');
-  await expect(page.locator('[data-abruf-weg="psd2"]')).toContainText('Tagesgeld');
   await expect(page.locator('[data-paperless-aus]')).toContainText('Das Abholen ist ausgeschaltet.');
   await expect(page.locator('[data-paperless-zeile]')).toHaveCount(0);
   await expect(page.locator('[data-ordner-zeile]')).toContainText('5 Dateien übernommen.');
+  await expect(quellen.locator('.quelle')).toHaveCount(2);
   // Der Zustand wird gemerkt.
   await page.reload();
   await page.locator('[data-dokument]').first().waitFor();
@@ -150,21 +150,22 @@ test('Quellen: zu nur Pillen und „Umsätze abrufen“, aufgeklappt Bank, Paper
   await expect(page).toHaveURL(/seite=ki/);
 });
 
-test('Quellen: weicht ein Kontostand der Bank ab, ist das eine Warnung – Pille rot, Einzelheiten offen', async ({ page }) => {
-  // Nur für die Anzeige: der Vergleich des ersten Kontos wird auf „weicht ab“ gesetzt (erfundener Satz).
+test('Quellen: meldet eine eingeschaltete Quelle ein Problem, ist das eine Warnung – Pille rot, Einzelheiten offen', async ({
+  page,
+}) => {
+  // Nur für die Anzeige: der beobachtete Ordner meldet „nicht erreichbar“ (erfundener Zustand).
   await page.route('**/vorschau-daten.json', async (route) => {
     const antwort = await route.fetch();
     const daten = await antwort.json();
-    const vergleich = daten.bankabruf.ansicht.konten[0].vergleich;
-    vergleich.stimmt = false;
-    vergleich.urteil = 'Unterschied −12,50 €';
+    daten.ordner_ansicht_ein.zustand = 'nicht erreichbar';
+    daten.ordner_ansicht_ein.ton = 'achtung';
     await route.fulfill({ response: antwort, json: daten });
   });
-  await oeffneEingang(page);
+  await oeffneEingang(page, '&ordner=ein');
   const quellen = page.locator('[data-quellen]');
-  await expect(quellen.locator('[data-quelle="Bank"] .pille--achtung')).toHaveText('weicht ab');
+  await expect(quellen.locator('[data-quelle="Ordner"] .pille--achtung')).toHaveText('nicht erreichbar');
   await expect(quellen.getByRole('button', { name: /^Quellen/ })).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.locator('[data-abruf-konto="1"] .pille--achtung')).toHaveText('Unterschied −12,50 €');
+  await expect(page.locator('[data-ordner-zeile]')).toBeVisible();
 });
 
 test('Ziehen auf jeder Seite: Hinweisfläche, Rückmeldung, Dokument steht im Eingang', async ({ page }) => {
