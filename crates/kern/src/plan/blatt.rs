@@ -83,9 +83,22 @@ pub struct Monatsblatt {
     pub gruppen: Vec<Blattgruppe>,
     /// Einnahmen minus feste Ausgaben minus Budgets. Umbuchungen zählen nicht als Ausgabe.
     pub uebrig_plan: BetragAnzeige,
+    /// Dasselbe mit den Ist-Werten der Planposten (nur gebuchte Planposten, ohne Ungeplantes).
     pub uebrig_ist: BetragAnzeige,
     pub uebrig_schluessel: String,
     pub uebrig_hinweis: String,
+    /// „Übrig laut Plan“ mit Rechenweg – dieselbe Kennzahl wie die Kachel auf dem Start.
+    pub plan_kennzahl: Kennzahl,
+    /// „Überschuss“: Einnahmen − Ausgaben **aller** Buchungen des Monats (ohne Umbuchungen) –
+    /// dieselbe Kennzahl wie in Überblick › Auswertungen („Überschuss je Monat“) und auf dem Start.
+    pub ueberschuss: Kennzahl,
+    /// „Überschuss bisher“ (laufender Monat) oder „Überschuss“.
+    pub ueberschuss_titel: String,
+    pub ueberschuss_unter: String,
+    pub ueberschuss_hinweis: String,
+    /// „Nicht im Plan“: Überschuss minus Ist der Planposten – Buchungen ohne Planposten (Saldo).
+    pub ungeplant: Kennzahl,
+    pub ungeplant_text: String,
     pub leer: bool,
     pub auswahl: Auswahl,
 }
@@ -270,7 +283,7 @@ pub fn monatsblatt(h: &Haushalt, monat: Monat, heute: Tag) -> Ergebnis<Monatsbla
     // Je Gruppe: (Tag zum Sortieren, Zeile, Plan, Ist)
     let mut inhalt: Vec<Vec<(Tag, Blattzeile, Cent, Cent)>> = vec![Vec::new(); 4];
     // Ein Ausgabe-Posten der Kategorie „Umbuchung“ geht an ein eigenes Konto außerhalb (Depot):
-    // Er steht bei den Umbuchungen und zählt nicht gegen „Bleibt übrig“.
+    // Er steht bei den Umbuchungen und zählt nicht gegen „Übrig laut Plan“.
     let umbuchung_kategorie = crate::kategorien::id_von(h, crate::kategorien::UMBUCHUNG).ok();
     let nach_draussen = |p: &Planposten| {
         p.richtung == Richtung::Ausgabe
@@ -350,12 +363,31 @@ pub fn monatsblatt(h: &Haushalt, monat: Monat, heute: Tag) -> Ergebnis<Monatsbla
     }
     let uebrig_plan = summen[0].0 - summen[1].0 - summen[2].0;
     let uebrig_ist = summen[0].1 - summen[1].1 - summen[2].1;
+    let laufend = monat == Monat::von(heute);
+    let plan_kennzahl = plan_kennzahl(monat, &summen, uebrig_plan);
+    let ueberschuss = crate::rechnen::ueberschuss(h, monat.erster(), monat.letzter())?;
+    let ungeplant = Kennzahl {
+        schluessel: format!("plan:{}:ungeplant", monat.text()),
+        titel: format!("Nicht im Plan · {}", monat.titel()),
+        betrag: (Cent::new(ueberschuss.betrag.cent) - uebrig_ist).into(),
+        rechenweg: vec![
+            RechenZeile {
+                text: "Überschuss aus allen Buchungen (Einnahmen − Ausgaben)".into(),
+                betrag: ueberschuss.betrag.clone(),
+            },
+            RechenZeile {
+                text: "minus Ist der Planposten (Einnahmen − feste Ausgaben − Budgets)".into(),
+                betrag: (-uebrig_ist).into(),
+            },
+        ],
+        untertitel: None,
+    };
     Ok(Monatsblatt {
         monat: monat.text(),
         titel: monat.titel(),
         monat_name: monat.name().into(),
         erster_tag: datum::anzeigen(monat.erster()),
-        laufend: monat == Monat::von(heute),
+        laufend,
         vorher: monat.plus(-1).text(),
         nachher: monat.plus(1).text(),
         leer: gruppen.is_empty(),
@@ -363,50 +395,59 @@ pub fn monatsblatt(h: &Haushalt, monat: Monat, heute: Tag) -> Ergebnis<Monatsbla
         uebrig_plan: uebrig_plan.into(),
         uebrig_ist: uebrig_ist.into(),
         uebrig_schluessel: format!("plan:{}:uebrig", monat.text()),
-        uebrig_hinweis: "Einnahmen − feste Ausgaben − Budgets. Umbuchungen zwischen eigenen Konten zählen nicht."
+        uebrig_hinweis: "Einnahmen − feste Ausgaben − Budgets, wie geplant. Umbuchungen zwischen eigenen Konten zählen nicht. Was ohne Planposten gebucht wird, steht unten unter „Nicht im Plan“."
             .into(),
+        plan_kennzahl,
+        ueberschuss_titel: if laufend {
+            "Überschuss bisher".into()
+        } else {
+            "Überschuss".into()
+        },
+        ueberschuss_unter: "Einnahmen − Ausgaben aller Buchungen".into(),
+        ueberschuss_hinweis: "Alle Einnahmen minus alle Ausgaben des Monats – auch Buchungen ohne Planposten. Umbuchungen zwischen eigenen Konten zählen nicht. Dieselbe Zahl wie „Überschuss je Monat“ unter Überblick › Auswertungen."
+            .into(),
+        ueberschuss,
+        ungeplant,
+        ungeplant_text: "Buchungen ohne Planposten (Einnahmen − Ausgaben)".into(),
         auswahl: auswahl(h)?,
     })
 }
 
-/// Kachel „Diesen Monat übrig“ für den Start: dieselbe Zahl wie „Bleibt übrig · laut Plan“ im
-/// Monatsblatt des laufenden Monats (gleicher Schlüssel), mit Rechenweg aus den Gruppensummen.
+/// „Übrig laut Plan“ mit Rechenweg aus den Gruppensummen des Plans.
+fn plan_kennzahl(monat: Monat, summen: &[(Cent, Cent)], uebrig_plan: Cent) -> Kennzahl {
+    Kennzahl {
+        schluessel: format!("plan:{}:uebrig:plan", monat.text()),
+        titel: "Übrig laut Plan".into(),
+        betrag: uebrig_plan.into(),
+        rechenweg: vec![
+            RechenZeile {
+                text: "Einnahmen laut Plan".into(),
+                betrag: summen[0].0.into(),
+            },
+            RechenZeile {
+                text: "minus feste Ausgaben laut Plan".into(),
+                betrag: (-summen[1].0).into(),
+            },
+            RechenZeile {
+                text: "minus Budgets laut Plan (Umbuchungen zwischen eigenen Konten zählen nicht)"
+                    .into(),
+                betrag: (-summen[2].0).into(),
+            },
+        ],
+        untertitel: Some(format!("für {}", monat.titel())),
+    }
+}
+
+/// Kachel „Übrig laut Plan“ für den Start: dieselbe Kennzahl wie im Monatsblatt des laufenden
+/// Monats (gleicher Schlüssel, gleicher Rechenweg). Dazu der Überschuss bisher (zweiter Wert der
+/// Kachel, gleicher Schlüssel wie in Monatsblatt und Auswertungen).
 /// Ohne Plan gibt es keine Kachel – lieber eine Lücke als eine erfundene Zahl.
-pub fn start_kennzahl(h: &Haushalt, heute: Tag) -> Ergebnis<Option<Kennzahl>> {
+pub fn start_kennzahl(h: &Haushalt, heute: Tag) -> Ergebnis<Option<(Kennzahl, Kennzahl)>> {
     if !super::hat_plan(h)? {
         return Ok(None);
     }
     let blatt = monatsblatt(h, Monat::von(heute), heute)?;
-    let summe = |kennung: &str| -> Cent {
-        blatt
-            .gruppen
-            .iter()
-            .find(|g| g.kennung == kennung)
-            .map(|g| Cent::new(g.plan.cent))
-            .unwrap_or(Cent::NULL)
-    };
-    let rechenweg = vec![
-        RechenZeile {
-            text: "Einnahmen laut Plan".into(),
-            betrag: summe("einnahmen").into(),
-        },
-        RechenZeile {
-            text: "minus feste Ausgaben laut Plan".into(),
-            betrag: (-summe("fest")).into(),
-        },
-        RechenZeile {
-            text: "minus Budgets laut Plan (Umbuchungen zwischen eigenen Konten zählen nicht)"
-                .into(),
-            betrag: (-summe("budget")).into(),
-        },
-    ];
-    Ok(Some(Kennzahl {
-        schluessel: format!("{}:plan", blatt.uebrig_schluessel),
-        titel: "Diesen Monat übrig".into(),
-        betrag: blatt.uebrig_plan,
-        rechenweg,
-        untertitel: Some(format!("laut Plan für {}", blatt.titel)),
-    }))
+    Ok(Some((blatt.plan_kennzahl, blatt.ueberschuss)))
 }
 
 /// Betrag mit ausdrücklichem Plus („+5,00 €“), damit eine Abweichung als solche lesbar ist.

@@ -40,6 +40,30 @@ pub struct AuswertungSeite {
     pub beispiele: Vec<String>,
 }
 
+/// Kategorien für „+ Kategorie“: bei Ausgaben (und Barabhebungen) nur Ausgabe- und neutrale
+/// Kategorien, bei Einnahmen nur Einnahme- und neutrale, bei Überschuss alle, beim Kontostand
+/// keine. Ohne Kennzahl alle. „ohne Kategorie“ steht immer am Ende (außer beim Kontostand).
+pub fn kategorie_auswahl(
+    alle: &[kategorien::Kategorie],
+    kennzahl: Option<Kennzahl>,
+) -> Vec<Auswahlpunkt> {
+    let passt = |richtung: &str| match kennzahl {
+        Some(Kennzahl::Ausgaben | Kennzahl::Barabhebungen) => richtung != "einnahme",
+        Some(Kennzahl::Einnahmen) => richtung != "ausgabe",
+        Some(Kennzahl::Kontostand) => false,
+        _ => true,
+    };
+    if kennzahl == Some(Kennzahl::Kontostand) {
+        return Vec::new();
+    }
+    alle.iter()
+        .filter(|k| k.aktiv && k.kennung.as_deref() != Some(kategorien::UMBUCHUNG))
+        .filter(|k| passt(&k.richtung))
+        .map(|k| punkt(abfrage::kategorie_wert(k), k.pfad.clone()))
+        .chain(std::iter::once(punkt("ohne", "ohne Kategorie")))
+        .collect()
+}
+
 fn ansicht(
     kennung: &str,
     titel: &str,
@@ -192,12 +216,7 @@ pub fn seite(h: &Haushalt, heute: Tag) -> Ergebnis<AuswertungSeite> {
     if personen.len() > 1 {
         personen.push(punkt("gemeinsam", "Gemeinsam"));
     }
-    let kategorien = kategorien::alle(h)?
-        .into_iter()
-        .filter(|k| k.aktiv && k.kennung.as_deref() != Some(kategorien::UMBUCHUNG))
-        .map(|k| punkt(abfrage::kategorie_wert(&k), k.pfad))
-        .chain(std::iter::once(punkt("ohne", "ohne Kategorie")))
-        .collect();
+    let kategorien = kategorie_auswahl(&kategorien::alle(h)?, None);
     let ki_bereit = crate::ki::erklaeren::bereit(h)?;
     Ok(AuswertungSeite {
         ansichten: fertige(h)?,

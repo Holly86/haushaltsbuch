@@ -66,9 +66,20 @@ export interface Skala {
   striche: { cent: number; text: string }[];
 }
 
+export interface HinweisSprung {
+  /** „Zuordnen →“ */
+  text: string;
+  /** Monat für Geld › Buchungen („2026-11“). */
+  monat: string;
+  /** Kategorie-Filter in Geld › Buchungen („ohne“). */
+  kategorie: string;
+}
+
 export interface Hinweis {
   text: string;
   ton: 'achtung' | 'info';
+  /** Sprung-Knopf zum nächsten Schritt. */
+  sprung?: HinweisSprung;
 }
 
 export interface Chip {
@@ -95,6 +106,8 @@ export interface AuswertungErgebnis {
   leer: string | null;
   chips: Chip[];
   buchungen_moeglich: boolean;
+  /** Auswahl für „+ Kategorie“ passend zur Kennzahl (aus dem Kern). */
+  kategorie_auswahl: Auswahlpunkt[];
 }
 
 export interface FertigeAnsicht {
@@ -155,6 +168,9 @@ export interface StartKachel {
   /** Kennzahl in `StartAnsicht.kennzahlen` (oben). */
   schluessel: string | null;
   abfrage: Abfrage | null;
+  /** Zweiter, kleinerer Wert der Kachel (Kennzahl in `StartAnsicht.kennzahlen`). */
+  zweit_schluessel: string | null;
+  zweit_titel: string | null;
 }
 
 export interface KachelEingabe {

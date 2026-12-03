@@ -23,3 +23,22 @@ export function idAusAdresse(): number | null {
   const zahl = wert === null ? NaN : Number(wert);
   return Number.isInteger(zahl) ? zahl : null;
 }
+
+// Review 3: Sprung mit Filter (z. B. „Zuordnen →“: Geld › Buchungen, Monat und „ohne Kategorie“).
+// Die Zielseite liest den Filter beim Aufbau mit `sprungFilter` (mehrfach lesbar, z. B. im
+// Strict Mode) und gibt ihn mit `sprungFilterErledigt` frei, sobald sie steht.
+let filter: { reiter: string | null; werte: Record<string, string> } | null = null;
+
+export function springenMitFilter(ziel: SprungZiel, werte: Record<string, string>): void {
+  filter = { reiter: ziel.reiter, werte };
+  springen(ziel);
+}
+
+/** Wert des Filters, den ein Sprung auf diesen Reiter mitgebracht hat, sonst null. */
+export function sprungFilter(reiter: string, name: string): string | null {
+  return filter && filter.reiter === reiter ? (filter.werte[name] ?? null) : null;
+}
+
+export function sprungFilterErledigt(): void {
+  filter = null;
+}

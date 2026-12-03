@@ -135,7 +135,7 @@ test('Monatsblatt: Gruppen aufklappbar, erledigte Zeilen eingeklappt, Summen aus
   await expect(fest.getByRole('button', { name: 'Miete', exact: true })).toBeVisible();
   await einnahmen.locator('.abschnitt__knopf').click();
   await expect(einnahmen.getByRole('button', { name: /erledigte zeigen/ })).toBeVisible();
-  // Bleibt übrig als Kacheln oben.
+  // „Übrig laut Plan“ und „Überschuss bisher“ als Kacheln oben.
   await expect(page.locator('[data-kennzahl$=":plan"]').first()).toBeVisible();
 });
 

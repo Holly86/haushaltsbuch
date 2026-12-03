@@ -38,6 +38,11 @@ pub struct StartKachel {
     pub schluessel: Option<String>,
     /// Bei gespeicherten Auswertungen: die Abfrage.
     pub abfrage: Option<Abfrage>,
+    /// Zweiter, kleinerer Wert derselben Kachel (Name in `StartAnsicht.kennzahlen`), z. B. der
+    /// „Überschuss bisher“ unter „Übrig laut Plan“.
+    pub zweit_schluessel: Option<String>,
+    /// Beschriftung des zweiten Werts („Überschuss bisher“).
+    pub zweit_titel: Option<String>,
 }
 
 /// Eine Zeile beim Speichern der Anordnung (Reihenfolge = Reihenfolge der Liste).
@@ -133,6 +138,8 @@ pub fn anordnung(h: &Haushalt, oben: &[Oben]) -> Ergebnis<Vec<StartKachel>> {
                 bereich,
                 schluessel,
                 abfrage,
+                zweit_schluessel: None,
+                zweit_titel: None,
             },
         ));
     };

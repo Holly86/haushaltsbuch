@@ -11,10 +11,11 @@ import { Filter } from '../auswertung/Filter';
 import { Frage } from '../auswertung/Frage';
 import type { WertZiel } from '../auswertung/gemeinsam';
 import { WertDialog } from '../auswertung/WertDialog';
-import { idAusAdresse, springen } from '../springen';
+import { idAusAdresse, springen, springenMitFilter } from '../springen';
 import { Dialog } from '../teile/Dialog';
 import { Hilfe } from '../teile/Hilfe';
-import { ImKopf, kontextLesen, kontextSetzen } from '../teile/ImKopf';
+import { kontextLesen, kontextSetzen } from '../teile/ImKopf';
+import { KopfKontext } from '../plan/MonatImKopf';
 import { Kennzahl } from '../teile/Kennzahl';
 import { melden } from '../teile/Meldungen';
 import { Rechenweg } from '../teile/Rechenweg';
@@ -160,7 +161,7 @@ function Inhalt({ seite }: { seite: AuswertungSeite }) {
 
   return (
     <div className="aw">
-      <ImKopf>
+      <KopfKontext>
         <label htmlFor={`${ids}-z`}>
           <span className="aw-kopftext">Zeitraum</span>
           <select
@@ -221,7 +222,7 @@ function Inhalt({ seite }: { seite: AuswertungSeite }) {
             </select>
           </label>
         )}
-      </ImKopf>
+      </KopfKontext>
 
       <nav className="aw-nav" aria-label="Auswertungen">
         <h2 className="aw-nav__titel">Fertige Ansichten</h2>
@@ -335,8 +336,22 @@ function Inhalt({ seite }: { seite: AuswertungSeite }) {
               {ergebnis.hinweise.length > 0 && (
                 <ul className="aw-hinweise">
                   {ergebnis.hinweise.map((h) => (
-                    <li key={h.text} className={`hinweis hinweis--${h.ton === 'achtung' ? 'achtung' : 'info'}`}>
-                      {h.text}
+                    <li key={h.text} className={`hinweis hinweis--${h.ton === 'achtung' ? 'achtung' : 'info'}${h.sprung ? ' aw-hinweis--sprung' : ''}`}>
+                      <span>{h.text}</span>
+                      {h.sprung && (
+                        <button
+                          type="button"
+                          className="knopf knopf--klein"
+                          data-hinweis-sprung
+                          onClick={() => {
+                            const s = h.sprung!;
+                            kontextSetzen('zeitraum', s.monat);
+                            springenMitFilter({ seite: 'geld', reiter: 'buchungen', id: null }, { monat: s.monat, kategorie: s.kategorie });
+                          }}
+                        >
+                          {h.sprung.text}
+                        </button>
+                      )}
                     </li>
                   ))}
                 </ul>

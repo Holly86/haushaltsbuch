@@ -899,3 +899,133 @@
   flex-direction: column;
   gap: 14px;
 }
+
+/* ---------- Review 3: Start ---------- */
+
+/* Zweiter Wert einer Kennzahl-Kachel („Überschuss bisher“ unter „Übrig laut Plan“), eigener Rechenweg. */
+.kennzahl__zweit {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 6px 0 0;
+  border: 0;
+  border-top: 1px solid var(--rand-innen);
+  background: none;
+  color: var(--text-leise);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kennzahl__zweit .zahl {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  border-bottom: 1px dashed transparent;
+}
+
+.kennzahl__zweit:hover .zahl {
+  border-bottom-color: var(--text-leise);
+}
+
+/* Konten auf dem Start: Bankzeichen statt Punkt; „vorläufig“ bleibt als Wort in Achtung-Farbe. */
+.kontozeile__achtung {
+  color: var(--achtung);
+}
+
+/* ---------- Review 3: Auswertungen ---------- */
+
+/* Unter 1000 px steht der Zeitraum wie bei Buchungen über der Seite statt in der Kopfleiste. */
+.aw > .kopf-kontext-seite {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.kopf-kontext-seite .aw-kopftext {
+  display: inline;
+}
+
+/* Hinweis mit Sprung-Knopf („Zuordnen →“). */
+.aw-hinweis--sprung {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+/* Kachel auf dem Start: kleiner Ring mit Legende daneben (Name, Anteil, Betrag). */
+.aw-ring--kompakt {
+  flex-wrap: nowrap;
+  gap: 16px;
+  align-items: center;
+}
+
+.aw-kleinlegende {
+  flex: 1 1 auto;
+  min-width: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 0 16px;
+}
+
+.aw-kleinlegende__zeile {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 24px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.aw-kleinlegende__zeile:hover {
+  background: var(--flaeche-zeile-drueber);
+}
+
+.aw-kleinlegende__farbe {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.aw-kleinlegende__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aw-kleinlegende__anteil {
+  color: var(--text-leise);
+  font-variant-numeric: tabular-nums;
+}
+
+.aw-kleinlegende__betrag {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  min-width: 82px;
+}
+
+@media (max-width: 520px) {
+  .aw-ring--kompakt {
+    flex-wrap: wrap;
+  }
+}

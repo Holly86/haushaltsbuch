@@ -12,9 +12,6 @@ use crate::sicherung;
 use serde::Serialize;
 use time::Weekday;
 
-/// Ab so vielen Tagen ohne Kontoauszug gilt ein Konto als „vorläufig“.
-const VORLAEUFIG_AB_TAGEN: i64 = 20;
-
 #[derive(Clone, Debug, Serialize)]
 pub struct KontoZeile {
     pub id: i64,
@@ -134,7 +131,8 @@ pub fn konten(h: &Haushalt, heute: Tag) -> Ergebnis<KontenAnsicht> {
         let nachweis = nachweis.as_deref().and_then(datum::lesen);
         let (aktualitaet, zustand) = match (zugang.as_str(), nachweis) {
             ("von_hand", _) => ("von Hand geführt".to_string(), "neutral"),
-            (_, Some(n)) if (heute - n).whole_days() > VORLAEUFIG_AB_TAGEN => (
+            // Eine Regel für Kopfleiste, Konten und Auswertungen (`rechnen::vorlaeufig`).
+            (_, Some(n)) if rechnen::vorlaeufig(Some(n), heute) => (
                 format!("vorläufig · Nachweis bis {}", datum::anzeigen_kurz(n)),
                 "achtung",
             ),
@@ -201,18 +199,29 @@ pub fn start(h: &Haushalt, heute: Tag) -> Ergebnis<StartAnsicht> {
         ));
         kennzahlen.push(frei);
     }
-    // „Diesen Monat übrig“ – dieselbe Zahl wie im Monatsblatt, nur mit Plan.
-    if let Some(uebrig) = crate::plan::blatt::start_kennzahl(h, heute)? {
+    // „Übrig laut Plan“ – dieselbe Kennzahl wie im Monatsblatt, nur mit Plan; darunter der
+    // „Überschuss bisher“ (gleicher Name wie in Monatsblatt und Auswertungen).
+    let mut zweit: Option<(String, String)> = None;
+    if let Some((uebrig, ueberschuss)) = crate::plan::blatt::start_kennzahl(h, heute)? {
         oben.push((
             "monat_uebrig".into(),
             uebrig.titel.clone(),
             Some(uebrig.schluessel.clone()),
         ));
+        zweit = Some((ueberschuss.schluessel.clone(), "Überschuss bisher".into()));
         kennzahlen.push(uebrig);
+        kennzahlen.push(ueberschuss);
     }
     oben.push(("fristen".into(), "Offene Fristen".into(), None));
+    let mut kacheln = crate::auswertung::start::anordnung(h, &oben)?;
+    if let Some((schluessel, titel)) = zweit
+        && let Some(k) = kacheln.iter_mut().find(|k| k.kennung == "monat_uebrig")
+    {
+        k.zweit_schluessel = Some(schluessel);
+        k.zweit_titel = Some(titel);
+    }
     Ok(StartAnsicht {
-        kacheln: crate::auswertung::start::anordnung(h, &oben)?,
+        kacheln,
         haushalt: h.name()?,
         datum: format!("{}, {}", wochentag(heute), datum::anzeigen(heute)),
         datenstand,
