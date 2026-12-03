@@ -8,6 +8,7 @@ import '../aufgaben/aufgaben.css';
 import '../auswertung/auswertung.css';
 import { AuswertungKachel } from '../auswertung/Kachel';
 import { StartAnpassen } from '../auswertung/StartAnpassen';
+import { Bankzeichen } from '../teile/Bankzeichen';
 import { Kennzahl } from '../teile/Kennzahl';
 import { Rechenweg } from '../teile/Rechenweg';
 import { Seitenpanel } from '../teile/Seitenpanel';
@@ -61,13 +62,35 @@ export function Start({ ansicht, onKonto }: Eigenschaften) {
     }
     const kennzahl = ansicht.kennzahlen.find((x) => x.schluessel === k.schluessel);
     if (!kennzahl) return null;
+    // Zweiter Wert derselben Kachel (z. B. „Überschuss bisher“ unter „Übrig laut Plan“), eigener Rechenweg.
+    const zweit = k.zweit_schluessel ? ansicht.kennzahlen.find((x) => x.schluessel === k.zweit_schluessel) : undefined;
     return (
       <Kennzahl
         key={k.kennung}
         titel={kennzahl.titel}
         wert={kennzahl.betrag}
         schluessel={kennzahl.schluessel}
-        untertitel={kennzahl.untertitel}
+        untertitel={
+          zweit ? (
+            <>
+              {kennzahl.untertitel}
+              <button
+                type="button"
+                className="kennzahl__zweit"
+                aria-label={`${k.zweit_titel}: ${zweit.betrag.text} – Wie gerechnet?`}
+                title="Wie gerechnet?"
+                onClick={() => setOffen(zweit.schluessel)}
+              >
+                <span className="kennzahl__zweit-titel">{k.zweit_titel}</span>{' '}
+                <span className="zahl" data-kennzahl={zweit.schluessel}>
+                  {zweit.betrag.text}
+                </span>
+              </button>
+            </>
+          ) : (
+            kennzahl.untertitel
+          )
+        }
         onRechenweg={() => setOffen(kennzahl.schluessel)}
       />
     );
@@ -93,11 +116,12 @@ export function Start({ ansicht, onKonto }: Eigenschaften) {
             title={konto.erklaerung ?? undefined}
             onClick={() => onKonto(konto.id)}
           >
-            <span className={`punkt punkt--${konto.zustand}`} aria-hidden="true" />
+            <Bankzeichen konto={konto.id} groesse="klein" />
             <span className="kontozeile__text">
               <span className="kontozeile__name">{konto.name}</span>
               <span className="kontozeile__unter">
-                {konto.bank} · {konto.aktualitaet}
+                {konto.bank} ·{' '}
+                <span className={konto.zustand === 'achtung' ? 'kontozeile__achtung' : undefined}>{konto.aktualitaet}</span>
               </span>
             </span>
             <span className="kontozeile__stand zahl" data-kennzahl={konto.stand_schluessel}>

@@ -70,6 +70,17 @@ export interface Monatsblatt {
   uebrig_ist: BetragAnzeige;
   uebrig_schluessel: string;
   uebrig_hinweis: string;
+  /** „Übrig laut Plan“ mit Rechenweg – dieselbe Kennzahl wie die Kachel auf dem Start. */
+  plan_kennzahl: Kennzahl;
+  /** Einnahmen − Ausgaben aller Buchungen des Monats (gleicher Name wie in den Auswertungen). */
+  ueberschuss: Kennzahl;
+  /** „Überschuss bisher“ oder „Überschuss“. */
+  ueberschuss_titel: string;
+  ueberschuss_unter: string;
+  ueberschuss_hinweis: string;
+  /** Überschuss minus Ist der Planposten: Buchungen ohne Planposten (Saldo). */
+  ungeplant: Kennzahl;
+  ungeplant_text: string;
   /** Noch kein Planposten in diesem Monat. */
   leer: boolean;
   auswahl: PlanAuswahl;

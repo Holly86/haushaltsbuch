@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useState, type KeyboardEvent } from 'react';
 import { datenGeaendert } from '../ansicht';
 import { aufrufen, fehlertext, imProgramm } from '../api';
+import type { Kennzahl as KennzahlDaten } from '../vertrag';
 import type { BetragFrage, Blattzeile } from '../vertrag/plan';
 import { Abschnitt } from '../teile/Abschnitt';
 import { Hilfe } from '../teile/Hilfe';
@@ -10,8 +11,15 @@ import { BuchungenPanel } from './BuchungenPanel';
 import { KopfKontext, MonatWahl } from './MonatImKopf';
 import { useGeladen } from './laden';
 import { PostenPanel } from './PostenPanel';
+import { RechenwegPanel } from './RechenwegPanel';
+import { Rechenweg } from '../teile/Rechenweg';
+import { springen } from '../springen';
 
-type Panel = { art: 'posten'; id: number | null } | { art: 'buchungen'; id: number } | null;
+type Panel =
+  | { art: 'posten'; id: number | null }
+  | { art: 'buchungen'; id: number }
+  | { art: 'rechenweg'; id: null; kennzahl: KennzahlDaten }
+  | null;
 
 interface Frage {
   zeile: Blattzeile;
@@ -279,17 +287,31 @@ export function Monatsblatt() {
           {!blatt.leer && (
             <>
               <Kennzahl
-                titel="Bleibt übrig laut Plan"
-                wert={blatt.uebrig_plan}
-                schluessel={`${blatt.uebrig_schluessel}:plan`}
+                titel={blatt.plan_kennzahl.titel}
+                wert={blatt.plan_kennzahl.betrag}
+                schluessel={blatt.plan_kennzahl.schluessel}
+                untertitel={blatt.plan_kennzahl.untertitel}
                 hilfe={blatt.uebrig_hinweis}
+                onRechenweg={() => setPanel({ art: 'rechenweg', id: null, kennzahl: blatt.plan_kennzahl })}
               />
               <Kennzahl
-                titel="Bleibt übrig bisher"
-                wert={blatt.uebrig_ist}
-                schluessel={`${blatt.uebrig_schluessel}:ist`}
-                untertitel="aus den Buchungen"
-                hilfe={blatt.uebrig_hinweis}
+                titel={blatt.ueberschuss_titel}
+                wert={blatt.ueberschuss.betrag}
+                schluessel={blatt.ueberschuss.schluessel}
+                untertitel={blatt.ueberschuss_unter}
+                hilfe={
+                  <>
+                    {blatt.ueberschuss_hinweis}{' '}
+                    <button
+                      type="button"
+                      className="knopf knopf--klein"
+                      onClick={() => springen({ seite: 'auswertungen', reiter: null, id: null })}
+                    >
+                      Zu den Auswertungen →
+                    </button>
+                  </>
+                }
+                onRechenweg={() => setPanel({ art: 'rechenweg', id: null, kennzahl: blatt.ueberschuss })}
               />
             </>
           )}
@@ -397,6 +419,34 @@ export function Monatsblatt() {
                   </Abschnitt>
                 );
               })}
+              <Abschnitt
+                key={`${blatt.monat}-ungeplant`}
+                flach
+                titel="Nicht im Plan"
+                merkmale={{ 'data-blatt-gruppe': 'ungeplant' }}
+                kurz={blatt.ungeplant_text}
+                rechts={
+                  <span className="blatt-gruppe__summe">
+                    <span className="leise">Ist</span>{' '}
+                    <span className="zahl" data-kennzahl={blatt.ungeplant.schluessel}>
+                      {blatt.ungeplant.betrag.text}
+                    </span>
+                  </span>
+                }
+              >
+                <div className="blatt-ungeplant">
+                  <p className="leise">
+                    {blatt.ungeplant_text}: alles, was in diesem Monat ohne passenden Planposten gebucht wurde – zum Beispiel
+                    einmalige Käufe. So ergeben die Planposten und diese Zeile zusammen den {blatt.ueberschuss_titel}.
+                  </p>
+                  <Rechenweg
+                    zeilen={blatt.ungeplant.rechenweg}
+                    ergebnisTitel={blatt.ungeplant.titel}
+                    ergebnis={blatt.ungeplant.betrag}
+                    schluessel={blatt.ungeplant.schluessel}
+                  />
+                </div>
+              </Abschnitt>
             </div>
           )}
         </section>
@@ -404,6 +454,9 @@ export function Monatsblatt() {
 
       {blatt && panel?.art === 'posten' && (
         <PostenPanel key={`${panel.id}`} blatt={blatt} postenId={panel.id} onSchliessen={panelSchliessen} />
+      )}
+      {panel?.art === 'rechenweg' && (
+        <RechenwegPanel titel={`${panel.kennzahl.titel} – wie gerechnet?`} kennzahlen={[panel.kennzahl]} onSchliessen={panelSchliessen} />
       )}
       {blatt && panel?.art === 'buchungen' && (
         <BuchungenPanel key={panel.id} postenId={panel.id} monat={blatt.monat} onSchliessen={panelSchliessen} />

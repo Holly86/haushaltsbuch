@@ -2,18 +2,18 @@
 import { expect, test } from '@playwright/test';
 import { gruppeOeffnen, oeffneSeite, unterseite } from './hilfen';
 
-test('Start: vier Kacheln – „Diesen Monat übrig“ ist die Zahl aus dem Monatsblatt, Fristen öffnen eine Liste', async ({
+test('Start: vier Kacheln – „Übrig laut Plan“ ist die Zahl aus dem Monatsblatt, Fristen öffnen eine Liste', async ({
   page,
 }) => {
   await oeffneSeite(page, 'start');
   const kacheln = page.locator('.start__kennzahlen .kennzahl__titel');
-  await expect(kacheln).toHaveText(['Auf allen Konten', 'Frei bis zum nächsten Eingang', 'Diesen Monat übrig', 'Offene Fristen']);
+  await expect(kacheln).toHaveText(['Auf allen Konten', 'Frei bis zum nächsten Eingang', 'Übrig laut Plan', 'Offene Fristen']);
 
-  // Gleiche Zahl wie „Bleibt übrig · laut Plan“ im Monatsblatt (gleicher Schlüssel).
+  // Gleiche Zahl wie „Übrig laut Plan“ im Monatsblatt (gleicher Schlüssel).
   const uebrig = page.locator('.start__kennzahlen [data-kennzahl="plan:2026-11:uebrig:plan"]');
   const wert = await uebrig.innerText();
-  await page.getByRole('button', { name: /^Diesen Monat übrig: .* – Wie gerechnet\?$/ }).click();
-  const weg = page.getByRole('dialog', { name: 'Diesen Monat übrig – wie gerechnet?' });
+  await page.getByRole('button', { name: /^Übrig laut Plan: .* – Wie gerechnet\?$/ }).click();
+  const weg = page.getByRole('dialog', { name: 'Übrig laut Plan – wie gerechnet?' });
   await expect(weg).toContainText('Einnahmen laut Plan');
   await expect(weg).toContainText('minus feste Ausgaben laut Plan');
   await page.keyboard.press('Escape');

@@ -368,7 +368,7 @@ fn verlauf_je_monat_ohne_monate_vor_dem_ersten_konto_und_nach_heute() {
     assert!(
         e.hinweise
             .iter()
-            .any(|h| h.text.contains("Daten gibt es erst ab 01.10.2026"))
+            .any(|h| h.text.contains("Anfangssaldo vom 01.10.2026"))
     );
     assert!(
         e.hinweise
@@ -579,7 +579,7 @@ fn vorlaeufig_ohne_kontoauszug() {
     let h = &e.hinweise[0];
     assert_eq!(h.ton, "achtung");
     assert!(
-        h.text.contains("Girokonto Lena (bis 31.10.2026)"),
+        h.text.contains("Girokonto Lena (belegt bis 31.10.2026)"),
         "{}",
         h.text
     );
@@ -972,4 +972,535 @@ fn beispielhaushalt_gleiche_zahl_wie_start_und_buchungen() {
             .any(|w| &w.kennzahl.schluessel == schluessel)
     );
     let _ = abfrage::ZEITRAEUME;
+}
+
+// ── Review 3 (Paket r3-3) ──────────────────────────────────────────────────
+
+fn konto_ab(h: &Haushalt, name: &str, anfang: Tag) -> i64 {
+    buchungen::konto_anlegen(
+        h,
+        &NeuesKonto {
+            name,
+            bank: "Testbank",
+            art: KontoArt::Giro,
+            besitzer: "gemeinsam",
+            zugang: Zugang::VonHand,
+            haushaltskonto: true,
+            anfangsdatum: anfang,
+            anfangssaldo: Cent::new(50_000),
+        },
+    )
+    .unwrap()
+}
+
+fn leerer_haushalt() -> (tempfile::TempDir, Haushalt) {
+    let ordner = tempfile::tempdir().unwrap();
+    let h = Haushalt::anlegen(&ordner.path().join("t.hhb"), "erfunden-123", "Test").unwrap();
+    kern::plan::festen_tag_setzen(&h, HEUTE).unwrap();
+    (ordner, h)
+}
+
+/// Befund 11: Anfangsdatum am Monatsletzten (30.09.) – der September hat keine Buchungen und darf
+/// nicht als 0,00 € erscheinen. Der Kontostand am 30.09. ist dagegen eine echte Zahl.
+#[test]
+fn anfangsdatum_am_monatsletzten_ohne_erfundene_null() {
+    let (_o, h) = leerer_haushalt();
+    let k = konto_ab(&h, "Gemeinschaftskonto", date!(2026 - 09 - 30));
+    buchen(
+        &h,
+        k,
+        date!(2026 - 10 - 01),
+        -2_000,
+        "Bäckerei Krume",
+        Some("Lebensmittel"),
+    );
+    buchen(
+        &h,
+        k,
+        date!(2026 - 11 - 02),
+        10_000,
+        "Muster GmbH",
+        Some("Gehalt"),
+    );
+    for kennzahl in [
+        Kennzahl::EinnahmenAusgaben,
+        Kennzahl::Ueberschuss,
+        Kennzahl::Ausgaben,
+        Kennzahl::Barabhebungen,
+    ] {
+        let e = auswertung::rechnen(&h, HEUTE, &abfrage(kennzahl, Gruppe::Monat, "dieses_jahr"))
+            .unwrap();
+        let spalten: Vec<&str> = e.spalten.iter().map(|s| s.schluessel.as_str()).collect();
+        assert_eq!(spalten, ["monat:2026-10", "monat:2026-11"], "{kennzahl:?}");
+        assert!(
+            e.hinweise
+                .iter()
+                .any(|h| h.text.contains("Anfangssaldo vom 30.09.2026")),
+            "{:?}",
+            e.hinweise
+        );
+    }
+    // Wochen: die KW 40 (28.09.–04.10.) hat den 01.10. und bleibt; KW 39 fällt weg.
+    let w = auswertung::rechnen(
+        &h,
+        HEUTE,
+        &abfrage(Kennzahl::Ausgaben, Gruppe::Woche, "2026-09-01..2026-10-31"),
+    )
+    .unwrap();
+    assert_eq!(w.spalten[0].schluessel, "woche:2026-09-28");
+    // Der Kontostand am 30.09. ist der Anfangssaldo – eine echte Zahl, der September bleibt.
+    let st = auswertung::rechnen(
+        &h,
+        HEUTE,
+        &abfrage(Kennzahl::Kontostand, Gruppe::Monat, "dieses_jahr"),
+    )
+    .unwrap();
+    assert_eq!(st.spalten[0].schluessel, "monat:2026-09");
+    // Eine Buchung am Tag des Anfangssaldos ist echte Information: Der September erscheint.
+    buchen(
+        &h,
+        k,
+        date!(2026 - 09 - 30),
+        -500,
+        "Kiosk",
+        Some("Lebensmittel"),
+    );
+    let e = auswertung::rechnen(
+        &h,
+        HEUTE,
+        &abfrage(Kennzahl::Ausgaben, Gruppe::Monat, "dieses_jahr"),
+    )
+    .unwrap();
+    assert_eq!(e.spalten[0].schluessel, "monat:2026-09");
+    assert_eq!(wert(&e, "monat:2026-09").kennzahl.betrag.text, "−5,00 €");
+}
+
+/// Befund 17d: Kalenderwochen über den Jahreswechsel (2026 hat 53 Wochen).
+#[test]
+fn kalenderwochen_ueber_den_jahreswechsel() {
+    let (_o, h) = leerer_haushalt();
+    let k = konto_ab(&h, "Gemeinschaftskonto", date!(2026 - 10 - 01));
+    buchen(
+        &h,
+        k,
+        date!(2026 - 12 - 27),
+        -1_000,
+        "Bäckerei Krume",
+        Some("Lebensmittel"),
+    );
+    buchen(
+        &h,
+        k,
+        date!(2026 - 12 - 31),
+        -2_000,
+        "Bäckerei Krume",
+        Some("Lebensmittel"),
+    );
+    buchen(
+        &h,
+        k,
+        date!(2027 - 01 - 03),
+        -3_000,
+        "Bäckerei Krume",
+        Some("Lebensmittel"),
+    );
+    buchen(
+        &h,
+        k,
+        date!(2027 - 01 - 04),
+        -4_000,
+        "Bäckerei Krume",
+        Some("Lebensmittel"),
+    );
+    let heute = date!(2027 - 01 - 20);
+    let e = auswertung::rechnen(
+        &h,
+        heute,
+        &abfrage(Kennzahl::Ausgaben, Gruppe::Woche, "2026-12-21..2027-01-10"),
+    )
+    .unwrap();
+    let kurz: Vec<&str> = e.spalten.iter().map(|s| s.kurz.as_str()).collect();
+    assert_eq!(kurz, ["KW 52", "KW 53", "KW 1"]);
+    assert_eq!(e.spalten[1].schluessel, "woche:2026-12-28");
+    assert_eq!(e.spalten[1].text, "KW 53 (28.12. – 03.01.2027)");
+    assert_eq!(e.spalten[2].text, "KW 1 (04.01. – 10.01.2027)");
+    // Silvester und der 03.01. liegen in derselben Woche.
+    assert_eq!(
+        wert(&e, "woche:2026-12-28").kennzahl.betrag.text,
+        "−50,00 €"
+    );
+    assert_eq!(
+        wert(&e, "woche:2026-12-21").kennzahl.betrag.text,
+        "−10,00 €"
+    );
+    assert_eq!(
+        wert(&e, "woche:2027-01-04").kennzahl.betrag.text,
+        "−40,00 €"
+    );
+    // Der Wert der Woche hat den Namen ihres Zeitraums – über das Jahresende hinweg.
+    assert_eq!(
+        wert(&e, "woche:2026-12-28").kennzahl.schluessel,
+        "ausgaben:2026-12-28:2027-01-03"
+    );
+    let summe: i64 = e.reihen[0]
+        .werte
+        .iter()
+        .flatten()
+        .map(|w| w.kennzahl.betrag.cent)
+        .sum();
+    assert_eq!(summe, e.summe.unwrap().betrag.cent);
+}
+
+/// Befund 29: angeschnittene Wochen ehrlich beschriften.
+#[test]
+fn angeschnittene_wochen_ehrlich_beschriftet() {
+    let p = haushalt();
+    let w = auswertung::rechnen(
+        &p.h,
+        HEUTE,
+        &abfrage(Kennzahl::Ausgaben, Gruppe::Woche, "dieser_monat"),
+    )
+    .unwrap();
+    let texte: Vec<&str> = w.spalten.iter().map(|s| s.text.as_str()).collect();
+    assert_eq!(texte.first().unwrap(), &"KW 44 (nur 01.11.)");
+    assert_eq!(texte[1], "KW 45 (02.11. – 08.11.2026)");
+    assert_eq!(texte.last().unwrap(), &"KW 49 (nur 30.11.)");
+    // Laufende Woche: kein Datum in der Zukunft.
+    let st = auswertung::rechnen(
+        &p.h,
+        HEUTE,
+        &abfrage(Kennzahl::Kontostand, Gruppe::Woche, "dieses_jahr"),
+    )
+    .unwrap();
+    assert_eq!(st.spalten.last().unwrap().text, "KW 49 (nur 30.11., heute)");
+    let donnerstag = date!(2026 - 11 - 26);
+    let st = auswertung::rechnen(
+        &p.h,
+        donnerstag,
+        &abfrage(Kennzahl::Ausgaben, Gruppe::Woche, "dieser_monat"),
+    )
+    .unwrap();
+    assert_eq!(st.spalten.last().unwrap().text, "KW 48 (23.11. bis heute)");
+}
+
+/// Befund 12: eine Regel für „vorläufig“ – Kopfleiste, Konten und Auswertungen.
+#[test]
+fn vorlaeufig_eine_regel_fuer_konten_und_auswertungen() {
+    let p = haushalt();
+    let giro = konto(
+        &p.h,
+        "Girokonto Lena",
+        KontoArt::Giro,
+        "Lena",
+        Zugang::Auszug,
+    );
+    // Kontoauszug bis 20.11.: zehn Tage fehlen – nicht vorläufig, nur „noch nicht belegt“.
+    buchungen::nachweis_erfassen(
+        &p.h,
+        giro,
+        date!(2026 - 11 - 20),
+        Cent::new(100_000),
+        "test",
+    )
+    .unwrap();
+    let konten = ansicht::konten(&p.h, HEUTE).unwrap();
+    let zeile = konten.konten.iter().find(|k| k.id == giro).unwrap();
+    assert_eq!(zeile.zustand, "gut");
+    let start = ansicht::start(&p.h, HEUTE).unwrap();
+    assert!(
+        !start.datenstand.contains("vorläufig"),
+        "{}",
+        start.datenstand
+    );
+    let e = auswertung::rechnen(
+        &p.h,
+        HEUTE,
+        &abfrage(Kennzahl::Ausgaben, Gruppe::Monat, "dieses_jahr"),
+    )
+    .unwrap();
+    assert!(!e.vorlaeufig);
+    assert!(!wert(&e, "monat:2026-11").vorlaeufig);
+    assert!(e.hinweise.iter().all(|h| h.ton != "achtung"));
+    let belegt = e
+        .hinweise
+        .iter()
+        .find(|h| h.text.starts_with("Noch nicht durch Kontoauszüge belegt"))
+        .unwrap();
+    assert!(
+        belegt.text.contains("Girokonto Lena ab 21.11."),
+        "{}",
+        belegt.text
+    );
+    assert_eq!(belegt.ton, "info");
+    // Stichtag inklusive: 20 Tage sind noch nicht vorläufig, 21 Tage schon.
+    assert!(!rechnen::vorlaeufig(Some(date!(2026 - 11 - 10)), HEUTE));
+    assert!(rechnen::vorlaeufig(Some(date!(2026 - 11 - 09)), HEUTE));
+    assert!(rechnen::vorlaeufig(None, HEUTE));
+    // Über den Monatswechsel: Auszug bis 31.10. – Oktober belegt, November (30 Tage) vorläufig;
+    // Konten und Kopfleiste sagen dasselbe.
+    let p = haushalt();
+    let giro = konto(
+        &p.h,
+        "Girokonto Lena",
+        KontoArt::Giro,
+        "Lena",
+        Zugang::Auszug,
+    );
+    buchungen::nachweis_erfassen(
+        &p.h,
+        giro,
+        date!(2026 - 10 - 31),
+        Cent::new(100_000),
+        "test",
+    )
+    .unwrap();
+    let start = ansicht::start(&p.h, HEUTE).unwrap();
+    assert_eq!(start.datenstand, "1 Konto vorläufig");
+    let e = auswertung::rechnen(
+        &p.h,
+        HEUTE,
+        &abfrage(Kennzahl::Ausgaben, Gruppe::Monat, "dieses_jahr"),
+    )
+    .unwrap();
+    assert!(wert(&e, "monat:2026-11").vorlaeufig);
+    assert!(!wert(&e, "monat:2026-10").vorlaeufig);
+}
+
+/// Befund 14: „ohne Kategorie“ mit Sprung-Knopf in die Buchungen (Monat, Filter „ohne“).
+#[test]
+fn ohne_kategorie_mit_sprung_in_die_buchungen() {
+    let p = haushalt();
+    buchen(
+        &p.h,
+        p.gem,
+        date!(2026 - 11 - 26),
+        -2_990,
+        "Verein Beispielhafen",
+        None,
+    );
+    let e = auswertung::rechnen(
+        &p.h,
+        HEUTE,
+        &abfrage(Kennzahl::Ausgaben, Gruppe::Kategorie, "dieser_monat"),
+    )
+    .unwrap();
+    let h = e
+        .hinweise
+        .iter()
+        .find(|h| h.text.contains("ohne Kategorie"))
+        .unwrap();
+    assert_eq!(h.text, "1 Buchung ohne Kategorie (−29,90 €).");
+    let s = h.sprung.as_ref().unwrap();
+    assert_eq!(
+        (s.text.as_str(), s.monat.as_str(), s.kategorie.as_str()),
+        ("Zuordnen →", "2026-11", "ohne")
+    );
+    // Über mehrere Monate: Sprung in den neuesten.
+    buchen(
+        &p.h,
+        p.gem,
+        date!(2026 - 10 - 26),
+        -1_000,
+        "Frau Beispielfrau",
+        None,
+    );
+    let e = auswertung::rechnen(
+        &p.h,
+        HEUTE,
+        &abfrage(Kennzahl::Ausgaben, Gruppe::Kategorie, "dieses_jahr"),
+    )
+    .unwrap();
+    let h = e
+        .hinweise
+        .iter()
+        .find(|h| h.text.contains("ohne Kategorie"))
+        .unwrap();
+    assert!(h.text.ends_with("in 2 Monaten."), "{}", h.text);
+    let s = h.sprung.as_ref().unwrap();
+    assert_eq!(s.text, "Zuordnen (November 2026) →");
+    assert_eq!(s.monat, "2026-11");
+}
+
+/// Befund 28: „+ Kategorie“ nach Richtung der Kennzahl.
+#[test]
+fn kategorie_auswahl_nach_richtung() {
+    let p = haushalt();
+    let gehalt = auswertung::abfrage::kategorie_wert(
+        &kategorien::alle(&p.h)
+            .unwrap()
+            .into_iter()
+            .find(|k| k.kennung.as_deref() == Some("gehalt"))
+            .unwrap(),
+    );
+    let lebensmittel = auswertung::abfrage::kategorie_wert(
+        &kategorien::alle(&p.h)
+            .unwrap()
+            .into_iter()
+            .find(|k| k.kennung.as_deref() == Some("lebensmittel"))
+            .unwrap(),
+    );
+    let werte = |k: Kennzahl| -> Vec<String> {
+        auswertung::rechnen(&p.h, HEUTE, &abfrage(k, Gruppe::Kategorie, "dieser_monat"))
+            .unwrap()
+            .kategorie_auswahl
+            .into_iter()
+            .map(|p| p.wert)
+            .collect()
+    };
+    let aus = werte(Kennzahl::Ausgaben);
+    assert!(!aus.contains(&gehalt) && aus.contains(&lebensmittel));
+    assert_eq!(aus.last().unwrap(), "ohne");
+    let ein = werte(Kennzahl::Einnahmen);
+    assert!(ein.contains(&gehalt) && !ein.contains(&lebensmittel));
+    let alle = werte(Kennzahl::Ueberschuss);
+    assert!(alle.contains(&gehalt) && alle.contains(&lebensmittel));
+    let mut k = abfrage(Kennzahl::Kontostand, Gruppe::Monat, "dieses_jahr");
+    k.darstellung = None;
+    assert!(
+        auswertung::rechnen(&p.h, HEUTE, &k)
+            .unwrap()
+            .kategorie_auswahl
+            .is_empty()
+    );
+}
+
+/// Befund 2: „Was bleibt im Monat“ – eine Wahrheit. Der Überschuss (Einnahmen − Ausgaben aller
+/// Buchungen ohne Umbuchungen) hat in Monatsblatt, Auswertungen („Überschuss je Monat“) und Start
+/// denselben Namen und Wert. „Übrig laut Plan“ heißt anders; der Unterschied zum Ist der Planposten
+/// steht als „Nicht im Plan“ da.
+#[test]
+fn ueberschuss_eine_wahrheit_monatsblatt_auswertung_start() {
+    let ordner = tempfile::tempdir().unwrap();
+    let h = beispiel::anlegen(&ordner.path().join("b.hhb")).unwrap();
+    let heute = beispiel::HEUTE;
+    let nov = kern::plan::kalender::Monat::von(heute);
+    let blatt = kern::plan::blatt::monatsblatt(&h, nov, heute).unwrap();
+    assert_eq!(
+        blatt.ueberschuss.schluessel,
+        "ueberschuss:2026-11-01:2026-11-30"
+    );
+    assert_eq!(blatt.ueberschuss_titel, "Überschuss bisher");
+
+    // Auswertungen, fertige Ansicht „Überschuss je Monat“ in jedem passenden Zeitraum.
+    let fertig = auswertung::ansichten::fertige(&h)
+        .unwrap()
+        .into_iter()
+        .find(|f| f.kennung == "ueberschuss")
+        .unwrap();
+    for zeitraum in ["dieses_jahr", "letzte_3_monate", "dieser_monat"] {
+        let mut a = fertig.abfrage.clone();
+        a.zeitraum = zeitraum.into();
+        let e = auswertung::rechnen(&h, heute, &a).unwrap();
+        let w = wert(&e, "monat:2026-11");
+        assert_eq!(
+            w.kennzahl.schluessel, blatt.ueberschuss.schluessel,
+            "{zeitraum}"
+        );
+        assert_eq!(w.kennzahl.betrag, blatt.ueberschuss.betrag, "{zeitraum}");
+    }
+    // Auch die Summe „Überschuss“ von „Dieser Monat“ (gleicher Name, gleicher Rechenweg).
+    let e = auswertung::rechnen(
+        &h,
+        heute,
+        &abfrage(Kennzahl::Ueberschuss, Gruppe::Gesamt, "dieser_monat"),
+    )
+    .unwrap();
+    let summe = e.summe.unwrap();
+    assert_eq!(summe.schluessel, blatt.ueberschuss.schluessel);
+    assert_eq!(summe.betrag, blatt.ueberschuss.betrag);
+    assert_eq!(summe.rechenweg, blatt.ueberschuss.rechenweg);
+
+    // Gleich Einnahmen + Ausgaben der Buchungsliste des Monats.
+    let liste = liste::ansicht(&h, heute, &liste::Anfrage::default()).unwrap();
+    assert_eq!(
+        blatt.ueberschuss.betrag.cent,
+        liste.einnahmen.betrag.cent + liste.ausgaben.betrag.cent
+    );
+
+    // Start: „Übrig laut Plan“ (gleicher Schlüssel wie im Monatsblatt) und darunter der Überschuss.
+    let start = ansicht::start(&h, heute).unwrap();
+    let kachel = start
+        .kacheln
+        .iter()
+        .find(|k| k.kennung == "monat_uebrig")
+        .unwrap();
+    assert_eq!(kachel.titel, "Übrig laut Plan");
+    assert_eq!(
+        kachel.schluessel.as_deref(),
+        Some(blatt.plan_kennzahl.schluessel.as_str())
+    );
+    assert_eq!(kachel.zweit_titel.as_deref(), Some("Überschuss bisher"));
+    let zweit = kachel.zweit_schluessel.as_deref().unwrap();
+    let k = start
+        .kennzahlen
+        .iter()
+        .find(|k| k.schluessel == zweit)
+        .unwrap();
+    assert_eq!(k.betrag, blatt.ueberschuss.betrag);
+    let plan = start
+        .kennzahlen
+        .iter()
+        .find(|k| Some(&k.schluessel) == kachel.schluessel.as_ref())
+        .unwrap();
+    assert_eq!(plan, &blatt.plan_kennzahl);
+    assert_eq!(plan.titel, "Übrig laut Plan");
+
+    // „Nicht im Plan“ = Überschuss − Ist der Planposten; Rechenweg ergibt den Wert.
+    assert_eq!(
+        blatt.ungeplant.betrag.cent,
+        blatt.ueberschuss.betrag.cent - blatt.uebrig_ist.cent
+    );
+    let s: i64 = blatt
+        .ungeplant
+        .rechenweg
+        .iter()
+        .map(|z| z.betrag.cent)
+        .sum();
+    assert_eq!(s, blatt.ungeplant.betrag.cent);
+    let s: i64 = blatt
+        .plan_kennzahl
+        .rechenweg
+        .iter()
+        .map(|z| z.betrag.cent)
+        .sum();
+    assert_eq!(s, blatt.plan_kennzahl.betrag.cent);
+    // Im Beispiel: gut 1.700 € ungeplant (Elektro Brandt, Spielwaren, Drogerie, Restaurant …).
+    assert!(
+        blatt.ungeplant.betrag.cent < -150_000,
+        "{}",
+        blatt.ungeplant.betrag.text
+    );
+    assert_ne!(blatt.ueberschuss.betrag, blatt.uebrig_plan);
+
+    // Im Oktober (abgeschlossen) heißt es nur „Überschuss“, gleicher Name wie die Spalte Oktober.
+    let okt = kern::plan::blatt::monatsblatt(&h, nov.plus(-1), heute).unwrap();
+    assert_eq!(okt.ueberschuss_titel, "Überschuss");
+    let mut a = fertig.abfrage.clone();
+    a.zeitraum = "dieses_jahr".into();
+    let e = auswertung::rechnen(&h, heute, &a).unwrap();
+    assert_eq!(
+        wert(&e, "monat:2026-10").kennzahl.schluessel,
+        okt.ueberschuss.schluessel
+    );
+    assert_eq!(
+        wert(&e, "monat:2026-10").kennzahl.betrag,
+        okt.ueberschuss.betrag
+    );
+    // Kein September mit erfundenen 0,00 € (Anfangssaldo am 30.09.).
+    assert!(e.spalten.iter().all(|s| s.schluessel != "monat:2026-09"));
+
+    // Beispielhaushalt: nur Girokonto Lena ist vorläufig – in Kopfleiste und Auswertungen.
+    assert_eq!(start.datenstand, "1 Konto vorläufig");
+    let achtung: Vec<&str> = e
+        .hinweise
+        .iter()
+        .filter(|h| h.ton == "achtung")
+        .map(|h| h.text.as_str())
+        .collect();
+    assert_eq!(achtung.len(), 1);
+    assert!(
+        achtung[0].contains("Girokonto Lena") && !achtung[0].contains("Tagesgeld"),
+        "{}",
+        achtung[0]
+    );
 }

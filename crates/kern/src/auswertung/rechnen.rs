@@ -97,6 +97,20 @@ pub struct Hinweis {
     pub text: String,
     /// „achtung“ (vorläufig) oder „info“.
     pub ton: String,
+    /// Sprung-Knopf zum nächsten Schritt (z. B. „Zuordnen →“).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sprung: Option<HinweisSprung>,
+}
+
+/// Sprung nach Geld › Buchungen mit Filter (Monat und Kategorie).
+#[derive(Clone, Debug, Serialize, PartialEq, Eq)]
+pub struct HinweisSprung {
+    /// Knopftext, z. B. „Zuordnen →“.
+    pub text: String,
+    /// Monat der Buchungsliste („2026-11“).
+    pub monat: String,
+    /// Kategorie-Filter der Buchungsliste („ohne“ = ohne Kategorie).
+    pub kategorie: String,
 }
 
 /// Ein Filter-Chip über dem Diagramm.
@@ -132,6 +146,8 @@ pub struct AuswertungErgebnis {
     pub chips: Vec<Chip>,
     /// Ein Klick auf einen Wert zeigt die Buchungen dazu (nicht beim Kontostand).
     pub buchungen_moeglich: bool,
+    /// Auswahl für „+ Kategorie“ passend zur Kennzahl (bei Ausgaben keine Einnahme-Kategorien).
+    pub kategorie_auswahl: Vec<Auswahlpunkt>,
 }
 
 // ── Kennzahl-Namen ──────────────────────────────────────────────────────────
@@ -553,10 +569,12 @@ const MONATE_KURZ: [&str; 12] = [
     "Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sep.", "Okt.", "Nov.", "Dez.",
 ];
 
-/// Zeitabschnitte im Zeitraum, ohne die vor dem ersten Konto und die nach heute.
-fn zeitspalten(gruppe: Gruppe, spanne: &Spanne, beginn: Option<Tag>, heute: Tag) -> Vec<Spalte> {
+/// Zeitabschnitte im Zeitraum, ohne die vor dem ersten Datentag (`erster`) und die nach heute.
+/// Ein Abschnitt, der nur bis zum ersten Datentag reicht, fehlt nicht – er hat Daten; einer, der
+/// davor endet, fehlt (keine erfundene 0,00 €).
+fn zeitspalten(gruppe: Gruppe, spanne: &Spanne, erster: Option<Tag>, heute: Tag) -> Vec<Spalte> {
     let mut spalten = Vec::new();
-    let unten = beginn.map_or(spanne.von, |b| b.max(spanne.von));
+    let unten = erster.map_or(spanne.von, |b| b.max(spanne.von));
     match gruppe {
         Gruppe::Monat => {
             let mut m = Monat::von(spanne.von);
@@ -583,13 +601,14 @@ fn zeitspalten(gruppe: Gruppe, spanne: &Spanne, beginn: Option<Tag>, heute: Tag)
             while montag <= spanne.bis {
                 let sonntag = montag + Duration::days(6);
                 if sonntag >= unten && montag <= heute.max(spanne.von) {
+                    // Kalenderwoche nach ISO: Die KW 53/KW 1 über den Jahreswechsel hat ihr Jahr
+                    // vom Donnerstag; der Schlüssel bleibt der Montag.
                     let kw = montag.iso_week();
                     spalten.push(Spalte {
                         schluessel: format!("woche:{}", datum::iso(montag)),
                         text: format!(
-                            "KW {kw} ({} – {})",
-                            datum::anzeigen_kurz(montag.max(spanne.von)),
-                            datum::anzeigen(sonntag.min(spanne.bis))
+                            "KW {kw} ({})",
+                            wochen_spanne(montag.max(spanne.von), sonntag.min(spanne.bis), heute)
                         ),
                         kurz: format!("KW {kw}"),
                         farbe: 0,
@@ -602,6 +621,22 @@ fn zeitspalten(gruppe: Gruppe, spanne: &Spanne, beginn: Option<Tag>, heute: Tag)
         _ => {}
     }
     spalten
+}
+
+/// Tage einer Woche im Zeitraum, ehrlich beschriftet: „23.11. – 29.11.2026“, angeschnitten
+/// „nur 01.11.“, eine laufende Woche „30.11. bis heute“ (kein Datum in der Zukunft).
+fn wochen_spanne(von: Tag, bis: Tag, heute: Tag) -> String {
+    if bis > heute && von <= heute {
+        return if von == heute {
+            format!("nur {}, heute", datum::anzeigen_kurz(von))
+        } else {
+            format!("{} bis heute", datum::anzeigen_kurz(von))
+        };
+    }
+    if von == bis {
+        return format!("nur {}", datum::anzeigen_kurz(von));
+    }
+    format!("{} – {}", datum::anzeigen_kurz(von), datum::anzeigen(bis))
 }
 
 fn spalten_text(gruppe: Gruppe, schluessel: &str, ctx: &Kontext, eintraege: &[Eintrag]) -> String {
@@ -754,14 +789,42 @@ fn sicht_fuer(kennzahl: Kennzahl, gruppe: Gruppe) -> Sicht {
     }
 }
 
-/// Vorläufigkeit: Für welche Konten fehlt ein Kontoauszug bis `ende`?
-fn ohne_nachweis<'a>(ctx: &'a Kontext, konten: &[i64], ende: Tag) -> Vec<&'a KontoInfo> {
+/// Konten, um die es bis `ende` geht (nicht von Hand geführt, schon angelegt).
+fn mit_nachweis_pflicht<'a>(
+    ctx: &'a Kontext,
+    konten: &'a [i64],
+    ende: Tag,
+) -> impl Iterator<Item = &'a KontoInfo> {
     konten
         .iter()
         .filter_map(|id| ctx.konto(*id))
-        .filter(|k| !k.von_hand && k.anfang.is_none_or(|a| a <= ende))
-        .filter(|k| k.nachweis_bis.is_none_or(|n| n < ende))
+        .filter(move |k| !k.von_hand && k.anfang.is_none_or(|a| a <= ende))
+}
+
+/// Vorläufigkeit: Welche Konten sind am Ende des Abschnitts vorläufig? Dieselbe Regel wie in
+/// Kopfleiste und Konten (`rechnen::vorlaeufig`).
+fn ohne_nachweis<'a>(ctx: &'a Kontext, konten: &'a [i64], ende: Tag) -> Vec<&'a KontoInfo> {
+    mit_nachweis_pflicht(ctx, konten, ende)
+        .filter(|k| rechenstelle::vorlaeufig(k.nachweis_bis, ende))
         .collect()
+}
+
+/// Konten, deren letzter Kontoauszug vor `ende` endet, die aber nicht vorläufig sind: Die letzten
+/// Tage sind „noch nicht belegt“ (schwächerer Fall, nur ein Hinweis).
+fn noch_nicht_belegt<'a>(ctx: &'a Kontext, konten: &'a [i64], ende: Tag) -> Vec<&'a KontoInfo> {
+    mit_nachweis_pflicht(ctx, konten, ende)
+        .filter(|k| !rechenstelle::vorlaeufig(k.nachweis_bis, ende))
+        .filter(|k| k.nachweis_bis.is_some_and(|n| n < ende))
+        .collect()
+}
+
+/// „Gemeinschaftskonto“, „Gemeinschaftskonto und Tagesgeld“, „A, B und C“.
+fn aufzaehlung(namen: &[String]) -> String {
+    match namen {
+        [] => String::new(),
+        [eins] => eins.clone(),
+        [anfang @ .., letzter] => format!("{} und {letzter}", anfang.join(", ")),
+    }
 }
 
 struct Rechner<'a> {
@@ -1058,6 +1121,7 @@ pub(crate) fn berechnen(
         .map(|t| Hinweis {
             text: t.clone(),
             ton: "info".into(),
+            sprung: None,
         })
         .collect();
 
@@ -1067,28 +1131,63 @@ pub(crate) fn berechnen(
         buchungswerte(h, &r, beginn, &mut hinweise)?
     };
 
-    // Ehrlich über den Datenstand.
+    // Ehrlich über den Datenstand – mit derselben Regel wie Kopfleiste und Konten.
     let ende = g.spanne.bis.min(heute);
     let fehlend = ohne_nachweis(&ctx, &konten, ende);
     if !fehlend.is_empty() {
         let liste: Vec<String> = fehlend
             .iter()
             .map(|k| match k.nachweis_bis {
-                Some(n) => format!("{} (bis {})", k.name, datum::anzeigen(n)),
-                None => format!("{} (noch keiner)", k.name),
+                Some(n) => format!("{} (belegt bis {})", k.name, datum::anzeigen(n)),
+                None => format!("{} (noch kein Kontoauszug)", k.name),
             })
             .collect();
         hinweise.insert(
             0,
             Hinweis {
                 text: format!(
-                    "Vorläufig: Kontoauszüge bis {} fehlen für {}.",
-                    datum::anzeigen(ende),
-                    liste.join(", ")
+                    "Vorläufig: Für {} fehlen Kontoauszüge für mehr als {} Tage bis {}.",
+                    aufzaehlung(&liste),
+                    rechenstelle::VORLAEUFIG_AB_TAGEN,
+                    datum::anzeigen(ende)
                 ),
                 ton: "achtung".into(),
+                sprung: None,
             },
         );
+    }
+    // Schwächerer Fall: die letzten Tage noch ohne Kontoauszug – kurz zusammengefasst.
+    let offen = noch_nicht_belegt(&ctx, &konten, ende);
+    if !offen.is_empty() {
+        let mut ab: Vec<(Tag, Vec<String>)> = Vec::new();
+        for k in &offen {
+            let tag = k.nachweis_bis.unwrap_or(ende) + Duration::days(1);
+            match ab.iter_mut().find(|(t, _)| *t == tag) {
+                Some((_, namen)) => namen.push(k.name.clone()),
+                None => ab.push((tag, vec![k.name.clone()])),
+            }
+        }
+        ab.sort_by_key(|(t, _)| std::cmp::Reverse(*t));
+        let teile: Vec<String> = ab
+            .iter()
+            .map(|(t, namen)| {
+                let wer = if namen.len() > 2 {
+                    format!("{} Konten", namen.len())
+                } else {
+                    aufzaehlung(namen)
+                };
+                format!("{wer} ab {}", datum::anzeigen_kurz(*t))
+            })
+            .collect();
+        hinweise.push(Hinweis {
+            text: format!(
+                "Noch nicht durch Kontoauszüge belegt (bis {}): {}",
+                datum::anzeigen(ende),
+                aufzaehlung(&teile)
+            ),
+            ton: "info".into(),
+            sprung: None,
+        });
     }
     if g.spanne.bis > heute && g.spanne.von <= heute {
         hinweise.push(Hinweis {
@@ -1097,6 +1196,7 @@ pub(crate) fn berechnen(
                 datum::anzeigen(g.spanne.bis)
             ),
             ton: "info".into(),
+            sprung: None,
         });
     }
     if let Some(b) = beginn
@@ -1105,15 +1205,18 @@ pub(crate) fn berechnen(
     {
         hinweise.push(Hinweis {
             text: format!(
-                "Daten gibt es erst ab {}; frühere Abschnitte sind ausgelassen.",
+                "Die Konten beginnen mit dem Anfangssaldo vom {}; Abschnitte davor sind ausgelassen.",
                 datum::anzeigen(b)
             ),
             ton: "info".into(),
+            sprung: None,
         });
     }
     ergebnis.vorlaeufig = !fehlend.is_empty();
     ergebnis.hinweise = hinweise;
     ergebnis.chips = chips(&g, &ctx, heute);
+    ergebnis.kategorie_auswahl =
+        super::ansichten::kategorie_auswahl(&ctx.kategorien, Some(g.abfrage.kennzahl));
     Ok((ergebnis, eintraege))
 }
 
@@ -1143,6 +1246,7 @@ fn grundgeruest(g: &Geprueft) -> AuswertungErgebnis {
         leer: None,
         chips: Vec::new(),
         buchungen_moeglich: g.abfrage.kennzahl != Kennzahl::Kontostand,
+        kategorie_auswahl: Vec::new(),
     }
 }
 
@@ -1160,8 +1264,15 @@ fn buchungswerte(
     let mut erg = grundgeruest(g);
 
     // Spalten: Zeitabschnitte fest, sonst aus den Daten (größte zuerst).
+    // Erster Tag mit Buchungen: der Tag nach dem Anfangssaldo – oder eine frühere Buchung.
+    // Ein Abschnitt, der nur den Tag des Anfangssaldos enthält (z. B. 30.09.), hat keine Daten.
+    let erster = beginn
+        .map(|b| b + Duration::days(1))
+        .into_iter()
+        .chain(eintraege.iter().map(|e| e.datum))
+        .min();
     let mut spalten = if a.gruppe.ist_zeit() {
-        zeitspalten(a.gruppe, &g.spanne, beginn, r.heute)
+        zeitspalten(a.gruppe, &g.spanne, erster, r.heute)
     } else {
         Vec::new()
     };
@@ -1548,22 +1659,15 @@ fn buchungswerte(
         let e = richtung(true);
         let aus = richtung(false);
         let name = r.name.mit_art("ueberschuss");
-        KennzahlAnzeige {
-            schluessel: name.text(),
-            titel: format!("Überschuss {zeitraum_titel}"),
-            betrag: (Cent::new(e.betrag.cent) + Cent::new(aus.betrag.cent)).into(),
-            rechenweg: vec![
-                RechenZeile {
-                    text: "Einnahmen".into(),
-                    betrag: e.betrag.clone(),
-                },
-                RechenZeile {
-                    text: "Ausgaben".into(),
-                    betrag: aus.betrag.clone(),
-                },
-            ],
-            untertitel: r.vorlaeufig(&name).then(|| "vorläufig".to_string()),
-        }
+        // Dieselbe Rechenstelle wie Monatsblatt und Start (`rechnen::ueberschuss`).
+        let mut k = rechenstelle::ueberschuss_aus(
+            name.text(),
+            format!("Überschuss {zeitraum_titel}"),
+            &e.betrag,
+            &aus.betrag,
+        );
+        k.untertitel = r.vorlaeufig(&name).then(|| "vorläufig".to_string());
+        k
     };
     match a.kennzahl {
         Kennzahl::Ausgaben => erg.summe = Some(richtung(false)),
@@ -1604,18 +1708,37 @@ fn buchungswerte(
             .collect();
         if !ohne.is_empty() {
             let summe: Cent = ohne.iter().map(|e| e.betrag).sum();
+            // Geld › Buchungen zeigt einen Monat: Sprung in den neuesten Monat mit solchen Buchungen.
+            let mut monate: Vec<Monat> = ohne.iter().map(|e| Monat::von(e.datum)).collect();
+            monate.sort();
+            monate.dedup();
+            let neuester = *monate.last().expect("nicht leer");
             hinweise.push(Hinweis {
                 text: format!(
-                    "{} ohne Kategorie ({}) – zuordnen unter Geld › Buchungen.",
+                    "{} ohne Kategorie ({}){}.",
                     anzahl_text(
                         ohne.iter()
                             .map(|e| e.umsatz_id)
                             .collect::<HashSet<_>>()
                             .len()
                     ),
-                    summe.anzeigen()
+                    summe.anzeigen(),
+                    if monate.len() > 1 {
+                        format!(" in {} Monaten", monate.len())
+                    } else {
+                        String::new()
+                    }
                 ),
                 ton: "info".into(),
+                sprung: Some(HinweisSprung {
+                    text: if monate.len() > 1 {
+                        format!("Zuordnen ({}) →", neuester.titel())
+                    } else {
+                        "Zuordnen →".into()
+                    },
+                    monat: neuester.text(),
+                    kategorie: "ohne".into(),
+                }),
             });
         }
     }
@@ -1802,6 +1925,7 @@ fn kontostand(
         hinweise.push(Hinweis {
             text: format!("Ohne Kurs nicht umgerechnet: {}.", ohne_kurs.join(", ")),
             ton: "info".into(),
+            sprung: None,
         });
     }
     erg.untertitel = untertitel(g, ctx, None);

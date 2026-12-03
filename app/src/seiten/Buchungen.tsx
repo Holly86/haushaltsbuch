@@ -2,7 +2,7 @@
 // hinter „Filter ▾“, Tabelle in voller Breite, Summen je Kategorie als aufklappbarer Abschnitt.
 import { useCallback, useEffect, useState } from 'react';
 import { reiterAusAdresse } from '../bereiche';
-import { idAusAdresse } from '../springen';
+import { idAusAdresse, sprungFilter, sprungFilterErledigt } from '../springen';
 import '../buchungen/buchungen.css';
 import '../plan/plan.css';
 import { BuchungPanel } from '../buchungen/BuchungPanel';
@@ -24,9 +24,10 @@ type Panel = { art: 'buchung'; id: number } | { art: 'rechenweg'; kennzahl: Kenn
 /** Start mit Monat und Person, die in dieser Sitzung zuletzt gewählt waren (z. B. im Monatsblatt). */
 function anfang(): BuchungsAnfrage {
   return {
-    monat: kontextLesen('zeitraum'),
+    // Ein Sprung mit Filter (z. B. „Zuordnen →“ aus den Auswertungen) bringt Monat und Kategorie mit.
+    monat: sprungFilter('buchungen', 'monat') ?? kontextLesen('zeitraum'),
     konto: null,
-    kategorie: '',
+    kategorie: sprungFilter('buchungen', 'kategorie') ?? '',
     person: kontextLesen('person') ?? '',
     text: '',
     seite: null,
@@ -36,13 +37,15 @@ function anfang(): BuchungsAnfrage {
 export function Buchungen() {
   const [anfrage, setAnfrage] = useState<BuchungsAnfrage>(anfang);
   const [textEingabe, setTextEingabe] = useState('');
-  const [filterOffen, setFilterOffen] = useState(false);
+  // Mit einem Filter aus einem Sprung stehen die Filter offen, damit man ihn sieht und lösen kann.
+  const [filterOffen, setFilterOffen] = useState(() => anfrage.kategorie !== '');
   // Sprung „→“ auf eine bestimmte Buchung (?reiter=buchungen&id=…) öffnet sie gleich im Dialog.
   const [panel, setPanel] = useState<Panel>(() => {
     const id = idAusAdresse();
     return id !== null && reiterAusAdresse() === 'buchungen' ? { art: 'buchung', id } : null;
   });
   const { daten, fehler } = useLaden('buchungen_ansicht', { anfrage });
+  useEffect(() => sprungFilterErledigt(), []);
 
   // Die Textsuche wartet kurz, bis nicht mehr getippt wird.
   useEffect(() => {

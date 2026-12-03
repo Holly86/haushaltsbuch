@@ -144,6 +144,8 @@ export const antworten: TeilAntworten<AuswertungBefehle> = {
       sichtbar: true,
       schluessel: null,
       abfrage,
+      zweit_schluessel: null,
+      zweit_titel: null,
     };
     start.kacheln.push(kachel);
     return { id, meldung: `„${titel.trim()}“ liegt jetzt auf dem Start. (Vorschau: bis zum Neuladen.)` };

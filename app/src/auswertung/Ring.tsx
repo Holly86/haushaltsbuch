@@ -110,13 +110,39 @@ export function Ring(props: DiagrammEigenschaften) {
         </svg>
         {summe && (
           <div className="aw-ring__mitte" aria-hidden="true">
-            <span className="aw-ring__summe zahl">{summe.betrag.text}</span>
+            {/* Im kleinen Ring (Kachel) passt die Summe nicht ins Loch – sie steht schon über dem Ring. */}
+            {!kompakt && <span className="aw-ring__summe zahl">{summe.betrag.text}</span>}
             <span className="aw-ring__titel">{ergebnis.abfrage.kennzahl === 'einnahmen' ? 'Einnahmen' : ergebnis.reihen[0]?.name}</span>
           </div>
         )}
         <ZeigerFeld zeiger={zeiger} />
       </div>
-      {!kompakt && <Liste {...props} />}
+      {kompakt ? <Legende segmente={werte} onWert={onWert} /> : <Liste {...props} />}
     </div>
+  );
+}
+
+/** Legende der kleinen Kachel: jedes Segment mit Farbe, Name, Anteil und Betrag (alles aus dem Kern). */
+function Legende({ segmente, onWert }: { segmente: { spalte: Spalte; wert: Wert }[]; onWert: DiagrammEigenschaften['onWert'] }) {
+  return (
+    <ul className="aw-kleinlegende" aria-label="Legende">
+      {segmente.map(({ spalte, wert }) => {
+        const ziel = { spalte: spalte.schluessel, reihe: '', wert, text: spalte.text };
+        return (
+          <li key={spalte.schluessel}>
+            <button type="button" className="aw-kleinlegende__zeile" aria-label={wertText(spalte.text, null, wert)} onClick={() => onWert(ziel)}>
+              <span className="aw-kleinlegende__farbe" style={{ background: spaltenFarbe(spalte) }} aria-hidden="true" />
+              <span className="aw-kleinlegende__name" title={spalte.text}>
+                {spalte.text}
+              </span>
+              <span className="aw-kleinlegende__anteil">{wert.anteil ?? ''}</span>
+              <span className="aw-kleinlegende__betrag zahl" data-kennzahl={wert.kennzahl.schluessel}>
+                {wert.kennzahl.betrag.text}
+              </span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

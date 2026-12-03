@@ -1096,13 +1096,16 @@ fn start_kachel_diesen_monat_uebrig_ist_die_zahl_aus_dem_monatsblatt() {
     let h = beispiel::anlegen(&dir.path().join("b.hhb")).unwrap();
     let heute = beispiel::HEUTE;
     let nov = blatt::monatsblatt(&h, monat("2026-11"), heute).unwrap();
-    let k = blatt::start_kennzahl(&h, heute)
+    let (k, ueberschuss) = blatt::start_kennzahl(&h, heute)
         .unwrap()
         .expect("Plan vorhanden");
-    // Eine Wahrheit: gleicher Schlüssel und gleicher Wert wie „Bleibt übrig · laut Plan“.
+    // Eine Wahrheit: gleicher Schlüssel und gleicher Wert wie „Übrig laut Plan“ im Monatsblatt.
     assert_eq!(k.schluessel, format!("{}:plan", nov.uebrig_schluessel));
     assert_eq!(k.betrag, nov.uebrig_plan);
-    assert_eq!(k.titel, "Diesen Monat übrig");
+    assert_eq!(k, nov.plan_kennzahl);
+    assert_eq!(k.titel, "Übrig laut Plan");
+    // Der zweite Wert ist der Überschuss des Monatsblatts (gleicher Schlüssel wie die Auswertungen).
+    assert_eq!(ueberschuss, nov.ueberschuss);
     // Rechenweg: Einnahmen − feste Ausgaben − Budgets = übrig (Umbuchungen zählen nicht).
     let summe = |kennung: &str| {
         nov.gruppen

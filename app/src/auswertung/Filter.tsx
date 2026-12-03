@@ -123,7 +123,7 @@ export function Filter({ seite, ergebnis, onAendern, onKonto, onPerson }: Eigens
             onChange={(e) => e.target.value && neu({ kategorien: [...a.kategorien, e.target.value] })}
           >
             <option value="">wählen …</option>
-            {seite.kategorien
+            {ergebnis.kategorie_auswahl
               .filter((k) => !a.kategorien.includes(k.wert))
               .map((k) => (
                 <option key={k.wert} value={k.wert}>

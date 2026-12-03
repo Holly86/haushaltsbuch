@@ -266,3 +266,144 @@ test.describe('Bildvergleich Auswertungen', () => {
     await expect(page).toHaveScreenshot('start-anpassen.png');
   });
 });
+
+// ── Review 3 (Paket r3-3): Auswertungen, Start und eine Wahrheit ─────────────────────────────
+
+const UEBERSCHUSS_NOV = 'ueberschuss:2026-11-01:2026-11-30';
+
+test('eine Wahrheit: Überschuss gleich in Monatsblatt, Auswertungen und Start; „Übrig laut Plan“ heißt anders', async ({ page }) => {
+  // Monatsblatt: zwei Kacheln mit verschiedenen Namen, beide mit Rechenweg; „Nicht im Plan“ sichtbar.
+  await oeffne(page, 'zustand=offen&seite=plan&reiter=monatsblatt');
+  const oben = page.locator('.blatt-oben');
+  await expect(oben.locator('.kennzahl__titel')).toHaveText(['Übrig laut Plan', 'Überschuss bisher']);
+  await expect(oben).toContainText('Einnahmen − Ausgaben aller Buchungen');
+  await expect(oben).not.toContainText('aus den Buchungen');
+  const ueberschuss = await oben.locator(`[data-kennzahl="${UEBERSCHUSS_NOV}"]`).innerText();
+  const plan = await oben.locator('[data-kennzahl="plan:2026-11:uebrig:plan"]').innerText();
+  expect(ueberschuss).not.toBe(plan);
+  await oben.getByRole('button', { name: /^Überschuss bisher: .* – Wie gerechnet\?$/ }).click();
+  const weg = page.locator('[data-seitenpanel]');
+  await expect(weg.locator('.rechenweg')).toContainText('Einnahmen');
+  await expect(weg.locator('.rechenweg')).toContainText('Ausgaben');
+  await page.keyboard.press('Escape');
+  await oben.getByRole('button', { name: /^Übrig laut Plan: .* – Wie gerechnet\?$/ }).click();
+  await expect(weg.locator('.rechenweg')).toContainText('minus feste Ausgaben laut Plan');
+  await page.keyboard.press('Escape');
+  const ungeplant = page.locator('[data-blatt-gruppe="ungeplant"]');
+  await expect(ungeplant).toContainText('Nicht im Plan');
+  await expect(ungeplant.locator('[data-kennzahl="plan:2026-11:ungeplant"]')).toHaveText(/^−[\d.]+,\d\d €$/);
+  await ungeplant.locator('.abschnitt__knopf').click();
+  await expect(ungeplant.locator('.rechenweg')).toContainText('Überschuss aus allen Buchungen');
+  const monatsblatt = await kennzahlen(page);
+
+  // Auswertungen: „Überschuss je Monat“, November – derselbe Name, derselbe Text.
+  await auswertungen(page);
+  await ansicht(page, 'ueberschuss');
+  await page.locator('.aw-werte summary').click();
+  const auswertung = await kennzahlen(page);
+  expect(auswertung[UEBERSCHUSS_NOV]?.[0]).toBe(ueberschuss);
+  // Kein September mit erfundenen 0,00 € (der 30.09. ist nur der Anfangssaldo).
+  await expect(page.locator('.aw-werte')).not.toContainText('September 2026');
+
+  // Start: „Übrig laut Plan“, darunter „Überschuss bisher“ mit eigenem Rechenweg.
+  await oeffneSeite(page, 'start');
+  const kachel = page.locator('.start__kennzahlen .kennzahl').filter({ hasText: 'Übrig laut Plan' });
+  await expect(kachel.locator(`[data-kennzahl="plan:2026-11:uebrig:plan"]`)).toHaveText(plan);
+  await expect(kachel.locator(`[data-kennzahl="${UEBERSCHUSS_NOV}"]`)).toHaveText(ueberschuss);
+  await kachel.getByRole('button', { name: /^Überschuss bisher: .* – Wie gerechnet\?$/ }).click();
+  await expect(page.locator('[data-seitenpanel] .rechenweg')).toContainText('Ausgaben');
+  await page.keyboard.press('Escape');
+  const start = await kennzahlen(page);
+  for (const [name, texte] of Object.entries({ ...monatsblatt, ...auswertung, ...start })) {
+    const alle = new Set([...(monatsblatt[name] ?? []), ...(auswertung[name] ?? []), ...(start[name] ?? []), ...texte]);
+    expect([...alle], `Kennzahl „${name}“ hat überall denselben Text`).toHaveLength(1);
+  }
+});
+
+test('„vorläufig“ mit einer Regel: nur Girokonto Lena – in Kopfleiste, Konten und Auswertungen', async ({ page }) => {
+  await auswertungen(page);
+  await expect(page.locator('.datenstand')).toContainText('1 Konto vorläufig');
+  const achtung = page.locator('.aw-hinweise .hinweis--achtung');
+  await expect(achtung).toHaveCount(1);
+  await expect(achtung).toContainText('Girokonto Lena');
+  await expect(achtung).not.toContainText('Tagesgeld');
+  // Der schwächere Fall steht als Hinweis da, zusammengefasst.
+  await expect(page.locator('.aw-hinweise .hinweis--info').filter({ hasText: 'Noch nicht durch Kontoauszüge belegt' })).toBeVisible();
+});
+
+test('„ohne Kategorie“: „Zuordnen →“ springt in die Buchungen mit Filter', async ({ page }) => {
+  await auswertungen(page);
+  await zeitraum(page, 'dieser_monat');
+  const hinweis = page.locator('.aw-hinweise li').filter({ hasText: 'ohne Kategorie' });
+  await expect(hinweis).not.toContainText('Geld › Buchungen');
+  await hinweis.getByRole('button', { name: 'Zuordnen →' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Buchungen' })).toBeVisible();
+  const zeilen = page.locator('[data-buchung-zeile]');
+  await expect(zeilen).toHaveCount(1);
+  await expect(zeilen.first()).toContainText('ohne Kategorie');
+  await expect(page.getByLabel('Zeitraum').first().locator('option:checked')).toHaveText('November 2026');
+});
+
+test('„+ Kategorie“ bietet nur Kategorien passend zur Kennzahl an', async ({ page }) => {
+  await auswertungen(page);
+  const plus = page.locator('[data-filter-chips]').getByRole('combobox', { name: /\+ Kategorie/ });
+  await expect(plus.locator('option', { hasText: 'Lebensmittel' }).first()).toBeAttached();
+  await expect(plus.locator('option', { hasText: /^Gehalt$/ })).toHaveCount(0);
+  await expect(plus.locator('option', { hasText: 'Kindergeld' })).toHaveCount(0);
+});
+
+test('900 px: Zeitraum über der Seite, Datenstand in der Kopfleiste ganz lesbar', async ({ page }) => {
+  await auswertungen(page, 900);
+  await expect(page.locator('#kopf-kontext [data-kopf-zeitraum]')).toHaveCount(0);
+  await expect(page.locator('.kopf-kontext-seite [data-kopf-zeitraum]')).toBeVisible();
+  const pille = page.locator('.datenstand');
+  await expect(pille).toHaveText(/1 Konto vorläufig/);
+  const abgeschnitten = await pille.evaluate((e) => e.scrollWidth > e.clientWidth + 1);
+  expect(abgeschnitten).toBe(false);
+});
+
+test('Start: Konten mit Bankzeichen statt Punkt, „vorläufig“ bleibt als Wort', async ({ page }) => {
+  await oeffneSeite(page, 'start');
+  const konten = page.locator('.start__konten .kontozeile');
+  await expect(konten.first().locator('[data-bankzeichen]')).toBeVisible();
+  expect(await konten.locator('[data-bankzeichen]').count()).toBe(await konten.count());
+  await expect(page.locator('.start__konten .punkt')).toHaveCount(0);
+  await expect(konten.filter({ hasText: 'Girokonto Lena' }).locator('.kontozeile__achtung')).toContainText('vorläufig');
+});
+
+async function kachelAufDenStart(page: Page, breite: number, thema: 'light' | 'dark'): Promise<void> {
+  await auswertungen(page, breite, thema);
+  await page.getByRole('button', { name: 'Auf den Start legen' }).click();
+  const dialog = page.locator('[data-auf-start]');
+  await dialog.getByRole('button', { name: 'Auf den Start legen' }).click();
+  await page.locator('.meldung').getByRole('button', { name: 'Zum Start →' }).click();
+  await page.locator('[data-start-auswertung] .aw-kleinlegende').waitFor();
+  await page.mouse.move(5, 5);
+}
+
+test('Start-Kachel einer Auswertung: Legende mit Anteil und Betrag, keine Zahl im kleinen Ring', async ({ page }) => {
+  await kachelAufDenStart(page, 1440, 'light');
+  const kachel = page.locator('[data-start-auswertung]');
+  await expect(kachel.locator('.aw-ring__summe')).toHaveCount(0);
+  const zeilen = kachel.locator('.aw-kleinlegende__zeile');
+  expect(await zeilen.count()).toBeGreaterThanOrEqual(3);
+  await expect(zeilen.first()).toContainText('Wohnen');
+  await expect(zeilen.first()).toContainText('%');
+  await expect(zeilen.first().locator('[data-kennzahl]')).toHaveText(/^−[\d.]+,\d\d €$/);
+  // Die Legende ist bedienbar: ein Eintrag öffnet die Buchungen dazu.
+  await zeilen.first().click();
+  await expect(page.locator('[data-wert-dialog]')).toBeVisible();
+});
+
+test.describe('Bildvergleich Start-Kachel', () => {
+  for (const [name, breite, thema] of [
+    ['start-kachel-auswertung', 1440, 'light'],
+    ['start-kachel-auswertung-dunkel', 1440, 'dark'],
+    ['start-kachel-auswertung-900', 900, 'light'],
+  ] as const) {
+    test(name, async ({ page }) => {
+      await kachelAufDenStart(page, breite, thema);
+      await expect(page.locator('[data-start-auswertung]')).toHaveScreenshot(`${name}.png`);
+    });
+  }
+});

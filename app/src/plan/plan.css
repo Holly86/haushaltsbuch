@@ -671,3 +671,13 @@
   font-weight: 600;
   color: var(--text-mittel);
 }
+
+/* Review 3: „Nicht im Plan“ – Buchungen ohne Planposten mit Rechenweg. */
+.blatt-ungeplant {
+  padding: 8px 16px 12px;
+  max-width: 720px;
+}
+
+.blatt-ungeplant > p {
+  margin: 0 0 8px;
+}

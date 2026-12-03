@@ -273,3 +273,71 @@ pub fn auf_allen_konten(h: &Haushalt, stichtag: Tag) -> Ergebnis<Kennzahl> {
         untertitel: (!teile.is_empty()).then(|| teile.join(" · ")),
     })
 }
+
+// ── Nachweis: wann ein Stand „vorläufig“ ist (eine Regel für Kopfleiste, Konten, Auswertungen) ──
+
+/// Ab so vielen Tagen ohne Kontoauszug gilt ein Konto als „vorläufig“.
+pub const VORLAEUFIG_AB_TAGEN: i64 = 20;
+
+/// Ist der Stand eines Kontos am `stichtag` vorläufig? Ja, wenn es keinen Kontoauszug gibt oder der
+/// letzte mehr als [`VORLAEUFIG_AB_TAGEN`] Tage vor dem Stichtag endet. Dieselbe Regel gilt für die
+/// Pille in der Kopfleiste, die Konten und jeden Wert der Auswertungen (Stichtag = Ende des
+/// Abschnitts, höchstens heute). Wenige fehlende Tage sind „noch nicht belegt“, aber nicht vorläufig.
+pub fn vorlaeufig(nachweis_bis: Option<Tag>, stichtag: Tag) -> bool {
+    match nachweis_bis {
+        None => true,
+        Some(n) => (stichtag - n).whole_days() > VORLAEUFIG_AB_TAGEN,
+    }
+}
+
+// ── Überschuss: Einnahmen − Ausgaben aller Buchungen eines Zeitraums ──────────
+
+/// Name der Kennzahl „Überschuss“ im Zeitraum – wie in den Auswertungen („ueberschuss:2026-11-01:2026-11-30“).
+pub fn ueberschuss_schluessel(von: Tag, bis: Tag) -> String {
+    format!("ueberschuss:{}:{}", datum::iso(von), datum::iso(bis))
+}
+
+/// Überschuss im Zeitraum (beide Tage eingeschlossen): Einnahmen minus Ausgaben **aller** Buchungen,
+/// Umbuchungen zwischen eigenen Konten ausgenommen, vorgemerkte eingeschlossen – dieselbe Auswahl
+/// wie Geld › Buchungen und Überblick › Auswertungen („Überschuss je Monat“). Gleicher Name,
+/// gleicher Wert, gleicher Rechenweg überall (Monatsblatt, Start, Auswertungen).
+pub fn ueberschuss(h: &Haushalt, von: Tag, bis: Tag) -> Ergebnis<Kennzahl> {
+    let f = crate::kategorien::summen::Filter::zeitraum(von, bis);
+    let (e, a) = crate::kategorien::summen::einnahmen_ausgaben(h, &f)?;
+    Ok(ueberschuss_aus(
+        ueberschuss_schluessel(von, bis),
+        format!(
+            "Überschuss vom {} bis {}",
+            datum::anzeigen(von),
+            datum::anzeigen(bis)
+        ),
+        &e.betrag,
+        &a.betrag,
+    ))
+}
+
+/// Baut die Kennzahl „Überschuss“ aus Einnahmen und Ausgaben (Ausgaben mit Minus). Auch die
+/// Auswertungen nehmen diese Funktion, damit Rechenweg und Text gleich sind.
+pub fn ueberschuss_aus(
+    schluessel: String,
+    titel: String,
+    einnahmen: &BetragAnzeige,
+    ausgaben: &BetragAnzeige,
+) -> Kennzahl {
+    Kennzahl {
+        schluessel,
+        titel,
+        betrag: (Cent::new(einnahmen.cent) + Cent::new(ausgaben.cent)).into(),
+        rechenweg: vec![
+            RechenZeile {
+                text: "Einnahmen".into(),
+                betrag: einnahmen.clone(),
+            },
+            RechenZeile {
+                text: "Ausgaben".into(),
+                betrag: ausgaben.clone(),
+            },
+        ],
+        untertitel: None,
+    }
+}
