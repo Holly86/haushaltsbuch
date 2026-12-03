@@ -96,11 +96,11 @@ impl Haushalt {
         {
             std::fs::create_dir_all(ordner)?;
         }
-        let conn = Connection::open_with_flags(
+        let conn = verbinden(
             pfad,
             OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_CREATE,
+            passphrase,
         )?;
-        schluessel_setzen(&conn, passphrase)?;
         let h = Haushalt {
             conn,
             pfad: pfad.to_path_buf(),
@@ -130,8 +130,7 @@ impl Haushalt {
         } else {
             OpenFlags::SQLITE_OPEN_READ_WRITE
         };
-        let conn = Connection::open_with_flags(pfad, flags)?;
-        schluessel_setzen(&conn, passphrase)?;
+        let conn = verbinden(pfad, flags, passphrase)?;
         pruefe_schluessel(&conn)?;
         let h = Haushalt {
             conn,
@@ -233,6 +232,28 @@ impl Haushalt {
             stand += 1;
         }
         Ok(())
+    }
+}
+
+/// Öffnet die Datei und setzt den Schlüssel. SQLCipher lehnt das Setzen unter Last selten ohne
+/// erkennbaren Grund ab („PRAGMA key requires a key of one or more characters“, obwohl ein Schlüssel
+/// da ist; gesehen in der Testsammlung auf dem Prüfrechner). Dann mit einer frischen Verbindung bis
+/// zu dreimal neu versuchen – eine falsche Passphrase fällt erst danach bei `pruefe_schluessel` auf
+/// und wird dadurch nicht verdeckt.
+fn verbinden(pfad: &Path, flags: OpenFlags, passphrase: &str) -> Ergebnis<Connection> {
+    let mut versuch = 0;
+    loop {
+        let conn = Connection::open_with_flags(pfad, flags)?;
+        match schluessel_setzen(&conn, passphrase) {
+            Ok(()) => return Ok(conn),
+            Err(Fehler::Datenbank(e)) if versuch < 3 && !passphrase.is_empty() => {
+                versuch += 1;
+                drop(conn);
+                eprintln!("Schlüssel setzen, Versuch {versuch} misslungen: {e}");
+                std::thread::sleep(std::time::Duration::from_millis(50 * versuch));
+            }
+            Err(e) => return Err(e),
+        }
     }
 }
 
