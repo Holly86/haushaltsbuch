@@ -299,6 +299,11 @@ pub fn starten() {
             befehle::einstellungsseite::einstellung_am_ort,
             befehle::einstellungsseite::einstellung_am_ort_eingeben,
             befehle::einstellungsseite::einstellung_am_ort_standard,
+            // ── R2 Speicherort ──
+            befehle::speicherort::speicherort_ordner_waehlen,
+            befehle::speicherort::speicherort_aendern,
+            befehle::speicherort::speicherort_alte_datei,
+            befehle::speicherort::haushaltsdatei_waehlen,
         ])
         .build(tauri::generate_context!())
         .expect("Das Programmfenster konnte nicht gestartet werden.");
