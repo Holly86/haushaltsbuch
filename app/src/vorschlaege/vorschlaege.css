@@ -84,3 +84,22 @@
   margin: 4px 0 8px;
   font-size: 13px;
 }
+
+/* ---------- Schritt 7 · U: Umbuchungen im Monat ---------- */
+
+.ub-knopf {
+  font-weight: 500;
+}
+
+.ub-hinweis {
+  margin: 0;
+  padding: 12px 18px;
+  font-size: 13px;
+  color: var(--text-mittel);
+  line-height: 1.45;
+}
+
+.ub-tabelle .tabelle__kopf,
+.ub-tabelle .tabellenzeile {
+  grid-template-columns: 90px minmax(200px, 1.6fr) minmax(170px, 1fr) 110px;
+}

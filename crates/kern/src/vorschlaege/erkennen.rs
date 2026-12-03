@@ -87,6 +87,8 @@ pub struct Regeln {
     pub besitz_ab: Cent,
     /// Kategorien mit einem Budget im Plan: Was dort anfällt, braucht keinen eigenen Planposten.
     pub budget_kategorien: HashSet<i64>,
+    /// Regelmäßige Umbuchungen zwischen eigenen Konten vorschlagen.
+    pub umbuchung: bool,
 }
 
 impl Default for Regeln {
@@ -98,6 +100,7 @@ impl Default for Regeln {
             mindestens: 2,
             besitz_ab: Cent::new(15_000),
             budget_kategorien: HashSet::new(),
+            umbuchung: true,
         }
     }
 }
@@ -107,6 +110,8 @@ pub enum FundArt {
     Vertrag,
     Planposten,
     Besitz,
+    /// Regelmäßige Umbuchung zwischen eigenen Konten (Schritt 7 · U).
+    Umbuchung,
 }
 
 impl FundArt {
@@ -115,6 +120,7 @@ impl FundArt {
             FundArt::Vertrag => "vertrag",
             FundArt::Planposten => "planposten",
             FundArt::Besitz => "besitz",
+            FundArt::Umbuchung => "umbuchung",
         }
     }
 }
@@ -154,6 +160,11 @@ pub struct Fund {
     pub iban: String,
     /// Ein vorhandener Planposten, den diese Zahlungen schon erfüllen.
     pub planposten_id: Option<i64>,
+    /// Nur bei Umbuchungen: das Konto, auf dem das Geld ankommt; `None` = eigenes Konto außerhalb
+    /// des Programms (Depot, weitere eigene IBAN, eigene Person).
+    pub gegenkonto_id: Option<i64>,
+    /// Nur bei Umbuchungen: wie viele Umbuchungen die Reihe hat (ein Paar zählt einmal).
+    pub umbuchungen: usize,
 }
 
 impl Fund {
@@ -588,6 +599,8 @@ pub fn finden(zeilen: &[Zeile], regeln: &Regeln) -> Vec<Fund> {
             mandat: jung.mandat.clone(),
             iban: jung.iban.clone(),
             planposten_id,
+            gegenkonto_id: None,
+            umbuchungen: 0,
         });
     }
     if regeln.besitz {
@@ -633,8 +646,145 @@ fn besitz_finden(zeilen: &[Zeile], regeln: &Regeln) -> Vec<Fund> {
             mandat: String::new(),
             iban: z.iban.clone(),
             planposten_id: None,
+            gegenkonto_id: None,
+            umbuchungen: 0,
         })
         .collect()
+}
+
+// ───────────────────────── Regelmäßige Umbuchungen ─────────────────────────
+
+/// Eine erkannte Umbuchung: ein Paar (beide Seiten) oder eine einzelne Seite.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct UmbuchungZeile {
+    /// Abgangsseite zuerst (bei einem Paar beide Umsätze).
+    pub ids: Vec<i64>,
+    /// Konto, von dem das Geld kommt; `None` = von außerhalb des Programms.
+    pub von: Option<i64>,
+    /// Konto, auf dem es ankommt; `None` = eigenes Konto außerhalb des Programms.
+    pub an: Option<i64>,
+    /// Woran das Ziel außerhalb zu erkennen ist (IBAN oder Name), sonst leer.
+    pub ziel: String,
+    pub datum: Tag,
+    /// Immer positiv.
+    pub betrag: Cent,
+    pub gegenpartei: String,
+    pub zweck: String,
+    /// Erfüllt schon einen Termin dieses Planpostens (eine der Seiten).
+    pub planposten: Option<i64>,
+    pub vorgemerkt: bool,
+    /// Beide Seiten sind eingelesen und verbunden.
+    pub paar: bool,
+}
+
+/// Gruppe einer Umbuchung: von → an (bzw. → Ziel außerhalb).
+fn umbuchung_gruppe(u: &UmbuchungZeile) -> Option<(i64, String)> {
+    let von = u.von?;
+    Some(match u.an {
+        Some(an) => (von, format!("k:{von}-{an}")),
+        None if !u.ziel.is_empty() => (von, format!("d:{von}-{}", u.ziel)),
+        None => return None,
+    })
+}
+
+/// Regelmäßige Reihen unter den Umbuchungen: gleiche Konten, ähnlicher Betrag (15 %), gleicher
+/// Abstand (Monat, Vierteljahr, Halbjahr, Jahr), mindestens `mindestens` Mal. Rückgabe: je Reihe die
+/// Stellen in `liste` (älteste zuerst) und der Rhythmus. Ob die Reihe noch läuft, prüft der Aufrufer.
+pub fn umbuchungs_reihen(
+    liste: &[UmbuchungZeile],
+    mindestens: usize,
+) -> Vec<(String, Vec<usize>, Rhythmus)> {
+    let mut gruppen: BTreeMap<String, Vec<usize>> = BTreeMap::new();
+    for (i, u) in liste.iter().enumerate() {
+        if u.vorgemerkt || u.betrag == Cent::NULL {
+            continue;
+        }
+        if let Some((_, schluessel)) = umbuchung_gruppe(u) {
+            gruppen.entry(schluessel).or_default().push(i);
+        }
+    }
+    let mut reihen = Vec::new();
+    for (schluessel, mut stellen) in gruppen {
+        stellen.sort_by_key(|i| (liste[*i].datum, liste[*i].ids.first().copied()));
+        // Als Zeilen gesehen, damit dieselbe Reihen-Regel gilt wie bei Verträgen.
+        let zeilen: Vec<Zeile> = stellen
+            .iter()
+            .map(|i| Zeile {
+                id: *i as i64,
+                konto_id: liste[*i].von.unwrap_or_default(),
+                betrag: -liste[*i].betrag,
+                ..Zeile::leer(liste[*i].datum)
+            })
+            .collect();
+        let bezuege: Vec<&Zeile> = zeilen.iter().collect();
+        let (reihe, rhythmus) = reihe(&bezuege, 15);
+        if let Some(r) = rhythmus
+            && reihe.len() >= mindestens.max(2)
+        {
+            reihen.push((schluessel, reihe.iter().map(|z| z.id as usize).collect(), r));
+        }
+    }
+    reihen
+}
+
+/// Regelmäßige Umbuchungen, die noch keinen Planposten haben und noch laufen.
+/// `konto_bis`: letzter bekannter Buchungstag je Konto.
+pub fn umbuchungen_finden(
+    liste: &[UmbuchungZeile],
+    regeln: &Regeln,
+    konto_bis: &BTreeMap<i64, Tag>,
+) -> Vec<Fund> {
+    if !regeln.umbuchung {
+        return Vec::new();
+    }
+    let mut funde = Vec::new();
+    for (herkunft, stellen, rhythmus) in umbuchungs_reihen(liste, regeln.mindestens) {
+        let glieder: Vec<&UmbuchungZeile> = stellen.iter().map(|i| &liste[*i]).collect();
+        let jung = *glieder.last().expect("Reihe ist nie leer");
+        let Some(von) = jung.von else { continue };
+        let letzte = jung.datum;
+        let bis = [Some(von), jung.an]
+            .into_iter()
+            .flatten()
+            .filter_map(|k| konto_bis.get(&k))
+            .max()
+            .copied();
+        if bis.is_some_and(|b| (b - letzte).whole_days() > spanne_tage(Some(rhythmus))) {
+            continue;
+        }
+        if glieder.iter().any(|g| g.planposten.is_some()) {
+            continue;
+        }
+        let betraege: Vec<Cent> = glieder.iter().map(|g| g.betrag).collect();
+        funde.push(Fund {
+            art: FundArt::Umbuchung,
+            herkunft,
+            konto_id: von,
+            gegenpartei: jung.gegenpartei.trim().to_string(),
+            zweck: jung.zweck.trim().to_string(),
+            umsaetze: glieder.iter().flat_map(|g| g.ids.iter().copied()).collect(),
+            betrag: jung.betrag,
+            kleinster: betraege.iter().copied().min().unwrap_or_default(),
+            groesster: betraege.iter().copied().max().unwrap_or_default(),
+            einnahme: false,
+            rhythmus: Some(rhythmus),
+            rhythmus_aus_abstand: true,
+            erste: glieder.first().expect("Reihe ist nie leer").datum,
+            letzte,
+            naechste: naechster_termin(letzte, rhythmus),
+            kategorie_id: None,
+            kategorie_pfad: String::new(),
+            vertrag_art: VertragArt::Sonstiges,
+            gehalt: false,
+            glaeubiger: String::new(),
+            mandat: String::new(),
+            iban: String::new(),
+            planposten_id: None,
+            gegenkonto_id: jung.an,
+            umbuchungen: glieder.len(),
+        });
+    }
+    funde
 }
 
 #[cfg(test)]

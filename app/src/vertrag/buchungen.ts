@@ -71,6 +71,8 @@ export interface BuchungenAnsicht {
   einnahmen: Kennzahl;
   ausgaben: Kennzahl;
   hinweis_umbuchungen: string;
+  /** Schritt 7 · U: „8 Umbuchungen erkannt, davon 6 regelmäßig“ mit Liste; null ohne Umbuchungen. */
+  umbuchungen: UmbuchungenUebersicht | null;
   summen_titel: string;
   kategorie_summen: KategorieSummeZeile[];
   leer_text: string;
@@ -229,4 +231,25 @@ export interface BuchungenBefehle {
   kategorie_ausblenden: { args: { id: number; ausblenden: boolean }; antwort: Aenderung<KategorienAnsicht> };
   regel_speichern: { args: { regel: RegelWunsch }; antwort: Aenderung<KategorienAnsicht> };
   regel_loeschen: { args: { id: number }; antwort: Aenderung<KategorienAnsicht> };
+}
+
+/** Eine Umbuchung im Monat (Schritt 7 · U). Alle Texte aus dem Kern. */
+export interface UmbuchungEintrag {
+  umsatz_id: number;
+  datum: string;
+  /** „Gemeinschaftskonto → Tagesgeld“ */
+  weg: string;
+  betrag: BetragAnzeige;
+  /** „beide Seiten verbunden“, „nur eine Seite eingelesen“, „an eigenes Konto außerhalb“ … */
+  art: string;
+  /** „monatlich · geplant“, „monatlich · noch nicht geplant“ oder leer. */
+  regelmaessig: string;
+  /** Erfüllt einen Termin im Plan. */
+  geplant: boolean;
+}
+
+export interface UmbuchungenUebersicht {
+  text: string;
+  hinweis: string;
+  zeilen: UmbuchungEintrag[];
 }

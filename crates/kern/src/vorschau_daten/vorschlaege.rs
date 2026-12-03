@@ -93,6 +93,7 @@ fn beispiele(h: &Haushalt, heute: Tag) -> Ergebnis<(Value, Map<String, Value>)> 
         let art = match f.art {
             FundArt::Besitz => "besitz",
             FundArt::Planposten => "planposten",
+            FundArt::Umbuchung => "umbuchung",
             FundArt::Vertrag => continue,
         };
         ids.insert(art.into(), json!(id));

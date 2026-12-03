@@ -103,6 +103,8 @@ pub struct BuchungenAnsicht {
     pub einnahmen: Kennzahl,
     pub ausgaben: Kennzahl,
     pub hinweis_umbuchungen: String,
+    /// Schritt 7 · U: „8 Umbuchungen erkannt, davon 6 regelmäßig“ mit Liste; `None` ohne Umbuchungen.
+    pub umbuchungen: Option<super::umbuchungen::UmbuchungenUebersicht>,
     pub summen_titel: String,
     pub kategorie_summen: Vec<KategorieSummeZeile>,
     pub leer_text: String,
@@ -460,6 +462,7 @@ pub fn ansicht_mit_seitengroesse(
         einnahmen,
         ausgaben,
         hinweis_umbuchungen: "Umbuchungen zwischen eigenen Konten zählen nicht mit.".into(),
+        umbuchungen: super::umbuchungen::uebersicht(h, f.von, f.bis, f.konto_id)?,
         summen_titel: format!("Je Kategorie · {}", monat_text(jahr, monat)),
         kategorie_summen,
         leer_text: if gefiltert {

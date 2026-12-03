@@ -55,7 +55,7 @@ test('Buchungen: Liste zeigt Kategorien, Umbuchungen und die Summenzeile', async
   await expect(zeile(page, 'Elektro Brandt GmbH')).toContainText('Wohnen › Reparatur');
   await expect(zeile(page, 'Fitnessstudio Hafenkante').locator('.bu-pille--ohne')).toHaveText('ohne Kategorie');
   await expect(zeile(page, 'Umbuchung an Tagesgeld')).toContainText('Umbuchung');
-  await expect(page.locator('.bu-fuss')).toContainText('43 von 86 Buchungen, davon 2 vorgemerkt');
+  await expect(page.locator('.bu-fuss')).toContainText('45 von 90 Buchungen, davon 2 vorgemerkt');
   // Der Erklärsatz steht hinter dem „?“ an der Summenzeile.
   await page.getByRole('button', { name: 'Erklärung: Einnahmen und Ausgaben' }).click();
   await expect(page.locator('.bu-fuss')).toContainText('Umbuchungen zwischen eigenen Konten zählen nicht mit.');
@@ -82,7 +82,7 @@ test('Buchungen: weitere Filter hinter „Filter ▾“, Person in der Kopfleist
     expect(text).toBe('Bargeld');
   }
   await filter.getByRole('button', { name: 'Filter zurücksetzen' }).click();
-  await expect(page.locator('.bu-fuss')).toContainText('43 von 86 Buchungen');
+  await expect(page.locator('.bu-fuss')).toContainText('45 von 90 Buchungen');
   // Person steht oben in der Kopfleiste.
   const person = page.locator('#kopf-kontext').getByLabel('Person');
   await person.selectOption('person:1');
@@ -120,14 +120,14 @@ test('Buchungen: Klick auf eine Kategoriesumme filtert die Liste, nochmal Klick 
   // Ausgaben der gefilterten Liste = Summe der Kategorie.
   await expect(page.locator('.bu-fuss [data-kennzahl^="ausgaben:"]')).toHaveText(betrag);
   await page.getByRole('button', { name: 'Alle zeigen' }).click();
-  await expect(page.locator('.bu-fuss')).toContainText('43 von 86 Buchungen');
+  await expect(page.locator('.bu-fuss')).toContainText('45 von 90 Buchungen');
 });
 
 test('Buchungen: Monat zurück und vor', async ({ page }) => {
   await buchungen(page);
   await page.getByRole('button', { name: 'Monat zurück' }).click();
   await expect(page.getByLabel('Zeitraum')).toHaveValue('2026-10');
-  await expect(page.locator('.bu-fuss')).toContainText('43 von 86 Buchungen');
+  await expect(page.locator('.bu-fuss')).toContainText('45 von 90 Buchungen');
   await expect(page.locator('.abschnitt__titel').filter({ hasText: 'Oktober 2026' })).toBeVisible();
   await page.getByRole('button', { name: 'Monat vor' }).click();
   await expect(page.getByLabel('Zeitraum')).toHaveValue('2026-11');

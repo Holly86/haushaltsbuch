@@ -18,6 +18,7 @@ import type { VertraegeAnsicht } from '../vertrag/vertraege';
 import type { Vorlage, VorschlagArt } from '../vertrag/vorschlaege';
 import { VertragFormular } from '../vertraege/VertragFormular';
 import '../vertraege/vertraege.css';
+import { UmbuchungFormular } from './UmbuchungFormular';
 import { VorschlagKopf } from './VorschlagKopf';
 import './vorschlaege.css';
 
@@ -37,6 +38,7 @@ const TITEL: Record<VorschlagArt, string> = {
   vertrag: 'Vertrag anlegen',
   planposten: 'Planposten anlegen',
   besitz: 'In Besitz aufnehmen',
+  umbuchung: 'Regelmäßige Umbuchung planen',
 };
 
 export function VorschlagDialog({ aufgabeId, art, onSchliessen }: Eigenschaften) {
@@ -127,6 +129,10 @@ export function VorschlagDialog({ aufgabeId, art, onSchliessen }: Eigenschaften)
         onGespeichert={gespeichert}
       />
     );
+  }
+  if (art === 'umbuchung' && vorlage.umbuchung) {
+    // Speichert selbst (Planposten anlegen und Vorschlag annehmen in einem Schritt im Kern).
+    return <UmbuchungFormular vorlage={vorlage} start={vorlage.umbuchung} kopf={kopf} onSchliessen={onSchliessen} />;
   }
   if (art === 'besitz' && vorlage.besitz) {
     return (

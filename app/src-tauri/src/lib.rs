@@ -292,6 +292,7 @@ pub fn starten() {
             befehle::vorschlaege::vorschlag_vorlage,
             befehle::vorschlaege::vorschlag_angenommen,
             befehle::vorschlaege::vorschlag_zur_buchung,
+            befehle::vorschlaege::vorschlag_umbuchung_planen,
         ])
         .build(tauri::generate_context!())
         .expect("Das Programmfenster konnte nicht gestartet werden.");

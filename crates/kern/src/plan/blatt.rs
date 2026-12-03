@@ -269,6 +269,15 @@ pub fn monatsblatt(h: &Haushalt, monat: Monat, heute: Tag) -> Ergebnis<Monatsbla
     ];
     // Je Gruppe: (Tag zum Sortieren, Zeile, Plan, Ist)
     let mut inhalt: Vec<Vec<(Tag, Blattzeile, Cent, Cent)>> = vec![Vec::new(); 4];
+    // Ein Ausgabe-Posten der Kategorie „Umbuchung“ geht an ein eigenes Konto außerhalb (Depot):
+    // Er steht bei den Umbuchungen und zählt nicht gegen „Bleibt übrig“.
+    let umbuchung_kategorie = crate::kategorien::id_von(h, crate::kategorien::UMBUCHUNG).ok();
+    let nach_draussen = |p: &Planposten| {
+        p.richtung == Richtung::Ausgabe
+            && p.art == Art::Fest
+            && p.kategorie_id.is_some()
+            && p.kategorie_id == umbuchung_kategorie
+    };
     for p in &posten {
         let Some(t) = termine::termin(p, monat) else {
             continue;
@@ -277,6 +286,7 @@ pub fn monatsblatt(h: &Haushalt, monat: Monat, heute: Tag) -> Ergebnis<Monatsbla
         let gruppe = match (p.richtung, p.art) {
             (Richtung::Einnahme, _) => 0,
             (Richtung::Umbuchung, _) => 3,
+            _ if nach_draussen(p) => 3,
             (_, Art::Budget) => 2,
             _ => 1,
         };
@@ -290,7 +300,14 @@ pub fn monatsblatt(h: &Haushalt, monat: Monat, heute: Tag) -> Ergebnis<Monatsbla
         let zeile = Blattzeile {
             posten_id: p.id,
             name: p.name.clone(),
-            konto: konto_text(p, &namen),
+            konto: if nach_draussen(p) {
+                format!(
+                    "{} → eigenes Konto außerhalb",
+                    namen.get(&p.konto_id).cloned().unwrap_or_default()
+                )
+            } else {
+                konto_text(p, &namen)
+            },
             faellig,
             plan: t.betrag.into(),
             plan_eingabe: t.betrag.zahl(),
