@@ -155,6 +155,8 @@ export function Seitenleiste({ zustand, seite, teil, onUnterseite, ueberlagert, 
       const symbole: Record<string, string> = {
         start: g.symbol,
         eingang: 'M3 13h5l2 3h4l2-3h5M5 5h14l2 8v6H3v-6z',
+        // Schritt 7 · A: Diagramm (Ring mit Segment)
+        auswertungen: 'M12 3a9 9 0 1 0 9 9h-9zM15 3.5A9 9 0 0 1 20.5 9H15z',
       };
       return (
         <div key={g.kennung} className="leiste__gruppe">
