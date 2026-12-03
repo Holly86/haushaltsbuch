@@ -47,6 +47,21 @@ export const antworten: TeilAntworten<VorschlaegeBefehle> = {
     return 'Vorschau: Hier würde jetzt angelegt. Es wurde nichts gespeichert.';
   },
 
+  async vorschlag_umbuchung_planen({ eingabe }) {
+    await vorschauOffen(true);
+    if (!eingabe.name.trim()) throw fehler('ungueltig', 'Bitte einen Namen eingeben.');
+    if (eingabe.an_konto_id === eingabe.von_konto_id) {
+      throw fehler('ungueltig', 'Eine Umbuchung verbindet zwei verschiedene Konten.');
+    }
+    erledigt.add(eingabe.aufgabe_id);
+    try {
+      await aufgabenAntworten.aufgabe_beantworten({ id: eingabe.aufgabe_id, antwort: 'formular:umbuchung' });
+    } catch {
+      // schon aus der Liste
+    }
+    return { planposten_id: 0, satz: 'Vorschau: Hier würde die regelmäßige Umbuchung jetzt geplant. Es wurde nichts gespeichert.' };
+  },
+
   async vorschlag_zur_buchung({ umsatzId }) {
     const f = (await daten()).folgefragen[String(umsatzId)];
     return f && !erledigt.has(f.aufgabe_id) ? structuredClone(f) : null;

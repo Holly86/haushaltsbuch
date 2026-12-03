@@ -721,11 +721,7 @@ pub fn umbuchungs_reihen(
         if let Some(r) = rhythmus
             && reihe.len() >= mindestens.max(2)
         {
-            reihen.push((
-                schluessel,
-                reihe.iter().map(|z| z.id as usize).collect(),
-                r,
-            ));
+            reihen.push((schluessel, reihe.iter().map(|z| z.id as usize).collect(), r));
         }
     }
     reihen

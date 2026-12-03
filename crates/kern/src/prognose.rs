@@ -253,6 +253,9 @@ pub struct Grundlage {
     /// Aus der Historie geschätzte variable Ausgaben ohne Budget.
     geschaetzt: Vec<Planposten>,
     pub toepfe: Vec<TopfDaten>,
+    /// Kategorie „Umbuchung“: Ein Ausgabe-Posten mit ihr ist eine Umbuchung zu einem eigenen Konto
+    /// außerhalb des Programms (Depot) – Geld geht ab, ist aber keine Ausgabe.
+    umbuchung_kategorie: Option<i64>,
 }
 
 impl Grundlage {
@@ -358,6 +361,7 @@ impl Grundlage {
             budget_ist,
             geschaetzt,
             toepfe: ruecklagen::alle(h)?,
+            umbuchung_kategorie: crate::kategorien::id_von(h, crate::kategorien::UMBUCHUNG).ok(),
         })
     }
 
@@ -533,6 +537,7 @@ impl Grundlage {
             match p.art {
                 Art::Fest => feste_termine(
                     p,
+                    self.umbuchung_kategorie,
                     &self.erfuellt,
                     heute,
                     ende,
@@ -678,6 +683,7 @@ pub fn erstellen(h: &Haushalt, heute: Tag) -> Ergebnis<Prognose> {
 /// Offene Termine eines festen Postens als erwartete Zahlungen. Nach einer Teilzahlung nur der Rest.
 fn feste_termine(
     p: &Planposten,
+    umbuchung_kategorie: Option<i64>,
     erfuellt: &Erfuellungen,
     heute: Tag,
     ende: Tag,
@@ -730,7 +736,10 @@ fn feste_termine(
                 },
                 posten_id: Some(p.id),
                 eingang,
-                umbuchung: p.richtung == Richtung::Umbuchung,
+                umbuchung: p.richtung == Richtung::Umbuchung
+                    || (p.richtung == Richtung::Ausgabe
+                        && p.kategorie_id.is_some()
+                        && p.kategorie_id == umbuchung_kategorie),
                 gegenkonto_id,
                 simuliert: false,
                 aus_historie: false,

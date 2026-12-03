@@ -794,8 +794,11 @@ fn beispielhaushalt_fragt_nach_miete_und_strom() {
     // Verträge der Beispieldaten (Kredit, Versicherung, Abos) werden nicht noch einmal vorgeschlagen.
     assert!(offen(&h, ART_PLANPOSTEN).is_empty());
     let ansicht = vorschlaege::ansicht(&h, "vertrag", HEUTE).unwrap();
-    assert_eq!(ansicht.aufgaben.len(), 2);
+    // Dazu die regelmäßige Umbuchung (Lenas Sparrate, Schritt 7 · U) in derselben Liste.
+    assert_eq!(ansicht.aufgaben.len(), 3);
     assert_eq!(ansicht.aufgaben[0].etikett, "Vertrag?");
+    assert!(ansicht.aufgaben.iter().any(|a| a.etikett == "Umbuchung?"
+        && a.titel == "Regelmäßige Umbuchung Girokonto Lena → Tagesgeld – planen?"));
 }
 
 // ── Mit KI ─────────────────────────────────────────────────────────────────────────────────

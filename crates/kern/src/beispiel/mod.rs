@@ -827,7 +827,7 @@ const UMSAETZE: &[Zeile] = &[
         "bar",
         G,
         "Kinder",
-    ),    // Schritt 7 · U: Lenas Sparrate aufs Tagesgeld, noch nicht im Plan. Auf dem Tagesgeld steht
+    ), // Schritt 7 · U: Lenas Sparrate aufs Tagesgeld, noch nicht im Plan. Auf dem Tagesgeld steht
     // nur „Lena Beispiel“ als Absender, eine Kategorie bringt der Export nicht mit – das Programm
     // erkennt das Paar über die Person und schlägt eine regelmäßige Umbuchung vor. Die Anfangssalden
     // von Girokonto Lena und Tagesgeld gleichen die 100 € aus: Die Stände am 30.11. bleiben.
@@ -840,15 +840,7 @@ const UMSAETZE: &[Zeile] = &[
         N,
         "",
     ),
-    (
-        TG,
-        "2026-10-16",
-        5000,
-        "Lena Beispiel",
-        "Sparrate",
-        N,
-        "",
-    ),
+    (TG, "2026-10-16", 5000, "Lena Beispiel", "Sparrate", N, ""),
     (
         LENA,
         "2026-11-16",
@@ -858,15 +850,7 @@ const UMSAETZE: &[Zeile] = &[
         G,
         "",
     ),
-    (
-        TG,
-        "2026-11-17",
-        5000,
-        "Lena Beispiel",
-        "Sparrate",
-        N,
-        "",
-    ),
+    (TG, "2026-11-17", 5000, "Lena Beispiel", "Sparrate", N, ""),
 ];
 
 /// Legt den Beispielhaushalt an. Die Datei darf noch nicht existieren.

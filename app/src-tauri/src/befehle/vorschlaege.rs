@@ -4,7 +4,9 @@
 //! Hier wird nichts erkannt oder gerechnet: Funde, Vorlagen und Sätze kommen fertig aus
 //! `kern::vorschlaege`. Angelegt wird nur, was der Mensch im Formular speichert.
 
-use kern::vorschlaege::{self, Folgefrage, Vorlage, VorschlaegeAnsicht};
+use kern::vorschlaege::{
+    self, Folgefrage, UmbuchungEingabe, UmbuchungGeplant, Vorlage, VorschlaegeAnsicht,
+};
 use tauri::State;
 
 use super::Antwort;
@@ -68,4 +70,20 @@ pub async fn vorschlag_zur_buchung(
     let stand = programm.stand();
     let offen = stand.offen()?;
     Ok(vorschlaege::zur_buchung(&offen.haushalt, umsatz_id)?)
+}
+
+/// Schritt 7 · U: Formular „Regelmäßige Umbuchung“ gespeichert – Planposten anlegen, bisherige
+/// Umbuchungen zuordnen, Vorschlag annehmen. Überwiesen wird nichts.
+#[tauri::command]
+pub async fn vorschlag_umbuchung_planen(
+    programm: State<'_, Programm>,
+    eingabe: UmbuchungEingabe,
+) -> Antwort<UmbuchungGeplant> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(vorschlaege::umbuchung_planen(
+        &offen.haushalt,
+        &eingabe,
+        offen.heute(),
+    )?)
 }

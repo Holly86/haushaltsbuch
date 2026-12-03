@@ -9,7 +9,39 @@ import type { PostenEingabe } from './plan';
 import type { VertragEingabe } from './vertraege';
 
 /** Welches Formular ein Vorschlag öffnet. */
-export type VorschlagArt = 'vertrag' | 'planposten' | 'besitz';
+export type VorschlagArt = 'vertrag' | 'planposten' | 'besitz' | 'umbuchung';
+
+/** Rhythmus wie im Kern (`plan::Rhythmus`). */
+export type UmbuchungRhythmus = 'monatlich' | 'vierteljaehrlich' | 'halbjaehrlich' | 'jaehrlich' | 'einmalig';
+
+/** Formular „Regelmäßige Umbuchung“ (Schritt 7 · U). Texte wie eingegeben; der Kern prüft. */
+export interface UmbuchungEingabe {
+  aufgabe_id: number;
+  name: string;
+  von_konto_id: number;
+  /** null = eigenes Konto außerhalb des Programms (Depot …). */
+  an_konto_id: number | null;
+  /** „Depotbank Beispiel“ – nur bei an_konto_id = null. */
+  ausserhalb: string;
+  /** „50,00“ */
+  betrag: string;
+  rhythmus: UmbuchungRhythmus;
+  /** „16.12.2026“ */
+  naechster: string;
+  suchtext: string;
+  umsaetze: number[];
+}
+
+export interface UmbuchungGeplant {
+  planposten_id: number;
+  /** Satz für die Meldung. */
+  satz: string;
+}
+
+export interface KontoWahl {
+  id: number;
+  name: string;
+}
 
 /** Antworten, die ein Formular öffnen statt sofort zu antworten: „formular:vertrag“ usw. */
 export const FORMULAR_PRAEFIX = 'formular:';
@@ -35,6 +67,10 @@ export interface Vorlage {
   vertrag: VertragEingabe | null;
   planposten: PostenEingabe | null;
   besitz: GegenstandEingabe | null;
+  /** Schritt 7 · U: Formular „Regelmäßige Umbuchung“. */
+  umbuchung: UmbuchungEingabe | null;
+  /** Konten zur Auswahl (nur beim Umbuchungs-Formular gefüllt). */
+  konten: KontoWahl[];
 }
 
 /** Kurze Folgefrage nach dem Zuordnen einer Kategorie. */
@@ -66,4 +102,6 @@ export interface VorschlaegeBefehle {
     antwort: string;
   };
   vorschlag_zur_buchung: { args: { umsatzId: number }; antwort: Folgefrage | null };
+  /** Formular „Regelmäßige Umbuchung“ speichern: Planposten anlegen, Vorschlag annehmen. */
+  vorschlag_umbuchung_planen: { args: { eingabe: UmbuchungEingabe }; antwort: UmbuchungGeplant };
 }

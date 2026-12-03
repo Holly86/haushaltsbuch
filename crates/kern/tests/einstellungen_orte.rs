@@ -72,7 +72,7 @@ const WEGE: &[Weg] = &[
         "einstellung_setzen",
         "seiten/KategorienUndRegeln.tsx",
         "einstellung_setzen",
-        Some("5"),
+        Some("7"),
     ),
     // KI und Automatik
     (

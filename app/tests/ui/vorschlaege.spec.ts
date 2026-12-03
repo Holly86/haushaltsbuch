@@ -124,7 +124,8 @@ test('Verträge: gefundene Vorschläge als Abschnitt, „Vertrag anlegen …“ 
   await oeffneSeite(page, 'vertraege');
   const abschnitt = page.locator('[data-vertrag-vorschlaege]');
   await expect(abschnitt).toContainText('In den Buchungen gefunden');
-  await expect(abschnitt.locator('.pille')).toHaveText('2');
+  // Zwei Verträge und die regelmäßige Umbuchung (Lenas Sparrate, Schritt 7 · U).
+  await expect(abschnitt.locator('.pille')).toHaveText('3');
   const knopf = abschnitt.locator('.abschnitt__knopf');
   if ((await knopf.getAttribute('aria-expanded')) !== 'true') await knopf.click();
   const eintrag = abschnitt.locator('[data-vorschlag]').filter({ hasText: 'Stadtwerke' });
@@ -145,8 +146,9 @@ test('Leere Seite „Alle Verträge“ zeigt die gefundenen Vorschläge', async 
   await oeffne(page, 'zustand=offen&seite=vertraege');
   const karte = page.locator('section.karte[data-vertrag-vorschlaege]');
   await expect(karte.getByRole('heading', { name: 'In den Buchungen gefunden' })).toBeVisible();
-  await expect(karte.locator('[data-vorschlag]')).toHaveCount(2);
+  await expect(karte.locator('[data-vorschlag]')).toHaveCount(3);
   await expect(karte).toContainText('Vertrag mit „Hausverwaltung Beispiel“?');
+  await expect(karte).toContainText('Regelmäßige Umbuchung Girokonto Lena → Tagesgeld – planen?');
   await expect(page.getByText('Noch keine Verträge', { exact: false })).toHaveCount(0);
   await karte.locator('[data-vorschlag]').first().getByRole('button', { name: 'Vertrag anlegen …' }).click();
   await expect(page.locator('[data-vorschlag-dialog="vertrag"]')).toBeVisible();

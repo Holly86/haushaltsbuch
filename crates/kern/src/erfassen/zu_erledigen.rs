@@ -288,6 +288,7 @@ fn etikett(a: &Aufgabe) -> (&'static str, &'static str) {
         crate::vorschlaege::ART_VERTRAG => ("Vertrag?", "info"),
         crate::vorschlaege::ART_PLANPOSTEN => ("Planposten?", "info"),
         crate::vorschlaege::ART_BESITZ => ("Gegenstand?", "info"),
+        crate::vorschlaege::ART_UMBUCHUNG => ("Umbuchung?", "info"), // Schritt 7 · U
         _ if !a.antworten.is_empty() => ("Rückfrage", "info"),
         _ => ("Hinweis", "neutral"),
     };

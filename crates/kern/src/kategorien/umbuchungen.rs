@@ -13,8 +13,8 @@ use crate::geld::BetragAnzeige;
 use crate::plan::Rhythmus;
 use crate::vorschlaege::erkennen::{UmbuchungZeile, umbuchungs_reihen};
 use crate::{Ergebnis, Fehler, Haushalt, einstellungen};
-use serde::Serialize;
 use rusqlite::params;
+use serde::Serialize;
 use time::Duration;
 
 /// Wie weit das Gegenstück beim Verbinden von Hand auseinander liegen darf.
@@ -152,9 +152,9 @@ impl Kontext {
                 .collect();
         // Gelernt: Wer bei einem erkannten Paar als Gegenpartei steht und eine Person des
         // Haushalts im Namen trägt („Tom Beispiel“), ist ein eigener Name – auch auf fremden Konten.
-        let mut stmt = h.conn.prepare(
-            "SELECT DISTINCT gegenpartei FROM umsatz WHERE gegenbuchung_id IS NOT NULL",
-        )?;
+        let mut stmt = h
+            .conn
+            .prepare("SELECT DISTINCT gegenpartei FROM umsatz WHERE gegenbuchung_id IS NOT NULL")?;
         for gp in stmt.query_map([], |r| r.get::<_, String>(0))? {
             let gp = gp?;
             let w = namenswoerter(&gp);
@@ -240,15 +240,18 @@ pub(crate) fn endziffern_im_text(text: &str, ziffern: &str) -> bool {
     let klein = normal(text);
     let kartenwort = ["karte", "visa", "master", "card", "amex", "kk"]
         .iter()
-        .any(|w| klein.split(' ').any(|x| x.starts_with(w) || x.ends_with("karte")));
+        .any(|w| {
+            klein
+                .split(' ')
+                .any(|x| x.starts_with(w) || x.ends_with("karte"))
+        });
     (0..=zeichen.len() - n).any(|i| {
         if zeichen[i..i + n] != muster[..] {
             return false;
         }
         let davor = i.checked_sub(1).map(|j| zeichen[j]);
         let danach = zeichen.get(i + n).copied();
-        if davor.is_some_and(|c| c.is_ascii_digit()) || danach.is_some_and(|c| c.is_ascii_digit())
-        {
+        if davor.is_some_and(|c| c.is_ascii_digit()) || danach.is_some_and(|c| c.is_ascii_digit()) {
             return false;
         }
         let maskiert = davor.is_some_and(|c| matches!(c, '*' | '•' | '·' | 'x' | 'X' | '.'));
@@ -556,7 +559,12 @@ pub(crate) fn alle(h: &Haushalt) -> Ergebnis<Vec<UmbuchungZeile>> {
                 if eingang {
                     continue; // Das Paar zählt einmal, von der Abgangsseite aus.
                 }
-                (vec![u.id, g], Some(u.konto_id), konto_von.get(&g).copied(), String::new())
+                (
+                    vec![u.id, g],
+                    Some(u.konto_id),
+                    konto_von.get(&g).copied(),
+                    String::new(),
+                )
             }
             None => {
                 let anderes = ziel_konto(u, &kontext);
@@ -606,6 +614,8 @@ pub struct UmbuchungEintrag {
     pub art: String,
     /// „monatlich · geplant“, „monatlich · noch nicht geplant“ oder leer (einzeln).
     pub regelmaessig: String,
+    /// Erfüllt einen Termin im Plan.
+    pub geplant: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -701,6 +711,7 @@ pub fn uebersicht(
             betrag: u.betrag.into(),
             art: art.into(),
             regelmaessig: regel,
+            geplant: u.planposten.is_some(),
         });
     }
     if zeilen.is_empty() {

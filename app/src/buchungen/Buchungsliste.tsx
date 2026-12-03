@@ -3,6 +3,7 @@ import { Hilfe } from '../teile/Hilfe';
 import { SortKopf, useSortierung } from '../teile/Sortieren';
 import type { Kennzahl } from '../vertrag';
 import type { BuchungenAnsicht, BuchungZeile } from '../vertrag/buchungen';
+import { UmbuchungenUebersicht } from '../vorschlaege/UmbuchungenUebersicht';
 
 interface Eigenschaften {
   ansicht: BuchungenAnsicht;
@@ -59,6 +60,12 @@ export function Buchungsliste({ ansicht, gewaehlt, onWahl, onRechenweg, onSeite,
           </button>
         </span>
         <Hilfe titel="Einnahmen und Ausgaben">{ansicht.hinweis_umbuchungen}</Hilfe>
+        {ansicht.umbuchungen && (
+          <>
+            <span aria-hidden="true">·</span>
+            <UmbuchungenUebersicht uebersicht={ansicht.umbuchungen} onWahl={onWahl} />
+          </>
+        )}
         {aktionen && (
           <span className="bu-fuss__aktionen">
             <span className="karte__hinweis">Zeile anklicken öffnet die Buchung</span>

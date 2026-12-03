@@ -414,7 +414,10 @@ pub fn beschreiben_umbuchung(f: &Fund, von: &str, an: &str) -> (String, String) 
             f.groesster.anzeigen()
         ));
     }
-    saetze.push("Noch nicht im Plan – die Vorschau beider Konten kennt sie erst, wenn sie geplant ist.".into());
+    saetze.push(
+        "Noch nicht im Plan – die Vorschau beider Konten kennt sie erst, wenn sie geplant ist."
+            .into(),
+    );
     if let Some(n) = f.naechste {
         saetze.push(format!(
             "Geht es so weiter, kommt die nächste am {}.",
@@ -950,7 +953,9 @@ pub fn umbuchung_planen(
     }
     let betrag = plan::blatt::betrag_lesen(&e.betrag)?;
     if betrag == Cent::NULL {
-        return Err(Fehler::Ungueltig("Bitte einen Betrag über 0 eingeben.".into()));
+        return Err(Fehler::Ungueltig(
+            "Bitte einen Betrag über 0 eingeben.".into(),
+        ));
     }
     let naechster = plan::blatt::tag_lesen(&e.naechster, "Nächster Termin")?;
     if e.an_konto_id == Some(e.von_konto_id) {

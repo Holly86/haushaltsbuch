@@ -21,7 +21,7 @@ export function vorschlagOeffnen(aufgabeId: number, art: VorschlagArt): void {
 export function formularDerAntwort(kennung: string): VorschlagArt | null {
   if (!kennung.startsWith(FORMULAR_PRAEFIX)) return null;
   const art = kennung.slice(FORMULAR_PRAEFIX.length);
-  return art === 'vertrag' || art === 'planposten' || art === 'besitz' ? art : null;
+  return art === 'vertrag' || art === 'planposten' || art === 'besitz' || art === 'umbuchung' ? art : null;
 }
 
 /**

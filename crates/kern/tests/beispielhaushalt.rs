@@ -35,8 +35,10 @@ fn staende_am_31_oktober_wie_im_monatsabschluss() {
     let k = ansicht::konten(&h, date!(2026 - 10 - 31)).unwrap();
     assert_eq!(stand(&k.konten, "Gemeinschaftskonto"), "1.902,11 €");
     assert_eq!(stand(&k.konten, "Girokonto Tom"), "598,80 €");
-    assert_eq!(stand(&k.konten, "Girokonto Lena"), "1.121,10 €");
-    assert_eq!(stand(&k.konten, "Tagesgeld"), "4.200,00 €");
+    // Lenas Sparrate (Schritt 7 · U): 50 € mehr bei Lena, 50 € weniger auf dem Tagesgeld als
+    // vorher – die Stände am 30.11. bleiben, weil die November-Rate sie ausgleicht.
+    assert_eq!(stand(&k.konten, "Girokonto Lena"), "1.171,10 €");
+    assert_eq!(stand(&k.konten, "Tagesgeld"), "4.150,00 €");
     assert_eq!(stand(&k.konten, "Kreditkarte"), "−296,47 €");
     assert_eq!(stand(&k.konten, "Bargeld"), "108,70 €");
 }
