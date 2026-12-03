@@ -554,6 +554,36 @@ select {
   outline-offset: -2px;
 }
 
+/* Fokusrahmen nur bei Tastaturbedienung, nie nach einem Mausklick. */
+.leiste :focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Bildlaufbalken: schmal und dunkel wie die Leiste (statt hell und breit unter Windows). */
+.leiste {
+  color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: var(--leiste-rand) transparent;
+}
+
+.leiste:hover {
+  scrollbar-color: var(--leiste-text-leise) transparent;
+}
+
+/* Ältere WebView2-Fassungen ohne scrollbar-color */
+.leiste::-webkit-scrollbar {
+  width: 8px;
+}
+
+.leiste::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.leiste::-webkit-scrollbar-thumb {
+  background: var(--leiste-rand);
+  border-radius: 4px;
+}
+
 .leiste__gruppe {
   display: flex;
   flex-direction: column;

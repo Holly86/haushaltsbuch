@@ -1,6 +1,8 @@
 // S2 · Übergabe an WISO (docs/PLAN-SCHRITT-3.md). Nur dieses Arbeitspaket ändert diese Datei.
 // Reiter Steuern › Übergabe an WISO: Paket je Jahr, Status je Posten, Fassungen mit Prüfsumme.
 // Die Seite ist zugleich die Druckfassung (Drucken über das Fenster, Druck-Regeln in betrieb.css).
+// Schritt 6 (R4): oben die drei Schritte (ZIP, Steuer-Box, eintragen und abhaken), je Posten die
+// Belege für die WISO-Steuer-Box; die Prüfsumme steht nur noch unter „Einzelheiten“.
 import { useEffect, useId, useState } from 'react';
 import { aufrufen } from '../api';
 import '../betrieb/betrieb.css';
@@ -8,14 +10,23 @@ import { useAktion } from '../besitz/aktion';
 import { Fehler } from '../betrieb/teile';
 import { useGeladen } from '../plan/laden';
 import { Abschnitt } from '../teile/Abschnitt';
+import { springen } from '../springen';
+import { Hilfe } from '../teile/Hilfe';
 import { ImKopf, kontextJahr, kontextSetzen } from '../teile/ImKopf';
+import { melden } from '../teile/Meldungen';
 import { Seitenpanel } from '../teile/Seitenpanel';
-import type { UebergabeAbschnitt, UebergabeAnsicht, UebergabePosten, UebergabeStatus } from '../vertrag/betrieb';
+import type { SteuerboxBeleg, UebergabeAbschnitt, UebergabeAnsicht, UebergabePosten, UebergabeStatus } from '../vertrag/betrieb';
+import './uebergabe.css';
 
 /** Hat dieser Teil schon Inhalt? Erst auf true setzen, wenn er fertig ist. */
 export const VERFUEGBAR = true;
 
 const TON: Record<UebergabeStatus, string> = { offen: 'neutral', in_wiso: 'info', abgeglichen: 'gut' };
+
+/** Fehlt ein Beleg (nicht nur auf Papier), ist die Kurzzeile ein Hinweis zum Handeln. */
+function belegeTon(belege: SteuerboxBeleg[]): string {
+  return belege.some((b) => b.art === 'fehlt') ? 'ub-belege ub-belege--fehlt' : 'ub-belege';
+}
 
 function Drucktabelle({ titel, kopf, zeilen }: { titel: string; kopf: string[]; zeilen: string[][] }) {
   if (zeilen.length === 0) return null;
@@ -89,6 +100,7 @@ function Teil({
               <div className="tabelle__kopf" aria-hidden="true">
                 <span>Posten</span>
                 <span className="rechts">Betrag</span>
+                <span>Belege</span>
                 <span>Status</span>
               </div>
               {a.posten.map((p) => (
@@ -107,6 +119,9 @@ function Teil({
                   <span className="zahl rechts fett" data-kennzahl={p.kennzahl ?? undefined}>
                     {p.betrag.text}
                   </span>
+                  <span className={belegeTon(p.belege)} data-belege={p.belege_text}>
+                    {p.belege_text}
+                  </span>
                   <span className={`pille pille--${TON[p.status]}`}>{p.status_text}</span>
                 </button>
               ))}
@@ -116,6 +131,7 @@ function Teil({
                   <span className="zahl rechts" data-kennzahl={s.kennzahl ?? undefined}>
                     {s.betrag.text}
                   </span>
+                  <span />
                   <span />
                 </div>
               ))}
@@ -160,6 +176,11 @@ function TeilDruck({ a }: { a: UebergabeAbschnitt }) {
         zeilen={a.anlagen.map((x) => [x.name, x.angeschafft, x.kosten.text, x.nutzung, x.abgang, x.afa.text, x.buchwert.text])}
       />
       <Drucktabelle titel="Belegindex" kopf={['Nr.', 'Datei', 'Gehört zu']} zeilen={a.belege.map((x) => [String(x.nr), x.dateiname, x.wozu])} />
+      <Drucktabelle
+        titel="Belege für die WISO-Steuer-Box"
+        kopf={['Posten', 'Gehört zu', 'Stand']}
+        zeilen={a.posten.flatMap((p) => p.belege.map((b) => [p.text, b.wozu, b.text]))}
+      />
     </section>
   );
 }
@@ -197,13 +218,19 @@ function PostenPanel({
                 aria-pressed={posten.status === s.wert}
                 disabled={aktion.laeuft}
                 onClick={() =>
-                  void aktion.ausfuehren(() =>
-                    aufrufen('uebergabe_status_setzen', {
-                      jahr: ansicht.jahr,
-                      schluessel: posten.schluessel,
-                      status: s.wert as UebergabeStatus,
-                    }),
-                  )
+                  void aktion
+                    .ausfuehren(() =>
+                      aufrufen('uebergabe_status_setzen', {
+                        jahr: ansicht.jahr,
+                        schluessel: posten.schluessel,
+                        status: s.wert as UebergabeStatus,
+                      }),
+                    )
+                    .then((geklappt) => {
+                      if (!geklappt) return;
+                      onSchliessen();
+                      melden(`„${posten.text}“: ${s.text}.`);
+                    })
                 }
               >
                 {s.text}
@@ -216,6 +243,19 @@ function PostenPanel({
         </div>
       )}
       <Fehler text={aktion.fehler} />
+      {posten.belege.length > 0 && (
+        <div className="bt-block" data-steuerbox-belege>
+          <h3 className="bt-titel">Belege für die WISO-Steuer-Box</h3>
+          <ul className="ub-belegliste">
+            {posten.belege.map((b, nummer) => (
+              <li key={nummer} className={b.art === 'datei' ? undefined : `ub-belegliste--${b.art}`}>
+                <span>{b.wozu}</span>
+                <span className="ub-belegliste__stand">{b.text}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <div className="bt-block">
         <h3 className="bt-titel">Einzelposten</h3>
         <ul className="rechenweg">
@@ -243,7 +283,6 @@ export function Uebergabe() {
   // Jahr wie zuletzt in dieser Sitzung gewählt (Steuermappe, Betriebe).
   const [jahr, setJahr] = useState<number | null>(kontextJahr);
   const [gewaehlt, setGewaehlt] = useState<string | null>(null);
-  const [meldung, setMeldung] = useState<string | null>(null);
   const { daten, fehler } = useGeladen(() => aufrufen('uebergabe_ansicht', { jahr }), String(jahr));
 
   // Ein gemerktes Jahr, das die Übergabe nicht anbietet, gilt hier nicht.
@@ -291,7 +330,6 @@ export function Uebergabe() {
                 value={daten.jahr}
                 onChange={(x) => {
                   setGewaehlt(null);
-                  setMeldung(null);
                   setJahr(Number(x.target.value));
                   kontextSetzen('jahr', x.target.value);
                 }}
@@ -304,51 +342,71 @@ export function Uebergabe() {
               </select>
             </label>
           </ImKopf>
-          <div className="bt-leiste ub-nicht-drucken">
-            <span className="karte__hinweis">Teil aufklappen zeigt die Posten; Zeile anklicken setzt den Stand in WISO.</span>
-            <div className="reihe bt-leiste__rechts">
-              <button type="button" className="knopf" onClick={() => window.print()}>
-                Drucken
-              </button>
-              <button
-                type="button"
-                className="knopf"
-                disabled={aktion.laeuft}
-                onClick={() =>
-                  void aktion.ausfuehren(async () => {
-                    setMeldung(await aufrufen('uebergabe_exportieren', { jahr: daten.jahr }));
-                  }, false)
-                }
-              >
-                Als ZIP speichern
-              </button>
-              {!daten.nur_lesen && daten.bestaetigen_moeglich && (
+          {daten.abschnitte.length > 0 && (
+            <section className="karte ub-weiter ub-nicht-drucken" aria-label="So geht es weiter">
+              <div className="ub-weiter__text">
+                <h2 className="ub-weiter__titel">
+                  So geht es weiter{' '}
+                  <Hilfe titel="Übergabe an WISO">
+                    WISO Steuer kann diese Angaben nicht direkt einlesen. Darum gehen die Belege über die Steuer-Box und die
+                    Beträge von Hand. Die Anleitung im ZIP sagt, was wohin gehört. Teil aufklappen zeigt die Posten; Zeile
+                    anklicken setzt den Stand in WISO.
+                  </Hilfe>
+                </h2>
+                <ol className="ub-schritte" data-schritte>
+                  {daten.schritte.map((schritt) => (
+                    <li key={schritt}>{schritt}</li>
+                  ))}
+                </ol>
+              </div>
+              <div className="reihe ub-weiter__knoepfe">
                 <button
                   type="button"
-                  className="knopf knopf--haupt"
+                  className="knopf"
                   disabled={aktion.laeuft}
-                  onClick={() => void aktion.ausfuehren(() => aufrufen('uebergabe_bestaetigen', { jahr: daten.jahr }))}
+                  onClick={() =>
+                    void aktion.ausfuehren(async () => {
+                      const text = await aufrufen('uebergabe_exportieren', { jahr: daten.jahr });
+                      if (text) melden(text);
+                    }, false)
+                  }
                 >
-                  {daten.bestaetigen_text}
+                  Als ZIP speichern
                 </button>
-              )}
-            </div>
-          </div>
+                <button type="button" className="knopf" onClick={() => window.print()}>
+                  Drucken
+                </button>
+                {!daten.nur_lesen && daten.bestaetigen_moeglich && (
+                  <button
+                    type="button"
+                    className="knopf knopf--haupt"
+                    disabled={aktion.laeuft}
+                    onClick={() =>
+                      void aktion.ausfuehren(async () => {
+                        const nummer = await aufrufen('uebergabe_bestaetigen', { jahr: daten.jahr });
+                        melden(`Jahresstand ${daten.jahr} als Fassung ${nummer} bestätigt.`);
+                      })
+                    }
+                  >
+                    {daten.bestaetigen_text}
+                  </button>
+                )}
+              </div>
+            </section>
+          )}
 
           <section className="karte ub-stand ub-nicht-drucken" aria-label="Jahresstand">
             <div className="ub-stand__zeile">
               <span className={`pille pille--${daten.fassung_ton}`} data-fassung>
                 {daten.fassung_text}
               </span>
+              <strong data-stand>{daten.stand}</strong>
               <span className="bt-summe">{daten.zusammenfassung}</span>
             </div>
-            <p className="bt-klein bt-klein--eng">
-              {daten.stand} · Prüfsumme über den heutigen Inhalt: <span className="ub-pruefsumme">{daten.pruefsumme_kurz}</span> ·{' '}
-              {daten.export_hinweis}
-            </p>
-            {meldung && (
-              <div className="hinweis hinweis--gut" role="status">
-                {meldung}
+            {daten.steuerbox_text && (
+              <div className="ub-stand__zeile">
+                <span className="ub-stand__name">Belege für die WISO-Steuer-Box:</span>
+                <span data-steuerbox>{daten.steuerbox_text}</span>
               </div>
             )}
             <Fehler text={aktion.fehler} />
@@ -369,18 +427,38 @@ export function Uebergabe() {
                 </ul>
               </div>
             )}
-            {daten.fassungen.length > 0 && (
-              <ul className="bt-liste ub-fassungen">
-                {daten.fassungen.map((f) => (
-                  <li key={f.nummer}>{f.text}</li>
-                ))}
-              </ul>
-            )}
+            <div className="ub-einzelheiten">
+              <Abschnitt titel="Einzelheiten" flach merken="uebergabe.einzelheiten" merkmale={{ 'data-einzelheiten': '' }}>
+                <p className="bt-klein bt-klein--eng">
+                  Prüfsumme über den heutigen Inhalt: <span className="ub-pruefsumme">{daten.pruefsumme_kurz}</span>
+                </p>
+                <p className="bt-klein bt-klein--eng">{daten.export_hinweis}</p>
+                {daten.fassungen.length > 0 && (
+                  <ul className="bt-liste ub-fassungen">
+                    {daten.fassungen.map((f) => (
+                      <li key={f.nummer}>{f.text}</li>
+                    ))}
+                  </ul>
+                )}
+              </Abschnitt>
+            </div>
           </section>
 
           <div className="spalten">
             <div className="spalten__breit">
-              {daten.abschnitte.length === 0 && <p className="karte karte__leer">{daten.leer}</p>}
+              {daten.abschnitte.length === 0 && (
+                <div className="karte karte__leer ub-leer">
+                  <p>{daten.leer}</p>
+                  <div className="reihe">
+                    <button type="button" className="knopf knopf--klein" onClick={() => springen({ seite: 'steuern', reiter: 'steuermappe', id: null })}>
+                      Steuermappe →
+                    </button>
+                    <button type="button" className="knopf knopf--klein" onClick={() => springen({ seite: 'steuern', reiter: 'betriebe', id: null })}>
+                      Betriebe →
+                    </button>
+                  </div>
+                </div>
+              )}
               {daten.abschnitte.map((a) => (
                 <Teil key={a.titel} a={a} gewaehlt={gewaehlt} onWahl={setGewaehlt} />
               ))}

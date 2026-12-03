@@ -1,0 +1,118 @@
+/* Steuern › Übergabe an WISO (Schritt 6, R4): Schritte oben, Belege je Posten, Einzelheiten.
+   Grundregeln der Seite stehen in betrieb/betrieb.css (ub-…); hier nur Ergänzungen. */
+
+.ub-weiter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 14px 18px;
+}
+
+.ub-weiter__text {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+
+.ub-weiter__titel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 650;
+  margin-bottom: 4px;
+}
+
+.ub-schritte {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.ub-weiter__knoepfe {
+  flex: none;
+  flex-wrap: wrap;
+}
+
+.ub-stand__name {
+  color: var(--text-leise);
+}
+
+.ub-einzelheiten {
+  border-top: 1px solid var(--rand-innen);
+  margin-top: 2px;
+}
+
+/* Einzelheiten klein und leise: eine Nebensache, keine eigene Karte. */
+.ub-einzelheiten .abschnitt__knopf {
+  padding: 7px 18px;
+  font-size: 13px;
+  color: var(--text-leise);
+}
+
+.ub-einzelheiten .abschnitt--auf > .abschnitt__kopf {
+  border-bottom: 0;
+}
+
+/* Die Karte endet mit den Einzelheiten; ohne zusätzlichen Rand unten. */
+.ub-stand {
+  padding-bottom: 0;
+}
+
+.ub-einzelheiten .abschnitt__inhalt {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 18px 8px;
+}
+
+/* Tabelle der Posten: zusätzliche Spalte „Belege“. */
+.ub-posten .tabelle__kopf,
+.ub-posten .tabellenzeile,
+.ub-posten .tabelle__summe {
+  grid-template-columns: minmax(200px, 2fr) 110px minmax(110px, 0.8fr) minmax(150px, 1fr);
+}
+
+.ub-belege {
+  font-size: 12px;
+  color: var(--text-leise);
+}
+
+.ub-belege--fehlt {
+  color: var(--achtung);
+}
+
+.ub-belegliste {
+  list-style: none;
+  margin: 0;
+  padding: 0 18px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.ub-belegliste li {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.ub-belegliste__stand {
+  font-size: 12px;
+  color: var(--text-leise);
+  overflow-wrap: anywhere;
+}
+
+.ub-belegliste--fehlt .ub-belegliste__stand {
+  color: var(--achtung);
+}
+
+.ub-leer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}

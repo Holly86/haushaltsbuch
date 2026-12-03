@@ -1295,6 +1295,187 @@ fn uebergabe_export_als_zip_mit_csv() {
     assert_eq!(uebergabe::csv_betrag(-123_456), "-1234,56");
 }
 
+/// R4: Je Posten liegen die Belege, die der Haushalt hat, als Datei im Ordner für die
+/// WISO-Steuer-Box; fehlt einer, steht das in der Liste. Dazu eine Anleitung als HTML.
+#[test]
+fn uebergabe_zip_mit_belegen_fuer_die_steuer_box_und_anleitung() {
+    use kern::steuermappe::{self, FallEingabe};
+    use std::io::Read;
+    let t = haushalt();
+    let bid = betrieb(&t.h, "Grafikdesign", vec![]);
+    let zeit = time::macros::datetime!(2026-11-20 10:00 UTC);
+    let toner = kern::eingang::aufnehmen_zum(
+        &t.h,
+        b"\x89PNG\r\n\x1a\nToner-Rechnung erfunden",
+        "Scan_0042 (2).PNG",
+        zeit,
+    )
+    .unwrap()
+    .dokument_id;
+    // Mit Beleg (als Datei im Haushalt) und ohne Beleg.
+    journal::posten_speichern(
+        &t.h,
+        &PostenEingabe {
+            betrieb_id: bid,
+            art: "ausgabe".into(),
+            zeile: "arbeitsmittel".into(),
+            text: "Toner für Drucker".into(),
+            zahlungsdatum: "20.11.2026".into(),
+            betrag: "35,50".into(),
+            dokument_id: Some(toner),
+            ..PostenEingabe::default()
+        },
+    )
+    .unwrap();
+    bar_ausgabe(&t.h, bid, "Papier", "03.11.2026", "20,00");
+    // Privat: ein Fall mit Datei, einer mit Beleg nur auf Papier.
+    let tom = buchungen::person_anlegen(&t.h, "Tom").unwrap();
+    let fall = |art: &str, datum: &str, aussteller: &str, betrag: &str| {
+        steuermappe::fall_speichern(
+            &t.h,
+            &FallEingabe {
+                id: None,
+                person_id: tom,
+                jahr: "2026".into(),
+                art: art.into(),
+                datum: datum.into(),
+                aussteller: aussteller.into(),
+                beschreibung: String::new(),
+                betrag: betrag.into(),
+                rechnung: String::new(),
+                zahlung: "ohne".into(),
+            },
+        )
+        .unwrap()
+    };
+    let spende = fall(
+        "spende",
+        "12.05.2026",
+        "Tierheim Beispielstadt e. V.",
+        "50,00",
+    );
+    let bescheinigung = kern::eingang::aufnehmen_zum(
+        &t.h,
+        b"\x89PNG\r\n\x1a\nSpendenbescheinigung erfunden",
+        "spende.png",
+        zeit,
+    )
+    .unwrap()
+    .dokument_id;
+    steuermappe::beleg_setzen(&t.h, spende, &format!("dokument:{bescheinigung}")).unwrap();
+    let versicherung = fall(
+        "versicherung",
+        "02.11.2026",
+        "Vorsorge Beispiel Versicherung a. G.",
+        "624,00",
+    );
+    steuermappe::beleg_setzen(&t.h, versicherung, "papier").unwrap();
+
+    // Ansicht: je Posten die Belege mit ehrlichem Stand, oben die Zusammenfassung.
+    let a = uebergabe::ansicht(&t.h, Some(2026), HEUTE).unwrap();
+    let posten = |text: &str| {
+        a.abschnitte
+            .iter()
+            .flat_map(|x| x.posten.iter())
+            .find(|p| p.text.starts_with(text))
+            .unwrap_or_else(|| panic!("{text} fehlt"))
+            .clone()
+    };
+    let arbeitsmittel = posten("Arbeitsmittel");
+    assert_eq!(arbeitsmittel.belege.len(), 2);
+    assert_eq!(arbeitsmittel.belege_text, "1 Beleg · 1 fehlt");
+    let mit = arbeitsmittel
+        .belege
+        .iter()
+        .find(|b| b.art == "datei")
+        .unwrap();
+    let toner_name = mit.datei.clone().unwrap();
+    assert!(toner_name.ends_with(".png"), "{toner_name}");
+    assert!(toner_name.contains("2026-11-20"), "{toner_name}");
+    assert!(toner_name.contains("toner"), "{toner_name}");
+    assert!(
+        toner_name
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '.'),
+        "ohne Sonderzeichen: {toner_name}"
+    );
+    let ohne = arbeitsmittel
+        .belege
+        .iter()
+        .find(|b| b.art == "fehlt")
+        .unwrap();
+    assert!(ohne.wozu.contains("Papier"), "{}", ohne.wozu);
+    assert_eq!(ohne.datei, None);
+    assert_eq!(ohne.text, "Fehlt – im Haushaltsbuch liegt kein Beleg dazu.");
+    let spenden = posten("Zuwendungen");
+    assert_eq!(spenden.belege_text, "1 Beleg");
+    let vorsorge = posten("Versicherungsbeiträge");
+    assert_eq!(vorsorge.belege_text, "auf Papier");
+    assert!(vorsorge.belege[0].text.starts_with("Liegt auf Papier vor"));
+    assert_eq!(
+        a.steuerbox_text,
+        "2 Belege als Datei · 1 auf Papier · 1 fehlt"
+    );
+    assert_eq!(a.schritte.len(), 3);
+    assert!(a.schritte[1].contains("Fuer-die-WISO-Steuer-Box"));
+    // Die Prüfsumme hängt nur an den Beträgen, nicht an den Belegen.
+    let p = uebergabe::paket(&t.h, 2026, HEUTE).unwrap();
+    assert_eq!(a.pruefsumme, uebergabe::pruefsumme(2026, &p.inhalt));
+
+    // ZIP: genau die vorhandenen Dateien im Ordner, mit unverändertem Inhalt; Liste und Anleitung.
+    let (_, inhalt) = uebergabe::zip_erstellen(&t.h, 2026, HEUTE).unwrap();
+    assert_eq!(
+        uebergabe::zip_erstellen(&t.h, 2026, HEUTE).unwrap().1,
+        inhalt,
+        "derselbe Stand ergibt dieselbe Datei"
+    );
+    let mut archiv = zip::ZipArchive::new(std::io::Cursor::new(inhalt)).unwrap();
+    let namen: Vec<String> = archiv
+        .file_names()
+        .map(|n| n.unwrap().to_string())
+        .collect();
+    let im_ordner: Vec<&String> = namen
+        .iter()
+        .filter(|n| n.starts_with("Fuer-die-WISO-Steuer-Box/"))
+        .collect();
+    assert_eq!(im_ordner.len(), 2, "{namen:?}");
+    let mut roh = Vec::new();
+    archiv
+        .by_name(&format!("Fuer-die-WISO-Steuer-Box/{toner_name}"))
+        .unwrap()
+        .read_to_end(&mut roh)
+        .unwrap();
+    assert_eq!(roh, b"\x89PNG\r\n\x1a\nToner-Rechnung erfunden");
+    let mut text = String::new();
+    archiv
+        .by_name("02-belege-fuer-die-steuer-box.csv")
+        .unwrap()
+        .read_to_string(&mut text)
+        .unwrap();
+    assert!(text.contains(&toner_name), "{text}");
+    assert!(
+        text.contains("Fehlt – im Haushaltsbuch liegt kein Beleg dazu."),
+        "{text}"
+    );
+    assert!(text.contains("Liegt auf Papier vor"), "{text}");
+    let mut html = String::new();
+    archiv
+        .by_name("Anleitung-WISO.html")
+        .unwrap()
+        .read_to_string(&mut html)
+        .unwrap();
+    assert!(html.starts_with("<!DOCTYPE html>"), "{}", &html[..40]);
+    assert!(html.contains("Steuer-Box"));
+    assert!(html.contains("je nach Version"), "vorsichtig formuliert");
+    assert!(html.contains("Anlage EÜR"));
+    assert!(html.contains("Tierheim Beispielstadt e. V."));
+    assert!(html.contains("Fehlt"));
+    // Sonderzeichen aus Texten werden im HTML maskiert.
+    assert!(!html.contains("<script"));
+    // Das Programm lädt nichts hoch und schickt keine E-Mail – das steht auch in der Anleitung.
+    assert!(html.contains("lädt nichts hoch"));
+}
+
 // ── Beispielhaushalt ─────────────────────────────────────────────────────────
 
 #[test]
