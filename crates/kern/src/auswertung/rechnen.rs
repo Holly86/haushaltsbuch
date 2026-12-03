@@ -278,6 +278,8 @@ pub(crate) struct Eintrag {
     pub spalte: String,
     pub reihe: String,
     pub unter: Option<String>,
+    /// Spalte vor dem Zusammenfassen zu „Übrige“ (zum Aufklappen von „Übrige“).
+    pub ursprung: Option<String>,
 }
 
 /// Namen und Zuordnungen für Texte.
@@ -510,6 +512,7 @@ fn auswaehlen(h: &Haushalt, g: &Geprueft, ctx: &Kontext) -> Ergebnis<Auswahl> {
             spalte: String::new(),
             reihe: String::new(),
             unter: None,
+            ursprung: None,
         });
     }
     let summen = (!mehrere).then(|| summen::einnahmen_ausgaben_aus(&a, &f));
@@ -1206,7 +1209,7 @@ fn buchungswerte(
             zusammengefasst = rest.len();
             let uebrige = format!("uebrige:{}", a.gruppe.kennung());
             for e in eintraege.iter_mut().filter(|e| rest.contains(&e.spalte)) {
-                e.spalte = uebrige.clone();
+                e.ursprung = Some(std::mem::replace(&mut e.spalte, uebrige.clone()));
             }
             summen = behalten.into_iter().map(|(_, s)| s).collect();
             let pos = summen
@@ -1357,6 +1360,49 @@ fn buchungswerte(
             art: art.to_string(),
             werte,
         });
+    }
+
+    // „Übrige“ lässt sich aufklappen: die zusammengefassten Segmente einzeln.
+    if reihen_def.len() == 1 {
+        for s in spalten
+            .iter_mut()
+            .filter(|s| s.schluessel.starts_with("uebrige:"))
+        {
+            let eigene: Vec<&Eintrag> = eintraege
+                .iter()
+                .filter(|e| e.spalte == s.schluessel)
+                .collect();
+            let gesamt: i64 = eigene.iter().map(|e| hoehe(a.kennzahl, "", e.betrag)).sum();
+            let mut teile: Vec<(String, i64)> = Vec::new();
+            for e in &eigene {
+                let k = e.ursprung.clone().unwrap_or_default();
+                let h = hoehe(a.kennzahl, "", e.betrag);
+                match teile.iter_mut().find(|t| t.0 == k) {
+                    Some(t) => t.1 += h,
+                    None => teile.push((k, h)),
+                }
+            }
+            teile.sort_by(|x, y| y.1.abs().cmp(&x.1.abs()).then(x.0.cmp(&y.0)));
+            for (k, _) in teile {
+                let teil: Vec<&Eintrag> = eigene
+                    .iter()
+                    .copied()
+                    .filter(|e| e.ursprung.as_deref() == Some(k.as_str()))
+                    .collect();
+                let text = spalten_text(a.gruppe, &k, ctx, &eintraege);
+                let mut w = r.wert(
+                    &teil,
+                    &[&k, "wert"],
+                    format!("{text} · {}", a.kennzahl.text()),
+                );
+                w.anteil = anteil_text(w.hoehe, gesamt);
+                s.unter.push(UnterZeile {
+                    schluessel: k,
+                    text,
+                    wert: w,
+                });
+            }
+        }
     }
 
     // Unterkategorien zum Aufklappen.

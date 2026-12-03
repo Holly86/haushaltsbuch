@@ -44,7 +44,7 @@ export function Liste({ ergebnis, onWert, offen, onUmschalten, mitBalken }: Diag
                   type="button"
                   className="aw-liste__auf"
                   aria-expanded={auf}
-                  aria-label={`${s.text}: Unterkategorien ${auf ? 'zuklappen' : 'aufklappen'}`}
+                  aria-label={`${s.text}: ${s.schluessel.startsWith('uebrige') ? 'einzeln' : 'Unterkategorien'} ${auf ? 'zuklappen' : 'aufklappen'}`}
                   onClick={() => onUmschalten(s.schluessel)}
                 >
                   {auf ? '▾' : '▸'}

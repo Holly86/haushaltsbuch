@@ -22085,7 +22085,388 @@
             "kurz": "Übrige (12)",
             "schluessel": "uebrige:gegenpartei",
             "text": "Übrige (12)",
-            "unter": []
+            "unter": [
+              {
+                "schluessel": "gegenpartei:onlineshop",
+                "text": "Onlineshop",
+                "wert": {
+                  "anteil": "17 %",
+                  "anzahl": 2,
+                  "anzahl_text": "2 Buchungen",
+                  "hoehe": 21822,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -21822,
+                      "negativ": true,
+                      "text": "−218,22 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -21822,
+                          "negativ": true,
+                          "text": "−218,22 €"
+                        },
+                        "text": "Haushalt"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-11-01:2026-11-30|in=gegenpartei:onlineshop",
+                    "titel": "Onlineshop · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:drogerie beispiel",
+                "text": "Drogerie Beispiel",
+                "wert": {
+                  "anteil": "16 %",
+                  "anzahl": 2,
+                  "anzahl_text": "2 Buchungen",
+                  "hoehe": 20755,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -20755,
+                      "negativ": true,
+                      "text": "−207,55 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -20755,
+                          "negativ": true,
+                          "text": "−207,55 €"
+                        },
+                        "text": "Haushalt"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-11-01:2026-11-30|in=gegenpartei:drogerie beispiel",
+                    "titel": "Drogerie Beispiel · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:versicherung muster ag",
+                "text": "Versicherung Muster AG",
+                "wert": {
+                  "anteil": "15 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 18640,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -18640,
+                      "negativ": true,
+                      "text": "−186,40 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -18640,
+                          "negativ": true,
+                          "text": "−186,40 €"
+                        },
+                        "text": "Versicherungen"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-11-01:2026-11-30|in=gegenpartei:versicherung muster ag",
+                    "titel": "Versicherung Muster AG · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:wochenmarkt",
+                "text": "Wochenmarkt",
+                "wert": {
+                  "anteil": "12 %",
+                  "anzahl": 3,
+                  "anzahl_text": "3 Buchungen",
+                  "hoehe": 14890,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -14890,
+                      "negativ": true,
+                      "text": "−148,90 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -14890,
+                          "negativ": true,
+                          "text": "−148,90 €"
+                        },
+                        "text": "Lebensmittel"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-11-01:2026-11-30|in=gegenpartei:wochenmarkt",
+                    "titel": "Wochenmarkt · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:kinderkleidung beispiel",
+                "text": "Kinderkleidung Beispiel",
+                "wert": {
+                  "anteil": "9 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 12000,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -12000,
+                      "negativ": true,
+                      "text": "−120,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -12000,
+                          "negativ": true,
+                          "text": "−120,00 €"
+                        },
+                        "text": "Kinder"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-11-01:2026-11-30|in=gegenpartei:kinderkleidung beispiel",
+                    "titel": "Kinderkleidung Beispiel · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:restaurant am markt",
+                "text": "Restaurant Am Markt",
+                "wert": {
+                  "anteil": "8 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 10000,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -10000,
+                      "negativ": true,
+                      "text": "−100,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -10000,
+                          "negativ": true,
+                          "text": "−100,00 €"
+                        },
+                        "text": "Freizeit"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-11-01:2026-11-30|in=gegenpartei:restaurant am markt",
+                    "titel": "Restaurant Am Markt · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:stadtwerke",
+                "text": "Stadtwerke",
+                "wert": {
+                  "anteil": "8 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 9600,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -9600,
+                      "negativ": true,
+                      "text": "−96,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -9600,
+                          "negativ": true,
+                          "text": "−96,00 €"
+                        },
+                        "text": "Energie"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-11-01:2026-11-30|in=gegenpartei:stadtwerke",
+                    "titel": "Stadtwerke · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:kinderflohmarkt",
+                "text": "Kinderflohmarkt",
+                "wert": {
+                  "anteil": "5 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 6100,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -6100,
+                      "negativ": true,
+                      "text": "−61,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -6100,
+                          "negativ": true,
+                          "text": "−61,00 €"
+                        },
+                        "text": "Kinder"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-11-01:2026-11-30|in=gegenpartei:kinderflohmarkt",
+                    "titel": "Kinderflohmarkt · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:kino und essen",
+                "text": "Kino und Essen",
+                "wert": {
+                  "anteil": "4 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 4600,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -4600,
+                      "negativ": true,
+                      "text": "−46,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -4600,
+                          "negativ": true,
+                          "text": "−46,00 €"
+                        },
+                        "text": "Freizeit"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-11-01:2026-11-30|in=gegenpartei:kino und essen",
+                    "titel": "Kino und Essen · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:mobilfunk anbieter",
+                "text": "Mobilfunk Anbieter",
+                "wert": {
+                  "anteil": "4 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 4499,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -4499,
+                      "negativ": true,
+                      "text": "−44,99 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -4499,
+                          "negativ": true,
+                          "text": "−44,99 €"
+                        },
+                        "text": "Abos"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-11-01:2026-11-30|in=gegenpartei:mobilfunk anbieter",
+                    "titel": "Mobilfunk Anbieter · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:fitnessstudio hafenkante",
+                "text": "Fitnessstudio Hafenkante",
+                "wert": {
+                  "anteil": "2 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 2990,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -2990,
+                      "negativ": true,
+                      "text": "−29,90 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -2990,
+                          "negativ": true,
+                          "text": "−29,90 €"
+                        },
+                        "text": "ohne Kategorie"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-11-01:2026-11-30|in=gegenpartei:fitnessstudio hafenkante",
+                    "titel": "Fitnessstudio Hafenkante · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:bäckerei krume",
+                "text": "Bäckerei Krume",
+                "wert": {
+                  "anteil": "1 %",
+                  "anzahl": 3,
+                  "anzahl_text": "3 Buchungen",
+                  "hoehe": 1710,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -1710,
+                      "negativ": true,
+                      "text": "−17,10 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -1710,
+                          "negativ": true,
+                          "text": "−17,10 €"
+                        },
+                        "text": "Lebensmittel"
+                      },
+                      {
+                        "betrag": {
+                          "cent": -480,
+                          "negativ": true,
+                          "text": "−4,80 €"
+                        },
+                        "text": "davon vorgemerkt (schon enthalten)"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-11-01:2026-11-30|in=gegenpartei:bäckerei krume",
+                    "titel": "Bäckerei Krume · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              }
+            ]
           }
         ],
         "summe": {
@@ -22639,7 +23020,295 @@
             "kurz": "Übrige (9)",
             "schluessel": "uebrige:gegenpartei",
             "text": "Übrige (9)",
-            "unter": []
+            "unter": [
+              {
+                "schluessel": "gegenpartei:stadtwerke",
+                "text": "Stadtwerke",
+                "wert": {
+                  "anteil": "26 %",
+                  "anzahl": 2,
+                  "anzahl_text": "2 Buchungen",
+                  "hoehe": 19200,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -19200,
+                      "negativ": true,
+                      "text": "−192,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -19200,
+                          "negativ": true,
+                          "text": "−192,00 €"
+                        },
+                        "text": "Energie"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-01-01:2026-12-31|person=gemeinsam|in=gegenpartei:stadtwerke",
+                    "titel": "Stadtwerke · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:restaurant am markt",
+                "text": "Restaurant Am Markt",
+                "wert": {
+                  "anteil": "24 %",
+                  "anzahl": 2,
+                  "anzahl_text": "2 Buchungen",
+                  "hoehe": 18000,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -18000,
+                      "negativ": true,
+                      "text": "−180,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -18000,
+                          "negativ": true,
+                          "text": "−180,00 €"
+                        },
+                        "text": "Freizeit"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-01-01:2026-12-31|person=gemeinsam|in=gegenpartei:restaurant am markt",
+                    "titel": "Restaurant Am Markt · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:buchhandlung beispiel",
+                "text": "Buchhandlung Beispiel",
+                "wert": {
+                  "anteil": "13 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 9647,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -9647,
+                      "negativ": true,
+                      "text": "−96,47 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -9647,
+                          "negativ": true,
+                          "text": "−96,47 €"
+                        },
+                        "text": "Freizeit"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-01-01:2026-12-31|person=gemeinsam|in=gegenpartei:buchhandlung beispiel",
+                    "titel": "Buchhandlung Beispiel · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:friseur",
+                "text": "Friseur",
+                "wert": {
+                  "anteil": "12 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 8800,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -8800,
+                      "negativ": true,
+                      "text": "−88,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -8800,
+                          "negativ": true,
+                          "text": "−88,00 €"
+                        },
+                        "text": "Persönliches"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-01-01:2026-12-31|person=gemeinsam|in=gegenpartei:friseur",
+                    "titel": "Friseur · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:kinderflohmarkt",
+                "text": "Kinderflohmarkt",
+                "wert": {
+                  "anteil": "8 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 6100,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -6100,
+                      "negativ": true,
+                      "text": "−61,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -6100,
+                          "negativ": true,
+                          "text": "−61,00 €"
+                        },
+                        "text": "Kinder"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-01-01:2026-12-31|person=gemeinsam|in=gegenpartei:kinderflohmarkt",
+                    "titel": "Kinderflohmarkt · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:zeitung digital",
+                "text": "Zeitung digital",
+                "wert": {
+                  "anteil": "6 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 4699,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -4699,
+                      "negativ": true,
+                      "text": "−46,99 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -4699,
+                          "negativ": true,
+                          "text": "−46,99 €"
+                        },
+                        "text": "Abos"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-01-01:2026-12-31|person=gemeinsam|in=gegenpartei:zeitung digital",
+                    "titel": "Zeitung digital · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:bäckerei krume",
+                "text": "Bäckerei Krume",
+                "wert": {
+                  "anteil": "4 %",
+                  "anzahl": 5,
+                  "anzahl_text": "5 Buchungen",
+                  "hoehe": 3070,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -3070,
+                      "negativ": true,
+                      "text": "−30,70 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -3070,
+                          "negativ": true,
+                          "text": "−30,70 €"
+                        },
+                        "text": "Lebensmittel"
+                      },
+                      {
+                        "betrag": {
+                          "cent": -480,
+                          "negativ": true,
+                          "text": "−4,80 €"
+                        },
+                        "text": "davon vorgemerkt (schon enthalten)"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-01-01:2026-12-31|person=gemeinsam|in=gegenpartei:bäckerei krume",
+                    "titel": "Bäckerei Krume · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:fitnessstudio hafenkante",
+                "text": "Fitnessstudio Hafenkante",
+                "wert": {
+                  "anteil": "4 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 2990,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -2990,
+                      "negativ": true,
+                      "text": "−29,90 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -2990,
+                          "negativ": true,
+                          "text": "−29,90 €"
+                        },
+                        "text": "ohne Kategorie"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-01-01:2026-12-31|person=gemeinsam|in=gegenpartei:fitnessstudio hafenkante",
+                    "titel": "Fitnessstudio Hafenkante · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:eisdiele",
+                "text": "Eisdiele",
+                "wert": {
+                  "anteil": "2 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 1180,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -1180,
+                      "negativ": true,
+                      "text": "−11,80 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -1180,
+                          "negativ": true,
+                          "text": "−11,80 €"
+                        },
+                        "text": "Freizeit"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-01-01:2026-12-31|person=gemeinsam|in=gegenpartei:eisdiele",
+                    "titel": "Eisdiele · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              }
+            ]
           }
         ],
         "summe": {
@@ -24128,7 +24797,574 @@
             "kurz": "Übrige (18)",
             "schluessel": "uebrige:gegenpartei",
             "text": "Übrige (18)",
-            "unter": []
+            "unter": [
+              {
+                "schluessel": "gegenpartei:drogerie beispiel",
+                "text": "Drogerie Beispiel",
+                "wert": {
+                  "anteil": "14 %",
+                  "anzahl": 4,
+                  "anzahl_text": "4 Buchungen",
+                  "hoehe": 36815,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -36815,
+                      "negativ": true,
+                      "text": "−368,15 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -36815,
+                          "negativ": true,
+                          "text": "−368,15 €"
+                        },
+                        "text": "Haushalt"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-01-01:2026-12-31|in=gegenpartei:drogerie beispiel",
+                    "titel": "Drogerie Beispiel · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:onlineshop",
+                "text": "Onlineshop",
+                "wert": {
+                  "anteil": "13 %",
+                  "anzahl": 3,
+                  "anzahl_text": "3 Buchungen",
+                  "hoehe": 33822,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -33822,
+                      "negativ": true,
+                      "text": "−338,22 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -33822,
+                          "negativ": true,
+                          "text": "−338,22 €"
+                        },
+                        "text": "Haushalt"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-01-01:2026-12-31|in=gegenpartei:onlineshop",
+                    "titel": "Onlineshop · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:spielwaren beispiel",
+                "text": "Spielwaren Beispiel",
+                "wert": {
+                  "anteil": "12 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 33000,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -33000,
+                      "negativ": true,
+                      "text": "−330,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -33000,
+                          "negativ": true,
+                          "text": "−330,00 €"
+                        },
+                        "text": "Sonstiges"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-01-01:2026-12-31|in=gegenpartei:spielwaren beispiel",
+                    "titel": "Spielwaren Beispiel · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:wochenmarkt",
+                "text": "Wochenmarkt",
+                "wert": {
+                  "anteil": "9 %",
+                  "anzahl": 5,
+                  "anzahl_text": "5 Buchungen",
+                  "hoehe": 24680,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -24680,
+                      "negativ": true,
+                      "text": "−246,80 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -24680,
+                          "negativ": true,
+                          "text": "−246,80 €"
+                        },
+                        "text": "Lebensmittel"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-01-01:2026-12-31|in=gegenpartei:wochenmarkt",
+                    "titel": "Wochenmarkt · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:stadtwerke",
+                "text": "Stadtwerke",
+                "wert": {
+                  "anteil": "7 %",
+                  "anzahl": 2,
+                  "anzahl_text": "2 Buchungen",
+                  "hoehe": 19200,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -19200,
+                      "negativ": true,
+                      "text": "−192,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -19200,
+                          "negativ": true,
+                          "text": "−192,00 €"
+                        },
+                        "text": "Energie"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-01-01:2026-12-31|in=gegenpartei:stadtwerke",
+                    "titel": "Stadtwerke · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:restaurant am markt",
+                "text": "Restaurant Am Markt",
+                "wert": {
+                  "anteil": "7 %",
+                  "anzahl": 2,
+                  "anzahl_text": "2 Buchungen",
+                  "hoehe": 18000,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -18000,
+                      "negativ": true,
+                      "text": "−180,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -18000,
+                          "negativ": true,
+                          "text": "−180,00 €"
+                        },
+                        "text": "Freizeit"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-01-01:2026-12-31|in=gegenpartei:restaurant am markt",
+                    "titel": "Restaurant Am Markt · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:kino und essen",
+                "text": "Kino und Essen",
+                "wert": {
+                  "anteil": "6 %",
+                  "anzahl": 2,
+                  "anzahl_text": "2 Buchungen",
+                  "hoehe": 16600,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -16600,
+                      "negativ": true,
+                      "text": "−166,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -16600,
+                          "negativ": true,
+                          "text": "−166,00 €"
+                        },
+                        "text": "Freizeit"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-01-01:2026-12-31|in=gegenpartei:kino und essen",
+                    "titel": "Kino und Essen · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:sportverein beispiel",
+                "text": "Sportverein Beispiel",
+                "wert": {
+                  "anteil": "6 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 16000,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -16000,
+                      "negativ": true,
+                      "text": "−160,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -16000,
+                          "negativ": true,
+                          "text": "−160,00 €"
+                        },
+                        "text": "Freizeit"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-01-01:2026-12-31|in=gegenpartei:sportverein beispiel",
+                    "titel": "Sportverein Beispiel · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:kinderkleidung beispiel",
+                "text": "Kinderkleidung Beispiel",
+                "wert": {
+                  "anteil": "5 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 12000,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -12000,
+                      "negativ": true,
+                      "text": "−120,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -12000,
+                          "negativ": true,
+                          "text": "−120,00 €"
+                        },
+                        "text": "Kinder"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-01-01:2026-12-31|in=gegenpartei:kinderkleidung beispiel",
+                    "titel": "Kinderkleidung Beispiel · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:schuhhaus beispiel",
+                "text": "Schuhhaus Beispiel",
+                "wert": {
+                  "anteil": "4 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 10000,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -10000,
+                      "negativ": true,
+                      "text": "−100,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -10000,
+                          "negativ": true,
+                          "text": "−100,00 €"
+                        },
+                        "text": "Kinder"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-01-01:2026-12-31|in=gegenpartei:schuhhaus beispiel",
+                    "titel": "Schuhhaus Beispiel · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:buchhandlung beispiel",
+                "text": "Buchhandlung Beispiel",
+                "wert": {
+                  "anteil": "4 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 9647,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -9647,
+                      "negativ": true,
+                      "text": "−96,47 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -9647,
+                          "negativ": true,
+                          "text": "−96,47 €"
+                        },
+                        "text": "Freizeit"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-01-01:2026-12-31|in=gegenpartei:buchhandlung beispiel",
+                    "titel": "Buchhandlung Beispiel · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:friseur",
+                "text": "Friseur",
+                "wert": {
+                  "anteil": "3 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 8800,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -8800,
+                      "negativ": true,
+                      "text": "−88,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -8800,
+                          "negativ": true,
+                          "text": "−88,00 €"
+                        },
+                        "text": "Persönliches"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-01-01:2026-12-31|in=gegenpartei:friseur",
+                    "titel": "Friseur · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:mobilfunk anbieter",
+                "text": "Mobilfunk Anbieter",
+                "wert": {
+                  "anteil": "3 %",
+                  "anzahl": 2,
+                  "anzahl_text": "2 Buchungen",
+                  "hoehe": 8498,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -8498,
+                      "negativ": true,
+                      "text": "−84,98 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -8498,
+                          "negativ": true,
+                          "text": "−84,98 €"
+                        },
+                        "text": "Abos"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-01-01:2026-12-31|in=gegenpartei:mobilfunk anbieter",
+                    "titel": "Mobilfunk Anbieter · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:kinderflohmarkt",
+                "text": "Kinderflohmarkt",
+                "wert": {
+                  "anteil": "2 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 6100,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -6100,
+                      "negativ": true,
+                      "text": "−61,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -6100,
+                          "negativ": true,
+                          "text": "−61,00 €"
+                        },
+                        "text": "Kinder"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-01-01:2026-12-31|in=gegenpartei:kinderflohmarkt",
+                    "titel": "Kinderflohmarkt · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:zeitung digital",
+                "text": "Zeitung digital",
+                "wert": {
+                  "anteil": "2 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 4699,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -4699,
+                      "negativ": true,
+                      "text": "−46,99 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -4699,
+                          "negativ": true,
+                          "text": "−46,99 €"
+                        },
+                        "text": "Abos"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-01-01:2026-12-31|in=gegenpartei:zeitung digital",
+                    "titel": "Zeitung digital · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:bäckerei krume",
+                "text": "Bäckerei Krume",
+                "wert": {
+                  "anteil": "1 %",
+                  "anzahl": 5,
+                  "anzahl_text": "5 Buchungen",
+                  "hoehe": 3070,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -3070,
+                      "negativ": true,
+                      "text": "−30,70 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -3070,
+                          "negativ": true,
+                          "text": "−30,70 €"
+                        },
+                        "text": "Lebensmittel"
+                      },
+                      {
+                        "betrag": {
+                          "cent": -480,
+                          "negativ": true,
+                          "text": "−4,80 €"
+                        },
+                        "text": "davon vorgemerkt (schon enthalten)"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-01-01:2026-12-31|in=gegenpartei:bäckerei krume",
+                    "titel": "Bäckerei Krume · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:fitnessstudio hafenkante",
+                "text": "Fitnessstudio Hafenkante",
+                "wert": {
+                  "anteil": "1 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 2990,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -2990,
+                      "negativ": true,
+                      "text": "−29,90 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -2990,
+                          "negativ": true,
+                          "text": "−29,90 €"
+                        },
+                        "text": "ohne Kategorie"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-01-01:2026-12-31|in=gegenpartei:fitnessstudio hafenkante",
+                    "titel": "Fitnessstudio Hafenkante · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:eisdiele",
+                "text": "Eisdiele",
+                "wert": {
+                  "anteil": "unter 1 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 1180,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -1180,
+                      "negativ": true,
+                      "text": "−11,80 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -1180,
+                          "negativ": true,
+                          "text": "−11,80 €"
+                        },
+                        "text": "Freizeit"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-01-01:2026-12-31|in=gegenpartei:eisdiele",
+                    "titel": "Eisdiele · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              }
+            ]
           }
         ],
         "summe": {
@@ -24689,7 +25925,574 @@
             "kurz": "Übrige (18)",
             "schluessel": "uebrige:gegenpartei",
             "text": "Übrige (18)",
-            "unter": []
+            "unter": [
+              {
+                "schluessel": "gegenpartei:drogerie beispiel",
+                "text": "Drogerie Beispiel",
+                "wert": {
+                  "anteil": "14 %",
+                  "anzahl": 4,
+                  "anzahl_text": "4 Buchungen",
+                  "hoehe": 36815,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -36815,
+                      "negativ": true,
+                      "text": "−368,15 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -36815,
+                          "negativ": true,
+                          "text": "−368,15 €"
+                        },
+                        "text": "Haushalt"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2025-12-01:2026-11-30|in=gegenpartei:drogerie beispiel",
+                    "titel": "Drogerie Beispiel · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:onlineshop",
+                "text": "Onlineshop",
+                "wert": {
+                  "anteil": "13 %",
+                  "anzahl": 3,
+                  "anzahl_text": "3 Buchungen",
+                  "hoehe": 33822,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -33822,
+                      "negativ": true,
+                      "text": "−338,22 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -33822,
+                          "negativ": true,
+                          "text": "−338,22 €"
+                        },
+                        "text": "Haushalt"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2025-12-01:2026-11-30|in=gegenpartei:onlineshop",
+                    "titel": "Onlineshop · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:spielwaren beispiel",
+                "text": "Spielwaren Beispiel",
+                "wert": {
+                  "anteil": "12 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 33000,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -33000,
+                      "negativ": true,
+                      "text": "−330,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -33000,
+                          "negativ": true,
+                          "text": "−330,00 €"
+                        },
+                        "text": "Sonstiges"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2025-12-01:2026-11-30|in=gegenpartei:spielwaren beispiel",
+                    "titel": "Spielwaren Beispiel · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:wochenmarkt",
+                "text": "Wochenmarkt",
+                "wert": {
+                  "anteil": "9 %",
+                  "anzahl": 5,
+                  "anzahl_text": "5 Buchungen",
+                  "hoehe": 24680,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -24680,
+                      "negativ": true,
+                      "text": "−246,80 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -24680,
+                          "negativ": true,
+                          "text": "−246,80 €"
+                        },
+                        "text": "Lebensmittel"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2025-12-01:2026-11-30|in=gegenpartei:wochenmarkt",
+                    "titel": "Wochenmarkt · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:stadtwerke",
+                "text": "Stadtwerke",
+                "wert": {
+                  "anteil": "7 %",
+                  "anzahl": 2,
+                  "anzahl_text": "2 Buchungen",
+                  "hoehe": 19200,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -19200,
+                      "negativ": true,
+                      "text": "−192,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -19200,
+                          "negativ": true,
+                          "text": "−192,00 €"
+                        },
+                        "text": "Energie"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2025-12-01:2026-11-30|in=gegenpartei:stadtwerke",
+                    "titel": "Stadtwerke · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:restaurant am markt",
+                "text": "Restaurant Am Markt",
+                "wert": {
+                  "anteil": "7 %",
+                  "anzahl": 2,
+                  "anzahl_text": "2 Buchungen",
+                  "hoehe": 18000,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -18000,
+                      "negativ": true,
+                      "text": "−180,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -18000,
+                          "negativ": true,
+                          "text": "−180,00 €"
+                        },
+                        "text": "Freizeit"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2025-12-01:2026-11-30|in=gegenpartei:restaurant am markt",
+                    "titel": "Restaurant Am Markt · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:kino und essen",
+                "text": "Kino und Essen",
+                "wert": {
+                  "anteil": "6 %",
+                  "anzahl": 2,
+                  "anzahl_text": "2 Buchungen",
+                  "hoehe": 16600,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -16600,
+                      "negativ": true,
+                      "text": "−166,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -16600,
+                          "negativ": true,
+                          "text": "−166,00 €"
+                        },
+                        "text": "Freizeit"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2025-12-01:2026-11-30|in=gegenpartei:kino und essen",
+                    "titel": "Kino und Essen · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:sportverein beispiel",
+                "text": "Sportverein Beispiel",
+                "wert": {
+                  "anteil": "6 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 16000,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -16000,
+                      "negativ": true,
+                      "text": "−160,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -16000,
+                          "negativ": true,
+                          "text": "−160,00 €"
+                        },
+                        "text": "Freizeit"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2025-12-01:2026-11-30|in=gegenpartei:sportverein beispiel",
+                    "titel": "Sportverein Beispiel · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:kinderkleidung beispiel",
+                "text": "Kinderkleidung Beispiel",
+                "wert": {
+                  "anteil": "5 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 12000,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -12000,
+                      "negativ": true,
+                      "text": "−120,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -12000,
+                          "negativ": true,
+                          "text": "−120,00 €"
+                        },
+                        "text": "Kinder"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2025-12-01:2026-11-30|in=gegenpartei:kinderkleidung beispiel",
+                    "titel": "Kinderkleidung Beispiel · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:schuhhaus beispiel",
+                "text": "Schuhhaus Beispiel",
+                "wert": {
+                  "anteil": "4 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 10000,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -10000,
+                      "negativ": true,
+                      "text": "−100,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -10000,
+                          "negativ": true,
+                          "text": "−100,00 €"
+                        },
+                        "text": "Kinder"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2025-12-01:2026-11-30|in=gegenpartei:schuhhaus beispiel",
+                    "titel": "Schuhhaus Beispiel · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:buchhandlung beispiel",
+                "text": "Buchhandlung Beispiel",
+                "wert": {
+                  "anteil": "4 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 9647,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -9647,
+                      "negativ": true,
+                      "text": "−96,47 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -9647,
+                          "negativ": true,
+                          "text": "−96,47 €"
+                        },
+                        "text": "Freizeit"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2025-12-01:2026-11-30|in=gegenpartei:buchhandlung beispiel",
+                    "titel": "Buchhandlung Beispiel · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:friseur",
+                "text": "Friseur",
+                "wert": {
+                  "anteil": "3 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 8800,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -8800,
+                      "negativ": true,
+                      "text": "−88,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -8800,
+                          "negativ": true,
+                          "text": "−88,00 €"
+                        },
+                        "text": "Persönliches"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2025-12-01:2026-11-30|in=gegenpartei:friseur",
+                    "titel": "Friseur · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:mobilfunk anbieter",
+                "text": "Mobilfunk Anbieter",
+                "wert": {
+                  "anteil": "3 %",
+                  "anzahl": 2,
+                  "anzahl_text": "2 Buchungen",
+                  "hoehe": 8498,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -8498,
+                      "negativ": true,
+                      "text": "−84,98 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -8498,
+                          "negativ": true,
+                          "text": "−84,98 €"
+                        },
+                        "text": "Abos"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2025-12-01:2026-11-30|in=gegenpartei:mobilfunk anbieter",
+                    "titel": "Mobilfunk Anbieter · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:kinderflohmarkt",
+                "text": "Kinderflohmarkt",
+                "wert": {
+                  "anteil": "2 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 6100,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -6100,
+                      "negativ": true,
+                      "text": "−61,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -6100,
+                          "negativ": true,
+                          "text": "−61,00 €"
+                        },
+                        "text": "Kinder"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2025-12-01:2026-11-30|in=gegenpartei:kinderflohmarkt",
+                    "titel": "Kinderflohmarkt · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:zeitung digital",
+                "text": "Zeitung digital",
+                "wert": {
+                  "anteil": "2 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 4699,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -4699,
+                      "negativ": true,
+                      "text": "−46,99 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -4699,
+                          "negativ": true,
+                          "text": "−46,99 €"
+                        },
+                        "text": "Abos"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2025-12-01:2026-11-30|in=gegenpartei:zeitung digital",
+                    "titel": "Zeitung digital · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:bäckerei krume",
+                "text": "Bäckerei Krume",
+                "wert": {
+                  "anteil": "1 %",
+                  "anzahl": 5,
+                  "anzahl_text": "5 Buchungen",
+                  "hoehe": 3070,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -3070,
+                      "negativ": true,
+                      "text": "−30,70 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -3070,
+                          "negativ": true,
+                          "text": "−30,70 €"
+                        },
+                        "text": "Lebensmittel"
+                      },
+                      {
+                        "betrag": {
+                          "cent": -480,
+                          "negativ": true,
+                          "text": "−4,80 €"
+                        },
+                        "text": "davon vorgemerkt (schon enthalten)"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2025-12-01:2026-11-30|in=gegenpartei:bäckerei krume",
+                    "titel": "Bäckerei Krume · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:fitnessstudio hafenkante",
+                "text": "Fitnessstudio Hafenkante",
+                "wert": {
+                  "anteil": "1 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 2990,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -2990,
+                      "negativ": true,
+                      "text": "−29,90 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -2990,
+                          "negativ": true,
+                          "text": "−29,90 €"
+                        },
+                        "text": "ohne Kategorie"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2025-12-01:2026-11-30|in=gegenpartei:fitnessstudio hafenkante",
+                    "titel": "Fitnessstudio Hafenkante · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:eisdiele",
+                "text": "Eisdiele",
+                "wert": {
+                  "anteil": "unter 1 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 1180,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -1180,
+                      "negativ": true,
+                      "text": "−11,80 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -1180,
+                          "negativ": true,
+                          "text": "−11,80 €"
+                        },
+                        "text": "Freizeit"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2025-12-01:2026-11-30|in=gegenpartei:eisdiele",
+                    "titel": "Eisdiele · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              }
+            ]
           }
         ],
         "summe": {
@@ -25250,7 +27053,574 @@
             "kurz": "Übrige (18)",
             "schluessel": "uebrige:gegenpartei",
             "text": "Übrige (18)",
-            "unter": []
+            "unter": [
+              {
+                "schluessel": "gegenpartei:drogerie beispiel",
+                "text": "Drogerie Beispiel",
+                "wert": {
+                  "anteil": "14 %",
+                  "anzahl": 4,
+                  "anzahl_text": "4 Buchungen",
+                  "hoehe": 36815,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -36815,
+                      "negativ": true,
+                      "text": "−368,15 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -36815,
+                          "negativ": true,
+                          "text": "−368,15 €"
+                        },
+                        "text": "Haushalt"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-09-01:2026-11-30|in=gegenpartei:drogerie beispiel",
+                    "titel": "Drogerie Beispiel · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:onlineshop",
+                "text": "Onlineshop",
+                "wert": {
+                  "anteil": "13 %",
+                  "anzahl": 3,
+                  "anzahl_text": "3 Buchungen",
+                  "hoehe": 33822,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -33822,
+                      "negativ": true,
+                      "text": "−338,22 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -33822,
+                          "negativ": true,
+                          "text": "−338,22 €"
+                        },
+                        "text": "Haushalt"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-09-01:2026-11-30|in=gegenpartei:onlineshop",
+                    "titel": "Onlineshop · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:spielwaren beispiel",
+                "text": "Spielwaren Beispiel",
+                "wert": {
+                  "anteil": "12 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 33000,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -33000,
+                      "negativ": true,
+                      "text": "−330,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -33000,
+                          "negativ": true,
+                          "text": "−330,00 €"
+                        },
+                        "text": "Sonstiges"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-09-01:2026-11-30|in=gegenpartei:spielwaren beispiel",
+                    "titel": "Spielwaren Beispiel · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:wochenmarkt",
+                "text": "Wochenmarkt",
+                "wert": {
+                  "anteil": "9 %",
+                  "anzahl": 5,
+                  "anzahl_text": "5 Buchungen",
+                  "hoehe": 24680,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -24680,
+                      "negativ": true,
+                      "text": "−246,80 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -24680,
+                          "negativ": true,
+                          "text": "−246,80 €"
+                        },
+                        "text": "Lebensmittel"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-09-01:2026-11-30|in=gegenpartei:wochenmarkt",
+                    "titel": "Wochenmarkt · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:stadtwerke",
+                "text": "Stadtwerke",
+                "wert": {
+                  "anteil": "7 %",
+                  "anzahl": 2,
+                  "anzahl_text": "2 Buchungen",
+                  "hoehe": 19200,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -19200,
+                      "negativ": true,
+                      "text": "−192,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -19200,
+                          "negativ": true,
+                          "text": "−192,00 €"
+                        },
+                        "text": "Energie"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-09-01:2026-11-30|in=gegenpartei:stadtwerke",
+                    "titel": "Stadtwerke · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:restaurant am markt",
+                "text": "Restaurant Am Markt",
+                "wert": {
+                  "anteil": "7 %",
+                  "anzahl": 2,
+                  "anzahl_text": "2 Buchungen",
+                  "hoehe": 18000,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -18000,
+                      "negativ": true,
+                      "text": "−180,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -18000,
+                          "negativ": true,
+                          "text": "−180,00 €"
+                        },
+                        "text": "Freizeit"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-09-01:2026-11-30|in=gegenpartei:restaurant am markt",
+                    "titel": "Restaurant Am Markt · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:kino und essen",
+                "text": "Kino und Essen",
+                "wert": {
+                  "anteil": "6 %",
+                  "anzahl": 2,
+                  "anzahl_text": "2 Buchungen",
+                  "hoehe": 16600,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -16600,
+                      "negativ": true,
+                      "text": "−166,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -16600,
+                          "negativ": true,
+                          "text": "−166,00 €"
+                        },
+                        "text": "Freizeit"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-09-01:2026-11-30|in=gegenpartei:kino und essen",
+                    "titel": "Kino und Essen · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:sportverein beispiel",
+                "text": "Sportverein Beispiel",
+                "wert": {
+                  "anteil": "6 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 16000,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -16000,
+                      "negativ": true,
+                      "text": "−160,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -16000,
+                          "negativ": true,
+                          "text": "−160,00 €"
+                        },
+                        "text": "Freizeit"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-09-01:2026-11-30|in=gegenpartei:sportverein beispiel",
+                    "titel": "Sportverein Beispiel · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:kinderkleidung beispiel",
+                "text": "Kinderkleidung Beispiel",
+                "wert": {
+                  "anteil": "5 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 12000,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -12000,
+                      "negativ": true,
+                      "text": "−120,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -12000,
+                          "negativ": true,
+                          "text": "−120,00 €"
+                        },
+                        "text": "Kinder"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-09-01:2026-11-30|in=gegenpartei:kinderkleidung beispiel",
+                    "titel": "Kinderkleidung Beispiel · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:schuhhaus beispiel",
+                "text": "Schuhhaus Beispiel",
+                "wert": {
+                  "anteil": "4 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 10000,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -10000,
+                      "negativ": true,
+                      "text": "−100,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -10000,
+                          "negativ": true,
+                          "text": "−100,00 €"
+                        },
+                        "text": "Kinder"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-09-01:2026-11-30|in=gegenpartei:schuhhaus beispiel",
+                    "titel": "Schuhhaus Beispiel · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:buchhandlung beispiel",
+                "text": "Buchhandlung Beispiel",
+                "wert": {
+                  "anteil": "4 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 9647,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -9647,
+                      "negativ": true,
+                      "text": "−96,47 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -9647,
+                          "negativ": true,
+                          "text": "−96,47 €"
+                        },
+                        "text": "Freizeit"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-09-01:2026-11-30|in=gegenpartei:buchhandlung beispiel",
+                    "titel": "Buchhandlung Beispiel · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:friseur",
+                "text": "Friseur",
+                "wert": {
+                  "anteil": "3 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 8800,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -8800,
+                      "negativ": true,
+                      "text": "−88,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -8800,
+                          "negativ": true,
+                          "text": "−88,00 €"
+                        },
+                        "text": "Persönliches"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-09-01:2026-11-30|in=gegenpartei:friseur",
+                    "titel": "Friseur · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:mobilfunk anbieter",
+                "text": "Mobilfunk Anbieter",
+                "wert": {
+                  "anteil": "3 %",
+                  "anzahl": 2,
+                  "anzahl_text": "2 Buchungen",
+                  "hoehe": 8498,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -8498,
+                      "negativ": true,
+                      "text": "−84,98 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -8498,
+                          "negativ": true,
+                          "text": "−84,98 €"
+                        },
+                        "text": "Abos"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-09-01:2026-11-30|in=gegenpartei:mobilfunk anbieter",
+                    "titel": "Mobilfunk Anbieter · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:kinderflohmarkt",
+                "text": "Kinderflohmarkt",
+                "wert": {
+                  "anteil": "2 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 6100,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -6100,
+                      "negativ": true,
+                      "text": "−61,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -6100,
+                          "negativ": true,
+                          "text": "−61,00 €"
+                        },
+                        "text": "Kinder"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-09-01:2026-11-30|in=gegenpartei:kinderflohmarkt",
+                    "titel": "Kinderflohmarkt · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:zeitung digital",
+                "text": "Zeitung digital",
+                "wert": {
+                  "anteil": "2 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 4699,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -4699,
+                      "negativ": true,
+                      "text": "−46,99 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -4699,
+                          "negativ": true,
+                          "text": "−46,99 €"
+                        },
+                        "text": "Abos"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-09-01:2026-11-30|in=gegenpartei:zeitung digital",
+                    "titel": "Zeitung digital · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:bäckerei krume",
+                "text": "Bäckerei Krume",
+                "wert": {
+                  "anteil": "1 %",
+                  "anzahl": 5,
+                  "anzahl_text": "5 Buchungen",
+                  "hoehe": 3070,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -3070,
+                      "negativ": true,
+                      "text": "−30,70 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -3070,
+                          "negativ": true,
+                          "text": "−30,70 €"
+                        },
+                        "text": "Lebensmittel"
+                      },
+                      {
+                        "betrag": {
+                          "cent": -480,
+                          "negativ": true,
+                          "text": "−4,80 €"
+                        },
+                        "text": "davon vorgemerkt (schon enthalten)"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-09-01:2026-11-30|in=gegenpartei:bäckerei krume",
+                    "titel": "Bäckerei Krume · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:fitnessstudio hafenkante",
+                "text": "Fitnessstudio Hafenkante",
+                "wert": {
+                  "anteil": "1 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 2990,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -2990,
+                      "negativ": true,
+                      "text": "−29,90 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -2990,
+                          "negativ": true,
+                          "text": "−29,90 €"
+                        },
+                        "text": "ohne Kategorie"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-09-01:2026-11-30|in=gegenpartei:fitnessstudio hafenkante",
+                    "titel": "Fitnessstudio Hafenkante · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:eisdiele",
+                "text": "Eisdiele",
+                "wert": {
+                  "anteil": "unter 1 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 1180,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -1180,
+                      "negativ": true,
+                      "text": "−11,80 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -1180,
+                          "negativ": true,
+                          "text": "−11,80 €"
+                        },
+                        "text": "Freizeit"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-09-01:2026-11-30|in=gegenpartei:eisdiele",
+                    "titel": "Eisdiele · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              }
+            ]
           }
         ],
         "summe": {
@@ -25811,7 +28181,574 @@
             "kurz": "Übrige (18)",
             "schluessel": "uebrige:gegenpartei",
             "text": "Übrige (18)",
-            "unter": []
+            "unter": [
+              {
+                "schluessel": "gegenpartei:drogerie beispiel",
+                "text": "Drogerie Beispiel",
+                "wert": {
+                  "anteil": "14 %",
+                  "anzahl": 4,
+                  "anzahl_text": "4 Buchungen",
+                  "hoehe": 36815,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -36815,
+                      "negativ": true,
+                      "text": "−368,15 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -36815,
+                          "negativ": true,
+                          "text": "−368,15 €"
+                        },
+                        "text": "Haushalt"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-06-01:2026-11-30|in=gegenpartei:drogerie beispiel",
+                    "titel": "Drogerie Beispiel · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:onlineshop",
+                "text": "Onlineshop",
+                "wert": {
+                  "anteil": "13 %",
+                  "anzahl": 3,
+                  "anzahl_text": "3 Buchungen",
+                  "hoehe": 33822,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -33822,
+                      "negativ": true,
+                      "text": "−338,22 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -33822,
+                          "negativ": true,
+                          "text": "−338,22 €"
+                        },
+                        "text": "Haushalt"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-06-01:2026-11-30|in=gegenpartei:onlineshop",
+                    "titel": "Onlineshop · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:spielwaren beispiel",
+                "text": "Spielwaren Beispiel",
+                "wert": {
+                  "anteil": "12 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 33000,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -33000,
+                      "negativ": true,
+                      "text": "−330,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -33000,
+                          "negativ": true,
+                          "text": "−330,00 €"
+                        },
+                        "text": "Sonstiges"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-06-01:2026-11-30|in=gegenpartei:spielwaren beispiel",
+                    "titel": "Spielwaren Beispiel · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:wochenmarkt",
+                "text": "Wochenmarkt",
+                "wert": {
+                  "anteil": "9 %",
+                  "anzahl": 5,
+                  "anzahl_text": "5 Buchungen",
+                  "hoehe": 24680,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -24680,
+                      "negativ": true,
+                      "text": "−246,80 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -24680,
+                          "negativ": true,
+                          "text": "−246,80 €"
+                        },
+                        "text": "Lebensmittel"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-06-01:2026-11-30|in=gegenpartei:wochenmarkt",
+                    "titel": "Wochenmarkt · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:stadtwerke",
+                "text": "Stadtwerke",
+                "wert": {
+                  "anteil": "7 %",
+                  "anzahl": 2,
+                  "anzahl_text": "2 Buchungen",
+                  "hoehe": 19200,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -19200,
+                      "negativ": true,
+                      "text": "−192,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -19200,
+                          "negativ": true,
+                          "text": "−192,00 €"
+                        },
+                        "text": "Energie"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-06-01:2026-11-30|in=gegenpartei:stadtwerke",
+                    "titel": "Stadtwerke · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:restaurant am markt",
+                "text": "Restaurant Am Markt",
+                "wert": {
+                  "anteil": "7 %",
+                  "anzahl": 2,
+                  "anzahl_text": "2 Buchungen",
+                  "hoehe": 18000,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -18000,
+                      "negativ": true,
+                      "text": "−180,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -18000,
+                          "negativ": true,
+                          "text": "−180,00 €"
+                        },
+                        "text": "Freizeit"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-06-01:2026-11-30|in=gegenpartei:restaurant am markt",
+                    "titel": "Restaurant Am Markt · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:kino und essen",
+                "text": "Kino und Essen",
+                "wert": {
+                  "anteil": "6 %",
+                  "anzahl": 2,
+                  "anzahl_text": "2 Buchungen",
+                  "hoehe": 16600,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -16600,
+                      "negativ": true,
+                      "text": "−166,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -16600,
+                          "negativ": true,
+                          "text": "−166,00 €"
+                        },
+                        "text": "Freizeit"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-06-01:2026-11-30|in=gegenpartei:kino und essen",
+                    "titel": "Kino und Essen · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:sportverein beispiel",
+                "text": "Sportverein Beispiel",
+                "wert": {
+                  "anteil": "6 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 16000,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -16000,
+                      "negativ": true,
+                      "text": "−160,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -16000,
+                          "negativ": true,
+                          "text": "−160,00 €"
+                        },
+                        "text": "Freizeit"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-06-01:2026-11-30|in=gegenpartei:sportverein beispiel",
+                    "titel": "Sportverein Beispiel · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:kinderkleidung beispiel",
+                "text": "Kinderkleidung Beispiel",
+                "wert": {
+                  "anteil": "5 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 12000,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -12000,
+                      "negativ": true,
+                      "text": "−120,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -12000,
+                          "negativ": true,
+                          "text": "−120,00 €"
+                        },
+                        "text": "Kinder"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-06-01:2026-11-30|in=gegenpartei:kinderkleidung beispiel",
+                    "titel": "Kinderkleidung Beispiel · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:schuhhaus beispiel",
+                "text": "Schuhhaus Beispiel",
+                "wert": {
+                  "anteil": "4 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 10000,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -10000,
+                      "negativ": true,
+                      "text": "−100,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -10000,
+                          "negativ": true,
+                          "text": "−100,00 €"
+                        },
+                        "text": "Kinder"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-06-01:2026-11-30|in=gegenpartei:schuhhaus beispiel",
+                    "titel": "Schuhhaus Beispiel · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:buchhandlung beispiel",
+                "text": "Buchhandlung Beispiel",
+                "wert": {
+                  "anteil": "4 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 9647,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -9647,
+                      "negativ": true,
+                      "text": "−96,47 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -9647,
+                          "negativ": true,
+                          "text": "−96,47 €"
+                        },
+                        "text": "Freizeit"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-06-01:2026-11-30|in=gegenpartei:buchhandlung beispiel",
+                    "titel": "Buchhandlung Beispiel · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:friseur",
+                "text": "Friseur",
+                "wert": {
+                  "anteil": "3 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 8800,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -8800,
+                      "negativ": true,
+                      "text": "−88,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -8800,
+                          "negativ": true,
+                          "text": "−88,00 €"
+                        },
+                        "text": "Persönliches"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-06-01:2026-11-30|in=gegenpartei:friseur",
+                    "titel": "Friseur · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:mobilfunk anbieter",
+                "text": "Mobilfunk Anbieter",
+                "wert": {
+                  "anteil": "3 %",
+                  "anzahl": 2,
+                  "anzahl_text": "2 Buchungen",
+                  "hoehe": 8498,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -8498,
+                      "negativ": true,
+                      "text": "−84,98 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -8498,
+                          "negativ": true,
+                          "text": "−84,98 €"
+                        },
+                        "text": "Abos"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-06-01:2026-11-30|in=gegenpartei:mobilfunk anbieter",
+                    "titel": "Mobilfunk Anbieter · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:kinderflohmarkt",
+                "text": "Kinderflohmarkt",
+                "wert": {
+                  "anteil": "2 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 6100,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -6100,
+                      "negativ": true,
+                      "text": "−61,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -6100,
+                          "negativ": true,
+                          "text": "−61,00 €"
+                        },
+                        "text": "Kinder"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-06-01:2026-11-30|in=gegenpartei:kinderflohmarkt",
+                    "titel": "Kinderflohmarkt · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:zeitung digital",
+                "text": "Zeitung digital",
+                "wert": {
+                  "anteil": "2 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 4699,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -4699,
+                      "negativ": true,
+                      "text": "−46,99 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -4699,
+                          "negativ": true,
+                          "text": "−46,99 €"
+                        },
+                        "text": "Abos"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-06-01:2026-11-30|in=gegenpartei:zeitung digital",
+                    "titel": "Zeitung digital · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:bäckerei krume",
+                "text": "Bäckerei Krume",
+                "wert": {
+                  "anteil": "1 %",
+                  "anzahl": 5,
+                  "anzahl_text": "5 Buchungen",
+                  "hoehe": 3070,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -3070,
+                      "negativ": true,
+                      "text": "−30,70 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -3070,
+                          "negativ": true,
+                          "text": "−30,70 €"
+                        },
+                        "text": "Lebensmittel"
+                      },
+                      {
+                        "betrag": {
+                          "cent": -480,
+                          "negativ": true,
+                          "text": "−4,80 €"
+                        },
+                        "text": "davon vorgemerkt (schon enthalten)"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-06-01:2026-11-30|in=gegenpartei:bäckerei krume",
+                    "titel": "Bäckerei Krume · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:fitnessstudio hafenkante",
+                "text": "Fitnessstudio Hafenkante",
+                "wert": {
+                  "anteil": "1 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 2990,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -2990,
+                      "negativ": true,
+                      "text": "−29,90 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -2990,
+                          "negativ": true,
+                          "text": "−29,90 €"
+                        },
+                        "text": "ohne Kategorie"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-06-01:2026-11-30|in=gegenpartei:fitnessstudio hafenkante",
+                    "titel": "Fitnessstudio Hafenkante · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "gegenpartei:eisdiele",
+                "text": "Eisdiele",
+                "wert": {
+                  "anteil": "unter 1 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 1180,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -1180,
+                      "negativ": true,
+                      "text": "−11,80 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -1180,
+                          "negativ": true,
+                          "text": "−11,80 €"
+                        },
+                        "text": "Freizeit"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-06-01:2026-11-30|in=gegenpartei:eisdiele",
+                    "titel": "Eisdiele · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              }
+            ]
           }
         ],
         "summe": {
@@ -26343,7 +29280,398 @@
             "kurz": "Übrige (13)",
             "schluessel": "uebrige:gegenpartei",
             "text": "Übrige (13)",
-            "unter": []
+            "unter": [
+              {
+                "schluessel": "gegenpartei:sportverein beispiel",
+                "text": "Sportverein Beispiel",
+                "wert": {
+                  "anteil": "15 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 16000,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -16000,
+                      "negativ": true,
+                      "text": "−160,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -16000,
+                          "negativ": true,
+                          "text": "−160,00 €"
+                        },
+                        "text": "Freizeit"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-10-01:2026-10-31|in=gegenpartei:sportverein beispiel",
+                    "titel": "Sportverein Beispiel · Ausgaben"
+                  },
+                  "vorlaeufig": false
+                }
+              },
+              {
+                "schluessel": "gegenpartei:kino und essen",
+                "text": "Kino und Essen",
+                "wert": {
+                  "anteil": "11 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 12000,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -12000,
+                      "negativ": true,
+                      "text": "−120,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -12000,
+                          "negativ": true,
+                          "text": "−120,00 €"
+                        },
+                        "text": "Freizeit"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-10-01:2026-10-31|in=gegenpartei:kino und essen",
+                    "titel": "Kino und Essen · Ausgaben"
+                  },
+                  "vorlaeufig": false
+                }
+              },
+              {
+                "schluessel": "gegenpartei:onlineshop",
+                "text": "Onlineshop",
+                "wert": {
+                  "anteil": "11 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 12000,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -12000,
+                      "negativ": true,
+                      "text": "−120,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -12000,
+                          "negativ": true,
+                          "text": "−120,00 €"
+                        },
+                        "text": "Haushalt"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-10-01:2026-10-31|in=gegenpartei:onlineshop",
+                    "titel": "Onlineshop · Ausgaben"
+                  },
+                  "vorlaeufig": false
+                }
+              },
+              {
+                "schluessel": "gegenpartei:schuhhaus beispiel",
+                "text": "Schuhhaus Beispiel",
+                "wert": {
+                  "anteil": "9 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 10000,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -10000,
+                      "negativ": true,
+                      "text": "−100,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -10000,
+                          "negativ": true,
+                          "text": "−100,00 €"
+                        },
+                        "text": "Kinder"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-10-01:2026-10-31|in=gegenpartei:schuhhaus beispiel",
+                    "titel": "Schuhhaus Beispiel · Ausgaben"
+                  },
+                  "vorlaeufig": false
+                }
+              },
+              {
+                "schluessel": "gegenpartei:wochenmarkt",
+                "text": "Wochenmarkt",
+                "wert": {
+                  "anteil": "9 %",
+                  "anzahl": 2,
+                  "anzahl_text": "2 Buchungen",
+                  "hoehe": 9790,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -9790,
+                      "negativ": true,
+                      "text": "−97,90 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -9790,
+                          "negativ": true,
+                          "text": "−97,90 €"
+                        },
+                        "text": "Lebensmittel"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-10-01:2026-10-31|in=gegenpartei:wochenmarkt",
+                    "titel": "Wochenmarkt · Ausgaben"
+                  },
+                  "vorlaeufig": false
+                }
+              },
+              {
+                "schluessel": "gegenpartei:buchhandlung beispiel",
+                "text": "Buchhandlung Beispiel",
+                "wert": {
+                  "anteil": "9 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 9647,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -9647,
+                      "negativ": true,
+                      "text": "−96,47 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -9647,
+                          "negativ": true,
+                          "text": "−96,47 €"
+                        },
+                        "text": "Freizeit"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-10-01:2026-10-31|in=gegenpartei:buchhandlung beispiel",
+                    "titel": "Buchhandlung Beispiel · Ausgaben"
+                  },
+                  "vorlaeufig": false
+                }
+              },
+              {
+                "schluessel": "gegenpartei:stadtwerke",
+                "text": "Stadtwerke",
+                "wert": {
+                  "anteil": "9 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 9600,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -9600,
+                      "negativ": true,
+                      "text": "−96,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -9600,
+                          "negativ": true,
+                          "text": "−96,00 €"
+                        },
+                        "text": "Energie"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-10-01:2026-10-31|in=gegenpartei:stadtwerke",
+                    "titel": "Stadtwerke · Ausgaben"
+                  },
+                  "vorlaeufig": false
+                }
+              },
+              {
+                "schluessel": "gegenpartei:friseur",
+                "text": "Friseur",
+                "wert": {
+                  "anteil": "8 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 8800,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -8800,
+                      "negativ": true,
+                      "text": "−88,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -8800,
+                          "negativ": true,
+                          "text": "−88,00 €"
+                        },
+                        "text": "Persönliches"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-10-01:2026-10-31|in=gegenpartei:friseur",
+                    "titel": "Friseur · Ausgaben"
+                  },
+                  "vorlaeufig": false
+                }
+              },
+              {
+                "schluessel": "gegenpartei:restaurant am markt",
+                "text": "Restaurant Am Markt",
+                "wert": {
+                  "anteil": "7 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 8000,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -8000,
+                      "negativ": true,
+                      "text": "−80,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -8000,
+                          "negativ": true,
+                          "text": "−80,00 €"
+                        },
+                        "text": "Freizeit"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-10-01:2026-10-31|in=gegenpartei:restaurant am markt",
+                    "titel": "Restaurant Am Markt · Ausgaben"
+                  },
+                  "vorlaeufig": false
+                }
+              },
+              {
+                "schluessel": "gegenpartei:zeitung digital",
+                "text": "Zeitung digital",
+                "wert": {
+                  "anteil": "4 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 4699,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -4699,
+                      "negativ": true,
+                      "text": "−46,99 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -4699,
+                          "negativ": true,
+                          "text": "−46,99 €"
+                        },
+                        "text": "Abos"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-10-01:2026-10-31|in=gegenpartei:zeitung digital",
+                    "titel": "Zeitung digital · Ausgaben"
+                  },
+                  "vorlaeufig": false
+                }
+              },
+              {
+                "schluessel": "gegenpartei:mobilfunk anbieter",
+                "text": "Mobilfunk Anbieter",
+                "wert": {
+                  "anteil": "4 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 3999,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -3999,
+                      "negativ": true,
+                      "text": "−39,99 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -3999,
+                          "negativ": true,
+                          "text": "−39,99 €"
+                        },
+                        "text": "Abos"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-10-01:2026-10-31|in=gegenpartei:mobilfunk anbieter",
+                    "titel": "Mobilfunk Anbieter · Ausgaben"
+                  },
+                  "vorlaeufig": false
+                }
+              },
+              {
+                "schluessel": "gegenpartei:bäckerei krume",
+                "text": "Bäckerei Krume",
+                "wert": {
+                  "anteil": "1 %",
+                  "anzahl": 2,
+                  "anzahl_text": "2 Buchungen",
+                  "hoehe": 1360,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -1360,
+                      "negativ": true,
+                      "text": "−13,60 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -1360,
+                          "negativ": true,
+                          "text": "−13,60 €"
+                        },
+                        "text": "Lebensmittel"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-10-01:2026-10-31|in=gegenpartei:bäckerei krume",
+                    "titel": "Bäckerei Krume · Ausgaben"
+                  },
+                  "vorlaeufig": false
+                }
+              },
+              {
+                "schluessel": "gegenpartei:eisdiele",
+                "text": "Eisdiele",
+                "wert": {
+                  "anteil": "1 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 1180,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -1180,
+                      "negativ": true,
+                      "text": "−11,80 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -1180,
+                          "negativ": true,
+                          "text": "−11,80 €"
+                        },
+                        "text": "Freizeit"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-10-01:2026-10-31|in=gegenpartei:eisdiele",
+                    "titel": "Eisdiele · Ausgaben"
+                  },
+                  "vorlaeufig": false
+                }
+              }
+            ]
           }
         ],
         "summe": {
@@ -27370,7 +30698,132 @@
             "kurz": "Übrige (4)",
             "schluessel": "uebrige:kategorie",
             "text": "Übrige (4)",
-            "unter": []
+            "unter": [
+              {
+                "schluessel": "kategorie:11",
+                "text": "Versicherungen",
+                "wert": {
+                  "anteil": "39 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 18640,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -18640,
+                      "negativ": true,
+                      "text": "−186,40 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -18640,
+                          "negativ": true,
+                          "text": "−186,40 €"
+                        },
+                        "text": "Versicherungen (ohne Unterkategorie)"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-11-01:2026-11-30|kategorie=11",
+                    "titel": "Versicherungen · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "kategorie:16",
+                "text": "Freizeit",
+                "wert": {
+                  "anteil": "31 %",
+                  "anzahl": 2,
+                  "anzahl_text": "2 Buchungen",
+                  "hoehe": 14600,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -14600,
+                      "negativ": true,
+                      "text": "−146,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -14600,
+                          "negativ": true,
+                          "text": "−146,00 €"
+                        },
+                        "text": "Freizeit (ohne Unterkategorie)"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-11-01:2026-11-30|kategorie=16",
+                    "titel": "Freizeit · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "kategorie:7",
+                "text": "Energie",
+                "wert": {
+                  "anteil": "20 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 9600,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -9600,
+                      "negativ": true,
+                      "text": "−96,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -9600,
+                          "negativ": true,
+                          "text": "−96,00 €"
+                        },
+                        "text": "Energie › Strom"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-11-01:2026-11-30|kategorie=7",
+                    "titel": "Energie · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "kategorie:13",
+                "text": "Abos",
+                "wert": {
+                  "anteil": "10 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 4499,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -4499,
+                      "negativ": true,
+                      "text": "−44,99 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -4499,
+                          "negativ": true,
+                          "text": "−44,99 €"
+                        },
+                        "text": "Abos › Telefon"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-11-01:2026-11-30|kategorie=13",
+                    "titel": "Abos · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              }
+            ]
           },
           {
             "farbe": 8,
@@ -30677,7 +34130,70 @@
             "kurz": "Übrige (2)",
             "schluessel": "uebrige:kategorie",
             "text": "Übrige (2)",
-            "unter": []
+            "unter": [
+              {
+                "schluessel": "kategorie:14",
+                "text": "Kinder",
+                "wert": {
+                  "anteil": "56 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 6100,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -6100,
+                      "negativ": true,
+                      "text": "−61,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -6100,
+                          "negativ": true,
+                          "text": "−61,00 €"
+                        },
+                        "text": "Kinder (ohne Unterkategorie)"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-01-01:2026-12-31|kategorie=14|person=gemeinsam",
+                    "titel": "Kinder · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "kategorie:13",
+                "text": "Abos",
+                "wert": {
+                  "anteil": "44 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 4699,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -4699,
+                      "negativ": true,
+                      "text": "−46,99 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -4699,
+                          "negativ": true,
+                          "text": "−46,99 €"
+                        },
+                        "text": "Abos (ohne Unterkategorie)"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-01-01:2026-12-31|kategorie=13|person=gemeinsam",
+                    "titel": "Abos · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              }
+            ]
           },
           {
             "farbe": 8,
@@ -32574,7 +36090,171 @@
             "kurz": "Übrige (5)",
             "schluessel": "uebrige:kategorie",
             "text": "Übrige (5)",
-            "unter": []
+            "unter": [
+              {
+                "schluessel": "kategorie:11",
+                "text": "Versicherungen",
+                "wert": {
+                  "anteil": "33 %",
+                  "anzahl": 2,
+                  "anzahl_text": "2 Buchungen",
+                  "hoehe": 37280,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -37280,
+                      "negativ": true,
+                      "text": "−372,80 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -37280,
+                          "negativ": true,
+                          "text": "−372,80 €"
+                        },
+                        "text": "Versicherungen (ohne Unterkategorie)"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-01-01:2026-12-31|kategorie=11",
+                    "titel": "Versicherungen · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "kategorie:19",
+                "text": "Sonstiges",
+                "wert": {
+                  "anteil": "30 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 33000,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -33000,
+                      "negativ": true,
+                      "text": "−330,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -33000,
+                          "negativ": true,
+                          "text": "−330,00 €"
+                        },
+                        "text": "Sonstiges › Geschenke"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-01-01:2026-12-31|kategorie=19",
+                    "titel": "Sonstiges · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "kategorie:7",
+                "text": "Energie",
+                "wert": {
+                  "anteil": "17 %",
+                  "anzahl": 2,
+                  "anzahl_text": "2 Buchungen",
+                  "hoehe": 19200,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -19200,
+                      "negativ": true,
+                      "text": "−192,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -19200,
+                          "negativ": true,
+                          "text": "−192,00 €"
+                        },
+                        "text": "Energie › Strom"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-01-01:2026-12-31|kategorie=7",
+                    "titel": "Energie · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "kategorie:13",
+                "text": "Abos",
+                "wert": {
+                  "anteil": "12 %",
+                  "anzahl": 3,
+                  "anzahl_text": "3 Buchungen",
+                  "hoehe": 13197,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -13197,
+                      "negativ": true,
+                      "text": "−131,97 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -4699,
+                          "negativ": true,
+                          "text": "−46,99 €"
+                        },
+                        "text": "Abos (ohne Unterkategorie)"
+                      },
+                      {
+                        "betrag": {
+                          "cent": -8498,
+                          "negativ": true,
+                          "text": "−84,98 €"
+                        },
+                        "text": "Abos › Telefon"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-01-01:2026-12-31|kategorie=13",
+                    "titel": "Abos · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "kategorie:17",
+                "text": "Persönliches",
+                "wert": {
+                  "anteil": "8 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 8800,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -8800,
+                      "negativ": true,
+                      "text": "−88,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -8800,
+                          "negativ": true,
+                          "text": "−88,00 €"
+                        },
+                        "text": "Persönliches (ohne Unterkategorie)"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-01-01:2026-12-31|kategorie=17",
+                    "titel": "Persönliches · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              }
+            ]
           },
           {
             "farbe": 8,
@@ -33561,7 +37241,171 @@
             "kurz": "Übrige (5)",
             "schluessel": "uebrige:kategorie",
             "text": "Übrige (5)",
-            "unter": []
+            "unter": [
+              {
+                "schluessel": "kategorie:11",
+                "text": "Versicherungen",
+                "wert": {
+                  "anteil": "33 %",
+                  "anzahl": 2,
+                  "anzahl_text": "2 Buchungen",
+                  "hoehe": 37280,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -37280,
+                      "negativ": true,
+                      "text": "−372,80 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -37280,
+                          "negativ": true,
+                          "text": "−372,80 €"
+                        },
+                        "text": "Versicherungen (ohne Unterkategorie)"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2025-12-01:2026-11-30|kategorie=11",
+                    "titel": "Versicherungen · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "kategorie:19",
+                "text": "Sonstiges",
+                "wert": {
+                  "anteil": "30 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 33000,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -33000,
+                      "negativ": true,
+                      "text": "−330,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -33000,
+                          "negativ": true,
+                          "text": "−330,00 €"
+                        },
+                        "text": "Sonstiges › Geschenke"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2025-12-01:2026-11-30|kategorie=19",
+                    "titel": "Sonstiges · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "kategorie:7",
+                "text": "Energie",
+                "wert": {
+                  "anteil": "17 %",
+                  "anzahl": 2,
+                  "anzahl_text": "2 Buchungen",
+                  "hoehe": 19200,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -19200,
+                      "negativ": true,
+                      "text": "−192,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -19200,
+                          "negativ": true,
+                          "text": "−192,00 €"
+                        },
+                        "text": "Energie › Strom"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2025-12-01:2026-11-30|kategorie=7",
+                    "titel": "Energie · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "kategorie:13",
+                "text": "Abos",
+                "wert": {
+                  "anteil": "12 %",
+                  "anzahl": 3,
+                  "anzahl_text": "3 Buchungen",
+                  "hoehe": 13197,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -13197,
+                      "negativ": true,
+                      "text": "−131,97 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -4699,
+                          "negativ": true,
+                          "text": "−46,99 €"
+                        },
+                        "text": "Abos (ohne Unterkategorie)"
+                      },
+                      {
+                        "betrag": {
+                          "cent": -8498,
+                          "negativ": true,
+                          "text": "−84,98 €"
+                        },
+                        "text": "Abos › Telefon"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2025-12-01:2026-11-30|kategorie=13",
+                    "titel": "Abos · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "kategorie:17",
+                "text": "Persönliches",
+                "wert": {
+                  "anteil": "8 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 8800,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -8800,
+                      "negativ": true,
+                      "text": "−88,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -8800,
+                          "negativ": true,
+                          "text": "−88,00 €"
+                        },
+                        "text": "Persönliches (ohne Unterkategorie)"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2025-12-01:2026-11-30|kategorie=17",
+                    "titel": "Persönliches · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              }
+            ]
           },
           {
             "farbe": 8,
@@ -34548,7 +38392,171 @@
             "kurz": "Übrige (5)",
             "schluessel": "uebrige:kategorie",
             "text": "Übrige (5)",
-            "unter": []
+            "unter": [
+              {
+                "schluessel": "kategorie:11",
+                "text": "Versicherungen",
+                "wert": {
+                  "anteil": "33 %",
+                  "anzahl": 2,
+                  "anzahl_text": "2 Buchungen",
+                  "hoehe": 37280,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -37280,
+                      "negativ": true,
+                      "text": "−372,80 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -37280,
+                          "negativ": true,
+                          "text": "−372,80 €"
+                        },
+                        "text": "Versicherungen (ohne Unterkategorie)"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-09-01:2026-11-30|kategorie=11",
+                    "titel": "Versicherungen · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "kategorie:19",
+                "text": "Sonstiges",
+                "wert": {
+                  "anteil": "30 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 33000,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -33000,
+                      "negativ": true,
+                      "text": "−330,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -33000,
+                          "negativ": true,
+                          "text": "−330,00 €"
+                        },
+                        "text": "Sonstiges › Geschenke"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-09-01:2026-11-30|kategorie=19",
+                    "titel": "Sonstiges · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "kategorie:7",
+                "text": "Energie",
+                "wert": {
+                  "anteil": "17 %",
+                  "anzahl": 2,
+                  "anzahl_text": "2 Buchungen",
+                  "hoehe": 19200,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -19200,
+                      "negativ": true,
+                      "text": "−192,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -19200,
+                          "negativ": true,
+                          "text": "−192,00 €"
+                        },
+                        "text": "Energie › Strom"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-09-01:2026-11-30|kategorie=7",
+                    "titel": "Energie · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "kategorie:13",
+                "text": "Abos",
+                "wert": {
+                  "anteil": "12 %",
+                  "anzahl": 3,
+                  "anzahl_text": "3 Buchungen",
+                  "hoehe": 13197,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -13197,
+                      "negativ": true,
+                      "text": "−131,97 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -4699,
+                          "negativ": true,
+                          "text": "−46,99 €"
+                        },
+                        "text": "Abos (ohne Unterkategorie)"
+                      },
+                      {
+                        "betrag": {
+                          "cent": -8498,
+                          "negativ": true,
+                          "text": "−84,98 €"
+                        },
+                        "text": "Abos › Telefon"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-09-01:2026-11-30|kategorie=13",
+                    "titel": "Abos · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "kategorie:17",
+                "text": "Persönliches",
+                "wert": {
+                  "anteil": "8 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 8800,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -8800,
+                      "negativ": true,
+                      "text": "−88,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -8800,
+                          "negativ": true,
+                          "text": "−88,00 €"
+                        },
+                        "text": "Persönliches (ohne Unterkategorie)"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-09-01:2026-11-30|kategorie=17",
+                    "titel": "Persönliches · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              }
+            ]
           },
           {
             "farbe": 8,
@@ -35535,7 +39543,171 @@
             "kurz": "Übrige (5)",
             "schluessel": "uebrige:kategorie",
             "text": "Übrige (5)",
-            "unter": []
+            "unter": [
+              {
+                "schluessel": "kategorie:11",
+                "text": "Versicherungen",
+                "wert": {
+                  "anteil": "33 %",
+                  "anzahl": 2,
+                  "anzahl_text": "2 Buchungen",
+                  "hoehe": 37280,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -37280,
+                      "negativ": true,
+                      "text": "−372,80 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -37280,
+                          "negativ": true,
+                          "text": "−372,80 €"
+                        },
+                        "text": "Versicherungen (ohne Unterkategorie)"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-06-01:2026-11-30|kategorie=11",
+                    "titel": "Versicherungen · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "kategorie:19",
+                "text": "Sonstiges",
+                "wert": {
+                  "anteil": "30 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 33000,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -33000,
+                      "negativ": true,
+                      "text": "−330,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -33000,
+                          "negativ": true,
+                          "text": "−330,00 €"
+                        },
+                        "text": "Sonstiges › Geschenke"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-06-01:2026-11-30|kategorie=19",
+                    "titel": "Sonstiges · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "kategorie:7",
+                "text": "Energie",
+                "wert": {
+                  "anteil": "17 %",
+                  "anzahl": 2,
+                  "anzahl_text": "2 Buchungen",
+                  "hoehe": 19200,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -19200,
+                      "negativ": true,
+                      "text": "−192,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -19200,
+                          "negativ": true,
+                          "text": "−192,00 €"
+                        },
+                        "text": "Energie › Strom"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-06-01:2026-11-30|kategorie=7",
+                    "titel": "Energie · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "kategorie:13",
+                "text": "Abos",
+                "wert": {
+                  "anteil": "12 %",
+                  "anzahl": 3,
+                  "anzahl_text": "3 Buchungen",
+                  "hoehe": 13197,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -13197,
+                      "negativ": true,
+                      "text": "−131,97 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -4699,
+                          "negativ": true,
+                          "text": "−46,99 €"
+                        },
+                        "text": "Abos (ohne Unterkategorie)"
+                      },
+                      {
+                        "betrag": {
+                          "cent": -8498,
+                          "negativ": true,
+                          "text": "−84,98 €"
+                        },
+                        "text": "Abos › Telefon"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-06-01:2026-11-30|kategorie=13",
+                    "titel": "Abos · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              },
+              {
+                "schluessel": "kategorie:17",
+                "text": "Persönliches",
+                "wert": {
+                  "anteil": "8 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 8800,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -8800,
+                      "negativ": true,
+                      "text": "−88,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -8800,
+                          "negativ": true,
+                          "text": "−88,00 €"
+                        },
+                        "text": "Persönliches (ohne Unterkategorie)"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-06-01:2026-11-30|kategorie=17",
+                    "titel": "Persönliches · Ausgaben",
+                    "untertitel": "vorläufig"
+                  },
+                  "vorlaeufig": true
+                }
+              }
+            ]
           },
           {
             "farbe": 8,
@@ -36389,7 +40561,136 @@
             "kurz": "Übrige (4)",
             "schluessel": "uebrige:kategorie",
             "text": "Übrige (4)",
-            "unter": []
+            "unter": [
+              {
+                "schluessel": "kategorie:10",
+                "text": "Mobilität",
+                "wert": {
+                  "anteil": "37 %",
+                  "anzahl": 2,
+                  "anzahl_text": "2 Buchungen",
+                  "hoehe": 16096,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -16096,
+                      "negativ": true,
+                      "text": "−160,96 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -16096,
+                          "negativ": true,
+                          "text": "−160,96 €"
+                        },
+                        "text": "Mobilität › Tanken"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-10-01:2026-10-31|kategorie=10",
+                    "titel": "Mobilität · Ausgaben"
+                  },
+                  "vorlaeufig": false
+                }
+              },
+              {
+                "schluessel": "kategorie:7",
+                "text": "Energie",
+                "wert": {
+                  "anteil": "22 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 9600,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -9600,
+                      "negativ": true,
+                      "text": "−96,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -9600,
+                          "negativ": true,
+                          "text": "−96,00 €"
+                        },
+                        "text": "Energie › Strom"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-10-01:2026-10-31|kategorie=7",
+                    "titel": "Energie · Ausgaben"
+                  },
+                  "vorlaeufig": false
+                }
+              },
+              {
+                "schluessel": "kategorie:17",
+                "text": "Persönliches",
+                "wert": {
+                  "anteil": "20 %",
+                  "anzahl": 1,
+                  "anzahl_text": "1 Buchung",
+                  "hoehe": 8800,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -8800,
+                      "negativ": true,
+                      "text": "−88,00 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -8800,
+                          "negativ": true,
+                          "text": "−88,00 €"
+                        },
+                        "text": "Persönliches (ohne Unterkategorie)"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-10-01:2026-10-31|kategorie=17",
+                    "titel": "Persönliches · Ausgaben"
+                  },
+                  "vorlaeufig": false
+                }
+              },
+              {
+                "schluessel": "kategorie:13",
+                "text": "Abos",
+                "wert": {
+                  "anteil": "20 %",
+                  "anzahl": 2,
+                  "anzahl_text": "2 Buchungen",
+                  "hoehe": 8698,
+                  "kennzahl": {
+                    "betrag": {
+                      "cent": -8698,
+                      "negativ": true,
+                      "text": "−86,98 €"
+                    },
+                    "rechenweg": [
+                      {
+                        "betrag": {
+                          "cent": -4699,
+                          "negativ": true,
+                          "text": "−46,99 €"
+                        },
+                        "text": "Abos (ohne Unterkategorie)"
+                      },
+                      {
+                        "betrag": {
+                          "cent": -3999,
+                          "negativ": true,
+                          "text": "−39,99 €"
+                        },
+                        "text": "Abos › Telefon"
+                      }
+                    ],
+                    "schluessel": "ausgaben:2026-10-01:2026-10-31|kategorie=13",
+                    "titel": "Abos · Ausgaben"
+                  },
+                  "vorlaeufig": false
+                }
+              }
+            ]
           }
         ],
         "summe": {
@@ -71150,7 +75451,171 @@
               "kurz": "Übrige (5)",
               "schluessel": "uebrige:kategorie",
               "text": "Übrige (5)",
-              "unter": []
+              "unter": [
+                {
+                  "schluessel": "kategorie:11",
+                  "text": "Versicherungen",
+                  "wert": {
+                    "anteil": "33 %",
+                    "anzahl": 2,
+                    "anzahl_text": "2 Buchungen",
+                    "hoehe": 37280,
+                    "kennzahl": {
+                      "betrag": {
+                        "cent": -37280,
+                        "negativ": true,
+                        "text": "−372,80 €"
+                      },
+                      "rechenweg": [
+                        {
+                          "betrag": {
+                            "cent": -37280,
+                            "negativ": true,
+                            "text": "−372,80 €"
+                          },
+                          "text": "Versicherungen (ohne Unterkategorie)"
+                        }
+                      ],
+                      "schluessel": "ausgaben:2026-01-01:2026-12-31|kategorie=11",
+                      "titel": "Versicherungen · Ausgaben",
+                      "untertitel": "vorläufig"
+                    },
+                    "vorlaeufig": true
+                  }
+                },
+                {
+                  "schluessel": "kategorie:19",
+                  "text": "Sonstiges",
+                  "wert": {
+                    "anteil": "30 %",
+                    "anzahl": 1,
+                    "anzahl_text": "1 Buchung",
+                    "hoehe": 33000,
+                    "kennzahl": {
+                      "betrag": {
+                        "cent": -33000,
+                        "negativ": true,
+                        "text": "−330,00 €"
+                      },
+                      "rechenweg": [
+                        {
+                          "betrag": {
+                            "cent": -33000,
+                            "negativ": true,
+                            "text": "−330,00 €"
+                          },
+                          "text": "Sonstiges › Geschenke"
+                        }
+                      ],
+                      "schluessel": "ausgaben:2026-01-01:2026-12-31|kategorie=19",
+                      "titel": "Sonstiges · Ausgaben",
+                      "untertitel": "vorläufig"
+                    },
+                    "vorlaeufig": true
+                  }
+                },
+                {
+                  "schluessel": "kategorie:7",
+                  "text": "Energie",
+                  "wert": {
+                    "anteil": "17 %",
+                    "anzahl": 2,
+                    "anzahl_text": "2 Buchungen",
+                    "hoehe": 19200,
+                    "kennzahl": {
+                      "betrag": {
+                        "cent": -19200,
+                        "negativ": true,
+                        "text": "−192,00 €"
+                      },
+                      "rechenweg": [
+                        {
+                          "betrag": {
+                            "cent": -19200,
+                            "negativ": true,
+                            "text": "−192,00 €"
+                          },
+                          "text": "Energie › Strom"
+                        }
+                      ],
+                      "schluessel": "ausgaben:2026-01-01:2026-12-31|kategorie=7",
+                      "titel": "Energie · Ausgaben",
+                      "untertitel": "vorläufig"
+                    },
+                    "vorlaeufig": true
+                  }
+                },
+                {
+                  "schluessel": "kategorie:13",
+                  "text": "Abos",
+                  "wert": {
+                    "anteil": "12 %",
+                    "anzahl": 3,
+                    "anzahl_text": "3 Buchungen",
+                    "hoehe": 13197,
+                    "kennzahl": {
+                      "betrag": {
+                        "cent": -13197,
+                        "negativ": true,
+                        "text": "−131,97 €"
+                      },
+                      "rechenweg": [
+                        {
+                          "betrag": {
+                            "cent": -4699,
+                            "negativ": true,
+                            "text": "−46,99 €"
+                          },
+                          "text": "Abos (ohne Unterkategorie)"
+                        },
+                        {
+                          "betrag": {
+                            "cent": -8498,
+                            "negativ": true,
+                            "text": "−84,98 €"
+                          },
+                          "text": "Abos › Telefon"
+                        }
+                      ],
+                      "schluessel": "ausgaben:2026-01-01:2026-12-31|kategorie=13",
+                      "titel": "Abos · Ausgaben",
+                      "untertitel": "vorläufig"
+                    },
+                    "vorlaeufig": true
+                  }
+                },
+                {
+                  "schluessel": "kategorie:17",
+                  "text": "Persönliches",
+                  "wert": {
+                    "anteil": "8 %",
+                    "anzahl": 1,
+                    "anzahl_text": "1 Buchung",
+                    "hoehe": 8800,
+                    "kennzahl": {
+                      "betrag": {
+                        "cent": -8800,
+                        "negativ": true,
+                        "text": "−88,00 €"
+                      },
+                      "rechenweg": [
+                        {
+                          "betrag": {
+                            "cent": -8800,
+                            "negativ": true,
+                            "text": "−88,00 €"
+                          },
+                          "text": "Persönliches (ohne Unterkategorie)"
+                        }
+                      ],
+                      "schluessel": "ausgaben:2026-01-01:2026-12-31|kategorie=17",
+                      "titel": "Persönliches · Ausgaben",
+                      "untertitel": "vorläufig"
+                    },
+                    "vorlaeufig": true
+                  }
+                }
+              ]
             },
             {
               "farbe": 8,
@@ -72152,7 +76617,171 @@
               "kurz": "Übrige (5)",
               "schluessel": "uebrige:kategorie",
               "text": "Übrige (5)",
-              "unter": []
+              "unter": [
+                {
+                  "schluessel": "kategorie:11",
+                  "text": "Versicherungen",
+                  "wert": {
+                    "anteil": "33 %",
+                    "anzahl": 2,
+                    "anzahl_text": "2 Buchungen",
+                    "hoehe": 37280,
+                    "kennzahl": {
+                      "betrag": {
+                        "cent": -37280,
+                        "negativ": true,
+                        "text": "−372,80 €"
+                      },
+                      "rechenweg": [
+                        {
+                          "betrag": {
+                            "cent": -37280,
+                            "negativ": true,
+                            "text": "−372,80 €"
+                          },
+                          "text": "Versicherungen (ohne Unterkategorie)"
+                        }
+                      ],
+                      "schluessel": "ausgaben:2026-01-01:2026-12-31|kategorie=11",
+                      "titel": "Versicherungen · Ausgaben",
+                      "untertitel": "vorläufig"
+                    },
+                    "vorlaeufig": true
+                  }
+                },
+                {
+                  "schluessel": "kategorie:19",
+                  "text": "Sonstiges",
+                  "wert": {
+                    "anteil": "30 %",
+                    "anzahl": 1,
+                    "anzahl_text": "1 Buchung",
+                    "hoehe": 33000,
+                    "kennzahl": {
+                      "betrag": {
+                        "cent": -33000,
+                        "negativ": true,
+                        "text": "−330,00 €"
+                      },
+                      "rechenweg": [
+                        {
+                          "betrag": {
+                            "cent": -33000,
+                            "negativ": true,
+                            "text": "−330,00 €"
+                          },
+                          "text": "Sonstiges › Geschenke"
+                        }
+                      ],
+                      "schluessel": "ausgaben:2026-01-01:2026-12-31|kategorie=19",
+                      "titel": "Sonstiges · Ausgaben",
+                      "untertitel": "vorläufig"
+                    },
+                    "vorlaeufig": true
+                  }
+                },
+                {
+                  "schluessel": "kategorie:7",
+                  "text": "Energie",
+                  "wert": {
+                    "anteil": "17 %",
+                    "anzahl": 2,
+                    "anzahl_text": "2 Buchungen",
+                    "hoehe": 19200,
+                    "kennzahl": {
+                      "betrag": {
+                        "cent": -19200,
+                        "negativ": true,
+                        "text": "−192,00 €"
+                      },
+                      "rechenweg": [
+                        {
+                          "betrag": {
+                            "cent": -19200,
+                            "negativ": true,
+                            "text": "−192,00 €"
+                          },
+                          "text": "Energie › Strom"
+                        }
+                      ],
+                      "schluessel": "ausgaben:2026-01-01:2026-12-31|kategorie=7",
+                      "titel": "Energie · Ausgaben",
+                      "untertitel": "vorläufig"
+                    },
+                    "vorlaeufig": true
+                  }
+                },
+                {
+                  "schluessel": "kategorie:13",
+                  "text": "Abos",
+                  "wert": {
+                    "anteil": "12 %",
+                    "anzahl": 3,
+                    "anzahl_text": "3 Buchungen",
+                    "hoehe": 13197,
+                    "kennzahl": {
+                      "betrag": {
+                        "cent": -13197,
+                        "negativ": true,
+                        "text": "−131,97 €"
+                      },
+                      "rechenweg": [
+                        {
+                          "betrag": {
+                            "cent": -4699,
+                            "negativ": true,
+                            "text": "−46,99 €"
+                          },
+                          "text": "Abos (ohne Unterkategorie)"
+                        },
+                        {
+                          "betrag": {
+                            "cent": -8498,
+                            "negativ": true,
+                            "text": "−84,98 €"
+                          },
+                          "text": "Abos › Telefon"
+                        }
+                      ],
+                      "schluessel": "ausgaben:2026-01-01:2026-12-31|kategorie=13",
+                      "titel": "Abos · Ausgaben",
+                      "untertitel": "vorläufig"
+                    },
+                    "vorlaeufig": true
+                  }
+                },
+                {
+                  "schluessel": "kategorie:17",
+                  "text": "Persönliches",
+                  "wert": {
+                    "anteil": "8 %",
+                    "anzahl": 1,
+                    "anzahl_text": "1 Buchung",
+                    "hoehe": 8800,
+                    "kennzahl": {
+                      "betrag": {
+                        "cent": -8800,
+                        "negativ": true,
+                        "text": "−88,00 €"
+                      },
+                      "rechenweg": [
+                        {
+                          "betrag": {
+                            "cent": -8800,
+                            "negativ": true,
+                            "text": "−88,00 €"
+                          },
+                          "text": "Persönliches (ohne Unterkategorie)"
+                        }
+                      ],
+                      "schluessel": "ausgaben:2026-01-01:2026-12-31|kategorie=17",
+                      "titel": "Persönliches · Ausgaben",
+                      "untertitel": "vorläufig"
+                    },
+                    "vorlaeufig": true
+                  }
+                }
+              ]
             },
             {
               "farbe": 8,
