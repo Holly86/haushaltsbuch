@@ -28,6 +28,8 @@ interface Eigenschaften {
   gegliedert?: boolean;
   /** Am Ende des Formulars, z. B. die zugehörigen Buchungen (zugeklappt). */
   fuss?: ReactNode;
+  /** Review 3: Zeile direkt unter dem Betrag, z. B. der frühere Betrag bei einer Änderung (Text aus dem Kern). */
+  betragVorher?: string | null;
   /** Später nachgereichte Werte (z. B. von der KI): übernommen nur in Felder, die noch wie `start` sind. */
   ergaenzt?: Partial<VertragEingabe> | null;
 }
@@ -38,14 +40,6 @@ const ARTEN: { wert: VertragArt; text: string }[] = [
   { wert: 'versicherung', text: 'Versicherung' },
   { wert: 'abo', text: 'Abo' },
   { wert: 'sonstiges', text: 'Sonstiger Vertrag' },
-];
-
-const RHYTHMEN: { wert: Rhythmus; text: string }[] = [
-  { wert: 'monatlich', text: 'jeden Monat' },
-  { wert: 'vierteljaehrlich', text: 'alle 3 Monate' },
-  { wert: 'halbjaehrlich', text: 'alle 6 Monate' },
-  { wert: 'jaehrlich', text: 'einmal im Jahr' },
-  { wert: 'einmalig', text: 'nur einmal' },
 ];
 
 const EINHEITEN: { wert: Einheit; text: string }[] = [
@@ -66,6 +60,7 @@ export function VertragFormular({
   gegliedert = false,
   fuss,
   ergaenzt,
+  betragVorher,
 }: Eigenschaften) {
   const [e, setE] = useState<VertragEingabe>(start);
 
@@ -133,14 +128,33 @@ export function VertragFormular({
     </Abschnitt>
   );
 
+  // Review 3: Die Gruppe in der Liste ist dieselbe wie bei den Vertragsvorschlägen (Liste aus dem
+  // Kern); leer = passend zur Art. So bleibt z. B. Miete unter „Wohnen und Energie“.
   const artUndKonto = (
-    <div className="vt-formular__paar">
+    <div className="vt-formular__paar vt-formular__paar--drei">
       <Feld titel="Art">
         {(id) => (
           <select id={id} className="auswahl" value={e.art} onChange={(x) => setze({ art: x.target.value as VertragArt })}>
             {ARTEN.map((a) => (
               <option key={a.wert} value={a.wert}>
                 {a.text}
+              </option>
+            ))}
+          </select>
+        )}
+      </Feld>
+      <Feld titel="Gruppe in der Liste">
+        {(id) => (
+          <select
+            id={id}
+            className="auswahl"
+            value={e.gruppe ?? ''}
+            onChange={(x) => setze({ gruppe: x.target.value })}
+            data-vertrag-feld="gruppe"
+          >
+            {ansicht.gruppen_wahl.map((g) => (
+              <option key={g.wert} value={g.wert}>
+                {g.text}
               </option>
             ))}
           </select>
@@ -163,11 +177,31 @@ export function VertragFormular({
   const zahlung = (
     <>
       <div className="vt-formular__paar">
-        {text('rate', mitTilgung ? 'Rate in €' : 'Betrag je Zahlung in €', '0,00', undefined, true)}
+        <Feld titel={mitTilgung ? 'Rate in €' : 'Betrag je Zahlung in €'}>
+          {(id) => (
+            <>
+              <input
+                id={id}
+                className="eingabe"
+                value={e.rate}
+                placeholder="0,00"
+                required
+                data-vertrag-feld="rate"
+                aria-describedby={betragVorher && !mitTilgung ? `${id}-vorher` : undefined}
+                onChange={(x) => setze({ rate: x.target.value })}
+              />
+              {betragVorher && !mitTilgung && (
+                <span id={`${id}-vorher`} className="vt-hilfe vt-hilfe--vorher" data-vertrag-vorher>
+                  {betragVorher}
+                </span>
+              )}
+            </>
+          )}
+        </Feld>
         <Feld titel="Wie oft">
           {(id) => (
             <select id={id} className="auswahl" value={e.rhythmus} onChange={(x) => setze({ rhythmus: x.target.value as Rhythmus })}>
-              {RHYTHMEN.map((r) => (
+              {ansicht.rhythmen.map((r) => (
                 <option key={r.wert} value={r.wert}>
                   {r.text}
                 </option>

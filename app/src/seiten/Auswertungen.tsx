@@ -1,5 +1,5 @@
 // Überblick › Auswertungen (Schritt 7 · A): links fertige und gespeicherte Ansichten, rechts die
-// Frage „Was möchtest du wissen?“, die Abfrage als Filter-Chips, das Diagramm und die Werte.
+// Frage „Was möchten Sie wissen?“, die Abfrage als Filter-Chips, das Diagramm und die Werte.
 // Zeitraum, Konto und Person stehen in der Kopfleiste. Jede Zahl kommt fertig aus dem Kern; ein
 // Klick auf einen Wert zeigt die Buchungen dahinter (oder beim Kontostand den Rechenweg).
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';

@@ -1,4 +1,4 @@
-//! Schritt 7 · A: „Was möchtest du wissen?“ – die KI übersetzt eine Frage in **eine Abfrage** aus
+//! Schritt 7 · A: „Was möchten Sie wissen?“ – die KI übersetzt eine Frage in **eine Abfrage** aus
 //! dem festen Vorrat der Auswertungen (Kennzahl, Gruppe, Zeitraum, Filter, Darstellung). Sie
 //! bekommt keine Beträge und rechnet nichts. Das Programm liest die Antwort tolerant (Denk-Text,
 //! Codeblock, Sätze davor und danach, Namen statt Kennungen), prüft jede Angabe gegen den Vorrat

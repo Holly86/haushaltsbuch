@@ -730,7 +730,7 @@ pub const DEFINITIONEN: &[Definition] = &[
     Definition {
         schluessel: "plan.umbuchung_eigene_namen",
         titel: "Eigene Namen auf Kontoauszügen",
-        hinweis: "Namen, unter denen ihr selbst als Empfänger oder Absender auf Kontoauszügen steht (z. B. „Tom Beispiel, Lena Beispiel“). Eine Überweisung an diese Namen gilt als Umbuchung, auch wenn das Konto nicht im Programm geführt ist. Die Personen des Haushalts und Namen aus erkannten Umbuchungen kennt das Programm schon.",
+        hinweis: "Namen, unter denen Sie selbst als Empfänger oder Absender auf Kontoauszügen steht (z. B. „Tom Beispiel, Lena Beispiel“). Eine Überweisung an diese Namen gilt als Umbuchung, auch wenn das Konto nicht im Programm geführt ist. Die Personen des Haushalts und Namen aus erkannten Umbuchungen kennt das Programm schon.",
         standard: "",
         geheim: false,
         art: Art::Text,

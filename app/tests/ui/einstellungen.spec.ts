@@ -394,20 +394,37 @@ test('Hilfe: Fragen in Abschnitten, keine Zahlen aus dem Haushalt, Sprünge mit 
   await expect(page.getByRole('heading', { level: 1, name: 'Hilfe' })).toBeVisible();
   await expect(page.getByText('Dieser Bereich kommt in einem späteren Schritt.')).toHaveCount(0);
   const themen = page.locator('[data-hilfe-thema]');
-  await expect(themen).toHaveCount(4);
+  await expect(themen).toHaveCount(5);
   await expect(themen.locator('.abschnitt__titel')).toHaveText([
     'Bedienung',
     'Daten und Sicherheit',
+    'Auswertungen, KI und Vorschläge',
     'Was heißt „vorläufig“?',
     'Tastatur',
   ]);
   // Keine Kennzahlen, keine Beträge.
   await expect(page.locator('[data-kennzahl]')).toHaveCount(0);
-  for (const thema of ['daten', 'vorlaeufig', 'tastatur']) {
+  for (const thema of ['daten', 'neu', 'vorlaeufig', 'tastatur']) {
     await page.locator(`[data-hilfe-thema="${thema}"] .abschnitt__knopf`).click();
   }
   expect(await page.locator('main').textContent()).not.toMatch(/\d+,\d\d\s*€/);
   await expect(page.locator('[data-hilfe-thema="tastatur"]')).toContainText('Suche öffnen');
+  // Review 3 · Befund 27: die neuen Wege dieser Runde, je mit Sprung-Knopf.
+  const neu = page.locator('[data-hilfe-thema="neu"]');
+  for (const frage of [
+    'Wie sehe ich, wofür das Geld ausgegeben wird?',
+    'Kann ich der KI eine Frage zu meinen Finanzen stellen?',
+    'Wie passe ich den Start an?',
+    'Was sind Rückfragen der KI?',
+    'Was ist das Händlerwissen?',
+    'Wo trage ich die Kartennummer einer Kreditkarte ein?',
+    'Woher kommen die Bankzeichen, und kann ich ein eigenes Bild nehmen?',
+    'Kann ich ein KI-Modell auf dem eigenen PC nutzen?',
+    'Wie plane ich eine regelmäßige Umbuchung?',
+    'Was sind Vertragsvorschläge?',
+  ]) {
+    await expect(neu.locator('.sy-frage', { hasText: frage }).getByRole('button', { name: /→$/ })).toHaveCount(1);
+  }
   // Tastatur: Abschnitt mit Enter zu- und aufklappen.
   const knopf = page.locator('[data-hilfe-thema="tastatur"] .abschnitt__knopf');
   await knopf.focus();
@@ -416,6 +433,6 @@ test('Hilfe: Fragen in Abschnitten, keine Zahlen aus dem Haushalt, Sprünge mit 
   await page.keyboard.press('Enter');
   await expect(knopf).toHaveAttribute('aria-expanded', 'true');
   // Sprung „→“ führt zum Ort.
-  await page.getByRole('button', { name: 'Zu Anbindungen →' }).click();
+  await page.locator('[data-hilfe-thema="daten"]').getByRole('button', { name: 'Zu Anbindungen →' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Anbindungen' })).toBeVisible();
 });

@@ -237,7 +237,7 @@ pub struct Uebersicht {
     pub titel: String,
     /// Anbieter bzw. Gegenpartei, wenn anders als der Titel; sonst leer.
     pub anbieter: String,
-    /// Betrag der jüngsten Zahlung (mit Vorzeichen).
+    /// Betrag der jüngsten Zahlung, ohne Vorzeichen (wie die Vertragsliste).
     pub betrag: BetragAnzeige,
     /// „monatlich“ oder „Rhythmus noch offen“.
     pub rhythmus: String,
@@ -368,11 +368,12 @@ pub(crate) fn uebersicht(
             datum::anzeigen(f.letzte)
         )
     };
-    let betrag = if f.einnahme { f.betrag } else { -f.betrag };
+    // Review 3: ohne Vorzeichen, wie die Rate in der Vertragsliste – die Richtung ergibt sich aus
+    // dem Zusammenhang (Vertrag, Umbuchung „von → an“).
     Uebersicht {
         titel,
         anbieter,
-        betrag: betrag.into(),
+        betrag: f.betrag.betrag().into(),
         rhythmus: match (f.rhythmus, f.rhythmus_aus_abstand) {
             (Some(r), true) => r.anzeige().to_string(),
             (Some(r), false) => format!("{} (laut Text)", r.anzeige()),
@@ -498,18 +499,20 @@ pub fn eintraege(
     let offen_ki = vertraege - von_ki;
     let ki = KiStand {
         bereit,
+        // Review 3: ohne Anzahl – die steht einmal am Abschnitt (Zähler und Satz widersprechen
+        // sich so nie, auch nicht nach „Ausgewählte anlegen“).
         text: match (bereit, vertraege, von_ki) {
             (_, 0, _) => String::new(),
             (false, _, 0) => "Nach festen Regeln eingeordnet. Mit eingeschalteter KI lassen sich die Vorschläge genauer sortieren und benennen.".into(),
             (_, n, 0) => format!(
                 "Nach festen Regeln eingeordnet. Die KI kann {} genauer sortieren, benennen und erkennen, was kein Vertrag ist.",
-                if n == 1 { "den Vertragsvorschlag".to_string() } else { format!("die {n} Vertragsvorschläge") }
+                if n == 1 { "den Vertragsvorschlag" } else { "die Vertragsvorschläge" }
             ),
             (_, n, k) if k == n => format!(
                 "{} von der KI eingeordnet. Angelegt wird nur, was Sie bestätigen.",
-                if n == 1 { "Der Vertragsvorschlag ist".to_string() } else { format!("Alle {n} Vertragsvorschläge sind") }
+                if n == 1 { "Der Vertragsvorschlag ist" } else { "Alle Vertragsvorschläge sind" }
             ),
-            (_, n, k) => format!("{k} von {n} Vertragsvorschlägen von der KI eingeordnet."),
+            _ => "Zum Teil von der KI eingeordnet (Kennzeichen „von der KI eingeordnet“), die übrigen nach festen Regeln.".into(),
         },
         knopf: (bereit && offen_ki > 0).then(|| "Mit KI einordnen".into()),
     };
@@ -607,8 +610,7 @@ fn einen_anlegen(h: &Haushalt, aufgabe_id: i64, heute: Tag) -> Ergebnis<Angelegt
     match f.art {
         FundArt::Vertrag => {
             let g = gespeichert(h)?;
-            let e = ergaenzung(&f, g.get(&f.herkunft));
-            let eingabe = super::vertrag_eingabe(&f, &e);
+            let eingabe = super::vertrag_eingabe_eingeordnet(&f, g.get(&f.herkunft));
             let id = crate::vertraege::ansicht::speichern(h, &eingabe, heute)?;
             super::angenommen(h, aufgabe_id, "vertrag", id, &f.umsaetze, heute)?;
             Ok(Angelegt {

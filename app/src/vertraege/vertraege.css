@@ -807,3 +807,14 @@
 .vt-oben > .vt-kennzahlen {
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
 }
+
+/* Review 3: Art, Gruppe und Konto in einer Zeile; bei wenig Platz untereinander. */
+.vt-formular__paar--drei {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+/* Review 3: früherer Betrag bei einer Änderung, direkt unter dem Feld (Achtung-Farbe wie in der Liste). */
+.vt-hilfe--vorher {
+  color: var(--achtung);
+  font-weight: 600;
+}

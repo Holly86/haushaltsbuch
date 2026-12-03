@@ -226,6 +226,8 @@
 .vs-zeile__wege {
   grid-area: wege;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
   gap: 6px;
 }

@@ -788,6 +788,14 @@ pub struct Vorlage {
     /// Die KI ist bereit, hat diesen Vorschlag aber noch nicht eingeordnet: „Mit KI ergänzen“
     /// startet die Einordnung im Hintergrund (der Dialog wartet nicht).
     pub ki_moeglich: bool,
+    /// Review 3: Überschrift der zugehörigen Buchungen (zugeklappt am Ende jedes Dialogs), z. B.
+    /// „Zugehörige Buchungen: 4 (2 Umbuchungen, je zwei Seiten)“.
+    pub buchungen_titel: String,
+    /// Review 3: Bei einer Betragsänderung die Zeile direkt unter dem Betrag, z. B. „Bis
+    /// 30.09.2026: 1.120,00 € (wird mitgespeichert) – dieser Betrag ab 01.10.2026.“
+    pub betrag_vorher: Option<String>,
+    /// Review 3: Auswahl „Wie oft“ (nur beim Umbuchungs-Formular gefüllt; Vertrag: aus der Ansicht).
+    pub rhythmen: Vec<plan::RhythmusWahl>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -881,6 +889,48 @@ fn buchungen_zum_fund(h: &Haushalt, f: &Fund) -> Ergebnis<Vec<VorschlagBuchung>>
     Ok(liste)
 }
 
+/// Review 3: Überschrift der zugehörigen Buchungen. Bei Umbuchungen zwischen eigenen Konten hat
+/// jede Umbuchung zwei Seiten – das sagt die Überschrift, damit die Zahlen zusammenpassen.
+fn buchungen_titel(f: &Fund, anzahl: usize) -> String {
+    if f.art == FundArt::Umbuchung && f.umbuchungen > 0 && anzahl == 2 * f.umbuchungen {
+        format!(
+            "Zugehörige Buchungen: {anzahl} ({} {}, je zwei Seiten)",
+            f.umbuchungen,
+            if f.umbuchungen == 1 {
+                "Umbuchung"
+            } else {
+                "Umbuchungen"
+            }
+        )
+    } else {
+        format!("Zugehörige Buchungen ({anzahl})")
+    }
+}
+
+/// Review 3: Der frühere Betrag bei einer Betragsänderung, als Zeile unter dem Feld „Betrag“
+/// (gespeichert wird er in [`ratenverlauf_uebernehmen`], außer bei Kredit und Ratenkauf).
+pub fn betrag_vorher_text(f: &Fund) -> Option<String> {
+    let (vorher, ab) = f.aenderung?;
+    Some(format!(
+        "Bis {}: {} (wird mitgespeichert) – dieser Betrag ab {}.",
+        datum::anzeigen(ab - time::Duration::days(1)),
+        vorher.anzeigen(),
+        datum::anzeigen(ab)
+    ))
+}
+
+/// Vorausgefülltes Vertragsformular mit der Gruppe der Einordnung (Regel oder KI), damit der
+/// angelegte Vertrag in derselben Gruppe steht wie sein Vorschlag (Review 3).
+fn vertrag_eingabe_eingeordnet(f: &Fund, g: Option<&liste::Gespeichert>) -> VertragEingabe {
+    let e = liste::ergaenzung(f, g);
+    let mut eingabe = vertrag_eingabe(f, &e);
+    let gruppe = liste::gesamt(f, g).gruppe;
+    eingabe.gruppe = vertraege::gruppe::Gruppe::zum_speichern(eingabe.art, Some(gruppe))
+        .map(|g| g.kennung().to_string())
+        .unwrap_or_default();
+    eingabe
+}
+
 fn vertrag_eingabe(f: &Fund, e: &Ergaenzung) -> VertragEingabe {
     VertragEingabe {
         id: None,
@@ -918,6 +968,7 @@ fn vertrag_eingabe(f: &Fund, e: &Ergaenzung) -> VertragEingabe {
         planposten_id: f.planposten_id,
         dokumente: Vec::new(),
         notiz: String::new(),
+        gruppe: String::new(),
     }
 }
 
@@ -1031,6 +1082,7 @@ pub fn vorlage(h: &Haushalt, aufgabe_id: i64, art: &str, heute: Tag) -> Ergebnis
         "umbuchung" if f.art == FundArt::Umbuchung => FundArt::Umbuchung,
         _ => return Err(Fehler::Ungueltig("Dieses Formular gibt es nicht.".into())),
     };
+    let buchungen = buchungen_zum_fund(h, &f)?;
     if ziel == FundArt::Umbuchung {
         // Ohne KI: Konten, Betrag und Rhythmus stehen vollständig in den Buchungen.
         let mut stmt = h
@@ -1049,7 +1101,7 @@ pub fn vorlage(h: &Haushalt, aufgabe_id: i64, art: &str, heute: Tag) -> Ergebnis
             art: ziel.kennung().into(),
             hinweis: hinweis_text(&f, ziel),
             ki: None,
-            buchungen: buchungen_zum_fund(h, &f)?,
+            buchungen: buchungen.clone(),
             vertrag: None,
             planposten: None,
             besitz: None,
@@ -1057,6 +1109,9 @@ pub fn vorlage(h: &Haushalt, aufgabe_id: i64, art: &str, heute: Tag) -> Ergebnis
             konten,
             uebersicht: Some(liste::uebersicht(&f, None, &konto_namen(h)?)),
             ki_moeglich: false,
+            buchungen_titel: buchungen_titel(&f, buchungen.len()),
+            betrag_vorher: None,
+            rhythmen: Rhythmus::wahl(false),
         });
     }
     if ziel == FundArt::Vertrag {
@@ -1071,8 +1126,11 @@ pub fn vorlage(h: &Haushalt, aufgabe_id: i64, art: &str, heute: Tag) -> Ergebnis
             art: ziel.kennung().into(),
             hinweis: hinweis_text(&f, ziel),
             ki: von_ki.then(|| e.satz.clone()),
-            buchungen: buchungen_zum_fund(h, &f)?,
-            vertrag: Some(vertrag_eingabe(&f, &e)),
+            buchungen_titel: buchungen_titel(&f, buchungen.len()),
+            betrag_vorher: betrag_vorher_text(&f),
+            rhythmen: Vec::new(),
+            buchungen,
+            vertrag: Some(vertrag_eingabe_eingeordnet(&f, g)),
             planposten: None,
             besitz: None,
             umbuchung: None,
@@ -1091,7 +1149,10 @@ pub fn vorlage(h: &Haushalt, aufgabe_id: i64, art: &str, heute: Tag) -> Ergebnis
         art: ziel.kennung().into(),
         hinweis: hinweis_text(&f, ziel),
         ki: ergaenzung.as_ref().map(|e| e.satz.clone()),
-        buchungen: buchungen_zum_fund(h, &f)?,
+        buchungen_titel: buchungen_titel(&f, buchungen.len()),
+        betrag_vorher: None,
+        rhythmen: Vec::new(),
+        buchungen,
         vertrag: None,
         planposten: (ziel == FundArt::Planposten).then(|| posten_eingabe(&f, e)),
         besitz: (ziel == FundArt::Besitz).then(|| kauf_eingabe(&f, e)),

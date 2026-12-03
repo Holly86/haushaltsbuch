@@ -1584,9 +1584,9 @@ fn beispielhaushalt_zeigt_vertraege_waechter_und_fristen() {
     assert_eq!(
         titel,
         [
-            "Kredite und Ratenkäufe",
             "Versicherungen",
-            "Abos und Verträge",
+            "Kredite und Finanzierungen",
+            "Abos, Telefon und Mitgliedschaften",
             "Beendet"
         ]
     );
@@ -1677,4 +1677,68 @@ fn beispielhaushalt_zeigt_vertraege_waechter_und_fristen() {
     let vorher = aufgaben::offene(&h).unwrap().len();
     vertraege::alles_abgleichen(&h, heute).unwrap();
     assert_eq!(aufgaben::offene(&h).unwrap().len(), vorher);
+}
+
+// ── Review 3 · Befund 10/23: eine Gruppenliste, Rhythmus-Texte aus einer Quelle ─────────────
+
+#[test]
+fn review3_gruppe_wird_mitgespeichert_und_folgt_sonst_der_art() {
+    use kern::vertraege::ansicht;
+    use kern::vertraege::gruppe::Gruppe;
+    let t = haushalt();
+    let k = giro(&t.h, "Girokonto", 500_000);
+    let a = ansicht::uebersicht(&t.h, HEUTE).unwrap();
+    // Auswahl: „Passend zur Art“ und dieselben Gruppen wie die Vorschläge.
+    let wahl: Vec<&str> = a.gruppen_wahl.iter().map(|g| g.text.as_str()).collect();
+    assert_eq!(
+        wahl,
+        [
+            "Passend zur Art",
+            "Wohnen und Energie",
+            "Versicherungen",
+            "Kredite und Finanzierungen",
+            "Abos, Telefon und Mitgliedschaften",
+            "Sonstige Verträge"
+        ]
+    );
+    let wie_oft: Vec<&str> = a.rhythmen.iter().map(|r| r.text.as_str()).collect();
+    assert_eq!(
+        wie_oft,
+        [
+            "jeden Monat",
+            "alle 3 Monate",
+            "alle 6 Monate",
+            "einmal im Jahr",
+            "nur einmal"
+        ]
+    );
+
+    let mut e = a.neu.clone();
+    e.konto_id = k;
+    e.art = Art::Sonstiges;
+    e.name = "Miete".into();
+    e.anbieter = "Hausverwaltung Beispiel".into();
+    e.rate = "980,00".into();
+    e.erste_faelligkeit = "01.12.2026".into();
+    e.gruppe = "wohnen".into();
+    let id = ansicht::speichern(&t.h, &e, HEUTE).unwrap();
+    let v = vertraege::laden(&t.h, id).unwrap();
+    assert_eq!(v.gruppe(), Gruppe::Wohnen);
+    let liste = ansicht::uebersicht(&t.h, HEUTE).unwrap();
+    assert_eq!(liste.gruppen[0].titel, "Wohnen und Energie");
+    assert_eq!(liste.gruppen[0].zeilen[0].name, "Miete");
+
+    // Gruppe gleich der Art → nichts gespeichert; ändert sich die Art, wandert der Vertrag mit.
+    let mut e2 = e.clone();
+    e2.id = Some(id);
+    e2.art = Art::Abo;
+    e2.gruppe = "abos".into();
+    ansicht::speichern(&t.h, &e2, HEUTE).unwrap();
+    let v = vertraege::laden(&t.h, id).unwrap();
+    assert_eq!(v.gruppe_gespeichert, None);
+    assert_eq!(v.gruppe(), Gruppe::Abos);
+
+    // Unbekannte Gruppe: verständlicher Fehler.
+    e2.gruppe = "umbuchungen".into();
+    assert!(ansicht::speichern(&t.h, &e2, HEUTE).is_err());
 }

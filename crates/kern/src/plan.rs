@@ -62,7 +62,46 @@ pub enum Rhythmus {
     Einmalig,
 }
 
+/// Eintrag einer Auswahl „Wie oft“ (Review 3: eine Quelle für alle Formulare).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct RhythmusWahl {
+    pub wert: Rhythmus,
+    /// „jeden Monat“, „alle 3 Monate“ …
+    pub text: String,
+}
+
 impl Rhythmus {
+    pub const ALLE: [Rhythmus; 5] = [
+        Rhythmus::Monatlich,
+        Rhythmus::Vierteljaehrlich,
+        Rhythmus::Halbjaehrlich,
+        Rhythmus::Jaehrlich,
+        Rhythmus::Einmalig,
+    ];
+
+    /// Text in einer Auswahl „Wie oft“ – für Vertrag, regelmäßige Umbuchung und Planposten gleich.
+    pub fn wahl_text(self) -> &'static str {
+        match self {
+            Rhythmus::Monatlich => "jeden Monat",
+            Rhythmus::Vierteljaehrlich => "alle 3 Monate",
+            Rhythmus::Halbjaehrlich => "alle 6 Monate",
+            Rhythmus::Jaehrlich => "einmal im Jahr",
+            Rhythmus::Einmalig => "nur einmal",
+        }
+    }
+
+    /// Die Auswahl „Wie oft“; `mit_einmalig = false` für Regelmäßiges (Umbuchung).
+    pub fn wahl(mit_einmalig: bool) -> Vec<RhythmusWahl> {
+        Rhythmus::ALLE
+            .into_iter()
+            .filter(|r| mit_einmalig || *r != Rhythmus::Einmalig)
+            .map(|wert| RhythmusWahl {
+                wert,
+                text: wert.wahl_text().into(),
+            })
+            .collect()
+    }
+
     pub fn als_text(self) -> &'static str {
         match self {
             Rhythmus::Monatlich => "monatlich",

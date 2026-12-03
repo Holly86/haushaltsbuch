@@ -1,4 +1,4 @@
-// „Was möchtest du wissen?“ – die Eingabezeile ist immer da. Mit KI übersetzt die KI die Frage in
+// „Was möchten Sie wissen?“ – die Eingabezeile ist immer da. Mit KI übersetzt die KI die Frage in
 // eine Abfrage, ohne KI erkennt der Kern Stichworte. Das Ergebnis erscheint mit änderbaren Filtern.
 import { useId, useState } from 'react';
 import { aufrufen, fehlertext } from '../api';
@@ -34,7 +34,7 @@ export function Frage({ seite, onAntwort }: Eigenschaften) {
       }}
     >
       <label htmlFor={id} className="aw-frage__titel">
-        Was möchtest du wissen?
+        Was möchten Sie wissen?
       </label>
       <div className="aw-frage__zeile">
         <input
