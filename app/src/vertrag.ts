@@ -186,6 +186,8 @@ import type { EinstellungenBefehle } from './vertrag/einstellungen';
 import type { KurseBefehle } from './vertrag/kurse';
 import type { NotfallBefehle } from './vertrag/notfall';
 import type { OrdnerBefehle } from './vertrag/ordner';
+// Schritt 6 (docs/PLAN-SCHRITT-6.md)
+import type { VorschlaegeBefehle } from './vertrag/vorschlaege';
 
 /** Alle Befehle mit Argumenten und Rückgabe. */
 export interface Befehle
@@ -209,4 +211,5 @@ export interface Befehle
     EinstellungenBefehle,
     KurseBefehle,
     NotfallBefehle,
-    OrdnerBefehle {}
+    OrdnerBefehle,
+    VorschlaegeBefehle {}

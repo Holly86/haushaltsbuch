@@ -42,6 +42,9 @@ pub mod notfall; // T5
 // Schritt 5 (docs/PLAN-SCHRITT-5.md)
 pub mod ordner; // U3
 
+// Schritt 6 (docs/PLAN-SCHRITT-6.md)
+pub mod vorschlaege; // R3
+
 /// So sieht ein Fehler für die Oberfläche aus. `text` ist immer verständlich formuliert.
 #[derive(Serialize)]
 pub struct Fehlermeldung {

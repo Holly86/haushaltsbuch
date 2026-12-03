@@ -299,6 +299,11 @@ pub fn starten() {
             befehle::einstellungsseite::einstellung_am_ort,
             befehle::einstellungsseite::einstellung_am_ort_eingeben,
             befehle::einstellungsseite::einstellung_am_ort_standard,
+            // ── R3 Vorschläge aus Buchungen ──
+            befehle::vorschlaege::vorschlaege_ansicht,
+            befehle::vorschlaege::vorschlag_vorlage,
+            befehle::vorschlaege::vorschlag_angenommen,
+            befehle::vorschlaege::vorschlag_zur_buchung,
         ])
         .build(tauri::generate_context!())
         .expect("Das Programmfenster konnte nicht gestartet werden.");

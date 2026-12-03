@@ -27,6 +27,7 @@ import { antworten as einstellungenAntworten } from './vorschau/einstellungen';
 import { antworten as kurseAntworten } from './vorschau/kurse';
 import { antworten as notfallAntworten } from './vorschau/notfall';
 import { antworten as ordnerAntworten } from './vorschau/ordner';
+import { antworten as vorschlaegeAntworten } from './vorschau/vorschlaege';
 import type {
   BasisBefehle,
   Befehle,
@@ -285,6 +286,7 @@ const antworten = {
   ...kurseAntworten,
   ...notfallAntworten,
   ...ordnerAntworten,
+  ...vorschlaegeAntworten,
 } satisfies TeilAntworten<Befehle>;
 
 export async function vorschauAufrufen<K extends keyof Befehle>(
