@@ -24,6 +24,7 @@ import type {
   VertragStatus,
 } from '../vertrag/vertraege';
 import { Feld, Meldung, Pille, ausfuehren, type Rueckmeldung } from './teile';
+import { DatumFeld } from '../teile/DatumFeld';
 
 interface Eigenschaften {
   ansicht: VertraegeAnsicht;
@@ -728,13 +729,11 @@ export function Einzelheiten({ ansicht, id, onRechenweg, onBearbeiten, onSchreib
             {status.status !== 'laeuft' && (
               <Feld titel="Datum">
                 {(feldId) => (
-                  <input
+                  <DatumFeld
                     id={feldId}
-                    className="eingabe"
-                    placeholder="TT.MM.JJJJ"
-                    value={status.zum}
+                    wert={status.zum}
                     required
-                    onChange={(x) => setStatus({ ...status, zum: x.target.value })}
+                    onWert={(zum) => setStatus({ ...status, zum })}
                   />
                 )}
               </Feld>
@@ -788,13 +787,11 @@ export function Einzelheiten({ ansicht, id, onRechenweg, onBearbeiten, onSchreib
               </Feld>
               <Feld titel="Datum">
                 {(feldId) => (
-                  <input
+                  <DatumFeld
                     id={feldId}
-                    className="eingabe"
-                    placeholder="TT.MM.JJJJ"
                     required
-                    value={frist.datum}
-                    onChange={(x) => setFrist({ ...frist, datum: x.target.value })}
+                    wert={frist.datum}
+                    onWert={(datum) => setFrist({ ...frist, datum })}
                   />
                 )}
               </Feld>

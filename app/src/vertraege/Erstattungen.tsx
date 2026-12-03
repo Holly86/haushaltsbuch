@@ -8,6 +8,7 @@ import { Rechenweg } from '../teile/Rechenweg';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { ForderungEingabe, ForderungZeile, VertraegeAnsicht } from '../vertrag/vertraege';
 import { Feld, Meldung, Pille, ausfuehren, type Rueckmeldung } from './teile';
+import { DatumFeld } from '../teile/DatumFeld';
 
 function Formular({
   ansicht,
@@ -32,16 +33,20 @@ function Formular({
   };
   const text = (feld: 'name' | 'gegenpartei' | 'betrag' | 'entstanden' | 'faellig' | 'suchtext' | 'notiz', titel: string, platz = '', pflicht = false) => (
     <Feld titel={titel}>
-      {(id) => (
-        <input
-          id={id}
-          className="eingabe"
-          value={e[feld]}
-          placeholder={platz}
-          required={pflicht}
-          onChange={(x) => setze({ [feld]: x.target.value })}
-        />
-      )}
+      {(id) =>
+        platz === 'TT.MM.JJJJ' ? (
+          <DatumFeld id={id} wert={e[feld]} required={pflicht} onWert={(wert) => setze({ [feld]: wert })} />
+        ) : (
+          <input
+            id={id}
+            className="eingabe"
+            value={e[feld]}
+            placeholder={platz}
+            required={pflicht}
+            onChange={(x) => setze({ [feld]: x.target.value })}
+          />
+        )
+      }
     </Feld>
   );
   return (

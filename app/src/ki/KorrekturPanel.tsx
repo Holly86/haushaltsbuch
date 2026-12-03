@@ -6,6 +6,7 @@ import { datenGeaendert } from '../ansicht';
 import type { KiTeil } from '../seiten/Ki';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { KiMeldung, KiSchrittZeile } from '../vertrag/ki';
+import { DatumFeld } from '../teile/DatumFeld';
 
 interface Eigenschaften {
   zeile: KiSchrittZeile;
@@ -75,13 +76,7 @@ export function KorrekturPanel({ zeile, gesperrt, aendern, onFertig, onSchliesse
         {k.datum !== null && (
           <label className="feld">
             Datum
-            <input
-              className="eingabe zahl"
-              value={datum}
-              placeholder="TT.MM.JJJJ"
-              disabled={gesperrt}
-              onChange={(e) => setDatum(e.target.value)}
-            />
+            <DatumFeld className="eingabe zahl" wert={datum} disabled={gesperrt} onWert={setDatum} />
           </label>
         )}
         {k.betriebe.length > 0 && (

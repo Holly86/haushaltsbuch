@@ -9,6 +9,7 @@ import { springen } from '../springen';
 import { Rechenweg } from '../teile/Rechenweg';
 import type { KontoKurse, KursEingabe, KurseAnsicht } from '../vertrag/kurse';
 import './kurse.css';
+import { DatumFeld } from '../teile/DatumFeld';
 
 interface Eigenschaften {
   konto: KontoKurse;
@@ -215,16 +216,7 @@ function KursFormular({
         </label>
         <label className="feld" htmlFor={`${k}-tag`}>
           Tag, an dem er galt
-          <input
-            id={`${k}-tag`}
-            className="eingabe"
-            type="text"
-            inputMode="numeric"
-            autoComplete="off"
-            placeholder="TT.MM.JJJJ"
-            value={eingabe.tag}
-            onChange={(e) => setEingabe({ ...eingabe, tag: e.target.value })}
-          />
+          <DatumFeld id={`${k}-tag`} wert={eingabe.tag} onWert={(tag) => setEingabe({ ...eingabe, tag })} />
         </label>
       </div>
       <label className="feld" htmlFor={`${k}-quelle`}>

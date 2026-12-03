@@ -4,6 +4,7 @@ import { aufrufen, fehlertext, imProgramm } from '../api';
 import { Rechenweg } from '../teile/Rechenweg';
 import type { LeistenEingabe, LeistenErgebnis, LeistenVariante, Wahl } from '../vertrag/plan';
 import { Rueckfrage } from './Rueckfrage';
+import { DatumFeld } from '../teile/DatumFeld';
 
 interface Eigenschaften {
   vorbelegung: LeistenEingabe;
@@ -102,12 +103,10 @@ export function Leisten({ vorbelegung, konten }: Eigenschaften) {
           </div>
           <div className="feld">
             <label htmlFor={`${feld}-termin`}>Wunschtermin</label>
-            <input
+            <DatumFeld
               id={`${feld}-termin`}
-              className="eingabe"
-              placeholder="TT.MM.JJJJ"
-              value={eingabe.termin}
-              onChange={(e) => setze({ termin: e.target.value })}
+              wert={eingabe.termin}
+              onWert={(termin) => setze({ termin })}
               required
             />
           </div>

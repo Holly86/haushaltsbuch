@@ -64,13 +64,13 @@ function RechnungFormular({
           titel="Rechnung vom"
           wert={e.rechnungsdatum}
           onWert={(rechnungsdatum) => setze({ rechnungsdatum })}
-          platzhalter="TT.MM.JJJJ"
+          datum
         />
         <TextFeld
           titel="Leistung am"
           wert={e.leistungsdatum}
           onWert={(leistungsdatum) => setze({ leistungsdatum })}
-          platzhalter="TT.MM.JJJJ"
+          datum
         />
       </div>
       <TextFeld
@@ -78,7 +78,7 @@ function RechnungFormular({
         hinweis="leer = 14 Tage nach dem Rechnungsdatum"
         wert={e.faellig}
         onWert={(faellig) => setze({ faellig })}
-        platzhalter="TT.MM.JJJJ"
+        datum
       />
       <WahlFeld
         titel="Umsatzsteuer im Betrag"
@@ -215,7 +215,7 @@ export function RechnungPanel({ zeile, neu, auswahl, nurLesen, onSchliessen }: E
               >
                 <h3 className="bt-titel bt-titel--ohne">Bar bezahlt (ohne Bankbewegung)</h3>
                 <div className="bt-formular__zeile">
-                  <TextFeld titel="Am" wert={bar.tag} onWert={(tag) => setBar({ ...bar, tag })} platzhalter="TT.MM.JJJJ" />
+                  <TextFeld titel="Am" wert={bar.tag} onWert={(tag) => setBar({ ...bar, tag })} datum />
                   <TextFeld titel="Betrag in €" wert={bar.betrag} onWert={(betrag) => setBar({ ...bar, betrag })} zahl />
                 </div>
                 <div className="reihe">
@@ -238,7 +238,7 @@ export function RechnungPanel({ zeile, neu, auswahl, nurLesen, onSchliessen }: E
                     hinweis="Nur wenn der Kunde später zahlt als fällig. Die Vorschau und die mögliche Entnahme rechnen damit. Leer = Fälligkeit."
                     wert={erwartet}
                     onWert={setErwartet}
-                    platzhalter="TT.MM.JJJJ"
+                    datum
                   />
                   <div className="reihe">
                     <button type="submit" className="knopf knopf--klein" disabled={aktion.laeuft}>

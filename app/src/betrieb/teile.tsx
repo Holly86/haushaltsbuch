@@ -4,6 +4,7 @@ import { useId, type ReactNode } from 'react';
 import { Rechenweg } from '../teile/Rechenweg';
 import type { Kennzahl } from '../vertrag';
 import type { Auswahlpunkt, BuchungZeile, Fakt } from '../vertrag/betrieb';
+import { DatumFeld } from '../teile/DatumFeld';
 
 export function Feld({
   titel,
@@ -31,6 +32,7 @@ export function TextFeld({
   onWert,
   platzhalter,
   zahl,
+  datum,
 }: {
   titel: string;
   hinweis?: string;
@@ -38,10 +40,14 @@ export function TextFeld({
   onWert: (wert: string) => void;
   platzhalter?: string;
   zahl?: boolean;
+  /** Datumsfeld mit Kalender (TT.MM.JJJJ). */
+  datum?: boolean;
 }) {
   return (
     <Feld titel={titel} hinweis={hinweis}>
-      {(id) => (
+      {(id) => datum ? (
+        <DatumFeld id={id} wert={wert} onWert={onWert} />
+      ) : (
         <input
           id={id}
           className="eingabe"

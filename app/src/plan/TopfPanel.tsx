@@ -6,6 +6,7 @@ import { Seitenpanel } from '../teile/Seitenpanel';
 import type { Befehle } from '../vertrag';
 import type { RuecklagenAnsicht, TopfAngaben, TopfEingabe, ZahlungZeile } from '../vertrag/plan';
 import { Rueckfrage } from './Rueckfrage';
+import { DatumFeld } from '../teile/DatumFeld';
 
 interface Eigenschaften {
   ansicht: RuecklagenAnsicht;
@@ -242,13 +243,7 @@ export function TopfPanel({ ansicht, topfId, onSchliessen }: Eigenschaften) {
           </Feld>
           <Feld titel="Fällig am (leer = ohne Termin)">
             {(id) => (
-              <input
-                id={id}
-                className="eingabe"
-                placeholder="TT.MM.JJJJ"
-                value={eingabe.faellig}
-                onChange={(e) => setze({ faellig: e.target.value })}
-              />
+              <DatumFeld id={id} wert={eingabe.faellig} onWert={(faellig) => setze({ faellig })} />
             )}
           </Feld>
         </div>

@@ -7,6 +7,10 @@ import { datenGeaendert } from '../ansicht';
 import type { KiTeil } from '../seiten/Ki';
 import type { KiMeldung, KiSchaetzung } from '../vertrag/ki';
 import './schritte.css';
+import { DatumFeld } from '../teile/DatumFeld';
+
+/** Leer oder ein ganzes Datum „TT.MM.JJJJ“ (geprüft wird im Kern). */
+const vollstaendig = (text: string) => text.trim() === '' || /^\d{1,2}\.\d{1,2}\.\d{4}$/.test(text.trim());
 
 export function ZeitraumKategorisieren({ ansicht, gesperrt, aendern }: KiTeil) {
   const [von, setVon] = useState('');
@@ -18,6 +22,8 @@ export function ZeitraumKategorisieren({ ansicht, gesperrt, aendern }: KiTeil) {
 
   // Die Schätzung kommt aus dem Kern – neu bei jeder Änderung des Zeitraums und nach jedem Lauf.
   useEffect(() => {
+    // Erst fragen, wenn ein getipptes Datum vollständig ist (sonst meldete der Kern bei jedem Zeichen einen Fehler).
+    if (!vollstaendig(von) || !vollstaendig(bis)) return;
     let aktuell = true;
     aufrufen('ki_zeitraum_schaetzen', { von: von || null, bis: bis || null, mitVorschlaegen })
       .then((s) => {
@@ -58,23 +64,11 @@ export function ZeitraumKategorisieren({ ansicht, gesperrt, aendern }: KiTeil) {
         <div className="ki-paar">
           <label className="feld">
             Von (leer = alle)
-            <input
-              className="eingabe"
-              type="date"
-              value={von}
-              disabled={gesperrt}
-              onChange={(e) => setVon(e.target.value)}
-            />
+            <DatumFeld wert={von} disabled={gesperrt} onWert={setVon} />
           </label>
           <label className="feld">
             Bis
-            <input
-              className="eingabe"
-              type="date"
-              value={bis}
-              disabled={gesperrt}
-              onChange={(e) => setBis(e.target.value)}
-            />
+            <DatumFeld wert={bis} disabled={gesperrt} onWert={setBis} />
           </label>
         </div>
         <label className="ki-haken">

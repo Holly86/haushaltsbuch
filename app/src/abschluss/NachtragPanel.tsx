@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { AbschlussAnsicht, NachtragEingabe } from '../vertrag/abschluss';
+import { DatumFeld } from '../teile/DatumFeld';
 
 interface Eigenschaften {
   ansicht: AbschlussAnsicht;
@@ -64,12 +65,7 @@ export function NachtragPanel({ ansicht, fehler, onSchliessen, onBuchen }: Eigen
         </div>
         <div className="feld">
           <label htmlFor="nachtrag-datum">Datum</label>
-          <input
-            id="nachtrag-datum"
-            className="eingabe"
-            value={eingabe.datum}
-            onChange={(e) => setzen({ datum: e.target.value })}
-          />
+          <DatumFeld id="nachtrag-datum" wert={eingabe.datum} onWert={(datum) => setzen({ datum })} />
         </div>
         <div className="reihe">
           <div className="feld reihe__dehnen">

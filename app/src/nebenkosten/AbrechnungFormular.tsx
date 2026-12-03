@@ -3,6 +3,7 @@ import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { aufrufen } from '../api';
 import { useAktion } from '../besitz/aktion';
 import type { NkAbrechnungEingabe, NkPostenEingabe, NkWahl } from '../vertrag/nebenkosten';
+import { DatumFeld } from '../teile/DatumFeld';
 
 const LEERER_POSTEN: NkPostenEingabe = { id: null, bezeichnung: '', art: '', gesamt: '', schluessel: '', anteil: '' };
 
@@ -43,15 +44,23 @@ export function AbrechnungFormular({ start, arten, onFertig, formId }: Eigenscha
 
   const text = (titel: string, feld: keyof NkAbrechnungEingabe, platzhalter = '', hinweis?: string) => (
     <Feld titel={titel} hinweis={hinweis}>
-      {(id) => (
-        <input
-          id={id}
-          className="eingabe"
-          placeholder={platzhalter}
-          value={String(e[feld] ?? '')}
-          onChange={(x) => setze({ [feld]: x.target.value } as Partial<NkAbrechnungEingabe>)}
-        />
-      )}
+      {(id) =>
+        platzhalter === 'TT.MM.JJJJ' ? (
+          <DatumFeld
+            id={id}
+            wert={String(e[feld] ?? '')}
+            onWert={(wert) => setze({ [feld]: wert } as Partial<NkAbrechnungEingabe>)}
+          />
+        ) : (
+          <input
+            id={id}
+            className="eingabe"
+            placeholder={platzhalter}
+            value={String(e[feld] ?? '')}
+            onChange={(x) => setze({ [feld]: x.target.value } as Partial<NkAbrechnungEingabe>)}
+          />
+        )
+      }
     </Feld>
   );
 

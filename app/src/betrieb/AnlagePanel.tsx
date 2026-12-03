@@ -55,7 +55,7 @@ function AnlageFormular({
     <form id={formId} className="bt-formular" onSubmit={(x) => void speichern(x)} aria-label="Anlage">
       <TextFeld titel="Anlage" wert={e.name} onWert={(name) => setze({ name })} />
       <div className="bt-formular__zeile">
-        <TextFeld titel="Gekauft am" wert={e.angeschafft} onWert={(angeschafft) => setze({ angeschafft })} platzhalter="TT.MM.JJJJ" />
+        <TextFeld titel="Gekauft am" wert={e.angeschafft} onWert={(angeschafft) => setze({ angeschafft })} datum />
         <TextFeld
           titel="Anschaffungskosten in €"
           hinweis="bei Regelbesteuerung ohne Umsatzsteuer"
@@ -71,7 +71,7 @@ function AnlageFormular({
           onWert={(jahre) => setze({ nutzungsjahre: Number.parseInt(jahre, 10) || 0 })}
           zahl
         />
-        <TextFeld titel="Abgang am" hinweis="verkauft, verloren, entsorgt" wert={e.abgang} onWert={(abgang) => setze({ abgang })} platzhalter="TT.MM.JJJJ" />
+        <TextFeld titel="Abgang am" hinweis="verkauft, verloren, entsorgt" wert={e.abgang} onWert={(abgang) => setze({ abgang })} datum />
       </div>
       <WahlFeld
         titel="Abziehen"

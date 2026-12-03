@@ -51,7 +51,7 @@ export function PostenFormular({ start, auswahl, onFertig, onAbbrechen, formId }
             titel="Gezahlt am"
             wert={e.zahlungsdatum}
             onWert={(zahlungsdatum) => setze({ zahlungsdatum })}
-            platzhalter="TT.MM.JJJJ"
+            datum
           />
         )}
         <TextFeld
@@ -86,13 +86,13 @@ export function PostenFormular({ start, auswahl, onFertig, onAbbrechen, formId }
           titel="Rechnung vom"
           wert={e.rechnungsdatum}
           onWert={(rechnungsdatum) => setze({ rechnungsdatum })}
-          platzhalter="TT.MM.JJJJ"
+          datum
         />
         <TextFeld
           titel="Leistung am"
           wert={e.leistungsdatum}
           onWert={(leistungsdatum) => setze({ leistungsdatum })}
-          platzhalter="TT.MM.JJJJ"
+          datum
         />
       </div>
       <label className="bt-haken">

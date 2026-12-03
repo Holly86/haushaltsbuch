@@ -21,6 +21,7 @@ import type {
 } from '../vertrag/vertraege';
 import { ZahlKnopf } from './Vergleichen';
 import { Feld, Meldung, Pille, ausfuehren, type Rueckmeldung } from './teile';
+import { DatumFeld } from '../teile/DatumFeld';
 
 const FELD_TITEL: Record<MassnahmeFeld, { titel: string; platz: string }> = {
   betrag: { titel: 'Betrag in €', platz: '0,00' },
@@ -61,17 +62,21 @@ function UmgesetztFormular({
     pflicht = false,
   ) => (
     <Feld titel={titel} hilfe={hilfe}>
-      {(id) => (
-        <input
-          id={id}
-          className={zahl ? 'eingabe zahl' : 'eingabe'}
-          inputMode={zahl ? 'decimal' : undefined}
-          value={e[name]}
-          placeholder={platz}
-          required={pflicht}
-          onChange={(x) => setze({ [name]: x.target.value })}
-        />
-      )}
+      {(id) =>
+        platz === 'TT.MM.JJJJ' ? (
+          <DatumFeld id={id} wert={e[name]} required={pflicht} onWert={(wert) => setze({ [name]: wert })} />
+        ) : (
+          <input
+            id={id}
+            className={zahl ? 'eingabe zahl' : 'eingabe'}
+            inputMode={zahl ? 'decimal' : undefined}
+            value={e[name]}
+            placeholder={platz}
+            required={pflicht}
+            onChange={(x) => setze({ [name]: x.target.value })}
+          />
+        )
+      }
     </Feld>
   );
   return (
@@ -393,16 +398,22 @@ function Gemeinsam({ ansicht, onRechenweg }: { ansicht: MassnahmenAnsicht; onRec
                     <div className="vt-eingabezeile vt-wahl__felder">
                       {m.felder.map((f) => (
                         <Feld key={f} titel={FELD_TITEL[f].titel}>
-                          {(id) => (
-                            <input
-                              id={id}
-                              className={f === 'datum' ? 'eingabe' : 'eingabe zahl'}
-                              inputMode={f === 'datum' ? undefined : 'decimal'}
-                              placeholder={f === 'kosten' && m.gruppe.startsWith('kredit') ? 'leer = Obergrenze' : FELD_TITEL[f].platz}
-                              value={e[f]}
-                              onChange={(x) => aendern(m.kennung, { [f]: x.target.value })}
-                            />
-                          )}
+                          {(id) =>
+                            f === 'datum' ? (
+                              <DatumFeld id={id} wert={e[f]} onWert={(wert) => aendern(m.kennung, { [f]: wert })} />
+                            ) : (
+                              <input
+                                id={id}
+                                className="eingabe zahl"
+                                inputMode="decimal"
+                                placeholder={
+                                  f === 'kosten' && m.gruppe.startsWith('kredit') ? 'leer = Obergrenze' : FELD_TITEL[f].platz
+                                }
+                                value={e[f]}
+                                onChange={(x) => aendern(m.kennung, { [f]: x.target.value })}
+                              />
+                            )
+                          }
                         </Feld>
                       ))}
                     </div>

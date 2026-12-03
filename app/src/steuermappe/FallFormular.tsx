@@ -3,6 +3,7 @@ import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { aufrufen } from '../api';
 import { useAktion } from '../besitz/aktion';
 import type { FallEingabe, MappeArt, MappePerson } from '../vertrag/steuermappe';
+import { DatumFeld } from '../teile/DatumFeld';
 
 function Feld({ titel, hilfe, children }: { titel: string; hilfe?: string; children: (id: string) => ReactNode }) {
   const id = useId();
@@ -78,13 +79,7 @@ export function FallFormular({ start, personen, arten, onFertig, formId }: Eigen
       <div className="sm-formular__zeile">
         <Feld titel="Datum">
           {(id) => (
-            <input
-              id={id}
-              className="eingabe"
-              placeholder="TT.MM.JJJJ"
-              value={e.datum}
-              onChange={(x) => setze({ datum: x.target.value })}
-            />
+            <DatumFeld id={id} wert={e.datum} onWert={(datum) => setze({ datum })} />
           )}
         </Feld>
         <Feld titel="Aussteller">

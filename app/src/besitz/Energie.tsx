@@ -13,6 +13,7 @@ import type { BesitzWahl, TarifEingabe, ZaehlerEingabe, ZaehlerKarte } from '../
 import { useAktion } from './aktion';
 import { FotoAblesen, FotoBeleg } from './EnergieFoto';
 import { FussSpeichern } from './Fuss';
+import { DatumFeld } from '../teile/DatumFeld';
 
 type Panel =
   | { art: 'zaehler'; eingabe: ZaehlerEingabe }
@@ -320,7 +321,7 @@ function Zaehler({
             <form className="bz-ablesen" onSubmit={(e) => void erfassen(e)} aria-label={`Ablesung ${z.titel} erfassen`}>
               <Feld titel="Tag">
                 {(id) => (
-                  <input id={id} className="eingabe" placeholder="TT.MM.JJJJ" value={datum} onChange={(e) => setDatum(e.target.value)} />
+                  <DatumFeld id={id} wert={datum} onWert={setDatum} />
                 )}
               </Feld>
               <Feld titel={`Stand in ${z.einheit}`}>
@@ -395,12 +396,12 @@ function ZaehlerFormular({
       <div className="bz-formular__zeile">
         <Feld titel="Abrechnung von">
           {(id) => (
-            <input id={id} className="eingabe" placeholder="TT.MM.JJJJ" value={e.abrechnung_von} onChange={(x) => setze({ abrechnung_von: x.target.value })} />
+            <DatumFeld id={id} wert={e.abrechnung_von} onWert={(abrechnung_von) => setze({ abrechnung_von })} />
           )}
         </Feld>
         <Feld titel="Abrechnung bis">
           {(id) => (
-            <input id={id} className="eingabe" placeholder="TT.MM.JJJJ" value={e.abrechnung_bis} onChange={(x) => setze({ abrechnung_bis: x.target.value })} />
+            <DatumFeld id={id} wert={e.abrechnung_bis} onWert={(abrechnung_bis) => setze({ abrechnung_bis })} />
           )}
         </Feld>
       </div>
@@ -427,7 +428,7 @@ function TarifFormular({ start, formId, onFertig }: { start: TarifEingabe; formI
         Ein neuer Tarif gilt ab dem eingetragenen Tag; der alte bleibt für die Zeit davor. Gleicher Tag = Tarif wird ersetzt.
       </p>
       <Feld titel="Gültig ab">
-        {(id) => <input id={id} className="eingabe" placeholder="TT.MM.JJJJ" value={e.gueltig_ab} onChange={(x) => setze({ gueltig_ab: x.target.value })} />}
+        {(id) => <DatumFeld id={id} wert={e.gueltig_ab} onWert={(gueltig_ab) => setze({ gueltig_ab })} />}
       </Feld>
       <Feld titel="Arbeitspreis in Cent je Einheit">
         {(id) => <input id={id} className="eingabe" inputMode="decimal" placeholder="z. B. 32,45" value={e.arbeitspreis} onChange={(x) => setze({ arbeitspreis: x.target.value })} />}

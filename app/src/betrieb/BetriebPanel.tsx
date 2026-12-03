@@ -156,7 +156,7 @@ export function BetriebPanel({ start, ust, auswahl, onFertig, onSchliessen }: Ei
             }}
           >
             <div className="bt-formular__zeile">
-              <TextFeld titel="Gilt ab" wert={ab} onWert={setAb} platzhalter="TT.MM.JJJJ" />
+              <TextFeld titel="Gilt ab" wert={ab} onWert={setAb} datum />
               <WahlFeld titel="Status" wert={status} onWert={setStatus} punkte={STATUS} />
             </div>
             <Fehler text={ustAktion.fehler} />

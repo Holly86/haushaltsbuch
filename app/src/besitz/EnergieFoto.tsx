@@ -7,6 +7,7 @@ import { springen } from '../springen';
 import type { FotoErgebnis, ZaehlerKarte } from '../vertrag/besitz';
 import { useAktion, type Aktion } from './aktion';
 import './EnergieFoto.css';
+import { DatumFeld } from '../teile/DatumFeld';
 
 /** Führt `schritt` aus (Fehler zeigt `aktion`, danach laden alle Ansichten neu) und gibt das Ergebnis weiter. */
 async function mitErgebnis(
@@ -153,7 +154,7 @@ function SelbstEintragen({
       <div className="bz-ablesen" style={{ marginTop: 0 }}>
         <div className="feld">
           <label htmlFor={tagId}>Tag</label>
-          <input id={tagId} className="eingabe" placeholder="TT.MM.JJJJ" value={datum} onChange={(e) => setDatum(e.target.value)} />
+          <DatumFeld id={tagId} wert={datum} onWert={setDatum} />
         </div>
         <div className="feld">
           <label htmlFor={standId}>{`Stand in ${zaehler.einheit}`}</label>

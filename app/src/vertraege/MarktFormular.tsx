@@ -7,6 +7,7 @@ import { Seitenpanel } from '../teile/Seitenpanel';
 import type { Rhythmus } from '../vertrag/plan';
 import type { MarktEingabe, Wahl } from '../vertrag/vertraege';
 import { Feld, Meldung, ausfuehren, type Rueckmeldung } from './teile';
+import { DatumFeld } from '../teile/DatumFeld';
 
 const ZAHLWEISEN: { wert: Rhythmus; text: string }[] = [
   { wert: 'monatlich', text: 'monatlich' },
@@ -64,17 +65,21 @@ export function MarktFormular({ start, versicherungen, kiBereit, onSchliessen }:
 
   const feld = (name: TextFeld, titel: string, platz = '', hilfe?: string, zahl = false, pflicht = false) => (
     <Feld titel={titel} hilfe={hilfe}>
-      {(id) => (
-        <input
-          id={id}
-          className={zahl ? 'eingabe zahl' : 'eingabe'}
-          inputMode={zahl ? 'decimal' : undefined}
-          value={e[name]}
-          placeholder={platz}
-          required={pflicht}
-          onChange={(x) => setze({ [name]: x.target.value })}
-        />
-      )}
+      {(id) =>
+        platz === 'TT.MM.JJJJ' ? (
+          <DatumFeld id={id} wert={e[name]} required={pflicht} onWert={(wert) => setze({ [name]: wert })} />
+        ) : (
+          <input
+            id={id}
+            className={zahl ? 'eingabe zahl' : 'eingabe'}
+            inputMode={zahl ? 'decimal' : undefined}
+            value={e[name]}
+            placeholder={platz}
+            required={pflicht}
+            onChange={(x) => setze({ [name]: x.target.value })}
+          />
+        )
+      }
     </Feld>
   );
   const mehrzeilig = (name: TextFeld, titel: string, platz = '') => (

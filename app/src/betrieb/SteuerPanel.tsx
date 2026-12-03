@@ -42,7 +42,7 @@ function SteuerFormular({
       />
       <div className="bt-formular__zeile">
         <TextFeld titel="Betrag in €" wert={e.betrag} onWert={(betrag) => setze({ betrag })} zahl />
-        <TextFeld titel="Fällig am" wert={e.faellig} onWert={(faellig) => setze({ faellig })} platzhalter="TT.MM.JJJJ" />
+        <TextFeld titel="Fällig am" wert={e.faellig} onWert={(faellig) => setze({ faellig })} datum />
       </div>
       <label className="bt-haken">
         <input type="checkbox" checked={e.festgesetzt} onChange={(x) => setze({ festgesetzt: x.target.checked })} />

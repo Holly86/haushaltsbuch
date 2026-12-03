@@ -13,6 +13,7 @@ import type {
   SzenarioErgebnis,
 } from '../vertrag/plan';
 import { Rueckfrage } from './Rueckfrage';
+import { DatumFeld } from '../teile/DatumFeld';
 
 interface Eigenschaften {
   ansicht: SzenarienAnsicht;
@@ -352,13 +353,7 @@ export function SzenarioPanel({ ansicht, start, onSchliessen }: Eigenschaften) {
                   {betrag('Betrag in €')}
                   <div className="feld">
                     <label htmlFor={`${feld}-datum`}>Am</label>
-                    <input
-                      id={`${feld}-datum`}
-                      className="eingabe"
-                      placeholder="TT.MM.JJJJ"
-                      value={neu.datum}
-                      onChange={(e) => setzeNeu({ datum: e.target.value })}
-                    />
+                    <DatumFeld id={`${feld}-datum`} wert={neu.datum} onWert={(datum) => setzeNeu({ datum })} />
                   </div>
                 </div>
                 {konto('Konto', neu.konto_id, (id) => setzeNeu({ konto_id: id }))}
