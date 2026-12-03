@@ -24,6 +24,16 @@ export function Dialog({ titel, onSchliessen, untertitel, breite = 'mittel', fus
   const titelId = useId();
   const schliessen = useRef(onSchliessen);
   schliessen.current = onSchliessen;
+  const druckAufHintergrund = useRef(false);
+
+  /** Liegt der Zeiger auf dem Hintergrund (außerhalb des Fensters)? */
+  const ausserhalb = (ereignis: { target: EventTarget; clientX: number; clientY: number }) => {
+    const element = fenster.current;
+    if (!element || ereignis.target !== element) return false;
+    const r = element.getBoundingClientRect();
+    const { clientX: x, clientY: y } = ereignis;
+    return x < r.left || x > r.right || y < r.top || y > r.bottom;
+  };
 
   useEffect(() => {
     const element = fenster.current;
@@ -48,13 +58,16 @@ export function Dialog({ titel, onSchliessen, untertitel, breite = 'mittel', fus
         ereignis.preventDefault();
         schliessen.current();
       }}
+      onPointerDown={(ereignis) => {
+        druckAufHintergrund.current = ausserhalb(ereignis);
+      }}
       onClick={(ereignis) => {
-        // Klick auf den abgedunkelten Hintergrund schließt (nicht Klicks im Fenster).
-        if (ereignis.target === fenster.current) {
-          const r = fenster.current.getBoundingClientRect();
-          const { clientX: x, clientY: y } = ereignis;
-          if (x < r.left || x > r.right || y < r.top || y > r.bottom) schliessen.current();
-        }
+        // Nur ein Klick, der auf dem abgedunkelten Hintergrund beginnt UND endet, schließt.
+        // Sonst schloss das Fenster, wenn man im Feld Text markierte und die Maus außerhalb
+        // losließ, oder bei Klicks in Vorschlagslisten des Browsers – und Eingaben gingen verloren.
+        const begonnen = druckAufHintergrund.current;
+        druckAufHintergrund.current = false;
+        if (begonnen && ausserhalb(ereignis)) schliessen.current();
       }}
       {...merkmale}
     >

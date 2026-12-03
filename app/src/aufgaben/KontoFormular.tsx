@@ -3,6 +3,7 @@
 import { useId, useState, type FormEvent } from 'react';
 import { aufrufen, fehlertext } from '../api';
 import { datenGeaendert } from '../ansicht';
+import { DatumFeld } from '../teile/DatumFeld';
 import type { KontenVerwaltung, KontoEingabe } from '../vertrag/aufgaben';
 import './aufgaben.css';
 import { Rueckfrage } from './Rueckfrage';
@@ -137,14 +138,7 @@ export function KontoFormular({ verwaltung, id, start, onGespeichert, zurueckTex
       <div className="formular__reihe">
         <label className="feld" htmlFor={`${k}-anfangsdatum`}>
           Anfangsdatum
-          <input
-            id={`${k}-anfangsdatum`}
-            className="eingabe"
-            autoComplete="off"
-            placeholder="TT.MM.JJJJ"
-            value={werte.anfangsdatum}
-            onChange={(e) => setze('anfangsdatum', e.target.value)}
-          />
+          <DatumFeld id={`${k}-anfangsdatum`} wert={werte.anfangsdatum} onWert={(w) => setze('anfangsdatum', w)} />
         </label>
         <label className="feld" htmlFor={`${k}-anfangssaldo`}>
           Anfangssaldo
