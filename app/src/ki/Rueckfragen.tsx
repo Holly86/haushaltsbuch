@@ -94,6 +94,7 @@ export function Rueckfragen({ onSchliessen }: { onSchliessen: () => void }) {
         )
       }
     >
+      <div className="karte__inhalt">
       {ansicht && <p className="klein leise">{ansicht.text}</p>}
       {fehler && (
         <div className="hinweis hinweis--fehler" role="alert">
@@ -155,6 +156,7 @@ export function Rueckfragen({ onSchliessen }: { onSchliessen: () => void }) {
           </label>
         </div>
       )}
+      </div>
     </Dialog>
   );
 }

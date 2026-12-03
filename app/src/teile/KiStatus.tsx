@@ -7,15 +7,23 @@
 import { useCallback, useEffect, useState } from 'react';
 import { aufrufen, fehlertext, imProgramm } from '../api';
 import { datenGeaendert } from '../ansicht';
-import { Rueckfragen, RUECKFRAGEN_EREIGNIS, rueckfragenOeffnen } from '../ki/Rueckfragen';
+import { Rueckfragen, RUECKFRAGEN_EREIGNIS } from '../ki/Rueckfragen';
 import '../ki/kistatus.css';
-import type { KiArbeitAnzeige, KiArbeitMeldung } from '../vertrag/ki';
+import type { KiArbeitAnzeige, KiArbeitEnde, KiArbeitMeldung } from '../vertrag/ki';
 import { melden } from './Meldungen';
 
 /** Ereignis der Vorschau (im Programm kommt dasselbe vom Programmfenster als `ki-arbeit`). */
 const VORSCHAU_EREIGNIS = 'hhb-ki-arbeit';
 /** Teilt allen Seiten mit, ob gerade eine Arbeit der KI läuft (z. B. für „Jetzt kategorisieren“). */
 export const KI_LAEUFT_EREIGNIS = 'hhb-ki-laeuft';
+/** Das Ende der letzten Arbeit (Ergebnissatz aus dem Kern) – die Seite zeigt ihn dauerhaft an. */
+export const KI_ERGEBNIS_EREIGNIS = 'hhb-ki-ergebnis';
+let letztesEnde: KiArbeitEnde | null = null;
+
+/** Das Ergebnis der letzten Arbeit in diesem Programmlauf (oder keines). */
+export function letztesErgebnis(): KiArbeitEnde | null {
+  return letztesEnde;
+}
 
 export function KiStatus() {
   const [anzeige, setAnzeige] = useState<KiArbeitAnzeige | null>(null);
@@ -33,13 +41,12 @@ export function KiStatus() {
     datenGeaendert();
     const ende = m.ende;
     if (!ende) return;
-    const art = ende.ton === 'achtung' ? 'hinweis' : 'gut';
-    if (ende.rueckfragen > 0) {
-      melden(ende.text, art, { text: 'Rückfragen beantworten …', tun: rueckfragenOeffnen });
-      setRueckfragenOffen(true);
-    } else {
-      melden(ende.text, art);
-    }
+    letztesEnde = ende;
+    window.dispatchEvent(new CustomEvent<KiArbeitEnde>(KI_ERGEBNIS_EREIGNIS, { detail: ende }));
+    // Die Meldung trägt den ganzen Satz (auch, warum etwas offen bleibt); hat die KI Rückfragen,
+    // öffnet sich gleich der Dialog dazu.
+    melden(ende.text, ende.ton === 'achtung' ? 'hinweis' : 'gut');
+    if (ende.rueckfragen > 0) setRueckfragenOffen(true);
   }, []);
 
   // Ereignisse hören: im Programm vom Programmfenster, in der Vorschau aus dem Browser.

@@ -31422,6 +31422,16 @@
     "auftraege": 3,
     "gegenparteien": 8,
     "haendler": 3,
+    "kosten": "höchstens 0,31 ct",
+    "moeglich": true,
+    "ohne": 12,
+    "text": "12 Buchungen ohne Kategorie und 1 mit unbestätigtem Vorschlag. Davon erkennt das Programm 3 selbst (eingebautes Händlerwissen). Die übrigen 10 von 8 Gegenparteien gehen in 3 Aufträgen an die KI (je höchstens 3 Gegenparteien). Geschätzte Kosten: höchstens 0,31 ct. 1 Buchung bleibt außen vor, weil die Zuordnung der KI zurückgenommen wurde. Danach gilt Ihre Schwelle für „Kategorie vergeben“ (automatisch ab 50 %): Was sicher genug ist, wird zugeordnet; bei Unklarem fragt die KI nach.",
+    "vorschlaege": 1
+  },
+  "ki_zeitraum_bereit_lokal": {
+    "auftraege": 3,
+    "gegenparteien": 8,
+    "haendler": 3,
     "kosten": "keine",
     "moeglich": true,
     "ohne": 12,

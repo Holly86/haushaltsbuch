@@ -63,12 +63,15 @@ test('Schwellen: Voreinstellung und einzelne Aktion', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'ausgewogen', exact: true })).toHaveAttribute('aria-pressed', 'true');
   const kategorie = page.getByLabel('Einstellung für Kategorie vergeben');
   const steuer = page.getByLabel('Einstellung für Betriebsausgabe (EÜR)');
-  await expect(kategorie).toHaveValue('automatisch:90');
+  // Schritt 7: Kategorien laufen schon ab 50 % von selbst (vorsichtig 75 %).
+  await expect(kategorie).toHaveValue('automatisch:50');
+  await expect(page.getByLabel('Einstellung für Dokumentart erkennen')).toHaveValue('automatisch:90');
   await expect(steuer).toHaveValue('automatisch:95');
   await expect(page.getByLabel('Einstellung für Nebenkostenabrechnung bewerten')).toHaveValue('fragen');
 
   await page.getByRole('button', { name: 'vorsichtig', exact: true }).click();
-  await expect(kategorie).toHaveValue('automatisch:97');
+  await expect(kategorie).toHaveValue('automatisch:75');
+  await expect(page.getByLabel('Einstellung für Dokumentart erkennen')).toHaveValue('automatisch:97');
   await expect(steuer).toHaveValue('fragen');
 
   // Eine Aktion abweichend einstellen: Dann gilt keine Voreinstellung mehr als gewählt.
@@ -141,14 +144,14 @@ test('Anbindung: Der Schlüssel wird eingetragen, aber nie angezeigt', async ({ 
   // In der Vorschau wird nichts gesendet.
   await page.getByRole('button', { name: 'Verbindung testen' }).click();
   await expect(page.locator('[data-ki-test]')).toContainText('nichts gesendet');
-  // „Zeitraum kategorisieren“ steht unter KI und Automatik › Mit der KI vorbereiten.
+  // „Kategorien vergeben“ steht unter KI und Automatik › Mit der KI vorbereiten; die Schätzung sagt
+  // ehrlich, dass die Vorschau einen Lauf nur nachspielt.
   await page
     .getByRole('navigation', { name: 'Bereiche' })
     .getByRole('button', { name: 'KI und Automatik', exact: true })
     .click();
   await aufklappen(page, 'Mit der KI vorbereiten');
-  await page.getByRole('button', { name: 'Jetzt kategorisieren' }).click();
-  await expect(page.locator('[data-ki-lauf]')).toContainText('nichts gesendet');
+  await expect(page.locator('[data-ki-schaetzung]')).toContainText('Vorschau: nachgespielter Lauf');
 });
 
 test('Kosten des Monats: überall dieselbe Zahl, mit Rechenweg', async ({ page }) => {
@@ -330,4 +333,141 @@ test('T3: Dunkel und schmal – Protokoll und Panel ohne seitliches Überlaufen'
     .getByRole('button', { name: 'Angaben korrigieren' })
     .click();
   await ohneUeberlauf(page, 'Korrektur');
+});
+
+// ═══════════════════════ Schritt 7 · K KI-Kategorisierung und Fortschritt ═══════════════════════
+
+/** Schaltet in der Vorschau ein lokales Modell ein (ohne Schlüssel); `tempo` steuert den nachgespielten Lauf. */
+async function lokalEinschalten(page: Page, tempo: 'schnell' | 'halt' | 'normal' = 'schnell') {
+  await oeffneKi(page, `anbindungen&tempo=${tempo}`);
+  const dialog = await kiDialog(page, /^Ändern Anbieter/);
+  await dialog.getByLabel('Art').selectOption('lokal');
+  await expect(dialog.getByLabel('Adresse des Anbieters')).toHaveValue('http://localhost:11434/v1');
+  await expect(dialog.locator('[data-ki-lokal-hinweis]')).toContainText('OLLAMA_HOST=0.0.0.0');
+  await dialog.getByLabel('Adresse des Anbieters').fill('http://192.168.178.20:11434/v1');
+  await dialog.getByLabel('Modell').fill('deepseek-r1:14b');
+  await dialog.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await page.getByLabel('KI verwenden').selectOption('ja');
+  await expect(page.locator('[data-ki-zustand]')).toHaveText('bereit');
+}
+
+async function zuKategorienVergeben(page: Page) {
+  // Schmales Fenster: die Seitenleiste liegt hinter ☰.
+  const menue = page.getByRole('button', { name: 'Menü ausklappen' });
+  if (await menue.isVisible()) await menue.click();
+  await page
+    .getByRole('navigation', { name: 'Bereiche' })
+    .getByRole('button', { name: 'KI und Automatik', exact: true })
+    .click();
+  await aufklappen(page, 'Mit der KI vorbereiten');
+  await page.locator('[data-ki-zeitraum]').scrollIntoViewIfNeeded();
+}
+
+test('K: lokales Modell im Heimnetz – ohne Schlüssel, ohne Kosten', async ({ page }) => {
+  await lokalEinschalten(page);
+  const ki = page.getByRole('region', { name: 'KI', exact: true });
+  await expect(page.locator('[data-ki-anbieter]')).toContainText('http://192.168.178.20:11434/v1');
+  await expect(page.locator('[data-ki-art]')).toContainText('Lokales Modell');
+  await expect(page.locator('[data-ki-schluessel]')).toHaveText('nicht nötig (lokales Modell)');
+  // Preis 0: keine Kosten, kein Budget, kein Verbrauch.
+  await expect(ki.locator('[data-ki-kostenlos]')).toHaveText('keine Kosten');
+  await expect(page.getByRole('region', { name: 'Budget und Verbrauch' })).toHaveCount(0);
+  // Eine Adresse im Internet ohne Verschlüsselung bleibt verboten.
+  const dialog = await kiDialog(page, /^Ändern Anbieter/);
+  await dialog.getByLabel('Adresse des Anbieters').fill('http://fremd.example/v1');
+  await dialog.getByRole('button', { name: 'Speichern' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('im eigenen Netz');
+  await page.keyboard.press('Escape');
+  // Die Schätzung nennt keine Kosten.
+  await zuKategorienVergeben(page);
+  await expect(page.locator('[data-ki-schaetzung]')).toContainText('Ein lokales Modell kostet nichts.');
+  await expect(page.locator('[data-ki-schaetzung]')).not.toContainText('Geschätzte Kosten');
+  await expect(page.locator('[data-ki-kostenlos]')).toHaveText('Lokales Modell – keine Kosten');
+});
+
+test('K: Statusanzeige zeigt Schritt, Wartezeit und Balken; die Seiten bleiben benutzbar; Abbrechen', async ({ page }) => {
+  await lokalEinschalten(page, 'halt');
+  await zuKategorienVergeben(page);
+  await page.getByRole('button', { name: 'Jetzt kategorisieren' }).click();
+  const status = page.locator('[data-ki-status]');
+  await expect(status).toContainText('Kategorien vergeben');
+  await expect(status.locator('[data-ki-status-schritt]')).toHaveText('Auftrag 1 von 3 · 3 Gegenparteien · Das Modell antwortet …');
+  await expect(status.locator('[data-ki-status-warten]')).toHaveText('Modell antwortet seit 2 s');
+  await expect(status.getByRole('progressbar', { name: 'Fortschritt' })).toHaveAttribute('aria-valuetext', '0 von 3');
+  await expect(page.getByRole('button', { name: 'Jetzt kategorisieren' })).toBeDisabled();
+  await expect(page.locator('[data-ki-lauf]')).toContainText('unten rechts');
+  await page.mouse.move(700, 5);
+  await expect(status).toHaveScreenshot('ki-status.png');
+
+  // Während die KI arbeitet, lädt eine andere Seite ganz normal; die Anzeige bleibt.
+  await page.getByRole('navigation', { name: 'Bereiche' }).getByRole('button', { name: /^Start/ }).click();
+  await page.locator('[data-kennzahl]').first().waitFor();
+  await expect(status).toBeVisible();
+
+  // Abbrechen: nach dem laufenden Schritt; danach eine Meldung.
+  await status.getByRole('button', { name: 'Abbrechen' }).click();
+  await expect(status).toHaveCount(0);
+  await expect(page.locator('.meldung').last()).toContainText('Abgebrochen');
+});
+
+test('K: ganzer Lauf – Ergebnis als Meldung, Rückfrage im Dialog, neue Kategorie zurücknehmbar', async ({ page }) => {
+  await lokalEinschalten(page, 'schnell');
+  await zuKategorienVergeben(page);
+  await page.getByRole('button', { name: 'Jetzt kategorisieren' }).click();
+  // Am Ende: Meldung mit dem Ergebnis aus dem Kern (warum etwas offen bleibt) und der Rückfragen-Dialog.
+  const dialog = page.locator('dialog[open][data-ki-rueckfragen]');
+  await expect(dialog).toBeVisible({ timeout: 15_000 });
+  const meldung = page.locator('.meldung').filter({ hasText: 'am Händler erkannt' });
+  await expect(meldung).toContainText('3 Buchungen am Händler erkannt (ohne KI).');
+  await expect(meldung).toContainText('1 Buchung wartet auf Ihre Antwort (1 Rückfrage)');
+  // Für das Bild: warten, bis die Meldung von selbst verschwindet (das Ergebnis bleibt im Abschnitt).
+  await page.mouse.move(700, 5);
+  await expect(meldung).toHaveCount(0, { timeout: 12_000 });
+  await expect(dialog).toContainText('Die KI hat 1 Rückfrage');
+  await expect(dialog).toContainText('Max Beispielmann');
+  await expect(dialog).toContainText('Wofür zahlen Sie an „Max Beispielmann“?');
+  await expect(dialog.locator('.knopf--haupt')).toHaveCount(1);
+  await page.mouse.move(700, 5);
+  await expect(dialog).toHaveScreenshot('ki-rueckfragen.png');
+  await dialog.getByRole('button', { name: 'Sonstiges › Geschenke' }).click();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await expect(page.locator('.meldung').last()).toContainText('„Max Beispielmann“ → Sonstiges › Geschenke');
+  // Von der KI angelegte Kategorie: gekennzeichnet und zurücknehmbar.
+  const neu = page.locator('[data-ki-neue-kategorien]');
+  await expect(neu).toContainText('Haushalt › Haustiere');
+  await expect(neu).toContainText('von der KI angelegt');
+  await neu.getByRole('button', { name: /Zurücknehmen/ }).click();
+  await expect(neu).toHaveCount(0);
+  await expect(page.locator('.meldung').last()).toContainText('ist entfernt');
+  // Das Ergebnis des Laufs bleibt im Abschnitt stehen.
+  await expect(page.locator('[data-ki-ergebnis]')).toContainText('Neu angelegt von der KI');
+});
+
+test('K: Rückfragen aus „Zu erledigen“ öffnen den Dialog; leer ehrlich', async ({ page }) => {
+  await oeffneSeite(page, 'ki&reiter=rueckfragen');
+  const dialog = page.locator('dialog[open][data-ki-rueckfragen]');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('Keine Rückfragen der KI');
+  await expect(dialog).toContainText('Die KI hat gerade keine Rückfragen.');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1, name: 'KI und Automatik' })).toBeVisible();
+});
+
+test('K: dunkel und 900 px – Statusanzeige und Rückfragen ohne seitliches Überlaufen', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.setViewportSize({ width: 900, height: 900 });
+  await lokalEinschalten(page, 'halt');
+  await zuKategorienVergeben(page);
+  await page.getByRole('button', { name: 'Jetzt kategorisieren' }).click();
+  const status = page.locator('[data-ki-status]');
+  await expect(status.locator('[data-ki-status-warten]')).toHaveText('Modell antwortet seit 2 s');
+  await ohneUeberlauf(page, 'Statusanzeige');
+  await page.mouse.move(450, 5);
+  await expect(status).toHaveScreenshot('ki-status-dunkel.png');
+  // Mit der Tastatur erreichbar.
+  await status.getByRole('button', { name: 'Abbrechen' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(status).toHaveCount(0);
 });

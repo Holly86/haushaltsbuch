@@ -10,9 +10,9 @@ import { EinstellungAmOrt } from '../einstellungen/EinstellungAmOrt';
 import type { KiTeil } from '../seiten/Ki';
 import { DatumFeld } from '../teile/DatumFeld';
 import { Hilfe } from '../teile/Hilfe';
-import { KI_LAEUFT_EREIGNIS } from '../teile/KiStatus';
+import { KI_ERGEBNIS_EREIGNIS, KI_LAEUFT_EREIGNIS, letztesErgebnis } from '../teile/KiStatus';
 import { melden } from '../teile/Meldungen';
-import type { KiSchaetzung } from '../vertrag/ki';
+import type { KiArbeitEnde, KiSchaetzung } from '../vertrag/ki';
 import './kistatus.css';
 import { rueckfragenOeffnen } from './Rueckfragen';
 import './schritte.css';
@@ -28,6 +28,14 @@ export function ZeitraumKategorisieren({ ansicht, gesperrt, aendern }: KiTeil) {
   const [fehler, setFehler] = useState<string | null>(null);
   const [laeuft, setLaeuft] = useState(false);
   const [startFehler, setStartFehler] = useState<string | null>(null);
+  const [ergebnis, setErgebnis] = useState<KiArbeitEnde | null>(letztesErgebnis);
+
+  // Das Ergebnis des letzten Laufs bleibt hier stehen (die Meldung verschwindet nach Sekunden).
+  useEffect(() => {
+    const neu = (e: Event) => setErgebnis((e as CustomEvent<KiArbeitEnde>).detail);
+    window.addEventListener(KI_ERGEBNIS_EREIGNIS, neu);
+    return () => window.removeEventListener(KI_ERGEBNIS_EREIGNIS, neu);
+  }, []);
 
   // Läuft gerade eine Arbeit der KI? (Meldet die Statusanzeige.)
   useEffect(() => {
@@ -135,6 +143,12 @@ export function ZeitraumKategorisieren({ ansicht, gesperrt, aendern }: KiTeil) {
             </span>
           )}
         </div>
+
+        {ergebnis && !laeuft && (
+          <div className={`hinweis hinweis--${ergebnis.ton}`} role="status" data-ki-ergebnis>
+            {ergebnis.text}
+          </div>
+        )}
 
         <div className="ki-zeile" data-ki-rueckfragen-zeile>
           <span className={`pille pille--${ansicht.rueckfragen > 0 ? 'info' : 'neutral'}`}>{ansicht.rueckfragen_text}</span>

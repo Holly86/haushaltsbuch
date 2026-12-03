@@ -174,7 +174,13 @@ export const antworten: TeilAntworten<KiBefehle> = {
     an.kostenlos = an.preis_eingabe === '0' && an.preis_ausgabe === '0';
     an.art_text = an.lokal ? 'Lokales Modell (auf diesem PC oder im eigenen Netz)' : 'Anbieter im Internet';
     an.bereit = an.aktiv && an.modell !== '' && (an.schluessel_eingetragen || an.lokal);
-    an.zustand = !an.aktiv ? 'aus' : an.modell === '' ? 'Modell fehlt' : !an.schluessel_eingetragen ? 'Schlüssel fehlt' : 'bereit';
+    an.zustand = !an.aktiv ? 'aus' : an.modell === '' ? 'Modell fehlt' : !an.bereit ? 'Schlüssel fehlt' : 'bereit';
+    // Satz wie im Kern (ki::ansicht), ohne Budget-Fall (die Vorschau sendet nie etwas).
+    a.hinweis = !an.aktiv
+      ? 'Die KI ist aus. Alles Rechnen läuft weiter; was das Programm nicht selbst erkennt, kommt als Rückfrage.'
+      : !an.bereit
+        ? 'Die KI ist eingeschaltet, aber noch nicht bereit. Bis dahin kommt Unklares als Rückfrage.'
+        : 'Die KI ist bereit. Vor jedem Senden wird auf diesem PC geschwärzt.';
     an.ton = !an.aktiv ? 'neutral' : an.bereit ? 'gut' : 'achtung';
     return structuredClone(a);
   },
@@ -187,18 +193,23 @@ export const antworten: TeilAntworten<KiBefehle> = {
     a.aktionen = a.aktionen.map((x) => {
       const fragen =
         heikel.includes(x.kennung) ? args.kennung !== 'mutig' : args.kennung === 'vorsichtig' && steuerlich.includes(x.kennung);
+      // Schritt 7: Kategorien ab 50 % (vorsichtig 75 %), wie im Kern.
       const prozent =
-        heikel.includes(x.kennung)
-          ? 90
-          : args.kennung === 'vorsichtig'
-            ? 97
-            : args.kennung === 'mutig'
-              ? steuerlich.includes(x.kennung)
-                ? 90
-                : 80
-              : steuerlich.includes(x.kennung)
-                ? 95
-                : 90;
+        x.kennung === 'kategorie'
+          ? args.kennung === 'vorsichtig'
+            ? 75
+            : 50
+          : heikel.includes(x.kennung)
+            ? 90
+            : args.kennung === 'vorsichtig'
+              ? 97
+              : args.kennung === 'mutig'
+                ? steuerlich.includes(x.kennung)
+                  ? 90
+                  : 80
+                : steuerlich.includes(x.kennung)
+                  ? 95
+                  : 90;
       return {
         ...x,
         modus: fragen ? 'fragen' : 'automatisch',
@@ -324,7 +335,9 @@ export const antworten: TeilAntworten<KiBefehle> = {
     if (!a.anbindung.bereit) {
       return structuredClone(a.zeitraum);
     }
-    const s = structuredClone(daten['ki_zeitraum_bereit'] as KiSchaetzung);
+    const s = structuredClone(
+      daten[a.anbindung.kostenlos ? 'ki_zeitraum_bereit_lokal' : 'ki_zeitraum_bereit'] as KiSchaetzung,
+    );
     s.text = `${s.text} ${(daten['ki_lauf'] as Lauf).hinweis}`;
     return s;
   },

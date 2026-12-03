@@ -39,10 +39,14 @@ pub(super) fn eintraege(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>
     );
     // Schritt 7: Schätzung und Lauf „Kategorien vergeben“ mit eingeschalteter (lokaler) KI –
     // nachgespielt an einer Kopie mit zusätzlichen erfundenen Buchungen.
-    let (schaetzung, lauf) = lauf_nachspielen(heute)?;
+    let ((schaetzung, schaetzung_lokal), lauf) = lauf_nachspielen(heute)?;
     m.insert(
         "ki_zeitraum_bereit".into(),
         serde_json::to_value(schaetzung)?,
+    );
+    m.insert(
+        "ki_zeitraum_bereit_lokal".into(),
+        serde_json::to_value(schaetzung_lokal)?,
     );
     m.insert("ki_lauf".into(), lauf);
     // Ohne Lauf: keine Rückfragen (so sieht der Dialog leer aus).
@@ -165,7 +169,7 @@ impl Fortschritt for Mitschrift {
     }
 }
 
-fn lauf_nachspielen(heute: Tag) -> Ergebnis<(ki::Schaetzung, Value)> {
+fn lauf_nachspielen(heute: Tag) -> Ergebnis<((ki::Schaetzung, ki::Schaetzung), Value)> {
     let ordner = std::env::temp_dir().join(format!(
         "hhb-vorschau-ki-{}-{}",
         std::process::id(),
@@ -206,7 +210,13 @@ fn lauf_nachspielen(heute: Tag) -> Ergebnis<(ki::Schaetzung, Value)> {
         ] {
             ki::einstellung_setzen(&h, s, w)?;
         }
+        let schaetzung_lokal = ki::zeitraum_schaetzen(&h, heute, None, None, true)?;
+        // Dieselbe Schätzung mit Preisen eines Anbieters im Internet (für die Vorschau mit Schlüssel).
+        ki::einstellung_setzen(&h, "ki.preis_eingabe_cent_je_million", "50")?;
+        ki::einstellung_setzen(&h, "ki.preis_ausgabe_cent_je_million", "200")?;
         let schaetzung = ki::zeitraum_schaetzen(&h, heute, None, None, true)?;
+        ki::einstellung_setzen(&h, "ki.preis_eingabe_cent_je_million", "0")?;
+        ki::einstellung_setzen(&h, "ki.preis_ausgabe_cent_je_million", "0")?;
         let mut ids = Vec::new();
         for k in crate::kategorien::alle(&h)? {
             if let Some(kennung) = k.kennung {
@@ -237,7 +247,7 @@ fn lauf_nachspielen(heute: Tag) -> Ergebnis<(ki::Schaetzung, Value)> {
                 ZUSAETZLICH.len()
             ),
         });
-        Ok((schaetzung, lauf))
+        Ok(((schaetzung, schaetzung_lokal), lauf))
     })();
     let _ = std::fs::remove_dir_all(&ordner);
     ergebnis
