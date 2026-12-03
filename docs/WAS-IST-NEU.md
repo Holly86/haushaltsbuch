@@ -4,6 +4,18 @@ Kurze Liste je Schritt, neuester zuerst. Das Programm zeigt sie unter Einstellun
 
 Aufbau: je Schritt eine Überschrift `## …`, darunter Punkte `- …` in einfachen Sätzen.
 
+## Schritt 7 · KI als Begleiter
+- Fast alles wird automatisch zugeordnet: eingebautes Händlerwissen (Tankstellen, Supermärkte, Drogerien, Streaming, Mobilfunk …) ohne KI, danach die KI je Gegenpartei. Ist sie unsicher, stellt sie eine Rückfrage; passt keine Kategorie, legt sie eine neue an (gekennzeichnet, zurücknehmbar).
+- In Geld › Buchungen zeigt ein kleines Zeichen „KI“ oder „Händler“, was automatisch zugeordnet wurde; der Filter „Herkunft“ zeigt genau diese Buchungen, „Stimmt so“ bestätigt.
+- Lokale KI-Modelle (Ollama, LM Studio) auf dem eigenen PC oder im Heimnetz, ohne Kostenangaben. Die KI arbeitet im Hintergrund, ohne die Datei zu sperren; unten rechts stehen Fortschritt, Wartezeit und „Abbrechen“.
+- Keine Seite bleibt mehr leer: Ladebalken, „Lädt …“ und bei Fehlern „Erneut laden“.
+- Umbuchungen zwischen eigenen Konten werden zuverlässiger erkannt (auch über Personen, Kartennummern, eigene Konten außerhalb des Programms) und zählen nie als Ausgabe; regelmäßige Umbuchungen schlägt das Programm zum Planen vor, sie wirken in der Vorschau beider Konten.
+- Kreditkarten mit maskierter Kartennummer statt IBAN; jedes Konto mit Bankzeichen, auf Wunsch mit eigenem Bild.
+- Neue Seite Überblick › Auswertungen: Ausgaben nach Kategorie, Einnahmen und Ausgaben, Kontostand im Verlauf und mehr – jeder Wert zeigt die Buchungen dahinter. „Was möchten Sie wissen?“ übersetzt eine Frage in eine Auswertung (gerechnet wird immer im Programm).
+- Start anpassen: Kacheln ein- und ausblenden, umsortieren, Auswertungen als Kachel.
+- Vertragsvorschläge gruppiert und sortiert, mehrere auf einmal anlegen, übersichtlicher Dialog mit Hinweis bei Betragsänderung.
+- Eine Zahl für „Überschuss“ überall (Monatsblatt, Auswertungen, Start); „Übrig laut Plan“ heißt jetzt auch so.
+
 ## Schritt 6 · Sicher im Alltag
 - Popups schließen nur noch, wenn man es will (Speichern, Esc, Klick auf den abgedunkelten Hintergrund); jedes Datumsfeld hat einen Kalender.
 - Nach jedem Speichern kommt unten rechts eine kurze Meldung – nach dem Zuordnen einer Kategorie mit „Rückgängig“.
