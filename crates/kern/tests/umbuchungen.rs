@@ -789,3 +789,342 @@ fn u14_engpass_beruecksichtigt_geplante_umbuchung() {
     let tg = v.konto(TG).unwrap();
     assert_eq!(tg.real[stelle] - tg.real[stelle - 1], Cent::new(250_000));
 }
+
+// ── Review 3 (Befund 16, 17): Monatsgrenze, gleiche Beträge, fremde Vornamen, Monatsanfang ──
+
+fn stand_am(h: &Haushalt, konto: i64, tag: Tag) -> i64 {
+    kern::rechnen::kontostand(h, konto, tag)
+        .unwrap()
+        .betrag
+        .cent
+}
+
+fn gegenstueck(h: &Haushalt, id: i64) -> Option<String> {
+    liste::detail(h, id).unwrap().umbuchung.map(|a| a.wert)
+}
+
+/// U15 (Befund 17a): Ein Paar über die Monatsgrenze (Tom → Tagesgeld, nicht geplant), von dem
+/// zuerst nur eine Seite eingelesen ist (Ausgang am 30.11. ohne Beleg, der ohne Gegenstück reicht →
+/// zählt erst als Ausgabe). Der November wird abgeschlossen; danach kommt der Eingang am 02.12.
+/// Das Paar entsteht trotzdem: Der Abschluss sichert Kontostände, nicht Kategorien. Die Ausgaben
+/// des Novembers sinken wieder auf den Stand ohne die Umbuchung, kein Kontostand ändert sich, und es
+/// entsteht kein Nachtrag. (Im Beispielhaushalt ist der Oktober schon abgeschlossen.)
+#[test]
+fn u15_paar_ueber_die_monatsgrenze_nach_dem_abschluss() {
+    let p = beispielhaushalt();
+    let spaeter = date!(2026 - 12 - 03);
+    let monat = Monat::lesen("2026-11").unwrap();
+    // Das Beispiel hat beim Bargeld eine kleine Differenz zum gezählten Bestand: erst ausgleichen.
+    const BARGELD: i64 = 6;
+    kern::abschluss::kontrollbuchung(&p.h, BARGELD, monat, spaeter).unwrap();
+    let nov_vorher = november(&p.h);
+    let dezember = |h: &Haushalt| summen(h, date!(2026 - 12 - 01), date!(2026 - 12 - 31));
+    let dez_vorher = dezember(&p.h);
+    let ab = einlesen(
+        &p.h,
+        TOM,
+        &[(
+            date!(2026 - 11 - 30),
+            -20_000,
+            "Tagesgeld Openbank",
+            "Sparen",
+            "",
+        )],
+    )[0];
+    assert!(!ist_paar(&p.h, ab));
+    assert_eq!(
+        november(&p.h),
+        (nov_vorher.0, nov_vorher.1 - 20_000),
+        "solange nur eine Seite da ist, ist es eine Ausgabe"
+    );
+    let stand_tom = stand_am(&p.h, TOM, date!(2026 - 11 - 30));
+    kern::abschluss::abschliessen(&p.h, monat, spaeter, true).unwrap();
+    assert!(kern::abschluss::ist_abgeschlossen(&p.h, TOM, date!(2026 - 11 - 30)).unwrap());
+
+    let an = einlesen(
+        &p.h,
+        TG,
+        &[(date!(2026 - 12 - 02), 20_000, "Tom Beispiel", "Sparen", "")],
+    )[0];
+    assert!(
+        ist_paar(&p.h, ab) && ist_paar(&p.h, an),
+        "Paar über die Monatsgrenze"
+    );
+    assert_eq!(november(&p.h), nov_vorher, "November ohne die Umbuchung");
+    assert_eq!(dezember(&p.h), dez_vorher, "der Eingang ist keine Einnahme");
+    assert_eq!(
+        stand_am(&p.h, TOM, date!(2026 - 11 - 30)),
+        stand_tom,
+        "Kontostand im abgeschlossenen Monat unverändert"
+    );
+    assert!(kern::abschluss::ist_abgeschlossen(&p.h, TOM, date!(2026 - 11 - 30)).unwrap());
+    let nachtraege = aufgaben::offene(&p.h)
+        .unwrap()
+        .into_iter()
+        .filter(|a| a.art == kern::abschluss::ART_NACHTRAG)
+        .count();
+    assert_eq!(nachtraege, 0, "der Eingang liegt im offenen Dezember");
+}
+
+/// U16 (Befund 17b): Zwei gleich hohe Umbuchungen im Fenster von fünf Tagen – Tom und Lena zahlen
+/// je 200 € aufs Gemeinschaftskonto. Jede Seite gehört zu der, auf die sie zeigt: Tom zu „Tom
+/// Beispiel“, Lena zu „Lena Beispiel“ – nicht nach dem kürzesten Abstand über Kreuz.
+#[test]
+fn u16_zwei_gleich_hohe_umbuchungen_im_fenster() {
+    let p = beispielhaushalt();
+    let vorher = november(&p.h);
+    let tom = einlesen(
+        &p.h,
+        TOM,
+        &[(
+            date!(2026 - 11 - 10),
+            -20_000,
+            "Lena und Tom Beispiel",
+            "Urlaubskasse",
+            "",
+        )],
+    )[0];
+    let lena = einlesen(
+        &p.h,
+        LENA,
+        &[(
+            date!(2026 - 11 - 11),
+            -20_000,
+            "Lena und Tom Beispiel",
+            "Urlaubskasse",
+            "",
+        )],
+    )[0];
+    let gem = einlesen(
+        &p.h,
+        GEM,
+        &[
+            (
+                date!(2026 - 11 - 11),
+                20_000,
+                "Tom Beispiel",
+                "Urlaubskasse",
+                "",
+            ),
+            (
+                date!(2026 - 11 - 12),
+                20_000,
+                "Lena Beispiel",
+                "Urlaubskasse",
+                "",
+            ),
+        ],
+    );
+    assert!(ist_paar(&p.h, tom) && ist_paar(&p.h, lena));
+    let von_tom = gegenstueck(&p.h, gem[0]).unwrap();
+    let von_lena = gegenstueck(&p.h, gem[1]).unwrap();
+    assert!(
+        von_tom.starts_with("Gegenstück: Girokonto Tom · 10.11.2026"),
+        "{von_tom}"
+    );
+    assert!(
+        von_lena.starts_with("Gegenstück: Girokonto Lena · 11.11.2026"),
+        "{von_lena}"
+    );
+    assert_eq!(november(&p.h), vorher);
+}
+
+/// U16b: Zweimal derselbe Weg mit gleichem Betrag (Tom → Gemeinschaftskonto, 10.11. und 13.11.):
+/// Die Paare folgen der Zeit, keine Seite bleibt übrig.
+#[test]
+fn u16b_gleicher_weg_zweimal_im_fenster() {
+    let p = beispielhaushalt();
+    let tom = einlesen(
+        &p.h,
+        TOM,
+        &[
+            (
+                date!(2026 - 11 - 10),
+                -15_000,
+                "Gemeinschaftskonto",
+                "Rate 1",
+                "",
+            ),
+            (
+                date!(2026 - 11 - 13),
+                -15_000,
+                "Gemeinschaftskonto",
+                "Rate 2",
+                "",
+            ),
+        ],
+    );
+    let gem = einlesen(
+        &p.h,
+        GEM,
+        &[
+            (date!(2026 - 11 - 11), 15_000, "Tom Beispiel", "Rate 1", ""),
+            (date!(2026 - 11 - 14), 15_000, "Tom Beispiel", "Rate 2", ""),
+        ],
+    );
+    assert!(tom.iter().chain(&gem).all(|id| ist_paar(&p.h, *id)));
+    assert!(gegenstueck(&p.h, gem[0]).unwrap().contains("10.11.2026"));
+    assert!(gegenstueck(&p.h, gem[1]).unwrap().contains("13.11.2026"));
+}
+
+/// U17 (Befund 17c): Eine fremde Person mit gleichem Vornamen („Lena Muster“) zahlt Tom 300 €;
+/// zufällig hat Lena am Vortag 300 € beim Fahrradladen bezahlt. Kein Paar: Der Vorname allein
+/// mit fremdem Nachnamen reicht nur, wenn auch die andere Seite auf das Konto zeigt.
+#[test]
+fn u17_fremde_person_mit_gleichem_vornamen() {
+    let p = beispielhaushalt();
+    let vorher = november(&p.h);
+    let laden = einlesen(
+        &p.h,
+        LENA,
+        &[(
+            date!(2026 - 11 - 11),
+            -30_000,
+            "Fahrradladen Beispielstadt",
+            "Rechnung 4711",
+            "",
+        )],
+    )[0];
+    let fremd = einlesen(
+        &p.h,
+        TOM,
+        &[(
+            date!(2026 - 11 - 12),
+            30_000,
+            "Lena Muster",
+            "Rueckzahlung Konzertkarten",
+            FREMD_IBAN,
+        )],
+    )[0];
+    assert!(!ist_paar(&p.h, laden) && !ist_paar(&p.h, fremd));
+    assert_ne!(kategorie(&p.h, fremd), "Umbuchung");
+    assert_eq!(
+        november(&p.h),
+        (vorher.0 + 30_000, vorher.1 - 30_000),
+        "Einnahme und Ausgabe zählen"
+    );
+    // Gegenprobe: Lena selbst („Lena Beispiel“, Nachname bekannt) – dann ist es ein Paar.
+    let p = beispielhaushalt();
+    let laden = einlesen(
+        &p.h,
+        LENA,
+        &[(
+            date!(2026 - 11 - 11),
+            -30_000,
+            "Tom Beispiel",
+            "Konzertkarten",
+            "",
+        )],
+    )[0];
+    let eigen = einlesen(
+        &p.h,
+        TOM,
+        &[(
+            date!(2026 - 11 - 12),
+            30_000,
+            "Lena Beispiel",
+            "Konzertkarten",
+            "",
+        )],
+    )[0];
+    assert!(ist_paar(&p.h, laden) && ist_paar(&p.h, eigen));
+}
+
+/// U18 (Befund 16): Geplante Umbuchung am Monatsanfang in der Vorschau. Haushaltsgeld Lena (am 1.)
+/// steht am 01.12. in der Vorschau beider Konten (ab Dezember 1.000 €). Tom überweist ab Dezember
+/// erst nach dem Gehalt (am 28.): kein Termin am 01.12., einer am 28.12. Der Engpass auf Toms Konto
+/// am 02.12. kommt von Kreditrate und Kita, nicht vom Haushaltsgeld. Das Monatsblatt zeigt im
+/// November den Tag 01. mit dem Hinweis auf den neuen Tag, im Dezember den 28.
+#[test]
+fn u18_geplante_umbuchung_am_monatsanfang_in_der_vorschau() {
+    let p = beispielhaushalt();
+    let v = prognose::erstellen(&p.h, HEUTE).unwrap();
+    let am = |konto: i64, tag: Tag| -> Vec<(String, i64)> {
+        v.ereignisse
+            .iter()
+            .filter(|e| e.konto_id == konto && e.datum == tag)
+            .map(|e| (e.text.clone(), e.real.als_cent()))
+            .collect()
+    };
+    let lena = am(LENA, date!(2026 - 12 - 01));
+    assert!(
+        lena.contains(&("Haushaltsgeld Lena".to_string(), -100_000)),
+        "{lena:?}"
+    );
+    let gem = am(GEM, date!(2026 - 12 - 01));
+    assert!(
+        gem.contains(&("Haushaltsgeld Lena".to_string(), 100_000)),
+        "{gem:?}"
+    );
+    assert!(
+        v.ereignisse
+            .iter()
+            .filter(|e| e.konto_id == LENA && e.text == "Haushaltsgeld Lena")
+            .all(|e| e.umbuchung)
+    );
+    let tom_erster = am(TOM, date!(2026 - 12 - 01));
+    assert!(
+        !tom_erster
+            .iter()
+            .any(|(n, _)| n.starts_with("Haushaltsgeld")),
+        "{tom_erster:?}"
+    );
+    let tom_spaeter = am(TOM, date!(2026 - 12 - 28));
+    assert!(
+        tom_spaeter.contains(&("Haushaltsgeld Tom (nach Gehalt)".to_string(), -180_000)),
+        "{tom_spaeter:?}"
+    );
+    // Engpass auf Toms Konto am 02.12. – Ursachen Kreditrate und Kita, nicht das Haushaltsgeld.
+    let engpass = prognose::engpaesse(&v)
+        .into_iter()
+        .find(|e| e.konto_id == TOM)
+        .expect("Engpass auf Girokonto Tom");
+    assert_eq!(engpass.am, date!(2026 - 12 - 02));
+    assert!(
+        !engpass
+            .ursachen
+            .iter()
+            .any(|(name, _, _)| name.starts_with("Haushaltsgeld")),
+        "{:?}",
+        engpass.ursachen
+    );
+    // Stand nach dem 02.12. = Stand heute − Kreditrate − Kita.
+    let stelle = (date!(2026 - 12 - 02) - HEUTE).whole_days() as usize;
+    let k = v.konto(TOM).unwrap();
+    assert_eq!(
+        k.real[stelle],
+        Cent::new(stand_am(&p.h, TOM, HEUTE) - 28_900 - 47_020)
+    );
+
+    // Monatsblatt: November Tag 01. mit Hinweis auf den neuen Tag, Dezember 28.
+    let zeile = |monat: &str, name: &str| {
+        plan::blatt::monatsblatt(&p.h, Monat::lesen(monat).unwrap(), HEUTE)
+            .unwrap()
+            .gruppen
+            .into_iter()
+            .flat_map(|g| g.zeilen)
+            .find(|z| z.name == name)
+    };
+    let nov = zeile("2026-11", "Haushaltsgeld Tom").unwrap();
+    assert_eq!(nov.faellig, "01.");
+    assert!(
+        !nov.erledigt,
+        "die Zeile bleibt offen, damit der Satz zu sehen ist"
+    );
+    assert_eq!(
+        nov.hinweis.as_deref(),
+        Some("Ab Dezember 2026 am 28. („Haushaltsgeld Tom (nach Gehalt)“)")
+    );
+    assert!(zeile("2026-12", "Haushaltsgeld Tom").is_none());
+    let dez = zeile("2026-12", "Haushaltsgeld Tom (nach Gehalt)").unwrap();
+    assert_eq!(dez.faellig, "28.");
+    assert_eq!(
+        dez.hinweis.as_deref(),
+        Some("Bis November 2026 am 1. („Haushaltsgeld Tom“)")
+    );
+    // Haushaltsgeld Lena läuft einfach weiter: kein Hinweis.
+    assert_eq!(
+        zeile("2026-11", "Haushaltsgeld Lena").unwrap().hinweis,
+        None
+    );
+}

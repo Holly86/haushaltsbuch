@@ -78,11 +78,13 @@ const WISSEN: &[Eintrag] = &[
             "eni station",
             "orlen",
             "star tankstelle",
-            "westfalen",
+            // „Westfalen“ allein ist auch Bank, Stromversorger, Zeitung: nur mit Zusatz.
+            "westfalen ag",
+            "westfalen station",
+            "westfalen tank*",
             "bft",
             "hem",
             "tamoil",
-            "oil",
             "q1",
             "raiffeisen tank*",
             "classic tank*",
@@ -96,7 +98,6 @@ const WISSEN: &[Eintrag] = &[
             "ladestrom",
             "ladestation",
             "supercharger",
-            "tesla",
             "allego",
             "fastned",
             "ewe go",
@@ -121,6 +122,8 @@ const WISSEN: &[Eintrag] = &[
             "lidl",
             "penny",
             "netto",
+            "netto marken*",
+            "netto filiale",
             "kaufland",
             "real",
             "norma",
@@ -371,6 +374,7 @@ const WISSEN: &[Eintrag] = &[
             "enercity",
             "*energieversorg*",
             "*energie ag",
+            "*energie gmbh",
         ],
     ),
     // ── Mobilität ──
@@ -1125,10 +1129,117 @@ fn passt(muster: &str, woerter: &[String]) -> Option<usize> {
     })
 }
 
-fn bester(woerter: &[String], richtung: Richtung) -> Option<(usize, &'static Eintrag)> {
+/// Muster, die auch etwas ganz anderes heißen (Vornamen, gewöhnliche Wörter, Orte). Sie gelten
+/// nur als letzter Ausweg (Review 3, Befund 7):
+/// - erst, wenn kein anderes Muster passt (weder in der Gegenpartei noch im Zweck);
+/// - in der Gegenpartei nur als erstes Wort und mit einem Zeichen für einen Laden (Filialnummer,
+///   „Markt“, „Filiale“, „Discount“, „sagt danke“ …), als ganze Gegenpartei („NETTO“) oder bei
+///   Kartenzahlung;
+/// - im Verwendungszweck nur bei Kartenzahlung oder einem Zahlungsdienst (PayPal, Klarna …);
+/// - nie, wenn Bank, Sparkasse, Darlehen, Kredit, Leasing, Finanzierung oder Energie im Text stehen.
+///
+/// Kurze Kürzel (ein Wort mit höchstens drei Zeichen: „dm“, „jet“, „tk“, „aok“) gelten in der
+/// Gegenpartei wie bisher, im Zweck aber nur bei Kartenzahlung – und nie neben einem Ausschlusswort.
+const MEHRDEUTIG: &[&str] = &[
+    "netto",
+    "real",
+    "hit",
+    "combi",
+    "konsum",
+    "markant",
+    "globus",
+    "penny",
+    "norma",
+    "famila",
+    "getraenke",
+    "avia",
+    "action",
+    "expert",
+    "roller",
+    "wish",
+    "mode",
+    "kodi",
+    "steam",
+    "ergo",
+    "bolt",
+    "parken",
+];
+
+fn mehrdeutig(muster: &str) -> bool {
+    MEHRDEUTIG.contains(&muster)
+}
+
+fn kurz(muster: &str) -> bool {
+    !mehrdeutig(muster)
+        && !muster.contains('*')
+        && !muster.contains(' ')
+        && muster.chars().count() <= 3
+}
+
+/// Wörter, bei denen ein mehrdeutiges Muster nie gilt: Banken, Kredite, Leasing, Energie.
+fn ausschluss(wort: &str) -> bool {
+    wort.contains("bank")
+        || wort.starts_with("sparkasse")
+        || wort.contains("darlehen")
+        || (wort.contains("kredit") && !wort.contains("kreditkart"))
+        || wort.contains("leasing")
+        || wort.contains("finanz")
+        || wort == "financial"
+        || wort.contains("energie")
+}
+
+/// Kartenzahlung oder Zahlungsdienst: Dann steht der eigentliche Händler oft im Zweck.
+fn kartenzahlung(woerter: &[String]) -> bool {
+    woerter.iter().any(|w| {
+        matches!(
+            w.as_str(),
+            "girocard"
+                | "visa"
+                | "mastercard"
+                | "maestro"
+                | "kartenzahlung"
+                | "kontaktlos"
+                | "ec"
+                | "pos"
+                | "paypal"
+                | "klarna"
+                | "sumup"
+                | "zettle"
+        ) || w.starts_with("debitk")
+            || w.starts_with("kreditkart")
+            || w.contains("kartenumsatz")
+    })
+}
+
+/// Sieht die Gegenpartei nach einem Laden aus (nicht nach einer Person oder Firma mit gleichem Wort)?
+fn ladenzeichen(woerter: &[String]) -> bool {
+    woerter.len() == 1
+        || woerter.iter().skip(1).any(|w| {
+            w.chars().all(|c| c.is_ascii_digit())
+                || w.contains("markt")
+                || matches!(
+                    w.as_str(),
+                    "filiale"
+                        | "fil"
+                        | "discount"
+                        | "warenhaus"
+                        | "sb"
+                        | "danke"
+                        | "station"
+                        | "center"
+                        | "marken"
+                )
+        })
+}
+
+fn bester(
+    woerter: &[String],
+    richtung: Richtung,
+    erlaubt: impl Fn(&str) -> bool,
+) -> Option<(usize, &'static Eintrag)> {
     let mut beste: Option<(usize, &'static Eintrag)> = None;
     for eintrag in WISSEN.iter().filter(|e| e.richtung == richtung) {
-        for m in eintrag.muster {
+        for m in eintrag.muster.iter().filter(|m| erlaubt(m)) {
             if let Some(guete) = passt(m, woerter)
                 && beste.is_none_or(|(b, _)| guete > b)
             {
@@ -1151,7 +1262,29 @@ pub fn erkennen(gegenpartei: &str, zweck: &str, betrag: Cent) -> Option<Treffer>
     };
     let gp = falten(gegenpartei);
     let zw = falten(zweck);
-    let (_, eintrag) = bester(&gp, richtung).or_else(|| bester(&zw, richtung))?;
+    let ausgeschlossen = gp.iter().chain(&zw).any(|w| ausschluss(w));
+    let karte = kartenzahlung(&gp) || kartenzahlung(&zw);
+    let eindeutig = |m: &str| !mehrdeutig(m) && !kurz(m);
+    let erstes = gp.first().cloned();
+    let als_erstes = |m: &str| erstes.as_deref() == m.split(' ').next();
+    let treffer = bester(&gp, richtung, |m| {
+        eindeutig(m) || (kurz(m) && !ausgeschlossen)
+    })
+    .or_else(|| {
+        bester(&zw, richtung, |m| {
+            eindeutig(m) || (kurz(m) && karte && !ausgeschlossen)
+        })
+    })
+    .or_else(|| {
+        if ausgeschlossen {
+            return None;
+        }
+        (ladenzeichen(&gp) || karte)
+            .then(|| bester(&gp, richtung, |m| mehrdeutig(m) && als_erstes(m)))
+            .flatten()
+            .or_else(|| karte.then(|| bester(&zw, richtung, mehrdeutig)).flatten())
+    });
+    let (_, eintrag) = treffer?;
     Some(Treffer {
         kennung: eintrag.kennung,
         art: eintrag.art,
@@ -1399,5 +1532,123 @@ mod tests {
             Some("wohnen.miete")
         );
         assert_eq!(art("Jetzinger Beispiel", "Geschenk", -2000), None);
+    }
+
+    /// Review 3, Befund 7: Mehrdeutige Wörter ordnen nicht mehr falsch zu.
+    #[test]
+    fn mehrdeutige_woerter_ordnen_nicht_falsch_zu() {
+        // „Westfalen“ ist hier ein Stromversorger, keine Tankstelle.
+        assert_eq!(
+            art("Westfalen Weser Energie GmbH", "Abschlag 11/2026", -8500),
+            Some("energie")
+        );
+        // Der Name in der Gegenpartei gilt vor dem Zweck: Hauptkategorie Energie.
+        assert_eq!(
+            art(
+                "Westfalen Weser Energie GmbH",
+                "Abschlag Strom 11/2026",
+                -8500
+            ),
+            Some("energie")
+        );
+        // Bank mit „Westfalen“ im Namen, Darlehen: nichts.
+        assert_eq!(
+            art(
+                "Volksbank in Westfalen eG",
+                "Darlehen 4711 Rate 11/2026",
+                -35000
+            ),
+            None
+        );
+        assert_eq!(art("Sparkasse Westfalen", "Rate", -20000), None);
+        // Leasing beim Autohersteller ist kein Tanken.
+        assert_eq!(
+            art("Tesla Financial Services", "Leasing Vertrag 4711", -49900),
+            None
+        );
+        // „netto“ im Zweck einer Rechnung ist kein Supermarkt.
+        assert_eq!(
+            art(
+                "Muster Handwerk GmbH",
+                "Rechnung 1234 netto 30 Tage",
+                -50000
+            ),
+            None
+        );
+        assert_eq!(art("", "Rechnung 1234 netto 30 Tage", -50000), None);
+        // Heizöl-Händler mit „Oil“ im Namen: Heizung, nicht Tanken.
+        assert_eq!(
+            art("Heizoel Beispiel Oil GmbH", "Lieferung 2000 l", -180000),
+            Some("energie.heizung")
+        );
+        // Vornamen und gewöhnliche Wörter in Personen- und Firmennamen.
+        assert_eq!(art("Norma Beispiel", "Geburtstag", -2000), None);
+        assert_eq!(art("Penny Muster", "Danke", -1500), None);
+        assert_eq!(art("Real Estate Beispiel GmbH", "Stellplatz", -9000), None);
+        assert_eq!(
+            art(
+                "Real Estate Beispiel GmbH",
+                "Miete Stellplatz 11/2026",
+                -9000
+            ),
+            Some("wohnen.miete")
+        );
+        assert_eq!(art("Hit Radio Beispiel", "Gewinnspiel", -500), None);
+        assert_eq!(art("Beispiel GmbH", "Hit Liste 2026", -500), None);
+        // Kurze Kürzel im Zweck nur bei Kartenzahlung.
+        assert_eq!(art("Muster AG", "Rechnung DM 1990", -500), None);
+        // „Jet“ als Teil eines Firmennamens bei einer Bank: nichts.
+        assert_eq!(art("Jet Bank Beispiel", "Kredit", -500), None);
+    }
+
+    /// Die bekannten Läden mit mehrdeutigem Namen werden weiter erkannt.
+    #[test]
+    fn mehrdeutige_namen_mit_ladenzeichen_werden_erkannt() {
+        assert_eq!(
+            art("NETTO MARKEN-DISCOUNT", "Kartenzahlung", -2345),
+            Some("lebensmittel.supermarkt")
+        );
+        assert_eq!(
+            art("NETTO FIL. 4711", "", -2345),
+            Some("lebensmittel.supermarkt")
+        );
+        assert_eq!(art("Netto", "", -2345), Some("lebensmittel.supermarkt"));
+        assert_eq!(
+            art(
+                "",
+                "NETTO 4711 BEISPIELSTADT · VISA Debitkartenumsatz",
+                -2345
+            ),
+            Some("lebensmittel.supermarkt")
+        );
+        assert_eq!(
+            art("PENNY.Markt GmbH", "", -1999),
+            Some("lebensmittel.supermarkt")
+        );
+        assert_eq!(
+            art("HIT Markt 12", "", -4521),
+            Some("lebensmittel.supermarkt")
+        );
+        assert_eq!(
+            art("JET 1234 BEISPIELSTADT", "", -6000),
+            Some("mobilitaet.tanken")
+        );
+        assert_eq!(
+            art("WESTFALEN TANKSTELLE 4711", "", -6000),
+            Some("mobilitaet.tanken")
+        );
+        assert_eq!(
+            art("Westfalen AG", "Tankkarte", -6000),
+            Some("mobilitaet.tanken")
+        );
+        assert_eq!(
+            art("Tesla Supercharger", "", -2400),
+            Some("mobilitaet.tanken")
+        );
+        assert_eq!(art("DM", "Kartenzahlung", -1234), Some("haushalt.drogerie"));
+        assert_eq!(
+            art("AOK Nordost", "Beitrag 11/2026", -21000),
+            Some("versicherungen.kranken")
+        );
     }
 }

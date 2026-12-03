@@ -770,12 +770,18 @@ pub fn kategorie_zuruecknehmen(
     })
 }
 
-/// Bestätigt einen Vorschlag (die Kategorie bleibt, gilt aber als von Hand gesetzt).
+/// Bestätigt einen Vorschlag oder eine automatische Zuordnung der KI bzw. des Händlerwissens
+/// (Review 3, Befund 4: „Stimmt so“). Die Kategorie bleibt, gilt aber als von Hand gesetzt.
 pub fn vorschlag_bestaetigen(h: &Haushalt, umsatz_id: i64) -> Ergebnis<()> {
     let u = umsatz(h, umsatz_id)?;
-    if u.herkunft != Some(Herkunft::Vorschlag) {
+    let bestaetigbar = matches!(
+        u.herkunft,
+        Some(Herkunft::Vorschlag | Herkunft::Ki | Herkunft::Haendler)
+    ) && u.kategorie_id.is_some()
+        && !u.aufgeteilt;
+    if !bestaetigbar {
         return Err(Fehler::Ungueltig(
-            "Für diese Buchung gibt es keinen Vorschlag.".into(),
+            "Für diese Buchung gibt es nichts zu bestätigen.".into(),
         ));
     }
     kategorie_setzen(h, umsatz_id, u.kategorie_id, false).map(|_| ())
