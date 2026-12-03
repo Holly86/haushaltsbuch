@@ -42,6 +42,8 @@ export interface Blattzeile {
   buchungen: number;
   /** Anfang der Kennzahl-Namen: dahinter „:plan“, „:ist“, „:offen“, „:abweichung“. */
   schluessel: string;
+  /** Review 3: Der Tag wechselt zwischen zwei Posten („Ab Dezember 2026 am 28. („…“)“). */
+  hinweis?: string;
 }
 
 export interface Blattgruppe {

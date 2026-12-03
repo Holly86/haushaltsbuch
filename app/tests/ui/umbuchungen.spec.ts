@@ -129,3 +129,39 @@ test('Buchungen: Oktober nennt auch die einzelne Umbuchung (nicht regelmäßig)'
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
 });
+
+// Review 3 (Befund 13, 16)
+
+test('Buchungen › Umbuchungen: „Planen →“ bei „noch nicht geplant“ öffnet das vorausgefüllte Formular', async ({
+  page,
+}) => {
+  await buchungen(page);
+  await page.locator('[data-umbuchungen-knopf]').click();
+  const dialog = page.locator('[data-umbuchungen-dialog]');
+  // Nur die ungeplante Reihe (Sparrate) hat den Knopf; geplante nicht.
+  await expect(dialog.locator('[data-umbuchung-planen]')).toHaveCount(1);
+  const planen = dialog.getByRole('button', {
+    name: 'Girokonto Lena → Tagesgeld als regelmäßige Umbuchung planen',
+  });
+  await expect(planen).toHaveText('Planen →');
+  await planen.click();
+  await expect(dialog).toHaveCount(0);
+  const formular = page.locator('[data-vorschlag-dialog="umbuchung"]');
+  await formular.locator('[data-umbuchung-formular]').waitFor();
+  await expect(formular.locator('[data-umbuchung-feld="name"]')).toHaveValue('Sparrate');
+  await expect(formular.locator('[data-umbuchung-feld="betrag"]')).toHaveValue('50,00');
+  await expect(formular.locator('[data-umbuchung-feld="naechster"]')).toHaveValue('16.12.2026');
+});
+
+test('Monatsblatt: Haushaltsgeld Tom sagt, dass ab Dezember der 28. gilt (wie die Vorschau)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await oeffne(page, 'zustand=offen&seite=plan&reiter=monatsblatt');
+  const zeile = page.locator('.blatt__zeile').filter({ hasText: 'Haushaltsgeld Tom' });
+  await zeile.first().waitFor();
+  await expect(zeile.locator('[data-tageswechsel]')).toHaveText(
+    'Ab Dezember 2026 am 28. („Haushaltsgeld Tom (nach Gehalt)“)',
+  );
+  await expect(
+    page.locator('.blatt__zeile').filter({ hasText: 'Haushaltsgeld Lena' }).locator('[data-tageswechsel]'),
+  ).toHaveCount(0);
+});

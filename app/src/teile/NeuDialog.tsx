@@ -95,8 +95,7 @@ export function NeuDialog({ onSchliessen, start = null }: Eigenschaften) {
             verwaltung={verwaltung.daten}
             id={null}
             start={verwaltung.daten.neu}
-            zurueckText="Zurück"
-            onZurueck={zurueck}
+            onZurueck={onSchliessen}
             onGespeichert={(text, id) => {
               onSchliessen();
               melden(

@@ -68,9 +68,40 @@
   line-height: 1.45;
 }
 
-.ub-tabelle .tabelle__kopf,
-.ub-tabelle .tabellenzeile {
+.ub-tabelle .ub-zeile__spalten {
+  display: grid;
   grid-template-columns: 90px minmax(200px, 1.6fr) minmax(170px, 1fr) 110px;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Review 3 (Befund 13): Zeile = Knopf (öffnet die Buchung) + rechts „Planen →“, wo es noch fehlt. */
+.ub-tabelle .ub-zeile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px;
+  align-items: center;
+}
+
+.ub-tabelle .tabelle__kopf.ub-zeile {
+  padding: 0;
+}
+
+.ub-tabelle .tabelle__kopf .ub-zeile__spalten {
+  padding: 7px 16px;
+}
+
+.ub-tabelle .ub-zeile:not(.tabelle__kopf) {
+  border-bottom: 1px solid var(--rand-innen);
+}
+
+.ub-tabelle .ub-zeile .tabellenzeile {
+  border-bottom: 0;
+}
+
+.ub-zeile__aktion {
+  display: flex;
+  justify-content: flex-end;
+  padding-right: 12px;
 }
 
 /* ---------- Schritt 7 · V: Liste „In den Buchungen gefunden“ ---------- */

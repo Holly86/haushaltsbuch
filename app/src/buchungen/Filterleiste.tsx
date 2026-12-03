@@ -54,7 +54,7 @@ interface Eigenschaften {
   onFilter: (teil: Partial<BuchungsAnfrage>) => void;
 }
 
-/** Weitere Filter hinter „Filter ▾“: Konto, Kategorie, Text. */
+/** Weitere Filter hinter „Filter ▾“: Konto, Kategorie, Herkunft (Review 3), Text. */
 export function Filterleiste({ ansicht, anfrage, text, onText, onFilter }: Eigenschaften) {
   return (
     <div className="bu-filter" role="search" aria-label="Buchungen filtern" id="bu-filter">
@@ -82,6 +82,24 @@ export function Filterleiste({ ansicht, anfrage, text, onText, onFilter }: Eigen
           ))}
         </select>
       </label>
+      {ansicht.herkuenfte && (
+        <label className="bu-filter__feld">
+          Herkunft
+          <select
+            className="auswahl"
+            aria-label="Herkunft"
+            data-filter-herkunft
+            value={anfrage.herkunft ?? ''}
+            onChange={(e) => onFilter({ herkunft: e.target.value })}
+          >
+            {ansicht.herkuenfte.map((k) => (
+              <option key={k.wert} value={k.wert}>
+                {k.text}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <label className="bu-filter__feld bu-filter__text">
         Text
         <input
@@ -93,13 +111,13 @@ export function Filterleiste({ ansicht, anfrage, text, onText, onFilter }: Eigen
           autoFocus
         />
       </label>
-      {(anfrage.konto !== null || anfrage.kategorie !== '' || text !== '') && (
+      {(anfrage.konto !== null || anfrage.kategorie !== '' || (anfrage.herkunft ?? '') !== '' || text !== '') && (
         <button
           type="button"
           className="knopf knopf--klein"
           onClick={() => {
             onText('');
-            onFilter({ konto: null, kategorie: '' });
+            onFilter({ konto: null, kategorie: '', herkunft: '' });
           }}
         >
           Filter zurücksetzen

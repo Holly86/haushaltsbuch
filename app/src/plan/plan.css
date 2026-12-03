@@ -671,3 +671,13 @@
   font-weight: 600;
   color: var(--text-mittel);
 }
+
+/* Review 3 (Befund 16): Der Tag wechselt zwischen zwei Posten – Satz unter dem Namen. */
+.blatt__hinweis {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--text-mittel);
+  white-space: normal;
+}

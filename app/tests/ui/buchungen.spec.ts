@@ -282,3 +282,115 @@ test('Buchungen und Kategorien: keine Textlinks, nichts unterstrichen, höchsten
   await page.locator('[data-kategorie-zeile]').first().click();
   await pruefen('Kategorie im Panel');
 });
+
+// Review 3 (Befund 4): Automatische Zuordnungen finden, prüfen, bestätigen oder ändern.
+
+test('Buchungen: Zuordnungen der KI und des Händlerwissens tragen ein Zeichen an der Kategorie', async ({ page }) => {
+  await buchungen(page);
+  const ki = page.locator('[data-buchung-zeile]').filter({ has: page.locator('[data-herkunft="ki"]') });
+  const haendler = page.locator('[data-buchung-zeile]').filter({ has: page.locator('[data-herkunft="haendler"]') });
+  await expect(ki).toHaveCount(3);
+  await expect(haendler).toHaveCount(3);
+  await expect(ki.filter({ hasText: 'Kinderkleidung Beispiel' })).toHaveCount(1);
+  await expect(haendler.filter({ hasText: 'Familienkasse' })).toHaveCount(1);
+  // Zeichen kurz, ausgeschrieben für Vorleseprogramme und als Hinweis.
+  const zeichen = ki.first().locator('[data-herkunft]');
+  await expect(zeichen).toHaveAttribute('title', 'von der KI zugeordnet');
+  await expect(zeichen.locator('[aria-hidden="true"]')).toHaveText('KI');
+  await expect(zeichen.locator('.nur-vorlesen')).toHaveText('von der KI zugeordnet');
+  // Regel und Import bekommen kein Zeichen.
+  await expect(zeile(page, 'Elektro Brandt GmbH').locator('[data-herkunft]')).toHaveCount(0);
+});
+
+test('Buchungen: KI-Zuordnung finden (Filter „Herkunft“) und ändern – künftig immer so', async ({ page }) => {
+  await buchungen(page);
+  const summeVorher = await page.locator('.bu-fuss [data-kennzahl^="ausgaben"]').textContent();
+  await page.getByRole('button', { name: /^Filter/ }).click();
+  const herkunft = page.locator('[data-filter-herkunft]');
+  await expect(herkunft.locator('option')).toHaveText([
+    'Alle',
+    'von der KI',
+    'Händlerwissen',
+    'Regel',
+    'von Hand',
+    'übernommen (Import)',
+    'Vorschlag, unbestätigt',
+    'ohne Kategorie',
+  ]);
+  await herkunft.selectOption({ label: 'von der KI' });
+  await expect(page.locator('[data-herkunft-hinweis]')).toContainText(
+    '3 Buchungen von der KI zugeordnet im November 2026',
+  );
+  await expect(page.locator('[data-buchung-zeile]')).toHaveCount(3);
+  await expect(page.locator('[data-buchung-zeile] [data-herkunft="ki"]')).toHaveCount(3);
+  // Die Summe gilt jetzt nur für diese Buchungen (eigener Kennzahl-Name).
+  await expect(page.locator('.bu-fuss [data-kennzahl^="ausgaben"]')).toHaveAttribute('data-kennzahl', /\|herkunft=ki$/);
+  await expect(page.locator('.bu-fuss [data-kennzahl^="ausgaben"]')).not.toHaveText(summeVorher ?? '');
+  // „Filter ▾“ zählt den Herkunftsfilter mit.
+  await expect(page.locator('.bu-filter__zahl')).toHaveText('1');
+
+  await zeile(page, 'Kinderkleidung Beispiel').click();
+  const panel = page.locator('[data-seitenpanel]');
+  await expect(panel.locator('[data-von-der-ki]')).toHaveText('von der KI');
+  await expect(panel).toContainText('von der KI zugeordnet');
+  await expect(panel.locator('[data-zuordnung-bestaetigen]')).toHaveText('Stimmt so');
+  await panel.getByRole('button', { name: 'Kategorie ändern' }).click();
+  const auswahl = panel.getByRole('combobox', { name: /^Kategorie/ });
+  await auswahl.selectOption({ label: 'Persönliches › Kleidung' });
+  await panel.getByText('Künftig immer so für „Kinderkleidung Beispiel“').click();
+  await panel.getByRole('button', { name: 'Speichern' }).click();
+  await expect(panel).toHaveCount(0);
+  await expect(page.locator('.meldungen .meldung--gut')).toContainText('Vorschau');
+
+  // „Stimmt so“ bestätigt eine Zuordnung mit einem Klick; der Dialog schließt.
+  await zeile(page, 'Onlineshop').click();
+  await panel.locator('[data-zuordnung-bestaetigen]').click();
+  await expect(panel).toHaveCount(0);
+
+  // Händlerwissen: eigener Eintrag im Filter, „Händlerwissen“ im Dialog.
+  await herkunft.selectOption({ label: 'Händlerwissen' });
+  await expect(page.locator('[data-herkunft-hinweis]')).toContainText('vom Händlerwissen zugeordnet');
+  await zeile(page, 'Familienkasse').click();
+  await expect(panel.locator('[data-herkunft-marke="haendler"]')).toHaveText('Händlerwissen');
+  await expect(panel).toContainText('eingebautes Händlerwissen');
+  await expect(panel.locator('[data-zuordnung-bestaetigen]')).toHaveText('Stimmt so');
+  await page.keyboard.press('Escape');
+
+  // Zurücksetzen zeigt wieder alle.
+  await page.getByRole('button', { name: 'Filter zurücksetzen' }).click();
+  await expect(page.locator('[data-herkunft-hinweis]')).toHaveCount(0);
+  await expect(page.locator('.bu-fuss [data-kennzahl^="ausgaben"]')).toHaveText(summeVorher ?? '');
+});
+
+test('Buchungen: Adresse mit Herkunft öffnet die gefilterte Liste', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await oeffne(page, 'zustand=offen&seite=geld&reiter=buchungen&herkunft=ki');
+  await page.locator('[data-buchung-zeile]').first().waitFor();
+  await expect(page.locator('[data-filter-herkunft]')).toHaveValue('ki');
+  await expect(page.locator('[data-buchung-zeile]')).toHaveCount(3);
+});
+
+test.describe('Bildvergleich Herkunft', () => {
+  test('buchungen-herkunft-ki', async ({ page }) => {
+    await buchungen(page);
+    await page.getByRole('button', { name: /^Filter/ }).click();
+    await page.locator('[data-filter-herkunft]').selectOption('ki');
+    await page.locator('[data-herkunft-hinweis]').waitFor();
+    await page.mouse.move(700, 890);
+    await expect(page).toHaveScreenshot('buchungen-herkunft-ki.png');
+  });
+
+  test('buchungen-herkunft-dialog-dunkel-schmal', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await buchungen(page, 900);
+    await zeile(page, 'Kinderkleidung Beispiel').click();
+    await page.locator('[data-seitenpanel] [data-zuordnung-bestaetigen]').waitFor();
+    await page.mouse.move(450, 5);
+    await expect(page).toHaveScreenshot('buchungen-herkunft-dialog-dunkel-schmal.png');
+    const masse = await page.evaluate(() => ({
+      inhalt: document.documentElement.scrollWidth,
+      fenster: document.documentElement.clientWidth,
+    }));
+    expect(masse.inhalt).toBeLessThanOrEqual(masse.fenster);
+  });
+});

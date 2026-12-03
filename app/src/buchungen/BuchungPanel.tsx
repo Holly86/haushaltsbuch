@@ -182,20 +182,27 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
                         von der KI
                       </span>
                     )}
+                    {!d.von_der_ki && d.herkunft_marke && (
+                      <span className="pille pille--neutral" data-herkunft-marke={d.herkunft_marke.art}>
+                        Händlerwissen
+                      </span>
+                    )}
                   </strong>
                   <span className="angabe__notiz">
                     {d.kategorie.notiz}
-                    {d.von_der_ki && ' · Stimmt nicht? „Ändern“ – auf Wunsch künftig immer so.'}
+                    {(d.von_der_ki || d.herkunft_marke) && ' · Stimmt nicht? „Ändern“ – auf Wunsch künftig immer so.'}
                   </span>
                 </span>
-                {d.vorschlag && (
+                {/* Review 3: „Stimmt so“ bestätigt eine Zuordnung der KI oder des Händlerwissens. */}
+                {(d.bestaetigen_text ?? (d.vorschlag ? 'Übernehmen' : null)) && (
                   <button
                     type="button"
                     className="knopf knopf--klein bu-angabe-knopf"
+                    data-zuordnung-bestaetigen
                     disabled={beschaeftigt}
                     onClick={() => void ausfuehren(() => aufrufen('buchung_vorschlag_bestaetigen', { id }))}
                   >
-                    Übernehmen
+                    {d.bestaetigen_text ?? 'Übernehmen'}
                   </button>
                 )}
                 {!d.aufgeteilt && (
