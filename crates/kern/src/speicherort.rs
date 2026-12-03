@@ -313,7 +313,8 @@ pub fn umziehen(
     tmp_name.push(".kopie");
     let tmp = ziel_ordner.join(tmp_name);
     let kopiert = fs::copy(alt, &tmp)
-        .and_then(|_| File::open(&tmp)?.sync_all())
+        // Unter Windows verlangt das Festschreiben (FlushFileBuffers) Schreibzugriff auf die Datei.
+        .and_then(|_| fs::OpenOptions::new().write(true).open(&tmp)?.sync_all())
         .and_then(|_| fs::rename(&tmp, &ziel));
     if let Err(e) = kopiert {
         let _ = fs::remove_file(&tmp);
