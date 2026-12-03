@@ -1,8 +1,10 @@
 // T1 · Darstellung: Thema und Schriftgröße. Gilt sofort und nur auf diesem PC (nicht in der
 // Haushaltsdatei), siehe darstellungWahl.ts. V6: steht im Haushaltsmenü als Dialog – darum ohne
 // eigene Karte und Spalten; der Dialog bringt Titel und Rahmen mit.
+// Schritt 6 (R4): dazu „Seitenleiste: nur die Gruppe der offenen Seite aufgeklappt“ (Standard an).
 import { useState } from 'react';
 import '../aufgaben/aufgaben.css';
+import { nurEineGruppeLesen, nurEineGruppeSetzen } from '../teile/Seitenleiste';
 import {
   darstellungLesen,
   darstellungSpeichern,
@@ -16,6 +18,12 @@ import './einstellungen.css';
 export function Darstellung() {
   const [wahl, setWahl] = useState<Wahl>(darstellungLesen);
   const [nichtGemerkt, setNichtGemerkt] = useState(false);
+  const [eineGruppe, setEineGruppe] = useState(nurEineGruppeLesen);
+
+  const leisteAendern = (an: boolean) => {
+    setEineGruppe(an);
+    if (!nurEineGruppeSetzen(an)) setNichtGemerkt(true);
+  };
 
   const aendern = (neu: Wahl) => {
     setWahl(neu);
@@ -65,6 +73,32 @@ export function Darstellung() {
         <span className="klein leise">{schrift?.hilfe}</span>
       </fieldset>
 
+      <fieldset className="umschalter" data-darstellung="leiste">
+        <legend>Seitenleiste</legend>
+        <div className="umschalter__flaeche">
+          {[
+            { an: true, text: 'Nur die offene Gruppe' },
+            { an: false, text: 'Gruppen offen lassen' },
+          ].map((w) => (
+            <label key={w.text} className="umschalter__wahl">
+              <input
+                type="radio"
+                name="es-leiste"
+                value={w.an ? 'eine' : 'alle'}
+                checked={eineGruppe === w.an}
+                onChange={() => leisteAendern(w.an)}
+              />
+              <span>{w.text}</span>
+            </label>
+          ))}
+        </div>
+        <span className="klein leise">
+          {eineGruppe
+            ? 'Nur die Gruppe der offenen Seite ist aufgeklappt – die Leiste bleibt kurz.'
+            : 'Aufgeklappte Gruppen bleiben offen, bis Sie sie zuklappen.'}
+        </span>
+      </fieldset>
+
       {nichtGemerkt && (
         <div className="hinweis hinweis--achtung" role="alert">
           Die Wahl gilt jetzt, ließ sich auf diesem PC aber nicht merken. Beim nächsten Start gilt wieder der Standard.
@@ -74,8 +108,11 @@ export function Darstellung() {
         <button
           type="button"
           className="knopf"
-          disabled={wahl.thema === STANDARD.thema && wahl.schrift === STANDARD.schrift}
-          onClick={() => aendern({ ...STANDARD })}
+          disabled={wahl.thema === STANDARD.thema && wahl.schrift === STANDARD.schrift && eineGruppe}
+          onClick={() => {
+            aendern({ ...STANDARD });
+            if (!eineGruppe) leisteAendern(true);
+          }}
         >
           Standard wiederherstellen (wie Windows, normal)
         </button>

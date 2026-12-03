@@ -28,33 +28,77 @@ export function Ziele() {
   }
   const zeigeWeg = (kennzahl: Kennzahl) => setPanel({ titel: kennzahl.titel, kennzahlen: [kennzahl] });
   const notfall = daten.notfall;
+  // Der Rechenweg der Reserve nennt jede Rücklage der Art „Notfall“ – leer heißt: es gibt keine.
+  const ohneRuecklage = notfall.reserve.rechenweg.length === 0;
 
   return (
     <>
       <section className="kennzahlen" aria-label="Kennzahlen">
         {daten.tragbare_rate && <KennzahlKarte kennzahl={daten.tragbare_rate} onWeg={zeigeWeg} />}
-        {/* Wie eine Kennzahl-Kachel; die Reichweite in Monaten ist ein Text des Kerns ohne eigenen Kennzahl-Namen. */}
-        <div className="karte kennzahl" data-notfall>
-          <span className="kennzahl__kopf">
-            <span className="kennzahl__titel">Notfallreserve reicht für</span>
-          </span>
-          <button
-            type="button"
-            className="kennzahl__wert kennzahl__wert--knopf zahl"
-            aria-label={`Notfallreserve reicht für ${notfall.reichweite || '–'} – Wie gerechnet?`}
-            title="Wie gerechnet?"
-            onClick={() => setPanel({ titel: 'Notfallreserve', kennzahlen: [notfall.reserve, notfall.notwendig] })}
-          >
-            {notfall.reichweite || '–'}
-          </button>
-          <span className="kennzahl__unter">
-            <span data-kennzahl={notfall.reserve.schluessel}>{notfall.reserve.betrag.text}</span> Reserve bei{' '}
-            <span data-kennzahl={notfall.notwendig.schluessel}>{notfall.notwendig.betrag.text}</span> notwendigen
-            Ausgaben im Monat
-          </span>
-          {notfall.ziel && <span className={`pille pille--${notfall.zustand}`}>{notfall.ziel}</span>}
-          {notfall.hinweis && <span className="kennzahl__unter">{notfall.hinweis}</span>}
-        </div>
+        {ohneRuecklage ? (
+          // Leerer Zustand: noch keine Rücklage der Art „Notfall“ – ein Satz und der nächste Schritt.
+          <div className="karte kennzahl ziele-leer" data-notfall="leer">
+            <span className="kennzahl__kopf">
+              <span className="kennzahl__titel">Notfallreserve</span>
+            </span>
+            <span className="ziele-leer__satz">Noch keine Rücklage für Notfälle angelegt.</span>
+            <button
+              type="button"
+              className="knopf knopf--klein ziele-leer__knopf"
+              onClick={() => springen({ seite: 'plan', reiter: 'rücklagen', id: null })}
+            >
+              Rücklage anlegen →
+            </button>
+          </div>
+        ) : !notfall.reichweite ? (
+          // Reserve da, aber keine festen Ausgaben im Plan: Betrag zeigen, Reichweite fehlt ehrlich.
+          <div className="karte kennzahl" data-notfall="ohne-plan">
+            <span className="kennzahl__kopf">
+              <span className="kennzahl__titel">Notfallreserve</span>
+            </span>
+            <button
+              type="button"
+              className="kennzahl__wert kennzahl__wert--knopf zahl"
+              data-kennzahl={notfall.reserve.schluessel}
+              aria-label={`Notfallreserve ${notfall.reserve.betrag.text} – Wie gerechnet?`}
+              title="Wie gerechnet?"
+              onClick={() => zeigeWeg(notfall.reserve)}
+            >
+              {notfall.reserve.betrag.text}
+            </button>
+            {notfall.hinweis && <span className="kennzahl__unter">{notfall.hinweis}</span>}
+            <button
+              type="button"
+              className="knopf knopf--klein ziele-leer__knopf"
+              onClick={() => springen({ seite: 'plan', reiter: 'monatsblatt', id: null })}
+            >
+              Monatsblatt →
+            </button>
+          </div>
+        ) : (
+          // Wie eine Kennzahl-Kachel; die Reichweite in Monaten ist ein Text des Kerns ohne eigenen Kennzahl-Namen.
+          <div className="karte kennzahl" data-notfall>
+            <span className="kennzahl__kopf">
+              <span className="kennzahl__titel">Notfallreserve reicht für</span>
+            </span>
+            <button
+              type="button"
+              className="kennzahl__wert kennzahl__wert--knopf zahl"
+              aria-label={`Notfallreserve reicht für ${notfall.reichweite} – Wie gerechnet?`}
+              title="Wie gerechnet?"
+              onClick={() => setPanel({ titel: 'Notfallreserve', kennzahlen: [notfall.reserve, notfall.notwendig] })}
+            >
+              {notfall.reichweite}
+            </button>
+            <span className="kennzahl__unter">
+              <span data-kennzahl={notfall.reserve.schluessel}>{notfall.reserve.betrag.text}</span> Reserve bei{' '}
+              <span data-kennzahl={notfall.notwendig.schluessel}>{notfall.notwendig.betrag.text}</span> notwendigen
+              Ausgaben im Monat
+            </span>
+            {notfall.ziel && <span className={`pille pille--${notfall.zustand}`}>{notfall.ziel}</span>}
+            {notfall.hinweis && <span className="kennzahl__unter">{notfall.hinweis}</span>}
+          </div>
+        )}
       </section>
 
       <Abschnitt
@@ -113,7 +157,8 @@ export function Ziele() {
             </span>
           </span>
         </div>
-        <div className="schiebekasten">
+        {daten.verlauf.length === 0 && <p className="karte__leer">Noch keine Monate mit Kontoständen.</p>}
+        <div className="schiebekasten" hidden={daten.verlauf.length === 0}>
         <table className="vorschau-tabelle vorschau-tabelle--eng">
           <thead>
             <tr>

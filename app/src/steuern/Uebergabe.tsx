@@ -10,6 +10,7 @@ import { useAktion } from '../besitz/aktion';
 import { Fehler } from '../betrieb/teile';
 import { useGeladen } from '../plan/laden';
 import { Abschnitt } from '../teile/Abschnitt';
+import { springen } from '../springen';
 import { Hilfe } from '../teile/Hilfe';
 import { ImKopf, kontextJahr, kontextSetzen } from '../teile/ImKopf';
 import { melden } from '../teile/Meldungen';
@@ -341,56 +342,58 @@ export function Uebergabe() {
               </select>
             </label>
           </ImKopf>
-          <section className="karte ub-weiter ub-nicht-drucken" aria-label="So geht es weiter">
-            <div className="ub-weiter__text">
-              <h2 className="ub-weiter__titel">
-                So geht es weiter{' '}
-                <Hilfe titel="Übergabe an WISO">
-                  WISO Steuer kann diese Angaben nicht direkt einlesen. Darum gehen die Belege über die Steuer-Box und die
-                  Beträge von Hand. Die Anleitung im ZIP sagt, was wohin gehört. Teil aufklappen zeigt die Posten; Zeile
-                  anklicken setzt den Stand in WISO.
-                </Hilfe>
-              </h2>
-              <ol className="ub-schritte" data-schritte>
-                {daten.schritte.map((schritt) => (
-                  <li key={schritt}>{schritt}</li>
-                ))}
-              </ol>
-            </div>
-            <div className="reihe ub-weiter__knoepfe">
-              <button
-                type="button"
-                className="knopf"
-                disabled={aktion.laeuft}
-                onClick={() =>
-                  void aktion.ausfuehren(async () => {
-                    const text = await aufrufen('uebergabe_exportieren', { jahr: daten.jahr });
-                    if (text) melden(text);
-                  }, false)
-                }
-              >
-                Als ZIP speichern
-              </button>
-              <button type="button" className="knopf" onClick={() => window.print()}>
-                Drucken
-              </button>
-              {!daten.nur_lesen && daten.bestaetigen_moeglich && (
+          {daten.abschnitte.length > 0 && (
+            <section className="karte ub-weiter ub-nicht-drucken" aria-label="So geht es weiter">
+              <div className="ub-weiter__text">
+                <h2 className="ub-weiter__titel">
+                  So geht es weiter{' '}
+                  <Hilfe titel="Übergabe an WISO">
+                    WISO Steuer kann diese Angaben nicht direkt einlesen. Darum gehen die Belege über die Steuer-Box und die
+                    Beträge von Hand. Die Anleitung im ZIP sagt, was wohin gehört. Teil aufklappen zeigt die Posten; Zeile
+                    anklicken setzt den Stand in WISO.
+                  </Hilfe>
+                </h2>
+                <ol className="ub-schritte" data-schritte>
+                  {daten.schritte.map((schritt) => (
+                    <li key={schritt}>{schritt}</li>
+                  ))}
+                </ol>
+              </div>
+              <div className="reihe ub-weiter__knoepfe">
                 <button
                   type="button"
-                  className="knopf knopf--haupt"
+                  className="knopf"
                   disabled={aktion.laeuft}
                   onClick={() =>
                     void aktion.ausfuehren(async () => {
-                      const nummer = await aufrufen('uebergabe_bestaetigen', { jahr: daten.jahr });
-                      melden(`Jahresstand ${daten.jahr} als Fassung ${nummer} bestätigt.`);
-                    })
+                      const text = await aufrufen('uebergabe_exportieren', { jahr: daten.jahr });
+                      if (text) melden(text);
+                    }, false)
                   }
                 >
-                  {daten.bestaetigen_text}
+                  Als ZIP speichern
                 </button>
-              )}
-            </div>
-          </section>
+                <button type="button" className="knopf" onClick={() => window.print()}>
+                  Drucken
+                </button>
+                {!daten.nur_lesen && daten.bestaetigen_moeglich && (
+                  <button
+                    type="button"
+                    className="knopf knopf--haupt"
+                    disabled={aktion.laeuft}
+                    onClick={() =>
+                      void aktion.ausfuehren(async () => {
+                        const nummer = await aufrufen('uebergabe_bestaetigen', { jahr: daten.jahr });
+                        melden(`Jahresstand ${daten.jahr} als Fassung ${nummer} bestätigt.`);
+                      })
+                    }
+                  >
+                    {daten.bestaetigen_text}
+                  </button>
+                )}
+              </div>
+            </section>
+          )}
 
           <section className="karte ub-stand ub-nicht-drucken" aria-label="Jahresstand">
             <div className="ub-stand__zeile">
@@ -443,7 +446,19 @@ export function Uebergabe() {
 
           <div className="spalten">
             <div className="spalten__breit">
-              {daten.abschnitte.length === 0 && <p className="karte karte__leer">{daten.leer}</p>}
+              {daten.abschnitte.length === 0 && (
+                <div className="karte karte__leer ub-leer">
+                  <p>{daten.leer}</p>
+                  <div className="reihe">
+                    <button type="button" className="knopf knopf--klein" onClick={() => springen({ seite: 'steuern', reiter: 'steuermappe', id: null })}>
+                      Steuermappe →
+                    </button>
+                    <button type="button" className="knopf knopf--klein" onClick={() => springen({ seite: 'steuern', reiter: 'betriebe', id: null })}>
+                      Betriebe →
+                    </button>
+                  </div>
+                </div>
+              )}
               {daten.abschnitte.map((a) => (
                 <Teil key={a.titel} a={a} gewaehlt={gewaehlt} onWahl={setGewaehlt} />
               ))}

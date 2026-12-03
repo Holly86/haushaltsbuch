@@ -143,9 +143,12 @@ test('Seitenleiste: Gruppen klappen auf und zu, Unterseiten wechseln die Seite u
   await leiste.locator('[data-gruppe="vertraege"]').click();
   await unterseite(page, 'Wächter').click();
   await expect(page.getByRole('heading', { level: 1, name: 'Wächter' })).toBeVisible();
-  // Zuklappen geht auch
-  await leiste.locator('[data-gruppe="geld"]').click();
+  // Standard: nur die Gruppe der offenen Seite ist auf – Geld ist nach dem Sprung zu.
+  await expect(leiste.locator('[data-gruppe="geld"]')).toHaveAttribute('aria-expanded', 'false');
   await expect(unterseite(page, 'Konten')).toBeHidden();
+  // Zuklappen geht auch
+  await leiste.locator('[data-gruppe="vertraege"]').click();
+  await expect(unterseite(page, 'Wächter')).toBeHidden();
 });
 
 test('Kopfleiste: ☰ klappt die Seitenleiste ein und aus, das Haushaltsmenü öffnet Darstellung', async ({ page }) => {

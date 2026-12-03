@@ -109,3 +109,10 @@
 .ub-belegliste--fehlt .ub-belegliste__stand {
   color: var(--achtung);
 }
+
+.ub-leer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}

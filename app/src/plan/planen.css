@@ -256,3 +256,15 @@
 .ziele-hinweis {
   padding-top: 10px;
 }
+
+/* Plan › Ziele: ruhige Kachel ohne Rücklage für Notfälle (Schritt 6, R4) */
+.ziele-leer__satz {
+  font-size: 14px;
+  color: var(--text-mittel);
+  line-height: 1.45;
+}
+
+.ziele-leer__knopf {
+  align-self: flex-start;
+  margin-top: 4px;
+}

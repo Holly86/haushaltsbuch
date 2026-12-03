@@ -2,7 +2,9 @@
 // darin die Unterseiten. Die Gruppe der offenen Seite klappt von selbst auf; die anderen merken
 // sich ihren Zustand auf diesem PC. Im schmalen Fenster liegt die Leiste über der Seite und
 // öffnet über ☰ in der Kopfleiste.
-import { useEffect, useState } from 'react';
+// Schritt 6 (R4): Standard „nur die Gruppe der offenen Seite aufgeklappt“ (Haushaltsmenü ›
+// Darstellung, je PC); nach einem Mausklick bleibt kein Fokusrahmen auf dem Leistenknopf stehen.
+import { useEffect, useState, type MouseEvent } from 'react';
 import { useAnsicht } from '../ansicht';
 import '../aufgaben/aufgaben.css';
 import { HILFE, HILFE_SYMBOL, MENUE, teilKennung, type Menuegruppe, type Seite, type Unterseite } from '../bereiche';
@@ -21,6 +23,42 @@ interface Eigenschaften {
 }
 
 const GRUPPE = 'hhb-gruppe:';
+const EINE_GRUPPE = 'hhb-leiste-eine-gruppe';
+const EINE_GRUPPE_EREIGNIS = 'hhb-leiste-eine-gruppe';
+
+/** Nur die Gruppe der offenen Seite aufgeklappt? Standard: ja. Gilt je PC (Browser-Speicher). */
+export function nurEineGruppeLesen(): boolean {
+  try {
+    return window.localStorage.getItem(EINE_GRUPPE) !== '0';
+  } catch {
+    return true;
+  }
+}
+
+/** Merkt die Wahl auf diesem PC und gibt sie sofort an die Leiste weiter. false = ließ sich nicht merken. */
+export function nurEineGruppeSetzen(an: boolean): boolean {
+  let gemerkt = true;
+  try {
+    window.localStorage.setItem(EINE_GRUPPE, an ? '1' : '0');
+  } catch {
+    gemerkt = false;
+  }
+  window.dispatchEvent(new CustomEvent<boolean>(EINE_GRUPPE_EREIGNIS, { detail: an }));
+  return gemerkt;
+}
+
+/** Gruppe, zu der die offene Seite gehört (ohne die immer offene Gruppe Überblick). */
+function gruppeDerSeite(seite: Seite): Menuegruppe | undefined {
+  return MENUE.find((g) => !g.immerOffen && g.unterseiten.some((x) => x.seite === seite));
+}
+
+/**
+ * Nach einem Mausklick soll kein Fokusrahmen auf dem Knopf stehen bleiben (WebView2 zeigt ihn
+ * sonst nach dem Seitenwechsel). Mit der Tastatur (detail 0) bleibt der Fokus, wo er ist.
+ */
+function nachMausklickLoesen(ereignis: MouseEvent<HTMLButtonElement>) {
+  if (ereignis.detail > 0) ereignis.currentTarget.blur();
+}
 
 function gruppeGemerkt(kennung: string): boolean | null {
   try {
@@ -47,15 +85,30 @@ export function Seitenleiste({ zustand, seite, teil, onUnterseite, ueberlagert, 
   const aufgaben = useAnsicht('zu_erledigen_ansicht').daten;
   const offen = aufgaben?.anzahl ?? 0;
 
+  const [eineGruppe, setEineGruppe] = useState(nurEineGruppeLesen);
   const [auf, setAuf] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(MENUE.map((g) => [g.kennung, gruppeGemerkt(g.kennung) ?? false])),
+    Object.fromEntries(
+      MENUE.map((g) => [g.kennung, nurEineGruppeLesen() ? g === gruppeDerSeite(seite) : (gruppeGemerkt(g.kennung) ?? false)]),
+    ),
   );
 
-  // Wechselt man in eine Gruppe (auch per Sprung „→“), klappt sie auf.
+  // Die Wahl im Dialog Darstellung gilt sofort.
   useEffect(() => {
-    const ziel = MENUE.find((g) => !g.immerOffen && g.unterseiten.some((x) => x.seite === seite));
-    if (ziel) setAuf((alt) => (alt[ziel.kennung] ? alt : { ...alt, [ziel.kennung]: true }));
-  }, [seite]);
+    const neu = (ereignis: Event) => setEineGruppe((ereignis as CustomEvent<boolean>).detail);
+    window.addEventListener(EINE_GRUPPE_EREIGNIS, neu);
+    return () => window.removeEventListener(EINE_GRUPPE_EREIGNIS, neu);
+  }, []);
+
+  // Wechselt man in eine Gruppe (auch per Sprung „→“), klappt sie auf. Mit „nur eine Gruppe“
+  // klappen dabei alle anderen zu (auch die, die man zwischendurch zum Nachsehen geöffnet hat).
+  useEffect(() => {
+    const ziel = gruppeDerSeite(seite);
+    if (eineGruppe) {
+      setAuf(Object.fromEntries(MENUE.map((g) => [g.kennung, g === ziel])));
+    } else if (ziel) {
+      setAuf((alt) => (alt[ziel.kennung] ? alt : { ...alt, [ziel.kennung]: true }));
+    }
+  }, [seite, teil, eineGruppe]);
 
   const gruppeUmschalten = (kennung: string, neu: boolean) => {
     setAuf((alt) => ({ ...alt, [kennung]: neu }));
@@ -77,7 +130,10 @@ export function Seitenleiste({ zustand, seite, teil, onUnterseite, ueberlagert, 
         aria-label={name}
         aria-current={istAktiv(ziel, seite, teil) ? 'page' : undefined}
         data-unterseite={`${ziel.seite}:${ziel.teil ? teilKennung(ziel.teil) : ''}`}
-        onClick={() => onUnterseite(ziel)}
+        onClick={(ereignis) => {
+          nachMausklickLoesen(ereignis);
+          onUnterseite(ziel);
+        }}
       >
         {symbol && <Symbol weg={symbol} />}
         <span className="leiste__text">{ziel.titel}</span>
@@ -117,7 +173,10 @@ export function Seitenleiste({ zustand, seite, teil, onUnterseite, ueberlagert, 
           className="leiste__knopf leiste__gruppenknopf"
           aria-expanded={istAuf}
           aria-controls={listeId}
-          onClick={() => gruppeUmschalten(g.kennung, !istAuf)}
+          onClick={(ereignis) => {
+            nachMausklickLoesen(ereignis);
+            gruppeUmschalten(g.kennung, !istAuf);
+          }}
           data-gruppe={g.kennung}
         >
           <Symbol weg={g.symbol} />
