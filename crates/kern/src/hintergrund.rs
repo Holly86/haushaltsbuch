@@ -33,7 +33,7 @@ impl Zugriff for Direkt<'_> {
 pub struct Stand {
     /// Kurzer Titel, z. B. „Kategorien vergeben“.
     pub titel: String,
-    /// Was gerade passiert, z. B. „Auftrag 2 von 5: Das Modell antwortet …“.
+    /// Was gerade passiert, z. B. „Auftrag 2 von 5 · 3 Gegenparteien“ (die Wartezeit steht in der Anzeige).
     pub schritt: String,
     /// Erledigte und alle Teilschritte (für den Balken); `gesamt` 0 = unbekannt.
     pub erledigt: u32,
@@ -67,7 +67,7 @@ impl Fortschritt for Still {
 pub struct Anzeige {
     pub titel: String,
     pub schritt: String,
-    /// „Modell antwortet seit 34 s“ – leer, wenn gerade nicht gewartet wird.
+    /// „Das Modell antwortet seit 34 s“ – leer, wenn gerade nicht gewartet wird.
     pub wartezeit: String,
     /// Breite des Balkens in Prozent (0–100); `None` = unbekannt (Balken läuft hin und her).
     pub prozent: Option<u8>,
@@ -99,7 +99,7 @@ impl Anzeige {
                 stand.schritt.clone()
             },
             wartezeit: match (stand.wartet_auf_ki, wartet_seit) {
-                (true, Some(s)) => format!("Modell antwortet {}", wartezeit_text(s)),
+                (true, Some(s)) => format!("Das Modell antwortet {}", wartezeit_text(s)),
                 _ => String::new(),
             },
             prozent: bekannt.then(|| {
@@ -177,7 +177,7 @@ mod tests {
             wartet_auf_ki: true,
         };
         let a = Anzeige::aus(&stand, Some(34), false);
-        assert_eq!(a.wartezeit, "Modell antwortet seit 34 s");
+        assert_eq!(a.wartezeit, "Das Modell antwortet seit 34 s");
         assert_eq!((a.prozent, a.zaehler.as_str()), (Some(11), "1 von 9"));
         let ohne = Anzeige::aus(
             &Stand {

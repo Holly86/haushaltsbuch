@@ -14,6 +14,7 @@ use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 
 use super::Antwort;
+use crate::arbeit;
 use crate::sitzung::Programm;
 
 /// Unterordner im Temp-Ordner von Windows für „Original öffnen“.
@@ -26,17 +27,20 @@ pub async fn eingang_ansicht(programm: State<'_, Programm>) -> Antwort<EingangAn
 }
 
 /// Dateien, die ins Fenster gezogen wurden.
+///
+/// Schritt 7 · Review 3: Fragt das Ablegen die KI (Dokumentart, Beleg, Zählerfoto …), wird ohne
+/// Sperre gewartet (`arbeit::mit_ki`).
 #[tauri::command]
-pub async fn eingang_pfade_aufnehmen(
-    programm: State<'_, Programm>,
-    pfade: Vec<String>,
-) -> Antwort<Vec<Meldung>> {
+pub async fn eingang_pfade_aufnehmen(app: AppHandle, pfade: Vec<String>) -> Antwort<Vec<Meldung>> {
     let pfade: Vec<PathBuf> = pfade.into_iter().map(PathBuf::from).collect();
-    let stand = programm.stand();
-    Ok(eingang::aufnehmen_von_pfaden(
-        &stand.offen()?.haushalt,
-        &pfade,
-    )?)
+    Ok(aufnehmen(&app, pfade).await?)
+}
+
+async fn aufnehmen(app: &AppHandle, pfade: Vec<PathBuf>) -> Result<Vec<Meldung>, Fehler> {
+    arbeit::mit_ki(app, "Dokumente einlesen", move |h, _| {
+        eingang::aufnehmen_von_pfaden(h, &pfade)
+    })
+    .await
 }
 
 /// Öffnet den Dateidialog von Windows (mehrere Dateien möglich). `None` = abgebrochen.
@@ -62,37 +66,24 @@ pub async fn eingang_dateien_waehlen(
         .into_iter()
         .filter_map(|d| d.into_path().ok())
         .collect();
-    let stand = programm.stand();
-    Ok(Some(eingang::aufnehmen_von_pfaden(
-        &stand.offen()?.haushalt,
-        &pfade,
-    )?))
+    Ok(Some(aufnehmen(&app, pfade).await?))
 }
 
 /// Beantwortet eine Rückfrage mit einer Ein-Klick-Antwort; die übrigen Schritte laufen im Kern.
 #[tauri::command]
-pub async fn eingang_antworten(
-    programm: State<'_, Programm>,
-    aufgabe_id: i64,
-    antwort: String,
-) -> Antwort<()> {
-    let stand = programm.stand();
-    aufgaben::beantworten(
-        &stand.offen()?.haushalt,
-        aufgabe_id,
-        Some(&antwort),
-        Quelle::Hand,
-    )?;
-    Ok(())
+pub async fn eingang_antworten(app: AppHandle, aufgabe_id: i64, antwort: String) -> Antwort<()> {
+    Ok(arbeit::mit_ki(&app, "Antwort übernehmen", move |h, _| {
+        aufgaben::beantworten(h, aufgabe_id, Some(&antwort), Quelle::Hand)
+    })
+    .await?)
 }
 
 #[tauri::command]
-pub async fn eingang_erneut_versuchen(
-    programm: State<'_, Programm>,
-    dokument_id: i64,
-) -> Antwort<Meldung> {
-    let stand = programm.stand();
-    Ok(eingang::erneut_versuchen(&stand.offen()?.haushalt, dokument_id)?.into())
+pub async fn eingang_erneut_versuchen(app: AppHandle, dokument_id: i64) -> Antwort<Meldung> {
+    Ok(arbeit::mit_ki(&app, "Dokument erneut lesen", move |h, _| {
+        Ok(eingang::erneut_versuchen(h, dokument_id)?.into())
+    })
+    .await?)
 }
 
 /// Schreibt das Original in eine temporäre Datei und öffnet es mit dem Standardprogramm.

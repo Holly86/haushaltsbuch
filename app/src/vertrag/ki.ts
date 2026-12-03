@@ -131,7 +131,7 @@ export interface KiNeueKategorie {
 export interface KiArbeitAnzeige {
   titel: string;
   schritt: string;
-  /** „Modell antwortet seit 34 s“ oder leer. */
+  /** „Das Modell antwortet seit 34 s“ oder leer. */
   wartezeit: string;
   /** Breite des Balkens (0–100); null = unbekannt. */
   prozent: number | null;
@@ -244,6 +244,11 @@ export interface KiKategorisiert {
   rueckfragen: number;
   neue_kategorien: string[];
   ohne_antwort: number;
+  /** Review 3: Teile von „angesehen“ – zusammen mit automatisch, Vorschlag, ohne Antwort ergeben sie `gesendet`. */
+  mit_rueckfrage: number;
+  inzwischen_geaendert: number;
+  vorschlag_bleibt: number;
+  unveraendert: number;
   offen: number;
   auftraege: number;
   abgebrochen: boolean;

@@ -8,9 +8,10 @@ use kern::erfassen::{
     self, BankzeichenAnsicht, BuchungEingabe, Erfasst, KontenVerwaltung, KontoEingabe, NeuAnsicht,
     Speicherergebnis, UmbuchungEingabe, ZuErledigenAnsicht,
 };
-use tauri::State;
+use tauri::{AppHandle, State};
 
 use super::Antwort;
+use crate::arbeit;
 use crate::sitzung::Programm;
 
 #[tauri::command]
@@ -21,16 +22,20 @@ pub async fn zu_erledigen_ansicht(programm: State<'_, Programm>) -> Antwort<ZuEr
 }
 
 /// Ein-Klick-Antwort. `antwort` = None erledigt eine Aufgabe ohne Antwortknöpfe.
+///
+/// Schritt 7 · Review 3: Eine Antwort kann Folgeschritte mit der KI auslösen (z. B. ein Dokument im
+/// Eingang neu einordnen); gewartet wird ohne Sperre.
 #[tauri::command]
 pub async fn aufgabe_beantworten(
-    programm: State<'_, Programm>,
+    app: AppHandle,
     id: i64,
     antwort: Option<String>,
 ) -> Antwort<ZuErledigenAnsicht> {
-    let stand = programm.stand();
-    let offen = stand.offen()?;
-    aufgaben::beantworten(&offen.haushalt, id, antwort.as_deref(), Quelle::Hand)?;
-    Ok(erfassen::zu_erledigen(&offen.haushalt, offen.heute())?)
+    Ok(arbeit::mit_ki(&app, "Antwort übernehmen", move |h, heute| {
+        aufgaben::beantworten(h, id, antwort.as_deref(), Quelle::Hand)?;
+        erfassen::zu_erledigen(h, heute)
+    })
+    .await?)
 }
 
 #[tauri::command]

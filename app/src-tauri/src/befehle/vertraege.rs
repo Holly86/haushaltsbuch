@@ -16,9 +16,10 @@ use kern::vertraege::massnahmen::{
 use kern::vertraege::vergleich::{self, AngabenEingabe, VergleichAnsicht};
 use kern::vertraege::{self, Status, briefe, forderungen, fristen, zahlungen};
 use kern::{Fehler, waechter};
-use tauri::State;
+use tauri::{AppHandle, State};
 
 use super::Antwort;
+use crate::arbeit;
 use crate::sitzung::Programm;
 
 #[tauri::command]
@@ -332,20 +333,16 @@ pub async fn markt_vergleichbar_setzen(
 /// „Aus Text lesen“: Die KI schlägt Felder vor (nur wenn sie eingeschaltet ist). Gespeichert wird nichts.
 #[tauri::command]
 pub async fn markt_aus_text(
-    programm: State<'_, Programm>,
+    app: AppHandle,
     art: MarktArt,
     vertrag_id: Option<i64>,
     text: String,
 ) -> Antwort<Gelesen> {
-    let stand = programm.stand();
-    let offen = stand.offen()?;
-    Ok(markt::aus_text_lesen(
-        &offen.haushalt,
-        offen.heute(),
-        art,
-        vertrag_id,
-        &text,
-    )?)
+    // Schritt 7 · Review 3: Warten auf die KI ohne Sperre.
+    Ok(arbeit::mit_ki(&app, "Aus Text lesen", move |h, heute| {
+        markt::aus_text_lesen(h, heute, art, vertrag_id, &text)
+    })
+    .await?)
 }
 
 /// Reiter „Maßnahmen“: was sich rechnen lässt und was umgesetzte Maßnahmen gebracht haben.

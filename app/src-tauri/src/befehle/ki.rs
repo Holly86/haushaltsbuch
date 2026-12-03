@@ -65,14 +65,14 @@ pub struct KiTest {
 
 /// Schickt eine winzige Frage ohne Haushaltsdaten an den Anbieter.
 #[tauri::command]
-pub async fn ki_verbindung_testen(programm: State<'_, Programm>) -> Antwort<KiTest> {
-    let stand = programm.stand();
-    let offen = stand.offen()?;
-    let ergebnis = ki::verbindung_testen(&offen.haushalt, offen.heute())?;
-    Ok(KiTest {
-        ergebnis,
-        ansicht: ki::ansicht(&offen.haushalt, offen.heute())?,
+pub async fn ki_verbindung_testen(app: AppHandle) -> Antwort<KiTest> {
+    Ok(arbeit::mit_ki(&app, "Verbindung testen", |h, heute| {
+        Ok(KiTest {
+            ergebnis: ki::verbindung_testen(h, heute)?,
+            ansicht: ki::ansicht(h, heute)?,
+        })
     })
+    .await?)
 }
 
 #[derive(Serialize)]
@@ -84,24 +84,20 @@ pub struct KiKategorisiert {
 /// „Jetzt Buchungen ohne Kategorie vorschlagen lassen“. `von`/`bis` als JJJJ-MM-TT oder leer.
 #[tauri::command]
 pub async fn ki_kategorien_vorschlagen(
-    programm: State<'_, Programm>,
+    app: AppHandle,
     von: Option<String>,
     bis: Option<String>,
 ) -> Antwort<KiKategorisiert> {
-    let stand = programm.stand();
-    let offen = stand.offen()?;
-    let tag = |text: Option<String>| match text.as_deref().map(str::trim) {
-        None | Some("") => Ok(None),
-        Some(t) => datum::lesen(t)
-            .map(Some)
-            .ok_or_else(|| Fehler::Ungueltig("Bitte ein gültiges Datum angeben.".into())),
-    };
-    let ergebnis =
-        ki::kategorien_vorschlagen(&offen.haushalt, offen.heute(), tag(von)?, tag(bis)?)?;
-    Ok(KiKategorisiert {
-        ergebnis,
-        ansicht: ki::ansicht(&offen.haushalt, offen.heute())?,
+    let (von, bis) = (tag_lesen(von)?, tag_lesen(bis)?);
+    // In Schritten (Sperre nur je Schritt), wie „Kategorien vergeben“.
+    Ok(arbeit::in_schritten(&app, move |zugriff, melder, heute| {
+        let ergebnis = ki::zeitraum_kategorisieren(zugriff, melder, heute, von, bis, false)?;
+        Ok(KiKategorisiert {
+            ergebnis,
+            ansicht: zugriff.mit(|h| ki::ansicht(h, heute))?,
+        })
     })
+    .await?)
 }
 
 /// „So würde gesendet“: schwärzt einen Text zur Probe. Es wird nichts gesendet.
@@ -120,14 +116,14 @@ pub struct KiVorbereitet {
 /// S5: „Offenes mit der KI vorbereiten“ – Rückfragen zu Belegen, wartende Zahlungen, unbekannte
 /// Nebenkosten-Posten einmal an die KI geben. Ohne KI bleibt alles als Rückfrage.
 #[tauri::command]
-pub async fn ki_offenes_vorbereiten(programm: State<'_, Programm>) -> Antwort<KiVorbereitet> {
-    let stand = programm.stand();
-    let offen = stand.offen()?;
-    let ergebnis = ki::offenes_vorbereiten(&offen.haushalt, offen.heute())?;
-    Ok(KiVorbereitet {
-        ergebnis,
-        ansicht: ki::ansicht(&offen.haushalt, offen.heute())?,
+pub async fn ki_offenes_vorbereiten(app: AppHandle) -> Antwort<KiVorbereitet> {
+    Ok(arbeit::mit_ki(&app, "Offenes vorbereiten", |h, heute| {
+        Ok(KiVorbereitet {
+            ergebnis: ki::offenes_vorbereiten(h, heute)?,
+            ansicht: ki::ansicht(h, heute)?,
+        })
     })
+    .await?)
 }
 
 // ── T3 · KI erklärt, Rückgängig ─────────────────────────────────────────────
@@ -141,28 +137,25 @@ pub async fn ki_erklaeren_bereit(programm: State<'_, Programm>) -> Antwort<bool>
 
 /// „Erklären“: die KI formuliert aus dem Rechenweg; jede Zahl wird gegengeprüft.
 #[tauri::command]
-pub async fn ki_erklaeren(
-    programm: State<'_, Programm>,
-    eingabe: ki::ErklaerEingabe,
-) -> Antwort<ki::Erklaerung> {
-    let stand = programm.stand();
-    let offen = stand.offen()?;
-    Ok(ki::erklaeren(&offen.haushalt, offen.heute(), &eingabe)?)
+pub async fn ki_erklaeren(app: AppHandle, eingabe: ki::ErklaerEingabe) -> Antwort<ki::Erklaerung> {
+    Ok(arbeit::mit_ki(&app, "Erklären", move |h, heute| {
+        ki::erklaeren(h, heute, &eingabe)
+    })
+    .await?)
 }
 
 /// Szenario aus einer Frage vorschlagen lassen; gerechnet wird vom Programm.
 #[tauri::command]
 pub async fn ki_szenario_vorschlagen(
-    programm: State<'_, Programm>,
+    app: AppHandle,
     frage: String,
 ) -> Antwort<ki::SzenarioVorschlag> {
-    let stand = programm.stand();
-    let offen = stand.offen()?;
-    Ok(ki::szenario_vorschlagen(
-        &offen.haushalt,
-        offen.heute(),
-        &frage,
-    )?)
+    Ok(
+        arbeit::mit_ki(&app, "Szenario vorschlagen", move |h, heute| {
+            ki::szenario_vorschlagen(h, heute, &frage)
+        })
+        .await?,
+    )
 }
 
 /// Einen geprüften Vorschlag als Szenario speichern (der Plan bleibt unverändert).
@@ -194,32 +187,31 @@ pub struct KiSchrittErgebnis {
 
 /// Einen automatischen Schritt zurücknehmen (oder einen offenen Vorschlag ablehnen).
 #[tauri::command]
-pub async fn ki_zuruecknehmen(
-    programm: State<'_, Programm>,
-    schluessel: String,
-) -> Antwort<KiSchrittErgebnis> {
-    let stand = programm.stand();
-    let offen = stand.offen()?;
-    let text = ki::zuruecknehmen(&offen.haushalt, offen.heute(), &schluessel)?;
-    Ok(KiSchrittErgebnis {
-        ergebnis: KiMeldung { text, ton: "gut" },
-        ansicht: ki::ansicht(&offen.haushalt, offen.heute())?,
+pub async fn ki_zuruecknehmen(app: AppHandle, schluessel: String) -> Antwort<KiSchrittErgebnis> {
+    Ok(arbeit::mit_ki(&app, "Zurücknehmen", move |h, heute| {
+        let text = ki::zuruecknehmen(h, heute, &schluessel)?;
+        Ok(KiSchrittErgebnis {
+            ergebnis: KiMeldung { text, ton: "gut" },
+            ansicht: ki::ansicht(h, heute)?,
+        })
     })
+    .await?)
 }
 
 /// Eine erkannte Angabe korrigieren; abhängige Schritte laufen neu.
 #[tauri::command]
 pub async fn ki_korrigieren(
-    programm: State<'_, Programm>,
+    app: AppHandle,
     eingabe: ki::KorrekturEingabe,
 ) -> Antwort<KiSchrittErgebnis> {
-    let stand = programm.stand();
-    let offen = stand.offen()?;
-    let text = ki::korrigieren(&offen.haushalt, offen.heute(), &eingabe)?;
-    Ok(KiSchrittErgebnis {
-        ergebnis: KiMeldung { text, ton: "gut" },
-        ansicht: ki::ansicht(&offen.haushalt, offen.heute())?,
+    Ok(arbeit::mit_ki(&app, "Korrigieren", move |h, heute| {
+        let text = ki::korrigieren(h, heute, &eingabe)?;
+        Ok(KiSchrittErgebnis {
+            ergebnis: KiMeldung { text, ton: "gut" },
+            ansicht: ki::ansicht(h, heute)?,
+        })
     })
+    .await?)
 }
 
 fn tag_lesen(text: Option<String>) -> Result<Option<datum::Tag>, Fehler> {

@@ -61,6 +61,15 @@ pub struct KategorisierErgebnis {
     pub neue_kategorien: Vec<String>,
     /// Buchungen, zu denen auch nach der Nachfrage keine Antwort kam.
     pub ohne_antwort: usize,
+    /// Review 3: Angesehene Buchungen, zu denen die KI in diesem Lauf zurückgefragt hat.
+    pub mit_rueckfrage: usize,
+    /// Angesehene Buchungen, die inzwischen von Hand oder per Regel zugeordnet wurden.
+    pub inzwischen_geaendert: usize,
+    /// Angesehene Buchungen mit Vorschlag, zu denen die KI nichts Neues wusste: Vorschlag bleibt.
+    pub vorschlag_bleibt: usize,
+    /// Übrige angesehene Buchungen ohne Änderung. Damit geht der Satz auf: die Teile ergeben
+    /// „angesehen“.
+    pub unveraendert: usize,
     /// Bleiben ohne Kategorie.
     pub offen: usize,
     /// Aufträge, die neu bezahlt bzw. gesendet wurden (wiederverwendete zählen nicht).
@@ -785,6 +794,7 @@ fn vorbereiten(
 /// Ein Auftrag an die KI in Schritten: vorbereiten (mit Haushalt), fragen (ohne), eintragen (mit).
 fn auftrag_in_schritten(
     z: &impl Zugriff,
+    f: &impl Fortschritt,
     heute: Tag,
     system: &str,
     text: &str,
@@ -802,9 +812,8 @@ fn auftrag_in_schritten(
         Vorbereitung::Fertig(ausgang) => return Ok(ausgang),
         Vorbereitung::Senden(s) => s,
     };
-    // Hier wird gewartet – ohne den Haushalt zu sperren.
-    let antwort = s.fragen();
-    z.mit(|h| protokoll::abschliessen(h, heute, &s, antwort))
+    // Hier wird gewartet – ohne den Haushalt zu sperren; „Abbrechen“ wirkt sofort.
+    protokoll::senden_in_schritten(z, f, heute, &s)
 }
 
 struct Zaehler {
@@ -856,6 +865,8 @@ fn eintragen(
                         )?;
                         e.rueckfragen += 1;
                         e.rueckfragen_buchungen += g.ohne_kategorie();
+                        e.mit_rueckfrage += g.ohne_kategorie();
+                        e.vorschlag_bleibt += g.umsaetze.len() - g.ohne_kategorie();
                         continue;
                     }
                 },
@@ -863,10 +874,15 @@ fn eintragen(
                     rueckfrage(h, heute, g, frage, antworten, auftrag_id)?;
                     e.rueckfragen += 1;
                     e.rueckfragen_buchungen += g.ohne_kategorie();
+                    e.mit_rueckfrage += g.ohne_kategorie();
+                    e.vorschlag_bleibt += g.umsaetze.len() - g.ohne_kategorie();
                     continue;
                 }
                 // Hat die Gegenpartei nur unbestätigte Vorschläge, bleiben sie einfach stehen.
-                Antwort::Keine if g.ohne_kategorie() == 0 => continue,
+                Antwort::Keine if g.ohne_kategorie() == 0 => {
+                    e.vorschlag_bleibt += g.umsaetze.len();
+                    continue;
+                }
                 Antwort::Keine => {
                     // Lieber nachfragen als still schweigen.
                     rueckfrage(
@@ -882,6 +898,8 @@ fn eintragen(
                     )?;
                     e.rueckfragen += 1;
                     e.rueckfragen_buchungen += g.ohne_kategorie();
+                    e.mit_rueckfrage += g.ohne_kategorie();
+                    e.vorschlag_bleibt += g.umsaetze.len() - g.ohne_kategorie();
                     continue;
                 }
             };
@@ -909,6 +927,7 @@ fn eintragen(
                         && u.herkunft == Some(Herkunft::Vorschlag)
                         && jetzt.kategorie_id == u.kategorie_id);
                 if !unveraendert || jetzt.aufgeteilt || jetzt.gegenbuchung_id.is_some() {
+                    e.inzwischen_geaendert += 1;
                     continue;
                 }
                 kategorien::kategorie_schreiben(
@@ -1104,13 +1123,13 @@ pub fn zeitraum_kategorisieren(
             let ungeschwaerzt = teil.iter().any(|(_, _, (_, u))| *u);
             let schritt = if versuch == 0 {
                 format!(
-                    "Auftrag {} von {gesamt} · {} · Das Modell antwortet …",
+                    "Auftrag {} von {gesamt} · {}",
                     b + 1,
                     mehrzahl(teil.len(), "Gegenpartei", "Gegenparteien")
                 )
             } else {
                 format!(
-                    "Auftrag {} von {gesamt} · Nachfrage zu {} · Das Modell antwortet …",
+                    "Auftrag {} von {gesamt} · Nachfrage zu {}",
                     b + 1,
                     mehrzahl(
                         fehlend.len(),
@@ -1127,7 +1146,7 @@ pub fn zeitraum_kategorisieren(
                 kategorien_liste(&erlaubt),
                 zeilen.join("\n")
             ));
-            let ausgang = auftrag_in_schritten(z, heute, &system, &text, ungeschwaerzt)?;
+            let ausgang = auftrag_in_schritten(z, f, heute, &system, &text, ungeschwaerzt)?;
             let ergebnis = match ausgang {
                 Ok(ergebnis) => ergebnis,
                 Err(grund) => {
@@ -1228,6 +1247,15 @@ pub fn zeitraum_kategorisieren(
     }
     e.neue_kategorien = zaehler.neue;
     e.rueckfragen_buchungen += plan.wartend;
+    // Was die KI angesehen, aber nicht verändert hat (Vorschlag bleibt, Antwort passte nicht).
+    e.unveraendert = e.gesendet.saturating_sub(
+        e.automatisch
+            + e.vorgeschlagen
+            + e.mit_rueckfrage
+            + e.ohne_antwort
+            + e.inzwischen_geaendert
+            + e.vorschlag_bleibt,
+    );
 
     // Abschluss (ein kurzer Schritt): Protokoll, „ohne Kategorie“, Rückfragen in „Zu erledigen“.
     let offen_jetzt = z.mit(|h| {
@@ -1274,9 +1302,31 @@ fn ergebnis_text(e: &KategorisierErgebnis, plan: &Plan, grund: Option<&Grund>) -
         ));
     }
     if e.gesendet > 0 {
+        // Jede angesehene Buchung steht in genau einem Teil – die Teile ergeben „angesehen“.
         let mut teile = vec![format!("{} automatisch zugeordnet", e.automatisch)];
         if e.vorgeschlagen > 0 {
             teile.push(format!("{} als Vorschlag", e.vorgeschlagen));
+        }
+        if e.mit_rueckfrage > 0 {
+            teile.push(format!("{} mit Rückfrage", e.mit_rueckfrage));
+        }
+        if e.ohne_antwort > 0 {
+            teile.push(format!("{} ohne Antwort", e.ohne_antwort));
+        }
+        if e.inzwischen_geaendert > 0 {
+            teile.push(format!(
+                "{} inzwischen von Hand zugeordnet",
+                e.inzwischen_geaendert
+            ));
+        }
+        if e.vorschlag_bleibt > 0 {
+            teile.push(format!(
+                "{} unverändert (Vorschlag bleibt)",
+                e.vorschlag_bleibt
+            ));
+        }
+        if e.unveraendert > 0 {
+            teile.push(format!("{} unverändert", e.unveraendert));
         }
         saetze.push(format!(
             "Die KI hat {} angesehen: {}.",

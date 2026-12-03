@@ -29,19 +29,12 @@ pub async fn vorschlaege_ansicht(
 
 /// Vorausgefülltes Formular (mit KI ergänzt, wenn sie an ist).
 #[tauri::command]
-pub async fn vorschlag_vorlage(
-    programm: State<'_, Programm>,
-    aufgabe_id: i64,
-    art: String,
-) -> Antwort<Vorlage> {
-    let stand = programm.stand();
-    let offen = stand.offen()?;
-    Ok(vorschlaege::vorlage(
-        &offen.haushalt,
-        aufgabe_id,
-        &art,
-        offen.heute(),
-    )?)
+pub async fn vorschlag_vorlage(app: AppHandle, aufgabe_id: i64, art: String) -> Antwort<Vorlage> {
+    // Schritt 7 · Review 3: Planposten/Besitz ergänzt die KI beim Öffnen – ohne Sperre.
+    Ok(arbeit::mit_ki(&app, "Vorschlag ergänzen", move |h, heute| {
+        vorschlaege::vorlage(h, aufgabe_id, &art, heute)
+    })
+    .await?)
 }
 
 /// Das Formular wurde gespeichert: Buchungen zuordnen, Vorschlag annehmen. Antwort: ein Satz.

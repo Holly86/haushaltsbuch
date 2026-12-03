@@ -9,9 +9,10 @@ use kern::auswertung::{
 };
 use kern::ki::auswerten::{self, FrageAntwort};
 use serde::Serialize;
-use tauri::State;
+use tauri::{AppHandle, State};
 
 use super::Antwort;
+use crate::arbeit;
 use crate::sitzung::Programm;
 
 /// Fertige Ansichten, gespeicherte Auswertungen und der Vorrat für Kopfleiste und Filter.
@@ -56,15 +57,17 @@ pub async fn auswertung_buchungen(
     )?)
 }
 
-/// „Was möchtest du wissen?“ – mit KI (nur Abfrage) oder nach Stichworten.
+/// „Was möchten Sie wissen?“ – mit KI (nur Abfrage) oder nach Stichworten.
+/// Schritt 7 · Review 3: Auf die KI wird ohne Sperre gewartet (`arbeit::mit_ki`); die anderen
+/// Seiten bleiben benutzbar, unten rechts steht die Statusanzeige.
 #[tauri::command]
-pub async fn auswertung_fragen(
-    programm: State<'_, Programm>,
-    frage: String,
-) -> Antwort<FrageAntwort> {
-    let stand = programm.stand();
-    let offen = stand.offen()?;
-    Ok(auswerten::fragen(&offen.haushalt, offen.heute(), &frage)?)
+pub async fn auswertung_fragen(app: AppHandle, frage: String) -> Antwort<FrageAntwort> {
+    Ok(
+        arbeit::mit_ki(&app, "Frage an die Auswertungen", move |h, heute| {
+            auswerten::fragen(h, heute, &frage)
+        })
+        .await?,
+    )
 }
 
 #[derive(Serialize)]

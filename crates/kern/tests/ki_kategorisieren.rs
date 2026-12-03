@@ -605,6 +605,82 @@ fn keine_antwort_wird_rueckfrage_statt_schweigen_und_verwerfen_geht() {
     assert_eq!(ki::rueckfragen::anzahl(&h).unwrap(), 0);
 }
 
+/// Review 3, Befund 8: Der Ergebnissatz geht auf – jede angesehene Buchung steht in genau einem Teil
+/// (automatisch, Vorschlag, Rückfrage, ohne Antwort, unverändert).
+#[test]
+fn ergebnissatz_geht_auf_teile_ergeben_angesehen() {
+    let (_o, h) = haushalt();
+    ki_einschalten(&h);
+    let k = konto(&h);
+    let tanken = id(&h, "mobilitaet.tanken");
+    let miete = id(&h, "wohnen.miete");
+    // Vier Buchungen bei „Station Nord“ haben einen Vorschlag (z. B. aus einer Regel).
+    let station: Vec<i64> = (0..4)
+        .map(|_| umsatz(&h, k, -700, "Station Nord", ""))
+        .collect();
+    let pfad = h.speicherort().to_path_buf();
+    {
+        let c = sql(&pfad, PASSPHRASE);
+        for u in &station {
+            c.execute(
+                "UPDATE umsatz SET kategorie_id = ?1, kategorie_herkunft = 'vorschlag' WHERE id = ?2",
+                rusqlite::params![tanken, u],
+            )
+            .unwrap();
+        }
+    }
+    // Neue Buchungen: 3 × Tankstelle, 2 × unklar, 1 × ohne Antwort.
+    for _ in 0..3 {
+        umsatz(&h, k, -800, "Laden Süd", "");
+    }
+    for _ in 0..2 {
+        umsatz(&h, k, -900, "Hofkasse Wiese", "");
+    }
+    umsatz(&h, k, -1000, "XY-Dienst", "");
+    // Zweiter Lauf mit Vorschlägen: Die KI weiß zu „Station Nord“ nichts (Vorschlag bleibt),
+    // ordnet „Laden Süd“ zu, fragt zu „Hofkasse Wiese“ zurück und lässt „XY-Dienst“ aus.
+    let a = Attrappe::mit(&[
+        &format!(
+            r#"{{"ergebnisse":[{{"nr":1,"kategorie":null}},{{"nr":2,"kategorie":"k{tanken}","sicherheit":90}},
+               {{"nr":3,"frage":"Was ist die Hofkasse?","antworten":["k{tanken}","k{miete}"]}}]}}"#
+        ),
+        r#"{"ergebnisse":[]}"#,
+    ]);
+    let e = mit(&a, || {
+        ki::zeitraum_kategorisieren(&Direkt(&h), &Mitschrift::default(), HEUTE, None, None, true)
+            .unwrap()
+    });
+    assert_eq!(e.gesendet, 10, "{}", e.text);
+    assert_eq!(
+        (
+            e.automatisch,
+            e.vorgeschlagen,
+            e.mit_rueckfrage,
+            e.ohne_antwort,
+            e.vorschlag_bleibt,
+            e.unveraendert
+        ),
+        (3, 0, 2, 1, 4, 0)
+    );
+    assert_eq!(
+        e.automatisch
+            + e.vorgeschlagen
+            + e.mit_rueckfrage
+            + e.ohne_antwort
+            + e.inzwischen_geaendert
+            + e.vorschlag_bleibt
+            + e.unveraendert,
+        e.gesendet
+    );
+    assert!(
+        e.text.contains(
+            "Die KI hat 10 Buchungen angesehen: 3 automatisch zugeordnet, 2 mit Rückfrage, 1 ohne Antwort, 4 unverändert (Vorschlag bleibt)."
+        ),
+        "{}",
+        e.text
+    );
+}
+
 // ── Arbeit in Schritten: Fortschritt, Abbruch, Sperre nur je Schritt ─────────
 
 /// Zählt die Schritte und merkt sich, ob gerade einer läuft.
@@ -690,7 +766,7 @@ fn zugriff_nur_in_schritten_mit_fortschritt() {
     assert!(z.anzahl.get() > 1 + 3 * 3, "{} Schritte", z.anzahl.get());
     let staende = f.staende.borrow();
     assert!(staende.iter().any(|s| s.wartet_auf_ki
-        && s.schritt == "Auftrag 2 von 3 · 1 Gegenpartei · Das Modell antwortet …"
+        && s.schritt == "Auftrag 2 von 3 · 1 Gegenpartei"
         && (s.erledigt, s.gesamt) == (1, 3)));
     assert!(staende.iter().all(|s| s.titel == "Kategorien vergeben"));
     assert_eq!(staende.last().unwrap().erledigt, 3);

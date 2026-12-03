@@ -9,6 +9,7 @@ use std::rc::Rc;
 use std::time::Duration;
 
 /// Was an den Anbieter geht. Bewusst ohne `Debug`: der Schlüssel darf in keiner Ausgabe landen.
+#[derive(Clone)]
 pub struct Anfrage {
     /// Basis-Adresse, z. B. `https://api.openai.com/v1`.
     pub adresse: String,
@@ -57,6 +58,45 @@ pub(crate) fn fragen(anfrage: &Anfrage) -> Result<Rohantwort, String> {
     match ERSATZ.with(|e| e.borrow().clone()) {
         Some(ersatz) => ersatz.fragen(anfrage),
         None => HttpAnbieter.fragen(anfrage),
+    }
+}
+
+/// Wie [`fragen`], aber „Abbrechen“ wirkt schon während des Wartens (Schritt 7 · Review 3): Die
+/// Anfrage läuft in einem eigenen Faden; alle 200 ms wird `abgebrochen` gefragt. `None` = der
+/// Mensch hat abgebrochen, bevor die Antwort kam (die Antwort wird dann verworfen).
+/// Mit einer Attrappe (Tests) wird wie bisher im selben Faden gefragt.
+pub(crate) fn fragen_abbrechbar(
+    anfrage: &Anfrage,
+    abgebrochen: impl Fn() -> bool,
+) -> Option<Result<Rohantwort, String>> {
+    if let Some(ersatz) = ERSATZ.with(|e| e.borrow().clone()) {
+        if abgebrochen() {
+            return None;
+        }
+        return Some(ersatz.fragen(anfrage));
+    }
+    if abgebrochen() {
+        return None;
+    }
+    let (tx, rx) = std::sync::mpsc::channel();
+    let a = anfrage.clone();
+    std::thread::spawn(move || {
+        let _ = tx.send(HttpAnbieter.fragen(&a));
+    });
+    loop {
+        match rx.recv_timeout(Duration::from_millis(200)) {
+            Ok(antwort) => return Some(antwort),
+            Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {
+                if abgebrochen() {
+                    return None;
+                }
+            }
+            Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => {
+                return Some(Err(
+                    "Die Anfrage an die KI ist unerwartet abgebrochen.".into()
+                ));
+            }
+        }
     }
 }
 

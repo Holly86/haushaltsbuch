@@ -392,6 +392,116 @@ impl Senden {
     pub fn fragen(&self) -> Result<anbindung::Rohantwort, String> {
         anbindung::fragen(&self.anfrage)
     }
+
+    /// Wie [`Senden::fragen`]; `None`, wenn der Mensch während des Wartens abbricht.
+    pub fn fragen_abbrechbar(
+        &self,
+        abgebrochen: impl Fn() -> bool,
+    ) -> Option<Result<anbindung::Rohantwort, String>> {
+        anbindung::fragen_abbrechbar(&self.anfrage, abgebrochen)
+    }
+
+    /// Kennung des Inhalts (gleicher Inhalt = gleiche Kennung).
+    pub(crate) fn kennung(&self) -> &str {
+        &self.hash
+    }
+}
+
+// ── Schritt 7 · Review 3: nie unter der Sperre auf die KI warten ────────────
+
+/// Satz, wenn die KI an einer Stelle gefragt würde, die den Haushalt dabei gesperrt hielte.
+pub const NICHT_UNTER_SPERRE: &str = "Die KI wurde hier nicht gefragt, damit das Programm frei bleibt. Was offen ist, bleibt als Rückfrage; „Offenes mit der KI vorbereiten“ holt es nach.";
+
+/// Satz, wenn der Mensch das Warten abgebrochen hat.
+pub const ABGEBROCHEN: &str = "Abgebrochen – die KI wurde nicht weiter gefragt.";
+
+/// Satz für einen vorgemerkten Auftrag (nur innerhalb eines Vorabrufs zu sehen, der Durchgang wird
+/// zurückgenommen).
+const VORGEMERKT: &str = "Wird an die KI gesendet …";
+
+static NUR_OHNE_SPERRE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Das Programmfenster ruft das einmal beim Start: Ab dann wartet [`ausfuehren`] nie mehr selbst
+/// auf die KI. Nur ein Vorabruf ([`super::vorabruf`]) fragt – ohne den Haushalt zu sperren.
+/// Tests und das Werkzeug `hhb` lassen es aus (dort wartet `ausfuehren` wie bisher).
+pub fn nur_ohne_sperre_fragen() {
+    NUR_OHNE_SPERRE.store(true, std::sync::atomic::Ordering::SeqCst);
+}
+
+/// Was ein Durchgang des Vorabrufs sammelt.
+pub(crate) struct Sammlung {
+    /// Antworten (oder Fehler), die schon ohne Sperre geholt wurden – je Inhalt.
+    pub beantwortet: std::collections::HashMap<String, Ausgang>,
+    /// Aufträge, die in diesem Durchgang gesendet werden müssten.
+    pub offen: Vec<Senden>,
+    /// Gesetzt: nichts mehr senden, sondern mit diesem Satz als Fehler weitermachen.
+    pub nicht_senden: Option<String>,
+}
+
+thread_local! {
+    static SAMMLUNG: std::cell::RefCell<Option<Sammlung>> = const { std::cell::RefCell::new(None) };
+}
+
+/// Führt `f` mit einer Sammlung aus und gibt sie danach zurück (auch bei Fehler).
+pub(crate) fn mit_sammlung<T>(s: Sammlung, f: impl FnOnce() -> T) -> (T, Sammlung) {
+    struct Weg;
+    impl Drop for Weg {
+        fn drop(&mut self) {
+            SAMMLUNG.with(|x| x.borrow_mut().take());
+        }
+    }
+    SAMMLUNG.with(|x| *x.borrow_mut() = Some(s));
+    let weg = Weg;
+    let r = f();
+    let s = SAMMLUNG
+        .with(|x| x.borrow_mut().take())
+        .expect("Sammlung gesetzt");
+    drop(weg);
+    (r, s)
+}
+
+/// Fragt die KI ohne den Haushalt in der Hand und trägt die Antwort kurz ein. „Abbrechen“ wirkt
+/// schon während des Wartens: dann [`ABGEBROCHEN`] als Fehler (der Auftrag steht im Protokoll).
+pub(crate) fn senden_in_schritten(
+    z: &impl crate::hintergrund::Zugriff,
+    f: &impl crate::hintergrund::Fortschritt,
+    heute: Tag,
+    s: &Senden,
+) -> Ergebnis<Ausgang> {
+    match s.fragen_abbrechbar(|| f.abgebrochen()) {
+        Some(antwort) => z.mit(|h| abschliessen(h, heute, s, antwort)),
+        None => {
+            z.mit(|h| abgebrochen_vermerken(h, heute, s))?;
+            Ok(Err(Grund::Fehler(ABGEBROCHEN.into())))
+        }
+    }
+}
+
+/// Vermerkt einen Auftrag, auf dessen Antwort nicht mehr gewartet wurde (abgebrochen). Gesendet ist
+/// er schon: Die Eingabe wird wie bei einem Fehler geschätzt berechnet (ehrlich fürs Budget).
+pub(crate) fn abgebrochen_vermerken(h: &Haushalt, heute: Tag, s: &Senden) -> Ergebnis<()> {
+    let token_ein = token_schaetzen(s.zeichen_ein);
+    eintragen(
+        h,
+        heute,
+        &Zeile {
+            aktion: &s.aktion,
+            hash: &s.hash,
+            modell: &s.anfrage.modell,
+            zeichen_ein: s.zeichen_ein,
+            zeichen_aus: 0,
+            token_ein,
+            token_aus: 0,
+            kosten: kosten_millicent(token_ein, 0, s.preis_ein, s.preis_aus),
+            status: "fehler",
+            hinweis: "Abgebrochen, bevor die Antwort kam.",
+            ergebnis: None,
+            ungeschwaerzt: s.ungeschwaerzt,
+            bezug: s.bezug.as_ref().map(|(a, i)| (a.as_str(), *i)),
+        },
+    )?;
+    budget_melden(h, heute)?;
+    Ok(())
 }
 
 /// Prüft und bereitet einen Auftrag vor (kurz, mit dem Haushalt): Wiederverwendung, Budget.
@@ -573,9 +683,43 @@ pub(crate) fn abschliessen(
 
 /// Führt einen Auftrag aus – oder nimmt das Ergebnis eines früheren mit gleichem Inhalt.
 /// Hält den Haushalt während des Wartens; lange Arbeiten nehmen [`vorbereiten`] und [`abschliessen`].
+///
+/// Schritt 7 · Review 3: Läuft ein Vorabruf ([`super::vorabruf`]), wird hier nicht gewartet: Der
+/// Auftrag wird vorgemerkt (der Durchgang wird danach zurückgenommen), die Antwort ohne Sperre
+/// geholt und im nächsten Durchgang genommen. Im Programmfenster ohne Vorabruf
+/// ([`nur_ohne_sperre_fragen`]) wird gar nicht gefragt – nie wartet ein Befehl unter der Sperre.
 pub(crate) fn ausfuehren(h: &Haushalt, heute: Tag, auftrag: &Auftrag) -> Ergebnis<Ausgang> {
+    let im_vorabruf = SAMMLUNG.with(|x| x.borrow().is_some());
+    if im_vorabruf {
+        let a = anbindung(h)?;
+        if a.bereit() && !h.ist_nur_lesend() {
+            let kennung = hash(auftrag.aktion, &a.modell, auftrag.system, auftrag.text);
+            let schon = SAMMLUNG.with(|x| {
+                x.borrow()
+                    .as_ref()
+                    .and_then(|s| s.beantwortet.get(&kennung).cloned())
+            });
+            if let Some(ausgang) = schon {
+                return Ok(ausgang);
+            }
+        }
+    }
     match vorbereiten(h, heute, auftrag, false)? {
         Vorbereitung::Fertig(ausgang) => Ok(ausgang),
+        Vorbereitung::Senden(s) if im_vorabruf => Ok(Err(Grund::Fehler(SAMMLUNG.with(|x| {
+            let mut x = x.borrow_mut();
+            let sammlung = x.as_mut().expect("im Vorabruf");
+            if let Some(satz) = &sammlung.nicht_senden {
+                return satz.clone();
+            }
+            if !sammlung.offen.iter().any(|o| o.hash == s.hash) {
+                sammlung.offen.push(s);
+            }
+            VORGEMERKT.to_string()
+        })))),
+        Vorbereitung::Senden(_) if NUR_OHNE_SPERRE.load(std::sync::atomic::Ordering::SeqCst) => {
+            Ok(Err(Grund::Fehler(NICHT_UNTER_SPERRE.into())))
+        }
         Vorbereitung::Senden(s) => {
             let antwort = s.fragen();
             abschliessen(h, heute, &s, antwort)
