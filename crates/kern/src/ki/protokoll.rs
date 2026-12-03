@@ -39,11 +39,20 @@ impl Anbindung {
         !self.schluessel.is_empty()
     }
 
-    /// Eingeschaltet, mit Schlüssel und Modell. Ein Dienst auf diesem PC braucht keinen Schlüssel.
+    /// Eingeschaltet, mit Schlüssel und Modell. Ein Dienst auf diesem PC oder im eigenen Netz
+    /// (Adresse mit http://) braucht keinen Schlüssel.
     pub fn bereit(&self) -> bool {
-        self.aktiv
-            && !self.modell.is_empty()
-            && (self.schluessel_eingetragen() || self.adresse.starts_with("http://"))
+        self.aktiv && !self.modell.is_empty() && (self.schluessel_eingetragen() || self.lokal())
+    }
+
+    /// Schritt 7: Ein Dienst auf diesem PC oder im eigenen Netz (z. B. Ollama, LM Studio).
+    pub fn lokal(&self) -> bool {
+        self.adresse.starts_with("http://")
+    }
+
+    /// Schritt 7: Beide Preise 0 (lokales Modell): keine Kosten, kein Budget, keine Kostenangaben.
+    pub fn kostenlos(&self) -> bool {
+        self.preis_ein == 0 && self.preis_aus == 0
     }
 }
 
@@ -68,7 +77,7 @@ pub fn anbindung(h: &Haushalt) -> Ergebnis<Anbindung> {
         adresse: einstellungen::lesen(h, "ki.adresse")?.trim().to_string(),
         modell: einstellungen::lesen(h, "ki.modell")?.trim().to_string(),
         schluessel: einstellungen::lesen(h, "ki.schluessel")?.trim().to_string(),
-        zeitlimit_sekunden: zahl(h, "ki.zeitlimit_sekunden")?.clamp(5, 600) as u64,
+        zeitlimit_sekunden: zahl(h, "ki.zeitlimit_sekunden")?.clamp(5, 1800) as u64,
         budget: Cent::new(zahl(h, "ki.monatsbudget_cent")?),
         preis_ein: zahl(h, "ki.preis_eingabe_cent_je_million")?,
         preis_aus: zahl(h, "ki.preis_ausgabe_cent_je_million")?,
@@ -134,10 +143,14 @@ pub fn verbrauch_millicent(h: &Haushalt, heute: Tag) -> Ergebnis<i64> {
     )?)
 }
 
-/// Ist das Monatsbudget erreicht? Ein Budget von 0 € heißt: nichts ausgeben.
+/// Ist das Monatsbudget erreicht? Ein Budget von 0 € heißt: nichts ausgeben. Kostet die KI nichts
+/// (beide Preise 0, lokales Modell), gibt es kein Budget, das erreicht werden könnte.
 pub fn budget_erreicht(h: &Haushalt, heute: Tag) -> Ergebnis<bool> {
     let a = anbindung(h)?;
-    Ok(verbrauch_millicent(h, heute)? >= a.budget.als_cent().saturating_mul(1000))
+    Ok(
+        !a.kostenlos()
+            && verbrauch_millicent(h, heute)? >= a.budget.als_cent().saturating_mul(1000),
+    )
 }
 
 /// Die eine Rechenstelle für „KI-Kosten des Monats“ – mit Rechenweg je Aktion.
@@ -348,23 +361,51 @@ pub(crate) fn nicht_gesendet(
     Ok(())
 }
 
-/// Antwort streng prüfen: genau ein JSON-Objekt (eine Umrandung mit ``` wird entfernt).
+/// Antwort lesen: das JSON-Objekt darin – auch mit Denk-Text, Sätzen davor/danach oder Codeblock
+/// (Schritt 7, lokale Modelle; siehe [`super::antwort`]). Was darin steht, prüft jede Aktion selbst.
 pub(crate) fn json_objekt(inhalt: &str) -> Option<Value> {
-    let mut t = inhalt.trim();
-    if let Some(rest) = t.strip_prefix("```") {
-        let rest = rest.strip_prefix("json").unwrap_or(rest);
-        t = rest.strip_suffix("```")?.trim();
-    }
-    serde_json::from_str::<Value>(t)
-        .ok()
-        .filter(Value::is_object)
+    super::antwort::json_finden(inhalt)
 }
 
-/// Führt einen Auftrag aus – oder nimmt das Ergebnis eines früheren mit gleichem Inhalt.
-pub(crate) fn ausfuehren(h: &Haushalt, heute: Tag, auftrag: &Auftrag) -> Ergebnis<Ausgang> {
+/// Was nach dem Vorbereiten eines Auftrags zu tun ist (Schritt 7: lange Arbeiten in Schritten).
+pub(crate) enum Vorbereitung {
+    /// Schon entschieden: wiederverwendet, KI aus, Budget erreicht, früher unbrauchbar.
+    Fertig(Ausgang),
+    /// An die KI senden – ohne den Haushalt in der Hand ([`Senden::fragen`]), danach [`abschliessen`].
+    Senden(Senden),
+}
+
+/// Ein vorbereiteter Auftrag: alles, was zum Senden und zum späteren Eintragen nötig ist.
+pub(crate) struct Senden {
+    anfrage: Anfrage,
+    aktion: String,
+    hash: String,
+    zeichen_ein: usize,
+    ungeschwaerzt: bool,
+    bezug: Option<(String, i64)>,
+    preis_ein: i64,
+    preis_aus: i64,
+}
+
+impl Senden {
+    /// Fragt die KI. Braucht den Haushalt nicht – hier wird gewartet (bis zum Zeitlimit).
+    pub fn fragen(&self) -> Result<anbindung::Rohantwort, String> {
+        anbindung::fragen(&self.anfrage)
+    }
+}
+
+/// Prüft und bereitet einen Auftrag vor (kurz, mit dem Haushalt): Wiederverwendung, Budget.
+/// `unbrauchbares_erneut`: auch senden, wenn für diesen Inhalt schon einmal eine unbrauchbare
+/// Antwort kam (Kategorisieren: lokale Modelle antworten beim zweiten Mal oft brauchbar).
+pub(crate) fn vorbereiten(
+    h: &Haushalt,
+    heute: Tag,
+    auftrag: &Auftrag,
+    unbrauchbares_erneut: bool,
+) -> Ergebnis<Vorbereitung> {
     let a = anbindung(h)?;
     if !a.bereit() || h.ist_nur_lesend() {
-        return Ok(Err(Grund::Aus));
+        return Ok(Vorbereitung::Fertig(Err(Grund::Aus)));
     }
     let hash = hash(auftrag.aktion, &a.modell, auftrag.system, auftrag.text);
     if !auftrag.nie_wiederverwenden {
@@ -382,43 +423,73 @@ pub(crate) fn ausfuehren(h: &Haushalt, heute: Tag, auftrag: &Auftrag) -> Ergebni
         match frueher {
             Some((id, status, Some(ergebnis), _)) if status == "ok" => {
                 if let Some(json) = json_objekt(&ergebnis) {
-                    return Ok(Ok(Ergebnisdaten {
+                    return Ok(Vorbereitung::Fertig(Ok(Ergebnisdaten {
                         auftrag_id: id,
                         json,
                         wiederverwendet: true,
-                    }));
+                    })));
                 }
             }
-            Some((_, status, _, _)) if status == "fehler" => {
+            Some((_, status, _, _)) if status == "fehler" && !unbrauchbares_erneut => {
                 // Schon einmal bezahlt, die Antwort war unbrauchbar: nicht noch einmal bezahlen.
-                return Ok(Err(Grund::Fehler(
+                return Ok(Vorbereitung::Fertig(Err(Grund::Fehler(
                     "Für diesen Inhalt kam schon einmal eine unbrauchbare Antwort; er wird nicht noch einmal gesendet.".into(),
-                )));
+                ))));
             }
             _ => {}
         }
     }
     let zeichen_ein = auftrag.system.chars().count() + auftrag.text.chars().count();
-    let verbrauch = verbrauch_millicent(h, heute)?;
-    let geschaetzt = kosten_millicent(token_schaetzen(zeichen_ein), 0, a.preis_ein, a.preis_aus);
-    let grenze = a.budget.als_cent().saturating_mul(1000);
-    if verbrauch >= grenze || verbrauch + geschaetzt > grenze {
-        nicht_gesendet(
-            h,
-            heute,
-            auftrag.aktion,
-            auftrag.text,
-            auftrag.bezug,
-            "Nicht gesendet: Das Monatsbudget ist erreicht.",
-        )?;
-        budget_melden(h, heute)?;
-        return Ok(Err(Grund::BudgetErreicht));
+    if !a.kostenlos() {
+        let verbrauch = verbrauch_millicent(h, heute)?;
+        let geschaetzt =
+            kosten_millicent(token_schaetzen(zeichen_ein), 0, a.preis_ein, a.preis_aus);
+        let grenze = a.budget.als_cent().saturating_mul(1000);
+        if verbrauch >= grenze || verbrauch + geschaetzt > grenze {
+            nicht_gesendet(
+                h,
+                heute,
+                auftrag.aktion,
+                auftrag.text,
+                auftrag.bezug,
+                "Nicht gesendet: Das Monatsbudget ist erreicht.",
+            )?;
+            budget_melden(h, heute)?;
+            return Ok(Vorbereitung::Fertig(Err(Grund::BudgetErreicht)));
+        }
     }
-    let zeile = |status: &'static str| Zeile {
-        aktion: auftrag.aktion,
-        hash: &hash,
-        modell: &a.modell,
+    Ok(Vorbereitung::Senden(Senden {
+        anfrage: Anfrage {
+            adresse: a.adresse.clone(),
+            modell: a.modell.clone(),
+            schluessel: a.schluessel.clone(),
+            system: auftrag.system.to_string(),
+            text: auftrag.text.to_string(),
+            zeitlimit_sekunden: a.zeitlimit_sekunden,
+        },
+        aktion: auftrag.aktion.to_string(),
+        hash,
         zeichen_ein,
+        ungeschwaerzt: auftrag.ungeschwaerzt,
+        bezug: auftrag.bezug.map(|(art, id)| (art.to_string(), id)),
+        preis_ein: a.preis_ein,
+        preis_aus: a.preis_aus,
+    }))
+}
+
+/// Trägt die Antwort ein (kurz, mit dem Haushalt): Kosten, Protokoll, geprüftes JSON.
+pub(crate) fn abschliessen(
+    h: &Haushalt,
+    heute: Tag,
+    s: &Senden,
+    antwort: Result<anbindung::Rohantwort, String>,
+) -> Ergebnis<Ausgang> {
+    let bezug = s.bezug.as_ref().map(|(art, id)| (art.as_str(), *id));
+    let zeile = |status: &'static str| Zeile {
+        aktion: &s.aktion,
+        hash: &s.hash,
+        modell: &s.anfrage.modell,
+        zeichen_ein: s.zeichen_ein,
         zeichen_aus: 0,
         token_ein: 0,
         token_aus: 0,
@@ -426,25 +497,17 @@ pub(crate) fn ausfuehren(h: &Haushalt, heute: Tag, auftrag: &Auftrag) -> Ergebni
         status,
         hinweis: "",
         ergebnis: None,
-        ungeschwaerzt: auftrag.ungeschwaerzt,
-        bezug: auftrag.bezug,
+        ungeschwaerzt: s.ungeschwaerzt,
+        bezug,
     };
-    let antwort = anbindung::fragen(&Anfrage {
-        adresse: a.adresse.clone(),
-        modell: a.modell.clone(),
-        schluessel: a.schluessel.clone(),
-        system: auftrag.system.to_string(),
-        text: auftrag.text.to_string(),
-        zeitlimit_sekunden: a.zeitlimit_sekunden,
-    });
     let roh = match antwort {
         Ok(r) => r,
         Err(text) => {
             // Der Satz kommt vom Programm selbst; sicherheitshalber nie den Schlüssel protokollieren.
-            let text = if a.schluessel_eingetragen() {
-                text.replace(&a.schluessel, "••••")
-            } else {
+            let text = if s.anfrage.schluessel.is_empty() {
                 text
+            } else {
+                text.replace(&s.anfrage.schluessel, "••••")
             };
             eintragen(
                 h,
@@ -460,11 +523,11 @@ pub(crate) fn ausfuehren(h: &Haushalt, heute: Tag, auftrag: &Auftrag) -> Ergebni
     let zeichen_aus = roh.inhalt.chars().count();
     let token_ein = roh
         .token_ein
-        .unwrap_or_else(|| token_schaetzen(zeichen_ein));
+        .unwrap_or_else(|| token_schaetzen(s.zeichen_ein));
     let token_aus = roh
         .token_aus
         .unwrap_or_else(|| token_schaetzen(zeichen_aus));
-    let kosten = kosten_millicent(token_ein, token_aus, a.preis_ein, a.preis_aus);
+    let kosten = kosten_millicent(token_ein, token_aus, s.preis_ein, s.preis_aus);
     let Some(json) = json_objekt(&roh.inhalt) else {
         let text = "Die Antwort der KI war nicht verwertbar (kein gültiges JSON).";
         eintragen(
@@ -491,7 +554,7 @@ pub(crate) fn ausfuehren(h: &Haushalt, heute: Tag, auftrag: &Auftrag) -> Ergebni
             token_ein,
             token_aus,
             kosten,
-            hinweis: if auftrag.ungeschwaerzt {
+            hinweis: if s.ungeschwaerzt {
                 "Nicht vollständig geschwärzt gesendet (laut Einstellung)."
             } else {
                 ""
@@ -506,6 +569,28 @@ pub(crate) fn ausfuehren(h: &Haushalt, heute: Tag, auftrag: &Auftrag) -> Ergebni
         json,
         wiederverwendet: false,
     }))
+}
+
+/// Führt einen Auftrag aus – oder nimmt das Ergebnis eines früheren mit gleichem Inhalt.
+/// Hält den Haushalt während des Wartens; lange Arbeiten nehmen [`vorbereiten`] und [`abschliessen`].
+pub(crate) fn ausfuehren(h: &Haushalt, heute: Tag, auftrag: &Auftrag) -> Ergebnis<Ausgang> {
+    match vorbereiten(h, heute, auftrag, false)? {
+        Vorbereitung::Fertig(ausgang) => Ok(ausgang),
+        Vorbereitung::Senden(s) => {
+            let antwort = s.fragen();
+            abschliessen(h, heute, &s, antwort)
+        }
+    }
+}
+
+/// Schritt 7: Eine Antwort war lückenhaft. Sie bleibt bezahlt und im Protokoll, wird aber nicht
+/// wiederverwendet (ein zweiter Lauf fragt neu statt die Lücken zu übernehmen).
+pub(crate) fn nicht_wiederverwenden(h: &Haushalt, auftrag_id: i64) -> Ergebnis<()> {
+    h.conn.execute(
+        "UPDATE ki_auftrag SET ergebnis = NULL WHERE id = ?1",
+        params![auftrag_id],
+    )?;
+    Ok(())
 }
 
 /// Die Antwort war JSON, aber inhaltlich nicht brauchbar: als Fehler vermerken (bezahlt bleibt bezahlt).
@@ -556,11 +641,16 @@ mod tests {
     }
 
     #[test]
-    fn nur_ein_json_objekt_gilt() {
+    fn json_objekt_wird_auch_aus_unordentlichen_antworten_gelesen() {
         assert!(json_objekt(r#"{"art":"rechnung"}"#).is_some());
         assert!(json_objekt("```json\n{\"a\":1}\n```").is_some());
-        assert!(json_objekt("Gern! {\"a\":1}").is_none());
-        assert!(json_objekt("[1,2]").is_none());
+        // Schritt 7: Sätze davor und Denk-Text lokaler Modelle werden überlesen.
+        assert_eq!(
+            json_objekt("Gern! {\"a\":1}"),
+            Some(serde_json::json!({"a": 1}))
+        );
+        assert!(json_objekt("<think>…</think>{\"a\":1}").is_some());
+        assert!(json_objekt("Leider nicht.").is_none());
         assert!(json_objekt("").is_none());
     }
 }

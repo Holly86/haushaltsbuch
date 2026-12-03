@@ -240,17 +240,26 @@ fn schritte(h: &Haushalt) -> Ergebnis<()> {
             )?;
         }
     }
-    // Eine Buchung ohne Kategorie: Die KI hatte sie zugeordnet, ein Mensch hat es zurückgenommen.
+    // Eine Buchung ohne Kategorie: Die Automatik hatte sie zugeordnet, ein Mensch hat es
+    // zurückgenommen. (Seit Schritt 7 erkennt das Händlerwissen auch das Fitnessstudio; hier ist
+    // genau diese Zuordnung zurückgenommen – so bleibt eine Buchung ohne Kategorie im Beispiel.)
     let ohne: Option<(i64, String)> = h
         .conn
         .query_row(
-            "SELECT id, datum FROM umsatz WHERE kategorie_id IS NULL AND gegenbuchung_id IS NULL
+            "SELECT id, datum FROM umsatz
+             WHERE (kategorie_id IS NULL OR kategorie_herkunft = 'haendler') AND gegenbuchung_id IS NULL
              ORDER BY datum DESC, id DESC LIMIT 1",
             [],
             |r| Ok((r.get(0)?, r.get(1)?)),
         )
         .ok();
     if let Some((id, tag)) = ohne {
+        h.conn.execute(
+            "UPDATE umsatz SET kategorie_id = NULL, kategorie_herkunft = NULL, regel_id = NULL
+             WHERE id = ?1 AND kategorie_herkunft = 'haendler'",
+            params![id],
+        )?;
+        crate::kategorien::ohne_kategorie_melden(h)?;
         let tag = crate::datum::lesen(&tag)
             .map(crate::datum::anzeigen)
             .unwrap_or(tag);

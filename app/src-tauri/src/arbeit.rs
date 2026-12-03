@@ -1,0 +1,264 @@
+//! Schritt 7 · K: Lange Arbeiten der KI im Hintergrund.
+//!
+//! Eine Arbeit (z. B. „Kategorien vergeben“) läuft in einem eigenen Faden. Den Haushalt hält sie
+//! nur für kurze Schritte (`kern::hintergrund::Zugriff`); während das Modell antwortet, können alle
+//! anderen Seiten laden und ändern. Den Stand meldet sie als Ereignis `ki-arbeit` – bei jedem neuen
+//! Schritt und jede Sekunde, solange auf die KI gewartet wird (die Wartezeit läuft sichtbar hoch).
+//! „Abbrechen“ wirkt nach dem laufenden Schritt. Hier wird nichts berechnet: Texte kommen aus dem Kern.
+
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+use kern::hintergrund::{Anzeige, Ende, Fortschritt, Stand, Zugriff};
+use kern::{Ergebnis, Fehler, Haushalt};
+use serde::Serialize;
+use tauri::{AppHandle, Emitter, Manager};
+
+use crate::sitzung::Programm;
+
+/// Name des Ereignisses an die Oberfläche.
+pub const EREIGNIS: &str = "ki-arbeit";
+
+/// Was die Oberfläche bekommt: der laufende Stand oder (am Ende) das Ergebnis.
+#[derive(Clone, Serialize)]
+pub struct ArbeitsMeldung {
+    pub laeuft: bool,
+    pub anzeige: Option<Anzeige>,
+    pub ende: Option<Ende>,
+}
+
+#[derive(Default)]
+struct Lage {
+    stand: Stand,
+    /// Seit wann auf die KI gewartet wird (für den gerade gemeldeten Schritt).
+    wartet_seit: Option<Instant>,
+    fertig: bool,
+}
+
+struct Laufend {
+    abbrechen: Arc<AtomicBool>,
+    lage: Arc<Mutex<Lage>>,
+}
+
+/// Die eine laufende Arbeit (höchstens eine gleichzeitig).
+#[derive(Default)]
+pub struct Arbeiten(Mutex<Option<Laufend>>);
+
+impl Arbeiten {
+    fn laufend(&self) -> std::sync::MutexGuard<'_, Option<Laufend>> {
+        self.0.lock().unwrap_or_else(|e| e.into_inner())
+    }
+}
+
+fn anzeige(lage: &Lage, abbrechen: bool) -> Anzeige {
+    Anzeige::aus(
+        &lage.stand,
+        lage.wartet_seit.map(|t| t.elapsed().as_secs()),
+        abbrechen,
+    )
+}
+
+/// Gibt den offenen Haushalt nur für einen Schritt her: Sperre nehmen, Schritt, Sperre lösen.
+/// Ist inzwischen ein anderer (oder kein) Haushalt offen, hört die Arbeit mit einem Satz auf.
+pub struct ProgrammZugriff {
+    app: AppHandle,
+    datei: PathBuf,
+}
+
+impl Zugriff for ProgrammZugriff {
+    fn mit<T>(&self, schritt: impl FnOnce(&Haushalt) -> Ergebnis<T>) -> Ergebnis<T> {
+        let programm = self.app.state::<Programm>();
+        let stand = programm.stand();
+        let offen = stand
+            .offen
+            .as_ref()
+            .filter(|o| o.haushalt.speicherort() == self.datei);
+        match offen {
+            Some(o) => schritt(&o.haushalt),
+            None => Err(Fehler::Ungueltig(
+                "Der Haushalt wurde inzwischen gesperrt oder gewechselt. Die Arbeit hört hier auf; was schon zugeordnet ist, bleibt.".into(),
+            )),
+        }
+    }
+}
+
+/// Meldet den Stand an die Oberfläche und fragt nach „Abbrechen“.
+pub struct Melder {
+    app: AppHandle,
+    abbrechen: Arc<AtomicBool>,
+    lage: Arc<Mutex<Lage>>,
+}
+
+impl Fortschritt for Melder {
+    fn melden(&self, stand: &Stand) {
+        let meldung = {
+            let mut lage = self.lage.lock().unwrap_or_else(|e| e.into_inner());
+            lage.wartet_seit = if !stand.wartet_auf_ki {
+                None
+            } else if lage.stand.wartet_auf_ki && lage.stand.schritt == stand.schritt {
+                lage.wartet_seit
+            } else {
+                Some(Instant::now())
+            };
+            lage.stand = stand.clone();
+            anzeige(&lage, self.abbrechen.load(Ordering::SeqCst))
+        };
+        let _ = self.app.emit(
+            EREIGNIS,
+            ArbeitsMeldung {
+                laeuft: true,
+                anzeige: Some(meldung),
+                ende: None,
+            },
+        );
+    }
+
+    fn abgebrochen(&self) -> bool {
+        self.abbrechen.load(Ordering::SeqCst)
+    }
+}
+
+/// Startet eine Arbeit im eigenen Faden. Läuft schon eine, gibt es einen verständlichen Fehler.
+/// `arbeit` bekommt Zugriff und Fortschritt und liefert das Ende (Ergebnissatz).
+pub fn starten<F>(app: &AppHandle, titel: &str, arbeit: F) -> Ergebnis<Anzeige>
+where
+    F: FnOnce(&ProgrammZugriff, &Melder) -> Ergebnis<Ende> + Send + 'static,
+{
+    let datei = {
+        let programm = app.state::<Programm>();
+        let stand = programm.stand();
+        let offen = stand.offen()?;
+        offen.haushalt.schreibbar()?;
+        offen.haushalt.speicherort().to_path_buf()
+    };
+    let arbeiten = app.state::<Arbeiten>();
+    let mut laufend = arbeiten.laufend();
+    if laufend.is_some() {
+        return Err(Fehler::Ungueltig(
+            "Die KI arbeitet schon an etwas. Bitte warten, bis es fertig ist, oder unten rechts „Abbrechen“ wählen.".into(),
+        ));
+    }
+    let abbrechen = Arc::new(AtomicBool::new(false));
+    let lage = Arc::new(Mutex::new(Lage {
+        stand: Stand {
+            titel: titel.into(),
+            schritt: "Wird vorbereitet …".into(),
+            ..Default::default()
+        },
+        ..Default::default()
+    }));
+    *laufend = Some(Laufend {
+        abbrechen: abbrechen.clone(),
+        lage: lage.clone(),
+    });
+    drop(laufend);
+    let erste = anzeige(&lage.lock().unwrap_or_else(|e| e.into_inner()), false);
+
+    // Uhr: jede Sekunde den Stand erneut senden, solange auf die KI gewartet wird.
+    {
+        let app = app.clone();
+        let lage = lage.clone();
+        let abbrechen = abbrechen.clone();
+        std::thread::spawn(move || {
+            loop {
+                std::thread::sleep(Duration::from_secs(1));
+                let meldung = {
+                    let lage = lage.lock().unwrap_or_else(|e| e.into_inner());
+                    if lage.fertig {
+                        break;
+                    }
+                    if !lage.stand.wartet_auf_ki {
+                        continue;
+                    }
+                    anzeige(&lage, abbrechen.load(Ordering::SeqCst))
+                };
+                let _ = app.emit(
+                    EREIGNIS,
+                    ArbeitsMeldung {
+                        laeuft: true,
+                        anzeige: Some(meldung),
+                        ende: None,
+                    },
+                );
+            }
+        });
+    }
+
+    let app2 = app.clone();
+    let titel = titel.to_string();
+    std::thread::spawn(move || {
+        let zugriff = ProgrammZugriff {
+            app: app2.clone(),
+            datei,
+        };
+        let melder = Melder {
+            app: app2.clone(),
+            abbrechen,
+            lage: lage.clone(),
+        };
+        // Auch ein unerwarteter Abbruch des Fadens soll die Anzeige beenden.
+        let ergebnis =
+            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| arbeit(&zugriff, &melder)));
+        let ende = match ergebnis {
+            Ok(Ok(ende)) => ende,
+            Ok(Err(f)) => Ende {
+                titel: titel.clone(),
+                text: f.to_string(),
+                ton: "achtung".into(),
+                rueckfragen: 0,
+            },
+            Err(_) => Ende {
+                titel: titel.clone(),
+                text: "Die Arbeit wurde unerwartet beendet. Was schon zugeordnet ist, bleibt."
+                    .into(),
+                ton: "achtung".into(),
+                rueckfragen: 0,
+            },
+        };
+        lage.lock().unwrap_or_else(|e| e.into_inner()).fertig = true;
+        *app2.state::<Arbeiten>().laufend() = None;
+        let _ = app2.emit(
+            EREIGNIS,
+            ArbeitsMeldung {
+                laeuft: false,
+                anzeige: None,
+                ende: Some(ende),
+            },
+        );
+    });
+    Ok(erste)
+}
+
+/// „Abbrechen“: Die Arbeit hört nach dem laufenden Schritt auf. `false`, wenn nichts läuft.
+pub fn abbrechen(app: &AppHandle) -> bool {
+    let arbeiten = app.state::<Arbeiten>();
+    let laufend = arbeiten.laufend();
+    let Some(l) = laufend.as_ref() else {
+        return false;
+    };
+    l.abbrechen.store(true, Ordering::SeqCst);
+    let meldung = anzeige(&l.lage.lock().unwrap_or_else(|e| e.into_inner()), true);
+    let _ = app.emit(
+        EREIGNIS,
+        ArbeitsMeldung {
+            laeuft: true,
+            anzeige: Some(meldung),
+            ende: None,
+        },
+    );
+    true
+}
+
+/// Der Stand der laufenden Arbeit (z. B. nachdem die Oberfläche neu geladen wurde).
+pub fn stand(app: &AppHandle) -> Option<Anzeige> {
+    let arbeiten = app.state::<Arbeiten>();
+    let laufend = arbeiten.laufend();
+    laufend.as_ref().map(|l| {
+        anzeige(
+            &l.lage.lock().unwrap_or_else(|e| e.into_inner()),
+            l.abbrechen.load(Ordering::SeqCst),
+        )
+    })
+}

@@ -3,9 +3,10 @@
 //!
 //! Wer eine Kategorie setzt, wird mitgeschrieben (`umsatz.kategorie_herkunft`):
 //! von Hand gesetzte Kategorien überschreibt die Automatik nie. Rangfolge:
-//! Hand > Umbuchung/Bargeld erkannt > Regel > aus Export übernommen > Vorschlag.
+//! Hand > Umbuchung/Bargeld erkannt > Regel > aus Export übernommen > Händlerwissen > Vorschlag.
 
 pub mod aufteilen;
+pub mod haendler; // Schritt 7 · K: eingebautes Händlerwissen
 pub mod liste;
 pub mod regeln;
 pub mod summen;
@@ -46,6 +47,8 @@ pub enum Herkunft {
     Vorschlag,
     /// Von der KI automatisch zugeordnet (Schwelle erreicht, S5 · Schema 18).
     Ki,
+    /// Eingebautes Händlerwissen (Schritt 7 · Schema 29), ohne KI. Eine Regel darf es ersetzen.
+    Haendler,
 }
 
 impl Herkunft {
@@ -57,6 +60,7 @@ impl Herkunft {
             Herkunft::Uebernommen => "uebernommen",
             Herkunft::Vorschlag => "vorschlag",
             Herkunft::Ki => "ki",
+            Herkunft::Haendler => "haendler",
         }
     }
 
@@ -68,6 +72,7 @@ impl Herkunft {
             "uebernommen" => Herkunft::Uebernommen,
             "vorschlag" => Herkunft::Vorschlag,
             "ki" => Herkunft::Ki,
+            "haendler" => Herkunft::Haendler,
             _ => return None,
         })
     }
@@ -77,7 +82,11 @@ impl Herkunft {
         matches!(
             herkunft,
             None | Some(
-                Herkunft::Regel | Herkunft::Uebernommen | Herkunft::Vorschlag | Herkunft::Ki
+                Herkunft::Regel
+                    | Herkunft::Uebernommen
+                    | Herkunft::Vorschlag
+                    | Herkunft::Ki
+                    | Herkunft::Haendler
             )
         )
     }
@@ -162,6 +171,50 @@ pub fn anlegen(
     name: &str,
     richtung: Option<&str>,
 ) -> Ergebnis<i64> {
+    anlegen_durch(h, eltern_id, name, richtung, Quelle::Hand)
+}
+
+/// Schritt 7 · K: Unterkategorie, die die KI angelegt hat, weil keine passte. Gekennzeichnet
+/// („von der KI angelegt“) und zurücknehmbar (`ki::kategorisieren::neue_kategorie_zuruecknehmen`).
+pub(crate) fn anlegen_von_ki(h: &Haushalt, eltern_id: i64, name: &str) -> Ergebnis<i64> {
+    let id = anlegen_durch(h, Some(eltern_id), name, None, Quelle::Ki)?;
+    h.conn
+        .execute("UPDATE kategorie SET von_ki = 1 WHERE id = ?1", params![id])?;
+    Ok(id)
+}
+
+/// Schritt 7 · K: Hat die KI diese Kategorie angelegt?
+pub fn von_ki(h: &Haushalt, id: i64) -> Ergebnis<bool> {
+    Ok(h.conn
+        .query_row(
+            "SELECT von_ki FROM kategorie WHERE id = ?1",
+            params![id],
+            |r| r.get(0),
+        )
+        .optional()?
+        .unwrap_or(false))
+}
+
+/// Schritt 7 · K: Eine von der KI angelegte Kategorie entfernen, an der nichts mehr hängt.
+pub(crate) fn von_ki_entfernen(h: &Haushalt, id: i64) -> Ergebnis<()> {
+    h.conn.execute(
+        "DELETE FROM kategorie_text WHERE kategorie_id = ?1",
+        params![id],
+    )?;
+    h.conn.execute(
+        "DELETE FROM kategorie WHERE id = ?1 AND von_ki = 1",
+        params![id],
+    )?;
+    Ok(())
+}
+
+fn anlegen_durch(
+    h: &Haushalt,
+    eltern_id: Option<i64>,
+    name: &str,
+    richtung: Option<&str>,
+    quelle: Quelle,
+) -> Ergebnis<i64> {
     h.schreibbar()?;
     let name = name.trim();
     if name.is_empty() {
@@ -205,9 +258,16 @@ pub fn anlegen(
     )?;
     let id = h.conn.last_insert_rowid();
     h.protokollieren(
-        Quelle::Hand,
+        quelle,
         "kategorie",
-        &format!("Kategorie „{name}“ angelegt"),
+        &format!(
+            "Kategorie „{name}“ angelegt{}",
+            if quelle == Quelle::Ki {
+                " (von der KI)"
+            } else {
+                ""
+            }
+        ),
     )?;
     Ok(id)
 }
@@ -472,7 +532,9 @@ pub(crate) fn kategorie_schreiben(
 // ── Nach dem Buchen ─────────────────────────────────────────────────────────
 
 /// Wird nach jedem Buchen neuer Umsätze aufgerufen: Kategorie-Texte übernehmen,
-/// Umbuchungspaare erkennen, Regeln anwenden, Vorschläge machen, „ohne Kategorie“ melden.
+/// Umbuchungspaare erkennen, Regeln anwenden, Vorschläge aus eigenen früheren Buchungen machen,
+/// eingebautes Händlerwissen (Schritt 7; das eigene Verhalten geht dem allgemeinen Wissen vor),
+/// „ohne Kategorie“ melden.
 pub fn nach_dem_buchen(h: &Haushalt, neue_umsaetze: &[i64]) -> Ergebnis<()> {
     h.schreibbar()?;
     if neue_umsaetze.is_empty() {
@@ -482,6 +544,7 @@ pub fn nach_dem_buchen(h: &Haushalt, neue_umsaetze: &[i64]) -> Ergebnis<()> {
     umbuchungen::erkennen(h, neue_umsaetze)?;
     regeln::anwenden(h, neue_umsaetze)?;
     vorschlaege_machen(h, neue_umsaetze)?;
+    haendler::anwenden(h, neue_umsaetze)?;
     ohne_kategorie_melden(h)?;
     Ok(())
 }

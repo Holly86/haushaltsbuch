@@ -510,6 +510,9 @@ pub struct BuchungDetail {
     /// Wert für die Kategorie-Auswahl („“ = ohne).
     pub kategorie_wahl: String,
     pub vorschlag: bool,
+    /// Schritt 7 · K: Die Kategorie hat die KI gesetzt (automatisch oder als Vorschlag) – die
+    /// Buchung zeigt „von der KI“ und lädt zum schnellen Ändern ein.
+    pub von_der_ki: bool,
     /// Beschriftung für „künftig immer so“, falls eine Gegenpartei da ist.
     pub kuenftig_text: Option<String>,
     pub aufgeteilt: bool,
@@ -600,6 +603,9 @@ pub fn detail(h: &Haushalt, id: i64) -> Ergebnis<BuchungDetail> {
                         .into()
                 }
                 Some(Herkunft::Ki) => "von der KI zugeordnet".into(),
+                Some(Herkunft::Haendler) => {
+                    super::haendler::notiz(&u.gegenpartei, &u.zweck, u.betrag)
+                }
                 None => "Noch keine Kategorie. Bitte zuordnen.".into(),
             },
         }
@@ -689,6 +695,10 @@ pub fn detail(h: &Haushalt, id: i64) -> Ergebnis<BuchungDetail> {
         kategorie,
         kategorie_wahl: u.kategorie_id.map(|k| k.to_string()).unwrap_or_default(),
         vorschlag: u.herkunft == Some(Herkunft::Vorschlag),
+        von_der_ki: !u.aufgeteilt
+            && (u.herkunft == Some(Herkunft::Ki)
+                || (u.herkunft == Some(Herkunft::Vorschlag)
+                    && crate::ki::kategorie_von_der_ki(h, u.id)?)),
         kuenftig_text: if super::normal(&u.gegenpartei).is_empty() {
             None
         } else {

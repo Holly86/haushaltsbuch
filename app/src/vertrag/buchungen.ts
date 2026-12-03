@@ -108,6 +108,8 @@ export interface BuchungDetail {
   /** Wert für die Kategorie-Auswahl („“ = ohne). */
   kategorie_wahl: string;
   vorschlag: boolean;
+  /** Schritt 7 · K: Die Kategorie hat die KI gesetzt (Kennzeichen „von der KI“). */
+  von_der_ki?: boolean;
   /** Beschriftung für „künftig immer so“; null, wenn die Buchung keine Gegenpartei hat. */
   kuenftig_text: string | null;
   aufgeteilt: boolean;

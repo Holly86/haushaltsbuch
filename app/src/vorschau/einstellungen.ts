@@ -29,7 +29,8 @@ async function ortStand(ort: string, schluessel: string, aendern = false) {
 
 /** Nachgespielt: die eigenen Prüfungen der Orte (im Kern z. B. ki::einstellung_setzen). */
 const GRENZEN: Record<string, [number, number, string]> = {
-  'ki.zeitlimit_sekunden': [5, 600, 'Wartezeit in Sekunden: bitte eine ganze Zahl von 5 bis 600 eingeben.'],
+  'ki.zeitlimit_sekunden': [5, 1800, 'Wartezeit in Sekunden: bitte eine ganze Zahl von 5 bis 1800 eingeben.'],
+  'ki.stapel_gruppen': [1, 200, 'Gegenparteien je Auftrag: bitte eine ganze Zahl von 1 bis 200 eingeben.'],
 };
 
 async function stand(aendern = false) {

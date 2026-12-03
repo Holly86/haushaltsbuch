@@ -4,11 +4,13 @@
 
 use kern::Fehler;
 use kern::datum;
+use kern::hintergrund::{Anzeige, Ende, Zugriff};
 use kern::ki::{self, KategorisierErgebnis, KiAnsicht, Probe, Testergebnis};
 use serde::Serialize;
-use tauri::State;
+use tauri::{AppHandle, State};
 
 use super::Antwort;
+use crate::arbeit;
 use crate::sitzung::Programm;
 
 #[tauri::command]
@@ -248,25 +250,107 @@ pub async fn ki_zeitraum_schaetzen(
     )?)
 }
 
-/// „Zeitraum kategorisieren“: gesammelt in einem Auftrag je 100 Buchungen, Ergebnis nach Schwelle.
+/// Schritt 7 · K: „Kategorien vergeben“ startet als Arbeit im Hintergrund (Händlerwissen, dann die
+/// KI je Gegenpartei in kleinen Aufträgen). Antwortet sofort; Fortschritt und Ergebnis kommen als
+/// Ereignis `ki-arbeit` (siehe `arbeit.rs`). Der Haushalt bleibt währenddessen benutzbar.
 #[tauri::command]
 pub async fn ki_zeitraum_kategorisieren(
+    app: AppHandle,
     programm: State<'_, Programm>,
     von: Option<String>,
     bis: Option<String>,
     mit_vorschlaegen: bool,
-) -> Antwort<KiKategorisiert> {
+) -> Antwort<Anzeige> {
+    let (von, bis, heute) = {
+        let stand = programm.stand();
+        let offen = stand.offen()?;
+        (tag_lesen(von)?, tag_lesen(bis)?, offen.heute())
+    };
+    Ok(arbeit::starten(
+        &app,
+        ki::kategorisieren::TITEL,
+        move |zugriff, melder| {
+            let e =
+                ki::zeitraum_kategorisieren(zugriff, melder, heute, von, bis, mit_vorschlaegen)?;
+            let rueckfragen = zugriff.mit(ki::rueckfragen::anzahl)?;
+            Ok(Ende {
+                titel: ki::kategorisieren::TITEL.into(),
+                text: e.text,
+                ton: e.ton.into(),
+                rueckfragen,
+            })
+        },
+    )?)
+}
+
+/// Stand der laufenden Arbeit der KI (oder keiner).
+#[tauri::command]
+pub async fn ki_arbeit_stand(app: AppHandle) -> Antwort<Option<Anzeige>> {
+    Ok(arbeit::stand(&app))
+}
+
+/// „Abbrechen“: nach dem laufenden Schritt aufhören. `false`, wenn nichts läuft.
+#[tauri::command]
+pub async fn ki_arbeit_abbrechen(app: AppHandle) -> Antwort<bool> {
+    Ok(arbeit::abbrechen(&app))
+}
+
+/// Offene Rückfragen der KI (Dialog nach dem Lauf und aus „Zu erledigen“).
+#[tauri::command]
+pub async fn ki_rueckfragen(programm: State<'_, Programm>) -> Antwort<ki::RueckfragenAnsicht> {
+    let stand = programm.stand();
+    Ok(ki::rueckfragen::ansicht(&stand.offen()?.haushalt)?)
+}
+
+#[derive(Serialize)]
+pub struct KiRueckfrageErgebnis {
+    text: String,
+    ansicht: ki::RueckfragenAnsicht,
+}
+
+/// Eine Rückfrage beantworten: alle Buchungen der Gegenpartei bekommen die Kategorie (mit Regel).
+#[tauri::command]
+pub async fn ki_rueckfrage_beantworten(
+    programm: State<'_, Programm>,
+    id: i64,
+    kategorie_id: i64,
+    regel: bool,
+) -> Antwort<KiRueckfrageErgebnis> {
+    let stand = programm.stand();
+    let h = &stand.offen()?.haushalt;
+    let text = ki::rueckfragen::beantworten(h, id, kategorie_id, regel)?;
+    Ok(KiRueckfrageErgebnis {
+        text,
+        ansicht: ki::rueckfragen::ansicht(h)?,
+    })
+}
+
+/// „Nicht zuordnen“: Die Rückfrage verschwindet, die Buchungen bleiben ohne Kategorie.
+#[tauri::command]
+pub async fn ki_rueckfrage_verwerfen(
+    programm: State<'_, Programm>,
+    id: i64,
+) -> Antwort<KiRueckfrageErgebnis> {
+    let stand = programm.stand();
+    let h = &stand.offen()?.haushalt;
+    let text = ki::rueckfragen::verwerfen(h, id)?;
+    Ok(KiRueckfrageErgebnis {
+        text,
+        ansicht: ki::rueckfragen::ansicht(h)?,
+    })
+}
+
+/// Eine von der KI angelegte Kategorie zurücknehmen.
+#[tauri::command]
+pub async fn ki_neue_kategorie_zuruecknehmen(
+    programm: State<'_, Programm>,
+    id: i64,
+) -> Antwort<KiSchrittErgebnis> {
     let stand = programm.stand();
     let offen = stand.offen()?;
-    let ergebnis = ki::zeitraum_kategorisieren(
-        &offen.haushalt,
-        offen.heute(),
-        tag_lesen(von)?,
-        tag_lesen(bis)?,
-        mit_vorschlaegen,
-    )?;
-    Ok(KiKategorisiert {
-        ergebnis,
+    let text = ki::neue_kategorie_zuruecknehmen(&offen.haushalt, id)?;
+    Ok(KiSchrittErgebnis {
+        ergebnis: KiMeldung { text, ton: "gut" },
         ansicht: ki::ansicht(&offen.haushalt, offen.heute())?,
     })
 }

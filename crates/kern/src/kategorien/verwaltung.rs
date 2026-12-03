@@ -136,7 +136,12 @@ pub fn ansicht(h: &Haushalt) -> Ergebnis<KategorienAnsicht> {
             }
         })
         .collect();
-    let eigene = ["kategorien.regelvorschlag_ab", "kategorien.umbuchung_tage"];
+    let eigene = [
+        "kategorien.regelvorschlag_ab",
+        "kategorien.umbuchung_tage",
+        // Schritt 7 · K
+        "kategorien.haendlerwissen",
+    ];
     Ok(KategorienAnsicht {
         kategorien,
         regeln,

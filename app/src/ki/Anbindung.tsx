@@ -68,7 +68,9 @@ export function Anbindung(teil: KiTeil) {
         merkmale={{ 'data-ki-anbieter': '' }}
       >
         <strong>{a.adresse || 'keine Adresse'}</strong>
-        <span className="angabe__notiz">{a.modell ? `Modell: ${a.modell}` : 'noch kein Modell eingetragen'}</span>
+        <span className="angabe__notiz" data-ki-art>
+          {a.art_text} · {a.modell ? `Modell: ${a.modell}` : 'noch kein Modell eingetragen'}
+        </span>
       </Angabe>
       <Angabe
         name={
@@ -83,7 +85,7 @@ export function Anbindung(teil: KiTeil) {
         knopf={aendernKnopf('schluessel', a.schluessel_eingetragen ? 'Ändern' : 'Eintragen', 'Schlüssel')}
       >
         <span className={`pille pille--${a.schluessel_eingetragen ? 'gut' : 'neutral'}`} data-ki-schluessel>
-          {a.schluessel_eingetragen ? 'eingetragen' : 'nicht eingetragen'}
+          {a.schluessel_eingetragen ? 'eingetragen' : a.lokal ? 'nicht nötig (lokales Modell)' : 'nicht eingetragen'}
         </span>
       </Angabe>
       {/* U4: Wartezeit an ihrem Ort änderbar (Dialog, geprüft im Kern: 5 bis 600 Sekunden). */}
@@ -105,12 +107,23 @@ export function Anbindung(teil: KiTeil) {
         }
         knopf={aendernKnopf('budget', 'Ändern', 'Monatsbudget und Preise')}
       >
-        <strong className="zahl">{a.budget_text}</strong>
-        <span className="angabe__notiz">
-          Preis Eingabe {a.preis_eingabe} · Preis Ausgabe {a.preis_ausgabe} (Cent je 1 Million Token)
-        </span>
+        {a.kostenlos ? (
+          // Schritt 7: Preis 0 (lokales Modell) – keine Kosten, kein Budget.
+          <>
+            <strong data-ki-kostenlos>keine Kosten</strong>
+            <span className="angabe__notiz">Preis 0 – ein lokales Modell kostet nichts; das Budget gilt nicht.</span>
+          </>
+        ) : (
+          <>
+            <strong className="zahl">{a.budget_text}</strong>
+            <span className="angabe__notiz">
+              Preis Eingabe {a.preis_eingabe} · Preis Ausgabe {a.preis_ausgabe} (Cent je 1 Million Token)
+            </span>
+          </>
+        )}
       </Angabe>
 
+      {!a.kostenlos && (
       <section className="sy-teil" aria-label="Budget und Verbrauch">
         <div className="karte__inhalt">
           <div className="kennzahl__titel">
@@ -133,6 +146,7 @@ export function Anbindung(teil: KiTeil) {
           />
         )}
       </section>
+      )}
 
       <div className="knopfreihe">
         <button type="button" className="knopf" disabled={gesperrt} onClick={testen}>
@@ -157,14 +171,29 @@ export function Anbindung(teil: KiTeil) {
 
 type DialogTeil = KiTeil & { onSchliessen: () => void };
 
+/** Schritt 7: Vorschläge für die Adresse je Art des Anbieters. */
+const ADRESSE_LOKAL = 'http://localhost:11434/v1';
+const ADRESSE_INTERNET = 'https://api.openai.com/v1';
+
 function AnbieterDialog({ ansicht, gesperrt, setzen, fehler, onSchliessen }: DialogTeil) {
   const a = ansicht.anbindung;
+  const [art, setArt] = useState<'lokal' | 'internet'>(a.lokal ? 'lokal' : 'internet');
   const [adresse, setAdresse] = useState(a.adresse);
   const [modell, setModell] = useState(a.modell);
   const [versucht, setVersucht] = useState(false);
+  const artGeaendert = art !== (a.lokal ? 'lokal' : 'internet');
+
+  const artWaehlen = (neu: 'lokal' | 'internet') => {
+    setArt(neu);
+    // Passt die Adresse nicht zur Art, die übliche vorschlagen (änderbar).
+    if (neu === 'lokal' && !adresse.trim().startsWith('http://')) setAdresse(ADRESSE_LOKAL);
+    if (neu === 'internet' && !adresse.trim().startsWith('https://')) setAdresse(ADRESSE_INTERNET);
+  };
 
   async function speichern() {
     setVersucht(true);
+    // Die Voreinstellung setzt Wartezeit und Preise (lokal: 300 s, Preis 0); danach Adresse und Modell.
+    if (artGeaendert && !(await setzen('ki.vorlage', art))) return;
     if (adresse !== a.adresse && !(await setzen('ki.adresse', adresse))) return;
     if (modell !== a.modell && !(await setzen('ki.modell', modell))) return;
     onSchliessen();
@@ -176,9 +205,31 @@ function AnbieterDialog({ ansicht, gesperrt, setzen, fehler, onSchliessen }: Dia
       breite="mittel"
       onSchliessen={onSchliessen}
       onSpeichern={() => void speichern()}
-      gesperrt={gesperrt || (adresse === a.adresse && modell === a.modell)}
+      gesperrt={gesperrt || (!artGeaendert && adresse === a.adresse && modell === a.modell)}
       fehler={versucht ? fehler : null}
     >
+      <div className="feld">
+        <label htmlFor="sy-art-des-anbieters">Art</label>
+        <select
+          id="sy-art-des-anbieters"
+          className="auswahl"
+          value={art}
+          disabled={gesperrt}
+          onChange={(e) => artWaehlen(e.target.value as 'lokal' | 'internet')}
+        >
+          <option value="internet">Anbieter im Internet (z. B. OpenAI)</option>
+          <option value="lokal">Lokales Modell (Ollama, LM Studio) – auf diesem PC oder im Heimnetz</option>
+        </select>
+        {art === 'lokal' && (
+          <span className="sy-hinweis" data-ki-lokal-hinweis>
+            Ohne Schlüssel und ohne Kosten; gewartet wird bis zu 300 Sekunden. Auf diesem PC: Ollama
+            http://localhost:11434/v1, LM Studio http://localhost:1234/v1. Auf einem anderen PC im Heimnetz dessen
+            Adresse, z. B. http://192.168.178.20:11434/v1 – dort muss das Modell Verbindungen von anderen Geräten
+            annehmen (Ollama: OLLAMA_HOST=0.0.0.0). Tipp: Bei Ollama die Kontextlänge erhöhen
+            (OLLAMA_CONTEXT_LENGTH=8192), damit lange Aufträge nicht abgeschnitten werden.
+          </span>
+        )}
+      </div>
       <div className="feld">
         <label htmlFor="sy-adresse-des-anbieters">Adresse des Anbieters</label>
         <input
@@ -189,8 +240,8 @@ function AnbieterDialog({ ansicht, gesperrt, setzen, fehler, onSchliessen }: Dia
           onChange={(e) => setAdresse(e.target.value)}
         />
         <span className="sy-hinweis">
-          Basis-Adresse einer OpenAI-kompatiblen Schnittstelle. Jeder Anbieter mit dieser Schnittstelle passt, auch ein
-          Dienst auf diesem PC.
+          Basis-Adresse einer OpenAI-kompatiblen Schnittstelle. Im Internet nur verschlüsselt (https://), auf diesem
+          PC oder im eigenen Netz auch http://.
         </span>
       </div>
       <div className="feld">
@@ -200,7 +251,7 @@ function AnbieterDialog({ ansicht, gesperrt, setzen, fehler, onSchliessen }: Dia
           className="eingabe"
           value={modell}
           disabled={gesperrt}
-          placeholder="Name des Modells beim Anbieter"
+          placeholder={art === 'lokal' ? 'z. B. deepseek-r1:14b' : 'Name des Modells beim Anbieter'}
           onChange={(e) => setModell(e.target.value)}
         />
       </div>

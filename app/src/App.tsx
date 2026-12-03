@@ -8,6 +8,7 @@ import { Darstellung } from './einstellungen/Darstellung';
 import { Dialog } from './teile/Dialog';
 import { Kopfleiste } from './teile/Kopfleiste';
 import { Meldungen } from './teile/Meldungen';
+import { KiStatus } from './teile/KiStatus';
 import { VorschlagHost } from './vorschlaege/VorschlagHost';
 import { Entsperren } from './seiten/Entsperren';
 import { Eingang } from './seiten/Eingang';
@@ -327,6 +328,8 @@ function Programm({ zustand, onSperren, onZustandNeu }: ProgrammEigenschaften) {
       )}
       {fenster && <Hinweisfenster titel={fenster.titel} text={fenster.text} onSchliessen={() => setFenster(null)} />}
       <VorschlagHost />
+      {/* Schritt 7 · K: Statusanzeige der KI und Dialog „Rückfragen der KI“ */}
+      <KiStatus />
       <Meldungen />
     </div>
   );

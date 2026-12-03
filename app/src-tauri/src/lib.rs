@@ -3,6 +3,7 @@
 //! Hier wird nichts berechnet. Jeder Befehl holt fertige Ansichten aus `kern`
 //! und reicht sie an die Oberfläche weiter (Vertrag: app/src/vertrag.ts).
 
+mod arbeit; // Schritt 7 · K: lange Arbeiten der KI im Hintergrund
 mod befehle;
 mod sitzung;
 
@@ -28,6 +29,7 @@ pub fn starten() {
         .setup(|app| {
             let programm = Programm::neu(app.handle())?;
             app.manage(programm);
+            app.manage(arbeit::Arbeiten::default());
             lebenszeichen_starten(app.handle().clone());
             // ── S4 Paperless-ngx: regelmäßig nachsehen ──
             paperless_starten(app.handle().clone());
@@ -257,6 +259,13 @@ pub fn starten() {
             befehle::ki::ki_korrigieren,
             befehle::ki::ki_zeitraum_schaetzen,
             befehle::ki::ki_zeitraum_kategorisieren,
+            // ── Schritt 7 · K KI-Kategorisierung und Fortschritt ──
+            befehle::ki::ki_arbeit_stand,
+            befehle::ki::ki_arbeit_abbrechen,
+            befehle::ki::ki_rueckfragen,
+            befehle::ki::ki_rueckfrage_beantworten,
+            befehle::ki::ki_rueckfrage_verwerfen,
+            befehle::ki::ki_neue_kategorie_zuruecknehmen,
             // ── T4 Fremdwährung, Suche ──
             befehle::kurse::kurse_ansicht,
             befehle::kurse::kurs_eintragen,

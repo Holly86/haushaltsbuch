@@ -58,6 +58,76 @@ impl Fortschritt for Still {
     fn melden(&self, _stand: &Stand) {}
 }
 
+// ── Schritt 7 · K: Anzeige für die Oberfläche ──────────────────────────────
+
+/// Was die Statusanzeige zeigt: der Stand mit fertigen Texten für Wartezeit und Balken.
+/// Das Programmfenster schickt sie bei jedem neuen Stand und jede Sekunde, solange auf die KI
+/// gewartet wird (dann läuft die Wartezeit sichtbar hoch).
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+pub struct Anzeige {
+    pub titel: String,
+    pub schritt: String,
+    /// „Modell antwortet seit 34 s“ – leer, wenn gerade nicht gewartet wird.
+    pub wartezeit: String,
+    /// Breite des Balkens in Prozent (0–100); `None` = unbekannt (Balken läuft hin und her).
+    pub prozent: Option<u8>,
+    /// „2 von 9“ – leer, wenn unbekannt.
+    pub zaehler: String,
+    pub wartet_auf_ki: bool,
+    /// Der Mensch hat „Abbrechen“ gedrückt; die Arbeit hört nach dem laufenden Schritt auf.
+    pub abbrechen_angefragt: bool,
+}
+
+/// Wartezeit als Text: „seit 8 s“, „seit 1 min 05 s“.
+pub fn wartezeit_text(sekunden: u64) -> String {
+    if sekunden < 60 {
+        format!("seit {sekunden} s")
+    } else {
+        format!("seit {} min {:02} s", sekunden / 60, sekunden % 60)
+    }
+}
+
+impl Anzeige {
+    /// Anzeige zu einem Stand. `wartet_seit`: Sekunden, seit auf die KI gewartet wird.
+    pub fn aus(stand: &Stand, wartet_seit: Option<u64>, abbrechen_angefragt: bool) -> Anzeige {
+        let bekannt = stand.gesamt > 0;
+        Anzeige {
+            titel: stand.titel.clone(),
+            schritt: if abbrechen_angefragt {
+                "Wird nach dem laufenden Schritt beendet …".into()
+            } else {
+                stand.schritt.clone()
+            },
+            wartezeit: match (stand.wartet_auf_ki, wartet_seit) {
+                (true, Some(s)) => format!("Modell antwortet {}", wartezeit_text(s)),
+                _ => String::new(),
+            },
+            prozent: bekannt.then(|| {
+                (u64::from(stand.erledigt.min(stand.gesamt)) * 100 / u64::from(stand.gesamt)) as u8
+            }),
+            zaehler: if bekannt {
+                format!("{} von {}", stand.erledigt.min(stand.gesamt), stand.gesamt)
+            } else {
+                String::new()
+            },
+            wartet_auf_ki: stand.wartet_auf_ki,
+            abbrechen_angefragt,
+        }
+    }
+}
+
+/// Wie eine Arbeit endete – für die Meldung am Ende.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+pub struct Ende {
+    pub titel: String,
+    /// Fertiger Satz mit dem Ergebnis (auch, warum etwas offen bleibt).
+    pub text: String,
+    /// `gut`, `info` oder `achtung`.
+    pub ton: String,
+    /// Offene Rückfragen der KI (dann öffnet die Oberfläche den Dialog).
+    pub rueckfragen: usize,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -92,5 +162,33 @@ mod tests {
         });
         assert_eq!(m.0.borrow().len(), 1);
         assert!(!m.abgebrochen());
+    }
+
+    #[test]
+    fn anzeige_mit_wartezeit_und_balken() {
+        assert_eq!(wartezeit_text(8), "seit 8 s");
+        assert_eq!(wartezeit_text(65), "seit 1 min 05 s");
+        assert_eq!(wartezeit_text(600), "seit 10 min 00 s");
+        let stand = Stand {
+            titel: "Kategorien vergeben".into(),
+            schritt: "Auftrag 2 von 9".into(),
+            erledigt: 1,
+            gesamt: 9,
+            wartet_auf_ki: true,
+        };
+        let a = Anzeige::aus(&stand, Some(34), false);
+        assert_eq!(a.wartezeit, "Modell antwortet seit 34 s");
+        assert_eq!((a.prozent, a.zaehler.as_str()), (Some(11), "1 von 9"));
+        let ohne = Anzeige::aus(
+            &Stand {
+                gesamt: 0,
+                wartet_auf_ki: false,
+                ..stand.clone()
+            },
+            Some(3),
+            true,
+        );
+        assert_eq!((ohne.prozent, ohne.wartezeit.as_str()), (None, ""));
+        assert!(ohne.schritt.contains("beendet"));
     }
 }

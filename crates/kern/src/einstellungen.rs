@@ -380,7 +380,7 @@ pub const DEFINITIONEN: &[Definition] = &[
     Definition {
         schluessel: "ki.zeitlimit_sekunden",
         titel: "KI: höchstens warten",
-        hinweis: "Sekunden, nach denen ein Auftrag abgebrochen wird.",
+        hinweis: "Sekunden, nach denen ein Auftrag abgebrochen wird (5 bis 1800). Ein lokales Modell auf der eigenen Grafikkarte braucht oft mehrere Minuten.",
         standard: "60",
         geheim: false,
         art: Art::Zahl("Sekunden"),
@@ -718,6 +718,31 @@ pub const DEFINITIONEN: &[Definition] = &[
         art: Art::Zahl("Tage"),
     },
     // ── U4 Kleinigkeiten ──
+    // ── Schritt 7 · K KI-Kategorisierung ──
+    Definition {
+        schluessel: "kategorien.haendlerwissen",
+        titel: "Eingebautes Händlerwissen verwenden",
+        hinweis: "Ordnet bekannte Händler und Marken ohne KI zu (Tankstellen, Supermärkte, Drogerien, Apotheken, Streaming, Mobilfunk, Bahn, Versicherungen …). Eigene Regeln gehen vor; eine Änderung von Hand bleibt.",
+        standard: "ja",
+        geheim: false,
+        art: Art::JaNein,
+    },
+    Definition {
+        schluessel: "ki.stapel_gruppen",
+        titel: "KI: Gegenparteien je Auftrag",
+        hinweis: "So viele Gegenparteien gehen beim Kategorisieren höchstens in einen Auftrag. Kleinere Aufträge passen auch in den kurzen Kontext lokaler Modelle; dann gibt es mehr Aufträge.",
+        standard: "25",
+        geheim: false,
+        art: Art::Zahl("Gegenparteien"),
+    },
+    Definition {
+        schluessel: "ki.neue_kategorien",
+        titel: "KI darf Kategorien anlegen",
+        hinweis: "Passt keine Kategorie, legt die KI eine Unterkategorie an (höchstens 10 je Lauf, gekennzeichnet „von der KI angelegt“, zurücknehmbar).",
+        standard: "ja",
+        geheim: false,
+        art: Art::JaNein,
+    },
 ];
 
 pub fn definition(schluessel: &str) -> Ergebnis<&'static Definition> {
