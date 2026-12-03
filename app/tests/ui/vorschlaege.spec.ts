@@ -167,6 +167,8 @@ test('Nach dem Zuordnen einer Kategorie: Folgefrage als Meldung mit „Vertrag a
   await meldung.getByRole('button', { name: 'Vertrag anlegen …' }).click();
   const dialog = page.locator('[data-vorschlag-dialog="vertrag"]');
   await expect(dialog.locator('[data-vertrag-feld="anbieter"]')).toHaveValue('Hausverwaltung Beispiel');
+  // Erst Esc drücken, wenn das Fenster wirklich offen ist (unter Last kommt das einen Takt später).
+  await expect(dialog).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
 });

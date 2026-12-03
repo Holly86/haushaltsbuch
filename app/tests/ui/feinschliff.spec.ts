@@ -104,7 +104,8 @@ test('Ziele: ohne Rücklage für Notfälle eine ruhige Kachel mit einem Satz und
   await expect(kachel).toHaveText(/^Notfallreserve\s*Noch keine Rücklage für Notfälle angelegt\.\s*Rücklage anlegen →$/);
   await expect(kachel).not.toContainText('–');
   await page.mouse.move(700, 895);
-  await expect(kachel).toHaveScreenshot('ziele-ohne-ruecklage.png');
+  // Kleines Bild: wenige abweichend geglättete Schriftpixel auf dem Prüfrechner sind schon 1 %.
+  await expect(kachel).toHaveScreenshot('ziele-ohne-ruecklage.png', { maxDiffPixelRatio: 0.02 });
   await kachel.getByRole('button', { name: 'Rücklage anlegen →' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Rücklagen' })).toBeVisible();
 });
