@@ -57,7 +57,8 @@ pub mod ordner; // U3
 // Schritt 6 (docs/PLAN-SCHRITT-6.md)
 pub mod speicherort; // R2
 
-pub mod vorschlaege; // R3
+pub mod hintergrund;
+pub mod vorschlaege; // R3 // Schritt 7: lange Arbeiten in Schritten, mit Fortschritt
 
 pub use datei::Haushalt;
 pub use fehler::{Ergebnis, Fehler};
