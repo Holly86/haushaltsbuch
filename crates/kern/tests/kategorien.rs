@@ -329,24 +329,24 @@ fn bargeldabhebung_ohne_bargeldkonto_ist_ausgabe_bargeld() {
 #[test]
 fn umbuchung_nur_innerhalb_der_tage_stichtag_eingeschlossen() {
     let p = probe();
-    // Genau 3 Tage auseinander: noch ein Paar.
+    // Genau 5 Tage auseinander (Standard, Schritt 7 · U): noch ein Paar.
     let a = buchen(&p.h, p.giro, "2026-11-01", -1_000, "Tagesgeld", "Sparen");
     let b = buchen(
         &p.h,
         p.tagesgeld,
-        "2026-11-04",
+        "2026-11-06",
         1_000,
         "Girokonto",
         "Sparen",
     );
     assert!(detail(&p.h, a).umbuchung.is_some());
     assert!(detail(&p.h, b).umbuchung.is_some());
-    // 4 Tage auseinander, über den Monatswechsel: kein Paar.
+    // 6 Tage auseinander, über den Monatswechsel: kein Paar.
     let c = buchen(&p.h, p.giro, "2026-11-28", -2_000, "Tagesgeld", "Sparen");
     let d = buchen(
         &p.h,
         p.tagesgeld,
-        "2026-12-02",
+        "2026-12-04",
         2_000,
         "Girokonto",
         "Sparen",
@@ -863,9 +863,9 @@ fn liste_filter_seitenweise_und_klick_auf_kategoriesumme() {
     let heute = beispiel::HEUTE;
     let alle = liste::ansicht(&h, heute, &Anfrage::default()).unwrap();
     assert_eq!(alle.monat_text, "November 2026");
-    assert_eq!(alle.zeilen.len(), 43);
+    assert_eq!(alle.zeilen.len(), 45);
     assert_eq!(alle.zeilen[0].datum, "30.11.");
-    assert_eq!(alle.anzahl_text, "43 von 86 Buchungen, davon 2 vorgemerkt");
+    assert_eq!(alle.anzahl_text, "45 von 90 Buchungen, davon 2 vorgemerkt");
     assert_eq!(alle.monate.first().unwrap().text, "November 2026");
     assert_eq!(alle.monate.last().unwrap().text, "Oktober 2026");
     assert_eq!(alle.vorheriger.as_deref(), Some("2026-10"));
@@ -881,7 +881,7 @@ fn liste_filter_seitenweise_und_klick_auf_kategoriesumme() {
         20,
     )
     .unwrap();
-    assert_eq!((s2.seite, s2.seiten, s2.zeilen.len()), (3, 3, 3));
+    assert_eq!((s2.seite, s2.seiten, s2.zeilen.len()), (3, 3, 5));
     assert_eq!(s2.seiten_text, "Seite 3 von 3");
 
     // Klick auf die Kategoriesumme „Lebensmittel“ filtert die Liste; gleiche Zahl, gleicher Wert.
@@ -959,7 +959,7 @@ fn liste_filter_seitenweise_und_klick_auf_kategoriesumme() {
         },
     )
     .unwrap();
-    assert_eq!(okt.zeilen.len(), 43);
+    assert_eq!(okt.zeilen.len(), 45);
     assert_eq!(okt.einnahmen.betrag.text, "5.758,00 €");
 }
 
@@ -1010,12 +1010,13 @@ fn beispielhaushalt_zugeordnet_kontostaende_unveraendert() {
     assert_eq!(zeile("Muster GmbH", "27.11.").betrag.text, "+3.150,00 €");
     assert_eq!(zeile("Beispiel AG", "15.11.").kategorie.text, "Gehalt");
 
-    // Alle Umbuchungen sind Paare (Okt und Nov je 10 Seiten in 5 Paaren … insgesamt 22 Umsätze).
+    // Alle Umbuchungen sind Paare (Okt und Nov je 10 Seiten in 5 Paaren … insgesamt 22 Umsätze,
+    // dazu Lenas Sparrate: 2 Paare über die Person „Lena Beispiel“, Schritt 7 · U).
     let paare: i64 = kern_abfrage(
         &h,
         "SELECT COUNT(*) FROM umsatz WHERE gegenbuchung_id IS NOT NULL",
     );
-    assert_eq!(paare, 22);
+    assert_eq!(paare, 26);
     let umbuchung_ohne_paar: i64 = kern_abfrage(
         &h,
         "SELECT COUNT(*) FROM umsatz WHERE kategorie = 'Umbuchung' AND gegenbuchung_id IS NULL",
@@ -1047,7 +1048,7 @@ fn beispielhaushalt_zugeordnet_kontostaende_unveraendert() {
         assert_eq!(zeilen, s.kennzahl.betrag.cent, "{}", s.name);
     }
     // Erneutes Durchlaufen ändert nichts (keine doppelten Paare, keine neuen Aufgaben).
-    let ids: Vec<i64> = (1..=86).collect();
+    let ids: Vec<i64> = (1..=90).collect();
     kategorien::nach_dem_buchen(&h, &ids).unwrap();
     assert_eq!(liste::ansicht(&h, heute, &Anfrage::default()).unwrap(), nov);
     let _ = KategorieFilter::Alle;

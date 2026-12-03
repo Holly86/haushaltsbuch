@@ -38,18 +38,22 @@ use crate::vertraege::{self, Einheit};
 use crate::{Ergebnis, Fehler, Haushalt};
 use erkennen::{Fund, FundArt, Regeln, Zeile};
 use rusqlite::params;
-use serde::Serialize;
-use std::collections::{HashMap, HashSet};
+use serde::{Deserialize, Serialize};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use time::OffsetDateTime;
 
 pub const ART_VERTRAG: &str = "vorschlaege.vertrag";
 pub const ART_PLANPOSTEN: &str = "vorschlaege.planposten";
 pub const ART_BESITZ: &str = "vorschlaege.besitz";
+/// Schritt 7 · U: regelmäßige Umbuchung zwischen eigenen Konten, noch nicht im Plan.
+pub const ART_UMBUCHUNG: &str = "vorschlaege.umbuchung";
 
 /// Öffnet in der Oberfläche das Formular; im Kern zählt der Vorschlag erst nach dem Speichern.
 pub const ANTWORT_VERTRAG: &str = "formular:vertrag";
 pub const ANTWORT_PLANPOSTEN: &str = "formular:planposten";
 pub const ANTWORT_BESITZ: &str = "formular:besitz";
+/// Öffnet das Formular „Regelmäßige Umbuchung“.
+pub const ANTWORT_UMBUCHUNG: &str = "formular:umbuchung";
 /// „Nein, kein Vertrag“: kommt für diese Gegenpartei nicht wieder.
 pub const ANTWORT_NEIN: &str = "nein";
 
@@ -58,12 +62,14 @@ pub const EINSTELLUNG_PLANPOSTEN: &str = "vorschlaege.planposten";
 pub const EINSTELLUNG_BESITZ: &str = "vorschlaege.besitz";
 pub const EINSTELLUNG_MINDESTENS: &str = "vorschlaege.mindestens_zahlungen";
 pub const EINSTELLUNG_BESITZ_AB: &str = "vorschlaege.besitz_ab_cent";
+pub const EINSTELLUNG_UMBUCHUNG: &str = "plan.umbuchung_vorschlagen";
 
 fn art_der_aufgabe(art: FundArt) -> &'static str {
     match art {
         FundArt::Vertrag => ART_VERTRAG,
         FundArt::Planposten => ART_PLANPOSTEN,
         FundArt::Besitz => ART_BESITZ,
+        FundArt::Umbuchung => ART_UMBUCHUNG,
     }
 }
 
@@ -108,6 +114,7 @@ pub fn regeln(h: &Haushalt) -> Ergebnis<Regeln> {
         mindestens: zahl(h, EINSTELLUNG_MINDESTENS)?.clamp(2, 24) as usize,
         besitz_ab: Cent::new(zahl(h, EINSTELLUNG_BESITZ_AB)?),
         budget_kategorien,
+        umbuchung: an(h, EINSTELLUNG_UMBUCHUNG)?,
     })
 }
 
@@ -216,14 +223,46 @@ fn planposten_passt(p: &plan::Planposten, f: &Fund) -> bool {
             .contains(&such)
 }
 
+/// Steht diese Umbuchung schon im Plan (gleiche Konten und ähnlicher Betrag oder Erkennungstext)?
+fn umbuchung_geplant(p: &plan::Planposten, f: &Fund) -> bool {
+    let gleiche_konten = p.konto_id == f.konto_id
+        && match f.gegenkonto_id {
+            Some(an) => p.richtung == Richtung::Umbuchung && p.gegenkonto_id == Some(an),
+            None => p.richtung != Richtung::Einnahme && p.gegenkonto_id.is_none(),
+        };
+    if !gleiche_konten {
+        return false;
+    }
+    let such = p.suchtext.trim().to_lowercase();
+    let text_passt = such.chars().count() >= 3
+        && format!("{} {}", f.gegenpartei, f.zweck)
+            .to_lowercase()
+            .contains(&such);
+    let abstand = (p.betrag.als_cent() - f.betrag.als_cent()).abs();
+    text_passt || (f.gegenkonto_id.is_some() && abstand * 100 <= f.betrag.als_cent() * 15)
+}
+
 /// Die Funde, die heute gefragt werden dürfen: ohne Doppeltes (Vertrag oder Planposten gibt es
 /// schon, der Wächter fragt schon, schon geantwortet, Gegenstand schon erfasst). Schreibt nichts.
 pub fn funde(h: &Haushalt) -> Ergebnis<Vec<Fund>> {
     let regeln = regeln(h)?;
-    if !regeln.vertrag && !regeln.planposten && !regeln.besitz {
+    if !regeln.vertrag && !regeln.planposten && !regeln.besitz && !regeln.umbuchung {
         return Ok(Vec::new());
     }
-    let alle = erkennen::finden(&zeilen(h)?, &regeln);
+    let zeilen = zeilen(h)?;
+    let mut alle = erkennen::finden(&zeilen, &regeln);
+    if regeln.umbuchung {
+        let mut konto_bis: BTreeMap<i64, Tag> = BTreeMap::new();
+        for z in &zeilen {
+            let e = konto_bis.entry(z.konto_id).or_insert(z.datum);
+            *e = (*e).max(z.datum);
+        }
+        alle.extend(erkennen::umbuchungen_finden(
+            &crate::kategorien::umbuchungen::alle(h)?,
+            &regeln,
+            &konto_bis,
+        ));
+    }
     if alle.is_empty() {
         return Ok(alle);
     }
@@ -247,6 +286,7 @@ pub fn funde(h: &Haushalt) -> Ergebnis<Vec<Fund>> {
             FundArt::Besitz => !kaeufe.iter().any(|k| {
                 k.preis == Some(f.betrag) && (k.kaufdatum - f.letzte).whole_days().abs() <= tage
             }),
+            FundArt::Umbuchung => !posten.iter().any(|p| umbuchung_geplant(p, f)),
             _ => {
                 !f.umsaetze.iter().any(|u| waechter.contains(u))
                     && !vertraege.iter().any(|v| vertrag_passt(v, f))
@@ -291,6 +331,7 @@ pub fn beschreiben(f: &Fund, konto: &str) -> (String, String) {
         (FundArt::Planposten, true) => format!("Regelmäßiger Eingang von „{wer}“ – planen?"),
         (FundArt::Planposten, false) => format!("Regelmäßige Zahlung an „{wer}“ – planen?"),
         (FundArt::Besitz, _) => format!("„{wer}“ {} – in Besitz aufnehmen?", f.betrag.anzeigen()),
+        (FundArt::Umbuchung, _) => format!("Regelmäßige Umbuchung „{wer}“ – planen?"),
     };
     let richtung = if f.einnahme { "auf" } else { "von" };
     let kategorie = if f.kategorie_pfad.is_empty() {
@@ -351,6 +392,47 @@ pub fn beschreiben(f: &Fund, konto: &str) -> (String, String) {
     (titel, text)
 }
 
+/// Titel und Text einer regelmäßigen Umbuchung mit den Namen beider Konten.
+pub fn beschreiben_umbuchung(f: &Fund, von: &str, an: &str) -> (String, String) {
+    let titel = format!("Regelmäßige Umbuchung {von} → {an} – planen?");
+    let mut saetze = vec![format!(
+        "{} Umbuchungen {}, zuletzt {} am {}{}.",
+        f.umbuchungen,
+        rhythmus_wort(f.rhythmus.unwrap_or(Rhythmus::Monatlich)),
+        f.betrag.anzeigen(),
+        datum::anzeigen(f.letzte),
+        if f.zweck.is_empty() {
+            String::new()
+        } else {
+            format!(" („{}“)", f.zweck)
+        }
+    )];
+    if f.schwankt() {
+        saetze.push(format!(
+            "Der Betrag lag zwischen {} und {}.",
+            f.kleinster.anzeigen(),
+            f.groesster.anzeigen()
+        ));
+    }
+    saetze.push("Noch nicht im Plan – die Vorschau beider Konten kennt sie erst, wenn sie geplant ist.".into());
+    if let Some(n) = f.naechste {
+        saetze.push(format!(
+            "Geht es so weiter, kommt die nächste am {}.",
+            datum::anzeigen(n)
+        ));
+    }
+    (titel, saetze.join(" "))
+}
+
+/// Name des Ziels einer Umbuchung: das Konto im Programm oder die Gegenpartei außerhalb.
+fn ziel_name(f: &Fund, konten: &HashMap<i64, String>) -> String {
+    match f.gegenkonto_id {
+        Some(an) => konten.get(&an).cloned().unwrap_or_default(),
+        None if !f.gegenpartei.is_empty() => format!("{} (eigenes Konto außerhalb)", f.gegenpartei),
+        None => "eigenes Konto außerhalb".into(),
+    }
+}
+
 fn antworten(f: &Fund) -> Vec<Antwort> {
     let a = |kennung: &str, text: &str| Antwort {
         kennung: kennung.into(),
@@ -377,6 +459,10 @@ fn antworten(f: &Fund) -> Vec<Antwort> {
         FundArt::Besitz => vec![
             a(ANTWORT_BESITZ, "In Besitz aufnehmen …"),
             a(ANTWORT_NEIN, "Nein, nicht aufnehmen"),
+        ],
+        FundArt::Umbuchung => vec![
+            a(ANTWORT_UMBUCHUNG, "Als regelmäßige Umbuchung planen …"),
+            a(ANTWORT_NEIN, "Nein, nicht planen"),
         ],
     }
 }
@@ -423,7 +509,11 @@ pub fn aktualisieren(h: &Haushalt) -> Ergebnis<Vec<(Fund, i64)>> {
             .get(&f.konto_id)
             .map(String::as_str)
             .unwrap_or("dem Konto");
-        let (titel, text) = beschreiben(&f, konto);
+        let (titel, text) = if f.art == FundArt::Umbuchung {
+            beschreiben_umbuchung(&f, konto, &ziel_name(&f, &konten))
+        } else {
+            beschreiben(&f, konto)
+        };
         let id = aufgaben::melden(
             h,
             &NeueAufgabe {
@@ -514,6 +604,11 @@ pub fn zur_buchung(h: &Haushalt, umsatz_id: i64) -> Ergebnis<Option<Folgefrage>>
                     "In Besitz aufnehmen …",
                     "Nein, nicht aufnehmen",
                 ),
+                FundArt::Umbuchung => (
+                    "Diese Umbuchung kommt regelmäßig – als regelmäßige Umbuchung planen?".into(),
+                    "Als regelmäßige Umbuchung planen …",
+                    "Nein, nicht planen",
+                ),
             };
             Folgefrage {
                 aufgabe_id: id,
@@ -552,6 +647,48 @@ pub struct Vorlage {
     pub vertrag: Option<VertragEingabe>,
     pub planposten: Option<PostenEingabe>,
     pub besitz: Option<KaufEingabe>,
+    /// Schritt 7 · U: Formular „Regelmäßige Umbuchung“.
+    pub umbuchung: Option<UmbuchungEingabe>,
+    /// Konten zur Auswahl (nur für das Umbuchungs-Formular gefüllt).
+    pub konten: Vec<KontoWahl>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct KontoWahl {
+    pub id: i64,
+    pub name: String,
+}
+
+/// Formular „Regelmäßige Umbuchung“: von Konto, an Konto, Betrag, Rhythmus, nächster Termin.
+/// Texte wie im Formular (Betrag „135,00“, Datum „05.12.2026“); geprüft wird beim Planen.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct UmbuchungEingabe {
+    pub aufgabe_id: i64,
+    pub name: String,
+    pub von_konto_id: i64,
+    /// `None` = eigenes Konto außerhalb des Programms (Depot, weitere eigene IBAN).
+    pub an_konto_id: Option<i64>,
+    /// Anzeige des Ziels außerhalb, z. B. „Depotbank Beispiel“; sonst leer.
+    #[serde(default)]
+    pub ausserhalb: String,
+    pub betrag: String,
+    pub rhythmus: Rhythmus,
+    /// Nächster Termin „05.12.2026“.
+    pub naechster: String,
+    /// Erkennungstext, an dem die Buchungen den Termin erfüllen.
+    #[serde(default)]
+    pub suchtext: String,
+    /// Die Buchungen des Vorschlags (beide Seiten), werden dem Posten zugeordnet.
+    #[serde(default)]
+    pub umsaetze: Vec<i64>,
+}
+
+/// Ergebnis von [`umbuchung_planen`].
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct UmbuchungGeplant {
+    pub planposten_id: i64,
+    /// Satz für die Meldung.
+    pub satz: String,
 }
 
 /// Was die KI zu einem Vorschlag beitragen darf: nur Namen und Art, nie Beträge oder Daten.
@@ -688,6 +825,34 @@ fn kauf_eingabe(f: &Fund, e: &Ergaenzung) -> KaufEingabe {
     }
 }
 
+fn umbuchung_eingabe(f: &Fund, aufgabe_id: i64) -> UmbuchungEingabe {
+    let name = if f.zweck.chars().filter(|c| c.is_alphabetic()).count() >= 3 {
+        f.zweck.clone()
+    } else {
+        "Umbuchung".into()
+    };
+    UmbuchungEingabe {
+        aufgabe_id,
+        name,
+        von_konto_id: f.konto_id,
+        an_konto_id: f.gegenkonto_id,
+        ausserhalb: if f.gegenkonto_id.is_none() {
+            f.gegenpartei.clone()
+        } else {
+            String::new()
+        },
+        betrag: f.betrag.zahl(),
+        rhythmus: f.rhythmus.unwrap_or(Rhythmus::Monatlich),
+        naechster: f.naechste.map(datum::anzeigen).unwrap_or_default(),
+        suchtext: if f.gegenkonto_id.is_none() {
+            f.gegenpartei.clone()
+        } else {
+            String::new()
+        },
+        umsaetze: f.umsaetze.clone(),
+    }
+}
+
 fn hinweis_text(f: &Fund, art: FundArt) -> String {
     let aus = if f.anzahl() == 1 {
         "Vorausgefüllt aus einer Buchung".to_string()
@@ -707,6 +872,10 @@ fn hinweis_text(f: &Fund, art: FundArt) -> String {
         FundArt::Besitz => {
             format!("{aus}. Bitte den Gegenstand benennen; Garantie in Monaten, wenn bekannt.")
         }
+        FundArt::Umbuchung => format!(
+            "Vorausgefüllt aus {} Umbuchungen. Geplant erscheint sie in der Vorschau beider Konten; die bisherigen Umbuchungen erfüllen ihre Termine. Überwiesen wird nichts.",
+            f.umbuchungen
+        ),
     }
 }
 
@@ -719,8 +888,35 @@ pub fn vorlage(h: &Haushalt, aufgabe_id: i64, art: &str, heute: Tag) -> Ergebnis
         "vertrag" => FundArt::Vertrag,
         "planposten" => FundArt::Planposten,
         "besitz" => FundArt::Besitz,
+        "umbuchung" if f.art == FundArt::Umbuchung => FundArt::Umbuchung,
         _ => return Err(Fehler::Ungueltig("Dieses Formular gibt es nicht.".into())),
     };
+    if ziel == FundArt::Umbuchung {
+        // Ohne KI: Konten, Betrag und Rhythmus stehen vollständig in den Buchungen.
+        let mut stmt = h
+            .conn
+            .prepare("SELECT id, name FROM konto WHERE aktiv = 1 ORDER BY sortierung, id")?;
+        let konten = stmt
+            .query_map([], |r| {
+                Ok(KontoWahl {
+                    id: r.get(0)?,
+                    name: r.get(1)?,
+                })
+            })?
+            .collect::<Result<_, _>>()?;
+        return Ok(Vorlage {
+            aufgabe_id,
+            art: ziel.kennung().into(),
+            hinweis: hinweis_text(&f, ziel),
+            ki: None,
+            buchungen: buchungen_zum_fund(h, &f)?,
+            vertrag: None,
+            planposten: None,
+            besitz: None,
+            umbuchung: Some(umbuchung_eingabe(&f, aufgabe_id)),
+            konten,
+        });
+    }
     let ergaenzung = crate::ki::vorschlag::ergaenzen(h, heute, aufgabe_id, &f, ziel)?;
     let leer = Ergaenzung::default();
     let e = ergaenzung.as_ref().unwrap_or(&leer);
@@ -733,6 +929,113 @@ pub fn vorlage(h: &Haushalt, aufgabe_id: i64, art: &str, heute: Tag) -> Ergebnis
         vertrag: (ziel == FundArt::Vertrag).then(|| vertrag_eingabe(&f, e)),
         planposten: (ziel == FundArt::Planposten).then(|| posten_eingabe(&f, e)),
         besitz: (ziel == FundArt::Besitz).then(|| kauf_eingabe(&f, e)),
+        umbuchung: None,
+        konten: Vec::new(),
+    })
+}
+
+/// Formular „Regelmäßige Umbuchung“ gespeichert: legt den Planposten an (zwischen eigenen Konten
+/// eine Umbuchung mit zwei Seiten; zu einem eigenen Konto außerhalb eine Ausgabe der Kategorie
+/// „Umbuchung“, die nicht als Ausgabe zählt), ordnet die bisherigen Buchungen zu und nimmt den
+/// Vorschlag an. Überwiesen wird nichts.
+pub fn umbuchung_planen(
+    h: &Haushalt,
+    e: &UmbuchungEingabe,
+    heute: Tag,
+) -> Ergebnis<UmbuchungGeplant> {
+    h.schreibbar()?;
+    let name = e.name.trim();
+    if name.is_empty() {
+        return Err(Fehler::Ungueltig("Bitte einen Namen eingeben.".into()));
+    }
+    let betrag = plan::blatt::betrag_lesen(&e.betrag)?;
+    if betrag == Cent::NULL {
+        return Err(Fehler::Ungueltig("Bitte einen Betrag über 0 eingeben.".into()));
+    }
+    let naechster = plan::blatt::tag_lesen(&e.naechster, "Nächster Termin")?;
+    if e.an_konto_id == Some(e.von_konto_id) {
+        return Err(Fehler::Ungueltig(
+            "Eine Umbuchung verbindet zwei verschiedene Konten.".into(),
+        ));
+    }
+    if e.rhythmus == Rhythmus::Einmalig {
+        return Err(Fehler::Ungueltig(
+            "Eine regelmäßige Umbuchung braucht einen Rhythmus.".into(),
+        ));
+    }
+    // Beginn: Passt der nächste Termin in den Rhythmus der bisherigen Umbuchungen, beginnt der
+    // Posten mit der ersten von ihnen – so erfüllen sie ihre Termine und zählen nicht doppelt.
+    let erste: Option<Tag> = {
+        let mut erste = None;
+        let mut stmt = h
+            .conn
+            .prepare_cached("SELECT datum FROM umsatz WHERE id = ?1")?;
+        for id in &e.umsaetze {
+            if let Ok(t) = stmt.query_row(params![id], |r| r.get::<_, String>(0))
+                && let Some(t) = datum::lesen(&t)
+            {
+                erste = Some(erste.map_or(t, |x: Tag| x.min(t)));
+            }
+        }
+        erste
+    };
+    let monate = e.rhythmus.monate().unwrap_or(1);
+    let ab = match erste {
+        Some(t)
+            if t < naechster
+                && plan::kalender::Monat::von(naechster)
+                    .abstand(plan::kalender::Monat::von(t))
+                    .rem_euclid(monate)
+                    == 0 =>
+        {
+            plan::kalender::Monat::von(t).erster()
+        }
+        _ => plan::kalender::Monat::von(naechster).erster(),
+    };
+    let umbuchung_kategorie = crate::kategorien::id_von(h, crate::kategorien::UMBUCHUNG).ok();
+    let richtung = if e.an_konto_id.is_some() {
+        Richtung::Umbuchung
+    } else {
+        Richtung::Ausgabe
+    };
+    let neu = plan::NeuerPlanposten {
+        gegenkonto_id: e.an_konto_id,
+        kategorie_id: umbuchung_kategorie,
+        suchtext: e.suchtext.trim().to_string(),
+        rhythmus: e.rhythmus,
+        ..plan::NeuerPlanposten::monatlich(
+            name,
+            e.von_konto_id,
+            richtung,
+            betrag,
+            naechster.day(),
+            ab,
+        )
+    };
+    let schritt = h.schritt()?;
+    let id = plan::posten_anlegen(h, &neu)?;
+    if !e.umsaetze.is_empty() {
+        plan::abgleich::abgleichen(h, Some(&e.umsaetze))?;
+    }
+    h.conn.execute(
+        "UPDATE aufgabe SET status = 'erledigt', antwort = ?2, erledigt = ?3, erledigt_durch = 'hand'
+         WHERE id = ?1 AND art LIKE 'vorschlaege.%' AND (status = 'offen' OR antwort IS NULL)",
+        params![
+            e.aufgabe_id,
+            ANTWORT_UMBUCHUNG,
+            zeit_schreiben(OffsetDateTime::now_utc())
+        ],
+    )?;
+    crate::prognose::engpaesse_melden(h, heute)?;
+    schritt.commit()?;
+    Ok(UmbuchungGeplant {
+        planposten_id: id,
+        satz: format!(
+            "Regelmäßige Umbuchung „{name}“ geplant ({} {}); nächste am {}. Überwiesen wird nichts.",
+            betrag.anzeigen(),
+            e.rhythmus.anzeige(),
+            datum::anzeigen(naechster)
+        ),
     })
 }
 
@@ -821,14 +1124,16 @@ pub fn ansicht(h: &Haushalt, art: &str, heute: Tag) -> Ergebnis<VorschlaegeAnsic
         aktualisieren(h)?;
     }
     let gesucht = format!("vorschlaege.{art}");
+    // Auf der Seite Verträge stehen auch die regelmäßigen Umbuchungen („In den Buchungen gefunden“).
+    let auch_umbuchung = art == "vertrag";
     let aufgaben = aufgaben::offene(h)?
         .iter()
-        .filter(|a| a.art == gesucht)
+        .filter(|a| a.art == gesucht || (auch_umbuchung && a.art == ART_UMBUCHUNG))
         .map(|a| crate::erfassen::aufgabe_anzeige(a, heute))
         .collect();
     Ok(VorschlaegeAnsicht {
         titel: "In den Buchungen gefunden".into(),
-        hinweis: "Wiederkehrende Abbuchungen, hinter denen ein Vertrag stecken kann. „Vertrag anlegen …“ öffnet das Formular vorausgefüllt; gespeichert wird erst, wenn Sie es bestätigen.".into(),
+        hinweis: "Wiederkehrende Abbuchungen, hinter denen ein Vertrag stecken kann, und regelmäßige Umbuchungen zwischen eigenen Konten, die noch nicht im Plan stehen. Ein Knopf öffnet das Formular vorausgefüllt; gespeichert wird erst, wenn Sie es bestätigen.".into(),
         aufgaben,
     })
 }

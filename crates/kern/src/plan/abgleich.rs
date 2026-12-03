@@ -151,11 +151,15 @@ pub struct Buchung {
     pub kategorie_id: Option<i64>,
     /// Kategorie als Text, solange die Buchung noch keine `kategorie_id` hat.
     pub kategorie_text: Option<String>,
+    /// Umbuchung zwischen eigenen Konten (Paar oder Kategorie „Umbuchung“).
+    pub umbuchung: bool,
 }
 
 const BUCHUNG_SPALTEN: &str =
     "u.id, u.konto_id, u.datum, u.betrag_cent, u.gegenpartei, u.verwendungszweck,
-                               u.kategorie_id, u.kategorie";
+     u.kategorie_id, u.kategorie,
+     u.gegenbuchung_id IS NOT NULL OR EXISTS(SELECT 1 FROM kategorie uk
+        WHERE uk.id = u.kategorie_id AND uk.kennung = 'umbuchung')";
 
 fn buchung_aus_zeile(r: &rusqlite::Row) -> rusqlite::Result<Buchung> {
     let tag: String = r.get(2)?;
@@ -170,6 +174,7 @@ fn buchung_aus_zeile(r: &rusqlite::Row) -> rusqlite::Result<Buchung> {
         kategorie_text: r
             .get::<_, Option<String>>(7)?
             .filter(|t| !t.trim().is_empty()),
+        umbuchung: r.get(8)?,
     })
 }
 
@@ -253,6 +258,20 @@ fn pruefe(
             .is_some_and(|name| b.gegenpartei.to_lowercase().contains(&name.to_lowercase()));
     let erkannt = text_passt || konto_passt;
     if !suchtext.is_empty() && !erkannt {
+        return None;
+    }
+    // Eine geplante Umbuchung erfüllt nur eine Umbuchung (oder eine Buchung, die am Text bzw. am
+    // Namen des anderen Kontos erkennbar dazugehört) – nie eine fremde Zahlung mit gleichem Betrag.
+    if p.richtung == Richtung::Umbuchung && !b.umbuchung && !erkannt {
+        return None;
+    }
+    // Umgekehrt erfüllt eine Umbuchung keinen Einnahmen- oder Ausgabenposten, es sei denn, sein
+    // Erkennungstext oder seine Kategorie (z. B. „Umbuchung“ für ein Depot) nennt sie ausdrücklich.
+    if p.richtung != Richtung::Umbuchung
+        && b.umbuchung
+        && !text_passt
+        && !p.kategorie_id.is_some_and(|k| kategorien.passt(b, k))
+    {
         return None;
     }
     if suchtext.is_empty()
@@ -365,6 +384,13 @@ pub fn abgleichen(h: &Haushalt, nur: Option<&[i64]>) -> Ergebnis<usize> {
         }
         if let Some(t) = bester {
             eintragen(h, b.id, &t, false)?;
+            if !b.umbuchung
+                && posten
+                    .iter()
+                    .any(|p| p.id == t.posten_id && p.richtung == Richtung::Umbuchung)
+            {
+                als_umbuchung_markieren(h, b.id)?;
+            }
             erfuellt.merken(
                 t.posten_id,
                 t.monat,
@@ -376,6 +402,24 @@ pub fn abgleichen(h: &Haushalt, nur: Option<&[i64]>) -> Ergebnis<usize> {
         }
     }
     Ok(anzahl)
+}
+
+/// Eine Buchung erfüllt eine geplante Umbuchung, ist aber (einseitig eingelesen, ohne IBAN) noch
+/// nicht als Umbuchung erkannt: Sie bekommt die Kategorie „Umbuchung“ und zählt damit nicht als
+/// Ausgabe oder Einnahme. Von Hand Zugeordnetes und Aufgeteiltes bleibt.
+fn als_umbuchung_markieren(h: &Haushalt, umsatz_id: i64) -> Ergebnis<()> {
+    let geaendert = h.conn.execute(
+        "UPDATE umsatz SET kategorie_id = (SELECT id FROM kategorie WHERE kennung = 'umbuchung'),
+                kategorie_herkunft = 'automatik', regel_id = NULL
+         WHERE id = ?1 AND COALESCE(kategorie_herkunft, '') <> 'hand'
+           AND EXISTS(SELECT 1 FROM kategorie WHERE kennung = 'umbuchung')
+           AND NOT EXISTS(SELECT 1 FROM umsatz_teil t WHERE t.umsatz_id = ?1)",
+        params![umsatz_id],
+    )?;
+    if geaendert > 0 {
+        crate::kategorien::ohne_kategorie_melden(h)?;
+    }
+    Ok(())
 }
 
 /// Nach einer Änderung am Plan: automatische Zuordnungen verwerfen und neu bilden.
@@ -516,7 +560,7 @@ pub fn termin_buchungen(
     ))?;
     let liste = stmt
         .query_map(params![posten_id, monat.text()], |r| {
-            Ok((buchung_aus_zeile(r)?, r.get::<_, bool>(8)?))
+            Ok((buchung_aus_zeile(r)?, r.get::<_, bool>(9)?))
         })?
         .collect::<Result<_, _>>()?;
     Ok(liste)

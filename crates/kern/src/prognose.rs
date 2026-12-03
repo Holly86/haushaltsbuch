@@ -282,9 +282,15 @@ impl Grundlage {
 
         // Buchungen mit späterem Datum (vorgemerkt): stehen noch nicht im Kontostand von heute.
         let mut vorgemerkt = Vec::new();
+        // Eine schon erkannte Umbuchung (Paar oder Kategorie „Umbuchung“) bleibt auch hier eine
+        // Umbuchung: Sie steht im Rechenweg nicht unter Ausgaben oder Eingängen.
         let mut stmt = h.conn.prepare(
-            "SELECT u.konto_id, u.datum, u.betrag_cent, u.gegenpartei, u.verwendungszweck
+            "SELECT u.konto_id, u.datum, u.betrag_cent, u.gegenpartei, u.verwendungszweck,
+                    u.gegenbuchung_id IS NOT NULL OR COALESCE(kat.kennung, '') = 'umbuchung',
+                    g.konto_id
              FROM umsatz u JOIN konto k ON k.id = u.konto_id
+             LEFT JOIN kategorie kat ON kat.id = u.kategorie_id
+             LEFT JOIN umsatz g ON g.id = u.gegenbuchung_id
              WHERE k.aktiv = 1 AND u.datum > ?1 AND u.datum <= ?2 ORDER BY u.datum, u.id",
         )?;
         let spaeter = stmt.query_map(params![datum::iso(heute), datum::iso(ende)], |r| {
@@ -294,10 +300,12 @@ impl Grundlage {
                 r.get::<_, i64>(2)?,
                 r.get::<_, String>(3)?,
                 r.get::<_, String>(4)?,
+                r.get::<_, bool>(5)?,
+                r.get::<_, Option<i64>>(6)?,
             ))
         })?;
         for z in spaeter {
-            let (konto_id, tag, betrag, gegenpartei, zweck) = z?;
+            let (konto_id, tag, betrag, gegenpartei, zweck, umbuchung, gegenkonto_id) = z?;
             let Some(tag) = datum::lesen(&tag) else {
                 continue;
             };
@@ -315,8 +323,8 @@ impl Grundlage {
                 herkunft: Herkunft::Vorgemerkt,
                 posten_id: None,
                 eingang: false,
-                umbuchung: false,
-                gegenkonto_id: None,
+                umbuchung,
+                gegenkonto_id,
                 simuliert: false,
                 aus_historie: false,
             });

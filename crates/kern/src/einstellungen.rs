@@ -148,8 +148,8 @@ pub const DEFINITIONEN: &[Definition] = &[
     Definition {
         schluessel: "kategorien.umbuchung_tage",
         titel: "Umbuchung: Gegenstück bis",
-        hinweis: "Tage Abstand, in denen das Gegenstück einer Umbuchung gesucht wird.",
-        standard: "3",
+        hinweis: "Tage Abstand, in denen das Gegenstück einer Umbuchung gesucht wird. Über ein Wochenende mit Feiertag braucht eine Überweisung oft vier bis fünf Tage.",
+        standard: "5",
         geheim: false,
         art: Art::Zahl("Tage"),
     },
@@ -718,6 +718,31 @@ pub const DEFINITIONEN: &[Definition] = &[
         art: Art::Zahl("Tage"),
     },
     // ── U4 Kleinigkeiten ──
+    // ── Schritt 7 · U Umbuchungen ──
+    Definition {
+        schluessel: "plan.umbuchung_weitere_ibans",
+        titel: "Weitere eigene Konten (IBAN)",
+        hinweis: "IBANs eigener Konten, die nicht im Programm geführt sind (z. B. Depot, Bausparvertrag, Konto eines Kindes), eine je Zeile. Überweisungen dorthin gelten als Umbuchung nach draußen und zählen nicht als Ausgabe.",
+        standard: "",
+        geheim: false,
+        art: Art::Mehrzeilig,
+    },
+    Definition {
+        schluessel: "plan.umbuchung_eigene_namen",
+        titel: "Eigene Namen auf Kontoauszügen",
+        hinweis: "Namen, unter denen ihr selbst als Empfänger oder Absender auf Kontoauszügen steht (z. B. „Tom Beispiel, Lena Beispiel“). Eine Überweisung an diese Namen gilt als Umbuchung, auch wenn das Konto nicht im Programm geführt ist. Die Personen des Haushalts und Namen aus erkannten Umbuchungen kennt das Programm schon.",
+        standard: "",
+        geheim: false,
+        art: Art::Text,
+    },
+    Definition {
+        schluessel: "plan.umbuchung_vorschlagen",
+        titel: "Regelmäßige Umbuchungen vorschlagen",
+        hinweis: "Wiederkehrende Umbuchungen zwischen eigenen Konten (z. B. Haushaltsgeld, Sparrate, Kreditkartenausgleich), die noch nicht im Plan stehen, als regelmäßige Umbuchung vorschlagen – damit die Vorschau beider Konten sie kennt.",
+        standard: "ja",
+        geheim: false,
+        art: Art::JaNein,
+    },
 ];
 
 pub fn definition(schluessel: &str) -> Ergebnis<&'static Definition> {

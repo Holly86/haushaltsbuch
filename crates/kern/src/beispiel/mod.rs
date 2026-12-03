@@ -827,6 +827,45 @@ const UMSAETZE: &[Zeile] = &[
         "bar",
         G,
         "Kinder",
+    ),    // Schritt 7 · U: Lenas Sparrate aufs Tagesgeld, noch nicht im Plan. Auf dem Tagesgeld steht
+    // nur „Lena Beispiel“ als Absender, eine Kategorie bringt der Export nicht mit – das Programm
+    // erkennt das Paar über die Person und schlägt eine regelmäßige Umbuchung vor. Die Anfangssalden
+    // von Girokonto Lena und Tagesgeld gleichen die 100 € aus: Die Stände am 30.11. bleiben.
+    (
+        LENA,
+        "2026-10-15",
+        -5000,
+        "Openbank Tagesgeld",
+        "Sparrate",
+        N,
+        "",
+    ),
+    (
+        TG,
+        "2026-10-16",
+        5000,
+        "Lena Beispiel",
+        "Sparrate",
+        N,
+        "",
+    ),
+    (
+        LENA,
+        "2026-11-16",
+        -5000,
+        "Openbank Tagesgeld",
+        "Sparrate",
+        G,
+        "",
+    ),
+    (
+        TG,
+        "2026-11-17",
+        5000,
+        "Lena Beispiel",
+        "Sparrate",
+        N,
+        "",
     ),
 ];
 
@@ -868,7 +907,7 @@ fn fuellen(h: &Haushalt) -> Ergebnis<()> {
             KontoArt::Giro,
             "Lena",
             Zugang::Auszug,
-            90240,
+            100240,
         ),
         (
             "Tagesgeld",
@@ -876,7 +915,7 @@ fn fuellen(h: &Haushalt) -> Ergebnis<()> {
             KontoArt::Tagesgeld,
             "gemeinsam",
             Zugang::Auszug,
-            376500,
+            366500,
         ),
         (
             "Kreditkarte",

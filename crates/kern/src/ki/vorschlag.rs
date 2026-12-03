@@ -67,6 +67,8 @@ fn inhalt(f: &Fund, ziel: FundArt) -> String {
             FundArt::Vertrag => "Vertrag",
             FundArt::Planposten => "Planposten",
             FundArt::Besitz => "Gegenstand",
+            // Umbuchungen fragen die KI nie (Schritt 7 · U): nur der Vollständigkeit halber.
+            FundArt::Umbuchung => "Umbuchung",
         }
     )
 }
