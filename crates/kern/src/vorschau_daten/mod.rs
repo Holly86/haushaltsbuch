@@ -56,7 +56,6 @@ pub fn alle(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>> {
         notfall::eintraege(h, heute)?,       // T5
         ordner::eintraege(h, heute)?,        // U3
         speicherort::eintraege(h, heute)?,   // R2
-
         vorschlaege::eintraege(h, heute)?,   // R3
     ] {
         for (schluessel, wert) in teil {

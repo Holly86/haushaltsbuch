@@ -304,7 +304,6 @@ pub fn starten() {
             befehle::speicherort::speicherort_aendern,
             befehle::speicherort::speicherort_alte_datei,
             befehle::speicherort::haushaltsdatei_waehlen,
-
             // ── R3 Vorschläge aus Buchungen ──
             befehle::vorschlaege::vorschlaege_ansicht,
             befehle::vorschlaege::vorschlag_vorlage,
