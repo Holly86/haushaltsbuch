@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Hilfe } from '../teile/Hilfe';
+import { Bankzeichen } from '../teile/Bankzeichen';
 import { SortKopf, useSortierung } from '../teile/Sortieren';
 import type { Kennzahl } from '../vertrag';
 import type { BuchungenAnsicht, BuchungZeile } from '../vertrag/buchungen';
@@ -105,6 +106,7 @@ export function Buchungsliste({ ansicht, gewaehlt, onWahl, onRechenweg, onSeite,
                 {z.kategorie.text}
               </span>
               <span className="bu-konto-zelle">
+                <Bankzeichen konto={z.konto} groesse="klein" />
                 <span className="bu-konto">{z.konto}</span>
                 <span className="tabellenzeile__unter">{z.stufe}</span>
               </span>

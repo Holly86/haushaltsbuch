@@ -5,6 +5,7 @@ import { useCallback } from 'react';
 import { useAnsicht } from '../ansicht';
 import { Umrechnung } from '../kurse/Umrechnung';
 import '../kurse/kurse.css';
+import { Bankzeichen } from '../teile/Bankzeichen';
 import { Hilfe } from '../teile/Hilfe';
 import { neuOeffnen } from '../teile/NeuDialog';
 import { Rechenweg } from '../teile/Rechenweg';
@@ -50,7 +51,8 @@ export function Konten({ gewaehlt, onWahl }: Eigenschaften) {
 
   return (
     <>
-      {fehler && (
+      {/* Ohne Daten zeigt der Seitenbereich den Fehler mit „Erneut laden“ (teile/Laden.tsx). */}
+      {fehler && daten && (
         <div className="hinweis hinweis--fehler" role="alert">
           {fehler}
         </div>
@@ -103,10 +105,13 @@ export function Konten({ gewaehlt, onWahl }: Eigenschaften) {
                 aria-expanded={zeile.id === gewaehlt}
                 onClick={() => onWahl(zeile.id)}
               >
-                <span>
-                  <span className="tabellenzeile__name">{zeile.name}</span>
-                  <span className="tabellenzeile__unter">
-                    {zeile.bank} · {zeile.art}
+                <span className="mit-bankzeichen">
+                  <Bankzeichen konto={zeile.id} />
+                  <span>
+                    <span className="tabellenzeile__name">{zeile.name}</span>
+                    <span className="tabellenzeile__unter konten-tabelle__unter" data-konto-nummer>
+                      {[zeile.bank, zeile.nummer || zeile.art].filter(Boolean).join(' · ')}
+                    </span>
                   </span>
                 </span>
                 <span className="tabellenzeile__zugang">{zeile.zugang}</span>
@@ -144,14 +149,21 @@ export function Konten({ gewaehlt, onWahl }: Eigenschaften) {
       )}
 
       {konto && (
-        <Seitenpanel titel={konto.name} untertitel={`${konto.bank} · ${konto.art}`} onSchliessen={schliessen}>
+        <Seitenpanel
+          titel={konto.name}
+          untertitel={[konto.bank, konto.art, konto.nummer].filter(Boolean).join(' · ')}
+          onSchliessen={schliessen}
+        >
           <div className="seitenpanel__gross konto-dialog__kopf">
-            <span>
-              <span className="kennzahl__titel">Stand</span>
-              <span className="kennzahl__wert zahl" data-kennzahl={konto.stand_schluessel}>
-                {konto.stand.text}
+            <div className="mit-bankzeichen">
+              <Bankzeichen konto={konto.id} groesse="gross" />
+              <span className="konto-dialog__stand">
+                <span className="kennzahl__titel">Stand</span>
+                <span className="kennzahl__wert zahl" data-kennzahl={konto.stand_schluessel}>
+                  {konto.stand.text}
+                </span>
               </span>
-            </span>
+            </div>
             <span className="konto-dialog__angaben">
               <span>
                 <span className="kennzahl__titel">Zugang</span>

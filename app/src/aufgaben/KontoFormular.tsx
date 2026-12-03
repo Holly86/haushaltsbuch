@@ -4,10 +4,16 @@
 // Schritt 6 (R1): Enter in einem Feld schickt das Formular nicht ab (man tippt z. B. gerade ein Datum);
 // angelegt wird nur mit dem Knopf (oder Strg + Enter). Ein Fehler wird ins Bild geholt. Mit `rahmen`
 // stellt der Aufrufer Felder und Knöpfe selbst in einen Dialog (Knöpfe in dessen Fußleiste).
+//
+// Schritt 7 · B: Bei Art „Kreditkarte“ steht statt der IBAN die Kartennummer im Formular (der Kern
+// prüft und speichert sie nur maskiert). Ein eigenes Bild je Konto wird hier gewählt, auf 96 px
+// verkleinert und mit „Konto anlegen“/„Änderungen speichern“ gespeichert.
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { aufrufen, fehlertext } from '../api';
 import { datenGeaendert } from '../ansicht';
+import { Bankzeichen } from '../teile/Bankzeichen';
 import { DatumFeld } from '../teile/DatumFeld';
+import { Hilfe } from '../teile/Hilfe';
 import type { KontenVerwaltung, KontoEingabe } from '../vertrag/aufgaben';
 import './aufgaben.css';
 import { Rueckfrage } from './Rueckfrage';
@@ -33,6 +39,47 @@ interface Eigenschaften {
   onZurueck: () => void;
   /** Ohne Angabe stehen die Knöpfe unter den Feldern (im Dialog „+ Neu“ als Fußleiste angeheftet). */
   rahmen?: (teile: Teile) => ReactNode;
+}
+
+/** Kantenlänge, auf die ein eigenes Bild verkleinert wird. */
+const BILD_PX = 96;
+
+/** Verkleinert ein Bild auf 96 × 96 px (Mitte, quadratisch) und liefert es als PNG-`data:`-Adresse. */
+function bildVerkleinern(datei: File): Promise<string> {
+  return new Promise((fertig, fehler) => {
+    const adresse = URL.createObjectURL(datei);
+    const bild = new Image();
+    bild.onload = () => {
+      URL.revokeObjectURL(adresse);
+      const seite = Math.min(bild.naturalWidth, bild.naturalHeight);
+      const leinwand = document.createElement('canvas');
+      leinwand.width = BILD_PX;
+      leinwand.height = BILD_PX;
+      const zeichnen = leinwand.getContext('2d');
+      if (!zeichnen || seite === 0) {
+        fehler(new Error('leer'));
+        return;
+      }
+      zeichnen.imageSmoothingQuality = 'high';
+      zeichnen.drawImage(
+        bild,
+        (bild.naturalWidth - seite) / 2,
+        (bild.naturalHeight - seite) / 2,
+        seite,
+        seite,
+        0,
+        0,
+        BILD_PX,
+        BILD_PX,
+      );
+      fertig(leinwand.toDataURL('image/png'));
+    };
+    bild.onerror = () => {
+      URL.revokeObjectURL(adresse);
+      fehler(new Error('kein Bild'));
+    };
+    bild.src = adresse;
+  });
 }
 
 export function KontoFormular({
@@ -61,6 +108,16 @@ export function KontoFormular({
     setWerte((bisher) => ({ ...bisher, [feld]: wert }));
 
   const zugang = verwaltung.zugaenge.find((z) => z.wert === werte.zugang) ?? null;
+  const kreditkarte = werte.art === 'kreditkarte';
+  const bildWahl = useRef<HTMLInputElement>(null);
+
+  const bildGewaehlt = (datei: File | undefined) => {
+    if (!datei) return;
+    setFehler(null);
+    bildVerkleinern(datei)
+      .then((adresse) => setze('bild', adresse))
+      .catch(() => setFehler('Dieses Bild ließ sich nicht öffnen. Bitte ein PNG-, JPEG- oder WebP-Bild wählen.'));
+  };
 
   const speichern = (bestaetigt: boolean) => {
     if (beschaeftigt) return;
@@ -133,8 +190,33 @@ export function KontoFormular({
         {feld('name', 'Name', { placeholder: 'z. B. Girokonto Tom' })}
         {feld('bank', 'Bank', { placeholder: 'z. B. Sparkasse' })}
       </div>
+      <div className="formular__reihe">
+        {auswahl('art', 'Art', verwaltung.arten)}
+        {auswahl('besitzer', 'Besitzer', verwaltung.besitzer)}
+        {auswahl('waehrung', 'Währung', verwaltung.waehrungen)}
+      </div>
+      {kreditkarte && (
+        <label className="feld" htmlFor={`${k}-kartennummer`}>
+          Kartennummer
+          <input
+            id={`${k}-kartennummer`}
+            className="eingabe"
+            autoComplete="off"
+            spellCheck={false}
+            inputMode="numeric"
+            placeholder="z. B. 5100 00XX XXXX 4711 wie auf der Abrechnung"
+            value={werte.kartennummer}
+            onChange={(e) => setze('kartennummer', e.target.value)}
+            data-feld="kartennummer"
+          />
+          <span className="feld__hilfe">
+            Gespeichert werden nur die ersten sechs und die letzten vier Ziffern. Über die Endziffern findet der Eingang
+            Abrechnungen und Exporte dieser Karte.
+          </span>
+        </label>
+      )}
       <label className="feld" htmlFor={`${k}-iban`}>
-        IBAN
+        {kreditkarte ? 'IBAN (nur, wenn die Karte ein eigenes Konto hat)' : 'IBAN'}
         <input
           id={`${k}-iban`}
           className="eingabe"
@@ -143,14 +225,12 @@ export function KontoFormular({
           placeholder="leer lassen, wenn es keine gibt"
           value={werte.iban}
           onChange={(e) => setze('iban', e.target.value)}
+          data-feld="iban"
         />
-        <span className="feld__hilfe">Über die IBAN findet der Eingang Kontoauszüge und Exporte zu diesem Konto.</span>
+        {!kreditkarte && (
+          <span className="feld__hilfe">Über die IBAN findet der Eingang Kontoauszüge und Exporte zu diesem Konto.</span>
+        )}
       </label>
-      <div className="formular__reihe">
-        {auswahl('art', 'Art', verwaltung.arten)}
-        {auswahl('besitzer', 'Besitzer', verwaltung.besitzer)}
-        {auswahl('waehrung', 'Währung', verwaltung.waehrungen)}
-      </div>
       <label className="feld" htmlFor={`${k}-zugang`}>
         Zugang
         <select
@@ -199,6 +279,40 @@ export function KontoFormular({
       <span className="feld__hilfe">
         Anfangssaldo = Kontostand am Ende des Anfangsdatums laut Bank. Alle späteren Stände bauen darauf auf.
       </span>
+      <div className="feld konto-bild" data-konto-bild>
+        <span className="konto-bild__titel">
+          Bild{' '}
+          <Hilfe titel="Bild des Kontos">
+            Ohne eigenes Bild zeigt das Programm das Kürzel der Bank im farbigen Kreis. Echte Logos von Banken liefert es
+            nicht mit (Marken- und Urheberrecht). Ein eigenes Bild wird auf 96 × 96 Pixel verkleinert und liegt
+            verschlüsselt in der Haushaltsdatei.
+          </Hilfe>
+        </span>
+        <span className="konto-bild__reihe">
+          <Bankzeichen konto={id ?? -1} groesse="gross" bild={werte.bild || null} platzhalter />
+          <input
+            ref={bildWahl}
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            className="nur-vorlesen"
+            tabIndex={-1}
+            aria-hidden="true"
+            onChange={(e) => {
+              bildGewaehlt(e.target.files?.[0]);
+              e.target.value = '';
+            }}
+            data-bild-datei
+          />
+          <button type="button" className="knopf knopf--klein" onClick={() => bildWahl.current?.click()}>
+            {werte.bild ? 'Anderes Bild …' : 'Eigenes Bild wählen …'}
+          </button>
+          {werte.bild && (
+            <button type="button" className="knopf knopf--klein" onClick={() => setze('bild', '')} data-bild-entfernen>
+              Bild entfernen
+            </button>
+          )}
+        </span>
+      </div>
       <label className="haken">
         <input
           type="checkbox"

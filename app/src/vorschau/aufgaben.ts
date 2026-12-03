@@ -5,6 +5,7 @@
 
 import type {
   AufgabenBefehle,
+  BankzeichenAnsicht,
   KontenVerwaltung,
   KontoEingabe,
   KontoEintrag,
@@ -17,6 +18,8 @@ interface Speicher {
   aufgaben: ZuErledigenAnsicht;
   neu: NeuAnsicht;
   konten: KontenVerwaltung;
+  /** Schritt 7 · B */
+  bankzeichen: BankzeichenAnsicht;
   naechsteId: number;
 }
 
@@ -31,6 +34,7 @@ async function holen(aendern = false): Promise<Speicher> {
       aufgaben: kopie<ZuErledigenAnsicht>(daten['zu_erledigen']),
       neu: kopie<NeuAnsicht>(daten['neu']),
       konten,
+      bankzeichen: kopie<BankzeichenAnsicht>(daten['bankzeichen'] ?? { konten: [] }),
       naechsteId: Math.max(0, ...konten.konten.map((k) => k.id)) + 1,
     };
   }
@@ -62,7 +66,13 @@ function eintragAus(k: KontenVerwaltung, alt: KontoEintrag | null, id: number, e
     id,
     name: e.name.trim(),
     bank: e.bank.trim(),
-    iban: e.iban.trim().toUpperCase(),
+    iban: e.art === 'kreditkarte' ? '' : e.iban.trim().toUpperCase(),
+    // Vorschau: Prüfen und Maskieren kann nur der Kern – hier bleibt die Eingabe stehen.
+    kartennummer: e.art === 'kreditkarte' ? e.kartennummer.trim() : '',
+    nummer:
+      e.art === 'kreditkarte' && e.kartennummer.trim() !== ''
+        ? `Karte ${e.kartennummer.trim()}`
+        : e.iban.trim().toUpperCase(),
     art_text: k.arten.find((a) => a.wert === e.art)?.text ?? e.art,
     besitzer_text: e.besitzer,
     zugang_text: k.zugaenge.find((z) => z.wert === e.zugang)?.text.replace(' (Abruf folgt)', '') ?? e.zugang,
@@ -78,6 +88,25 @@ function eintragAus(k: KontenVerwaltung, alt: KontoEintrag | null, id: number, e
     nach_unten: false,
     eingabe: { ...e, name: e.name.trim() },
   };
+}
+
+/** Schritt 7 · B: Bild und Name im Bankzeichen nachziehen (Kürzel eines neuen Kontos rechnet nur der Kern). */
+function bankzeichenNachziehen(s: Speicher, id: number, e: KontoEingabe): void {
+  const z = s.bankzeichen.konten.find((x) => x.konto_id === id);
+  if (z) {
+    z.konto = e.name.trim();
+    z.bild = e.bild || null;
+    return;
+  }
+  const grundlage = e.bank.trim() || e.name.trim();
+  s.bankzeichen.konten.push({
+    konto_id: id,
+    konto: e.name.trim(),
+    kuerzel: grundlage.slice(0, 2).toUpperCase() || '?',
+    farbe: id % 8,
+    titel: grundlage,
+    bild: e.bild || null,
+  });
 }
 
 function kontoFinden(s: Speicher, id: number): KontoEintrag {
@@ -146,6 +175,7 @@ export const antworten: TeilAntworten<AufgabenBefehle> = {
     if (id === null) {
       const neu = eintragAus(s.konten, null, s.naechsteId++, konto);
       s.konten.konten.push(neu);
+      bankzeichenNachziehen(s, neu.id, konto);
       s.neu.konten.push({ id: neu.id, text: neu.bank ? `${neu.name} · ${neu.bank}` : neu.name, bargeld: konto.art === 'bargeld' });
       reihenfolge(s.konten);
       return { gespeichert: true, id: neu.id, rueckfrage: null, text: `Konto „${name}“ angelegt.` };
@@ -160,6 +190,7 @@ export const antworten: TeilAntworten<AufgabenBefehle> = {
       };
     }
     Object.assign(alt, eintragAus(s.konten, alt, id, konto));
+    bankzeichenNachziehen(s, id, konto);
     reihenfolge(s.konten);
     return { gespeichert: true, id, rueckfrage: null, text: `Konto „${name}“ geändert.` };
   },
@@ -197,6 +228,10 @@ export const antworten: TeilAntworten<AufgabenBefehle> = {
     s.neu.konten = s.neu.konten.filter((x) => x.id !== id);
     reihenfolge(s.konten);
     return `Konto „${k.name}“ gelöscht.`;
+  },
+
+  async bankzeichen_ansicht() {
+    return structuredClone((await holen()).bankzeichen);
   },
 
   async konto_verschieben({ id, richtung }) {

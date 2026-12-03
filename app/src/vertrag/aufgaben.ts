@@ -121,6 +121,10 @@ export interface KontoEingabe {
   name: string;
   bank: string;
   iban: string;
+  /** Schritt 7 · B: nur bei Art Kreditkarte; der Kern speichert nur die maskierte Form. */
+  kartennummer: string;
+  /** Schritt 7 · B: eigenes Bild als `data:`-Adresse (leer = Bankzeichen). */
+  bild: string;
   art: string;
   besitzer: string;
   waehrung: string;
@@ -137,6 +141,10 @@ export interface KontoEintrag {
   name: string;
   bank: string;
   iban: string;
+  /** Maskiert, z. B. „5100 00•• •••• 4711“, oder leer. */
+  kartennummer: string;
+  /** Unter dem Namen: „Karte 5100 00•• •••• 4711“ bei Kreditkarten, sonst die IBAN. */
+  nummer: string;
   art_text: string;
   besitzer_text: string;
   zugang_text: string;
@@ -173,6 +181,25 @@ export interface Speicherergebnis {
   text: string;
 }
 
+/** Schritt 7 · B: Bankzeichen eines Kontos (Kürzel im farbigen Kreis) oder sein eigenes Bild. */
+export interface Bankzeichen {
+  konto_id: number;
+  /** Name des Kontos (eindeutig im Haushalt). */
+  konto: string;
+  /** „S“, „VR“, „DKB“ … */
+  kuerzel: string;
+  /** Nummer in der eigenen Palette (`--bankzeichen-0` …). */
+  farbe: number;
+  /** Für den Tooltip, z. B. „Sparkasse“. */
+  titel: string;
+  /** Eigenes Bild als `data:`-Adresse. */
+  bild: string | null;
+}
+
+export interface BankzeichenAnsicht {
+  konten: Bankzeichen[];
+}
+
 export interface AufgabenBefehle {
   /** Aktualisiert die selbst erzeugten Aufgaben und liefert die Liste „Zu erledigen“. */
   zu_erledigen_ansicht: { args: undefined; antwort: ZuErledigenAnsicht };
@@ -191,4 +218,6 @@ export interface AufgabenBefehle {
   konto_wieder_oeffnen: { args: { id: number }; antwort: string };
   konto_loeschen: { args: { id: number }; antwort: string };
   konto_verschieben: { args: { id: number; richtung: 'oben' | 'unten' }; antwort: KontenVerwaltung };
+  /** Schritt 7 · B: Bankzeichen und Bilder aller Konten (auch aufgelöster). */
+  bankzeichen_ansicht: { args: undefined; antwort: BankzeichenAnsicht };
 }
