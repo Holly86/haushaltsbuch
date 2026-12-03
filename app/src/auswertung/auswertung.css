@@ -1,0 +1,901 @@
+/* Schritt 7 · A: Auswertungen und Kacheln auf dem Start.
+   Farben der Diagramme: sieben Töne in fester Reihenfolge (geprüft auf Farbsehschwäche, hell und
+   dunkel je eigene Stufe), grau für „Übrige“ und „ohne Kategorie“. Rot bleibt „Achtung“ vorbehalten. */
+
+:root {
+  --aw-farbe-0: light-dark(#257de0, #338ced);
+  --aw-farbe-1: light-dark(#f47230, #e76624);
+  --aw-farbe-2: light-dark(#00b894, #00a888);
+  --aw-farbe-3: light-dark(#f2a600, #d28e05);
+  --aw-farbe-4: light-dark(#ee7fac, #e24d8b);
+  --aw-farbe-5: light-dark(#008a17, #0aac23);
+  --aw-farbe-6: light-dark(#6a4ce2, #9887ef);
+  --aw-farbe-7: light-dark(#257de0, #338ced);
+  --aw-farbe-8: light-dark(#a7abb3, #6b717c);
+  --aw-einnahme: light-dark(#008a17, #0aac23);
+  --aw-ausgabe: light-dark(#257de0, #338ced);
+  --aw-neutral: light-dark(#6a4ce2, #9887ef);
+}
+
+/* ---------- Seite ---------- */
+
+.aw {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.aw-kopftext {
+  font-size: 12px;
+  color: var(--text-leise);
+  margin-right: 6px;
+}
+
+.aw-kopfwahl {
+  max-width: 180px;
+}
+
+.aw-kopfwahl--schmal {
+  max-width: 130px;
+}
+
+/* Die Beschriftungen in der Kopfleiste nur, wenn Platz ist (die Felder tragen ihren Namen auch als aria-label). */
+@media (max-width: 1599px) {
+  .aw-kopftext {
+    display: none;
+  }
+}
+
+.aw-nav {
+  position: sticky;
+  top: calc(var(--kopfleiste-hoehe) + 16px);
+  background: var(--flaeche-karte);
+  border: 1px solid var(--rand);
+  border-radius: var(--radius-karte);
+  padding: 10px 8px;
+}
+
+.aw-nav__titel {
+  margin: 6px 8px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-leise);
+}
+
+.aw-nav__liste {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+}
+
+.aw-nav__knopf {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-mittel);
+  font: 500 13px var(--schrift);
+  text-align: left;
+  cursor: pointer;
+}
+
+.aw-nav__knopf:hover {
+  background: var(--flaeche-zeile-drueber);
+}
+
+.aw-nav__knopf[aria-pressed='true'] {
+  background: var(--flaeche-gewaehlt);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--fokus);
+}
+
+.aw-nav__gespeichert {
+  display: flex;
+  align-items: center;
+}
+
+.aw-nav__marke {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-leise);
+}
+
+.aw-nav__weg,
+.aw-chip__weg {
+  flex: none;
+  border: 0;
+  background: none;
+  color: var(--text-leise);
+  font-size: 16px;
+  line-height: 1;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.aw-nav__weg:hover,
+.aw-chip__weg:hover {
+  background: var(--flaeche-leise);
+  color: var(--text);
+}
+
+.aw-haupt {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* ---------- Frage ---------- */
+
+.aw-fragekarte {
+  padding: 16px 18px;
+}
+
+.aw-frage__titel {
+  display: block;
+  font-weight: 600;
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+
+.aw-frage__zeile {
+  display: flex;
+  gap: 8px;
+}
+
+.aw-frage__eingabe {
+  flex: 1;
+  min-width: 0;
+}
+
+.aw-frage__hinweis {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--text-leise);
+}
+
+.aw-frage__hinweis--aus {
+  color: var(--text-mittel);
+}
+
+.aw-frage__beispiele {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.aw-frage__beispiel {
+  font-weight: 500;
+}
+
+.aw-antwort {
+  margin-top: 12px;
+}
+
+.aw-antwort p {
+  margin: 0;
+}
+
+.aw-antwort__verworfen {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 12px;
+}
+
+/* ---------- Karte mit Diagramm ---------- */
+
+.aw-karte {
+  padding: 16px 18px;
+  min-width: 0;
+}
+
+.aw-karte__kopf {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.aw-karte__unter {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--text-leise);
+}
+
+.aw-karte__aktionen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.aw-karte__fuss {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.aw-umschalter {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--flaeche-leise);
+  border: 1px solid var(--rand);
+}
+
+.aw-umschalter__knopf {
+  font: 500 12px var(--schrift);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  padding: 5px 10px;
+  color: var(--text-leise);
+  cursor: pointer;
+}
+
+.aw-umschalter__knopf[aria-pressed='true'] {
+  font-weight: 600;
+  color: var(--text);
+  background: var(--flaeche-karte);
+  box-shadow: 0 1px 2px light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.4));
+}
+
+.aw-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 4px;
+}
+
+.aw-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+  padding: 0 4px 0 10px;
+  border: 1px solid var(--rand-feld);
+  border-radius: 999px;
+  background: var(--flaeche-feld);
+  font-size: 12px;
+}
+
+.aw-chip--fest {
+  padding-right: 2px;
+  font-weight: 500;
+}
+
+.aw-chip__name {
+  color: var(--text-leise);
+}
+
+.aw-chip__wahl.auswahl {
+  border: 0;
+  background-color: transparent;
+  min-height: 26px;
+  padding: 2px 22px 2px 2px;
+  font-size: 12px;
+  font-weight: 600;
+  max-width: 220px;
+}
+
+.aw-hinweise {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.aw-hinweise .hinweis {
+  margin: 0;
+  font-size: 13px;
+}
+
+.aw-hinweise .hinweis--info {
+  padding-top: 6px;
+  padding-bottom: 6px;
+  font-size: 12px;
+}
+
+.aw-kennzahlen {
+  margin: 12px 0 4px;
+}
+
+.aw-diagramm {
+  margin-top: 12px;
+  min-width: 0;
+}
+
+.aw-alt {
+  opacity: 0.55;
+  transition: opacity 0.2s;
+}
+
+.aw-laedt {
+  margin: 24px 0;
+}
+
+.aw-werte {
+  margin-top: 12px;
+  border-top: 1px solid var(--rand-innen);
+  padding-top: 8px;
+}
+
+.aw-werte summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-mittel);
+  padding: 4px 0;
+}
+
+/* ---------- Achsen (Säulen, Linie) ---------- */
+
+.aw-achsen {
+  position: relative;
+  width: 100%;
+}
+
+.aw-achsen svg {
+  display: block;
+  overflow: visible;
+}
+
+.aw-gitter {
+  stroke: var(--rand-innen);
+  stroke-width: 1;
+}
+
+.aw-null {
+  stroke: var(--text-leise);
+  stroke-width: 1;
+}
+
+.aw-achsentext {
+  fill: var(--text-leise);
+  font: 11px var(--schrift);
+  font-variant-numeric: tabular-nums;
+}
+
+.aw-treffer {
+  fill: transparent;
+}
+
+.aw-schraffur {
+  stroke: light-dark(rgba(255, 255, 255, 0.75), rgba(0, 0, 0, 0.55));
+  stroke-width: 2.5;
+}
+
+.aw-marke {
+  cursor: pointer;
+  outline: none;
+}
+
+.aw-marke:hover .aw-saeule,
+.aw-marke:focus-visible .aw-saeule,
+.aw-marke:hover .aw-segment,
+.aw-marke:focus-visible .aw-segment {
+  filter: brightness(1.12);
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+.aw-marke:focus-visible .aw-treffer {
+  stroke: var(--fokus);
+  stroke-width: 2;
+  stroke-dasharray: 3 2;
+}
+
+.aw-marke:hover .aw-punkt,
+.aw-marke:focus-visible .aw-punkt {
+  r: 6.5;
+}
+
+.aw-saeule,
+.aw-segment {
+  stroke: var(--flaeche-karte);
+  stroke-width: 1;
+}
+
+.aw-zeiger {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 10px));
+  pointer-events: none;
+  background: var(--dialog-kopf);
+  color: #fff;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: nowrap;
+  box-shadow: var(--schatten-panel);
+  z-index: 2;
+}
+
+.aw-zeiger__titel {
+  font-weight: 600;
+}
+
+.aw-legende {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0 0 8px;
+  padding: 0;
+  font-size: 12px;
+  color: var(--text-mittel);
+}
+
+.aw-legende li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---------- Ring und Liste ---------- */
+
+.aw-ring {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+  align-items: flex-start;
+}
+
+.aw-ring__bild {
+  position: relative;
+  flex: none;
+}
+
+.aw-ring__bild svg {
+  display: block;
+  overflow: visible;
+}
+
+.aw-ring__mitte {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  text-align: center;
+}
+
+.aw-ring__summe {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.aw-ring--kompakt .aw-ring__summe {
+  font-size: 13px;
+}
+
+.aw-ring__titel {
+  font-size: 11px;
+  color: var(--text-leise);
+}
+
+.aw-ring > .aw-liste {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+
+.aw-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.aw-liste__zeile {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--rand-innen);
+}
+
+.aw-liste__zeile > .aw-liste__wert + .aw-liste__wert {
+  border-left: 1px solid var(--rand-innen);
+}
+
+.aw-liste__auf {
+  flex: none;
+  width: 24px;
+  border: 0;
+  background: none;
+  color: var(--text-leise);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.aw-liste__auf--leer {
+  cursor: default;
+}
+
+.aw-liste__wert {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 4px 8px 4px 2px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 13px var(--schrift);
+  text-align: left;
+  cursor: pointer;
+}
+
+.aw-liste__wert:hover {
+  background: var(--flaeche-zeile-drueber);
+}
+
+.aw-liste__farbe {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.aw-liste__farbe--unter {
+  width: 6px;
+  height: 6px;
+  margin: 0 2px;
+  opacity: 0.7;
+}
+
+.aw-liste__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aw-liste__reihe {
+  color: var(--text-leise);
+}
+
+.aw-liste__anteil {
+  flex: none;
+  width: 64px;
+  text-align: right;
+  color: var(--text-leise);
+  font-size: 12px;
+}
+
+.aw-liste__betrag {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 96px;
+  justify-content: flex-end;
+  font-weight: 600;
+}
+
+.aw-liste__pille {
+  font-size: 10px;
+  padding: 1px 6px;
+}
+
+.aw-liste__unter {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 24px;
+  background: var(--flaeche-leise);
+}
+
+.aw-liste__unter .aw-liste__wert {
+  width: 100%;
+  border-bottom: 1px solid var(--rand-innen);
+  font-size: 12px;
+}
+
+/* Balken in der Liste (ohne Zeitachse) */
+.aw-liste--balken .aw-liste__name {
+  flex: 0 1 34%;
+}
+
+.aw-liste__strecke {
+  position: relative;
+  flex: 1 1 30%;
+  height: 12px;
+  min-width: 40px;
+}
+
+.aw-liste__balken {
+  position: absolute;
+  top: 0;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.aw-liste__balken--vorlaeufig {
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent 0 3px,
+    light-dark(rgba(255, 255, 255, 0.7), rgba(0, 0, 0, 0.5)) 3px 5px
+  ) !important;
+  background-blend-mode: normal;
+}
+
+.aw-liste__null {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 1px;
+  background: var(--text-leise);
+}
+
+/* ---------- Tabelle ---------- */
+
+.aw-tabelle {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.aw-tabelle th,
+.aw-tabelle td {
+  padding: 0 10px;
+  height: 38px;
+  border-bottom: 1px solid var(--rand-innen);
+  text-align: left;
+}
+
+.aw-tabelle thead th {
+  height: 34px;
+  background: var(--flaeche-tabellenkopf);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-mittel);
+}
+
+.aw-tabelle .rechts {
+  text-align: right;
+}
+
+.aw-tabelle tbody th {
+  font-weight: 500;
+}
+
+.aw-tabelle tfoot th,
+.aw-tabelle tfoot td {
+  font-weight: 700;
+  border-bottom: 0;
+}
+
+.aw-tabelle__wert,
+.aw-tabelle__auf {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 6px;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.aw-tabelle__wert:hover,
+.aw-tabelle__auf:hover {
+  background: var(--flaeche-zeile-drueber);
+}
+
+.aw-tabelle__unter th {
+  padding-left: 34px;
+  font-weight: 400;
+  color: var(--text-mittel);
+}
+
+.aw-buchungen__zeile {
+  cursor: pointer;
+}
+
+.aw-buchungen__zeile:hover,
+.aw-buchungen__zeile:focus-visible {
+  background: var(--flaeche-zeile-drueber);
+}
+
+.aw-buchungen__zweck {
+  display: block;
+  font-size: 12px;
+  color: var(--text-leise);
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aw-wert {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 20px 20px;
+}
+
+.aw-wert .hinweis {
+  margin: 0;
+}
+
+.aw-wert .abschnitt-titel {
+  margin: 4px 0 8px;
+}
+
+.aw-wert__kennzahl {
+  grid-template-columns: minmax(230px, 340px);
+}
+
+/* ---------- Kacheln auf dem Start ---------- */
+
+.aw-kachel {
+  padding: 14px 16px;
+  min-width: 0;
+}
+
+.aw-kachel__kopf {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.aw-kachel__titel {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.aw-kachel__summe {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 4px 0 6px;
+}
+
+.aw-kachel__summe .zahl {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.aw-kachel__unter {
+  font-size: 12px;
+  color: var(--text-leise);
+}
+
+.aw-kachel .aw-liste__wert {
+  min-height: 30px;
+}
+
+.start__anpassen {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.sa-gruppe {
+  margin: 0 0 14px;
+}
+
+.sa-gruppe h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-mittel);
+}
+
+.sa-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--rand);
+  border-radius: 8px;
+}
+
+.sa-zeile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--rand-innen);
+}
+
+.sa-zeile:last-child {
+  border-bottom: 0;
+}
+
+.sa-zeile label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.sa-zeile .auswahl {
+  min-height: 30px;
+  font-size: 12px;
+}
+
+/* ---------- Schmales Fenster ---------- */
+
+/* Konto und Person: breit in der Kopfleiste, schmal als Chips über dem Diagramm. */
+.aw-nur-schmal {
+  display: none;
+}
+
+@media (max-width: 1499px) {
+  .aw-kopf-breit {
+    display: none !important;
+  }
+
+  .aw-nur-schmal {
+    display: inline-flex;
+  }
+
+  .aw-kopfwahl {
+    max-width: 160px;
+  }
+}
+
+@media (max-width: 1180px) {
+  .aw {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .aw-nav {
+    position: static;
+  }
+
+  .aw-nav__liste {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .aw-nav__knopf {
+    width: auto;
+    border: 1px solid var(--rand);
+  }
+
+  .aw-nav__marke {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .aw-frage__zeile {
+    flex-direction: column;
+  }
+
+  .aw-liste--balken .aw-liste__strecke {
+    display: none;
+  }
+}
+
+/* Start modular: mehrere Kacheln in der schmalen Spalte untereinander. */
+.start__seite {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}

@@ -57,6 +57,7 @@ pub mod ordner; // U3
 // Schritt 6 (docs/PLAN-SCHRITT-6.md)
 pub mod speicherort; // R2
 
+pub mod auswertung; // Schritt 7 · A: Auswertungen und Dashboard
 pub mod hintergrund;
 pub mod vorschlaege; // R3 // Schritt 7: lange Arbeiten in Schritten, mit Fortschritt
 

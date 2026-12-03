@@ -11,6 +11,7 @@
 pub mod aktionen;
 pub mod anbindung;
 pub mod antwort; // Schritt 7 · K: Antworten robust lesen
+pub mod auswerten; // Schritt 7 · A: Frage → Abfrage der Auswertungen
 pub mod belege;
 pub mod betrieb;
 pub mod dokumentart;

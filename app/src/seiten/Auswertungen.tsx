@@ -1,0 +1,493 @@
+// Überblick › Auswertungen (Schritt 7 · A): links fertige und gespeicherte Ansichten, rechts die
+// Frage „Was möchtest du wissen?“, die Abfrage als Filter-Chips, das Diagramm und die Werte.
+// Zeitraum, Konto und Person stehen in der Kopfleiste. Jede Zahl kommt fertig aus dem Kern; ein
+// Klick auf einen Wert zeigt die Buchungen dahinter (oder beim Kontostand den Rechenweg).
+import { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import '../auswertung/auswertung.css';
+import { aufrufen, fehlertext } from '../api';
+import { datenGeaendert, useAnsicht } from '../ansicht';
+import { Diagramm } from '../auswertung/Diagramm';
+import { Filter } from '../auswertung/Filter';
+import { Frage } from '../auswertung/Frage';
+import type { WertZiel } from '../auswertung/gemeinsam';
+import { WertDialog } from '../auswertung/WertDialog';
+import { idAusAdresse, springen } from '../springen';
+import { Dialog } from '../teile/Dialog';
+import { Hilfe } from '../teile/Hilfe';
+import { ImKopf, kontextLesen, kontextSetzen } from '../teile/ImKopf';
+import { Kennzahl } from '../teile/Kennzahl';
+import { melden } from '../teile/Meldungen';
+import { Rechenweg } from '../teile/Rechenweg';
+import { Seitenpanel } from '../teile/Seitenpanel';
+import type { Kennzahl as KennzahlTyp } from '../vertrag';
+import type { Abfrage, AuswertungErgebnis, AuswertungSeite, Darstellung, FrageAntwort, GespeicherteAuswertung } from '../vertrag/auswertung';
+
+// Was zuletzt gewählt war – nur für diese Sitzung (wie die übrigen Werte der Kopfleiste).
+let gemerkt: { auswahl: string; abfrage: Abfrage } | null = null;
+let kopfZeitraum: string | null = null;
+let kopfKonto: number | null = null;
+
+function mitKopf(a: Abfrage): Abfrage {
+  return {
+    ...a,
+    zeitraum: kopfZeitraum ?? a.zeitraum,
+    konto: kopfKonto,
+    person: kontextLesen('person') ?? '',
+  };
+}
+
+function kopfAus(a: Abfrage) {
+  kopfZeitraum = a.zeitraum;
+  kopfKonto = a.konto;
+  kontextSetzen('person', a.person || null);
+}
+
+interface Antwort {
+  text: string;
+  ton: FrageAntwort['ton'];
+  verstanden: string[];
+  verworfen: string[];
+  titel: string;
+}
+
+export function Auswertungen() {
+  const seite = useAnsicht('auswertung_seite');
+  if (!seite.daten) return null;
+  return <Inhalt seite={seite.daten} />;
+}
+
+function anfang(seite: AuswertungSeite): { auswahl: string; abfrage: Abfrage } {
+  const id = idAusAdresse();
+  const gespeichert = id !== null ? seite.gespeichert.find((g) => g.id === id) : undefined;
+  if (gespeichert) {
+    kopfAus(gespeichert.abfrage);
+    return { auswahl: `gespeichert:${gespeichert.id}`, abfrage: gespeichert.abfrage };
+  }
+  if (gemerkt) return gemerkt;
+  const erste = seite.ansichten[0];
+  if (!erste) throw new Error('keine Ansichten');
+  return { auswahl: erste.kennung, abfrage: mitKopf({ ...erste.abfrage, zeitraum: seite.standard_zeitraum }) };
+}
+
+function Inhalt({ seite }: { seite: AuswertungSeite }) {
+  const ids = useId();
+  const [stand, setStand] = useState(() => anfang(seite));
+  const { auswahl, abfrage } = stand;
+  const [ergebnis, setErgebnis] = useState<AuswertungErgebnis | null>(null);
+  const [laedt, setLaedt] = useState(false);
+  const [fehler, setFehler] = useState<string | null>(null);
+  const [antwort, setAntwort] = useState<Antwort | null>(null);
+  const [offen, setOffen] = useState<Set<string>>(new Set());
+  const [wert, setWert] = useState<WertZiel | null>(null);
+  const [rechenweg, setRechenweg] = useState<KennzahlTyp | null>(null);
+  const [aufStart, setAufStart] = useState(false);
+  const [loeschen, setLoeschen] = useState<GespeicherteAuswertung | null>(null);
+
+  useEffect(() => {
+    gemerkt = stand;
+  }, [stand]);
+
+  // Rechnen lassen, sobald sich die Abfrage ändert (außer das Ergebnis passt schon).
+  const abfrageText = JSON.stringify(abfrage);
+  useEffect(() => {
+    if (ergebnis && JSON.stringify(ergebnis.abfrage) === abfrageText) return;
+    let aktuell = true;
+    setLaedt(true);
+    setFehler(null);
+    aufrufen('auswertung_rechnen', { abfrage: JSON.parse(abfrageText) as Abfrage })
+      .then((e) => {
+        if (!aktuell) return;
+        setErgebnis(e);
+        kopfAus(e.abfrage);
+        if (JSON.stringify(e.abfrage) !== abfrageText) setStand((s) => ({ ...s, abfrage: e.abfrage }));
+      })
+      .catch((g: unknown) => aktuell && setFehler(fehlertext(g)))
+      .finally(() => aktuell && setLaedt(false));
+    return () => {
+      aktuell = false;
+    };
+    // `ergebnis` absichtlich nicht: nur eine neue Abfrage löst Rechnen aus.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [abfrageText]);
+
+  const aendern = useCallback((neu: Abfrage, neueAuswahl?: string) => {
+    setStand((s) => ({ auswahl: neueAuswahl ?? s.auswahl, abfrage: neu }));
+    setOffen(new Set());
+  }, []);
+
+  const waehlen = (kennung: string) => {
+    const a = seite.ansichten.find((x) => x.kennung === kennung);
+    if (!a) return;
+    setAntwort(null);
+    aendern(mitKopf({ ...a.abfrage, zeitraum: kopfZeitraum ?? seite.standard_zeitraum }), kennung);
+  };
+
+  const gespeichertWaehlen = (g: GespeicherteAuswertung) => {
+    setAntwort(null);
+    kopfAus(g.abfrage);
+    aendern(g.abfrage, `gespeichert:${g.id}`);
+  };
+
+  const beantwortet = (a: FrageAntwort) => {
+    setAntwort({ text: a.text, ton: a.ton, verstanden: a.verstanden, verworfen: a.verworfen, titel: a.titel });
+    if (a.ergebnis) {
+      setErgebnis(a.ergebnis);
+      kopfAus(a.ergebnis.abfrage);
+      setStand({ auswahl: 'frage', abfrage: a.ergebnis.abfrage });
+      setOffen(new Set());
+    }
+  };
+
+  const umschalten = (spalte: string) =>
+    setOffen((o) => {
+      const n = new Set(o);
+      if (n.has(spalte)) n.delete(spalte);
+      else n.add(spalte);
+      return n;
+    });
+
+  const zeitraeume = useMemo(() => {
+    const liste = [...seite.zeitraeume];
+    if (!liste.some((z) => z.wert === abfrage.zeitraum)) {
+      const chip = ergebnis?.chips.find((c) => c.feld === 'zeitraum');
+      liste.push({ wert: abfrage.zeitraum, text: chip?.text ?? abfrage.zeitraum });
+    }
+    return liste;
+  }, [seite.zeitraeume, abfrage.zeitraum, ergebnis]);
+
+  const titelVorschlag =
+    antwort?.titel || seite.gespeichert.find((g) => `gespeichert:${g.id}` === auswahl)?.titel || ergebnis?.titel || '';
+
+  return (
+    <div className="aw">
+      <ImKopf>
+        <label htmlFor={`${ids}-z`}>
+          <span className="aw-kopftext">Zeitraum</span>
+          <select
+            id={`${ids}-z`}
+            className="auswahl aw-kopfwahl"
+            aria-label="Zeitraum"
+            value={abfrage.zeitraum}
+            data-kopf-zeitraum
+            onChange={(e) => {
+              kopfZeitraum = e.target.value;
+              aendern({ ...abfrage, zeitraum: e.target.value });
+            }}
+          >
+            {zeitraeume.map((z) => (
+              <option key={z.wert} value={z.wert}>
+                {z.text}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label htmlFor={`${ids}-k`} className="aw-kopf-breit">
+          <span className="aw-kopftext">Konto</span>
+          <select
+            id={`${ids}-k`}
+            className="auswahl aw-kopfwahl"
+            aria-label="Konto"
+            value={abfrage.konto === null ? '' : String(abfrage.konto)}
+            onChange={(e) => {
+              kopfKonto = e.target.value ? Number(e.target.value) : null;
+              aendern({ ...abfrage, konto: kopfKonto });
+            }}
+          >
+            {seite.konten.map((k) => (
+              <option key={k.wert} value={k.wert}>
+                {k.text}
+              </option>
+            ))}
+          </select>
+        </label>
+        {seite.personen.length > 1 && (
+          <label htmlFor={`${ids}-p`} className="aw-kopf-breit">
+            <span className="aw-kopftext">Person</span>
+            <select
+              id={`${ids}-p`}
+              className="auswahl aw-kopfwahl aw-kopfwahl--schmal"
+              aria-label="Person"
+              value={abfrage.person}
+              onChange={(e) => {
+                kontextSetzen('person', e.target.value || null);
+                aendern({ ...abfrage, person: e.target.value });
+              }}
+            >
+              {seite.personen.map((p) => (
+                <option key={p.wert} value={p.wert}>
+                  {p.text}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+      </ImKopf>
+
+      <nav className="aw-nav" aria-label="Auswertungen">
+        <h2 className="aw-nav__titel">Fertige Ansichten</h2>
+        <ul className="aw-nav__liste">
+          {seite.ansichten.map((a) => (
+            <li key={a.kennung}>
+              <button
+                type="button"
+                className="aw-nav__knopf"
+                aria-pressed={auswahl === a.kennung}
+                title={a.beschreibung}
+                data-ansicht={a.kennung}
+                onClick={() => waehlen(a.kennung)}
+              >
+                {a.titel}
+              </button>
+            </li>
+          ))}
+        </ul>
+        {seite.gespeichert.length > 0 && (
+          <>
+            <h2 className="aw-nav__titel">Gespeichert</h2>
+            <ul className="aw-nav__liste">
+              {seite.gespeichert.map((g) => (
+                <li key={g.id} className="aw-nav__gespeichert">
+                  <button
+                    type="button"
+                    className="aw-nav__knopf"
+                    aria-pressed={auswahl === `gespeichert:${g.id}`}
+                    data-gespeichert={g.id}
+                    onClick={() => gespeichertWaehlen(g)}
+                  >
+                    {g.titel}
+                    {g.auf_start && <span className="aw-nav__marke">auf dem Start</span>}
+                  </button>
+                  <button type="button" className="aw-nav__weg" aria-label={`${g.titel} löschen`} title="Löschen" onClick={() => setLoeschen(g)}>
+                    ×
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </nav>
+
+      <div className="aw-haupt">
+        <section className="karte aw-fragekarte" aria-label="Frage">
+          <Frage seite={seite} onAntwort={beantwortet} />
+          {antwort && (
+            <div className={`hinweis hinweis--${antwort.ton === 'achtung' ? 'achtung' : antwort.ton === 'gut' ? 'gut' : 'info'} aw-antwort`} data-antwort>
+              <p>{antwort.text}</p>
+              {antwort.verworfen.length > 0 && (
+                <ul className="aw-antwort__verworfen">
+                  {antwort.verworfen.map((v) => (
+                    <li key={v}>{v}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+        </section>
+
+        <section className="karte aw-karte" aria-labelledby={`${ids}-titel`} aria-busy={laedt}>
+          {fehler && (
+            <p className="hinweis hinweis--fehler" role="alert">
+              {fehler}
+            </p>
+          )}
+          {!ergebnis && !fehler && <p className="leise aw-laedt">Lädt …</p>}
+          {ergebnis && (
+            <>
+              <div className="aw-karte__kopf">
+                <div>
+                  <h2 id={`${ids}-titel`} className="karte__titel">
+                    {ergebnis.titel}
+                  </h2>
+                  <p className="aw-karte__unter">{ergebnis.untertitel}</p>
+                </div>
+                <div className="aw-karte__aktionen">
+                  <div className="aw-umschalter" role="group" aria-label="Darstellung">
+                    {ergebnis.darstellungen.map((d) => (
+                      <button
+                        key={d.wert}
+                        type="button"
+                        className="aw-umschalter__knopf"
+                        aria-pressed={ergebnis.darstellung === d.wert}
+                        onClick={() => aendern({ ...abfrage, darstellung: d.wert as Darstellung })}
+                      >
+                        {d.text}
+                      </button>
+                    ))}
+                  </div>
+                  <button type="button" className="knopf knopf--dunkel" onClick={() => setAufStart(true)}>
+                    Auf den Start legen
+                  </button>
+                </div>
+              </div>
+              <Filter
+                seite={seite}
+                ergebnis={ergebnis}
+                onAendern={(a) => aendern(a)}
+                onKonto={(k) => {
+                  kopfKonto = k;
+                  aendern({ ...abfrage, konto: k });
+                }}
+                onPerson={(p) => {
+                  kontextSetzen('person', p || null);
+                  aendern({ ...abfrage, person: p });
+                }}
+              />
+              {ergebnis.hinweise.length > 0 && (
+                <ul className="aw-hinweise">
+                  {ergebnis.hinweise.map((h) => (
+                    <li key={h.text} className={`hinweis hinweis--${h.ton === 'achtung' ? 'achtung' : 'info'}`}>
+                      {h.text}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {(ergebnis.summe || ergebnis.weitere.length > 0) && (
+                <div className="kennzahlen aw-kennzahlen">
+                  {(ergebnis.weitere.length > 0 ? ergebnis.weitere : ergebnis.summe ? [ergebnis.summe] : []).map((k) => (
+                    <Kennzahl
+                      key={k.schluessel}
+                      titel={k.titel}
+                      wert={k.betrag}
+                      schluessel={k.schluessel}
+                      marke={k.untertitel?.startsWith('vorläufig') ? <span className="pille pille--achtung">vorläufig</span> : undefined}
+                      untertitel={k.untertitel && !k.untertitel.startsWith('vorläufig') ? k.untertitel : undefined}
+                      onRechenweg={() => setRechenweg(k)}
+                    />
+                  ))}
+                </div>
+              )}
+              <div className={laedt ? 'aw-alt' : undefined} data-haupt-diagramm>
+                <Diagramm ergebnis={ergebnis} onWert={setWert} offen={offen} onUmschalten={umschalten} />
+              </div>
+              {ergebnis.darstellung !== 'tabelle' && ergebnis.darstellung !== 'ring' && ergebnis.zeitachse && !ergebnis.leer && (
+                <details className="aw-werte">
+                  <summary>Alle Werte als Tabelle</summary>
+                  <Diagramm ergebnis={{ ...ergebnis, darstellung: 'tabelle' }} onWert={setWert} offen={offen} onUmschalten={umschalten} />
+                </details>
+              )}
+              <p className="karte__hinweis aw-karte__fuss">
+                {ergebnis.buchungen_moeglich
+                  ? 'Einen Wert anklicken zeigt die Buchungen dahinter. Umbuchungen zwischen eigenen Konten zählen nie mit.'
+                  : 'Einen Wert anklicken zeigt, woraus der Stand besteht.'}
+                <Hilfe titel="Wie wird gerechnet?">
+                  Ausgaben sind alle Buchungen unter null, Einnahmen alle über null – wie in Geld › Buchungen. Aufgeteilte Buchungen zählen mit ihren
+                  Teilen. „Vorläufig“ heißt: Für den Zeitraum fehlt noch ein Kontoauszug. Die KI übersetzt Fragen nur in diese Filter; gerechnet
+                  wird immer im Programm.
+                </Hilfe>
+              </p>
+            </>
+          )}
+        </section>
+      </div>
+
+      {wert && ergebnis && (
+        <WertDialog abfrage={ergebnis.abfrage} ziel={wert} buchungenMoeglich={ergebnis.buchungen_moeglich} onSchliessen={() => setWert(null)} />
+      )}
+      {rechenweg && (
+        <Seitenpanel titel={`${rechenweg.titel} – wie gerechnet?`} untertitel="Rechenweg" onSchliessen={() => setRechenweg(null)}>
+          <Rechenweg zeilen={rechenweg.rechenweg} ergebnisTitel={rechenweg.titel} ergebnis={rechenweg.betrag} schluessel={rechenweg.schluessel} />
+        </Seitenpanel>
+      )}
+      {aufStart && ergebnis && <AufDenStart abfrage={ergebnis.abfrage} vorschlag={titelVorschlag} onSchliessen={() => setAufStart(false)} />}
+      {loeschen && <Loeschen auswertung={loeschen} onSchliessen={() => setLoeschen(null)} />}
+    </div>
+  );
+}
+
+function AufDenStart({ abfrage, vorschlag, onSchliessen }: { abfrage: Abfrage; vorschlag: string; onSchliessen: () => void }) {
+  const id = useId();
+  const [titel, setTitel] = useState(vorschlag.slice(0, 80));
+  const [fehler, setFehler] = useState<string | null>(null);
+  const [laeuft, setLaeuft] = useState(false);
+  const speichern = () => {
+    setLaeuft(true);
+    setFehler(null);
+    aufrufen('auswertung_speichern', { titel, abfrage })
+      .then((r) => {
+        onSchliessen();
+        datenGeaendert();
+        melden(r.meldung, 'gut', { text: 'Zum Start →', tun: () => springen({ seite: 'start', reiter: null, id: null }) });
+      })
+      .catch((g: unknown) => setFehler(fehlertext(g)))
+      .finally(() => setLaeuft(false));
+  };
+  return (
+    <Dialog
+      titel="Auf den Start legen"
+      untertitel="Als eigene Kachel – gerechnet wird bei jedem Öffnen neu"
+      breite="schmal"
+      onSchliessen={onSchliessen}
+      merkmale={{ 'data-auf-start': '' }}
+      fuss={
+        <>
+          <button type="button" className="knopf" onClick={onSchliessen}>
+            Abbrechen
+          </button>
+          <button type="button" className="knopf knopf--haupt" disabled={laeuft} onClick={speichern}>
+            Auf den Start legen
+          </button>
+        </>
+      }
+    >
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          speichern();
+        }}
+      >
+        <label className="feld" htmlFor={id}>
+          <span>Titel der Kachel</span>
+          <input id={id} className="eingabe" value={titel} maxLength={80} onChange={(e) => setTitel(e.target.value)} />
+        </label>
+        <p className="leise">Zeitraum, Filter und Darstellung werden mitgespeichert. Ausblenden oder verschieben lässt sich die Kachel auf dem Start unter „Start anpassen“.</p>
+        {fehler && (
+          <p className="hinweis hinweis--fehler" role="alert">
+            {fehler}
+          </p>
+        )}
+      </form>
+    </Dialog>
+  );
+}
+
+function Loeschen({ auswertung, onSchliessen }: { auswertung: GespeicherteAuswertung; onSchliessen: () => void }) {
+  const [fehler, setFehler] = useState<string | null>(null);
+  return (
+    <Dialog
+      titel="Gespeicherte Auswertung löschen?"
+      breite="schmal"
+      onSchliessen={onSchliessen}
+      fuss={
+        <>
+          <button type="button" className="knopf" onClick={onSchliessen}>
+            Abbrechen
+          </button>
+          <button
+            type="button"
+            className="knopf knopf--haupt"
+            onClick={() =>
+              aufrufen('auswertung_loeschen', { id: auswertung.id })
+                .then((m) => {
+                  onSchliessen();
+                  datenGeaendert();
+                  melden(m);
+                })
+                .catch((g: unknown) => setFehler(fehlertext(g)))
+            }
+          >
+            Löschen
+          </button>
+        </>
+      }
+    >
+      <p>
+        „{auswertung.titel}“ verschwindet aus der Liste und vom Start. Die Buchungen bleiben, wie sie sind.
+      </p>
+      {fehler && (
+        <p className="hinweis hinweis--fehler" role="alert">
+          {fehler}
+        </p>
+      )}
+    </Dialog>
+  );
+}

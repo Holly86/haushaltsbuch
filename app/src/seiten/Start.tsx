@@ -1,13 +1,19 @@
 // Start (Vorlage KITTEN): oben die Kennzahl-Kacheln aus dem Kern (der Wert öffnet den Rechenweg),
 // darunter „Was braucht Aufmerksamkeit?“ als kompakte Liste, rechts die Konten knapp.
 // Es stehen nur Kennzahlen da, die der Kern für den Start liefert – keine erfundenen.
-import { useCallback, useState } from 'react';
+// Schritt 7 · A: Start modular – Kacheln ein-/ausblenden und ordnen (Anordnung aus dem Kern,
+// `ansicht.kacheln`), gespeicherte Auswertungen als eigene Kacheln.
+import { useCallback, useState, type ReactNode } from 'react';
 import '../aufgaben/aufgaben.css';
+import '../auswertung/auswertung.css';
+import { AuswertungKachel } from '../auswertung/Kachel';
+import { StartAnpassen } from '../auswertung/StartAnpassen';
 import { Kennzahl } from '../teile/Kennzahl';
 import { Rechenweg } from '../teile/Rechenweg';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import { ZuErledigen } from '../teile/ZuErledigen';
 import type { StartAnsicht } from '../vertrag';
+import type { StartKachel } from '../vertrag/auswertung';
 
 interface Eigenschaften {
   ansicht: StartAnsicht;
@@ -17,7 +23,10 @@ interface Eigenschaften {
 
 export function Start({ ansicht, onKonto }: Eigenschaften) {
   const [offen, setOffen] = useState<string | null>(null);
+  const [anpassen, setAnpassen] = useState(false);
   const fristen = ansicht.fristen;
+  const kacheln = ansicht.kacheln;
+  const sichtbar = (bereich: StartKachel['bereich']) => kacheln.filter((k) => k.bereich === bereich && k.sichtbar);
   const gewaehlt = ansicht.kennzahlen.find((k) => k.schluessel === offen) ?? null;
 
   const schliessen = useCallback(() => {
@@ -35,64 +44,93 @@ export function Start({ ansicht, onKonto }: Eigenschaften) {
     });
   }, []);
 
+  const kennzahlKachel = (k: StartKachel): ReactNode => {
+    if (k.kennung === 'fristen') {
+      return (
+        <Kennzahl
+          key={k.kennung}
+          titel={fristen.titel}
+          wert={fristen.wert}
+          schluessel={fristen.schluessel}
+          untertitel={fristen.untertitel}
+          hilfe={fristen.hinweis}
+          ton={fristen.achtung ? 'achtung' : undefined}
+          onRechenweg={fristen.zeilen.length > 0 ? () => setOffen(fristen.schluessel) : undefined}
+        />
+      );
+    }
+    const kennzahl = ansicht.kennzahlen.find((x) => x.schluessel === k.schluessel);
+    if (!kennzahl) return null;
+    return (
+      <Kennzahl
+        key={k.kennung}
+        titel={kennzahl.titel}
+        wert={kennzahl.betrag}
+        schluessel={kennzahl.schluessel}
+        untertitel={kennzahl.untertitel}
+        onRechenweg={() => setOffen(kennzahl.schluessel)}
+      />
+    );
+  };
+
+  const block = (k: StartKachel): ReactNode => {
+    if (k.kennung === 'zu_erledigen') return <ZuErledigen key={k.kennung} />;
+    if (k.kennung.startsWith('auswertung:')) return <AuswertungKachel key={k.kennung} kachel={k} />;
+    if (k.kennung !== 'konten') return null;
+    return (
+      <section key={k.kennung} className="karte start__konten" aria-labelledby="start-konten-titel">
+        <div className="karte__kopf">
+          <h2 id="start-konten-titel" className="karte__titel">
+            Konten
+          </h2>
+        </div>
+        {ansicht.konten.length === 0 && <p className="karte__leer">Noch keine Konten angelegt.</p>}
+        {ansicht.konten.map((konto) => (
+          <button
+            key={konto.id}
+            type="button"
+            className="kontozeile"
+            title={konto.erklaerung ?? undefined}
+            onClick={() => onKonto(konto.id)}
+          >
+            <span className={`punkt punkt--${konto.zustand}`} aria-hidden="true" />
+            <span className="kontozeile__text">
+              <span className="kontozeile__name">{konto.name}</span>
+              <span className="kontozeile__unter">
+                {konto.bank} · {konto.aktualitaet}
+              </span>
+            </span>
+            <span className="kontozeile__stand zahl" data-kennzahl={konto.stand_schluessel}>
+              {konto.stand.text}
+            </span>
+          </button>
+        ))}
+      </section>
+    );
+  };
+
+  const oben = sichtbar('oben');
+  const seite = sichtbar('seite');
+
   return (
     <div className="start">
       <div className="start__haupt">
-        <section className="kennzahlen start__kennzahlen" aria-label="Kennzahlen">
-          {ansicht.kennzahlen.map((kennzahl) => (
-            <Kennzahl
-              key={kennzahl.schluessel}
-              titel={kennzahl.titel}
-              wert={kennzahl.betrag}
-              schluessel={kennzahl.schluessel}
-              untertitel={kennzahl.untertitel}
-              onRechenweg={() => setOffen(kennzahl.schluessel)}
-            />
-          ))}
-          <Kennzahl
-            titel={fristen.titel}
-            wert={fristen.wert}
-            schluessel={fristen.schluessel}
-            untertitel={fristen.untertitel}
-            hilfe={fristen.hinweis}
-            ton={fristen.achtung ? 'achtung' : undefined}
-            onRechenweg={fristen.zeilen.length > 0 ? () => setOffen(fristen.schluessel) : undefined}
-          />
-        </section>
-
-        <ZuErledigen />
+        {oben.length > 0 && (
+          <section className="kennzahlen start__kennzahlen" aria-label="Kennzahlen">
+            {oben.map(kennzahlKachel)}
+          </section>
+        )}
+        {sichtbar('haupt').map(block)}
+        <div className="start__anpassen">
+          <button type="button" className="knopf knopf--klein" onClick={() => setAnpassen(true)} data-start-anpassen-knopf>
+            Start anpassen …
+          </button>
+        </div>
       </div>
 
-      <div className="start__seite">
-        <section className="karte start__konten" aria-labelledby="start-konten-titel">
-          <div className="karte__kopf">
-            <h2 id="start-konten-titel" className="karte__titel">
-              Konten
-            </h2>
-          </div>
-          {ansicht.konten.length === 0 && <p className="karte__leer">Noch keine Konten angelegt.</p>}
-          {ansicht.konten.map((konto) => (
-            <button
-              key={konto.id}
-              type="button"
-              className="kontozeile"
-              title={konto.erklaerung ?? undefined}
-              onClick={() => onKonto(konto.id)}
-            >
-              <span className={`punkt punkt--${konto.zustand}`} aria-hidden="true" />
-              <span className="kontozeile__text">
-                <span className="kontozeile__name">{konto.name}</span>
-                <span className="kontozeile__unter">
-                  {konto.bank} · {konto.aktualitaet}
-                </span>
-              </span>
-              <span className="kontozeile__stand zahl" data-kennzahl={konto.stand_schluessel}>
-                {konto.stand.text}
-              </span>
-            </button>
-          ))}
-        </section>
-      </div>
+      {seite.length > 0 && <div className="start__seite">{seite.map(block)}</div>}
+
+      {anpassen && <StartAnpassen kacheln={kacheln} onSchliessen={() => setAnpassen(false)} />}
 
       {offen === fristen.schluessel && (
         <Seitenpanel titel={fristen.titel} untertitel="Offene Punkte mit Frist, früheste zuerst" breite="schmal" onSchliessen={schliessen}>

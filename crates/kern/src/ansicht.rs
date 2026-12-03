@@ -57,6 +57,9 @@ pub struct StartAnsicht {
     pub konten: Vec<KontoZeile>,
     /// R2: die Konten hinter `datenstand` („1 Konto vorläufig“), mit Grund. Leer, wenn alle belegt.
     pub vorlaeufig: Vec<VorlaeufigZeile>,
+    /// Schritt 7 · A: Anordnung der Startseite (Kacheln oben, breite und schmale Spalte, auch
+    /// ausgeblendete), mit gespeicherten Auswertungen.
+    pub kacheln: Vec<crate::auswertung::start::StartKachel>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -183,11 +186,33 @@ pub fn start(h: &Haushalt, heute: Tag) -> Ergebnis<StartAnsicht> {
         })
         .collect();
     let mut kennzahlen = vec![k.summe];
+    // Schritt 7 · A: feste Kennung je Kachel oben, damit sich ihre Anordnung merken lässt.
+    let mut oben: Vec<crate::auswertung::start::Oben> = vec![(
+        "auf_allen_konten".into(),
+        "Auf allen Konten".into(),
+        Some(kennzahlen[0].schluessel.clone()),
+    )];
     // AP5: „Frei bis zum nächsten Eingang“ – nur wenn es einen Plan gibt.
-    kennzahlen.extend(crate::prognose::start_kennzahl(h, heute)?);
+    if let Some(frei) = crate::prognose::start_kennzahl(h, heute)? {
+        oben.push((
+            "frei_bis_eingang".into(),
+            frei.titel.clone(),
+            Some(frei.schluessel.clone()),
+        ));
+        kennzahlen.push(frei);
+    }
     // „Diesen Monat übrig“ – dieselbe Zahl wie im Monatsblatt, nur mit Plan.
-    kennzahlen.extend(crate::plan::blatt::start_kennzahl(h, heute)?);
+    if let Some(uebrig) = crate::plan::blatt::start_kennzahl(h, heute)? {
+        oben.push((
+            "monat_uebrig".into(),
+            uebrig.titel.clone(),
+            Some(uebrig.schluessel.clone()),
+        ));
+        kennzahlen.push(uebrig);
+    }
+    oben.push(("fristen".into(), "Offene Fristen".into(), None));
     Ok(StartAnsicht {
+        kacheln: crate::auswertung::start::anordnung(h, &oben)?,
         haushalt: h.name()?,
         datum: format!("{}, {}", wochentag(heute), datum::anzeigen(heute)),
         datenstand,

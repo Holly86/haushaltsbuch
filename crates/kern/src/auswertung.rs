@@ -1,0 +1,25 @@
+//! Schritt 7 · A: Auswertungen. Eine **Abfrage** (Kennzahl, Gruppe, Zeitraum, Filter, Darstellung)
+//! wird hier zu einem **Ergebnis** mit fertigen Texten, Cent-Werten und Rechenweg je Wert.
+//!
+//! Grundsätze (eine Wahrheit je Zahl):
+//! - Die Auswahl der Buchungen kommt aus [`crate::kategorien::summen`] – derselbe Weg wie Geld ›
+//!   Buchungen. Umbuchungen zählen nie als Einnahme oder Ausgabe; ein aufgeteilter Umsatz zählt nur
+//!   über seine Teile.
+//! - Ausgaben = alle Posten unter null, Einnahmen = alle über null (wie die Summen in Buchungen).
+//!   Ein Wert, den es auch in Buchungen gibt, hat dort denselben Kennzahl-Namen und denselben Text.
+//! - Kontostände kommen aus [`crate::rechnen`] (`kontostand`, `auf_allen_konten`).
+//! - Fehlt ein Kontoauszug für einen Zeitraum, heißt der Wert „vorläufig“.
+//! - Die KI liefert höchstens eine Abfrage ([`crate::ki::auswerten`]); gerechnet wird nur hier.
+
+pub mod abfrage;
+pub mod ansichten;
+pub mod buchungen;
+pub mod rechnen;
+pub mod start;
+pub mod stichworte;
+
+pub use abfrage::{Abfrage, Darstellung, Gruppe, Kennzahl};
+pub use ansichten::{AuswertungSeite, FertigeAnsicht, seite};
+pub use buchungen::{AuswertungBuchungen, buchungen};
+pub use rechnen::{AuswertungErgebnis, rechnen};
+pub use stichworte::{Erkannt, erkennen};

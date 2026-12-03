@@ -23,6 +23,7 @@ import { Suche } from './teile/Suche';
 import { Hilfe } from './seiten/Hilfe';
 import { Steuern } from './seiten/Steuern';
 import { Start } from './seiten/Start';
+import { Auswertungen } from './seiten/Auswertungen';
 import { Ablage } from './teile/Ablage';
 import { Hinweisfenster } from './teile/Hinweisfenster';
 import { NEU_EREIGNIS, NeuDialog } from './teile/NeuDialog';
@@ -311,6 +312,7 @@ function Programm({ zustand, onSperren, onZustandNeu }: ProgrammEigenschaften) {
             {/* Start: Ohne Daten bleibt der Bereich leer – „Lädt …“ bzw. der Fehler kommen vom Seitenbereich. */}
             {seite === 'start' && start.daten && <Start key={k} ansicht={start.daten} onKonto={zuKonto} />}
             {seite === 'eingang' && <Eingang key={k} />}
+            {seite === 'auswertungen' && <Auswertungen key={k} />}
             {seite === 'geld' && <Geld key={k} gewaehltesKonto={gewaehltesKonto} onKontoWahl={setGewaehltesKonto} />}
             {seite === 'plan' && <Plan key={k} />}
             {seite === 'vertraege' && <Vertraege key={k} />}
