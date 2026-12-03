@@ -78,9 +78,10 @@ test('Buchungen: weitere Filter hinter „Filter ▾“, Person in der Kopfleist
   await expect(filter.getByLabel('Text')).toBeFocused();
   await filter.getByLabel('Konto').selectOption({ label: 'Bargeld' });
   await expect(knopf).toContainText('1');
-  for (const text of await page.locator('[data-buchung-zeile] .bu-konto').allTextContents()) {
-    expect(text).toBe('Bargeld');
-  }
+  // Warten, bis die gefilterte Liste da ist (der Zähler am Knopf steht schon vorher).
+  const konten = page.locator('[data-buchung-zeile] .bu-konto');
+  await expect(konten.first()).toHaveText('Bargeld');
+  await expect(konten.filter({ hasNotText: /^Bargeld$/ })).toHaveCount(0);
   await filter.getByRole('button', { name: 'Filter zurücksetzen' }).click();
   await expect(page.locator('.bu-fuss')).toContainText('45 von 90 Buchungen');
   // Person steht oben in der Kopfleiste.
