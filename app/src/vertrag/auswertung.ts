@@ -47,7 +47,7 @@ export interface Spalte {
   schluessel: string;
   text: string;
   kurz: string;
-  /** 0–7 Palette, 8 grau */
+  /** 0–6 Palette (feste Reihenfolge), 8 grau */
   farbe: number;
   unter: UnterZeile[];
 }

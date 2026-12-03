@@ -30,7 +30,11 @@ pub async fn auswertung_rechnen(
 ) -> Antwort<AuswertungErgebnis> {
     let stand = programm.stand();
     let offen = stand.offen()?;
-    Ok(auswertung::rechnen(&offen.haushalt, offen.heute(), &abfrage)?)
+    Ok(auswertung::rechnen(
+        &offen.haushalt,
+        offen.heute(),
+        &abfrage,
+    )?)
 }
 
 /// Die Buchungen hinter einem Wert (Spalte/Unterzeile und Reihe).

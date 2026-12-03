@@ -890,6 +890,19 @@ fn beispielhaushalt_gleiche_zahl_wie_start_und_buchungen() {
                 buchungen.ausgaben.schluessel
             );
         }
+        // Keine Farbe doppelt: höchstens sieben farbige Segmente, der Rest grau („Übrige“).
+        let farben: Vec<u8> = e
+            .spalten
+            .iter()
+            .map(|s| s.farbe)
+            .filter(|f| *f < 8)
+            .collect();
+        let einzeln: std::collections::HashSet<u8> = farben.iter().copied().collect();
+        assert!(
+            e.zeitachse || farben.len() == einzeln.len(),
+            "{}: {farben:?}",
+            f.titel
+        );
         // Jeder Wert hat einen Rechenweg, dessen Zeilen (ohne „davon vorgemerkt“) den Wert ergeben.
         for r in &e.reihen {
             for w in r.werte.iter().flatten().filter(|w| w.anzahl > 0) {

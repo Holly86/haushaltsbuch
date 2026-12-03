@@ -120,7 +120,11 @@ pub(super) fn eintraege(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>
         }
         // Je Konto nur zwei Ansichten, damit die Datei klein bleibt (sonst ein ehrlicher Hinweis).
         let je_konto = ["ausgaben_kategorie", "kontostand"].contains(&ansicht.kennung.as_str());
-        for k in seite.konten.iter().filter(|k| je_konto && !k.wert.is_empty()) {
+        for k in seite
+            .konten
+            .iter()
+            .filter(|k| je_konto && !k.wert.is_empty())
+        {
             let a = mit(&ansicht.abfrage, &|b| {
                 b.zeitraum = "dieses_jahr".into();
                 b.konto = k.wert.parse().ok();
@@ -147,7 +151,9 @@ pub(super) fn eintraege(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>
                 titel: ergebnis.titel.clone(),
                 ergebnis: Some(ergebnis),
                 quelle: "stichworte".into(),
-                text: "Die KI ist aus. Nach Stichworten erkannt – die Filter oben lassen sich ändern.".into(),
+                text:
+                    "Die KI ist aus. Nach Stichworten erkannt – die Filter oben lassen sich ändern."
+                        .into(),
                 ton: "info".into(),
                 verstanden: e.verstanden,
                 verworfen: Vec::new(),

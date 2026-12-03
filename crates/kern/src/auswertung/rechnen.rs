@@ -21,10 +21,11 @@ use serde::Serialize;
 use std::collections::{HashMap, HashSet};
 use time::Duration;
 
-/// So viele Gegenparteien stehen einzeln da; der Rest heißt „Übrige“.
-pub const GEGENPARTEIEN_HOECHSTENS: usize = 10;
+/// So viele Segmente (Kategorien, Gegenparteien …) stehen einzeln da, je mit eigener Farbe;
+/// der Rest heißt „Übrige“. Sieben Farben der Palette, keine wird wiederholt.
+pub const SEGMENTE_HOECHSTENS: usize = 7;
 /// So viele Kategorien bekommen als Reihe (gestapelt, Linie) eine eigene Farbe.
-pub const REIHEN_HOECHSTENS: usize = 6;
+pub const REIHEN_HOECHSTENS: usize = 7;
 /// So viele Zeilen zeigt der Rechenweg eines Werts einzeln.
 const RECHENWEG_ZEILEN: usize = 6;
 /// Farbe für „Übrige“ und „ohne Kategorie“ (grau).
@@ -60,7 +61,7 @@ pub struct Spalte {
     pub text: String,
     /// Kurz für die Achse: „Nov.“, „KW 48“.
     pub kurz: String,
-    /// Farbe (0–7 Palette, 8 grau) für Ring und Balken ohne Reihen.
+    /// Farbe (0–6 Palette, 8 grau) für Ring und Balken ohne Reihen.
     pub farbe: u8,
     pub unter: Vec<UnterZeile>,
 }
@@ -1191,31 +1192,34 @@ fn buchungswerte(
                 .then(y.1.abs().cmp(&x.1.abs()))
                 .then(x.0.cmp(&y.0))
         });
-        // Viele Gegenparteien: die größten einzeln, der Rest als „Übrige“.
-        if a.gruppe == Gruppe::Gegenpartei && summen.len() > GEGENPARTEIEN_HOECHSTENS + 1 {
-            let rest: HashSet<String> = summen
-                .split_off(GEGENPARTEIEN_HOECHSTENS)
-                .into_iter()
-                .map(|s| s.0)
-                .collect();
+        // Viele Segmente: die größten einzeln (eine Farbe je Segment, nie wiederholt), der Rest als „Übrige“.
+        let ist_rest = |s: &str| s.ends_with(":ohne") || s == "gegenpartei:";
+        let farbige = summen.iter().filter(|s| !ist_rest(&s.0)).count();
+        let mut zusammengefasst = 0usize;
+        if a.gruppe != Gruppe::Gesamt && farbige > SEGMENTE_HOECHSTENS + 1 {
+            let (behalten, weg): (Vec<_>, Vec<_>) = summen
+                .iter()
+                .cloned()
+                .enumerate()
+                .partition(|(i, s)| ist_rest(&s.0) || *i < SEGMENTE_HOECHSTENS);
+            let rest: HashSet<String> = weg.into_iter().map(|(_, s)| s.0).collect();
+            zusammengefasst = rest.len();
+            let uebrige = format!("uebrige:{}", a.gruppe.kennung());
             for e in eintraege.iter_mut().filter(|e| rest.contains(&e.spalte)) {
-                e.spalte = format!("uebrige:{}", a.gruppe.kennung());
+                e.spalte = uebrige.clone();
             }
-            summen.push((format!("uebrige:{}", a.gruppe.kennung()), 0));
+            summen = behalten.into_iter().map(|(_, s)| s).collect();
+            let pos = summen
+                .iter()
+                .position(|s| ist_rest(&s.0))
+                .unwrap_or(summen.len());
+            summen.insert(pos, (uebrige, 0));
         }
         let mut farbe = 0u8;
         for (s, _) in &summen {
             let rest = s.ends_with(":ohne") || s.starts_with("uebrige") || s == "gegenpartei:";
             let text = if s.starts_with("uebrige") {
-                format!(
-                    "Übrige ({})",
-                    eintraege
-                        .iter()
-                        .filter(|e| &e.spalte == s)
-                        .map(|e| normal(&e.gegenpartei))
-                        .collect::<HashSet<_>>()
-                        .len()
-                )
+                format!("Übrige ({zusammengefasst})")
             } else {
                 spalten_text(a.gruppe, s, ctx, &eintraege)
             };
@@ -1223,7 +1227,7 @@ fn buchungswerte(
                 schluessel: s.clone(),
                 kurz: text.clone(),
                 text,
-                farbe: if rest { FARBE_REST } else { farbe % 8 },
+                farbe: if rest { FARBE_REST } else { farbe % 7 },
                 unter: Vec::new(),
             });
             if !rest {
@@ -1286,7 +1290,7 @@ fn buchungswerte(
                 reihen_def.push((
                     s,
                     name,
-                    if rest { FARBE_REST } else { farbe % 8 },
+                    if rest { FARBE_REST } else { farbe % 7 },
                     "neutral",
                 ));
                 if !rest {
@@ -1627,7 +1631,7 @@ fn kontostand(
                 schluessel: format!("konto:{}", k.id),
                 text: k.name.clone(),
                 kurz: k.name.clone(),
-                farbe: (i % 8) as u8,
+                farbe: (i % 7) as u8,
                 unter: Vec::new(),
             })
             .collect();
@@ -1712,7 +1716,7 @@ fn kontostand(
             reihen.push(Reihe {
                 schluessel: format!("konto:{}", konto.id),
                 name: konto.name.clone(),
-                farbe: (i % 8) as u8,
+                farbe: (i % 7) as u8,
                 art: "neutral".into(),
                 werte,
             });
