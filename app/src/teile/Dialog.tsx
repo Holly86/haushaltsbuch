@@ -58,6 +58,13 @@ export function Dialog({ titel, onSchliessen, untertitel, breite = 'mittel', fus
         ereignis.preventDefault();
         schliessen.current();
       }}
+      onClose={(ereignis) => {
+        // Der Browser schließt ein Popup bei Esc manchmal selbst, ohne vorher „cancel“ zu schicken
+        // (Schutz gegen Missbrauch ohne Nutzeraktion). Dann den Zustand nachziehen, sonst bliebe das
+        // Popup unsichtbar „offen“ und ließe sich nicht wieder öffnen. Nur für dieses Fenster.
+        if (ereignis.target !== fenster.current) return;
+        schliessen.current();
+      }}
       onPointerDown={(ereignis) => {
         druckAufHintergrund.current = ausserhalb(ereignis);
       }}
