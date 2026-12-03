@@ -2,13 +2,18 @@
 // der für die offene Seite gilt (Beispielhaushalt, Nur ansehen, Zeitraum und Person der Seite,
 // Datenstand); rechts Suche, „+ Neu“ und das Haushaltsmenü.
 import { useEffect, useRef, useState } from 'react';
-import type { Zustand } from '../vertrag';
+import { springen } from '../springen';
+import type { VorlaeufigZeile, Zustand } from '../vertrag';
+import { Dialog } from './Dialog';
 import { KOPF_KONTEXT_ID } from './ImKopf';
 import { Pfad } from './Pfad';
+import './speicherort.css';
 
 interface Eigenschaften {
   zustand: Zustand;
   datenstand: string | null;
+  /** R2: Konten hinter „1 Konto vorläufig“ mit Grund. Gibt es welche, ist die Pille ein Knopf mit kurzer Liste. */
+  vorlaeufig?: VorlaeufigZeile[];
   leisteOffen: boolean;
   onLeiste: () => void;
   onSuche: () => void;
@@ -18,7 +23,7 @@ interface Eigenschaften {
   onSperren: () => void;
 }
 
-export function Kopfleiste({ zustand, datenstand, leisteOffen, onLeiste, onSuche, onNeu, onDarstellung, onHilfe, onSperren }: Eigenschaften) {
+export function Kopfleiste({ zustand, datenstand, vorlaeufig = [], leisteOffen, onLeiste, onSuche, onNeu, onDarstellung, onHilfe, onSperren }: Eigenschaften) {
   return (
     <header className="kopfleiste">
       <button
@@ -55,12 +60,15 @@ export function Kopfleiste({ zustand, datenstand, leisteOffen, onLeiste, onSuche
           </span>
         )}
         <div id={KOPF_KONTEXT_ID} className="kopfleiste__filter" />
-        {datenstand && (
-          <span className="datenstand" title="Datenstand">
-            <span className="nur-vorlesen">Datenstand: </span>
-            {datenstand}
-          </span>
-        )}
+        {datenstand &&
+          (vorlaeufig.length > 0 ? (
+            <Datenstand text={datenstand} zeilen={vorlaeufig} />
+          ) : (
+            <span className="datenstand" title="Datenstand">
+              <span className="nur-vorlesen">Datenstand: </span>
+              {datenstand}
+            </span>
+          ))}
       </div>
 
       <div className="kopfleiste__rechts">
@@ -165,5 +173,63 @@ function Haushaltsmenue({ zustand, onDarstellung, onHilfe, onSperren }: MenueEig
         </div>
       )}
     </div>
+  );
+}
+
+/** R2: „1 Konto vorläufig“ als Knopf: kurze Liste mit Grund aus dem Kern und Sprung zum Konto. */
+function Datenstand({ text, zeilen }: { text: string; zeilen: VorlaeufigZeile[] }) {
+  const [offen, setOffen] = useState(false);
+  const springenNach = (seite: string, reiter: string | null, id: number | null) => {
+    setOffen(false);
+    springen({ seite, reiter, id });
+  };
+  return (
+    <>
+      <button
+        type="button"
+        className="datenstand datenstand--knopf"
+        aria-haspopup="dialog"
+        aria-expanded={offen}
+        title="Warum vorläufig?"
+        onClick={() => setOffen(true)}
+        data-datenstand
+      >
+        <span className="nur-vorlesen">Datenstand: </span>
+        {text} <span aria-hidden="true">▾</span>
+      </button>
+      {offen && (
+        <Dialog
+          titel="Warum vorläufig?"
+          untertitel={text}
+          breite="schmal"
+          onSchliessen={() => setOffen(false)}
+          merkmale={{ 'data-vorlaeufig-liste': '' }}
+        >
+          <ul className="vorlaeufig-liste ort-dialog">
+            {zeilen.map((z) => (
+              <li key={z.konto_id} className="vorlaeufig-liste__zeile" data-vorlaeufig-konto={z.konto_id}>
+                <div className="vorlaeufig-liste__kopf">
+                  <strong>{z.name}</strong>
+                  <span className="pille pille--achtung">{z.aktualitaet}</span>
+                </div>
+                <p>{z.erklaerung}</p>
+                <div className="vorlaeufig-liste__knoepfe">
+                  <button
+                    type="button"
+                    className="knopf knopf--klein"
+                    onClick={() => springenNach('geld', 'konten', z.konto_id)}
+                  >
+                    Konto ansehen →
+                  </button>
+                  <button type="button" className="knopf knopf--klein" onClick={() => springenNach('eingang', null, null)}>
+                    Zum Eingang →
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Dialog>
+      )}
+    </>
   );
 }

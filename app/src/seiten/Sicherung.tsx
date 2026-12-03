@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { aufrufen, fehlertext } from '../api';
+import { aufrufen, fehlertext, imProgramm } from '../api';
 import { useAnsicht } from '../ansicht';
 import { Pfad } from '../teile/Pfad';
 import { Ansichtsfassung } from '../notfall/Ansichtsfassung';
@@ -8,6 +8,8 @@ import { EinstellungAmOrt } from '../einstellungen/EinstellungAmOrt';
 import '../einstellungen/einstellungen.css';
 import { Abschnitt } from '../teile/Abschnitt';
 import { Hilfe } from '../teile/Hilfe';
+import { melden } from '../teile/Meldungen';
+import { AlteDateiFrage, OrtHinweis } from '../teile/Speicherort';
 
 const SCHLUESSEL_SPERREN = 'sicherheit.sperren_nach_minuten';
 const MINUTEN_AUSWAHL = ['5', '15', '30', '60'];
@@ -28,6 +30,8 @@ export function Sicherung({ onGeaendert }: Eigenschaften) {
   const { daten, fehler, setzen } = useAnsicht('sicherung_ansicht');
   // T5: Ansichtsfassung, Programmversion und Neuigkeiten
   const notfall = useAnsicht('notfall_ansicht');
+  // R2: Ort der Haushaltsdatei (Hinweis OneDrive, alte Datei nach einem Umzug).
+  const ort = useAnsicht('zustand');
   const [meldung, setMeldung] = useState<Meldung | null>(null);
   const [schutzFehler, setSchutzFehler] = useState<string | null>(null);
   const [ortFehler, setOrtFehler] = useState<string | null>(null);
@@ -68,7 +72,10 @@ export function Sicherung({ onGeaendert }: Eigenschaften) {
   const pruefen = () =>
     ausfuehren(async () => {
       const bericht = await aufrufen('sicherung_pruefen');
-      setMeldung({ art: bericht.in_ordnung ? 'gut' : 'fehler', text: bericht.text });
+      setMeldung({
+        art: bericht.in_ordnung ? 'gut' : 'fehler',
+        text: bericht.text,
+      });
       setzen(await aufrufen('sicherung_ansicht'));
     }, sicherungsFehler);
 
@@ -78,10 +85,37 @@ export function Sicherung({ onGeaendert }: Eigenschaften) {
       await aufrufen('ordner_oeffnen');
     }, setOrtFehler);
 
+  /** R2: „Speicherort ändern …“ – der Kern öffnet den Ordnerdialog und zieht sicher um. */
+  const speicherortAendern = () =>
+    ausfuehren(async () => {
+      setOrtFehler(null);
+      const ergebnis = await aufrufen('speicherort_aendern', {
+        passphrase: null,
+      });
+      if (!ergebnis) return;
+      ort.setzen(ergebnis.zustand);
+      setzen(await aufrufen('sicherung_ansicht'));
+      melden(ergebnis.text);
+      onGeaendert();
+    }, setOrtFehler);
+
+  /** R2: „Andere Haushaltsdatei öffnen …“ – schließt diesen Haushalt; danach kommt die Entsperren-Seite. */
+  const andereDatei = () =>
+    ausfuehren(async () => {
+      setOrtFehler(null);
+      const neu = await aufrufen('haushaltsdatei_waehlen');
+      if (neu) onGeaendert();
+    }, setOrtFehler);
+
   const sperrzeitSetzen = (wert: string) =>
     ausfuehren(async () => {
       setSchutzFehler(null);
-      setzen(await aufrufen('einstellung_setzen', { schluessel: SCHLUESSEL_SPERREN, wert }));
+      setzen(
+        await aufrufen('einstellung_setzen', {
+          schluessel: SCHLUESSEL_SPERREN,
+          wert,
+        }),
+      );
       onGeaendert();
     }, setSchutzFehler);
 
@@ -211,12 +245,30 @@ export function Sicherung({ onGeaendert }: Eigenschaften) {
             )}
           </Abschnitt>
 
+          {ort.daten && (
+            <AlteDateiFrage
+              key={ort.daten.alte_datei ?? ''}
+              zustand={ort.daten}
+              onErledigt={(neu, text) => {
+                ort.setzen(neu);
+                melden(text);
+              }}
+            />
+          )}
+
           <Abschnitt
             titel="Wo die Daten liegen"
-            merken="sicherung.ort"
+            merken={ort.daten?.ort_hinweis ? undefined : 'sicherung.ort'}
+            offen={Boolean(ort.daten?.ort_hinweis)}
+            status={ort.daten?.ort_hinweis ? <span className="pille pille--achtung">Hinweis</span> : undefined}
             kurz={daten.ordner}
             merkmale={{ 'aria-label': 'Wo die Daten liegen' }}
           >
+            {ort.daten?.ort_hinweis && (
+              <div className="karte__inhalt" style={{ paddingBottom: 0 }}>
+                <OrtHinweis zustand={ort.daten} />
+              </div>
+            )}
             <div className="karte__inhalt reihe">
               <div className="reihe__dehnen">
                 <div className="pfad">
@@ -231,9 +283,31 @@ export function Sicherung({ onGeaendert }: Eigenschaften) {
                 Ordner öffnen
               </button>
             </div>
+            <div className="karte__inhalt sy-ort-knoepfe" style={{ paddingTop: 0 }}>
+              <button
+                type="button"
+                className="knopf"
+                disabled={beschaeftigt || gesperrtFuerAenderung}
+                onClick={speicherortAendern}
+                data-speicherort-aendern
+              >
+                Speicherort ändern …
+              </button>
+              <button type="button" className="knopf" disabled={beschaeftigt} onClick={andereDatei}>
+                Andere Haushaltsdatei öffnen …
+              </button>
+              <Hilfe titel="Speicherort ändern">
+                Die Datei wird in den gewählten Ordner kopiert, dort geöffnet und geprüft. Erst dann arbeitet das
+                Programm mit der Kopie. Die alte Datei bleibt liegen, bis Sie sagen, dass sie weg soll.
+              </Hilfe>
+            </div>
             {ortFehler && (
               <div className="karte__inhalt" style={{ paddingTop: 0 }}>
-                <div className="hinweis hinweis--fehler" role="alert">
+                <div
+                  className={`hinweis ${imProgramm ? 'hinweis--fehler' : 'hinweis--info'}`}
+                  role={imProgramm ? 'alert' : 'status'}
+                  data-ort-fehler
+                >
                   {ortFehler}
                 </div>
               </div>

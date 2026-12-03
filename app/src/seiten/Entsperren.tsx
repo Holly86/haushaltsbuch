@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
-import { alsFehlermeldung, aufrufen } from '../api';
+import { alsFehlermeldung, aufrufen, fehlertext, imProgramm } from '../api';
 import { Pfad } from '../teile/Pfad';
+import { AlteDateiFrage, OrtHinweis } from '../teile/Speicherort';
 import type { SperrAnzeige, Zustand } from '../vertrag';
 
 interface Eigenschaften {
@@ -21,6 +22,40 @@ export function Entsperren({ zustand, onZustand, schliessgrund = null }: Eigensc
   const [wiederholung, setWiederholung] = useState('');
   const [fehler, setFehler] = useState<string | null>(null);
   const [beschaeftigt, setBeschaeftigt] = useState(false);
+  // R2: Meldung und Fehler der Handlungen am Speicherort (Ordner wählen, umziehen, andere Datei).
+  const [ortMeldung, setOrtMeldung] = useState<string | null>(null);
+  const [ortFehler, setOrtFehler] = useState<string | null>(null);
+
+  /** R2: Handlung am Speicherort. Die Dialoge von Windows öffnet der Kern; abgebrochen = nichts. */
+  async function amOrt(arbeit: () => Promise<{ zustand: Zustand; text: string | null } | null>) {
+    setBeschaeftigt(true);
+    setFehler(null);
+    setOrtFehler(null);
+    setOrtMeldung(null);
+    try {
+      const ergebnis = await arbeit();
+      if (ergebnis) {
+        setOrtMeldung(ergebnis.text);
+        onZustand(ergebnis.zustand);
+      }
+    } catch (grund) {
+      setOrtFehler(fehlertext(grund));
+    } finally {
+      setBeschaeftigt(false);
+    }
+  }
+
+  const ordnerWaehlen = () =>
+    amOrt(async () => {
+      const neu = await aufrufen('speicherort_ordner_waehlen');
+      return neu && { zustand: neu, text: null };
+    });
+  const andereDatei = () =>
+    amOrt(async () => {
+      const neu = await aufrufen('haushaltsdatei_waehlen');
+      return neu && { zustand: neu, text: null };
+    });
+  const umziehen = () => amOrt(() => aufrufen('speicherort_aendern', { passphrase }));
 
   async function versuchen(arbeit: () => Promise<Zustand>) {
     setBeschaeftigt(true);
@@ -91,6 +126,21 @@ export function Entsperren({ zustand, onZustand, schliessgrund = null }: Eigensc
           </div>
         )}
 
+        <OrtHinweis zustand={zustand} />
+        {ortMeldung && (
+          <div className="hinweis hinweis--gut" role="status" data-ort-meldung>
+            {ortMeldung}
+          </div>
+        )}
+        <AlteDateiFrage
+          key={zustand.alte_datei ?? ''}
+          zustand={zustand}
+          onErledigt={(neu, text) => {
+            setOrtMeldung(text);
+            onZustand(neu);
+          }}
+        />
+
         {anlegen ? (
           <form onSubmit={beimAnlegen} noValidate>
             <label className="feld">
@@ -131,6 +181,20 @@ export function Entsperren({ zustand, onZustand, schliessgrund = null }: Eigensc
                 Die Passphrase lässt sich nicht wiederherstellen. Ohne sie kann niemand die Daten öffnen, auch
                 dieses Programm nicht.
               </div>
+            </div>
+            <div className="tuer__speicherort" data-speicherort>
+              <span className="tuer__speicherort-titel">Speicherort</span>
+              <span className="tuer__speicherort-pfad">
+                <Pfad pfad={zustand.ordner} />
+              </span>
+              {zustand.ort_vorschlag && (
+                <span className="tuer__erklaerung tuer__speicherort-grund" data-ort-vorschlag>
+                  {zustand.ort_vorschlag}
+                </span>
+              )}
+              <button type="button" className="knopf knopf--klein" disabled={beschaeftigt} onClick={ordnerWaehlen}>
+                Anderen Ordner wählen …
+              </button>
             </div>
             {meldung}
             <button type="submit" className="knopf knopf--haupt knopf--gross" disabled={beschaeftigt}>
@@ -188,6 +252,16 @@ export function Entsperren({ zustand, onZustand, schliessgrund = null }: Eigensc
           </form>
         )}
 
+        {ortFehler && (
+          <div
+            className={`hinweis ${imProgramm ? 'hinweis--fehler' : 'hinweis--info'}`}
+            role={imProgramm ? 'alert' : 'status'}
+            data-ort-fehler
+          >
+            {ortFehler}
+          </div>
+        )}
+
         <div className="tuer__weitere">
           <button type="button" className="knopf knopf--klein" disabled={beschaeftigt} onClick={beispiel}>
             Beispielhaushalt ansehen
@@ -217,10 +291,26 @@ export function Entsperren({ zustand, onZustand, schliessgrund = null }: Eigensc
                   Neuen Haushalt anlegen
                 </button>
               )}
+          {!anlegen && (
+            <button
+              type="button"
+              className="knopf knopf--klein"
+              disabled={beschaeftigt}
+              onClick={umziehen}
+              title="Braucht die Passphrase oben: Die Kopie am neuen Ort wird damit geprüft."
+            >
+              Speicherort ändern …
+            </button>
+          )}
+          <button type="button" className="knopf knopf--klein" disabled={beschaeftigt} onClick={andereDatei}>
+            Andere Haushaltsdatei öffnen …
+          </button>
         </div>
-        <div className="tuer__ort">
-          Daten: <Pfad pfad={zustand.speicherort} />
-        </div>
+        {!anlegen && (
+          <div className="tuer__ort">
+            Daten: <Pfad pfad={zustand.speicherort} />
+          </div>
+        )}
       </section>
     </main>
   );

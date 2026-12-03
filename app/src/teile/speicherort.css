@@ -1,0 +1,105 @@
+/* R2 · Speicherort: Ort beim Anlegen, Hinweis auf die alte Datei nach einem Umzug. */
+
+.tuer__speicherort {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--rand-innen);
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.tuer__speicherort-titel {
+  grid-column: 1 / -1;
+  font-weight: 600;
+}
+
+.tuer__speicherort-pfad {
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+
+.tuer__speicherort-grund {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  margin-top: 2px;
+}
+
+.sy-alte-datei {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+
+.sy-ort-knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* R2 · „1 Konto vorläufig“ in der Kopfleiste als Knopf, Liste im Dialog. */
+
+.datenstand--knopf {
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  color: var(--achtung);
+  background: var(--achtung-flaeche);
+  border-color: transparent;
+}
+
+.datenstand--knopf:hover {
+  border-color: var(--achtung);
+}
+
+.vorlaeufig-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.vorlaeufig-liste__zeile + .vorlaeufig-liste__zeile {
+  border-top: 1px solid var(--rand-innen);
+  padding-top: 14px;
+}
+
+.vorlaeufig-liste__kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.vorlaeufig-liste__zeile p {
+  margin: 6px 0 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.vorlaeufig-liste__knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Inhalt der kleinen Dialoge (Rückfrage alte Datei, „Warum vorläufig?“). */
+.ort-dialog {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.ort-dialog p {
+  margin: 0;
+}

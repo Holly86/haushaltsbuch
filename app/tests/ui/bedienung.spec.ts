@@ -7,11 +7,11 @@ test('falsche Passphrase zeigt den Fehlertext, die richtige öffnet den Start', 
   await expect(feld).toHaveAttribute('type', 'password');
 
   await feld.fill('ganz-falsch');
-  await page.getByRole('button', { name: 'Öffnen' }).click();
+  await page.getByRole('button', { name: 'Öffnen', exact: true }).click();
   await expect(page.getByRole('alert')).toHaveText('Die Passphrase stimmt nicht.');
 
   await feld.fill('beispielhaushalt');
-  await page.getByRole('button', { name: 'Öffnen' }).click();
+  await page.getByRole('button', { name: 'Öffnen', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Start' })).toBeVisible();
   await expect(page.locator('[data-kennzahl="auf_allen_konten"]').first()).toBeVisible();
 });
@@ -199,7 +199,7 @@ test('Sperren-Knopf und automatisches Sperren führen zum Entsperren-Bildschirm'
   await expect(page.getByLabel('Haushalts-Passphrase')).toBeVisible();
 
   await page.getByLabel('Haushalts-Passphrase').fill('beispielhaushalt');
-  await page.getByRole('button', { name: 'Öffnen' }).click();
+  await page.getByRole('button', { name: 'Öffnen', exact: true }).click();
   await page.getByRole('button', { name: 'Haushaltsmenü' }).click();
   await page.getByRole('menuitem', { name: 'Sperren' }).click();
   await expect(page.getByLabel('Haushalts-Passphrase')).toBeVisible();
