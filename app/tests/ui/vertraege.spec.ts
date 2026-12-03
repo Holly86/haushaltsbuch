@@ -255,6 +255,8 @@ test('Liste nach Art mit Belastung; gleiche Zahl = gleicher Wert', async ({ page
 
 test('Autokredit: Tilgungsplan, Varianten und Fristen', async ({ page }) => {
   await oeffneVertraege(page);
+  // Review 3: Versicherungen stehen jetzt vor den Krediten (Reihenfolge wie bei den Vorschlägen).
+  await page.locator('[data-vertragsliste]').getByRole('button', { name: /^Autokredit/ }).click();
   const kopf = page.locator('[data-vertrag-kopf]');
   await expect(kopf).toContainText('Autokredit · Autobank Muster');
   await expect(kopf).toContainText('Restschuld');

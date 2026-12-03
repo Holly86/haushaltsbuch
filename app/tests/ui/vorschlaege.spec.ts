@@ -446,3 +446,31 @@ test('Dialog aus der Liste: Übersicht oben, wenige Felder, Rest zugeklappt, „
   await expect(dialog).toHaveCount(0);
   await expect(page.locator('.meldung').first()).toContainText('Vorschau');
 });
+
+test('Review 3: Umbuchungs-Formular – Übersicht oben, Rhythmus aus dem Kern, Buchungen zugeklappt am Ende', async ({ page }) => {
+  await startMitAllen(page);
+  const zeile = page.locator('[data-aufgabe]').filter({ hasText: 'Girokonto Lena → Tagesgeld' });
+  const knopf = zeile.locator('.aufgabe__zeile');
+  if ((await knopf.getAttribute('aria-expanded')) !== 'true') await knopf.click();
+  await zeile.getByRole('button', { name: 'Als regelmäßige Umbuchung planen …' }).click();
+  const dialog = page.locator('[data-vorschlag-dialog="umbuchung"]');
+  await dialog.locator('[data-umbuchung-formular]').waitFor();
+  await expect(dialog.locator('[data-vorschlag-uebersicht] [data-vorschlag-betrag]')).toHaveText('50,00 €');
+  await expect(dialog.locator('[data-umbuchung-feld="rhythmus"] option')).toHaveText([
+    'jeden Monat',
+    'alle 3 Monate',
+    'alle 6 Monate',
+    'einmal im Jahr',
+  ]);
+  await expect(dialog).toContainText('überweisen Sie selbst');
+  const buchungen = dialog.locator('[data-vorschlag-buchungen]');
+  await expect(buchungen.locator('.abschnitt__knopf')).toHaveAttribute('aria-expanded', 'false');
+  await expect(buchungen).toContainText('Zugehörige Buchungen: 4 (2 Umbuchungen, je zwei Seiten)');
+  // Am Ende des Formulars: nach dem letzten Feld.
+  const reihenfolge = await dialog.locator('[data-umbuchung-formular]').evaluate((form) => {
+    const feld = form.querySelector('[data-umbuchung-feld="naechster"]');
+    const liste = form.querySelector('[data-vorschlag-buchungen]');
+    return feld && liste ? feld.compareDocumentPosition(liste) & Node.DOCUMENT_POSITION_FOLLOWING : 0;
+  });
+  expect(reihenfolge).toBeTruthy();
+});
