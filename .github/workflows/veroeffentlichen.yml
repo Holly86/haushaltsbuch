@@ -1,0 +1,102 @@
+name: Veröffentlichen
+
+# Ein Tag wie „v0.8.1“ baut den Windows-Installer, signiert ihn für den Updater und legt einen
+# Release-Entwurf an: Installer, Signatur (.sig) und latest.json, Text aus dem obersten Abschnitt von
+# docs/WAS-IST-NEU.md. Veröffentlicht wird der Entwurf von Hand auf GitHub – erst dann finden die
+# installierten Programme das Update (…/releases/latest/download/latest.json).
+# Ablauf und Schlüssel: docs/ENTWICKLUNG.md, Abschnitt „Updates veröffentlichen“.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: veroeffentlichen-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    name: Installer bauen, signieren, Release-Entwurf
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version, Tag und öffentlicher Schlüssel passen zusammen
+        run: node werkzeuge/version.mjs pruefen --tag "${{ github.ref_name }}" --veroeffentlichen
+
+      - name: Signaturschlüssel vorhanden?
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            echo "::error::Secret TAURI_SIGNING_PRIVATE_KEY fehlt (Einstellungen › Secrets and variables › Actions)."
+            exit 1
+          fi
+
+      - name: Geheimnis-Prüfung (alle Dateien)
+        run: node werkzeuge/geheimnis-pruefung.mjs --alle
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      # SQLCipher bringt OpenSSL mit; das braucht zum Bauen Perl (auf dem Runner vorhanden) und NASM.
+      - uses: ilammy/setup-nasm@v1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Installer bauen und signieren
+        working-directory: app
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          npm ci
+          # Nur hier entstehen die Update-Dateien (.sig); der normale Bau braucht keinen Schlüssel.
+          npm run tauri -- build --config "$GITHUB_WORKSPACE/app/src-tauri/tauri.release.conf.json"
+
+      - name: Release-Dateien zusammenstellen
+        id: dateien
+        run: |
+          VERSION="$(node werkzeuge/version.mjs)"
+          INSTALLER="$(ls target/release/bundle/nsis/*_"$VERSION"_*-setup.exe | head -n 1)"
+          if [ ! -f "$INSTALLER" ] || [ ! -f "$INSTALLER.sig" ]; then
+            echo "::error::Installer oder Signatur fehlt unter target/release/bundle/nsis/."
+            ls -la target/release/bundle/nsis/ || true
+            exit 1
+          fi
+          mkdir -p release
+          cp "$INSTALLER" "$INSTALLER.sig" release/
+          node werkzeuge/version.mjs latest-json "${{ github.ref_name }}" "$INSTALLER" "${{ github.repository }}" > release/latest.json
+          node werkzeuge/version.mjs neuigkeiten > release-text.md
+          cat >> release-text.md <<'TEXT'
+
+          ---
+
+          **Installieren:** `Haushaltsbuch_…_x64-setup.exe` herunterladen und starten (für den aktuellen Benutzer, ohne Administratorrechte). Windows SmartScreen warnt beim ersten Start, weil der Installer nicht mit einem Zertifikat signiert ist: „Weitere Informationen“ › „Trotzdem ausführen“.
+
+          **Aktualisieren:** Ein installiertes Haushaltsbuch findet diese Version selbst (System › Daten und Sicherung › Updates). Vorher sichert es die Haushaltsdatei.
+          TEXT
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          ls -la release
+
+      - name: Release-Entwurf anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ steps.dateien.outputs.version }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            # Erneuter Lauf zum selben Tag: Dateien ersetzen, Text und Entwurfsstatus bleiben.
+            gh release upload "$TAG" release/* --clobber
+          else
+            gh release create "$TAG" release/* --draft --verify-tag \
+              --title "Haushaltsbuch $VERSION" --notes-file release-text.md
+          fi

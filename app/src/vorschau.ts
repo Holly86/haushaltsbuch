@@ -9,6 +9,8 @@
 //   &veraltet=1    die fremde Sperre ist vermutlich übrig geblieben (zusammen mit zustand=fremd)
 //   &ort=onedrive  R2: Haushaltsdatei liegt im dienstlichen OneDrive (mit zustand=neu: Vorschlag lokal)
 //   &alte=1        R2: nach einem Umzug – die alte Datei liegt noch da (Rückfrage entfernen/behalten)
+//   &update=neu    Schritt 8 · R: die Suche nach Updates findet Version 0.8.1 (auch: aktuell, fehler,
+//                  nicht-eingerichtet, sicherung-fehlt – Sichern vor dem Update scheitert)
 //   &szenario=vorschlaege  Schritt 7 · V: Teile der Beispieldaten durch `szenario_<name>` ersetzen
 //                  (Kopie des Beispielhaushalts mit vielen Vertragsvorschlägen und lokaler KI)
 
@@ -34,6 +36,7 @@ import { antworten as speicherortAntworten, ortAusAdresse } from './vorschau/spe
 
 import { antworten as vorschlaegeAntworten } from './vorschau/vorschlaege';
 import { antworten as auswertungAntworten } from './vorschau/auswertung';
+import { antworten as updateAntworten } from './vorschau/update';
 import type {
   BasisBefehle,
   Befehle,
@@ -321,6 +324,7 @@ const antworten = {
 
   ...vorschlaegeAntworten,
   ...auswertungAntworten,
+  ...updateAntworten,
 } satisfies TeilAntworten<Befehle>;
 
 export async function vorschauAufrufen<K extends keyof Befehle>(

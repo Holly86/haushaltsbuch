@@ -1,3 +1,5 @@
 #!/bin/sh
 # Wird vor jedem Commit ausgeführt. Einschalten (einmal je Kopie):  git config core.hooksPath .githooks
+# Prüft die vorgemerkten Dateien auf gültige IBANs, Schlüssel und Wörter der privaten Wortliste
+# (~/.haushaltsbuch-privat.txt oder HHB_PRIVAT_WORTE; Anleitung in docs/ENTWICKLUNG.md).
 exec node werkzeuge/geheimnis-pruefung.mjs

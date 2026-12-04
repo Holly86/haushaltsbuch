@@ -130193,6 +130193,34 @@
         "wert_text": "nicht festgelegt"
       }
     },
+    "daten-und-sicherung|update.beim_start": {
+      "nur_lesen": false,
+      "ort": "System › Daten und Sicherung",
+      "zeile": {
+        "eingabe": {
+          "art": "janein",
+          "einheit": "",
+          "wahl": [
+            {
+              "text": "ja",
+              "wert": "ja"
+            },
+            {
+              "text": "nein",
+              "wert": "nein"
+            }
+          ],
+          "wert": "ja"
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Fragt nach dem Öffnen des Haushalts einmal bei GitHub, ob es eine neuere Version gibt. Dabei wird nichts aus dem Haushalt gesendet. Installiert wird nur auf Klick, vorher wird die Haushaltsdatei gesichert.",
+        "schluessel": "update.beim_start",
+        "standard_text": "ja",
+        "titel": "Beim Start nach Updates suchen",
+        "wert_text": "ja"
+      }
+    },
     "haushalt|kalender.bundesland": {
       "nur_lesen": false,
       "ort": "System › Haushalt",
@@ -130898,8 +130926,8 @@
         "titel": "System › Kategorien und Regeln"
       },
       {
-        "anzahl_text": "4 Einstellungen",
-        "inhalt": "Automatisch sperren nach, Sicherungsziel, Automatisch sichern, Ansichtsfassung mit jeder Sicherung",
+        "anzahl_text": "5 Einstellungen",
+        "inhalt": "Automatisch sperren nach, Sicherungsziel, Automatisch sichern, Ansichtsfassung mit jeder Sicherung, Beim Start nach Updates suchen",
         "reiter": "daten-und-sicherung",
         "seite": "einstellungen",
         "titel": "System › Daten und Sicherung"
@@ -139950,7 +139978,7 @@
           "titel": "Schritt 1 · Daten rein, Geld im Griff"
         }
       ],
-      "programm": "Version 0.1.0",
+      "programm": "Version 0.8.0",
       "update": "Ein Update ersetzt nur das Programm. Die Haushaltsdatei bleibt, wo sie ist, und wird beim ersten Öffnen auf den neuen Stand gebracht – auch aus älteren Fassungen."
     }
   },
@@ -159491,6 +159519,15 @@
         "schluessel": "ki.neue_kategorien",
         "standard": "ja",
         "titel": "KI darf Kategorien anlegen",
+        "wert": "ja"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Fragt nach dem Öffnen des Haushalts einmal bei GitHub, ob es eine neuere Version gibt. Dabei wird nichts aus dem Haushalt gesendet. Installiert wird nur auf Klick, vorher wird die Haushaltsdatei gesichert.",
+        "schluessel": "update.beim_start",
+        "standard": "ja",
+        "titel": "Beim Start nach Updates suchen",
         "wert": "ja"
       }
     ],

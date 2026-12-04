@@ -1,0 +1,44 @@
+/* Schritt 8 · R · Updates (System › Daten und Sicherung, Hilfe › Über das Haushaltsbuch). */
+
+.up-datum {
+  font-weight: 400;
+}
+
+.up-knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 0;
+}
+
+.up-dialog {
+  display: grid;
+  gap: 12px;
+}
+
+.up-dialog .hinweis {
+  margin: 0;
+}
+
+.up-satz {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.up-ueber {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.up-ueber p {
+  margin: 0;
+}
+
+.up-ueber__knoepfe {
+  margin-top: 6px;
+}

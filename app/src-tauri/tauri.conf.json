@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Haushaltsbuch",
-  "version": "0.1.0",
+  "version": "0.8.0",
   "identifier": "de.haushaltsbuch.app",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -44,6 +44,13 @@
         "installMode": "currentUser",
         "languages": ["German"]
       }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "OEFFENTLICHER-SCHLUESSEL-FEHLT – siehe docs/ENTWICKLUNG.md, Abschnitt „Updates veröffentlichen“",
+      "endpoints": ["https://github.com/Holly86/haushaltsbuch/releases/latest/download/latest.json"],
+      "windows": { "installMode": "passive" }
     }
   }
 }

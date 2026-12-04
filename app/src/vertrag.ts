@@ -228,6 +228,8 @@ import type { SpeicherortBefehle } from './vertrag/speicherort';
 
 import type { VorschlaegeBefehle } from './vertrag/vorschlaege';
 import type { AuswertungBefehle, StartKachel } from './vertrag/auswertung';
+// Schritt 8 (docs/PLAN-SCHRITT-8.md)
+import type { UpdateBefehle } from './vertrag/update';
 
 /** Alle Befehle mit Argumenten und Rückgabe. */
 export interface Befehle
@@ -253,4 +255,5 @@ export interface Befehle
     OrdnerBefehle,
     SpeicherortBefehle,
     VorschlaegeBefehle,
-    AuswertungBefehle {}
+    AuswertungBefehle,
+    UpdateBefehle {}

@@ -1,5 +1,8 @@
-# Vorlage für die lokale Sperrliste. Kopieren nach .geheim-liste.txt (wird nie eingecheckt)
-# und echte Namen, Straßen, Kontonummern-Teile usw. eintragen – je Zeile ein Eintrag.
-# Die Geheimnis-Prüfung lehnt dann jeden Commit ab, der einen davon enthält.
+# Vorlage für die private Wortliste des Commit-Prüfers (werkzeuge/geheimnis-pruefung.mjs).
+# Kopieren nach ~/.haushaltsbuch-privat.txt (Windows: %USERPROFILE%\.haushaltsbuch-privat.txt) –
+# also AUSSERHALB des Repositorys – und echte Namen, Straßen, Orte, Arbeitgeber, Kunden- und
+# Vertragsnummern usw. eintragen, je Zeile ein Eintrag. Ganze Wörter, Groß/klein egal, „*“ = beliebig.
+# Der Prüfer lehnt dann jeden Commit ab, dessen Dateien, Dateinamen oder Text einen davon enthalten.
+# Anleitung: docs/ENTWICKLUNG.md, Abschnitt „Commit-Prüfer und private Wortliste“.
 Max Mustermann
 Musterstraße 1

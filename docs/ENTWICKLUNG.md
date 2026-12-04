@@ -5,10 +5,12 @@
 | Ordner | Inhalt |
 |---|---|
 | `crates/kern` | Rust: Haushaltsdatei (SQLite mit SQLCipher), Rechnen, Sicherung, Sperre, Beispielhaushalt. Alle Fachlogik. |
-| `app/src-tauri` | Rust: Programmfenster (Tauri 2). Reicht Befehle an den Kern weiter, hält die Sperre frisch. |
+| `app/src-tauri` | Rust: Programmfenster (Tauri 2). Reicht Befehle an den Kern weiter, hält die Sperre frisch, sucht nach Updates. |
 | `app/src` | TypeScript/React: Oberfläche. Zeigt nur an, rechnet nichts. |
 | `app/src/vertrag.ts` | Schnittstelle zwischen Oberfläche und Kern. |
-| `werkzeuge/` | Geheimnis-Prüfung für Commits. |
+| `werkzeuge/` | Commit-Prüfer, Versionsnummer, Release-Dateien, Prüfung der Dateinamen. |
+
+Die Regeln für jede Änderung stehen in [`AGENTS.md`](../AGENTS.md).
 
 ## Einrichten unter Windows (einmalig)
 
@@ -28,8 +30,7 @@ Perl und NASM braucht nur der allererste Bau der verschlüsselten Datenbank (SQL
 Danach im Repository:
 
 ```powershell
-git config core.hooksPath .githooks     # Geheimnis-Prüfung vor jedem Commit
-copy .geheim-liste.beispiel.txt .geheim-liste.txt   # echte Namen eintragen, die nie in den Code dürfen
+git config core.hooksPath .githooks     # Commit-Prüfer vor jedem Commit (siehe unten)
 cd app
 npm install
 npm run tauri dev                       # Programm mit Live-Neuladen starten
@@ -37,11 +38,49 @@ npm run tauri dev                       # Programm mit Live-Neuladen starten
 
 Der erste Bau dauert einige Minuten.
 
+## Commit-Prüfer und private Wortliste
+
+Das Repository ist öffentlich. Vor jedem Commit prüft `werkzeuge/geheimnis-pruefung.mjs` (eingeschaltet mit `git config core.hooksPath .githooks`) die vorgemerkten Dateien, ihre Namen **und den Commit-Text** auf:
+
+- gültige IBANs (erfundene IBANs deshalb immer mit Prüfziffer `00` schreiben, z. B. `DE00 1234 5678 9012 3456 78`),
+- Schlüssel und Zugangsdaten (API-Schlüssel, Tokens, private Schlüssel, der private Signaturschlüssel des Updaters),
+- Wörter aus Ihrer **privaten Wortliste**.
+
+Die private Wortliste enthält, was nur Sie kennen und nie öffentlich werden darf: echte Namen der Familie, Straße und Ort, Arbeitgeber, Bank, Kunden- und Vertragsnummern, Händler aus Ihren Kontoauszügen. Sie liegt **außerhalb des Repositorys**, damit sie nie versehentlich mit eingecheckt wird:
+
+1. Datei `~/.haushaltsbuch-privat.txt` (unter Windows `%USERPROFILE%\.haushaltsbuch-privat.txt`), oder
+2. Umgebungsvariable `HHB_PRIVAT_WORTE` – entweder der Pfad zu einer Datei oder die Wörter selbst, mit `;` getrennt.
+
+Gibt es beide, gelten beide (dazu eine ältere `.geheim-liste.txt` im Repository, falls vorhanden; sie ist in `.gitignore`). Aufbau der Datei: je Zeile ein Eintrag, `#` leitet einen Kommentar ein. Vorlage: `.geheim-liste.beispiel.txt`.
+
+```text
+# Familie
+Erika Beispiel
+# Anschrift
+Musterweg 5
+Beispielstadt
+# Arbeitgeber, Kundennummern (Teile genügen)
+Beispiel-Werke
+4711*
+```
+
+- Ein Eintrag passt als **ganzes Wort**, Groß-/Kleinschreibung egal; `ä` passt auch auf `ae` usw., ein Leerzeichen auch auf mehrere.
+- `*` steht für beliebige Buchstaben oder Ziffern: `Muster*` passt auf „Musterweg“ und „Mustermann“.
+- Die Ausgabe nennt nur Datei, Zeile und die **Nummer** des Eintrags, nie das Wort selbst.
+
+```powershell
+node werkzeuge/geheimnis-pruefung.mjs --liste    # Welche Listen werden gelesen, wie viele Einträge?
+node werkzeuge/geheimnis-pruefung.mjs --alle     # Ganzes Repository prüfen (z. B. nach dem Anlegen der Liste)
+```
+
+Im Notfall (falscher Treffer) lässt sich ein Commit mit `git commit --no-verify` erzwingen – besser den Eintrag genauer fassen. Die Tests des Prüfers: `node --test werkzeuge/*.test.mjs` (laufen auch in GitHub Actions).
+
 ## Testen
 
 ```text
 cargo test --workspace                  # Kern und Programmfenster
 cargo clippy --workspace --all-targets
+node --test werkzeuge/*.test.mjs        # Commit-Prüfer, Versionsnummer, Release-Dateien
 cd app && npm run test:ui               # Oberfläche: Abläufe, „gleiche Zahl = gleicher Wert“, Bildvergleich
 ```
 
@@ -51,11 +90,56 @@ Bildvergleich bewusst aktualisieren: `npx playwright test --update-snapshots`, d
 
 - Standard-Speicherort: `Dokumente\Haushaltsbuch\haushalt.hhb`. Zum Ausprobieren eine andere Datei: Umgebungsvariable `HHB_DATEI` setzen.
 - Der **Beispielhaushalt** („Tom und Lena“, erfundene Daten, Stand 30.11.2026) wird bei jedem Öffnen frisch erzeugt und beim Schließen gelöscht. Er berührt die echte Datei nie.
-- Vorschau der Oberfläche im Browser ohne Programmfenster: `cd app && npm run vorschau`, dann z. B. `http://localhost:1420/?zustand=offen&seite=konten`.
+- Vorschau der Oberfläche im Browser ohne Programmfenster: `cd app && npm run vorschau`, dann z. B. `http://localhost:1420/?zustand=offen&seite=konten`. Updates nachspielen: `&update=neu` (auch `aktuell`, `fehler`, `nicht-eingerichtet`, `sicherung-fehlt`).
 - Ändern sich Zahlen im Beispielhaushalt: `cargo run -p kern --bin hhb -- vorschau-json app/public/vorschau-daten.json`.
+
+## Versionsnummer
+
+Die Version steht an **einer** Stelle: `version` unter `[workspace.package]` in der `Cargo.toml` im Hauptordner. `app/src-tauri/tauri.conf.json` und `app/package.json` (samt `package-lock.json`) tragen dieselbe Nummer, weil Installer, Updater und npm sie dort lesen. Nie von Hand in einer Datei ändern, sondern:
+
+```powershell
+node werkzeuge/version.mjs              # zeigt die Version
+node werkzeuge/version.mjs setzen 0.8.1 # trägt sie überall ein (Cargo.lock folgt beim nächsten cargo-Lauf)
+node werkzeuge/version.mjs pruefen      # stimmen alle überein? (läuft auch in GitHub Actions)
+```
+
+Schema: `0.<Schritt>.<Nachbesserung>` – Schritt 8 beginnt mit 0.8.0, Korrekturen danach heißen 0.8.1, 0.8.2 …
 
 ## Installer bauen
 
-`cd app && npm run tauri build` erzeugt unter `target\release\bundle\nsis\` einen Installer für den aktuellen Benutzer (keine Administratorrechte nötig). GitHub Actions baut ihn bei jedem Push mit (Ergebnis unter „Actions“ › Lauf › „Artifacts“).
+`cd app && npm run tauri build` erzeugt unter `target\release\bundle\nsis\` einen Installer für den aktuellen Benutzer (keine Administratorrechte nötig). GitHub Actions baut ihn bei jedem Push mit (Ergebnis unter „Actions“ › Lauf › „Artifacts“). Dieser Bau braucht keinen Schlüssel; er erzeugt keine Update-Dateien.
 
-Der Installer ist nicht signiert; Windows SmartScreen warnt deshalb beim ersten Start („Weitere Informationen“ › „Trotzdem ausführen“). Eine Signatur ist für die Weitergabe an andere später geplant.
+Der Installer ist nicht mit einem Code-Signatur-Zertifikat signiert; Windows SmartScreen warnt deshalb beim ersten Start („Weitere Informationen“ › „Trotzdem ausführen“). Das ist etwas anderes als die Signatur für den Updater (unten): Diese prüft das Programm selbst, bevor es ein Update installiert.
+
+## Updates veröffentlichen
+
+Installierte Programme suchen beim Start (abschaltbar) und auf Knopfdruck unter System › Daten und Sicherung › Updates nach `https://github.com/Holly86/haushaltsbuch/releases/latest/download/latest.json`. Gibt es eine neuere Version, zeigen sie deren Neuigkeiten; auf Klick sichern sie die Haushaltsdatei, laden den Installer, **prüfen seine Signatur** mit dem öffentlichen Schlüssel aus `tauri.conf.json` und installieren ihn.
+
+### Einmalig: Signaturschlüssel erzeugen
+
+```powershell
+cd app
+npx tauri signer generate -w "$env:USERPROFILE\.tauri\haushaltsbuch.key"
+```
+
+Das fragt nach einem Passwort und legt zwei Dateien an: `haushaltsbuch.key` (privat) und `haushaltsbuch.key.pub` (öffentlich).
+
+1. **Öffentlicher Schlüssel:** Inhalt von `haushaltsbuch.key.pub` (eine lange Zeile) in `app/src-tauri/tauri.conf.json` bei `plugins.updater.pubkey` eintragen – an Stelle des Platzhalters `OEFFENTLICHER-SCHLUESSEL-FEHLT …`. Committen.
+2. **Privater Schlüssel:** Inhalt von `haushaltsbuch.key` auf GitHub unter *Settings › Secrets and variables › Actions* als Secret `TAURI_SIGNING_PRIVATE_KEY` anlegen, das Passwort als `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
+3. Die Schlüsseldatei an einem sicheren Ort aufheben (Passwortmanager, USB-Stick). **Geht der private Schlüssel verloren, können die installierten Programme keine Updates mehr annehmen** – dann hilft nur, die neue Version einmal von Hand zu installieren (mit neuem öffentlichem Schlüssel).
+
+Der private Schlüssel kommt **nie** ins Repository, auch nicht als Test-Schlüssel; der Commit-Prüfer lehnt ihn ab. Solange der Platzhalter in `tauri.conf.json` steht, sagt das Programm „Updates sind nicht eingerichtet“ und der Veröffentlichen-Workflow bricht mit einem Hinweis ab.
+
+### Je Version
+
+1. Neuigkeiten in `docs/WAS-IST-NEU.md` **oben** als eigenen Abschnitt eintragen (`## Version 0.8.1 · Kurztitel`, darunter Punkte `- …`). Genau dieser Abschnitt wird Release-Text und erscheint im Programm unter „Neu in Version …“.
+2. `node werkzeuge/version.mjs setzen 0.8.1`, dann `cargo check` (aktualisiert `Cargo.lock`), committen, pushen und warten, bis „Prüfen“ grün ist.
+3. Tag setzen und pushen:
+   ```powershell
+   git tag v0.8.1
+   git push origin v0.8.1
+   ```
+4. Der Workflow „Veröffentlichen“ (`.github/workflows/veroeffentlichen.yml`) prüft Version, Tag und Schlüssel, baut den Installer, signiert ihn und legt einen **Release-Entwurf** an mit `Haushaltsbuch_0.8.1_x64-setup.exe`, `…setup.exe.sig` und `latest.json`.
+5. Entwurf auf GitHub ansehen und **veröffentlichen**. Erst ab dann finden die Programme das Update (`releases/latest` zeigt nie auf Entwürfe).
+
+Ein zweiter Lauf zum selben Tag ersetzt nur die Dateien des Entwurfs. `latest.json` lässt sich zum Nachsehen auch lokal erzeugen: `node werkzeuge/version.mjs latest-json v0.8.1 <installer.exe> Holly86/haushaltsbuch` (neben dem Installer muss seine `.sig` liegen).

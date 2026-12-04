@@ -11,6 +11,7 @@ import { SeitenBereich } from './teile/Laden';
 import { Meldungen } from './teile/Meldungen';
 import { KiStatus } from './teile/KiStatus';
 import { VorschlagHost } from './vorschlaege/VorschlagHost';
+import { UpdateBeimStart } from './update/UpdateBeimStart';
 import { Entsperren } from './seiten/Entsperren';
 import { Eingang } from './seiten/Eingang';
 import { Einstellungen } from './seiten/Einstellungen';
@@ -337,6 +338,8 @@ function Programm({ zustand, onSperren, onZustandNeu }: ProgrammEigenschaften) {
       {/* Schritt 7 · K: Statusanzeige der KI und Dialog „Rückfragen der KI“ */}
       <KiStatus />
       <Meldungen />
+      {/* Schritt 8 · R: einmal nach dem Öffnen nach Updates suchen (abschaltbar) */}
+      <UpdateBeimStart />
     </div>
   );
 }

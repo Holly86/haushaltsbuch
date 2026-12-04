@@ -44,6 +44,14 @@ const WEGE: &[Weg] = &[
         "sicherung.automatisch",
         Some("aus"),
     ),
+    // Schritt 8 · R: Abschnitt „Updates“
+    (
+        "update.beim_start",
+        "einstellung_am_ort_eingeben",
+        "update/Updates.tsx",
+        "update.beim_start",
+        Some("nein"),
+    ),
     (
         "notfall.mit_sicherung",
         "notfall_mit_sicherung_setzen",
