@@ -116,6 +116,38 @@ export interface KiAnsicht {
   rueckfragen_text: string;
   /** Schritt 7: von der KI angelegte Kategorien (zurücknehmbar). */
   neue_kategorien: KiNeueKategorie[];
+  /** Schritt 8 · E: Was nach dem Einlesen geschieht und der letzte Lauf. */
+  nach_einlesen: KiNachEinlesen;
+}
+
+// ── Schritt 8 · E: Die KI arbeitet nach dem Einlesen selbstständig ─────────────
+
+/** Sprung aus der Meldung am Ende: Geld › Buchungen, Monat und Herkunft „von der KI“. */
+export interface KiSprung {
+  /** „12 Zuordnungen der KI ansehen“ (ohne Pfeil) */
+  text: string;
+  seite: string;
+  reiter: string;
+  /** Monat der Buchungsliste („2026-11“). */
+  monat: string;
+  /** Herkunftsfilter der Buchungsliste („ki“). */
+  herkunft: string;
+}
+
+export interface KiNachEinlesen {
+  /** Möglichkeiten der Einstellung `ki.nach_einlesen` (standard, automatisch, fragen, aus). */
+  wahl: { kennung: string; titel: string; text: string; gewaehlt: boolean }[];
+  /** Was gerade gilt (bei „Passend zum Anbieter“ aufgelöst). */
+  modus: 'automatisch' | 'fragen' | 'aus';
+  /** Kurz für die Kopfzeile, z. B. „automatisch (kostenloses Modell)“. */
+  status: string;
+  /** Was nach dem nächsten Einlesen geschieht. */
+  text: string;
+  /** Dasselbe kurz (zugeklappte Zeile). */
+  kurz: string;
+  /** Vorgemerkte Buchungen, die auf die Antwort in „Zu erledigen“ warten. */
+  wartend: number;
+  letzter: { tag: string; text: string; ton: 'gut' | 'info' | 'achtung'; sprung: KiSprung | null } | null;
 }
 
 export interface KiNeueKategorie {
@@ -154,6 +186,8 @@ export interface KiArbeitMeldung {
   laeuft: boolean;
   anzeige: KiArbeitAnzeige | null;
   ende: KiArbeitEnde | null;
+  /** Schritt 8 · E: Sprung aus der Meldung am Ende (z. B. „12 Zuordnungen der KI ansehen →“). */
+  sprung?: KiSprung | null;
 }
 
 export interface KiRueckfrage {
@@ -227,6 +261,8 @@ export interface KiSchaetzung {
   /** So viele Gegenparteien gehen an die KI. */
   gegenparteien: number;
   auftraege: number;
+  /** Schritt 8 · E: So viele Buchungen gehen an die KI. */
+  an_ki: number;
   /** „höchstens 0,42 ct“ */
   kosten: string;
   text: string;

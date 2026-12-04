@@ -374,6 +374,7 @@ fn paperless_starten(app: tauri::AppHandle) {
             };
             if befehle::paperless::regelmaessig_abholen(&programm) {
                 let _ = app.emit("paperless-abgeholt", ());
+                arbeit::nach_dem_einlesen(&app); // Schritt 8 · E
             }
         }
     });
@@ -391,6 +392,7 @@ fn ordner_starten(app: tauri::AppHandle) {
             };
             if befehle::ordner::regelmaessig_nachsehen(&programm) {
                 let _ = app.emit("ordner-abgeholt", ());
+                arbeit::nach_dem_einlesen(&app); // Schritt 8 · E
             }
         }
     });

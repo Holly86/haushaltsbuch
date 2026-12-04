@@ -82,7 +82,12 @@ export function Meldungen() {
       onMouseLeave={() => (angehalten.current = false)}
     >
       {liste.map((m) => (
-        <div key={m.id} className={`meldung meldung--${m.art}`} data-meldung-art={m.art}>
+        <div
+          key={m.id}
+          // Schritt 8 · E: Mit langem Knopftext („12 Zuordnungen der KI ansehen →“) steht der Knopf unter dem Text.
+          className={`meldung meldung--${m.art}${m.aktionen.some((a) => a.text.length > 24) ? ' meldung--lang' : ''}`}
+          data-meldung-art={m.art}
+        >
           <span className="meldung__zeichen" aria-hidden="true">
             {m.art === 'gut' ? '✓' : m.art === 'fehler' ? '!' : 'i'}
           </span>

@@ -104,6 +104,14 @@ const WEGE: &[Weg] = &[
         "ki.neue_kategorien",
         Some("nein"),
     ),
+    // Schritt 8 · E: KI nach dem Einlesen
+    (
+        "ki.nach_einlesen",
+        "ki_einstellung_setzen",
+        "ki/NachEinlesen.tsx",
+        "ki.nach_einlesen",
+        Some("aus"),
+    ),
     // KI und Automatik
     (
         "ki.aktiv",

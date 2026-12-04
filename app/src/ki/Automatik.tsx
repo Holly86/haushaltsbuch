@@ -1,4 +1,5 @@
-// System › KI und Automatik (V6): was automatisch läuft (Schwellen je Aktion mit Statistik), was vor
+// System › KI und Automatik (V6): was automatisch läuft (Schwellen je Aktion mit Statistik), was nach
+// dem Einlesen geschieht (Schritt 8 · E), was vor
 // dem Senden geschwärzt wird, Offenes mit der KI vorbereiten, automatische Schritte und Protokoll –
 // je als aufklappbarer Abschnitt. Die Anbindung der KI steht unter System › Anbindungen.
 import { useEffect, useState } from 'react';
@@ -8,6 +9,7 @@ import { springen } from '../springen';
 import { Abschnitt } from '../teile/Abschnitt';
 import { Hilfe } from '../teile/Hilfe';
 import type { KiAktion } from '../vertrag/ki';
+import { NachEinlesen } from './NachEinlesen';
 import { Protokoll } from './Protokoll';
 import { Schritte } from './Schritte';
 import { SchwaerzenPanel } from './SchwaerzenPanel';
@@ -164,6 +166,9 @@ export function Automatik({ ziel, ...teil }: Eigenschaften) {
           </table>
         </div>
       </Abschnitt>
+
+      {/* Schritt 8 · E: Die KI arbeitet nach dem Einlesen selbstständig. */}
+      <NachEinlesen {...teil} offen={ziel === 'nach-einlesen'} />
 
       <Abschnitt
         titel="Bevor etwas an die KI geht"

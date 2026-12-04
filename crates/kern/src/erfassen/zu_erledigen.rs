@@ -309,6 +309,8 @@ fn etikett(a: &Aufgabe) -> (&'static str, &'static str) {
 
         // Schritt 7 · K: Rückfragen der KI beim Kategorisieren (Dialog unter KI und Automatik)
         crate::ki::rueckfragen::ART => ("KI fragt", "info"),
+        // Schritt 8 · E: „Die KI kann … einordnen – starten?“
+        crate::ki::nach_einlesen::ART => ("KI", "info"),
         _ if !a.antworten.is_empty() => ("Rückfrage", "info"),
         _ => ("Hinweis", "neutral"),
     };
@@ -338,6 +340,13 @@ fn sprung(a: &Aufgabe) -> Option<Sprung> {
         ("paperless.nicht_erreichbar", _) => {
             Some(ziel("Zu Paperless", "ki", Some("paperless"), None))
         }
+        // Schritt 8 · E: Einstellung „KI nach dem Einlesen“ (Abschnitt öffnet sich).
+        (crate::ki::nach_einlesen::ART, _) => Some(ziel(
+            "Einstellung ändern",
+            "ki",
+            Some("nach-einlesen"),
+            None,
+        )),
         (ART_IBAN_FEHLT, Some(b)) => Some(ziel(
             if a.titel.starts_with("Kartennummer") {
                 "Kartennummer eintragen"

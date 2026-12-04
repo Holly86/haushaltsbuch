@@ -152,8 +152,12 @@ fn meldung(programm: &Programm, bericht: Option<ordner::Bericht>) -> Antwort<Ord
 
 /// „Jetzt nachsehen“: ein Durchgang sofort, ohne auf den Abstand zu warten.
 #[tauri::command]
-pub async fn ordner_jetzt_nachsehen(programm: State<'_, Programm>) -> Antwort<OrdnerMeldung> {
+pub async fn ordner_jetzt_nachsehen(
+    app: AppHandle,
+    programm: State<'_, Programm>,
+) -> Antwort<OrdnerMeldung> {
     let bericht = durchgang(&programm, true)?;
+    crate::arbeit::nach_dem_einlesen(&app); // Schritt 8 · E
     meldung(&programm, bericht)
 }
 
@@ -161,6 +165,7 @@ pub async fn ordner_jetzt_nachsehen(programm: State<'_, Programm>) -> Antwort<Or
 /// und gleich ein erster Durchgang.
 #[tauri::command]
 pub async fn ordner_vorhandene_uebernehmen(
+    app: AppHandle,
     programm: State<'_, Programm>,
 ) -> Antwort<OrdnerMeldung> {
     let beispiel = {
@@ -176,5 +181,6 @@ pub async fn ordner_vorhandene_uebernehmen(
     } else {
         durchgang(&programm, true)?
     };
+    crate::arbeit::nach_dem_einlesen(&app); // Schritt 8 · E
     meldung(&programm, bericht)
 }

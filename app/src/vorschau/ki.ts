@@ -11,9 +11,13 @@ import type {
   KiNeueKategorie,
   KiProbe,
   KiRueckfragen,
+  KiNachEinlesen,
   KiSchaetzung,
+  KiSprung,
   KiVorbereitet,
 } from '../vertrag/ki';
+import type { AufgabeAnzeige } from '../vertrag/aufgaben';
+import { aufgabeHinzufuegen } from './aufgaben';
 import { fehler, vorschauOffen, type TeilAntworten } from '../vorschau';
 
 let stand: KiAnsicht | null = null;
@@ -56,10 +60,10 @@ async function rueckfragenStand(): Promise<KiRueckfragen> {
   return rueckfragen;
 }
 
-function beenden(ende: KiArbeitEnde) {
+function beenden(ende: KiArbeitEnde, sprung: KiSprung | null = null) {
   if (laufend?.uhr) window.clearTimeout(laufend.uhr);
   laufend = null;
-  senden({ laeuft: false, anzeige: null, ende });
+  senden({ laeuft: false, anzeige: null, ende, sprung });
 }
 
 function abspielen(lauf: Lauf, a: KiAnsicht) {
@@ -77,7 +81,12 @@ function abspielen(lauf: Lauf, a: KiAnsicht) {
  * Schritt 7 · V: auch für „Vorschläge einordnen“ – `amEnde` übernimmt dessen Ergebnis, bevor
  * die Meldung kommt. Läuft schon etwas, gibt es denselben Fehler wie im Programm.
  */
-export function laufAbspielen(staende: KiArbeitAnzeige[], ende: KiArbeitEnde, amEnde: () => void): KiArbeitAnzeige {
+export function laufAbspielen(
+  staende: KiArbeitAnzeige[],
+  ende: KiArbeitEnde,
+  amEnde: () => void,
+  sprung: KiSprung | null = null,
+): KiArbeitAnzeige {
   if (laufend) {
     throw fehler('ungueltig', 'Die KI arbeitet schon an etwas. Bitte warten, bis es fertig ist, oder unten rechts „Abbrechen“ wählen.');
   }
@@ -97,7 +106,7 @@ export function laufAbspielen(staende: KiArbeitAnzeige[], ende: KiArbeitEnde, am
     }
     if (i >= staende.length) {
       amEnde();
-      beenden(structuredClone(ende));
+      beenden(structuredClone(ende), sprung);
       return;
     }
     const jetzt = staende[i] as KiArbeitAnzeige;
@@ -140,6 +149,89 @@ function angleichen(a: KiAnsicht, daten: Record<string, unknown>) {
   a.vorbereiten = structuredClone(quelle.vorbereiten);
 }
 
+// ── Schritt 8 · E: nachgespielter Lauf nach dem Einlesen ──
+// Der Kern hat an einer Kopie des Beispielhaushalts einen erfundenen Auszug eingelesen und den Lauf
+// mit einer Attrappe aufgezeichnet (vorschau_daten/nach_einlesen.rs). Ist die KI hier bereit
+// (`&szenario=einlesen` bzw. `&szenario=einlesen_fragen`), spielt „Auszug einlesen“ im Eingang ihn ab:
+// automatisch → Statusanzeige und Meldung mit Sprung; nur fragen → Aufgabe in „Zu erledigen“.
+
+interface NachEinlesenLauf {
+  staende: KiArbeitAnzeige[];
+  ende: KiArbeitEnde;
+  sprung: KiSprung | null;
+  nach_einlesen: KiNachEinlesen;
+  rueckfragen: KiRueckfragen;
+  aufgabe: AufgabeAnzeige | null;
+  fragen_wartend: KiNachEinlesen;
+}
+
+async function nachEinlesenLauf(): Promise<NachEinlesenLauf> {
+  const { daten } = await vorschauOffen();
+  return daten['ki_nach_einlesen_lauf'] as NachEinlesenLauf;
+}
+
+/**
+ * Wie `kern::ki::nach_einlesen::modus`/`ansicht`: Modus aus Wahl und Preisen, Status und Satz. Die
+ * Sätze stammen aus dem Kern (Beispielhaushalt bzw. die Szenarien `einlesen` und `einlesen_fragen`).
+ */
+function nachEinlesenAngleichen(a: KiAnsicht, daten: Record<string, unknown>) {
+  const n = a.nach_einlesen;
+  const wert = n.wahl.find((w) => w.gewaehlt)?.kennung ?? 'standard';
+  const kostenlos = a.anbindung.kostenlos;
+  n.modus = wert === 'standard' ? (kostenlos ? 'automatisch' : 'fragen') : (wert as KiNachEinlesen['modus']);
+  const kurz = n.modus === 'fragen' ? 'nur fragen' : n.modus;
+  n.status = !a.anbindung.bereit
+    ? 'KI aus'
+    : wert === 'standard'
+      ? `${kurz} (${kostenlos ? 'kostenloses Modell' : 'Anbieter mit Kosten'})`
+      : kurz;
+  const quelle = (name: string) =>
+    ((daten[name] as { ki_ansicht?: KiAnsicht } | undefined)?.ki_ansicht ?? (daten['ki_ansicht'] as KiAnsicht)).nach_einlesen;
+  const von = !a.anbindung.bereit
+    ? (daten['ki_ansicht'] as KiAnsicht).nach_einlesen
+    : n.modus === 'automatisch'
+      ? quelle('szenario_einlesen')
+      : n.modus === 'fragen'
+        ? quelle('szenario_einlesen_fragen')
+        : null;
+  const aus = n.wahl.find((w) => w.kennung === 'aus')?.text ?? n.text;
+  n.text = von ? von.text : aus;
+  n.kurz = von ? von.kurz : aus;
+}
+
+/** Den aufgezeichneten Lauf abspielen (auch nach „Jetzt einordnen“ in „Zu erledigen“). */
+export async function nachEinlesenStarten(): Promise<void> {
+  const a = await ansicht();
+  const lauf = await nachEinlesenLauf();
+  if (laufend) return;
+  laufAbspielen(
+    lauf.staende,
+    lauf.ende,
+    () => {
+      rueckfragen = structuredClone(lauf.rueckfragen);
+      a.rueckfragen = lauf.rueckfragen.fragen.length;
+      a.rueckfragen_text = lauf.rueckfragen.titel + '.';
+      a.nach_einlesen = { ...structuredClone(lauf.nach_einlesen), wahl: a.nach_einlesen.wahl, status: a.nach_einlesen.status, modus: a.nach_einlesen.modus, text: a.nach_einlesen.text };
+    },
+    lauf.sprung,
+  );
+}
+
+/** Nach einem (nachgespielten) Einlesen: wie `kern::ki::nach_einlesen::pruefen`. */
+export async function nachEinlesen(): Promise<void> {
+  const a = await ansicht();
+  if (!a.anbindung.bereit || a.nach_einlesen.modus === 'aus') return;
+  if (a.nach_einlesen.modus === 'automatisch') {
+    await nachEinlesenStarten();
+    return;
+  }
+  const lauf = await nachEinlesenLauf();
+  if (lauf.aufgabe) {
+    await aufgabeHinzufuegen(structuredClone(lauf.aufgabe));
+    a.nach_einlesen.wartend = lauf.fragen_wartend.wartend;
+  }
+}
+
 const NUR_VORSCHAU = 'Vorschau: Im Browser gibt es keine Verbindung zu einem KI-Anbieter. Es wurde nichts gesendet.';
 
 export const antworten: TeilAntworten<KiBefehle> = {
@@ -167,6 +259,12 @@ export const antworten: TeilAntworten<KiBefehle> = {
           a.anbindung.preis_ausgabe = '200';
         }
       }
+    } else if (schluessel === 'ki.nach_einlesen') {
+      // Schritt 8 · E: Die Wahl merken; Modus und Sätze gleicht `nachEinlesenAngleichen` an.
+      if (!a.nach_einlesen.wahl.some((w) => w.kennung === wert)) {
+        throw fehler('ungueltig', 'Bitte eine der Möglichkeiten wählen.');
+      }
+      a.nach_einlesen.wahl = a.nach_einlesen.wahl.map((w) => ({ ...w, gewaehlt: w.kennung === wert }));
     } else if (schluessel === 'ki.stapel_gruppen' || schluessel === 'ki.neue_kategorien') {
       // Die Werte zeigt die Einstellung selbst (an ihrem Ort); hier ändert sich nichts.
     } else if (schluessel === 'ki.adresse') {
@@ -217,6 +315,7 @@ export const antworten: TeilAntworten<KiBefehle> = {
         : 'Die KI ist bereit. Vor jedem Senden wird auf diesem PC geschwärzt.';
     an.ton = !an.aktiv ? 'neutral' : an.bereit ? 'gut' : 'achtung';
     angleichen(a, (await vorschauOffen()).daten);
+    nachEinlesenAngleichen(a, (await vorschauOffen()).daten);
     return structuredClone(a);
   },
 

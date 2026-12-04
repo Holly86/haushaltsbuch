@@ -4,6 +4,7 @@
 
 import type { DokumentZeile, EingangAnsicht, EingangBefehle, EingangMeldung } from '../vertrag/eingang';
 import { fehler, vorschauOffen, type TeilAntworten } from '../vorschau';
+import { nachEinlesen } from './ki';
 
 const ARTEN: [string, string][] = [
   ['kontoauszug', 'Kontoauszug'],
@@ -102,6 +103,14 @@ function aufnehmen(a: EingangAnsicht, pfad: string): EingangMeldung {
   };
 }
 
+/**
+ * Schritt 8 · E: Wurde ein Kontoauszug (nachgespielt) gebucht, folgt wie im Programm der Lauf der KI
+ * nach dem Einlesen – bzw. bei „nur fragen“ die Aufgabe in „Zu erledigen“ (vorschau/ki.ts).
+ */
+async function nachDemEinlesen(meldungen: EingangMeldung[]): Promise<void> {
+  if (meldungen.some((m) => m.ton === 'gut' && m.text.includes('Kontoauszug'))) await nachEinlesen();
+}
+
 export const antworten: TeilAntworten<EingangBefehle> = {
   async eingang_ansicht() {
     const a = await stand();
@@ -110,13 +119,17 @@ export const antworten: TeilAntworten<EingangBefehle> = {
 
   async eingang_pfade_aufnehmen(args) {
     const a = await stand(true);
-    return args.pfade.map((pfad) => aufnehmen(a, pfad));
+    const meldungen = args.pfade.map((pfad) => aufnehmen(a, pfad));
+    await nachDemEinlesen(meldungen);
+    return meldungen;
   },
 
   async eingang_dateien_waehlen() {
     // Die Vorschau kann keinen Dateidialog von Windows öffnen: Es wird eine Beispieldatei „gewählt“.
     const a = await stand(true);
-    return [aufnehmen(a, 'Kontoauszug Girokonto Lena 11-2026.pdf')];
+    const meldungen = [aufnehmen(a, 'Kontoauszug Girokonto Lena 11-2026.pdf')];
+    await nachDemEinlesen(meldungen);
+    return meldungen;
   },
 
   async eingang_antworten(args) {
