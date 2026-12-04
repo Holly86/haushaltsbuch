@@ -143,6 +143,8 @@ export interface KiNachEinlesen {
   status: string;
   /** Was nach dem nächsten Einlesen geschieht. */
   text: string;
+  /** Dasselbe kurz (zugeklappte Zeile). */
+  kurz: string;
   /** Vorgemerkte Buchungen, die auf die Antwort in „Zu erledigen“ warten. */
   wartend: number;
   letzter: { tag: string; text: string; ton: 'gut' | 'info' | 'achtung'; sprung: KiSprung | null } | null;

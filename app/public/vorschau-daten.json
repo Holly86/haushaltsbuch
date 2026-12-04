@@ -132840,6 +132840,7 @@
       "untertitel": "von 8,00 € Monatsbudget"
     },
     "nach_einlesen": {
+      "kurz": "Ohne KI ordnen Regeln und Händlerwissen zu",
       "letzter": null,
       "modus": "fragen",
       "status": "KI aus",
@@ -134249,6 +134250,7 @@
       "ton": "info"
     },
     "fragen_wartend": {
+      "kurz": "Nach dem Einlesen fragt eine Aufgabe, ob die KI starten soll",
       "letzter": null,
       "modus": "fragen",
       "status": "nur fragen (Anbieter mit Kosten)",
@@ -134282,6 +134284,7 @@
       "wartend": 9
     },
     "nach_einlesen": {
+      "kurz": "Neue Buchungen ordnet die KI gleich nach dem Einlesen ein",
       "letzter": {
         "sprung": {
           "herkunft": "ki",
@@ -165066,6 +165069,7 @@
         "untertitel": "von 8,00 € Monatsbudget"
       },
       "nach_einlesen": {
+        "kurz": "Neue Buchungen ordnet die KI gleich nach dem Einlesen ein",
         "letzter": null,
         "modus": "automatisch",
         "status": "automatisch (kostenloses Modell)",
@@ -165970,6 +165974,7 @@
         "untertitel": "von 8,00 € Monatsbudget"
       },
       "nach_einlesen": {
+        "kurz": "Nach dem Einlesen fragt eine Aufgabe, ob die KI starten soll",
         "letzter": null,
         "modus": "fragen",
         "status": "nur fragen (Anbieter mit Kosten)",
@@ -166874,6 +166879,7 @@
         "untertitel": "von 8,00 € Monatsbudget"
       },
       "nach_einlesen": {
+        "kurz": "Neue Buchungen ordnet die KI gleich nach dem Einlesen ein",
         "letzter": null,
         "modus": "automatisch",
         "status": "automatisch (kostenloses Modell)",

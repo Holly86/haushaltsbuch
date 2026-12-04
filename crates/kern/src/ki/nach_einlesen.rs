@@ -839,6 +839,8 @@ pub struct NachEinlesenAnsicht {
     pub status: String,
     /// Satz, was nach dem nächsten Einlesen geschieht.
     pub text: String,
+    /// Dasselbe kurz für die zugeklappte Zeile des Abschnitts.
+    pub kurz: String,
     /// Vorgemerkte Buchungen, die auf die Antwort zur Aufgabe warten.
     pub wartend: usize,
     pub letzter: Option<LetzterLauf>,
@@ -877,6 +879,16 @@ pub fn ansicht(h: &Haushalt) -> Ergebnis<NachEinlesenAnsicht> {
             Modus::Aus => {
                 "Nach dem Einlesen ordnen nur Regeln und Händlerwissen zu. Die KI arbeitet nur, wenn Sie „Kategorien vergeben“ starten."
             }
+        }
+    }
+    .to_string();
+    let kurz = if !bereit {
+        "Ohne KI ordnen Regeln und Händlerwissen zu"
+    } else {
+        match m {
+            Modus::Automatisch => "Neue Buchungen ordnet die KI gleich nach dem Einlesen ein",
+            Modus::Fragen => "Nach dem Einlesen fragt eine Aufgabe, ob die KI starten soll",
+            Modus::Aus => "Nach dem Einlesen ordnen nur Regeln und Händlerwissen zu",
         }
     }
     .to_string();
@@ -926,6 +938,7 @@ pub fn ansicht(h: &Haushalt) -> Ergebnis<NachEinlesenAnsicht> {
         modus: m,
         status,
         text,
+        kurz,
         wartend,
         letzter,
     })

@@ -185,15 +185,18 @@ function nachEinlesenAngleichen(a: KiAnsicht, daten: Record<string, unknown>) {
     : wert === 'standard'
       ? `${kurz} (${kostenlos ? 'kostenloses Modell' : 'Anbieter mit Kosten'})`
       : kurz;
-  const satz = (quelle: string) =>
-    ((daten[quelle] as { ki_ansicht?: KiAnsicht } | undefined)?.ki_ansicht ?? (daten['ki_ansicht'] as KiAnsicht)).nach_einlesen.text;
-  n.text = !a.anbindung.bereit
-    ? (daten['ki_ansicht'] as KiAnsicht).nach_einlesen.text
+  const quelle = (name: string) =>
+    ((daten[name] as { ki_ansicht?: KiAnsicht } | undefined)?.ki_ansicht ?? (daten['ki_ansicht'] as KiAnsicht)).nach_einlesen;
+  const von = !a.anbindung.bereit
+    ? (daten['ki_ansicht'] as KiAnsicht).nach_einlesen
     : n.modus === 'automatisch'
-      ? satz('szenario_einlesen')
+      ? quelle('szenario_einlesen')
       : n.modus === 'fragen'
-        ? satz('szenario_einlesen_fragen')
-        : (n.wahl.find((w) => w.kennung === 'aus')?.text ?? n.text);
+        ? quelle('szenario_einlesen_fragen')
+        : null;
+  const aus = n.wahl.find((w) => w.kennung === 'aus')?.text ?? n.text;
+  n.text = von ? von.text : aus;
+  n.kurz = von ? von.kurz : aus;
 }
 
 /** Den aufgezeichneten Lauf abspielen (auch nach „Jetzt einordnen“ in „Zu erledigen“). */

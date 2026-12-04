@@ -39,7 +39,7 @@ export function NachEinlesen({ ansicht, gesperrt, setzen, offen }: Eigenschaften
         kurz={
           n.letzter
             ? `Zuletzt am ${n.letzter.tag}${n.letzter.sprung ? ` · ${n.letzter.sprung.text}` : ''}`
-            : 'Neue Buchungen ordnet die KI gleich nach dem Einlesen ein'
+            : n.kurz
         }
         merkmale={{ 'aria-label': 'Nach dem Einlesen', 'data-nach-einlesen': '' }}
       >
