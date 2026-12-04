@@ -1,6 +1,7 @@
 // Feste Kopfleiste oben (Vorlage KITTEN): ☰, Marke und Haushalt links; in der Mitte der Kontext,
 // der für die offene Seite gilt (Beispielhaushalt, Nur ansehen, Zeitraum und Person der Seite,
-// Datenstand); rechts Suche, „+ Neu“ und das Haushaltsmenü.
+// Datenstand); rechts „Suchen oder fragen“ (Suche und Assistent, Schritt 8 · A), „+ Neu“ und das
+// Haushaltsmenü.
 import { useEffect, useRef, useState } from 'react';
 import { springen } from '../springen';
 import type { VorlaeufigZeile, Zustand } from '../vertrag';
@@ -73,11 +74,18 @@ export function Kopfleiste({ zustand, datenstand, vorlaeufig = [], leisteOffen, 
       </div>
 
       <div className="kopfleiste__rechts">
-        <button type="button" className="knopf kopfleiste__suche" onClick={onSuche} aria-label="Suchen · Strg K">
+        {/* Schritt 8 · A: Suche und Assistent in einem – „Suchen oder fragen“ (Strg K). */}
+        <button
+          type="button"
+          className="knopf kopfleiste__suche"
+          onClick={onSuche}
+          aria-label="Suchen oder fragen · Strg K"
+          title="Suchen – oder eine Frage an den Assistenten (Strg K)"
+        >
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
             <path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           </svg>
-          <span className="kopfleiste__suchtext">Suchen</span>
+          <span className="kopfleiste__suchtext">Suchen oder fragen …</span>
           <kbd>Strg K</kbd>
         </button>
         <button type="button" className="knopf" onClick={onNeu}>

@@ -1,0 +1,136 @@
+// Schritt 8 · A: Zustand des Assistenten – nur im Speicher dieser Sitzung (nichts in der Datei).
+// Die Frage läuft weiter, auch wenn der Dialog „Suchen oder fragen“ geschlossen wird: Die KI kann
+// mit einem lokalen Modell lange brauchen, und niemand soll so lange warten müssen. Kommt die
+// Antwort bei geschlossenem Dialog, sagt eine Meldung Bescheid („Ansehen →“ öffnet ihn wieder).
+// Hier wird nichts gerechnet und nichts entschieden: Aktion, Texte und Zahlen kommen vom Kern.
+import { useSyncExternalStore } from 'react';
+import { aufrufen, fehlertext } from '../api';
+import { melden } from '../teile/Meldungen';
+import type { AssistentAntwort, AssistentStand } from '../vertrag/assistent';
+
+export interface AssistentZustand {
+  /** Die Frage, an der gerade gearbeitet wird. */
+  laeuft: string | null;
+  antwort: AssistentAntwort | null;
+  fehler: string | null;
+  /** Die letzten Fragen (neueste zuerst), nur für diese Sitzung. */
+  verlauf: string[];
+}
+
+/** So viele Fragen merkt sich der Verlauf. */
+const VERLAUF = 6;
+
+let zustand: AssistentZustand = { laeuft: null, antwort: null, fehler: null, verlauf: [] };
+const hoerer = new Set<() => void>();
+/** Ist der Dialog gerade offen? Sonst kommt die Antwort als Meldung. */
+let dialogOffen = false;
+/** Beim nächsten Öffnen gleich die Antwort zeigen (statt der Suche). */
+let antwortZeigen = false;
+let laufNummer = 0;
+
+function setzen(teil: Partial<AssistentZustand>): void {
+  zustand = { ...zustand, ...teil };
+  for (const h of hoerer) h();
+}
+
+export function useAssistent(): AssistentZustand {
+  return useSyncExternalStore(
+    (h) => {
+      hoerer.add(h);
+      return () => hoerer.delete(h);
+    },
+    () => zustand,
+  );
+}
+
+/** Fenster-Ereignis: „Suchen oder fragen“ öffnen (App.tsx hört darauf). */
+export const ASSISTENT_OEFFNEN = 'hhb-assistent-oeffnen';
+
+/** Öffnet den Dialog mit der letzten Antwort (z. B. aus der Meldung „Ansehen →“). */
+export function antwortOeffnen(): void {
+  antwortZeigen = true;
+  window.dispatchEvent(new CustomEvent(ASSISTENT_OEFFNEN));
+}
+
+/** Soll der Dialog beim Öffnen gleich die Antwort zeigen? (Einmal abholen.) */
+export function antwortZeigenAbholen(): boolean {
+  const zeigen = antwortZeigen;
+  antwortZeigen = false;
+  return zeigen;
+}
+
+/** Der Dialog meldet sich an und ab (offen: Antwort erscheint dort, sonst als Meldung). */
+export function dialogAnmelden(): void {
+  dialogOffen = true;
+}
+
+export function dialogAbmelden(): void {
+  dialogOffen = false;
+}
+
+/** Stellt die Frage an den Kern (mit KI oder nach Stichworten). Eine neue Frage ersetzt die alte. */
+export function fragen(frage: string): void {
+  const text = frage.trim();
+  if (text === '') return;
+  laufNummer += 1;
+  const nummer = laufNummer;
+  setzen({
+    laeuft: text,
+    antwort: null,
+    fehler: null,
+    verlauf: [text, ...zustand.verlauf.filter((v) => v !== text)].slice(0, VERLAUF),
+  });
+  aufrufen('assistent_fragen', { frage: text })
+    .then((antwort) => {
+      if (nummer !== laufNummer) return;
+      setzen({ laeuft: null, antwort });
+      if (!dialogOffen) {
+        melden(`Antwort auf „${kurz(text)}“: ${antwort.titel}`, antwort.ton === 'achtung' ? 'hinweis' : 'gut', {
+          text: 'Ansehen →',
+          tun: antwortOeffnen,
+        });
+      }
+    })
+    .catch((grund: unknown) => {
+      if (nummer !== laufNummer) return;
+      const fehler = fehlertext(grund);
+      setzen({ laeuft: null, fehler });
+      if (!dialogOffen) melden(fehler, 'fehler', { text: 'Ansehen →', tun: antwortOeffnen });
+    });
+}
+
+function kurz(text: string): string {
+  return text.length > 40 ? `${text.slice(0, 40)} …` : text;
+}
+
+/**
+ * Ist die Eingabe eher eine Bitte als ein Suchbegriff? Dann steht „Fragen“ oben in der Liste.
+ * Die Wörter kommen vom Kern; die Suche läuft in jedem Fall mit.
+ */
+export function istBitte(text: string, signalwoerter: string[]): boolean {
+  const t = text.trim();
+  if (t === '') return false;
+  if (t.endsWith('?')) return true;
+  const woerter = t.toLowerCase().split(/\s+/);
+  if (woerter.length >= 4) return true;
+  const erstes = (woerter[0] ?? '').replace(/[^\p{L}\p{N}]/gu, '');
+  return signalwoerter.includes(erstes);
+}
+
+/** Für Tests: alles zurück auf Anfang. */
+export function zuruecksetzen(): void {
+  laufNummer += 1;
+  setzen({ laeuft: null, antwort: null, fehler: null });
+}
+
+/** Stand der Eingabezeile (KI an/aus, Beispiele) – einmal je Sitzung geladen. */
+let stand: Promise<AssistentStand> | null = null;
+export function standLaden(neu = false): Promise<AssistentStand> {
+  if (neu || !stand) {
+    stand = aufrufen('assistent_stand').catch((g: unknown) => {
+      stand = null;
+      throw g;
+    });
+  }
+  return stand;
+}

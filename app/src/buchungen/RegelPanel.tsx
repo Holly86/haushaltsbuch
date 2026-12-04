@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { aufrufen, fehlertext } from '../api';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { Aenderung, KategorienAnsicht, RegelZeile } from '../vertrag/buchungen';
@@ -10,6 +10,10 @@ interface Eigenschaften {
   ansicht: KategorienAnsicht;
   onSchliessen: () => void;
   onGeaendert: (antwort: Aenderung<KategorienAnsicht>, schliessen?: boolean) => void;
+  /** Schritt 8 · A: Vorbelegung für eine neue Regel (z. B. vom Assistenten); `regel` ist dann null. */
+  vorlage?: { art: string; muster: string; kategorie_id: number | null };
+  /** Schritt 8 · A: Über dem Formular, z. B. wie viele Buchungen passen. */
+  kopf?: ReactNode;
 }
 
 const MUSTER_NAME: Record<string, string> = {
@@ -19,10 +23,12 @@ const MUSTER_NAME: Record<string, string> = {
 };
 
 /** Regel anlegen, ändern oder löschen. */
-export function RegelPanel({ regel, ansicht, onSchliessen, onGeaendert }: Eigenschaften) {
-  const [art, setArt] = useState<string>(regel?.art ?? 'gegenpartei');
-  const [muster, setMuster] = useState(regel?.muster ?? '');
-  const [kategorie, setKategorie] = useState(regel ? String(regel.kategorie_id) : '');
+export function RegelPanel({ regel, ansicht, onSchliessen, onGeaendert, vorlage, kopf }: Eigenschaften) {
+  const [art, setArt] = useState<string>(regel?.art ?? vorlage?.art ?? 'gegenpartei');
+  const [muster, setMuster] = useState(regel?.muster ?? vorlage?.muster ?? '');
+  const [kategorie, setKategorie] = useState(
+    regel ? String(regel.kategorie_id) : vorlage?.kategorie_id != null ? String(vorlage.kategorie_id) : '',
+  );
   const [vorrang, setVorrang] = useState(regel ? String(regel.vorrang) : '0');
   const [fehler, setFehler] = useState<string | null>(null);
   const [beschaeftigt, setBeschaeftigt] = useState(false);
@@ -58,6 +64,7 @@ export function RegelPanel({ regel, ansicht, onSchliessen, onGeaendert }: Eigens
   return (
     <Seitenpanel titel={regel ? 'Regel ändern' : 'Neue Regel'} onSchliessen={onSchliessen} schwebend>
       <form className="bu-formular" onSubmit={speichern} aria-label="Regel">
+        {kopf}
         <label className="bu-filter__feld">
           Wenn
           <select className="auswahl" value={art} onChange={(e) => setArt(e.target.value)}>

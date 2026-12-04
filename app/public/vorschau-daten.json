@@ -3137,7 +3137,7 @@
             }
           ],
           "saetze": [
-            "Stand am 30.11.2026: Nachweis bis 27.11."
+            "Datenstand: Nachweis bis 27.11."
           ],
           "sprung": {
             "id": 4,
@@ -4619,7 +4619,7 @@
             }
           ],
           "saetze": [
-            "Stand am 30.11.2026: Nachweis bis 27.11."
+            "Datenstand: Nachweis bis 27.11."
           ],
           "sprung": {
             "id": 4,
@@ -5251,7 +5251,7 @@
         "Lege einen Vertrag für die neue Handyrechnung an, 19,99 € im Monat",
         "Ordne alle Lidl-Buchungen Lebensmittel zu"
       ],
-      "hinweis": "Fragen und Bitten übersetzt die KI (lokales Modell) in einen Vorschlag; geprüft und gerechnet wird im Programm. Nichts wird ohne Ihren Klick geändert.",
+      "hinweis": "Fragen übersetzt die KI (lokales Modell) in einen Vorschlag, gerechnet wird im Programm. Nichts wird ohne Ihren Klick geändert.",
       "ki_bereit": true,
       "signalwoerter": [
         "wann",
@@ -5311,7 +5311,7 @@
         "Lege einen Vertrag für die neue Handyrechnung an, 19,99 € im Monat",
         "Ordne alle Lidl-Buchungen Lebensmittel zu"
       ],
-      "hinweis": "Die KI ist aus: Einfache Fragen und Bitten erkennt das Programm an Stichworten. Nichts wird ohne Ihren Klick geändert.",
+      "hinweis": "KI aus: Fragen erkennt das Programm an Stichworten. Nichts wird ohne Ihren Klick geändert.",
       "ki_bereit": false,
       "signalwoerter": [
         "wann",

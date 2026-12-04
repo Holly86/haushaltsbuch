@@ -11,6 +11,7 @@
 //   &alte=1        R2: nach einem Umzug – die alte Datei liegt noch da (Rückfrage entfernen/behalten)
 //   &update=neu    Schritt 8 · R: die Suche nach Updates findet Version 0.8.1 (auch: aktuell, fehler,
 //                  nicht-eingerichtet, sicherung-fehlt – Sichern vor dem Update scheitert)
+//   &ki=1         Schritt 7 · A / 8 · A: KI eingeschaltet (Auswertungen, Assistent „Suchen oder fragen“)
 //   &szenario=vorschlaege  Schritt 7 · V: Teile der Beispieldaten durch `szenario_<name>` ersetzen
 //                  (Kopie des Beispielhaushalts mit vielen Vertragsvorschlägen und lokaler KI)
 
@@ -37,6 +38,7 @@ import { antworten as speicherortAntworten, ortAusAdresse } from './vorschau/spe
 import { antworten as vorschlaegeAntworten } from './vorschau/vorschlaege';
 import { antworten as auswertungAntworten } from './vorschau/auswertung';
 import { antworten as updateAntworten } from './vorschau/update';
+import { antworten as assistentAntworten, kiErgaenzung as assistentKi } from './vorschau/assistent';
 import type {
   BasisBefehle,
   Befehle,
@@ -325,6 +327,9 @@ const antworten = {
   ...vorschlaegeAntworten,
   ...auswertungAntworten,
   ...updateAntworten,
+  // Schritt 8 · A (nach den KI-Antworten: „Abbrechen“ wirkt auch auf das Warten des Assistenten)
+  ...assistentAntworten,
+  ...assistentKi,
 } satisfies TeilAntworten<Befehle>;
 
 export async function vorschauAufrufen<K extends keyof Befehle>(

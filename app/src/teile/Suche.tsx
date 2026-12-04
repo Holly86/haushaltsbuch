@@ -1,25 +1,57 @@
 // P4 · Suche über alles (Strg K) (docs/PLAN-SCHRITT-2.md).
 // Mittiger Dialog (teile/Dialog: dunkle Titelleiste, roter Strich); App.tsx öffnet ihn über
-// „Suchen · Strg K“ und schließt ihn über onSchliessen.
+// „Suchen oder fragen · Strg K“ und schließt ihn über onSchliessen.
 // Treffer kommen gruppiert und fertig formuliert aus kern::suche. Tastatur: ↑ ↓ wählen, Enter öffnet, Esc schließt.
+//
+// Schritt 8 · A: Suchen oder fragen. Die Suche bleibt die Suche; dazu kommt eine Zeile „Fragen:
+// „…““. Sieht die Eingabe nach einer Bitte aus (Fragewort, „Lege … an“, „?“ – Wörter vom Kern),
+// steht sie oben und ist gewählt, sonst steht sie unter den Treffern. Enter auf dieser Zeile stellt
+// die Frage an den Assistenten (`assistent/`): mit KI oder nach Stichworten, ohne Sperre. Die
+// Antwort erscheint hier im Dialog – nichts wird ohne einen weiteren Klick geändert.
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { aufrufen, fehlertext } from '../api';
 import '../aufgaben/aufgaben.css';
+import { Antwortkarte, Hauptknopf } from '../assistent/Antwort';
+import '../assistent/assistent.css';
+import { antwortZeigenAbholen, dialogAbmelden, dialogAnmelden, fragen, istBitte, standLaden, useAssistent } from '../assistent/zustand';
 import { springen } from '../springen';
+import type { AssistentStand } from '../vertrag/assistent';
 import type { SuchErgebnis, SuchTreffer } from '../vertrag/besitz';
 import { Dialog } from './Dialog';
 
 export function Suche({ onSchliessen }: { onSchliessen: () => void }) {
   const feld = useRef<HTMLInputElement>(null);
-  const [text, setText] = useState('');
+  const assistent = useAssistent();
+  // Kommt man über „Ansehen →“ aus einer Meldung, zeigt der Dialog gleich die Antwort.
+  const [modus, setModus] = useState<'suche' | 'antwort'>(() => (antwortZeigenAbholen() || assistent.laeuft ? 'antwort' : 'suche'));
+  const [text, setText] = useState(() => (modus === 'antwort' ? (assistent.laeuft ?? assistent.antwort?.frage ?? '') : ''));
   const [ergebnis, setErgebnis] = useState<SuchErgebnis | null>(null);
   const [fehler, setFehler] = useState<string | null>(null);
   const [aktiv, setAktiv] = useState(0);
+  const [stand, setStand] = useState<AssistentStand | null>(null);
   const listeId = useId();
+
+  useEffect(() => {
+    dialogAnmelden();
+    return dialogAbmelden;
+  }, []);
 
   // Der Dialog setzt den Fokus beim Öffnen auf sich selbst; danach (Eltern-Effekt) ins Suchfeld.
   useEffect(() => {
     feld.current?.focus();
+  }, []);
+
+  // KI an oder aus, Beispiele, Signalwörter – bei jedem Öffnen neu (die KI kann inzwischen an sein).
+  useEffect(() => {
+    let aktuell = true;
+    standLaden(true)
+      .then((s) => aktuell && setStand(s))
+      .catch(() => {
+        // ohne Stand: Fragen geht trotzdem (die Zeile steht dann unter den Treffern)
+      });
+    return () => {
+      aktuell = false;
+    };
   }, []);
 
   // Kurz warten, bis nicht mehr getippt wird; veraltete Antworten verwerfen.
@@ -41,43 +73,130 @@ export function Suche({ onSchliessen }: { onSchliessen: () => void }) {
     };
   }, [text]);
 
-  const alle = useMemo<SuchTreffer[]>(() => ergebnis?.gruppen.flatMap((g) => g.treffer) ?? [], [ergebnis]);
+  const treffer = useMemo<SuchTreffer[]>(() => ergebnis?.gruppen.flatMap((g) => g.treffer) ?? [], [ergebnis]);
+  const mitFrage = text.trim() !== '';
+  const bitte = mitFrage && istBitte(text, stand?.signalwoerter ?? []);
+  // Reihenfolge der Auswahl: Bei einer Bitte steht „Fragen“ vorn, sonst hinten.
+  const frageNummer = !mitFrage ? -1 : bitte ? 0 : treffer.length;
+  const anzahl = treffer.length + (mitFrage ? 1 : 0);
+  const trefferNummer = (i: number) => (bitte ? i + 1 : i);
+  const aktivId = aktiv === frageNummer ? `${listeId}-frage` : `${listeId}-${bitte ? aktiv - 1 : aktiv}`;
 
   const oeffnen = (t: SuchTreffer) => {
     onSchliessen();
     springen({ seite: t.seite, reiter: t.reiter, id: t.id });
   };
 
+  const frageStellen = (frage: string) => {
+    if (frage.trim() === '') return;
+    setText(frage);
+    fragen(frage);
+    setModus('antwort');
+  };
+
   // Gewählten Treffer sichtbar halten.
   useEffect(() => {
-    document.getElementById(`${listeId}-${aktiv}`)?.scrollIntoView({ block: 'nearest' });
-  }, [aktiv, listeId]);
+    document.getElementById(aktivId)?.scrollIntoView({ block: 'nearest' });
+  }, [aktivId]);
+
+  // Antwortet der Assistent „suchen“, zeigt der Dialog die Suche mit dem Text.
+  const nurSuchen = assistent.antwort?.aktion.art === 'suchen' ? assistent.antwort : null;
+  useEffect(() => {
+    if (modus === 'antwort' && nurSuchen && nurSuchen.aktion.art === 'suchen' && !assistent.laeuft) {
+      setText(nurSuchen.aktion.text);
+      setModus('suche');
+    }
+  }, [modus, nurSuchen, assistent.laeuft]);
 
   const beiTaste = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'ArrowDown' && alle.length > 0) {
+    if (modus === 'antwort') {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        frageStellen(text);
+      }
+      return;
+    }
+    if (e.key === 'ArrowDown' && anzahl > 0) {
       e.preventDefault();
-      setAktiv((a) => (a + 1) % alle.length);
-    } else if (e.key === 'ArrowUp' && alle.length > 0) {
+      setAktiv((a) => (a + 1) % anzahl);
+    } else if (e.key === 'ArrowUp' && anzahl > 0) {
       e.preventDefault();
-      setAktiv((a) => (a - 1 + alle.length) % alle.length);
+      setAktiv((a) => (a - 1 + anzahl) % anzahl);
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      const t = alle[aktiv];
+      if (aktiv === frageNummer) {
+        frageStellen(text);
+        return;
+      }
+      const t = treffer[bitte ? aktiv - 1 : aktiv];
       if (t) oeffnen(t);
+      else if (mitFrage && treffer.length === 0) frageStellen(text);
     }
   };
+
+  const frageZeile = mitFrage && (
+    <button
+      id={`${listeId}-frage`}
+      type="button"
+      role="option"
+      tabIndex={-1}
+      aria-selected={aktiv === frageNummer}
+      className={`as-frage${bitte ? ' as-frage--oben' : ''}`}
+      data-assistent-frage={bitte ? 'oben' : 'unten'}
+      onMouseMove={() => setAktiv(frageNummer)}
+      onClick={() => frageStellen(text)}
+    >
+      <span className="as-frage__zeichen" aria-hidden="true">
+        {stand?.ki_bereit ? 'KI' : '?'}
+      </span>
+      <span className="as-frage__titel">
+        Fragen: „{text.trim()}“
+      </span>
+      <span className="as-frage__unter">
+        {stand?.ki_bereit
+          ? 'Die KI übersetzt die Bitte in einen Vorschlag – geändert wird nichts ohne Ihren Klick'
+          : 'Ohne KI: das Programm erkennt Stichworte – geändert wird nichts ohne Ihren Klick'}
+      </span>
+      <kbd className="as-frage__taste" aria-hidden="true">
+        Enter
+      </kbd>
+    </button>
+  );
+
+  const antwortSichtbar = modus === 'antwort' && (assistent.laeuft || assistent.antwort || assistent.fehler);
 
   let nummer = -1;
   return (
     <Dialog
-      titel="Suchen"
-      untertitel="Buchungen, Belege, Gegenstände, Konten und Seiten"
+      titel="Suchen oder fragen"
+      untertitel="Buchungen, Belege, Gegenstände, Konten und Seiten – oder eine Bitte an den Assistenten"
       onSchliessen={onSchliessen}
-      merkmale={{ 'data-suche': '' }}
+      merkmale={{ 'data-suche': '', 'data-suche-modus': modus }}
       fuss={
-        <span className="suche__fuss" aria-hidden="true">
-          ↑ ↓ wählen · Enter öffnen · Esc schließen
-        </span>
+        antwortSichtbar ? (
+          <>
+            <button
+              type="button"
+              className="knopf knopf--klein"
+              onClick={() => {
+                setModus('suche');
+                feld.current?.focus();
+              }}
+            >
+              ← Zur Suche
+            </button>
+            <span className="as-fuss-rechts">
+              <button type="button" className="knopf" onClick={onSchliessen}>
+                Schließen
+              </button>
+              {assistent.antwort && !assistent.laeuft && <Hauptknopf antwort={assistent.antwort} onSchliessen={onSchliessen} />}
+            </span>
+          </>
+        ) : (
+          <span className="suche__fuss" aria-hidden="true">
+            ↑ ↓ wählen · Enter öffnen oder fragen · Esc schließen
+          </span>
+        )
       }
     >
       <div className="suche__feld">
@@ -91,53 +210,100 @@ export function Suche({ onSchliessen }: { onSchliessen: () => void }) {
           type="text"
           role="combobox"
           aria-label="Suchbegriff"
-          aria-expanded={alle.length > 0}
+          aria-expanded={modus === 'suche' && anzahl > 0}
           aria-controls={listeId}
-          aria-activedescendant={alle.length > 0 ? `${listeId}-${aktiv}` : undefined}
+          aria-activedescendant={modus === 'suche' && anzahl > 0 ? aktivId : undefined}
           aria-autocomplete="list"
-          placeholder="Buchung, Beleg, Gegenstand, Konto oder Seite suchen"
+          placeholder="Suchen oder fragen … z. B. „Wann ist die Kfz-Versicherung fällig?“"
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => {
+            setText(e.target.value);
+            setModus('suche');
+          }}
           onKeyDown={beiTaste}
         />
       </div>
-      <div className="suche__ergebnis" id={listeId} role="listbox" aria-label="Treffer">
-        {fehler && (
-          <div className="suche__leer" role="alert">
-            {fehler}
-          </div>
-        )}
-        {ergebnis?.leer && <div className="suche__leer">{ergebnis.leer}</div>}
-        {ergebnis?.gruppen.map((g) => (
-          <div key={g.titel} role="group" aria-label={g.titel}>
-            <div className="suche__gruppe" aria-hidden="true">
-              {g.titel}
+      {stand && (
+        <p className="as-hinweis" data-assistent-hinweis>
+          {stand.hinweis}
+        </p>
+      )}
+      {antwortSichtbar ? (
+        <div className="suche__ergebnis as-bereich">
+          <Antwortkarte zustand={assistent} onSchliessen={onSchliessen} />
+        </div>
+      ) : (
+        <div className="suche__ergebnis">
+          <div id={listeId} role="listbox" aria-label="Treffer">
+          {nurSuchen && nurSuchen.frage === text && (
+            <div className="hinweis hinweis--info as-suche-hinweis" role="status">
+              {nurSuchen.text}
             </div>
-            {g.treffer.map((t) => {
-              nummer += 1;
-              const meine = nummer;
-              return (
-                <button
-                  key={`${g.titel}-${meine}`}
-                  id={`${listeId}-${meine}`}
-                  type="button"
-                  role="option"
-                  tabIndex={-1}
-                  aria-selected={meine === aktiv}
-                  className="suche__treffer"
-                  onMouseMove={() => setAktiv(meine)}
-                  onClick={() => oeffnen(t)}
-                >
-                  <span className="suche__titel">{t.titel}</span>
-                  {t.betrag && <span className="suche__betrag zahl">{t.betrag.text}</span>}
-                  <span className="suche__unter">{t.unter}</span>
-                </button>
-              );
-            })}
-            {g.weitere && <div className="suche__weitere">{g.weitere}</div>}
+          )}
+          {bitte && frageZeile}
+          {fehler && (
+            <div className="suche__leer" role="alert">
+              {fehler}
+            </div>
+          )}
+          {ergebnis?.leer && <div className="suche__leer">{ergebnis.leer}</div>}
+          {ergebnis?.gruppen.map((g) => (
+            <div key={g.titel} role="group" aria-label={g.titel}>
+              <div className="suche__gruppe" aria-hidden="true">
+                {g.titel}
+              </div>
+              {g.treffer.map((t) => {
+                nummer += 1;
+                const meine = nummer;
+                return (
+                  <button
+                    key={`${g.titel}-${meine}`}
+                    id={`${listeId}-${meine}`}
+                    type="button"
+                    role="option"
+                    tabIndex={-1}
+                    aria-selected={trefferNummer(meine) === aktiv}
+                    className="suche__treffer"
+                    onMouseMove={() => setAktiv(trefferNummer(meine))}
+                    onClick={() => oeffnen(t)}
+                  >
+                    <span className="suche__titel">{t.titel}</span>
+                    {t.betrag && <span className="suche__betrag zahl">{t.betrag.text}</span>}
+                    <span className="suche__unter">{t.unter}</span>
+                  </button>
+                );
+              })}
+              {g.weitere && <div className="suche__weitere">{g.weitere}</div>}
+            </div>
+          ))}
+          {!bitte && frageZeile}
           </div>
-        ))}
-      </div>
+          {!mitFrage && stand && (
+            <div className="as-vorschlaege" role="group" aria-label="Fragen">
+              {assistent.verlauf.length > 0 && (
+                <>
+                  <div className="suche__gruppe" aria-hidden="true">
+                    Zuletzt gefragt
+                  </div>
+                  {assistent.verlauf.map((f) => (
+                    <button key={`v-${f}`} type="button" className="as-beispiel" onClick={() => frageStellen(f)}>
+                      {f}
+                    </button>
+                  ))}
+                </>
+              )}
+              <div className="suche__gruppe" aria-hidden="true">
+                Zum Beispiel fragen
+              </div>
+              {stand.beispiele.map((b) => (
+                <button key={`b-${b}`} type="button" className="as-beispiel" onClick={() => frageStellen(b)}>
+                  {b}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </Dialog>
   );
 }

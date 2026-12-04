@@ -219,10 +219,11 @@ const BEISPIELE: &[&str] = &[
 pub(crate) fn hinweis(bereit: bool, modell: &str) -> String {
     if bereit {
         format!(
-            "Fragen und Bitten übersetzt die KI ({modell}) in einen Vorschlag; geprüft und gerechnet wird im Programm. Nichts wird ohne Ihren Klick geändert."
+            "Fragen übersetzt die KI ({modell}) in einen Vorschlag, gerechnet wird im Programm. Nichts wird ohne Ihren Klick geändert."
         )
     } else {
-        "Die KI ist aus: Einfache Fragen und Bitten erkennt das Programm an Stichworten. Nichts wird ohne Ihren Klick geändert.".into()
+        "KI aus: Fragen erkennt das Programm an Stichworten. Nichts wird ohne Ihren Klick geändert."
+            .into()
     }
 }
 
@@ -1472,7 +1473,7 @@ fn kontostand(p: &mut Pruefung) -> Ergebnis<Option<Teil>> {
     let kennzahlen = match gewaehlt {
         Some(z) => {
             p.verstanden.push(format!("Konto: {}", z.name));
-            let satz = format!("Stand am {}: {}", datum::anzeigen(p.heute), z.aktualitaet);
+            let satz = format!("Datenstand: {}", z.aktualitaet);
             saetze.push(if satz.ends_with('.') {
                 satz
             } else {

@@ -14,6 +14,8 @@ interface Eigenschaften {
   /** null = neue Rücklage */
   topfId: number | null;
   onSchliessen: () => void;
+  /** Schritt 8 · A: Vorbelegung für eine neue Rücklage (z. B. ein Sparziel vom Assistenten). */
+  vorlage?: TopfEingabe;
 }
 
 function Feld({ titel, children }: { titel: string; children: (id: string) => ReactNode }) {
@@ -29,7 +31,7 @@ function Feld({ titel, children }: { titel: string; children: (id: string) => Re
 const VORSCHAU_MELDUNG = 'Vorschau: Hier würde jetzt gespeichert. Es wurde nichts geändert.';
 
 /** Seitenpanel einer Rücklage: Zahlen mit Rechenweg, Formular, Zahlungen aus der Rücklage. */
-export function TopfPanel({ ansicht, topfId, onSchliessen }: Eigenschaften) {
+export function TopfPanel({ ansicht, topfId, onSchliessen, vorlage }: Eigenschaften) {
   const formId = useId();
   const [angaben, setAngaben] = useState<TopfAngaben | null>(null);
   const [eingabe, setEingabe] = useState<TopfEingabe | null>(null);
@@ -42,7 +44,7 @@ export function TopfPanel({ ansicht, topfId, onSchliessen }: Eigenschaften) {
   useEffect(() => {
     let aktuell = true;
     if (topfId === null) {
-      setEingabe({
+      setEingabe(vorlage ?? {
         id: null,
         name: '',
         art: ansicht.auswahl.arten[0]?.wert ?? 'sonstiges',
