@@ -16,6 +16,27 @@ interface Eigenschaften {
   aktionen?: ReactNode;
   /** Steht zwischen Summenzeile und Tabelle (z. B. die aufgeklappten Filter). */
   zusatz?: ReactNode;
+  /**
+   * Schritt 8 · S: Mehrfachauswahl. Ist sie an (nicht null), wählt ein Klick auf eine Zeile sie aus
+   * oder ab, statt die Buchung zu öffnen.
+   */
+  auswahl?: Set<number> | null;
+  onAuswahl?: (id: number) => void;
+}
+
+/** Schritt 8 · S: Schlagwörter einer Zeile als kleine Marken. */
+function Schlagwoerter({ namen }: { namen?: string[] }) {
+  if (!namen || namen.length === 0) return null;
+  return (
+    <span className="bu-schlagwoerter" data-schlagwoerter>
+      <span className="nur-vorlesen">Schlagwörter: </span>
+      {namen.map((n) => (
+        <span key={n} className="bu-schlagwort" title={`Schlagwort: ${n}`}>
+          {n}
+        </span>
+      ))}
+    </span>
+  );
 }
 
 /** „30.11.“ → „11-30“, damit innerhalb eines Monats nach Tag sortiert wird. */
@@ -43,7 +64,8 @@ function KategorieZelle({ zeile, marke }: { zeile: BuchungZeile; marke?: Herkunf
 }
 
 /** Tabelle der Buchungen mit Summenzeile oben und Blättern. Alle Texte kommen fertig aus dem Kern. */
-export function Buchungsliste({ ansicht, gewaehlt, onWahl, onRechenweg, onSeite, aktionen, zusatz }: Eigenschaften) {
+export function Buchungsliste({ ansicht, gewaehlt, onWahl, onRechenweg, onSeite, aktionen, zusatz, auswahl = null, onAuswahl }: Eigenschaften) {
+  const waehlend = auswahl !== null && onAuswahl !== undefined;
   const { sortiert, sortierung, waehlen } = useSortierung(ansicht.zeilen, {
     datum: tagWert,
     name: (z) => z.name,
@@ -90,7 +112,7 @@ export function Buchungsliste({ ansicht, gewaehlt, onWahl, onRechenweg, onSeite,
         )}
         {aktionen && (
           <span className="bu-fuss__aktionen">
-            <span className="karte__hinweis">Zeile anklicken öffnet die Buchung</span>
+            <span className="karte__hinweis">{waehlend ? 'Zeile anklicken wählt sie aus' : 'Zeile anklicken öffnet die Buchung'}</span>
             {aktionen}
           </span>
         )}
@@ -102,7 +124,7 @@ export function Buchungsliste({ ansicht, gewaehlt, onWahl, onRechenweg, onSeite,
         </p>
       )}
       <div className="schiebekasten">
-        <div className="tabelle bu-tabelle">
+        <div className={`tabelle bu-tabelle${waehlend ? " bu-tabelle--waehlen" : ""}`}>
           <div className="tabelle__kopf">
             <SortKopf spalte="datum" sortierung={sortierung} onWahl={waehlen}>
               Datum
@@ -125,14 +147,23 @@ export function Buchungsliste({ ansicht, gewaehlt, onWahl, onRechenweg, onSeite,
             <button
               key={z.id}
               type="button"
-              className="tabellenzeile"
+              className={`tabellenzeile${waehlend ? ' bu-zeile--waehlbar' : ''}`}
               data-buchung-zeile={z.id}
-              aria-expanded={z.id === gewaehlt}
-              onClick={() => onWahl(z.id)}
+              aria-expanded={waehlend ? undefined : z.id === gewaehlt}
+              aria-pressed={waehlend ? auswahl.has(z.id) : undefined}
+              onClick={() => (waehlend ? onAuswahl(z.id) : onWahl(z.id))}
             >
-              <span className="zahl bu-datum">{z.datum}</span>
+              <span className="zahl bu-datum">
+                {waehlend && (
+                  <span className="bu-haekchen" aria-hidden="true">
+                    {auswahl.has(z.id) ? '✓' : ''}
+                  </span>
+                )}
+                {z.datum}
+              </span>
               <span className="bu-text">
                 <span className="tabellenzeile__name">{z.name}</span>
+                <Schlagwoerter namen={ansicht.schlagwort_marken?.[String(z.id)]} />
                 {z.zweck && <span className="bu-zweck">{z.zweck}</span>}
               </span>
               <KategorieZelle zeile={z} marke={ansicht.herkunft_marken?.[String(z.id)]} />

@@ -50,9 +50,37 @@ const FRAGEN: &[(&str, &str)] = &[
     ),
 ];
 
+/// Ein Ergebnis als JSON, dazu (Schritt 8 · S) seine CSV-Datei aus dem Kern im Feld
+/// `vorschau_csv` – die Vorschau speichert sie als Download.
+fn als_json(e: &AuswertungErgebnis) -> Ergebnis<Value> {
+    let mut v = serde_json::to_value(e)?;
+    if let Some(o) = v.as_object_mut() {
+        o.insert(
+            "vorschau_csv".into(),
+            serde_json::to_value(auswertung::export::auswertung_datei(e)?)?,
+        );
+    }
+    Ok(v)
+}
+
 fn rein(ergebnisse: &mut Map<String, Value>, e: &AuswertungErgebnis) -> Ergebnis<()> {
     if !ergebnisse.contains_key(&e.schluessel) {
-        ergebnisse.insert(e.schluessel.clone(), serde_json::to_value(e)?);
+        ergebnisse.insert(e.schluessel.clone(), als_json(e)?);
+    }
+    Ok(())
+}
+
+/// Schritt 8 · S: auch unter dem Schlüssel der gefragten Abfrage (z. B. mit „Vorjahr“, das der Kern
+/// bei einer zweiten Aufteilung ausschaltet und dazu einen Hinweis gibt).
+fn rein_als(
+    ergebnisse: &mut Map<String, Value>,
+    gefragt: &Abfrage,
+    e: &AuswertungErgebnis,
+) -> Ergebnis<()> {
+    rein(ergebnisse, e)?;
+    let k = gefragt.schluessel();
+    if !ergebnisse.contains_key(&k) {
+        ergebnisse.insert(k, als_json(e)?);
     }
     Ok(())
 }
@@ -116,6 +144,27 @@ pub(super) fn eintraege(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>
             });
             if let Ok(e) = auswertung::rechnen(h, heute, &a) {
                 rein(&mut ergebnisse, &e)?;
+            }
+        }
+        // Schritt 8 · S: „mit Vorjahr“ für „Dieses Jahr“ und „Dieser Monat“.
+        for z in ["dieses_jahr", "dieser_monat"] {
+            let a = mit(&ansicht.abfrage, &|b| {
+                b.zeitraum = z.into();
+                b.vorjahr = true;
+            });
+            let e = auswertung::rechnen(h, heute, &a)?;
+            rein_als(&mut ergebnisse, &a, &e)?;
+        }
+        // Je Schlagwort für zwei Ansichten („Dieses Jahr“) – damit „+ Schlagwort“ etwas zeigt.
+        if ["ausgaben_kategorie", "einnahmen_ausgaben"].contains(&ansicht.kennung.as_str()) {
+            for sw in &seite.schlagwoerter {
+                let a = mit(&ansicht.abfrage, &|b| {
+                    b.zeitraum = "dieses_jahr".into();
+                    b.schlagwoerter = vec![sw.wert.clone()];
+                });
+                let e = auswertung::rechnen(h, heute, &a)?;
+                buchungen_rein(h, heute, &mut buchungen, &e)?;
+                rein_als(&mut ergebnisse, &a, &e)?;
             }
         }
         // Je Konto nur zwei Ansichten, damit die Datei klein bleibt (sonst ein ehrlicher Hinweis).

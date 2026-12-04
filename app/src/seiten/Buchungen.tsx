@@ -10,6 +10,11 @@ import { Buchungsliste } from '../buchungen/Buchungsliste';
 import { BuchungenKopf, Filterleiste } from '../buchungen/Filterleiste';
 import { Kategoriesummen } from '../buchungen/Kategoriesummen';
 import { useLaden } from '../buchungen/laden';
+import { Mehrfachleiste } from '../buchungen/Schlagwoerter';
+import { aufrufen, fehlertext } from '../api';
+import { springen } from '../springen';
+import { Kennzahl as KennzahlAnzeige } from '../teile/Kennzahl';
+import { melden } from '../teile/Meldungen';
 import { kontextLesen, kontextSetzen } from '../teile/ImKopf';
 import { Rechenweg } from '../teile/Rechenweg';
 import { Seitenpanel } from '../teile/Seitenpanel';
@@ -41,6 +46,9 @@ function anfang(): BuchungsAnfrage {
     person: kontextLesen('person') ?? '',
     text: '',
     herkunft: herkunftAusAdresse(),
+    // Schritt 8 · S: „Nicht im Plan“ aus dem Monatsblatt bringt „ohne Planposten“ mit.
+    schlagwort: sprungFilter('buchungen', 'schlagwort') ?? '',
+    plan: sprungFilter('buchungen', 'plan') ?? '',
     seite: null,
   };
 }
@@ -49,7 +57,12 @@ export function Buchungen() {
   const [anfrage, setAnfrage] = useState<BuchungsAnfrage>(anfang);
   const [textEingabe, setTextEingabe] = useState('');
   // Mit einem Filter aus einem Sprung (Kategorie oder Herkunft) stehen die Filter offen, damit man ihn sieht und lösen kann.
-  const [filterOffen, setFilterOffen] = useState(() => anfrage.kategorie !== '' || herkunftAusAdresse() !== '');
+  const [filterOffen, setFilterOffen] = useState(
+    () => anfrage.kategorie !== '' || herkunftAusAdresse() !== '' || (anfrage.plan ?? '') !== '' || (anfrage.schlagwort ?? '') !== '',
+  );
+  // Schritt 8 · S: Mehrfachauswahl (null = aus).
+  const [auswahl, setAuswahl] = useState<Set<number> | null>(null);
+  const [speichert, setSpeichert] = useState(false);
   // Sprung „→“ auf eine bestimmte Buchung (?reiter=buchungen&id=…) öffnet sie gleich im Dialog.
   const [panel, setPanel] = useState<Panel>(() => {
     const id = idAusAdresse();
@@ -108,7 +121,26 @@ export function Buchungen() {
     (anfrage.konto !== null ? 1 : 0) +
     (anfrage.kategorie !== '' ? 1 : 0) +
     ((anfrage.herkunft ?? '') !== '' ? 1 : 0) +
+    ((anfrage.schlagwort ?? '') !== '' ? 1 : 0) +
+    ((anfrage.plan ?? '') !== '' ? 1 : 0) +
     (anfrage.text !== '' ? 1 : 0);
+
+  const umschalten = (id: number) =>
+    setAuswahl((alt) => {
+      const neu = new Set(alt ?? []);
+      if (neu.has(id)) neu.delete(id);
+      else neu.add(id);
+      return neu;
+    });
+
+  /** Liste mit allen Filtern als CSV – der Kern schreibt die Tabelle, der Mensch wählt den Ort. */
+  const alsTabelle = () => {
+    setSpeichert(true);
+    aufrufen('buchungen_csv_speichern', { anfrage })
+      .then((m) => m && melden(m))
+      .catch((g: unknown) => melden(fehlertext(g), 'fehler'))
+      .finally(() => setSpeichert(false));
+  };
 
   return (
     <>
@@ -126,6 +158,31 @@ export function Buchungen() {
 
           <Kategoriesummen ansicht={daten} onWahl={(wert) => filtern({ kategorie: wert })} />
 
+          {daten.nicht_im_plan && (
+            <section className="karte bu-nicht-im-plan" aria-label="Nicht im Plan" data-nicht-im-plan>
+              <div className="bu-nicht-im-plan__zahl">
+                <KennzahlAnzeige
+                  titel={daten.nicht_im_plan.kennzahl.titel}
+                  wert={daten.nicht_im_plan.kennzahl.betrag}
+                  schluessel={daten.nicht_im_plan.kennzahl.schluessel}
+                  onRechenweg={() => setPanel({ art: 'rechenweg', kennzahl: daten.nicht_im_plan!.kennzahl })}
+                />
+              </div>
+              <div className="bu-nicht-im-plan__text">
+                <p>{daten.nicht_im_plan.text}</p>
+                {daten.nicht_im_plan.hinweis && <p className="hinweis hinweis--info">{daten.nicht_im_plan.hinweis}</p>}
+                <div className="reihe">
+                  <button type="button" className="knopf knopf--klein" onClick={() => springen({ seite: 'plan', reiter: 'monatsblatt', id: null })}>
+                    Zum Monatsblatt →
+                  </button>
+                  <button type="button" className="knopf knopf--klein" onClick={() => filtern({ plan: '' })}>
+                    Alle Buchungen zeigen
+                  </button>
+                </div>
+              </div>
+            </section>
+          )}
+
           <section className="karte" aria-label="Buchungen">
             <Buchungsliste
               ansicht={daten}
@@ -133,7 +190,22 @@ export function Buchungen() {
               onWahl={(id) => setPanel({ art: 'buchung', id })}
               onRechenweg={(kennzahl) => setPanel({ art: 'rechenweg', kennzahl })}
               onSeite={(seite) => setAnfrage((alt) => ({ ...alt, seite }))}
+              auswahl={auswahl}
+              onAuswahl={umschalten}
               aktionen={
+                <>
+                <button
+                  type="button"
+                  className="knopf knopf--klein"
+                  aria-pressed={auswahl !== null}
+                  data-auswaehlen
+                  onClick={() => setAuswahl(auswahl === null ? new Set() : null)}
+                >
+                  Auswählen
+                </button>
+                <button type="button" className="knopf knopf--klein" disabled={speichert} data-als-tabelle onClick={alsTabelle}>
+                  Als Tabelle (CSV)
+                </button>
                 <button
                   type="button"
                   className="knopf knopf--klein"
@@ -144,17 +216,29 @@ export function Buchungen() {
                   Filter {filterOffen ? '▴' : '▾'}
                   {weitereFilter > 0 && <span className="pille pille--info bu-filter__zahl">{weitereFilter}</span>}
                 </button>
+                </>
               }
               zusatz={
-                filterOffen && (
-                  <Filterleiste
-                    ansicht={daten}
-                    anfrage={anfrage}
-                    text={textEingabe}
-                    onText={setTextEingabe}
-                    onFilter={filtern}
-                  />
-                )
+                <>
+                  {filterOffen && (
+                    <Filterleiste
+                      ansicht={daten}
+                      anfrage={anfrage}
+                      text={textEingabe}
+                      onText={setTextEingabe}
+                      onFilter={filtern}
+                    />
+                  )}
+                  {auswahl !== null && (
+                    <Mehrfachleiste
+                      ausgewaehlt={[...auswahl]}
+                      seite={daten.zeilen.map((z) => z.id)}
+                      alle={daten.alle_schlagwoerter ?? []}
+                      onAuswahl={(ids) => setAuswahl(new Set(ids))}
+                      onFertig={() => setAuswahl(null)}
+                    />
+                  )}
+                </>
               }
             />
           </section>

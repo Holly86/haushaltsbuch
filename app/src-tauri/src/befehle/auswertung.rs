@@ -116,3 +116,77 @@ pub async fn start_anordnung_zuruecksetzen(programm: State<'_, Programm>) -> Ant
     let offen = stand.offen()?;
     Ok(start::anordnung_zuruecksetzen(&offen.haushalt)?)
 }
+
+// ── Schritt 8 · S: Export ───────────────────────────────────────────────────
+
+/// Öffnet den Speichern-Dialog von Windows und schreibt die Bytes. `None` = abgebrochen.
+pub(crate) fn speichern_mit_dialog(
+    app: &AppHandle,
+    titel: &str,
+    dateiname: &str,
+    filter: (&str, &str),
+    inhalt: &[u8],
+) -> Antwort<Option<String>> {
+    use tauri_plugin_dialog::DialogExt;
+    let Some(ziel) = app
+        .dialog()
+        .file()
+        .set_title(titel)
+        .set_file_name(dateiname)
+        .add_filter(filter.0, &[filter.1])
+        .blocking_save_file()
+    else {
+        return Ok(None);
+    };
+    let pfad = ziel
+        .into_path()
+        .map_err(|_| kern::Fehler::Ungueltig("Dieser Ort kann nicht verwendet werden.".into()))?;
+    std::fs::write(&pfad, inhalt).map_err(kern::Fehler::from)?;
+    Ok(Some(format!("Gespeichert: {}", pfad.display())))
+}
+
+/// Die Auswertung als CSV (Werte aus dem Kern); der Mensch wählt den Ort.
+#[tauri::command]
+pub async fn auswertung_csv_speichern(
+    app: AppHandle,
+    programm: State<'_, Programm>,
+    abfrage: Abfrage,
+) -> Antwort<Option<String>> {
+    let datei = {
+        let stand = programm.stand();
+        let offen = stand.offen()?;
+        auswertung::export::auswertung_csv(&offen.haushalt, offen.heute(), &abfrage)?
+    };
+    speichern_mit_dialog(
+        &app,
+        "Auswertung als Tabelle speichern",
+        &datei.dateiname,
+        ("Tabelle (CSV)", "csv"),
+        datei.inhalt.as_bytes(),
+    )
+}
+
+/// Das Diagramm als Bild (SVG oder PNG). Die Oberfläche schickt das gezeichnete Bild; Zahlen
+/// stehen darin nur, wie der Kern sie geliefert hat. Der Dateiname wird hier bereinigt.
+#[tauri::command]
+pub async fn bild_speichern(
+    app: AppHandle,
+    titel: String,
+    art: String,
+    inhalt: Vec<u8>,
+) -> Antwort<Option<String>> {
+    let (filter, endung) = match art.as_str() {
+        "svg" => ("Bild (SVG)", "svg"),
+        "png" => ("Bild (PNG)", "png"),
+        _ => {
+            return Err(kern::Fehler::Ungueltig("Unbekanntes Bildformat.".into()).into());
+        }
+    };
+    speichern_mit_dialog(
+        &app,
+        "Diagramm als Bild speichern",
+        &auswertung::export::dateiname(&titel, endung),
+        (filter, endung),
+        &inhalt,
+    )
+}

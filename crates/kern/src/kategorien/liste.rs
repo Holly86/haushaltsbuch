@@ -36,6 +36,12 @@ pub struct Anfrage {
     /// „hand“, „uebernommen“, „vorschlag“ oder „ohne“ (noch ohne Kategorie).
     #[serde(default)]
     pub herkunft: String,
+    /// Schritt 8 · S: „“ = alle, „ohne“ = ohne Schlagwort, sonst die Id des Schlagworts.
+    #[serde(default)]
+    pub schlagwort: String,
+    /// Schritt 8 · S: „“ = alle, „ohne“ = nur Buchungen ohne Planposten („Nicht im Plan“).
+    #[serde(default)]
+    pub plan: String,
     /// Seite, ab 1.
     #[serde(default)]
     pub seite: Option<usize>,
@@ -205,6 +211,18 @@ pub struct BuchungenAnsicht {
     /// Review 3 (Befund 4): Zeichen an der Kategorie je Zeile (Schlüssel: Kennung der Buchung als
     /// Text), nur für Zuordnungen der KI und des Händlerwissens – damit man sie findet und prüft.
     pub herkunft_marken: std::collections::BTreeMap<String, HerkunftMarke>,
+    /// Schritt 8 · S: Auswahl „Schlagwort“ („“ alle, „ohne“, Id).
+    pub schlagwoerter: Vec<Auswahlpunkt>,
+    /// Schritt 8 · S: Schlagwörter je Zeile (Schlüssel: Kennung der Buchung als Text), auch die
+    /// ihrer Teile; Zeilen ohne Schlagwort fehlen.
+    pub schlagwort_marken: std::collections::BTreeMap<String, Vec<String>>,
+    /// Alle vorhandenen Schlagwörter (für „Schlagwort vergeben“ bei mehreren Buchungen).
+    pub alle_schlagwoerter: Vec<String>,
+    /// Schritt 8 · S: Auswahl „Plan“ („“ alle, „ohne“ = ohne Planposten).
+    pub plaene: Vec<Auswahlpunkt>,
+    /// Mit „ohne Planposten“: die Zahl „Nicht im Plan“ aus dem Monatsblatt; sonst `None`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub nicht_im_plan: Option<crate::auswertung::nicht_im_plan::NichtImPlan>,
     pub seite: usize,
     pub seiten: usize,
     pub seiten_text: String,
@@ -433,9 +451,64 @@ pub fn ansicht_mit_seitengroesse(
         }
         a
     };
+    // Schritt 8 · S: Schlagwort und „ohne Planposten“ grenzen die Posten ein (ein Schlagwort an
+    // einem Teil gilt nur für diesen Teil); danach bleiben die Buchungen mit passenden Posten.
+    let karte = crate::schlagwoerter::Karte::laden(h)?;
+    let alle_sw = crate::schlagwoerter::alle(h)?;
+    let schlagwort_wahl = match a.schlagwort.trim() {
+        "" => crate::schlagwoerter::Wahl::default(),
+        "ohne" => crate::schlagwoerter::Wahl {
+            ohne: true,
+            ids: Vec::new(),
+        },
+        t => {
+            let id: i64 = t
+                .parse()
+                .map_err(|_| Fehler::Ungueltig("Unbekanntes Schlagwort im Filter.".into()))?;
+            if !alle_sw.iter().any(|s| s.id == id) {
+                return Err(Fehler::Ungueltig(
+                    "Dieses Schlagwort gibt es nicht mehr.".into(),
+                ));
+            }
+            crate::schlagwoerter::Wahl {
+                ohne: false,
+                ids: vec![id],
+            }
+        }
+    };
+    let ohne_plan = match a.plan.trim() {
+        "" => false,
+        "ohne" => true,
+        _ => return Err(Fehler::Ungueltig("Unbekannter Plan-Filter.".into())),
+    };
+    let monat_wahl = crate::plan::kalender::Monat::von(f.von);
+    let im_plan = if ohne_plan {
+        crate::auswertung::nicht_im_plan::im_plan(h, monat_wahl)?
+    } else {
+        Default::default()
+    };
+    let eingrenzen = |a: summen::Auswahl| {
+        let mut a = eingrenzen(a);
+        if !schlagwort_wahl.ist_alle() || ohne_plan {
+            a.posten.retain(|p| {
+                schlagwort_wahl.passt(&karte, p.umsatz_id, p.teil)
+                    && (!ohne_plan || (!p.umbuchung && !im_plan.contains(&p.umsatz_id)))
+            });
+            let ids: std::collections::HashSet<i64> =
+                a.posten.iter().map(|p| p.umsatz_id).collect();
+            a.umsaetze.retain(|u| ids.contains(&u.id));
+        }
+        a
+    };
     let zusatz = |mut k: Kennzahl| {
         if !herkunft_wahl.is_empty() {
             k.schluessel = format!("{}|herkunft={herkunft_wahl}", k.schluessel);
+        }
+        if !a.schlagwort.trim().is_empty() {
+            k.schluessel = format!("{}|schlagwort={}", k.schluessel, a.schlagwort.trim());
+        }
+        if ohne_plan {
+            k.schluessel = format!("{}|plan=ohne", k.schluessel);
         }
         k
     };
@@ -496,6 +569,7 @@ pub fn ansicht_mit_seitengroesse(
     let seite = a.seite.unwrap_or(1).clamp(1, seiten);
     let mut zeilen = Vec::new();
     let mut herkunft_marken = std::collections::BTreeMap::new();
+    let mut schlagwort_marken = std::collections::BTreeMap::new();
     for u in auswahl
         .umsaetze
         .iter()
@@ -504,6 +578,10 @@ pub fn ansicht_mit_seitengroesse(
     {
         if let Some(m) = marke(woher(u, &ki_vorschlag)) {
             herkunft_marken.insert(u.id.to_string(), m);
+        }
+        let sw = karte.an_buchung(u.id);
+        if !sw.is_empty() {
+            schlagwort_marken.insert(u.id.to_string(), sw);
         }
         zeilen.push(BuchungZeile {
             id: u.id,
@@ -579,7 +657,39 @@ pub fn ansicht_mit_seitengroesse(
         || f.kategorie != KategorieFilter::Alle
         || f.person != PersonFilter::Alle
         || !f.text.is_empty()
-        || !herkunft_wahl.is_empty();
+        || !herkunft_wahl.is_empty()
+        || !schlagwort_wahl.ist_alle()
+        || ohne_plan;
+    let nicht_im_plan = if ohne_plan {
+        let kennzahl = crate::auswertung::nicht_im_plan::kennzahl(h, monat_wahl, heute)?;
+        let liste = Cent::new(einnahmen.betrag.cent) + Cent::new(ausgaben.betrag.cent);
+        let weiter = f.konto_id.is_some()
+            || f.kategorie != KategorieFilter::Alle
+            || f.person != PersonFilter::Alle
+            || !f.text.is_empty()
+            || !herkunft_wahl.is_empty()
+            || !schlagwort_wahl.ist_alle();
+        Some(crate::auswertung::nicht_im_plan::NichtImPlan {
+            hinweis: crate::auswertung::nicht_im_plan::abgleich_hinweis(
+                Cent::new(kennzahl.betrag.cent),
+                liste,
+                weiter,
+            ),
+            text: format!(
+                "Buchungen ohne Planposten im {} – Einnahmen minus Ausgaben ergeben „Nicht im Plan“ aus dem Monatsblatt.",
+                monat_text(jahr, monat)
+            ),
+            kennzahl,
+        })
+    } else {
+        None
+    };
+    let mut schlagwort_punkte = vec![punkt("", "Alle"), punkt("ohne", "ohne Schlagwort")];
+    schlagwort_punkte.extend(
+        alle_sw
+            .iter()
+            .map(|s| punkt(s.id.to_string(), s.name.clone())),
+    );
     let herkunft_hinweis = match herkunft_wahl {
         "ki" | "haendler" if anzahl > 0 => Some(format!(
             "{} {} {} im {}. Zum Prüfen eine Zeile öffnen: „Stimmt so“ bestätigt, „Ändern“ korrigiert – auf Wunsch künftig immer so.",
@@ -607,6 +717,14 @@ pub fn ansicht_mit_seitengroesse(
         herkunft_hinweis,
         zeilen,
         herkunft_marken,
+        schlagwoerter: schlagwort_punkte,
+        schlagwort_marken,
+        alle_schlagwoerter: alle_sw.iter().map(|s| s.name.clone()).collect(),
+        plaene: vec![
+            punkt("", "Alle"),
+            punkt("ohne", "ohne Planposten (Nicht im Plan)"),
+        ],
+        nicht_im_plan,
         seite,
         seiten,
         seiten_text: format!("Seite {seite} von {seiten}"),
@@ -643,6 +761,8 @@ pub struct TeilZeile {
     pub kategorie: String,
     pub person: String,
     pub notiz: String,
+    /// Schritt 8 · S: Schlagwörter nur dieses Teils (die der ganzen Buchung stehen an der Buchung).
+    pub schlagwoerter: Vec<String>,
 }
 
 #[derive(Clone, Debug, Serialize, PartialEq, Eq)]
@@ -688,6 +808,12 @@ pub struct BuchungDetail {
     pub notiz: String,
     pub kategorien: Vec<Auswahlpunkt>,
     pub personen: Vec<Auswahlpunkt>,
+    /// Schritt 8 · S: Schlagwörter der ganzen Buchung.
+    pub schlagwoerter: Vec<String>,
+    /// Vorschläge ohne KI: Schlagwörter anderer Buchungen derselben Gegenpartei.
+    pub schlagwort_vorschlaege: Vec<String>,
+    /// Alle vorhandenen Schlagwörter (zum Auswählen beim Eintippen).
+    pub alle_schlagwoerter: Vec<String>,
 }
 
 fn stufe_text(stufe: &str) -> &'static str {
@@ -777,6 +903,7 @@ pub fn detail(h: &Haushalt, id: i64) -> Ergebnis<BuchungDetail> {
     };
 
     let teile = aufteilen::teile(h, id)?;
+    let sw = crate::schlagwoerter::an_buchung(h, id)?;
     let person_name = |p: Option<i64>| {
         p.and_then(|p| personen.iter().find(|(i, _)| *i == p))
             .map(|(_, n)| n.clone())
@@ -789,8 +916,13 @@ pub fn detail(h: &Haushalt, id: i64) -> Ergebnis<BuchungDetail> {
             kategorie: pfad(t.kategorie_id).unwrap_or_else(|| "ohne Kategorie".into()),
             person: person_name(t.person_id),
             notiz: t.notiz.clone(),
+            schlagwoerter: Vec::new(),
         })
         .collect();
+    let mut teile_zeilen = teile_zeilen;
+    for (z, namen) in teile_zeilen.iter_mut().zip(&sw.teile) {
+        z.schlagwoerter = namen.clone();
+    }
 
     let umbuchung = match u.gegenbuchung_id {
         Some(g) => {
@@ -891,6 +1023,12 @@ pub fn detail(h: &Haushalt, id: i64) -> Ergebnis<BuchungDetail> {
         notiz: u.notiz.clone(),
         kategorien: kategorie_auswahl(h, u.kategorie_id)?,
         personen: personen_punkte,
+        schlagwoerter: sw.ganz,
+        schlagwort_vorschlaege: crate::schlagwoerter::vorschlaege(h, id)?,
+        alle_schlagwoerter: crate::schlagwoerter::alle(h)?
+            .into_iter()
+            .map(|s| s.name)
+            .collect(),
     })
 }
 

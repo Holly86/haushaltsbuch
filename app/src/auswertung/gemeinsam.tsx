@@ -2,6 +2,7 @@
 // wird: Beträge, Anteile und Achsentexte kommen fertig aus dem Kern. Umgerechnet wird nur die
 // Höhe (Cent) in Bildpunkte.
 import { useEffect, useRef, useState } from 'react';
+import type { Kennzahl } from '../vertrag';
 import type { AuswertungErgebnis, Reihe, Spalte, Wert } from '../vertrag/auswertung';
 
 /** Was angeklickt wurde: Spalte (oder Unterzeile), Reihe und der Wert. */
@@ -21,6 +22,15 @@ export interface DiagrammEigenschaften {
   /** Aufgeklappte Spalten (Kategorie → Unterkategorien). */
   offen?: Set<string>;
   onUmschalten?: (spalte: string) => void;
+  /** Schritt 8 · S: öffnet den Rechenweg einer Kennzahl (Differenz zum Vorjahr). Optional. */
+  onRechenweg?: (k: Kennzahl) => void;
+}
+
+/** Schritt 8 · S: Differenz zum Vorjahr für den Wert der Vorjahresreihe `reihe` in Spalte `i`. */
+export function differenzZu(e: AuswertungErgebnis, reihe: string, i: number): Kennzahl | null {
+  if (!e.vorjahr || !reihe.startsWith('vorjahr:')) return null;
+  const basis = reihe.slice('vorjahr:'.length);
+  return e.vorjahr.differenzen.find((d) => d.reihe === basis)?.werte[i] ?? null;
 }
 
 /** Farbe einer Spalte (Ring, Balken ohne Reihen): feste Palette, 8 = grau. */
@@ -30,6 +40,12 @@ export function spaltenFarbe(s: Spalte): string {
 
 /** Farbe einer Reihe: Einnahmen grün, Ausgaben blau, eine einzelne neutrale Reihe violett, sonst Palette. */
 export function reihenFarbe(r: Reihe, anzahl: number): string {
+  // Schritt 8 · S: das Vorjahr blasser in der Farbe seiner Reihe (grau bei einer Reihe).
+  if (r.art === 'vorjahr') {
+    if (r.schluessel === 'vorjahr:einnahmen') return 'var(--aw-vorjahr-einnahme)';
+    if (r.schluessel === 'vorjahr:ausgaben') return 'var(--aw-vorjahr-ausgabe)';
+    return 'var(--aw-vorjahr)';
+  }
   if (r.art === 'einnahme') return 'var(--aw-einnahme)';
   if (r.art === 'ausgabe') return 'var(--aw-ausgabe)';
   if (anzahl === 1) return 'var(--aw-neutral)';

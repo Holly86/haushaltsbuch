@@ -108,6 +108,9 @@ pub struct Posten {
     pub person: Option<String>,
     pub umbuchung: bool,
     pub vorgemerkt: bool,
+    /// Schritt 8 · S: 0 = ganze Buchung, sonst Nummer des Teils einer Aufteilung (1, 2, …) –
+    /// für Schlagwörter an Teilen.
+    pub teil: usize,
 }
 
 /// Was ein Filter auswählt: die passenden Umsätze (neueste zuerst) und ihre passenden Posten.
@@ -202,7 +205,8 @@ pub(crate) fn auswaehlen(h: &Haushalt, f: &Filter) -> Ergebnis<Auswahl> {
             None => vec![(u.betrag, u.kategorie_id, konto_person.clone())],
         };
         let mut passend = Vec::new();
-        for (betrag, kategorie_id, person) in roh {
+        let aufgeteilt = alle_teile.contains_key(&u.id);
+        for (nr, (betrag, kategorie_id, person)) in roh.into_iter().enumerate() {
             let umbuchung = u.gegenbuchung_id.is_some()
                 || kategorie_id.is_some_and(|k| umbuchung_ids.contains(&k));
             let kategorie_passt = match &f.kategorie {
@@ -229,6 +233,7 @@ pub(crate) fn auswaehlen(h: &Haushalt, f: &Filter) -> Ergebnis<Auswahl> {
                     person,
                     umbuchung,
                     vorgemerkt: u.stufe == "vorgemerkt",
+                    teil: if aufgeteilt { nr + 1 } else { 0 },
                 });
             }
         }

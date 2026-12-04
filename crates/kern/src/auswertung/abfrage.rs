@@ -75,10 +75,12 @@ pub enum Gruppe {
     Gegenpartei,
     Konto,
     Person,
+    /// Schritt 8 · S: nach Schlagwort (eine Buchung mit mehreren zählt bei jedem).
+    Schlagwort,
 }
 
 impl Gruppe {
-    pub const ALLE: [Gruppe; 8] = [
+    pub const ALLE: [Gruppe; 9] = [
         Gruppe::Kategorie,
         Gruppe::Unterkategorie,
         Gruppe::Monat,
@@ -86,6 +88,7 @@ impl Gruppe {
         Gruppe::Gegenpartei,
         Gruppe::Konto,
         Gruppe::Person,
+        Gruppe::Schlagwort,
         Gruppe::Gesamt,
     ];
 
@@ -99,6 +102,7 @@ impl Gruppe {
             Gruppe::Gegenpartei => "gegenpartei",
             Gruppe::Konto => "konto",
             Gruppe::Person => "person",
+            Gruppe::Schlagwort => "schlagwort",
         }
     }
 
@@ -117,6 +121,7 @@ impl Gruppe {
             Gruppe::Gegenpartei => "nach Gegenpartei",
             Gruppe::Konto => "nach Konto",
             Gruppe::Person => "nach Person",
+            Gruppe::Schlagwort => "nach Schlagwort",
         }
     }
 
@@ -203,6 +208,12 @@ pub struct Abfrage {
     /// Fehlt sie oder passt sie nicht, wählt das Programm die erste passende.
     #[serde(default)]
     pub darstellung: Option<Darstellung>,
+    /// Schritt 8 · S: Schlagwörter (Namen) oder „ohne“; ein Posten passt, wenn er eines trägt.
+    #[serde(default)]
+    pub schlagwoerter: Vec<String>,
+    /// Schritt 8 · S: Vorjahresvergleich – zweite Reihe mit demselben Zeitraum ein Jahr früher.
+    #[serde(default)]
+    pub vorjahr: bool,
 }
 
 impl Abfrage {
@@ -217,13 +228,16 @@ impl Abfrage {
             kategorien: Vec::new(),
             text: String::new(),
             darstellung: None,
+            schlagwoerter: Vec::new(),
+            vorjahr: false,
         }
     }
 
     /// Name der Abfrage ohne Darstellung (gleiche Zahlen, andere Darstellung = gleicher Name).
     /// Die Vorschau sucht damit vorbereitete Ergebnisse; dieselbe Form baut `app/src/vorschau/auswertung.ts`.
+    /// Schlagwörter und Vorjahr hängen nur an, wenn gesetzt – frühere Namen bleiben gleich.
     pub fn schluessel(&self) -> String {
-        format!(
+        let mut s = format!(
             "{}|{}|{}|{}|{}|{}|{}|{}",
             self.kennzahl.kennung(),
             self.gruppe.kennung(),
@@ -233,7 +247,14 @@ impl Abfrage {
             self.person,
             self.kategorien.join(","),
             self.text.trim()
-        )
+        );
+        if !self.schlagwoerter.is_empty() {
+            s.push_str(&format!("|sw={}", self.schlagwoerter.join(",")));
+        }
+        if self.vorjahr {
+            s.push_str("|vorjahr");
+        }
+        s
     }
 }
 
@@ -262,6 +283,39 @@ fn jahr_spanne(jahr: i32) -> Option<Spanne> {
         bis,
         text: jahr.to_string(),
     })
+}
+
+/// Schritt 8 · S: Derselbe Zeitraum ein Jahr früher. Ganze Monate bleiben ganze Monate (Februar
+/// 2025 → 01.–29.02.2024 im Schaltjahr); sonst wandert jeder Tag ein Jahr zurück, der 29.02.
+/// wird zum 28.02.
+pub fn vorjahr_spanne(s: &Spanne) -> Spanne {
+    let zurueck = |t: Tag| {
+        time::Date::from_calendar_date(t.year() - 1, t.month(), t.day()).unwrap_or_else(|_| {
+            time::Date::from_calendar_date(t.year() - 1, t.month(), t.day() - 1)
+                .expect("28. gibt es immer")
+        })
+    };
+    let ganze_monate = s.von.day() == 1 && Monat::von(s.bis).letzter() == s.bis;
+    let (von, bis) = if ganze_monate {
+        let bis_monat = Monat::von(s.bis).plus(-12);
+        (Monat::von(s.von).plus(-12).erster(), bis_monat.letzter())
+    } else {
+        (zurueck(s.von), zurueck(s.bis))
+    };
+    let ganzes_jahr = ganze_monate
+        && von.month() == time::Month::January
+        && bis.month() == time::Month::December
+        && von.year() == bis.year();
+    let text = if ganzes_jahr {
+        von.year().to_string()
+    } else if ganze_monate && Monat::von(von) == Monat::von(bis) {
+        Monat::von(von).titel()
+    } else if ganze_monate {
+        format!("{} – {}", Monat::von(von).titel(), Monat::von(bis).titel())
+    } else {
+        format!("{} – {}", datum::anzeigen(von), datum::anzeigen(bis))
+    };
+    Spanne { von, bis, text }
 }
 
 /// Zeiträume, die die Seite immer anbietet (Kennung, Klartext).
@@ -393,10 +447,39 @@ pub struct Geprueft {
     pub darstellungen: Vec<Darstellung>,
     /// Sätze, wenn etwas angepasst wurde (z. B. „Kontostand lässt sich nicht nach Kategorie …“).
     pub angepasst: Vec<String>,
+    /// Schritt 8 · S: die gewählten Schlagwörter, aufgelöst.
+    pub schlagwoerter: crate::schlagwoerter::Wahl,
 }
 
 /// Welche Darstellungen passen? Die erste ist der Standard.
 pub fn darstellungen(
+    kennzahl: Kennzahl,
+    gruppe: Gruppe,
+    aufteilung: Option<Gruppe>,
+) -> Vec<Darstellung> {
+    darstellungen_mit(kennzahl, gruppe, aufteilung, false)
+}
+
+/// Wie [`darstellungen`], mit Vorjahresvergleich (Schritt 8 · S): Dann gibt es weder Ring noch
+/// gestapelte Säulen – Jahr und Vorjahr stehen nebeneinander. Schlagwörter überlappen (eine
+/// Buchung kann mehrere tragen); darum auch dort weder Ring noch Stapel.
+pub fn darstellungen_mit(
+    kennzahl: Kennzahl,
+    gruppe: Gruppe,
+    aufteilung: Option<Gruppe>,
+    vorjahr: bool,
+) -> Vec<Darstellung> {
+    let mut liste = darstellungen_grund(kennzahl, gruppe, aufteilung);
+    if vorjahr || gruppe == Gruppe::Schlagwort || aufteilung == Some(Gruppe::Schlagwort) {
+        liste.retain(|d| !matches!(d, Darstellung::Ring | Darstellung::Gestapelt));
+        if gruppe.ist_zeit() && !liste.contains(&Darstellung::Balken) {
+            liste.insert(0, Darstellung::Balken);
+        }
+    }
+    liste
+}
+
+fn darstellungen_grund(
     kennzahl: Kennzahl,
     gruppe: Gruppe,
     aufteilung: Option<Gruppe>,
@@ -504,9 +587,34 @@ pub fn pruefen(h: &Haushalt, heute: Tag, a: &Abfrage) -> Ergebnis<Geprueft> {
     }
     abfrage.kategorien = werte;
 
+    // Schritt 8 · S: Schlagwörter über ihren Namen (Groß/klein egal), „ohne“ = ohne Schlagwort.
+    let mut sw_werte: Vec<String> = Vec::new();
+    let mut sw_wahl = crate::schlagwoerter::Wahl::default();
+    for w in &abfrage.schlagwoerter {
+        let w = w.trim();
+        let wert = if w == "ohne" {
+            sw_wahl.ohne = true;
+            "ohne".to_string()
+        } else {
+            let s = crate::schlagwoerter::finden(h, w)?
+                .ok_or_else(|| Fehler::Ungueltig(format!("Das Schlagwort „{w}“ gibt es nicht.")))?;
+            if !sw_wahl.ids.contains(&s.id) {
+                sw_wahl.ids.push(s.id);
+            }
+            s.name
+        };
+        if !sw_werte.contains(&wert) {
+            sw_werte.push(wert);
+        }
+    }
+    abfrage.schlagwoerter = sw_werte;
+
     // Kontostand kennt keine Kategorien, Gegenparteien oder Texte – nur Konten und Zeit.
     if abfrage.kennzahl == Kennzahl::Kontostand {
-        if !abfrage.kategorien.is_empty() || !abfrage.text.is_empty() || !abfrage.person.is_empty()
+        if !abfrage.kategorien.is_empty()
+            || !abfrage.text.is_empty()
+            || !abfrage.person.is_empty()
+            || !abfrage.schlagwoerter.is_empty()
         {
             angepasst.push(
                 "Der Kontostand gilt für ganze Konten; Kategorie-, Text- und Personenfilter wirken hier nicht.".into(),
@@ -515,6 +623,8 @@ pub fn pruefen(h: &Haushalt, heute: Tag, a: &Abfrage) -> Ergebnis<Geprueft> {
             wahl.clear();
             abfrage.text.clear();
             abfrage.person.clear();
+            abfrage.schlagwoerter.clear();
+            sw_wahl = crate::schlagwoerter::Wahl::default();
         }
         if !matches!(
             abfrage.gruppe,
@@ -533,7 +643,10 @@ pub fn pruefen(h: &Haushalt, heute: Tag, a: &Abfrage) -> Ergebnis<Geprueft> {
             && match abfrage.kennzahl {
                 Kennzahl::Kontostand => auf == Gruppe::Konto,
                 Kennzahl::EinnahmenAusgaben => false,
-                _ => matches!(auf, Gruppe::Kategorie | Gruppe::Konto | Gruppe::Person),
+                _ => matches!(
+                    auf,
+                    Gruppe::Kategorie | Gruppe::Konto | Gruppe::Person | Gruppe::Schlagwort
+                ),
             };
         if !erlaubt {
             angepasst.push(format!(
@@ -548,7 +661,21 @@ pub fn pruefen(h: &Haushalt, heute: Tag, a: &Abfrage) -> Ergebnis<Geprueft> {
         angepasst.push("Für so lange Zeiträume wird je Monat statt je Woche gezeigt.".into());
         abfrage.gruppe = Gruppe::Monat;
     }
-    let moegliche = darstellungen(abfrage.kennzahl, abfrage.gruppe, abfrage.aufteilung);
+    // Schritt 8 · S: Der Vorjahresvergleich setzt neben jede Reihe ihr Vorjahr – mit einer zweiten
+    // Aufteilung würden es zu viele Reihen.
+    if abfrage.vorjahr && abfrage.aufteilung.is_some() {
+        angepasst.push(
+            "Mit einer zweiten Aufteilung gibt es keinen Vorjahresvergleich; er wurde ausgeschaltet."
+                .into(),
+        );
+        abfrage.vorjahr = false;
+    }
+    let moegliche = darstellungen_mit(
+        abfrage.kennzahl,
+        abfrage.gruppe,
+        abfrage.aufteilung,
+        abfrage.vorjahr,
+    );
     abfrage.darstellung = Some(match abfrage.darstellung {
         Some(d) if moegliche.contains(&d) => d,
         _ => moegliche[0],
@@ -559,6 +686,7 @@ pub fn pruefen(h: &Haushalt, heute: Tag, a: &Abfrage) -> Ergebnis<Geprueft> {
         kategorien: wahl,
         darstellungen: moegliche,
         angepasst,
+        schlagwoerter: sw_wahl,
     })
 }
 
@@ -646,6 +774,68 @@ mod tests {
         assert_eq!(
             darstellungen(Kennzahl::Kontostand, Gruppe::Monat, None)[0],
             Darstellung::Linie
+        );
+    }
+
+    #[test]
+    fn vorjahr_mit_monatswechsel_und_schaltjahr() {
+        let s = |w: &str| zeitraum_aufloesen(w, HEUTE).unwrap();
+        // Ganzer Monat: Februar 2025 → Februar 2024 mit 29 Tagen.
+        let v = vorjahr_spanne(&s("2025-02"));
+        assert_eq!(
+            (v.von, v.bis),
+            (date!(2024 - 02 - 01), date!(2024 - 02 - 29))
+        );
+        assert_eq!(v.text, "Februar 2024");
+        // Februar im Schaltjahr → Februar mit 28 Tagen.
+        let v = vorjahr_spanne(&s("2028-02"));
+        assert_eq!(v.bis, date!(2027 - 02 - 28));
+        // Tage: 29.02. wird zum 28.02.
+        let v = vorjahr_spanne(&s("2028-02-29..2028-03-15"));
+        assert_eq!(
+            (v.von, v.bis),
+            (date!(2027 - 02 - 28), date!(2027 - 03 - 15))
+        );
+        // Über den Jahreswechsel: letzte 12 Monate bis November 2026.
+        let v = vorjahr_spanne(&s("letzte_12_monate"));
+        assert_eq!(
+            (v.von, v.bis),
+            (date!(2024 - 12 - 01), date!(2025 - 11 - 30))
+        );
+        // Ein Monat bleibt ein ganzer Monat (31 Tage), ein Jahr ein Jahr.
+        let v = vorjahr_spanne(&s("dieser_monat"));
+        assert_eq!(
+            (v.von, v.bis),
+            (date!(2025 - 11 - 01), date!(2025 - 11 - 30))
+        );
+        assert_eq!(vorjahr_spanne(&s("dieses_jahr")).text, "2025");
+    }
+
+    #[test]
+    fn darstellungen_ohne_ring_mit_vorjahr_oder_schlagwort() {
+        let d = darstellungen_mit(Kennzahl::Ausgaben, Gruppe::Kategorie, None, true);
+        assert_eq!(d, [Darstellung::Balken, Darstellung::Tabelle]);
+        let d = darstellungen_mit(Kennzahl::Ausgaben, Gruppe::Schlagwort, None, false);
+        assert!(!d.contains(&Darstellung::Ring));
+        let d = darstellungen_mit(
+            Kennzahl::Ausgaben,
+            Gruppe::Monat,
+            Some(Gruppe::Schlagwort),
+            false,
+        );
+        assert_eq!(d[0], Darstellung::Balken);
+        assert!(!d.contains(&Darstellung::Gestapelt));
+    }
+
+    #[test]
+    fn schluessel_bleibt_ohne_neue_felder_gleich() {
+        let mut a = Abfrage::neu(Kennzahl::Ausgaben, Gruppe::Monat);
+        assert_eq!(a.schluessel(), "ausgaben|monat||dieses_jahr||||");
+        a.schlagwoerter = vec!["Urlaub 2026".into()];
+        a.vorjahr = true;
+        assert_eq!(
+            a.schluessel(),
+            "ausgaben|monat||dieses_jahr||||".to_string() + "|sw=Urlaub 2026|vorjahr"
         );
     }
 

@@ -23,6 +23,10 @@ export interface BuchungsAnfrage {
   text: string;
   /** Review 3: „“ = alle, sonst „ki“, „haendler“, „regel“, „hand“, „uebernommen“, „vorschlag“ oder „ohne“. */
   herkunft?: string;
+  /** Schritt 8 · S: „“ = alle, „ohne“ = ohne Schlagwort, sonst Id des Schlagworts als Text. */
+  schlagwort?: string;
+  /** Schritt 8 · S: „“ = alle, „ohne“ = nur Buchungen ohne Planposten („Nicht im Plan“). */
+  plan?: string;
   /** Ab 1. */
   seite: number | null;
 }
@@ -81,6 +85,16 @@ export interface BuchungenAnsicht {
   zeilen: BuchungZeile[];
   /** Review 3: Zeichen an der Kategorie je Zeile (Schlüssel: Kennung der Buchung als Text). */
   herkunft_marken?: Record<string, HerkunftMarke>;
+  /** Schritt 8 · S: Auswahl „Schlagwort“ („“ alle, „ohne“, Id). */
+  schlagwoerter?: Auswahlpunkt[];
+  /** Schlagwörter je Zeile (Schlüssel: Kennung der Buchung als Text), auch die ihrer Teile. */
+  schlagwort_marken?: Record<string, string[]>;
+  /** Alle vorhandenen Schlagwörter (für „Schlagwort vergeben“ bei mehreren Buchungen). */
+  alle_schlagwoerter?: string[];
+  /** Auswahl „Plan“ („“ alle, „ohne“ = ohne Planposten). */
+  plaene?: Auswahlpunkt[];
+  /** Mit „ohne Planposten“: „Nicht im Plan“ aus dem Monatsblatt (gleiche Kennzahl). */
+  nicht_im_plan?: NichtImPlan;
   seite: number;
   seiten: number;
   seiten_text: string;
@@ -96,6 +110,21 @@ export interface BuchungenAnsicht {
   hinweis: string | null;
 }
 
+/** Schritt 8 · S: Über der Liste mit „ohne Planposten“. */
+export interface NichtImPlan {
+  kennzahl: Kennzahl;
+  text: string;
+  /** Nur wenn die Liste die Zahl nicht genau ergibt (oder weiter gefiltert ist). */
+  hinweis?: string;
+}
+
+/** Schritt 8 · S: Antwort auf „Vorschlag der KI“ – nur Vorschläge, gesetzt wird nichts. */
+export interface SchlagwortVorschlag {
+  schlagwoerter: string[];
+  text: string;
+  ton: 'info' | 'achtung';
+}
+
 export interface Angabe {
   wert: string;
   notiz: string;
@@ -106,6 +135,8 @@ export interface TeilZeile {
   kategorie: string;
   person: string;
   notiz: string;
+  /** Schritt 8 · S: Schlagwörter nur dieses Teils. */
+  schlagwoerter?: string[];
 }
 
 export interface Kandidat {
@@ -144,6 +175,12 @@ export interface BuchungDetail {
   notiz: string;
   kategorien: Auswahlpunkt[];
   personen: Auswahlpunkt[];
+  /** Schritt 8 · S: Schlagwörter der ganzen Buchung. */
+  schlagwoerter?: string[];
+  /** Vorschläge ohne KI: Schlagwörter anderer Buchungen derselben Gegenpartei. */
+  schlagwort_vorschlaege?: string[];
+  /** Alle vorhandenen Schlagwörter (zum Auswählen beim Eintippen). */
+  alle_schlagwoerter?: string[];
 }
 
 /** Ein Teil im Formular „Aufteilen“: Betrag („60,00“) oder Prozent („60“) als Text. Der Kern prüft und rechnet. */
@@ -242,6 +279,17 @@ export interface BuchungenBefehle {
     antwort: Aenderung<BuchungDetail>;
   };
   buchung_aufteilung_aufheben: { args: { id: number }; antwort: Aenderung<BuchungDetail> };
+  /** Schritt 8 · S: Schlagwörter neu setzen (ganze Buchung, je Teil einer Aufteilung). */
+  buchung_schlagwoerter_setzen: {
+    args: { id: number; ganz: string[]; teile: string[][] };
+    antwort: Aenderung<BuchungDetail>;
+  };
+  /** Ein Schlagwort an mehrere Buchungen hängen oder von ihnen nehmen. Antwort: Meldung. */
+  buchungen_schlagwort: { args: { ids: number[]; name: string; entfernen: boolean }; antwort: string };
+  /** „Vorschlag der KI“ – setzt nichts. */
+  buchung_schlagwort_vorschlag: { args: { id: number }; antwort: SchlagwortVorschlag };
+  /** Buchungsliste mit Filter als CSV speichern (Datei-Dialog). Antwort: Meldung, null = abgebrochen. */
+  buchungen_csv_speichern: { args: { anfrage: BuchungsAnfrage }; antwort: string | null };
   umbuchung_verbinden: { args: { id: number; gegenId: number }; antwort: Aenderung<BuchungDetail> };
   umbuchung_loesen: { args: { id: number }; antwort: Aenderung<BuchungDetail> };
   kategorien_ansicht: { args: undefined; antwort: KategorienAnsicht };

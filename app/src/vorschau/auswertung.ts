@@ -17,12 +17,14 @@ import type {
 } from '../vertrag/auswertung';
 import type { StartAnsicht } from '../vertrag';
 import { fehler, vorschauOffen, type TeilAntworten } from '../vorschau';
+import { herunterladen, type CsvDatei } from './buchungen';
 
 interface AuswertungDaten {
   seite: AuswertungSeite;
   vorbereitete_fragen: string[];
   ki_hinweis_an: string;
-  ergebnisse: Record<string, AuswertungErgebnis>;
+  /** Schritt 8 · S: Jedes Ergebnis bringt seine CSV-Datei aus dem Kern mit (`vorschau_csv`). */
+  ergebnisse: Record<string, AuswertungErgebnis & { vorschau_csv?: CsvDatei }>;
   buchungen: Record<string, AuswertungBuchungen>;
   fragen: Record<string, FrageAntwort>;
 }
@@ -38,7 +40,11 @@ async function daten(aendern = false): Promise<{ a: AuswertungDaten; start: Star
 
 /** Wie `kern::auswertung::Abfrage::schluessel`. */
 export function abfrageSchluessel(a: Abfrage): string {
-  return [a.kennzahl, a.gruppe, a.aufteilung ?? '', a.zeitraum, a.konto ?? '', a.person, a.kategorien.join(','), a.text.trim()].join('|');
+  let s = [a.kennzahl, a.gruppe, a.aufteilung ?? '', a.zeitraum, a.konto ?? '', a.person, a.kategorien.join(','), a.text.trim()].join('|');
+  // Schritt 8 · S: nur wenn gesetzt (frühere Namen bleiben gleich).
+  if (a.schlagwoerter && a.schlagwoerter.length > 0) s += `|sw=${a.schlagwoerter.join(',')}`;
+  if (a.vorjahr) s += '|vorjahr';
+  return s;
 }
 
 /** Wie `frage_schluessel` in vorschau_daten/auswertung.rs. */
@@ -47,7 +53,8 @@ function frageSchluessel(frage: string): string {
 }
 
 function mitDarstellung(e: AuswertungErgebnis, a: Abfrage): AuswertungErgebnis {
-  const kopie = structuredClone(e);
+  const kopie = structuredClone(e) as AuswertungErgebnis & { vorschau_csv?: CsvDatei };
+  delete kopie.vorschau_csv;
   if (a.darstellung && kopie.darstellungen.some((d) => d.wert === a.darstellung)) {
     kopie.darstellung = a.darstellung;
     kopie.abfrage.darstellung = a.darstellung;
@@ -66,7 +73,9 @@ function finden(d: AuswertungDaten, a: Abfrage): AuswertungErgebnis {
     e.abfrage.zeitraum === zeitraum &&
     e.abfrage.konto === null &&
     e.abfrage.person === '' &&
-    e.abfrage.text === '';
+    e.abfrage.text === '' &&
+    (e.abfrage.schlagwoerter ?? []).length === 0 &&
+    Boolean(e.abfrage.vorjahr) === Boolean(a.vorjahr);
   const naechste =
     werte.find((e) => gleich(e, a.zeitraum) && e.abfrage.kategorien.join() === a.kategorien.join()) ??
     werte.find((e) => gleich(e, a.zeitraum) && e.abfrage.kategorien.length === 0) ??
@@ -171,6 +180,24 @@ export const antworten: TeilAntworten<AuswertungBefehle> = {
       g.auf_start = start.kacheln.some((k) => k.kennung === `auswertung:${g.id}` && k.sichtbar);
     }
     return `Der Start ist neu angeordnet. ${NUR_VORSCHAU}`;
+  },
+
+  async auswertung_csv_speichern({ abfrage }) {
+    const { a } = await daten();
+    const datei = a.ergebnisse[abfrageSchluessel(abfrage)]?.vorschau_csv;
+    if (!datei) {
+      throw fehler(
+        'ungueltig',
+        'Vorschau: Für genau diese Auswahl liegt keine Tabelle vor – nur für die vorbereiteten Auswertungen. Im Programm geht es immer.',
+      );
+    }
+    return herunterladen(datei.dateiname, datei.inhalt, 'text/csv;charset=utf-8');
+  },
+
+  async bild_speichern({ titel, art, inhalt }) {
+    await daten();
+    const name = `${titel.replace(/[\\/:*?"<>|„“]/g, ' ').replace(/\s+/g, ' ').trim() || 'Diagramm'}.${art}`;
+    return herunterladen(name, new Uint8Array(inhalt), art === 'svg' ? 'image/svg+xml' : 'image/png');
   },
 
   async start_anordnung_zuruecksetzen() {

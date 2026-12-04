@@ -45,6 +45,7 @@ mod steuermappe;
 mod einstellungen;
 mod kurse;
 mod notfall;
+mod schlagwoerter; // Schritt 8 · S
 
 use Stufe::{Gebucht as G, Nachgewiesen as N, Vorgemerkt as V};
 
@@ -1006,6 +1007,7 @@ fn fuellen(h: &Haushalt) -> Ergebnis<()> {
     einstellungen::ergaenzen(h)?; // T1
     kurse::ergaenzen(h)?; // T4
     notfall::ergaenzen(h)?; // T5
+    schlagwoerter::ergaenzen(h)?; // Schritt 8 · S
     aufgaben::ergaenzen(h)?;
     Ok(())
 }

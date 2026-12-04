@@ -255,3 +255,75 @@ pub async fn regel_loeschen(
         Ok("Regel gelöscht. Schon zugeordnete Buchungen behalten ihre Kategorie.".into())
     })
 }
+
+// ── Schritt 8 · S: Schlagwörter und Export ──────────────────────────────────
+
+/// Setzt die Schlagwörter einer Buchung neu (ganze Buchung und je Teil einer Aufteilung).
+#[tauri::command]
+pub async fn buchung_schlagwoerter_setzen(
+    programm: State<'_, Programm>,
+    id: i64,
+    ganz: Vec<String>,
+    teile: Vec<Vec<String>>,
+) -> Antwort<Aenderung<BuchungDetail>> {
+    let stand = programm.stand();
+    let haushalt = &stand.offen()?.haushalt;
+    let meldung = kern::schlagwoerter::setzen(haushalt, id, &ganz, &teile)?;
+    Ok(Aenderung {
+        meldung,
+        daten: liste::detail(haushalt, id)?,
+    })
+}
+
+/// Ein Schlagwort an mehrere Buchungen hängen oder von ihnen nehmen (Mehrfachauswahl).
+#[tauri::command]
+pub async fn buchungen_schlagwort(
+    programm: State<'_, Programm>,
+    ids: Vec<i64>,
+    name: String,
+    entfernen: bool,
+) -> Antwort<String> {
+    let stand = programm.stand();
+    Ok(kern::schlagwoerter::mehrfach(
+        &stand.offen()?.haushalt,
+        &ids,
+        &name,
+        entfernen,
+    )?)
+}
+
+/// „Vorschlag der KI“: nur Namen, gesetzt wird nichts. Auf die KI wird ohne Sperre gewartet.
+#[tauri::command]
+pub async fn buchung_schlagwort_vorschlag(
+    app: tauri::AppHandle,
+    id: i64,
+) -> Antwort<kern::schlagwoerter::KiVorschlag> {
+    Ok(
+        crate::arbeit::mit_ki(&app, "Schlagwörter vorschlagen", move |h, heute| {
+            kern::schlagwoerter::ki_vorschlagen(h, heute, id)
+        })
+        .await?,
+    )
+}
+
+/// Die Buchungsliste mit allen Filtern als CSV; der Mensch wählt den Ort. `None` = abgebrochen.
+#[tauri::command]
+pub async fn buchungen_csv_speichern(
+    app: tauri::AppHandle,
+    programm: State<'_, Programm>,
+    anfrage: Anfrage,
+) -> Antwort<Option<String>> {
+    // Erst den Inhalt erzeugen, dann den Dialog ohne gehaltene Sperre öffnen.
+    let datei = {
+        let stand = programm.stand();
+        let offen = stand.offen()?;
+        kern::auswertung::export::buchungen_csv(&offen.haushalt, offen.heute(), &anfrage)?
+    };
+    super::auswertung::speichern_mit_dialog(
+        &app,
+        "Buchungen als Tabelle speichern",
+        &datei.dateiname,
+        ("Tabelle (CSV)", "csv"),
+        datei.inhalt.as_bytes(),
+    )
+}
