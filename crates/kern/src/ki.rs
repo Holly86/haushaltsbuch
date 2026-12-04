@@ -25,6 +25,7 @@ pub mod rueckgaengig;
 pub mod schwaerzen;
 pub mod schwellen;
 pub mod szenario;
+pub mod szenario_frage; // Schritt 8 · P: Was wäre wenn als Frage (KI oder Stichworte)
 pub mod texterkennung;
 pub mod vorabruf; // Schritt 7 · Review 3: die KI fragen, ohne den Haushalt zu sperren
 pub mod vorschlag; // Schritt 6 · R3: Vorschläge aus Buchungen ergänzen

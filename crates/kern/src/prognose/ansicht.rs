@@ -1,9 +1,10 @@
 //! Fertige Ansicht „Geld › Vorschau“: Texte und Zahlen für Diagramm, Tabellen und Kennzahlen.
 //! Gerechnet wird in `prognose`; hier wird nur zusammengestellt und beschriftet.
 
+use super::band::{self, Band};
 use super::{
-    Engpass, Ereignis, Grundlage, Herkunft, Linie, Prognose, TAGE, engpaesse, frei_bis_eingang,
-    niedrigster_stand, schluessel,
+    Engpass, Ereignis, Grundlage, HORIZONTE, Herkunft, Linie, Prognose, TAGE, engpaesse,
+    engpaesse_spaeter, frei_bis_eingang, niedrigster_stand, prognose_ende, schluessel,
 };
 use crate::aufgaben::{self, Antwort};
 use crate::datum::{self, Tag};
@@ -100,6 +101,54 @@ pub struct Bereich {
     pub tage: Vec<TagPunkt>,
     pub monate: Vec<MonatPunkt>,
     pub termine: Vec<TerminZeile>,
+    /// Schritt 8 · P: Prognose in 3, 6 und 12 Monaten mit Band.
+    pub prognose: PrognoseBereich,
+}
+
+/// Ein Tag der Prognose: Linie (mit Sicherheit), Real und die Ränder des Bands.
+#[derive(Clone, Debug, Serialize)]
+pub struct BandPunkt {
+    /// „01.12.2026“
+    pub datum: String,
+    pub sicher: BetragAnzeige,
+    pub real: BetragAnzeige,
+    pub unten: BetragAnzeige,
+    pub oben: BetragAnzeige,
+}
+
+/// Eine Zeile der Tabelle unter dem Diagramm: Stelle in `verlauf` und ihr Text.
+#[derive(Clone, Debug, Serialize)]
+pub struct HorizontZeile {
+    pub stelle: usize,
+    /// „02.12.2026“ (Tageswerte) oder „Ende Dezember 2026“ (Monatsenden)
+    pub text: String,
+}
+
+/// Prognose bis zu einem Horizont (3, 6 oder 12 Monate).
+#[derive(Clone, Debug, Serialize)]
+pub struct Horizont {
+    pub monate: i32,
+    /// „3 Monate“
+    pub titel: String,
+    /// Letzte Stelle in `verlauf`.
+    pub bis: usize,
+    /// Stand am Ende des Horizonts (Linie) und die Ränder des Bands – je mit Rechenweg.
+    pub stand: Kennzahl,
+    pub unten: Kennzahl,
+    pub oben: Kennzahl,
+    pub diagramm: Diagramm,
+    /// Alle Engpässe des Kontos im Horizont (Summe: keine).
+    pub engpaesse: Vec<Marke>,
+    /// Kopf der Tabelle: „Tag“ oder „Stichtag“.
+    pub zeilen_titel: String,
+    pub zeilen: Vec<HorizontZeile>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct PrognoseBereich {
+    /// Heute bis heute + 12 Monate, Tag für Tag.
+    pub verlauf: Vec<BandPunkt>,
+    pub horizonte: Vec<Horizont>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -140,7 +189,16 @@ pub struct LiquiditaetAnsicht {
     pub hinweis: String,
     pub bereiche: Vec<Bereich>,
     pub engpaesse: Vec<EngpassAnzeige>,
+    /// Schritt 8 · P: Engpässe nach den nächsten 90 Tagen bis heute + 12 Monate. Nur Vorschlag,
+    /// noch keine Aufgabe.
+    pub spaeter: Vec<EngpassAnzeige>,
     pub konten: Vec<KontoUeberblick>,
+    /// „Mit Sicherheit gerechnet“ – Beschriftung der Linie der Prognose.
+    pub linie_titel: String,
+    /// „Spanne: Schätzungen ± 10 %, Gehälter voll“ – leer ohne Band.
+    pub band_titel: String,
+    /// Was Linie und Band bedeuten (hinter „?“).
+    pub band_hinweis: String,
 }
 
 /// Ganze Euro ohne Nachkommastellen: „5.000 €“.
@@ -285,11 +343,148 @@ fn termine(p: &Prognose, konto: Option<i64>) -> Vec<TerminZeile> {
     zeilen.into_iter().map(|z| z.1).collect()
 }
 
+/// Schritt 8 · P: Prognose eines Bereichs mit Band für die Horizonte 3, 6, 12 Monate.
+/// `marken`: Engpässe des Kontos (Tag und Text), die im jeweiligen Horizont markiert werden.
+fn prognose_bereich(
+    p: &Prognose,
+    konto: Option<i64>,
+    prozent: i64,
+    marken: &[(Tag, String)],
+) -> PrognoseBereich {
+    let b: Band = band::band(p, konto, prozent);
+    let horizonte: Vec<band::StandIn> = HORIZONTE
+        .iter()
+        .filter_map(|m| band::stand_in(p, &b, konto, *m))
+        .collect();
+    let letzte = horizonte.last().map(|h| h.stelle).unwrap_or(0);
+    let verlauf = (0..=letzte)
+        .map(|s| BandPunkt {
+            datum: datum::anzeigen(p.tag(s)),
+            sicher: b.linie[s].into(),
+            real: b.real[s].into(),
+            unten: b.unten[s].into(),
+            oben: b.oben[s].into(),
+        })
+        .collect();
+    let grenze = p.grenze(konto);
+    let horizonte = horizonte
+        .into_iter()
+        .map(|h| {
+            let bis = h.stelle;
+            let (unten, oben, achsenwerte) = achse(
+                b.unten[..=bis]
+                    .iter()
+                    .chain(b.oben[..=bis].iter())
+                    .copied()
+                    .chain([grenze]),
+            );
+            // Zeitachse: heute, Monatsanfänge (bei 12 Monaten jeder zweite) und das Ende.
+            let schritt = if h.monate > 6 { 2 } else { 1 };
+            let mut zeit = vec![Marke {
+                stelle: 0,
+                text: datum::anzeigen_kurz(p.heute),
+            }];
+            let mut nummer = 0;
+            for s in 1..bis {
+                let tag = p.tag(s);
+                if tag.day() == 1 {
+                    nummer += 1;
+                    let abstand = bis * 4 / 100 + 3;
+                    if nummer % schritt == 0 && s >= abstand && s + abstand <= bis {
+                        zeit.push(Marke {
+                            stelle: s,
+                            text: if tag.month() == time::Month::January {
+                                format!("01.01.{}", tag.year())
+                            } else {
+                                datum::anzeigen_kurz(tag)
+                            },
+                        });
+                    }
+                }
+            }
+            zeit.push(Marke {
+                stelle: bis,
+                text: datum::anzeigen(h.am),
+            });
+            let tief = (0..=bis).min_by_key(|s| (b.linie[*s], *s)).unwrap_or(0);
+            let engpaesse: Vec<Marke> = marken
+                .iter()
+                .filter(|(tag, _)| *tag <= h.am)
+                .map(|(tag, text)| Marke {
+                    stelle: p.stelle(*tag),
+                    text: text.clone(),
+                })
+                .collect();
+            let zeilen = if h.monate <= 3 {
+                (0..=bis)
+                    .map(|s| HorizontZeile {
+                        stelle: s,
+                        text: datum::anzeigen(p.tag(s)),
+                    })
+                    .collect()
+            } else {
+                let mut zeilen: Vec<HorizontZeile> = (0..=bis)
+                    .filter(|s| {
+                        let tag = p.tag(*s);
+                        tag == Monat::von(tag).letzter()
+                    })
+                    .map(|s| HorizontZeile {
+                        stelle: s,
+                        text: format!("Ende {}", Monat::von(p.tag(s)).titel()),
+                    })
+                    .collect();
+                if zeilen.last().is_none_or(|z| z.stelle != bis) {
+                    zeilen.push(HorizontZeile {
+                        stelle: bis,
+                        text: datum::anzeigen(h.am),
+                    });
+                }
+                zeilen
+            };
+            Horizont {
+                monate: h.monate,
+                titel: format!("{} Monate", h.monate),
+                bis,
+                stand: h.stand,
+                unten: h.unten,
+                oben: h.oben,
+                diagramm: Diagramm {
+                    unten,
+                    oben,
+                    achse: achsenwerte,
+                    grenze: (grenze != Cent::NULL).then(|| grenze.into()),
+                    grenze_titel: if konto.is_some() {
+                        "Untergrenze je Konto".into()
+                    } else {
+                        "Mindestreserve".into()
+                    },
+                    zeit,
+                    tiefpunkt: Marke {
+                        stelle: tief,
+                        text: format!("tiefster Stand {}", datum::anzeigen_kurz(p.tag(tief))),
+                    },
+                    engpass: engpaesse.first().cloned(),
+                },
+                engpaesse,
+                zeilen_titel: if h.monate <= 3 {
+                    "Tag".into()
+                } else {
+                    "Stichtag".into()
+                },
+                zeilen,
+            }
+        })
+        .collect();
+    PrognoseBereich { verlauf, horizonte }
+}
+
 fn bereich(
     p: &Prognose,
     toepfe: &[TopfDaten],
     konto: Option<i64>,
     engpass: Option<&Engpass>,
+    prozent: i64,
+    marken: &[(Tag, String)],
 ) -> Bereich {
     let real = p.verlauf(konto, Linie::Real);
     let sicher = p.verlauf(konto, Linie::Sicher);
@@ -394,6 +589,7 @@ fn bereich(
             })
             .collect(),
         termine: termine(p, konto),
+        prognose: prognose_bereich(p, konto, prozent, marken),
     }
 }
 
@@ -408,11 +604,19 @@ pub fn liquiditaet(h: &Haushalt, heute: Tag) -> Ergebnis<LiquiditaetAnsicht> {
                 .into(),
             bereiche: Vec::new(),
             engpaesse: Vec::new(),
+            spaeter: Vec::new(),
             konten: Vec::new(),
+            linie_titel: String::new(),
+            band_titel: String::new(),
+            band_hinweis: String::new(),
         });
     }
-    let g = Grundlage::laden(h, heute)?;
+    // Bis heute + 12 Monate gerechnet (Schritt 8 · P). Die Werte der ersten 90 Tage sind dieselben.
+    let g = Grundlage::laden_bis(h, heute, prognose_ende(heute))?;
     let p = g.prognose(&[], None);
+    let prozent = band::prozent(h)?;
+    let bis_12 = p.stelle(super::in_monaten(heute, HORIZONTE[HORIZONTE.len() - 1]));
+    let spaeter = engpaesse_spaeter(&p, bis_12);
     // Für die Summe zählen nur Töpfe auf Haushaltskonten – wie in „Frei bis zum nächsten Eingang“.
     let toepfe_summe: Vec<TopfDaten> = g
         .toepfe
@@ -422,7 +626,7 @@ pub fn liquiditaet(h: &Haushalt, heute: Tag) -> Ergebnis<LiquiditaetAnsicht> {
         .collect();
     let alle_engpaesse = engpaesse(&p);
     let offene = aufgaben::offene(h)?;
-    let mut gesamt = bereich(&p, &toepfe_summe, None, None);
+    let mut gesamt = bereich(&p, &toepfe_summe, None, None, prozent, &[]);
     if toepfe_summe.len() != g.toepfe.len()
         && let Some(k) = gesamt.zweckgebunden.as_mut()
     {
@@ -434,7 +638,19 @@ pub fn liquiditaet(h: &Haushalt, heute: Tag) -> Ergebnis<LiquiditaetAnsicht> {
     let mut konten = Vec::new();
     for k in &p.konten {
         let engpass = alle_engpaesse.iter().find(|e| e.konto_id == k.konto_id);
-        bereiche.push(bereich(&p, &g.toepfe, Some(k.konto_id), engpass));
+        let marken: Vec<(Tag, String)> = engpass
+            .into_iter()
+            .chain(spaeter.iter().filter(|e| e.konto_id == k.konto_id))
+            .map(|e| (e.am, format!("Engpass {}", datum::anzeigen_kurz(e.am))))
+            .collect();
+        bereiche.push(bereich(
+            &p,
+            &g.toepfe,
+            Some(k.konto_id),
+            engpass,
+            prozent,
+            &marken,
+        ));
         let tief = niedrigster_stand(&p, Some(k.konto_id));
         let (bewertung, zustand) = match engpass {
             Some(_) => ("Engpass".to_string(), "engpass"),
@@ -458,6 +674,18 @@ pub fn liquiditaet(h: &Haushalt, heute: Tag) -> Ergebnis<LiquiditaetAnsicht> {
             zustand: zustand.into(),
         });
     }
+    let anzeige_spaeter = spaeter
+        .iter()
+        .map(|e| EngpassAnzeige {
+            konto_id: e.konto_id,
+            aufgabe_id: None,
+            titel: e.titel(),
+            grund: e.grund(Cent::NULL),
+            vorschlag: e.vorschlag_text(),
+            termin: e.termin_text(heute),
+            antworten: Vec::new(),
+        })
+        .collect();
     let engpass_anzeigen = alle_engpaesse
         .iter()
         .map(|e| {
@@ -489,6 +717,17 @@ pub fn liquiditaet(h: &Haushalt, heute: Tag) -> Ergebnis<LiquiditaetAnsicht> {
         ),
         bereiche,
         engpaesse: engpass_anzeigen,
+        spaeter: anzeige_spaeter,
         konten,
+        linie_titel: format!("Mit Sicherheit gerechnet (Gehälter zu {} %)", p.prozent),
+        band_titel: if prozent == 0 {
+            String::new()
+        } else {
+            format!("Spanne: Schätzungen ± {prozent} %, Gehälter voll")
+        },
+        band_hinweis: format!(
+            "Die Linie ist der Stand mit Sicherheit: gebuchte und vorgemerkte Zahlungen, feste Planposten, Gehälter zu {} %, Budgets und aus den bisherigen Ausgaben geschätzte Beträge. Budgets und Schätzungen können anders ausfallen. Das Band zeigt, wie es aussieht, wenn sie {prozent} % höher (unterer Rand) oder niedriger ausfallen und die Gehälter voll kommen (oberer Rand). Je weiter weg, desto breiter wird es. Den Anteil stellen Sie unter Einstellungen › Berechnung ein.",
+            p.prozent
+        ),
     })
 }

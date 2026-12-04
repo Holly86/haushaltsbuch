@@ -28,7 +28,7 @@ use time::Duration;
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(default)]
 pub struct AenderungEingabe {
-    /// „verschieben“, „ausblenden“, „betrag“, „sparrate“ oder „einmalig“
+    /// „verschieben“, „ausblenden“, „betrag“, „sparrate“, „einmalig“ oder „neu“
     pub art: String,
     pub posten_id: Option<i64>,
     pub konto_id: Option<i64>,
@@ -44,8 +44,12 @@ pub struct AenderungEingabe {
     /// Nur Einmalig: „05.12.2026“
     pub datum: String,
     pub name: String,
-    /// Nur Einmalig: Es kommt Geld, statt dass welches geht.
+    /// Nur Einmalig und Neu: Es kommt Geld, statt dass welches geht.
     pub einnahme: bool,
+    /// Nur Neu (Schritt 8 · P): „monatlich“, „vierteljaehrlich“, „halbjaehrlich“, „jaehrlich“.
+    pub rhythmus: String,
+    /// Nur Neu: Tag im Monat (1 bis 31; 31 = Monatsletzter). Leer = 1.
+    pub tag: Option<u8>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
@@ -72,6 +76,19 @@ pub struct KontoWirkung {
     pub engpass_nachher: String,
     /// Ändert das Szenario in diesem Bereich etwas?
     pub geaendert: bool,
+    /// Schritt 8 · P: Stand in 3, 6 und 12 Monaten vorher/nachher (soweit die Vorschau reicht).
+    pub prognose: Vec<PrognoseVergleich>,
+    /// Engpass nach den 90 Tagen (bis 12 Monate) – leer ohne.
+    pub spaeter_vorher: String,
+    pub spaeter_nachher: String,
+}
+
+/// Stand in n Monaten: heute geplant und im Szenario – dieselbe Kennzahl wie in Geld › Vorschau.
+#[derive(Clone, Debug, Serialize)]
+pub struct PrognoseVergleich {
+    pub monate: i32,
+    pub vorher: Kennzahl,
+    pub nachher: Kennzahl,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -119,6 +136,8 @@ pub struct SzenarioAuswahl {
     /// Feste Planposten (Einnahmen, Ausgaben, Umbuchungen) – zum Verschieben, Ausblenden, Ändern.
     pub posten: Vec<Wahl>,
     pub monate: Vec<MonatWahl>,
+    /// Schritt 8 · P: „Wie oft“ für einen neuen regelmäßigen Posten (ohne „nur einmal“).
+    pub rhythmen: Vec<super::RhythmusWahl>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -132,6 +151,8 @@ pub struct SzenarienAnsicht {
     /// „30.11.2026“
     pub heute: String,
     pub hinweis: String,
+    /// Schritt 8 · P: Eingabezeile „Was wäre, wenn …?“ (KI oder Stichworte).
+    pub frage: crate::ki::szenario_frage::FrageHilfe,
 }
 
 fn ungueltig<T>(text: &str) -> Ergebnis<T> {
@@ -298,6 +319,62 @@ pub fn lesen(g: &Grundlage, e: &AenderungEingabe) -> Ergebnis<(Aenderung, String
                 ),
             ))
         }
+        "neu" => {
+            let (konto_id, konto_name) = konto(e.konto_id)?;
+            let ab = monat_lesen(&e.monat)?;
+            let betrag = betrag_ueber_null(&e.betrag)?;
+            let rhythmus = match e.rhythmus.as_str() {
+                "" | "monatlich" => Rhythmus::Monatlich,
+                "vierteljaehrlich" => Rhythmus::Vierteljaehrlich,
+                "halbjaehrlich" => Rhythmus::Halbjaehrlich,
+                "jaehrlich" => Rhythmus::Jaehrlich,
+                _ => return ungueltig("Bitte wählen, wie oft gezahlt wird."),
+            };
+            let tag = e.tag.unwrap_or(1);
+            if !(1..=31).contains(&tag) {
+                return ungueltig("Der Tag im Monat liegt zwischen 1 und 31.");
+            }
+            let name = if e.name.trim().is_empty() {
+                if e.einnahme {
+                    "Neue Einnahme".to_string()
+                } else {
+                    "Neue Ausgabe".to_string()
+                }
+            } else {
+                e.name.trim().to_string()
+            };
+            // Beginnt im Startmonat; ein Tag vor heute zählt erst ab dem nächsten Termin.
+            let ab_tag = ab.tag(tag).max(g.heute);
+            let angaben = NeuerPlanposten {
+                rhythmus,
+                ..NeuerPlanposten::monatlich(
+                    &name,
+                    konto_id,
+                    if e.einnahme {
+                        Richtung::Einnahme
+                    } else {
+                        Richtung::Ausgabe
+                    },
+                    betrag,
+                    tag,
+                    ab_tag,
+                )
+            };
+            Ok((
+                Aenderung::Neu { angaben },
+                format!(
+                    "{name}: ab {} {} {} ({konto_name}, {})",
+                    ab.titel(),
+                    rhythmus.wahl_text(),
+                    betrag.anzeigen(),
+                    if e.einnahme {
+                        "neue Einnahme"
+                    } else {
+                        "neue Ausgabe"
+                    }
+                ),
+            ))
+        }
         _ => ungueltig("Diese Art von Änderung gibt es nicht."),
     }
 }
@@ -329,6 +406,12 @@ pub fn vergleichen(
 ) -> SzenarioErgebnis {
     let engpaesse_vorher = engpaesse(vorher);
     let engpaesse_nachher = engpaesse(nachher);
+    // Schritt 8 · P: Auch nach den 90 Tagen vergleichen – bis 12 Monate, soweit beide reichen.
+    let bis_12 =
+        vorher.stelle(prognose::in_monaten(vorher.heute, 12).min(vorher.ende.min(nachher.ende)));
+    let spaeter_vorher = prognose::engpaesse_spaeter(vorher, bis_12);
+    let spaeter_nachher = prognose::engpaesse_spaeter(nachher, bis_12);
+    let mut spaeter_neu = false;
     let mut wirkung = Vec::new();
     let mut saetze = Vec::new();
     let mut neuer_engpass = false;
@@ -346,9 +429,45 @@ pub fn vergleichen(
         let e_v = engpass_von(&engpaesse_vorher, konto);
         let e_n = engpass_von(&engpaesse_nachher, konto);
         let tief_anders = tief_v.betrag != tief_n.betrag || tief_v.am != tief_n.am;
+        let band_v = prognose::band::band(vorher, konto, 0);
+        let band_n = prognose::band::band(nachher, konto, 0);
+        let stand_vergleich: Vec<PrognoseVergleich> = prognose::HORIZONTE
+            .iter()
+            .filter_map(|m| {
+                let v = prognose::band::stand_in(vorher, &band_v, konto, *m)?;
+                let n = prognose::band::stand_in(nachher, &band_n, konto, *m)?;
+                Some(PrognoseVergleich {
+                    monate: *m,
+                    vorher: v.stand,
+                    nachher: n.stand,
+                })
+            })
+            .collect();
+        let stand_anders = stand_vergleich
+            .iter()
+            .any(|p| p.vorher.betrag != p.nachher.betrag);
+        let sp_v = engpass_von(&spaeter_vorher, konto);
+        let sp_n = engpass_von(&spaeter_nachher, konto);
         let geaendert = tief_anders
+            || stand_anders
             || frei_v.kennzahl.betrag != frei_n.kennzahl.betrag
-            || e_v.map(|e| (e.am, e.tiefster)) != e_n.map(|e| (e.am, e.tiefster));
+            || e_v.map(|e| (e.am, e.tiefster)) != e_n.map(|e| (e.am, e.tiefster))
+            || sp_v.map(|e| (e.am, e.tiefster)) != sp_n.map(|e| (e.am, e.tiefster));
+        if let (None, Some(e)) = (sp_v, sp_n) {
+            spaeter_neu = true;
+            saetze.push(format!("Später entsteht ein Engpass: {}.", e.titel()));
+        }
+        // Der Stand in 12 Monaten (oder so weit die Vorschau reicht), wenn er sich ändert.
+        if let Some(p) = stand_vergleich
+            .last()
+            .filter(|p| p.vorher.betrag != p.nachher.betrag)
+            && (konto.is_none() || tief_anders || stand_anders)
+        {
+            saetze.push(format!(
+                "{name} in {} Monaten: {} statt {}.",
+                p.monate, p.nachher.betrag.text, p.vorher.betrag.text
+            ));
+        }
         if konto.is_some() && tief_anders {
             saetze.push(if tief_n.betrag < tief_v.betrag {
                 format!(
@@ -397,6 +516,9 @@ pub fn vergleichen(
             engpass_vorher: e_v.map(Engpass::titel).unwrap_or_default(),
             engpass_nachher: e_n.map(Engpass::titel).unwrap_or_default(),
             geaendert,
+            prognose: stand_vergleich,
+            spaeter_vorher: sp_v.map(Engpass::titel).unwrap_or_default(),
+            spaeter_nachher: sp_n.map(Engpass::titel).unwrap_or_default(),
         });
     }
     // Frei bis zum nächsten Eingang (alle Haushaltskonten) steht als erster Satz da.
@@ -425,14 +547,23 @@ pub fn vergleichen(
         saetze.push("Kein Konto rutscht in den nächsten 90 Tagen unter die Untergrenze.".into());
     }
     let etwas_geaendert = wirkung.iter().any(|w| w.geaendert);
+    let nur_spaeter = !wirkung.iter().any(|w| {
+        w.niedrigster_vorher.betrag != w.niedrigster_nachher.betrag
+            || w.frei_vorher.betrag != w.frei_nachher.betrag
+            || w.engpass_vorher != w.engpass_nachher
+    });
     let (bewertung, zustand) = if neuer_engpass {
         ("Engpass entsteht", "engpass")
+    } else if spaeter_neu {
+        ("Engpass entsteht später", "achtung")
     } else if frei_n.ist_negativ() && frei_n < frei_v {
         ("Reserve unterschritten", "achtung")
     } else if geloest {
         ("Engpass gelöst", "gut")
     } else if !etwas_geaendert {
-        ("keine Änderung in 90 Tagen", "neutral")
+        ("keine Änderung in 12 Monaten", "neutral")
+    } else if nur_spaeter {
+        ("wirkt erst nach 90 Tagen", "neutral")
     } else {
         ("tragbar", "gut")
     };
@@ -479,7 +610,7 @@ fn rechnen_mit(
 
 /// Rechnet ein Szenario durch. Geändert wird dabei nichts.
 pub fn rechnen(h: &Haushalt, s: &SzenarioEingabe, heute: Tag) -> Ergebnis<SzenarioErgebnis> {
-    let g = Grundlage::laden(h, heute)?;
+    let g = Grundlage::laden_bis(h, heute, prognose::prognose_ende(heute))?;
     let vorher = g.prognose(&[], None);
     rechnen_mit(&g, &vorher, s)
 }
@@ -517,7 +648,7 @@ fn gespeicherte(h: &Haushalt) -> Ergebnis<Vec<SzenarioEingabe>> {
 /// Die Ansicht „Plan › Was wäre wenn“: gespeicherte Szenarien mit ihrer Wirkung und die Auswahlfelder.
 pub fn ansicht(h: &Haushalt, heute: Tag) -> Ergebnis<SzenarienAnsicht> {
     let hinweis = "Gerechnet mit der Vorschau „mit Sicherheit“. Ein Szenario ändert den Plan nicht – erst „In den Plan übernehmen“ tut das. Gebucht oder überwiesen wird nie von selbst.".to_string();
-    let g = Grundlage::laden(h, heute)?;
+    let g = Grundlage::laden_bis(h, heute, prognose::prognose_ende(heute))?;
     let vorher = g.prognose(&[], None);
     let mut gespeichert = Vec::new();
     for s in gespeicherte(h)? {
@@ -562,10 +693,12 @@ pub fn ansicht(h: &Haushalt, heute: Tag) -> Ergebnis<SzenarienAnsicht> {
                     text: m.titel(),
                 })
                 .collect(),
+            rhythmen: Rhythmus::wahl(false),
         },
         leisten: super::leisten::vorbelegung(h, heute)?,
         heute: datum::anzeigen(heute),
         hinweis,
+        frage: crate::ki::szenario_frage::hilfe(h)?,
     })
 }
 
@@ -795,6 +928,10 @@ pub(crate) fn in_den_plan(h: &Haushalt, g: &Grundlage, a: &Aenderung) -> Ergebni
             for (n, r) in raten.iter().enumerate().filter(|(_, r)| *r != rate) {
                 super::betrag_nur_im_monat(h, id, erster_monat.plus(n as i32), *r)?;
             }
+            Ok(())
+        }
+        Aenderung::Neu { angaben } => {
+            super::posten_anlegen(h, angaben)?;
             Ok(())
         }
     }

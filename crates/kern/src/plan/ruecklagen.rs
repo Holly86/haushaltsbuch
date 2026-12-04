@@ -10,6 +10,7 @@
 //! + von Hand eingezahlt − von Hand entnommen − Zahlungen aus dem Topf (höchstens, was drin ist).
 
 pub mod ansicht;
+pub mod jahreszahlungen;
 
 use super::kalender::Monat;
 use super::{Planposten, termine};

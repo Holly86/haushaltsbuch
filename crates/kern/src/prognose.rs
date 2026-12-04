@@ -12,6 +12,7 @@
 //!   wird für heute erwartet. Ältere offene Termine zählen nicht mehr.
 
 pub mod ansicht;
+pub mod band;
 pub mod schaetzung;
 
 use crate::aufgaben::{self, Antwort, Bezug, NeueAufgabe};
@@ -23,7 +24,7 @@ use crate::plan::abgleich::{self, Erfuellungen, IstStand, Seite};
 use crate::plan::kalender::{self, Monat};
 use crate::plan::ruecklagen::{self, TopfDaten};
 use crate::plan::termine;
-use crate::plan::{self, Art, Planposten, Richtung};
+use crate::plan::{self, Art, NeuerPlanposten, Planposten, Richtung};
 use crate::rechnen::{self, Kennzahl, RechenZeile};
 use crate::{Ergebnis, Haushalt};
 use rusqlite::params;
@@ -34,6 +35,8 @@ use time::Duration;
 pub const TAGE: usize = 90;
 /// Die Vorschau zeigt so viele Monatsendstände (der laufende Monat ist der erste).
 pub const MONATE: usize = 12;
+/// Schritt 8 · P: Prognose „Kontostand in 3, 6 und 12 Monaten“.
+pub const HORIZONTE: [i32; 3] = [3, 6, 12];
 /// So lange wird ein überfälliger, noch offener Termin weiter erwartet.
 pub const UEBERFAELLIG_TAGE: i64 = 14;
 /// Umbuchungsvorschläge werden auf volle 50 € aufgerundet.
@@ -206,6 +209,8 @@ pub enum Aenderung {
         erste: Tag,
         raten: Vec<Cent>,
     },
+    /// Schritt 8 · P: Ein neuer regelmäßiger Posten (z. B. ein neues Abo oder eine zusätzliche Einnahme).
+    Neu { angaben: NeuerPlanposten },
 }
 
 /// Erfundene Posten eines Szenarios haben Nummern ab hier abwärts, geschätzte Posten −1, −2, …
@@ -258,14 +263,36 @@ pub struct Grundlage {
     umbuchung_kategorie: Option<i64>,
 }
 
+/// Letzter Tag der üblichen Vorschau: Ende des zwölften Monats (der laufende Monat ist der erste).
+pub fn standard_ende(heute: Tag) -> Tag {
+    Monat::von(heute).plus(MONATE as i32 - 1).letzter()
+}
+
+/// Derselbe Tag `n` Monate später; gibt es ihn nicht (31. im April, 29.02. außerhalb eines
+/// Schaltjahrs), der letzte Tag jenes Monats.
+pub fn in_monaten(heute: Tag, n: i32) -> Tag {
+    Monat::von(heute).plus(n).tag(heute.day())
+}
+
+/// Letzter Tag der Prognose „in 3, 6, 12 Monaten“: mindestens heute + 12 Monate.
+pub fn prognose_ende(heute: Tag) -> Tag {
+    standard_ende(heute).max(in_monaten(heute, HORIZONTE[HORIZONTE.len() - 1]))
+}
+
 impl Grundlage {
     pub fn laden(h: &Haushalt, heute: Tag) -> Ergebnis<Grundlage> {
+        Grundlage::laden_bis(h, heute, standard_ende(heute))
+    }
+
+    /// Wie [`Grundlage::laden`], aber bis zu einem anderen letzten Tag (nie früher als das übliche Ende).
+    /// Werte bis zum üblichen Ende sind dieselben – es ist dieselbe Rechnung, nur länger.
+    pub fn laden_bis(h: &Haushalt, heute: Tag, ende: Tag) -> Ergebnis<Grundlage> {
+        let ende = ende.max(standard_ende(heute));
         let prozent = einstellungen::lesen(h, "rechnen.gehaelter_prozent")?
             .trim()
             .parse::<i64>()
             .unwrap_or(90)
             .clamp(0, 100);
-        let ende = Monat::von(heute).plus(MONATE as i32 - 1).letzter();
         let mut stmt = h.conn.prepare(
             "SELECT id, name, art, haushaltskonto FROM konto WHERE aktiv = 1 ORDER BY sortierung, id",
         )?;
@@ -525,6 +552,16 @@ impl Grundlage {
                                 datum: None,
                             })
                             .collect(),
+                    });
+                    simuliert_ab.insert(neue_id, Tag::MIN);
+                }
+                Aenderung::Neu { angaben } => {
+                    posten.push(Planposten {
+                        id: neue_id,
+                        angaben: angaben.clone(),
+                        herkunft: "simuliert".into(),
+                        aenderungen: Vec::new(),
+                        ausnahmen: Vec::new(),
                     });
                     simuliert_ab.insert(neue_id, Tag::MIN);
                 }
@@ -1156,6 +1193,8 @@ pub struct Engpass {
     /// Die größten Abgänge bis zum Engpass: (Name, Betrag, Tag).
     pub ursachen: Vec<(String, Cent, Tag)>,
     pub vorschlag: Option<Umbuchungsvorschlag>,
+    /// Nur bei einem späteren Engpass: Tag und Stand, ab dem die Ursachen zählen.
+    pub vorher: Option<(Tag, Cent)>,
 }
 
 impl Engpass {
@@ -1189,7 +1228,12 @@ impl Engpass {
     /// Warum es eng wird, in einem Satz.
     pub fn grund(&self, start: Cent) -> String {
         if self.ursachen.is_empty() {
-            return format!("Das Konto steht heute bei {}.", start.anzeigen());
+            return match self.vorher {
+                Some(_) => {
+                    "Budgets und geschätzte Ausgaben lassen das Konto langsam sinken.".into()
+                }
+                None => format!("Das Konto steht heute bei {}.", start.anzeigen()),
+            };
         }
         let teile: Vec<String> = self
             .ursachen
@@ -1208,15 +1252,19 @@ impl Engpass {
             }
             _ => teile.join(""),
         };
-        format!(
-            "{liste} {} auf {} Guthaben.",
-            if teile.len() == 1 {
-                "trifft"
-            } else {
-                "treffen"
-            },
-            start.anzeigen()
-        )
+        let verb = if teile.len() == 1 {
+            "trifft"
+        } else {
+            "treffen"
+        };
+        match self.vorher {
+            Some((tag, stand)) => format!(
+                "{liste} {verb} auf {} Guthaben am {}",
+                stand.anzeigen(),
+                datum::anzeigen_kurz(tag)
+            ),
+            None => format!("{liste} {verb} auf {} Guthaben.", start.anzeigen()),
+        }
     }
 
     /// „200,00 € vom Konto „Tagesgeld“ auf „Girokonto Tom“ umbuchen“ oder der Hinweis, dass es keinen Vorschlag gibt.
@@ -1306,10 +1354,31 @@ pub fn engpass_moeglich(art: &str) -> bool {
 /// **Engpässe**: je Konto der erste Tag der nächsten [`TAGE`] Tage unter der Untergrenze
 /// (mit Sicherheit gerechnet), mit Umbuchungsvorschlag von einem Konto mit genug freiem Geld.
 pub fn engpaesse(p: &Prognose) -> Vec<Engpass> {
+    engpaesse_im(p, 0, TAGE)
+}
+
+/// Schritt 8 · P: Engpässe **nach** den nächsten [`TAGE`] Tagen bis zur Stelle `bis` – je Konto der
+/// erste, der nach Tag [`TAGE`] neu beginnt (ein Engpass, der schon vorher begann, zählt dort).
+/// Dieselbe Rechnung wie [`engpaesse`]; als Aufgabe gemeldet werden nur die der nächsten 90 Tage.
+pub fn engpaesse_spaeter(p: &Prognose, bis: usize) -> Vec<Engpass> {
+    engpaesse_im(p, TAGE + 1, bis)
+}
+
+/// Ursachen eines späteren Engpasses: Abgänge der so vielen Tage davor.
+const URSACHEN_TAGE: i64 = 31;
+
+/// Je Konto der erste Engpass, der zwischen den Stellen `von` und `bis` beginnt.
+fn engpaesse_im(p: &Prognose, von: usize, bis: usize) -> Vec<Engpass> {
     let mut liste = Vec::new();
     for k in p.konten.iter().filter(|k| engpass_moeglich(&k.art)) {
-        let letzte = TAGE.min(k.sicher.len() - 1);
-        let Some(erste) = (0..=letzte).find(|s| k.sicher[*s] < p.untergrenze) else {
+        let letzte = bis.min(k.sicher.len() - 1);
+        if von > letzte {
+            continue;
+        }
+        // Ein Engpass beginnt, wo das Konto unter die Grenze fällt (ab heute: wenn es schon darunter ist).
+        let Some(erste) = (von..=letzte).find(|s| {
+            k.sicher[*s] < p.untergrenze && (*s == 0 || k.sicher[*s - 1] >= p.untergrenze)
+        }) else {
             continue;
         };
         let mut tiefste = erste;
@@ -1338,7 +1407,7 @@ pub fn engpaesse(p: &Prognose) -> Vec<Engpass> {
                     && matches!(q.art.as_str(), "giro" | "tagesgeld")
             })
             // Zweckgebundenes Geld (Rücklagen) steht für eine Umbuchung nicht zur Verfügung.
-            .map(|q| (q, p.spielraum(Some(q.konto_id), 0, TAGE).0))
+            .map(|q| (q, p.spielraum(Some(q.konto_id), 0, letzte.max(TAGE)).0))
             .collect();
         quellen.sort_by(|a, b| {
             (a.0.art != "giro", std::cmp::Reverse(a.1))
@@ -1356,10 +1425,17 @@ pub fn engpaesse(p: &Prognose) -> Vec<Engpass> {
                     spaetestens: kalender::spaetester_auftrag(am, &p.bundesland).max(p.heute),
                 })
         });
+        // Ursachen: ab heute die größten Abgänge bis zum Engpass; bei einem späteren die des Monats davor.
+        let vorher = (von > 0).then(|| {
+            let stelle = erste.saturating_sub(URSACHEN_TAGE as usize + 1);
+            (p.tag(stelle), k.sicher[stelle])
+        });
+        let ab = vorher.map(|v| v.0);
         let mut ursachen: Vec<(String, Cent, Tag)> = p
             .ereignisse
             .iter()
             .filter(|e| e.konto_id == k.konto_id && e.datum <= am && e.sicher.ist_negativ())
+            .filter(|e| ab.is_none_or(|ab| e.datum > ab))
             .filter(|e| e.herkunft != Herkunft::Geschaetzt)
             .map(|e| (e.text.clone(), e.sicher, e.faellig))
             .collect();
@@ -1373,9 +1449,10 @@ pub fn engpaesse(p: &Prognose) -> Vec<Engpass> {
             stand: k.sicher[erste],
             tiefster: k.sicher[tiefste],
             tiefster_am: p.tag(tiefste),
-            schon_heute: Cent::new(k.start.betrag.cent) < p.untergrenze,
+            schon_heute: von == 0 && Cent::new(k.start.betrag.cent) < p.untergrenze,
             ursachen,
             vorschlag,
+            vorher,
         });
     }
     liste

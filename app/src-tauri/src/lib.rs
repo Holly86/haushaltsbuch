@@ -126,6 +126,7 @@ pub fn starten() {
             befehle::plan::plan_szenario_speichern,
             befehle::plan::plan_szenario_loeschen,
             befehle::plan::plan_szenario_uebernehmen,
+            befehle::plan::plan_szenario_fragen, // Schritt 8 · P
             befehle::plan::plan_leisten,
             befehle::plan::plan_leisten_uebernehmen,
             befehle::plan::plan_ziele,
