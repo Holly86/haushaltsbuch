@@ -127,10 +127,11 @@ test('Einstellung unter System › KI und Automatik: passend zum Anbieter, autom
   await page.mouse.move(700, 5);
   await expect(abschnitt).toHaveScreenshot('nach-einlesen-einstellung.png');
   // Mit der Tastatur: Pfeil nach unten wählt die nächste Möglichkeit.
-  await gruppe.getByRole('radio', { name: /Nur fragen/ }).check();
+  // click statt check: Die Auswahl wird erst nach der Antwort des Kerns gesetzt (gesteuertes Feld).
+  await gruppe.getByRole('radio', { name: /Nur fragen/ }).click();
   await expect(abschnitt.locator('[data-nach-einlesen-status]')).toHaveText('nur fragen');
   await expect(abschnitt.locator('[data-nach-einlesen-text]')).toContainText('fragt eine Aufgabe');
-  await gruppe.getByRole('radio', { name: /^Aus/ }).check();
+  await gruppe.getByRole('radio', { name: /^Aus/ }).click();
   await expect(abschnitt.locator('[data-nach-einlesen-status]')).toHaveText('aus');
   // Sprung „Einstellung ändern →“ aus „Zu erledigen“ öffnet den Abschnitt.
   await oeffne(page, 'zustand=offen&seite=ki&reiter=nach-einlesen');

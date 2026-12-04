@@ -92,9 +92,10 @@ mod tests {
         let a = anzeige();
         assert!(a.neuigkeiten.len() >= 4, "{:?}", a.neuigkeiten);
         // Neuester Eintrag zuerst; die Schritte davor bleiben in der Liste.
-        assert!(a.neuigkeiten[0].titel.contains("Schritt 7"));
-        assert!(a.neuigkeiten[1].titel.contains("Schritt 6"));
-        assert!(a.neuigkeiten[2].titel.contains("Übersichtlicher"));
+        assert!(a.neuigkeiten[0].titel.contains("Schritt 8"));
+        assert!(a.neuigkeiten[1].titel.contains("Schritt 7"));
+        assert!(a.neuigkeiten[2].titel.contains("Schritt 6"));
+        assert!(a.neuigkeiten[3].titel.contains("Übersichtlicher"));
         assert!(a.neuigkeiten.iter().any(|n| n.titel.contains("Schritt 5")));
         assert!(a.neuigkeiten.iter().any(|n| n.titel.contains("Schritt 4")));
         assert_eq!(a.programm, format!("Version {VERSION}"));

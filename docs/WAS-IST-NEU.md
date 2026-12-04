@@ -4,6 +4,15 @@ Kurze Liste je Schritt, neuester zuerst. Das Programm zeigt sie unter Einstellun
 
 Aufbau: je Schritt eine Überschrift `## …`, darunter Punkte `- …` in einfachen Sätzen.
 
+## Version 0.8.0 · Schritt 8 · Die KI arbeitet mit
+- Nach jedem Einlesen ordnet die KI die neuen Buchungen selbst ein, ordnet Vertragsvorschläge ein und legt Rückfragen in „Zu erledigen“. Mit einem kostenlosen (lokalen) Modell geschieht das automatisch, bei Anbietern mit Kosten fragt das Programm vorher (System › KI und Automatik).
+- „Suchen oder fragen“ (Strg K): Fragen wie „Was habe ich für Tanken ausgegeben?“ oder „Lege einen Vertrag für die neue Handyrechnung an“ beantwortet der Assistent mit Zahlen aus dem Programm oder einem vorausgefüllten Formular. Geändert wird erst, wenn Sie speichern; Zahlungen und Kündigungen löst er nie aus.
+- Geld › Vorschau zeigt den Kontostand in 3, 6 und 12 Monaten mit Spanne und spätere Engpässe mit einem Vorschlag.
+- Plan › Rücklagen rechnet für Jahres- und Quartalszahlungen den Monatsbetrag zum Zurücklegen; Plan › Was wäre wenn versteht Fragen wie „Was, wenn die Miete ab März um 80 € steigt?“.
+- Schlagwörter an Buchungen (z. B. „Urlaub 2026“), Auswertungen nach Schlagwort, „Nicht im Plan“ als Liste, Vergleich mit dem Vorjahr und Export als CSV oder Bild.
+- Neue Seite Steuern › Jahresabschluss: geführte Liste je Person und Betrieb mit erwarteten Bescheinigungen, Abgabefrist und Fortschritt bis zur Übergabe an WISO.
+- Updates: Das Programm sucht beim Start nach einer neuen Version und aktualisiert sich auf Wunsch – vorher sichert es die Haushaltsdatei.
+
 ## Schritt 7 · KI als Begleiter
 - Fast alles wird automatisch zugeordnet: eingebautes Händlerwissen (Tankstellen, Supermärkte, Drogerien, Streaming, Mobilfunk …) ohne KI, danach die KI je Gegenpartei. Ist sie unsicher, stellt sie eine Rückfrage; passt keine Kategorie, legt sie eine neue an (gekennzeichnet, zurücknehmbar).
 - In Geld › Buchungen zeigt ein kleines Zeichen „KI“ oder „Händler“, was automatisch zugeordnet wurde; der Filter „Herkunft“ zeigt genau diese Buchungen, „Stimmt so“ bestätigt.
