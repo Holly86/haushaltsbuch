@@ -2,7 +2,7 @@
 
 Stand 04.12.2026. Der Nutzer hat alle sechs Themen aus dem Ausblick nach Schritt 7 beauftragt und entschieden, das Repository öffentlich zu machen (GPL-3.0), damit das Programm Updates ohne Schlüssel findet.
 
-**Nur erfundene Daten.** Auch keine Werte aus Bildschirmfotos des Nutzers als „Beispiel“ übernehmen – keine Beträge, Kartennummern, Händlertexte, Daten (in Schritt 7 so passiert und aus der Geschichte entfernt). Beispielhaushalt „Tom und Lena“, eigene runde Werte.
+**Nur erfundene Daten.** Auch keine Werte aus Bildschirmfotos des Nutzers als „Beispiel“ übernehmen – keine Beträge, Kartennummern, Händlertexte, Daten. Beispielhaushalt „Tom und Lena“, eigene runde Werte.
 
 ## Pakete
 
