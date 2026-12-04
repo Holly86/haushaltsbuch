@@ -13,6 +13,7 @@ use std::time::{Duration, Instant};
 
 use kern::datum::Tag;
 use kern::hintergrund::{Anzeige, Ende, Fortschritt, Stand, Zugriff};
+use kern::ki::nach_einlesen;
 use kern::{Ergebnis, Fehler, Haushalt};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
@@ -28,6 +29,21 @@ pub struct ArbeitsMeldung {
     pub laeuft: bool,
     pub anzeige: Option<Anzeige>,
     pub ende: Option<Ende>,
+    /// Schritt 8 · E: Sprung aus der Meldung am Ende („12 Zuordnungen der KI ansehen →“).
+    pub sprung: Option<nach_einlesen::Sprung>,
+}
+
+/// Schritt 8 · E: Wie eine Arbeit endet – das Ergebnis und auf Wunsch ein Sprung. Eine Arbeit, die
+/// nur ein `Ende` liefert, hat keinen Sprung.
+pub struct Abschluss {
+    pub ende: Ende,
+    pub sprung: Option<nach_einlesen::Sprung>,
+}
+
+impl From<Ende> for Abschluss {
+    fn from(ende: Ende) -> Abschluss {
+        Abschluss { ende, sprung: None }
+    }
 }
 
 #[derive(Default)]
@@ -112,6 +128,7 @@ impl Fortschritt for Melder {
                 laeuft: true,
                 anzeige: Some(meldung),
                 ende: None,
+                sprung: None,
             },
         );
     }
@@ -143,6 +160,7 @@ fn uhr_starten(app: &AppHandle, lage: Arc<Mutex<Lage>>, abbrechen: Arc<AtomicBoo
                     laeuft: true,
                     anzeige: Some(meldung),
                     ende: None,
+                    sprung: None,
                 },
             );
         }
@@ -151,9 +169,10 @@ fn uhr_starten(app: &AppHandle, lage: Arc<Mutex<Lage>>, abbrechen: Arc<AtomicBoo
 
 /// Startet eine Arbeit im eigenen Faden. Läuft schon eine, gibt es einen verständlichen Fehler.
 /// `arbeit` bekommt Zugriff und Fortschritt und liefert das Ende (Ergebnissatz).
-pub fn starten<F>(app: &AppHandle, titel: &str, arbeit: F) -> Ergebnis<Anzeige>
+pub fn starten<F, R>(app: &AppHandle, titel: &str, arbeit: F) -> Ergebnis<Anzeige>
 where
-    F: FnOnce(&ProgrammZugriff, &Melder) -> Ergebnis<Ende> + Send + 'static,
+    F: FnOnce(&ProgrammZugriff, &Melder) -> Ergebnis<R> + Send + 'static,
+    R: Into<Abschluss>,
 {
     let datei = {
         let programm = app.state::<Programm>();
@@ -202,21 +221,23 @@ where
         // Auch ein unerwarteter Abbruch des Fadens soll die Anzeige beenden.
         let ergebnis =
             std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| arbeit(&zugriff, &melder)));
-        let ende = match ergebnis {
-            Ok(Ok(ende)) => ende,
+        let abschluss: Abschluss = match ergebnis {
+            Ok(Ok(fertig)) => fertig.into(),
             Ok(Err(f)) => Ende {
                 titel: titel.clone(),
                 text: f.to_string(),
                 ton: "achtung".into(),
                 rueckfragen: 0,
-            },
+            }
+            .into(),
             Err(_) => Ende {
                 titel: titel.clone(),
                 text: "Die Arbeit wurde unerwartet beendet. Was schon zugeordnet ist, bleibt."
                     .into(),
                 ton: "achtung".into(),
                 rueckfragen: 0,
-            },
+            }
+            .into(),
         };
         lage.lock().unwrap_or_else(|e| e.into_inner()).fertig = true;
         *app2.state::<Arbeiten>().laufend() = None;
@@ -225,9 +246,12 @@ where
             ArbeitsMeldung {
                 laeuft: false,
                 anzeige: None,
-                ende: Some(ende),
+                ende: Some(abschluss.ende),
+                sprung: abschluss.sprung,
             },
         );
+        // Schritt 8 · E: Kam während der Arbeit etwas Neues herein, startet jetzt sein Lauf.
+        nach_dem_einlesen(&app2);
     });
     Ok(erste)
 }
@@ -247,6 +271,7 @@ pub fn abbrechen(app: &AppHandle) -> bool {
             laeuft: true,
             anzeige: Some(meldung),
             ende: None,
+            sprung: None,
         },
     );
     true
@@ -351,8 +376,11 @@ impl Drop for Einzelmelder {
                 laeuft: false,
                 anzeige: None,
                 ende: None,
+                sprung: None,
             },
         );
+        // Schritt 8 · E: Wartete ein Lauf nach dem Einlesen auf diesen Befehl, startet er jetzt.
+        nach_dem_einlesen(&self.melder.app);
     }
 }
 
@@ -452,4 +480,42 @@ pub fn im_hintergrund<T>(
         lauf(h, heute)
     })
     .map(Some)
+}
+
+// ── Schritt 8 · E: die KI arbeitet nach dem Einlesen selbstständig ─────────
+
+/// Nach jedem Einlesen (Eingang, Spalten zuordnen, Ordner, Paperless, Antwort auf eine Aufgabe) und
+/// wenn eine Arbeit endet: Der Kern sagt, ob ein Lauf starten soll (`kern::ki::nach_einlesen`).
+/// Bei „automatisch“ (oder nach „Jetzt einordnen“) startet er hier als Arbeit im Hintergrund – mit
+/// Statusanzeige, Abbrechen und Meldung am Ende. Bei „nur fragen“ steht die Aufgabe schon in
+/// „Zu erledigen“. Läuft gerade eine andere Arbeit, wartet der Lauf, bis sie endet. Fehler werden
+/// still übergangen: Das Einlesen selbst ist dann schon gelungen.
+pub fn nach_dem_einlesen(app: &AppHandle) {
+    let heute = {
+        let Some(programm) = app.try_state::<Programm>() else {
+            return;
+        };
+        let stand = programm.stand();
+        let Some(offen) = stand.offen.as_ref() else {
+            return;
+        };
+        let heute = offen.heute();
+        match nach_einlesen::pruefen(&offen.haushalt, heute) {
+            Ok(nach_einlesen::Pruefung::Starten) => heute,
+            _ => return,
+        }
+    };
+    if app
+        .try_state::<Arbeiten>()
+        .is_some_and(|a| a.laufend().is_some())
+    {
+        return;
+    }
+    let _ = starten(app, nach_einlesen::TITEL, move |zugriff, melder| {
+        let lauf = nach_einlesen::ausfuehren(zugriff, melder, heute)?;
+        Ok(Abschluss {
+            ende: lauf.ende,
+            sprung: lauf.sprung,
+        })
+    });
 }

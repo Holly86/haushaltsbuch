@@ -134,13 +134,62 @@ fn mehrzahl(n: usize, eins: &str, viele: &str) -> String {
     }
 }
 
+/// Welche Buchungen ein Lauf ansieht: ein Zeitraum (Buchungstag, beide Grenzen eingeschlossen; ohne
+/// Angabe alle) oder – Schritt 8 · E, nach dem Einlesen – nur bestimmte Buchungen.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Bereich {
+    Zeitraum { von: Option<Tag>, bis: Option<Tag> },
+    Nur(Vec<i64>),
+}
+
+impl Bereich {
+    /// Hängt die Eingrenzung an eine Bedingung über `umsatz u` an und gibt die Werte dazu zurück.
+    fn eingrenzen(&self, bedingung: &mut String) -> Vec<rusqlite::types::Value> {
+        let mut werte: Vec<rusqlite::types::Value> = Vec::new();
+        match self {
+            Bereich::Zeitraum { von, bis } => {
+                if let Some(von) = von {
+                    werte.push(datum::iso(*von).into());
+                    bedingung.push_str(&format!(" AND u.datum >= ?{}", werte.len()));
+                }
+                if let Some(bis) = bis {
+                    werte.push(datum::iso(*bis).into());
+                    bedingung.push_str(&format!(" AND u.datum <= ?{}", werte.len()));
+                }
+            }
+            Bereich::Nur(ids) if ids.is_empty() => bedingung.push_str(" AND 0"),
+            Bereich::Nur(ids) => {
+                // Ganze Zahlen – direkt in die Bedingung (keine Grenze für die Zahl der Platzhalter).
+                let liste = ids.iter().map(i64::to_string).collect::<Vec<_>>().join(",");
+                bedingung.push_str(&format!(" AND u.id IN ({liste})"));
+            }
+        }
+        werte
+    }
+
+    /// „ vom 01.11.2026 bis 30.11.2026“ – für Sätze über einen Zeitraum; leer bei ausgewählten Buchungen.
+    fn text(&self) -> String {
+        match self {
+            Bereich::Zeitraum { von, bis } => zeitraum_text(*von, *bis),
+            Bereich::Nur(_) => String::new(),
+        }
+    }
+
+    /// „im Zeitraum“ bzw. „unter den neuen Buchungen“ (Ergebnissatz).
+    fn wo(&self) -> &'static str {
+        match self {
+            Bereich::Zeitraum { .. } => "im Zeitraum",
+            Bereich::Nur(_) => "unter den neuen Buchungen",
+        }
+    }
+}
+
 /// Die Buchungen, die zugeordnet werden sollen: ohne Kategorie (nie von Hand, per Regel oder sonst
 /// zugeordnet), auf Wunsch auch solche mit einem unbestätigten Vorschlag des Programms. Was die KI
 /// schon eingeschätzt hat oder was zurückgenommen wurde, geht nicht noch einmal hinaus.
 fn auswahl(
     h: &Haushalt,
-    von: Option<Tag>,
-    bis: Option<Tag>,
+    bereich: &Bereich,
     mit_vorschlaegen: bool,
 ) -> Ergebnis<Vec<kategorien::Umsatz>> {
     let mut bedingung = format!(
@@ -155,15 +204,7 @@ fn auswahl(
             ""
         }
     );
-    let mut werte: Vec<rusqlite::types::Value> = Vec::new();
-    if let Some(von) = von {
-        werte.push(datum::iso(von).into());
-        bedingung.push_str(&format!(" AND u.datum >= ?{}", werte.len()));
-    }
-    if let Some(bis) = bis {
-        werte.push(datum::iso(bis).into());
-        bedingung.push_str(&format!(" AND u.datum <= ?{}", werte.len()));
-    }
+    let werte = bereich.eingrenzen(&mut bedingung);
     kategorien::umsaetze(h, &bedingung, &werte)
 }
 
@@ -463,6 +504,8 @@ pub struct Schaetzung {
     pub gegenparteien: usize,
     /// So viele Aufträge.
     pub auftraege: usize,
+    /// Schritt 8 · E: So viele Buchungen gehen an die KI (ohne Händlerwissen und offene Rückfragen).
+    pub an_ki: usize,
     /// „höchstens 0,42 ct“, „keine“ (lokales Modell) oder leer.
     pub kosten: String,
     /// Fertiger Satz für die Oberfläche.
@@ -514,21 +557,24 @@ pub fn zeitraum_schaetzen(
             "„Von“ liegt nach „bis“. Bitte den Zeitraum prüfen.".into(),
         ));
     }
-    let liste = auswahl(h, von, bis, mit_vorschlaegen)?;
+    schaetzen(h, heute, &Bereich::Zeitraum { von, bis }, mit_vorschlaegen)
+}
+
+/// Wie [`zeitraum_schaetzen`] für einen beliebigen [`Bereich`] (Schritt 8 · E: nur die neuen
+/// Buchungen eines Einlesens). Die Zahlen sind dieselben, mit denen der Lauf arbeitet.
+pub fn schaetzen(
+    h: &Haushalt,
+    heute: Tag,
+    bereich: &Bereich,
+    mit_vorschlaegen: bool,
+) -> Ergebnis<Schaetzung> {
+    let liste = auswahl(h, bereich, mit_vorschlaegen)?;
     // Zurückgenommenes bleibt außen vor – das soll man sehen, nicht nur ahnen.
     let mut zurueck_bedingung = String::from(
         "u.kategorie_id IS NULL AND EXISTS(SELECT 1 FROM ki_zurueck z WHERE z.aktion = 'kategorie'
            AND z.bezug_art = 'umsatz' AND z.bezug_id = u.id)",
     );
-    let mut werte: Vec<rusqlite::types::Value> = Vec::new();
-    if let Some(von) = von {
-        werte.push(datum::iso(von).into());
-        zurueck_bedingung.push_str(&format!(" AND u.datum >= ?{}", werte.len()));
-    }
-    if let Some(bis) = bis {
-        werte.push(datum::iso(bis).into());
-        zurueck_bedingung.push_str(&format!(" AND u.datum <= ?{}", werte.len()));
-    }
+    let werte = bereich.eingrenzen(&mut zurueck_bedingung);
     let zurueckgenommen = kategorien::umsaetze(h, &zurueck_bedingung, &werte)?.len();
     let ausser_vor = if zurueckgenommen > 0 {
         format!(
@@ -551,7 +597,7 @@ pub fn zeitraum_schaetzen(
         haendler: haendler_n,
         ..Default::default()
     };
-    let zeitraum = zeitraum_text(von, bis);
+    let zeitraum = bereich.text();
     let was = match (ohne, vorschlaege) {
         (o, 0) => mehrzahl(o, "Buchung ohne Kategorie", "Buchungen ohne Kategorie"),
         (0, v) => mehrzahl(
@@ -676,6 +722,7 @@ pub fn zeitraum_schaetzen(
         )
     };
     let n_rest: usize = gruppen.iter().map(|g| g.umsaetze.len()).sum();
+    s.an_ki = n_rest;
     s.text = format!(
         "{was}{zeitraum}.{selbst} {} von {} {} in {} an die KI (je höchstens {stapel} Gegenparteien).{kosten_satz}{rueckfragen_satz}{ausser_vor} Danach gilt Ihre Schwelle für „Kategorie vergeben“ ({}): Was sicher genug ist, wird zugeordnet; bei Unklarem fragt die KI nach.",
         if haendler_n > 0 {
@@ -723,18 +770,13 @@ struct Plan {
     ohne_ki: Option<String>,
 }
 
-fn vorbereiten(
-    h: &Haushalt,
-    von: Option<Tag>,
-    bis: Option<Tag>,
-    mit_vorschlaegen: bool,
-) -> Ergebnis<Plan> {
+fn vorbereiten(h: &Haushalt, bereich: &Bereich, mit_vorschlaegen: bool) -> Ergebnis<Plan> {
     h.schreibbar()?;
     let mut e = KategorisierErgebnis {
         ton: "info",
         ..Default::default()
     };
-    let offene = auswahl(h, von, bis, mit_vorschlaegen)?;
+    let offene = auswahl(h, bereich, mit_vorschlaegen)?;
     e.gefunden = offene.len();
     // 1. Eingebautes Händlerwissen (nur Buchungen ganz ohne Zuordnung).
     let ids: Vec<i64> = offene
@@ -744,7 +786,7 @@ fn vorbereiten(
         .collect();
     e.haendler = kategorien::sicher(h, || haendler::anwenden(h, &ids))?;
     let offene = if e.haendler > 0 {
-        auswahl(h, von, bis, mit_vorschlaegen)?
+        auswahl(h, bereich, mit_vorschlaegen)?
     } else {
         offene
     };
@@ -1075,13 +1117,34 @@ pub fn zeitraum_kategorisieren(
     bis: Option<Tag>,
     mit_vorschlaegen: bool,
 ) -> Ergebnis<KategorisierErgebnis> {
+    kategorisieren(
+        z,
+        f,
+        heute,
+        &Bereich::Zeitraum { von, bis },
+        mit_vorschlaegen,
+        true,
+    )
+}
+
+/// Wie [`zeitraum_kategorisieren`] für einen beliebigen [`Bereich`]. `protokollieren`: einen
+/// Eintrag „Kategorien vergeben: …“ ins Protokoll schreiben (Schritt 8 · E schreibt stattdessen
+/// einen Eintrag für den ganzen Lauf nach dem Einlesen).
+pub fn kategorisieren(
+    z: &impl Zugriff,
+    f: &impl Fortschritt,
+    heute: Tag,
+    bereich: &Bereich,
+    mit_vorschlaegen: bool,
+    protokollieren: bool,
+) -> Ergebnis<KategorisierErgebnis> {
     f.melden(&stand(
         "Eingebautes Händlerwissen und offene Buchungen …".into(),
         0,
         0,
         false,
     ));
-    let mut plan = z.mit(|h| vorbereiten(h, von, bis, mit_vorschlaegen))?;
+    let mut plan = z.mit(|h| vorbereiten(h, bereich, mit_vorschlaegen))?;
     let mut e = std::mem::take(&mut plan.e);
     let mut letzter_grund: Option<Grund> = None;
     let mut zaehler = Zaehler { neue: Vec::new() };
@@ -1259,7 +1322,7 @@ pub fn zeitraum_kategorisieren(
 
     // Abschluss (ein kurzer Schritt): Protokoll, „ohne Kategorie“, Rückfragen in „Zu erledigen“.
     let offen_jetzt = z.mit(|h| {
-        if e.automatisch + e.vorgeschlagen + e.haendler > 0 {
+        if protokollieren && e.automatisch + e.vorgeschlagen + e.haendler > 0 {
             h.protokollieren(
                 Quelle::Ki,
                 "kategorie",
@@ -1272,10 +1335,10 @@ pub fn zeitraum_kategorisieren(
         kategorien::ohne_kategorie_melden(h)?;
         rueckfragen::aufgabe_melden(h)?;
         // Was im Zeitraum jetzt noch ohne Kategorie ist.
-        Ok(auswahl(h, von, bis, false)?.len())
+        Ok(auswahl(h, bereich, false)?.len())
     })?;
     e.offen = offen_jetzt;
-    e.text = ergebnis_text(&e, &plan, letzter_grund.as_ref());
+    e.text = ergebnis_text(&e, &plan, letzter_grund.as_ref(), bereich);
     e.ton = if letzter_grund.is_some() || e.abgebrochen {
         "achtung"
     } else if e.offen == 0 && e.rueckfragen_buchungen == 0 {
@@ -1287,7 +1350,12 @@ pub fn zeitraum_kategorisieren(
 }
 
 /// Der Ergebnissatz – mit dem Grund, warum etwas offen bleibt.
-fn ergebnis_text(e: &KategorisierErgebnis, plan: &Plan, grund: Option<&Grund>) -> String {
+fn ergebnis_text(
+    e: &KategorisierErgebnis,
+    plan: &Plan,
+    grund: Option<&Grund>,
+    bereich: &Bereich,
+) -> String {
     if e.gefunden == 0 {
         return "Es gibt keine Buchungen ohne Kategorie.".into();
     }
@@ -1397,7 +1465,10 @@ fn ergebnis_text(e: &KategorisierErgebnis, plan: &Plan, grund: Option<&Grund>) -
     } else if !offen_gruende.is_empty() {
         saetze.push(format!("{}.", offen_gruende.join("; ")));
     } else {
-        saetze.push("Alle Buchungen im Zeitraum haben jetzt eine Kategorie.".into());
+        saetze.push(format!(
+            "Alle Buchungen {} haben jetzt eine Kategorie.",
+            bereich.wo()
+        ));
     }
     saetze.join(" ")
 }

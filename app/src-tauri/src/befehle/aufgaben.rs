@@ -31,11 +31,14 @@ pub async fn aufgabe_beantworten(
     id: i64,
     antwort: Option<String>,
 ) -> Antwort<ZuErledigenAnsicht> {
-    Ok(arbeit::mit_ki(&app, "Antwort übernehmen", move |h, heute| {
+    let ansicht = arbeit::mit_ki(&app, "Antwort übernehmen", move |h, heute| {
         aufgaben::beantworten(h, id, antwort.as_deref(), Quelle::Hand)?;
         erfassen::zu_erledigen(h, heute)
     })
-    .await?)
+    .await?;
+    // Schritt 8 · E: „Jetzt einordnen“ (oder eine Antwort, die einen Auszug bucht) startet den Lauf.
+    arbeit::nach_dem_einlesen(&app);
+    Ok(ansicht)
 }
 
 #[tauri::command]

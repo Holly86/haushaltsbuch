@@ -130447,6 +130447,42 @@
         "wert_text": "8,00 €"
       }
     },
+    "ki|ki.nach_einlesen": {
+      "nur_lesen": false,
+      "ort": "System › KI und Automatik",
+      "zeile": {
+        "eingabe": {
+          "art": "wahl",
+          "einheit": "",
+          "wahl": [
+            {
+              "text": "passend zum Anbieter",
+              "wert": "standard"
+            },
+            {
+              "text": "automatisch",
+              "wert": "automatisch"
+            },
+            {
+              "text": "nur fragen",
+              "wert": "fragen"
+            },
+            {
+              "text": "aus",
+              "wert": "aus"
+            }
+          ],
+          "wert": "standard"
+        },
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Was nach jedem Einlesen (Kontoauszug, Export, Ordner) mit den neuen Buchungen geschieht: automatisch einordnen, erst fragen oder nichts (dann ordnen nur Regeln und Händlerwissen zu). „Passend zum Anbieter“: automatisch bei einem kostenlosen Modell, sonst erst fragen.",
+        "schluessel": "ki.nach_einlesen",
+        "standard_text": "passend zum Anbieter",
+        "titel": "KI nach dem Einlesen",
+        "wert_text": "passend zum Anbieter"
+      }
+    },
     "ki|ki.neue_kategorien": {
       "nur_lesen": false,
       "ort": "System › KI und Automatik",
@@ -130905,8 +130941,8 @@
         "titel": "System › Daten und Sicherung"
       },
       {
-        "anzahl_text": "7 Einstellungen",
-        "inhalt": "KI: Voreinstellung der Automatik, Wenn das Schwärzen nicht sicher gelingt, Eigene Anschrift (wird geschwärzt), Weitere Begriffe schwärzen, Protokoll automatischer Schritte, KI: Gegenparteien je Auftrag, KI darf Kategorien anlegen",
+        "anzahl_text": "8 Einstellungen",
+        "inhalt": "KI: Voreinstellung der Automatik, Wenn das Schwärzen nicht sicher gelingt, Eigene Anschrift (wird geschwärzt), Weitere Begriffe schwärzen, Protokoll automatischer Schritte, KI: Gegenparteien je Auftrag, KI darf Kategorien anlegen, KI nach dem Einlesen",
         "reiter": "automatik-und-datenschutz",
         "seite": "ki",
         "titel": "System › KI und Automatik"
@@ -132803,6 +132839,39 @@
       "titel": "KI-Kosten November",
       "untertitel": "von 8,00 € Monatsbudget"
     },
+    "nach_einlesen": {
+      "letzter": null,
+      "modus": "fragen",
+      "status": "KI aus",
+      "text": "Die KI ist aus oder nicht bereit: Nach dem Einlesen ordnen Regeln und Händlerwissen zu, was sie kennen. Der Rest bleibt ohne Kategorie.",
+      "wahl": [
+        {
+          "gewaehlt": true,
+          "kennung": "standard",
+          "text": "Bei einem kostenlosen (lokalen) Modell automatisch, bei einem Anbieter mit Kosten erst fragen.",
+          "titel": "Passend zum Anbieter"
+        },
+        {
+          "gewaehlt": false,
+          "kennung": "automatisch",
+          "text": "Nach jedem Einlesen ordnet die KI die neuen Buchungen gleich ein. Sie korrigieren nur, was nicht passt.",
+          "titel": "Automatisch"
+        },
+        {
+          "gewaehlt": false,
+          "kennung": "fragen",
+          "text": "Nach dem Einlesen fragt eine Aufgabe in „Zu erledigen“, ob die KI starten soll – mit geschätzten Kosten.",
+          "titel": "Nur fragen"
+        },
+        {
+          "gewaehlt": false,
+          "kennung": "aus",
+          "text": "Nach dem Einlesen ordnen nur Regeln und Händlerwissen zu. „Kategorien vergeben“ geht weiter von Hand.",
+          "titel": "Aus"
+        }
+      ],
+      "wartend": 0
+    },
     "neue_kategorien": [],
     "nur_lesen": false,
     "ohne_kategorie": 1,
@@ -133481,6 +133550,7 @@
       }
     ],
     "zeitraum": {
+      "an_ki": 0,
       "auftraege": 0,
       "gegenparteien": 0,
       "haendler": 0,
@@ -134143,6 +134213,713 @@
       "text": "Offen: 1 Nebenkostenabrechnung mit unbekannten Posten. Die KI macht daraus Vorschläge; was sicher genug ist, läuft nach den Schwellen von selbst."
     }
   },
+  "ki_nach_einlesen_lauf": {
+    "aufgabe": {
+      "antworten": [
+        {
+          "kennung": "starten",
+          "text": "Jetzt einordnen"
+        },
+        {
+          "kennung": "verwerfen",
+          "text": "Nicht einordnen"
+        }
+      ],
+      "art": "ki.nach_einlesen",
+      "etikett": "KI",
+      "faellig": null,
+      "id": 18,
+      "sprung": {
+        "id": null,
+        "reiter": "nach-einlesen",
+        "seite": "ki",
+        "text": "Einstellung ändern"
+      },
+      "text": "Nach dem Einlesen: 9 neue Buchungen. Regeln und Händlerwissen haben schon zugeordnet, was sie kennen. Die KI bekäme 5 Gegenparteien in 2 Aufträgen. Dazu ordnet sie Vorschläge aus diesen Buchungen ein; angelegt wird nur, was Sie bestätigen. Geschätzte Kosten für die Kategorien: höchstens 0,21 ct. Was sicher genug ist, wird zugeordnet; bei Unklarem fragt die KI nach.",
+      "titel": "Die KI kann 6 neue Buchungen und 1 Vertragsvorschlag einordnen – starten?",
+      "ton": "info",
+      "ueberfaellig": false,
+      "von_selbst": false,
+      "wichtig": false
+    },
+    "ende": {
+      "rueckfragen": 0,
+      "text": "9 neue Buchungen eingelesen: 5 von der KI zugeordnet, 1 Rückfrage in „Zu erledigen“, 1 Vertragsvorschlag eingeordnet. (Vorschau: nachgespielt, gespeichert wurde nichts.)",
+      "titel": "Neue Buchungen einordnen",
+      "ton": "info"
+    },
+    "fragen_wartend": {
+      "letzter": null,
+      "modus": "fragen",
+      "status": "nur fragen (Anbieter mit Kosten)",
+      "text": "Nach dem Einlesen fragt eine Aufgabe in „Zu erledigen“, ob die KI die neuen Buchungen einordnen soll – mit geschätzten Kosten.",
+      "wahl": [
+        {
+          "gewaehlt": true,
+          "kennung": "standard",
+          "text": "Bei einem kostenlosen (lokalen) Modell automatisch, bei einem Anbieter mit Kosten erst fragen.",
+          "titel": "Passend zum Anbieter"
+        },
+        {
+          "gewaehlt": false,
+          "kennung": "automatisch",
+          "text": "Nach jedem Einlesen ordnet die KI die neuen Buchungen gleich ein. Sie korrigieren nur, was nicht passt.",
+          "titel": "Automatisch"
+        },
+        {
+          "gewaehlt": false,
+          "kennung": "fragen",
+          "text": "Nach dem Einlesen fragt eine Aufgabe in „Zu erledigen“, ob die KI starten soll – mit geschätzten Kosten.",
+          "titel": "Nur fragen"
+        },
+        {
+          "gewaehlt": false,
+          "kennung": "aus",
+          "text": "Nach dem Einlesen ordnen nur Regeln und Händlerwissen zu. „Kategorien vergeben“ geht weiter von Hand.",
+          "titel": "Aus"
+        }
+      ],
+      "wartend": 9
+    },
+    "nach_einlesen": {
+      "letzter": {
+        "sprung": {
+          "herkunft": "ki",
+          "monat": "2026-11",
+          "reiter": "buchungen",
+          "seite": "geld",
+          "text": "5 Zuordnungen der KI ansehen"
+        },
+        "tag": "30.11.2026",
+        "text": "Nach dem Einlesen (9 neue Buchungen): Die KI hat 6 Buchungen angesehen: 4 automatisch zugeordnet, 1 als Vorschlag, 1 mit Rückfrage. 1 Buchung bleibt ohne Kategorie: 1 Buchung wartet auf Ihre Antwort (1 Rückfrage). Die KI hat 1 Vertragsvorschlag eingeordnet; angelegt wird nur, was Sie bestätigen.",
+        "ton": "info"
+      },
+      "modus": "automatisch",
+      "status": "automatisch (kostenloses Modell)",
+      "text": "Nach jedem Einlesen ordnet die KI die neuen Buchungen ohne Kategorie im Hintergrund ein, ordnet Vertragsvorschläge ein und ergänzt weitere Vorschläge. Unten rechts sehen Sie, woran sie arbeitet; am Ende kommt eine Meldung mit den Zuordnungen der KI.",
+      "wahl": [
+        {
+          "gewaehlt": true,
+          "kennung": "standard",
+          "text": "Bei einem kostenlosen (lokalen) Modell automatisch, bei einem Anbieter mit Kosten erst fragen.",
+          "titel": "Passend zum Anbieter"
+        },
+        {
+          "gewaehlt": false,
+          "kennung": "automatisch",
+          "text": "Nach jedem Einlesen ordnet die KI die neuen Buchungen gleich ein. Sie korrigieren nur, was nicht passt.",
+          "titel": "Automatisch"
+        },
+        {
+          "gewaehlt": false,
+          "kennung": "fragen",
+          "text": "Nach dem Einlesen fragt eine Aufgabe in „Zu erledigen“, ob die KI starten soll – mit geschätzten Kosten.",
+          "titel": "Nur fragen"
+        },
+        {
+          "gewaehlt": false,
+          "kennung": "aus",
+          "text": "Nach dem Einlesen ordnen nur Regeln und Händlerwissen zu. „Kategorien vergeben“ geht weiter von Hand.",
+          "titel": "Aus"
+        }
+      ],
+      "wartend": 0
+    },
+    "rueckfragen": {
+      "fragen": [
+        {
+          "andere": [
+            {
+              "gewaehlt": false,
+              "kennung": "6",
+              "text": "",
+              "titel": "Wohnen"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "29",
+              "text": "",
+              "titel": "Wohnen › Miete"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "30",
+              "text": "",
+              "titel": "Wohnen › Nebenkosten"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "31",
+              "text": "",
+              "titel": "Wohnen › Reparatur"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "32",
+              "text": "",
+              "titel": "Wohnen › Einrichtung"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "7",
+              "text": "",
+              "titel": "Energie"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "33",
+              "text": "",
+              "titel": "Energie › Strom"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "34",
+              "text": "",
+              "titel": "Energie › Heizung"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "35",
+              "text": "",
+              "titel": "Energie › Wasser"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "8",
+              "text": "",
+              "titel": "Lebensmittel"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "36",
+              "text": "",
+              "titel": "Lebensmittel › Supermarkt"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "37",
+              "text": "",
+              "titel": "Lebensmittel › Bäcker und Markt"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "9",
+              "text": "",
+              "titel": "Haushalt"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "38",
+              "text": "",
+              "titel": "Haushalt › Drogerie"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "39",
+              "text": "",
+              "titel": "Haushalt › Haushaltswaren"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "10",
+              "text": "",
+              "titel": "Mobilität"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "40",
+              "text": "",
+              "titel": "Mobilität › Tanken"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "41",
+              "text": "",
+              "titel": "Mobilität › Werkstatt"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "42",
+              "text": "",
+              "titel": "Mobilität › Bus und Bahn"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "11",
+              "text": "",
+              "titel": "Versicherungen"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "43",
+              "text": "",
+              "titel": "Versicherungen › Haftpflicht und Hausrat"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "44",
+              "text": "",
+              "titel": "Versicherungen › Kfz-Versicherung"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "45",
+              "text": "",
+              "titel": "Versicherungen › Krankenversicherung"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "46",
+              "text": "",
+              "titel": "Versicherungen › Leben und Berufsunfähigkeit"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "12",
+              "text": "",
+              "titel": "Kredite und Raten"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "47",
+              "text": "",
+              "titel": "Kredite und Raten › Autokredit"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "48",
+              "text": "",
+              "titel": "Kredite und Raten › Ratenkredit"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "49",
+              "text": "",
+              "titel": "Kredite und Raten › Baufinanzierung"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "13",
+              "text": "",
+              "titel": "Abos"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "50",
+              "text": "",
+              "titel": "Abos › Telefon"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "51",
+              "text": "",
+              "titel": "Abos › Streaming"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "52",
+              "text": "",
+              "titel": "Abos › Zeitung"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "53",
+              "text": "",
+              "titel": "Abos › Mitgliedschaften"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "14",
+              "text": "",
+              "titel": "Kinder"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "54",
+              "text": "",
+              "titel": "Kinder › Kita und Schule"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "55",
+              "text": "",
+              "titel": "Kinder › Kinderkleidung"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "56",
+              "text": "",
+              "titel": "Kinder › Spielzeug"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "15",
+              "text": "",
+              "titel": "Gesundheit"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "57",
+              "text": "",
+              "titel": "Gesundheit › Apotheke"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "58",
+              "text": "",
+              "titel": "Gesundheit › Arzt"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "16",
+              "text": "",
+              "titel": "Freizeit"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "59",
+              "text": "",
+              "titel": "Freizeit › Restaurant"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "60",
+              "text": "",
+              "titel": "Freizeit › Ausflüge und Kino"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "61",
+              "text": "",
+              "titel": "Freizeit › Sport und Verein"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "62",
+              "text": "",
+              "titel": "Freizeit › Bücher und Medien"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "63",
+              "text": "",
+              "titel": "Freizeit › Urlaub"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "17",
+              "text": "",
+              "titel": "Persönliches"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "64",
+              "text": "",
+              "titel": "Persönliches › Friseur"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "65",
+              "text": "",
+              "titel": "Persönliches › Kleidung"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "18",
+              "text": "",
+              "titel": "Bargeld"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "19",
+              "text": "",
+              "titel": "Sonstiges"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "66",
+              "text": "",
+              "titel": "Sonstiges › Geschenke"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "67",
+              "text": "",
+              "titel": "Sonstiges › Gebühren"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "68",
+              "text": "",
+              "titel": "Sonstiges › Spenden"
+            }
+          ],
+          "antworten": [
+            {
+              "gewaehlt": false,
+              "kennung": "66",
+              "text": "",
+              "titel": "Sonstiges › Geschenke"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "16",
+              "text": "",
+              "titel": "Freizeit"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "29",
+              "text": "",
+              "titel": "Wohnen › Miete"
+            }
+          ],
+          "beispiel": "14.11.2026 · Max Beispielmann · Danke · −25,00 €",
+          "frage": "Wofür zahlen Sie an „Max Beispielmann“?",
+          "gegenpartei": "Max Beispielmann",
+          "id": 1,
+          "regel_text": "Künftig immer so für „Max Beispielmann“ (Regel)",
+          "umfang": "1 Buchung · Ausgabe · zuletzt am 14.11.2026"
+        }
+      ],
+      "text": "Hier war sich die KI nicht sicher. Eine Antwort ordnet alle offenen Buchungen dieser Gegenpartei zu und legt eine Regel an – künftig geht das ohne KI.",
+      "titel": "Die KI hat 1 Rückfrage"
+    },
+    "sprung": {
+      "herkunft": "ki",
+      "monat": "2026-11",
+      "reiter": "buchungen",
+      "seite": "geld",
+      "text": "5 Zuordnungen der KI ansehen"
+    },
+    "staende": [
+      {
+        "abbrechen_angefragt": false,
+        "prozent": null,
+        "schritt": "Neue Buchungen werden gesammelt …",
+        "titel": "Neue Buchungen einordnen",
+        "wartet_auf_ki": false,
+        "wartezeit": "",
+        "zaehler": ""
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": null,
+        "schritt": "Kategorien · Eingebautes Händlerwissen und offene Buchungen …",
+        "titel": "Neue Buchungen einordnen",
+        "wartet_auf_ki": false,
+        "wartezeit": "",
+        "zaehler": ""
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 0,
+        "schritt": "Kategorien · Auftrag 1 von 2 · 3 Gegenparteien",
+        "titel": "Neue Buchungen einordnen",
+        "wartet_auf_ki": true,
+        "wartezeit": "Das Modell antwortet seit 0 s",
+        "zaehler": "0 von 2"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 0,
+        "schritt": "Kategorien · Auftrag 1 von 2 · 3 Gegenparteien",
+        "titel": "Neue Buchungen einordnen",
+        "wartet_auf_ki": true,
+        "wartezeit": "Das Modell antwortet seit 1 s",
+        "zaehler": "0 von 2"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 0,
+        "schritt": "Kategorien · Auftrag 1 von 2 · 3 Gegenparteien",
+        "titel": "Neue Buchungen einordnen",
+        "wartet_auf_ki": true,
+        "wartezeit": "Das Modell antwortet seit 2 s",
+        "zaehler": "0 von 2"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 0,
+        "schritt": "Kategorien · Auftrag 1 von 2 · 3 Gegenparteien",
+        "titel": "Neue Buchungen einordnen",
+        "wartet_auf_ki": true,
+        "wartezeit": "Das Modell antwortet seit 3 s",
+        "zaehler": "0 von 2"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 0,
+        "schritt": "Kategorien · Auftrag 1 von 2 · 3 Gegenparteien",
+        "titel": "Neue Buchungen einordnen",
+        "wartet_auf_ki": true,
+        "wartezeit": "Das Modell antwortet seit 4 s",
+        "zaehler": "0 von 2"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 0,
+        "schritt": "Kategorien · Auftrag 1 von 2 · Ergebnis wird eingetragen",
+        "titel": "Neue Buchungen einordnen",
+        "wartet_auf_ki": false,
+        "wartezeit": "",
+        "zaehler": "0 von 2"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 50,
+        "schritt": "Kategorien · Auftrag 1 von 2 erledigt",
+        "titel": "Neue Buchungen einordnen",
+        "wartet_auf_ki": false,
+        "wartezeit": "",
+        "zaehler": "1 von 2"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 50,
+        "schritt": "Kategorien · Auftrag 2 von 2 · 2 Gegenparteien",
+        "titel": "Neue Buchungen einordnen",
+        "wartet_auf_ki": true,
+        "wartezeit": "Das Modell antwortet seit 0 s",
+        "zaehler": "1 von 2"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 50,
+        "schritt": "Kategorien · Auftrag 2 von 2 · 2 Gegenparteien",
+        "titel": "Neue Buchungen einordnen",
+        "wartet_auf_ki": true,
+        "wartezeit": "Das Modell antwortet seit 1 s",
+        "zaehler": "1 von 2"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 50,
+        "schritt": "Kategorien · Auftrag 2 von 2 · 2 Gegenparteien",
+        "titel": "Neue Buchungen einordnen",
+        "wartet_auf_ki": true,
+        "wartezeit": "Das Modell antwortet seit 2 s",
+        "zaehler": "1 von 2"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 50,
+        "schritt": "Kategorien · Auftrag 2 von 2 · 2 Gegenparteien",
+        "titel": "Neue Buchungen einordnen",
+        "wartet_auf_ki": true,
+        "wartezeit": "Das Modell antwortet seit 3 s",
+        "zaehler": "1 von 2"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 50,
+        "schritt": "Kategorien · Auftrag 2 von 2 · 2 Gegenparteien",
+        "titel": "Neue Buchungen einordnen",
+        "wartet_auf_ki": true,
+        "wartezeit": "Das Modell antwortet seit 4 s",
+        "zaehler": "1 von 2"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 50,
+        "schritt": "Kategorien · Auftrag 2 von 2 · Ergebnis wird eingetragen",
+        "titel": "Neue Buchungen einordnen",
+        "wartet_auf_ki": false,
+        "wartezeit": "",
+        "zaehler": "1 von 2"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 100,
+        "schritt": "Kategorien · Auftrag 2 von 2 erledigt",
+        "titel": "Neue Buchungen einordnen",
+        "wartet_auf_ki": false,
+        "wartezeit": "",
+        "zaehler": "2 von 2"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": null,
+        "schritt": "Vertragsvorschläge · Vorschläge werden gesammelt …",
+        "titel": "Neue Buchungen einordnen",
+        "wartet_auf_ki": false,
+        "wartezeit": "",
+        "zaehler": ""
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 0,
+        "schritt": "Vertragsvorschläge · Auftrag 1 von 1 · 1 Vorschlag",
+        "titel": "Neue Buchungen einordnen",
+        "wartet_auf_ki": true,
+        "wartezeit": "Das Modell antwortet seit 0 s",
+        "zaehler": "0 von 1"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 0,
+        "schritt": "Vertragsvorschläge · Auftrag 1 von 1 · 1 Vorschlag",
+        "titel": "Neue Buchungen einordnen",
+        "wartet_auf_ki": true,
+        "wartezeit": "Das Modell antwortet seit 1 s",
+        "zaehler": "0 von 1"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 0,
+        "schritt": "Vertragsvorschläge · Auftrag 1 von 1 · 1 Vorschlag",
+        "titel": "Neue Buchungen einordnen",
+        "wartet_auf_ki": true,
+        "wartezeit": "Das Modell antwortet seit 2 s",
+        "zaehler": "0 von 1"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 0,
+        "schritt": "Vertragsvorschläge · Auftrag 1 von 1 · 1 Vorschlag",
+        "titel": "Neue Buchungen einordnen",
+        "wartet_auf_ki": true,
+        "wartezeit": "Das Modell antwortet seit 3 s",
+        "zaehler": "0 von 1"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 0,
+        "schritt": "Vertragsvorschläge · Auftrag 1 von 1 · 1 Vorschlag",
+        "titel": "Neue Buchungen einordnen",
+        "wartet_auf_ki": true,
+        "wartezeit": "Das Modell antwortet seit 4 s",
+        "zaehler": "0 von 1"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 0,
+        "schritt": "Vertragsvorschläge · Auftrag 1 von 1 · Ergebnis wird eingetragen",
+        "titel": "Neue Buchungen einordnen",
+        "wartet_auf_ki": false,
+        "wartezeit": "",
+        "zaehler": "0 von 1"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": 100,
+        "schritt": "Vertragsvorschläge · Fertig",
+        "titel": "Neue Buchungen einordnen",
+        "wartet_auf_ki": false,
+        "wartezeit": "",
+        "zaehler": "1 von 1"
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": null,
+        "schritt": "Fertig",
+        "titel": "Neue Buchungen einordnen",
+        "wartet_auf_ki": false,
+        "wartezeit": "",
+        "zaehler": ""
+      }
+    ]
+  },
   "ki_probe_unsicher": {
     "ersetzt": [],
     "gesendet": "Abbuchung von DE00.2505.0180.0000.1111.01",
@@ -134161,6 +134938,7 @@
     "ton": "info"
   },
   "ki_zeitraum_bereit": {
+    "an_ki": 10,
     "auftraege": 3,
     "gegenparteien": 8,
     "haendler": 3,
@@ -134171,6 +134949,7 @@
     "vorschlaege": 1
   },
   "ki_zeitraum_bereit_lokal": {
+    "an_ki": 10,
     "auftraege": 3,
     "gegenparteien": 8,
     "haendler": 3,
@@ -139858,7 +140637,7 @@
     "schutz": "Mit der Passphrase des Haushalts verschlüsselt (AES-256). Ohne Passphrase ist nichts lesbar.",
     "text": "Eine einzelne Datei zum Ansehen im Notfall: Sie öffnet sich ohne Installation und ohne Internet in jedem aktuellen Browser. Sie zeigt den Stand von heute – was danach geschieht, fehlt darin.",
     "version": {
-      "datenstand": "Aufbau der Haushaltsdatei: Stand 33",
+      "datenstand": "Aufbau der Haushaltsdatei: Stand 34",
       "neuigkeiten": [
         {
           "punkte": [
@@ -159492,6 +160271,15 @@
         "standard": "ja",
         "titel": "KI darf Kategorien anlegen",
         "wert": "ja"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Was nach jedem Einlesen (Kontoauszug, Export, Ordner) mit den neuen Buchungen geschieht: automatisch einordnen, erst fragen oder nichts (dann ordnen nur Regeln und Händlerwissen zu). „Passend zum Anbieter“: automatisch bei einem kostenlosen Modell, sonst erst fragen.",
+        "schluessel": "ki.nach_einlesen",
+        "standard": "standard",
+        "titel": "KI nach dem Einlesen",
+        "wert": "standard"
       }
     ],
     "letzte": "30.11.2026 um 03:00 · 96 KB",
@@ -164096,6 +164884,1814 @@
       }
     }
   ],
+  "szenario_einlesen": {
+    "ki_ansicht": {
+      "aktionen": [
+        {
+          "abweichend": false,
+          "angeschlossen": true,
+          "auffaellig": false,
+          "automatisch": 32,
+          "einstellung": "automatisch ab 90 %",
+          "gefragt": 6,
+          "kennung": "dokumentart",
+          "korrigiert": 2,
+          "modus": "automatisch",
+          "prozent": 90,
+          "titel": "Dokumentart erkennen"
+        },
+        {
+          "abweichend": false,
+          "angeschlossen": true,
+          "auffaellig": false,
+          "automatisch": 412,
+          "einstellung": "automatisch ab 50 %",
+          "gefragt": 37,
+          "kennung": "kategorie",
+          "korrigiert": 9,
+          "modus": "automatisch",
+          "prozent": 50,
+          "titel": "Kategorie vergeben"
+        },
+        {
+          "abweichend": false,
+          "angeschlossen": true,
+          "auffaellig": false,
+          "automatisch": 0,
+          "einstellung": "automatisch ab 90 %",
+          "gefragt": 0,
+          "kennung": "zahlung_verknuepfen",
+          "korrigiert": 0,
+          "modus": "automatisch",
+          "prozent": 90,
+          "titel": "Zahlung mit Beleg verknüpfen"
+        },
+        {
+          "abweichend": false,
+          "angeschlossen": true,
+          "auffaellig": false,
+          "automatisch": 0,
+          "einstellung": "automatisch ab 90 %",
+          "gefragt": 0,
+          "kennung": "kauf_anlegen",
+          "korrigiert": 0,
+          "modus": "automatisch",
+          "prozent": 90,
+          "titel": "Kauf und Fristen anlegen"
+        },
+        {
+          "abweichend": false,
+          "angeschlossen": true,
+          "auffaellig": false,
+          "automatisch": 0,
+          "einstellung": "automatisch ab 90 %",
+          "gefragt": 0,
+          "kennung": "bargeld",
+          "korrigiert": 0,
+          "modus": "automatisch",
+          "prozent": 90,
+          "titel": "Bargeld-Ausgabe erfassen"
+        },
+        {
+          "abweichend": false,
+          "angeschlossen": true,
+          "auffaellig": false,
+          "automatisch": 1,
+          "einstellung": "automatisch ab 90 %",
+          "gefragt": 0,
+          "kennung": "garantieschein",
+          "korrigiert": 0,
+          "modus": "automatisch",
+          "prozent": 90,
+          "titel": "Garantieschein zuordnen"
+        },
+        {
+          "abweichend": false,
+          "angeschlossen": true,
+          "auffaellig": false,
+          "automatisch": 0,
+          "einstellung": "automatisch ab 95 %",
+          "gefragt": 0,
+          "kennung": "betriebsausgabe",
+          "korrigiert": 0,
+          "modus": "automatisch",
+          "prozent": 95,
+          "titel": "Betriebsausgabe (EÜR)"
+        },
+        {
+          "abweichend": false,
+          "angeschlossen": true,
+          "auffaellig": false,
+          "automatisch": 0,
+          "einstellung": "automatisch ab 95 %",
+          "gefragt": 0,
+          "kennung": "forderung",
+          "korrigiert": 0,
+          "modus": "automatisch",
+          "prozent": 95,
+          "titel": "Rechnung an Kunden → Forderung"
+        },
+        {
+          "abweichend": false,
+          "angeschlossen": true,
+          "auffaellig": false,
+          "automatisch": 0,
+          "einstellung": "immer fragen",
+          "gefragt": 0,
+          "kennung": "nebenkosten",
+          "korrigiert": 0,
+          "modus": "fragen",
+          "prozent": 95,
+          "titel": "Nebenkostenabrechnung bewerten"
+        },
+        {
+          "abweichend": false,
+          "angeschlossen": true,
+          "auffaellig": false,
+          "automatisch": 0,
+          "einstellung": "immer fragen",
+          "gefragt": 0,
+          "kennung": "kontoauszug",
+          "korrigiert": 0,
+          "modus": "fragen",
+          "prozent": 95,
+          "titel": "Kontoauszug lesen (KI)"
+        }
+      ],
+      "anbindung": {
+        "adresse": "http://192.168.178.20:11434/v1",
+        "aktiv": true,
+        "art_text": "Lokales Modell (auf diesem PC oder im eigenen Netz)",
+        "bereit": true,
+        "budget_cent": "800",
+        "budget_text": "8,00 €",
+        "kostenlos": true,
+        "lokal": true,
+        "modell": "deepseek-r1:14b",
+        "preis_ausgabe": "0",
+        "preis_eingabe": "0",
+        "schluessel_eingetragen": false,
+        "ton": "gut",
+        "zeitlimit_sekunden": "300",
+        "zustand": "bereit"
+      },
+      "budget_erreicht": false,
+      "hinweis": "Die KI ist bereit. Vor jedem Senden wird auf diesem PC geschwärzt.",
+      "kosten": {
+        "betrag": {
+          "cent": 214,
+          "negativ": false,
+          "text": "2,14 €"
+        },
+        "rechenweg": [
+          {
+            "betrag": {
+              "cent": 85,
+              "negativ": false,
+              "text": "0,85 €"
+            },
+            "text": "Dokumentart erkennen · 6 Aufträge"
+          },
+          {
+            "betrag": {
+              "cent": 129,
+              "negativ": false,
+              "text": "1,29 €"
+            },
+            "text": "Kategorie vergeben · 5 Aufträge"
+          }
+        ],
+        "schluessel": "ki_kosten_monat",
+        "titel": "KI-Kosten November",
+        "untertitel": "von 8,00 € Monatsbudget"
+      },
+      "nach_einlesen": {
+        "letzter": null,
+        "modus": "automatisch",
+        "status": "automatisch (kostenloses Modell)",
+        "text": "Nach jedem Einlesen ordnet die KI die neuen Buchungen ohne Kategorie im Hintergrund ein, ordnet Vertragsvorschläge ein und ergänzt weitere Vorschläge. Unten rechts sehen Sie, woran sie arbeitet; am Ende kommt eine Meldung mit den Zuordnungen der KI.",
+        "wahl": [
+          {
+            "gewaehlt": true,
+            "kennung": "standard",
+            "text": "Bei einem kostenlosen (lokalen) Modell automatisch, bei einem Anbieter mit Kosten erst fragen.",
+            "titel": "Passend zum Anbieter"
+          },
+          {
+            "gewaehlt": false,
+            "kennung": "automatisch",
+            "text": "Nach jedem Einlesen ordnet die KI die neuen Buchungen gleich ein. Sie korrigieren nur, was nicht passt.",
+            "titel": "Automatisch"
+          },
+          {
+            "gewaehlt": false,
+            "kennung": "fragen",
+            "text": "Nach dem Einlesen fragt eine Aufgabe in „Zu erledigen“, ob die KI starten soll – mit geschätzten Kosten.",
+            "titel": "Nur fragen"
+          },
+          {
+            "gewaehlt": false,
+            "kennung": "aus",
+            "text": "Nach dem Einlesen ordnen nur Regeln und Händlerwissen zu. „Kategorien vergeben“ geht weiter von Hand.",
+            "titel": "Aus"
+          }
+        ],
+        "wartend": 0
+      },
+      "neue_kategorien": [],
+      "nur_lesen": false,
+      "ohne_kategorie": 1,
+      "ohne_kategorie_text": "1 Buchung ohne Kategorie.",
+      "protokoll": [
+        {
+          "aktion": "Kategorie vergeben",
+          "ergebnis": "17 Buchungen: 14 automatisch, 3 als Vorschlag.",
+          "groesse": "7.760 Zeichen",
+          "id": 17,
+          "kosten": "13,68 ct",
+          "status": "Erledigt",
+          "tag": "29.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Dokumentart erkennen",
+          "ergebnis": "Nicht gesendet: Das Schwärzen ist nicht sicher gelungen. Das Dokument kommt als Rückfrage.",
+          "groesse": "–",
+          "id": 16,
+          "kosten": "keine",
+          "status": "Nicht gesendet",
+          "tag": "28.11.2026",
+          "ton": "info"
+        },
+        {
+          "aktion": "Dokumentart erkennen",
+          "ergebnis": "Der KI-Anbieter hat nicht innerhalb von 60 Sekunden geantwortet.",
+          "groesse": "2.240 Zeichen",
+          "id": 15,
+          "kosten": "keine",
+          "status": "Fehler",
+          "tag": "27.11.2026",
+          "ton": "achtung"
+        },
+        {
+          "aktion": "Dokumentart erkennen",
+          "ergebnis": "Sicherheit 78 % – als Rückfrage.",
+          "groesse": "4.146 Zeichen",
+          "id": 14,
+          "kosten": "17,10 ct",
+          "status": "Erledigt",
+          "tag": "26.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Dokumentart erkennen",
+          "ergebnis": "Sicherheit 91 % – automatisch eingeordnet.",
+          "groesse": "2.776 Zeichen",
+          "id": 13,
+          "kosten": "14,36 ct",
+          "status": "Erledigt",
+          "tag": "21.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Dokumentart erkennen",
+          "ergebnis": "Sicherheit 62 % – als Rückfrage. Der genannte Betrag steht nicht im Text.",
+          "groesse": "1.366 Zeichen",
+          "id": 12,
+          "kosten": "11,54 ct",
+          "status": "Erledigt",
+          "tag": "18.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Dokumentart erkennen",
+          "ergebnis": "Sicherheit 95 % – automatisch eingeordnet.",
+          "groesse": "3.216 Zeichen",
+          "id": 11,
+          "kosten": "15,24 ct",
+          "status": "Erledigt",
+          "tag": "12.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Dokumentart erkennen",
+          "ergebnis": "Sicherheit 93 % – automatisch eingeordnet.",
+          "groesse": "2.406 Zeichen",
+          "id": 10,
+          "kosten": "13,62 ct",
+          "status": "Erledigt",
+          "tag": "09.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Dokumentart erkennen",
+          "ergebnis": "Sicherheit 96 % – automatisch eingeordnet.",
+          "groesse": "1.936 Zeichen",
+          "id": 9,
+          "kosten": "12,68 ct",
+          "status": "Erledigt",
+          "tag": "04.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Kategorie vergeben",
+          "ergebnis": "39 Buchungen: 35 automatisch, 4 als Vorschlag.",
+          "groesse": "11.543 Zeichen",
+          "id": 8,
+          "kosten": "27,09 ct",
+          "status": "Erledigt",
+          "tag": "24.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Kategorie vergeben",
+          "ergebnis": "46 Buchungen: 43 automatisch, 3 als Vorschlag.",
+          "groesse": "12.502 Zeichen",
+          "id": 7,
+          "kosten": "29,26 ct",
+          "status": "Erledigt",
+          "tag": "17.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Kategorie vergeben",
+          "ergebnis": "41 Buchungen: 38 automatisch, 3 als Vorschlag.",
+          "groesse": "11.817 Zeichen",
+          "id": 6,
+          "kosten": "27,71 ct",
+          "status": "Erledigt",
+          "tag": "10.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Kategorie vergeben",
+          "ergebnis": "52 Buchungen: 47 automatisch, 5 als Vorschlag.",
+          "groesse": "13.324 Zeichen",
+          "id": 5,
+          "kosten": "31,12 ct",
+          "status": "Erledigt",
+          "tag": "03.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Kategorie vergeben",
+          "ergebnis": "38 Buchungen: 34 automatisch, 4 als Vorschlag.",
+          "groesse": "10.730 Zeichen",
+          "id": 4,
+          "kosten": "14,80 ct",
+          "status": "Erledigt",
+          "tag": "27.10.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Kategorie vergeben",
+          "ergebnis": "38 Buchungen: 34 automatisch, 4 als Vorschlag.",
+          "groesse": "10.730 Zeichen",
+          "id": 3,
+          "kosten": "14,80 ct",
+          "status": "Erledigt",
+          "tag": "20.10.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Kategorie vergeben",
+          "ergebnis": "38 Buchungen: 34 automatisch, 4 als Vorschlag.",
+          "groesse": "10.730 Zeichen",
+          "id": 2,
+          "kosten": "14,80 ct",
+          "status": "Erledigt",
+          "tag": "13.10.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Kategorie vergeben",
+          "ergebnis": "38 Buchungen: 34 automatisch, 4 als Vorschlag.",
+          "groesse": "10.730 Zeichen",
+          "id": 1,
+          "kosten": "14,80 ct",
+          "status": "Erledigt",
+          "tag": "06.10.2026",
+          "ton": "gut"
+        }
+      ],
+      "protokoll_hinweis": "Die letzten 100 Aufträge. Hier stehen nie Belegtexte, Namen oder Schlüssel – nur Aktion, Größe, Kosten und Ergebnis.",
+      "rueckfragen": 0,
+      "rueckfragen_text": "Keine offenen Rückfragen der KI.",
+      "schritte": {
+        "hinweis": "Was KI, Regeln und Automatik in den letzten 90 Tagen von selbst getan haben. Zurückgenommenes geschieht nicht noch einmal von selbst und zählt bei der KI als „korrigiert“.",
+        "offen": 29,
+        "tage": "90",
+        "zeilen": [
+          {
+            "grund": "",
+            "knopf": "Verknüpfung lösen",
+            "korrektur": null,
+            "schluessel": "automatik:zahlung_verknuepfen:kauf:4",
+            "tag": "30.11.2026",
+            "ton": "gut",
+            "was": "Zahlung mit „Kopfhörer Funk“ verknüpft",
+            "wer": "Automatik",
+            "zustand": "automatisch"
+          },
+          {
+            "grund": "",
+            "knopf": "Verknüpfung lösen",
+            "korrektur": null,
+            "schluessel": "automatik:zahlung_verknuepfen:kauf:5",
+            "tag": "30.11.2026",
+            "ton": "gut",
+            "was": "Zahlung mit „Wasserkocher“ verknüpft",
+            "wer": "Automatik",
+            "zustand": "automatisch"
+          },
+          {
+            "grund": "",
+            "knopf": "Zuordnung lösen",
+            "korrektur": null,
+            "schluessel": "ki:garantieschein:dokument:2",
+            "tag": "29.11.2026",
+            "ton": "gut",
+            "was": "Garantieschein Wasserkocher.pdf als Garantieschein an „Wasserkocher“ gehängt",
+            "wer": "KI",
+            "zustand": "automatisch · 92 %"
+          },
+          {
+            "grund": "Eine Art lässt sich nicht weglassen – aber korrigieren. Dann laufen die abhängigen Schritte neu.",
+            "knopf": "",
+            "korrektur": {
+              "arten": [
+                {
+                  "gewaehlt": false,
+                  "kennung": "kontoauszug",
+                  "text": "",
+                  "titel": "Kontoauszug"
+                },
+                {
+                  "gewaehlt": false,
+                  "kennung": "kassenbon",
+                  "text": "",
+                  "titel": "Kassenbon"
+                },
+                {
+                  "gewaehlt": false,
+                  "kennung": "rechnung",
+                  "text": "",
+                  "titel": "Rechnung"
+                },
+                {
+                  "gewaehlt": true,
+                  "kennung": "garantieschein",
+                  "text": "",
+                  "titel": "Garantieschein"
+                },
+                {
+                  "gewaehlt": false,
+                  "kennung": "vertrag",
+                  "text": "",
+                  "titel": "Vertrag oder Versicherung"
+                },
+                {
+                  "gewaehlt": false,
+                  "kennung": "steuer",
+                  "text": "",
+                  "titel": "Steuerbeleg oder Bescheinigung"
+                },
+                {
+                  "gewaehlt": false,
+                  "kennung": "nebenkosten",
+                  "text": "",
+                  "titel": "Nebenkostenabrechnung"
+                },
+                {
+                  "gewaehlt": false,
+                  "kennung": "zaehler",
+                  "text": "",
+                  "titel": "Foto eines Zählerstands"
+                },
+                {
+                  "gewaehlt": false,
+                  "kennung": "sonstiges",
+                  "text": "",
+                  "titel": "Sonstiges"
+                }
+              ],
+              "betrag": null,
+              "betriebe": [],
+              "datum": null,
+              "hinweis": "Nach dem Speichern legt das Programm das Dokument neu ab: Was aus der alten Art von selbst entstand, wird entfernt, die Schritte der neuen Art laufen neu."
+            },
+            "schluessel": "ki:dokumentart:dokument:2",
+            "tag": "29.11.2026",
+            "ton": "gut",
+            "was": "Dokumentart „Garantieschein“ · Garantieschein Wasserkocher.pdf",
+            "wer": "KI",
+            "zustand": "automatisch · 94 %"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:74",
+            "tag": "29.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Mobilität › Tanken“ · Tankstelle Nord · −62,40 € vom 29.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Tankstelle Nord“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:59",
+            "tag": "28.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Lebensmittel › Supermarkt“ · REWE Markt · −54,12 € vom 28.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „REWE“"
+          },
+          {
+            "grund": "",
+            "knopf": "",
+            "korrektur": null,
+            "schluessel": "ki:kategorie:umsatz:57",
+            "tag": "27.11.2026",
+            "ton": "neutral",
+            "was": "Kategorie „Freizeit › Restaurant“ der Buchung vom 26.11.2026 zurückgenommen – jetzt ohne Kategorie.",
+            "wer": "KI",
+            "zustand": "zurückgenommen"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:68",
+            "tag": "25.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Abos › Telefon“ · Mobilfunk Anbieter · −44,99 € vom 25.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Mobilfunk Anbieter“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:56",
+            "tag": "24.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Wohnen › Reparatur“ · Elektro Brandt GmbH · −480,00 € vom 24.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Elektro Brandt“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:67",
+            "tag": "23.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Mobilität › Tanken“ · Tankstelle Nord · −74,91 € vom 23.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Tankstelle Nord“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:54",
+            "tag": "21.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Energie › Strom“ · Stadtwerke · −96,00 € vom 21.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Strom“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:53",
+            "tag": "18.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Lebensmittel › Supermarkt“ · REWE Markt · −261,40 € vom 18.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „REWE“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:52",
+            "tag": "13.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Haushalt › Drogerie“ · Drogerie Beispiel · −127,00 € vom 13.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Drogerie Beispiel“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:71",
+            "tag": "12.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Haushalt › Drogerie“ · Drogerie Beispiel · −80,55 € vom 12.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Drogerie Beispiel“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:51",
+            "tag": "11.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Lebensmittel › Supermarkt“ · REWE Markt · −213,10 € vom 11.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „REWE“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:64",
+            "tag": "09.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Mobilität › Tanken“ · Tankstelle Nord · −81,30 € vom 09.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Tankstelle Nord“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:48",
+            "tag": "04.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Lebensmittel › Supermarkt“ · REWE Markt · −248,55 € vom 04.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „REWE“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:63",
+            "tag": "02.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Kinder › Kita und Schule“ · Kita Sonnenschein · −470,20 € vom 02.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Kita Sonnenschein“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:46",
+            "tag": "01.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Wohnen › Miete“ · Hausverwaltung Beispiel · −1.240,00 € vom 01.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Miete“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:23",
+            "tag": "26.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Mobilität › Tanken“ · Tankstelle Nord · −76,00 € vom 26.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Tankstelle Nord“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:22",
+            "tag": "25.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Abos › Telefon“ · Mobilfunk Anbieter · −39,99 € vom 25.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Mobilfunk Anbieter“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:14",
+            "tag": "25.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Lebensmittel › Supermarkt“ · REWE Markt · −246,12 € vom 25.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „REWE“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:12",
+            "tag": "21.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Energie › Strom“ · Stadtwerke · −96,00 € vom 21.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Strom“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:11",
+            "tag": "18.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Lebensmittel › Supermarkt“ · REWE Markt · −312,77 € vom 18.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „REWE“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:10",
+            "tag": "14.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Haushalt › Drogerie“ · Drogerie Beispiel · −91,30 € vom 14.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Drogerie Beispiel“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:20",
+            "tag": "12.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Mobilität › Tanken“ · Tankstelle Nord · −84,96 € vom 12.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Tankstelle Nord“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:9",
+            "tag": "11.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Lebensmittel › Supermarkt“ · REWE Markt · −281,45 € vom 11.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „REWE“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:27",
+            "tag": "08.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Haushalt › Drogerie“ · Drogerie Beispiel · −69,30 € vom 08.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Drogerie Beispiel“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:5",
+            "tag": "04.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Lebensmittel › Supermarkt“ · REWE Markt · −234,88 € vom 04.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „REWE“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:19",
+            "tag": "02.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Kinder › Kita und Schule“ · Kita Sonnenschein · −470,20 € vom 02.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Kita Sonnenschein“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:3",
+            "tag": "01.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Wohnen › Miete“ · Hausverwaltung Beispiel · −1.240,00 € vom 01.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Miete“"
+          }
+        ]
+      },
+      "schwaerzen": {
+        "anschrift": "",
+        "begriffe": "",
+        "beispieltext": "Möbelhaus Beispiel GmbH · Rechnung Nr. 2026-1187\nAn: Tom\nSofa „Lund“, 3-Sitzer · 899,00 €\nWir buchen den Betrag von Ihrem Konto DE00 2505 0180 0000 1111 01 ab.",
+        "fallbacks": [
+          {
+            "gewaehlt": true,
+            "kennung": "abbrechen",
+            "text": "das Dokument kommt als Rückfrage, wir bearbeiten es selbst",
+            "titel": "Anhalten"
+          },
+          {
+            "gewaehlt": false,
+            "kennung": "ungeschwaerzt",
+            "text": "so weit geschwärzt wie möglich; wird im Protokoll vermerkt",
+            "titel": "Trotzdem an die KI senden"
+          },
+          {
+            "gewaehlt": false,
+            "kennung": "nicht_verarbeiten",
+            "text": "nur mit Original ablegen",
+            "titel": "Nicht verarbeiten"
+          }
+        ],
+        "gruppen": [
+          {
+            "anzahl": 2,
+            "titel": "Namen im Haushalt"
+          },
+          {
+            "anzahl": 4,
+            "titel": "eigene IBANs"
+          },
+          {
+            "anzahl": 0,
+            "titel": "Anschrift"
+          },
+          {
+            "anzahl": 0,
+            "titel": "weitere Begriffe"
+          }
+        ],
+        "probe": {
+          "ersetzt": [
+            {
+              "anzahl": 1,
+              "platzhalter": "[Person 1]"
+            },
+            {
+              "anzahl": 1,
+              "platzhalter": "[IBAN 1]"
+            }
+          ],
+          "gesendet": "Möbelhaus Beispiel GmbH · Rechnung Nr. 2026-1187\nAn: [Person 1]\nSofa „Lund“, 3-Sitzer · 899,00 €\nWir buchen den Betrag von Ihrem Konto [IBAN 1] ab.",
+          "original": "Möbelhaus Beispiel GmbH · Rechnung Nr. 2026-1187\nAn: Tom\nSofa „Lund“, 3-Sitzer · 899,00 €\nWir buchen den Betrag von Ihrem Konto DE00 2505 0180 0000 1111 01 ab.",
+          "sicher": true,
+          "text": "2 Stellen wurden durch Platzhalter ersetzt. Die Nachprüfung findet nichts mehr."
+        }
+      },
+      "statistik_hinweis": "Zahlen der letzten 90 Tage. Die Sicherheit prüft das Programm selbst gegen harte Fakten (Betrag und Datum stehen wirklich im Text) – sie ist nicht nur die Selbsteinschätzung der KI. Viele Korrekturen bei einer Aktion? Dann die Schwelle erhöhen.",
+      "texterkennung": {
+        "text": "Scans und Fotos werden auf diesem PC mit der Texterkennung von Windows gelesen (Deutsch).",
+        "verfuegbar": true
+      },
+      "vorbereiten": {
+        "anzahl": 1,
+        "moeglich": true,
+        "text": "Offen: 1 Nebenkostenabrechnung mit unbekannten Posten. Die KI macht daraus Vorschläge; was sicher genug ist, läuft nach den Schwellen von selbst."
+      },
+      "voreinstellungen": [
+        {
+          "gewaehlt": false,
+          "kennung": "vorsichtig",
+          "text": "Automatisch erst ab 97 %; Kategorien ab 75 %; Steuerliches immer fragen.",
+          "titel": "vorsichtig"
+        },
+        {
+          "gewaehlt": true,
+          "kennung": "ausgewogen",
+          "text": "Automatisch ab 90 %; Kategorien ab 50 %; Steuerliches ab 95 %.",
+          "titel": "ausgewogen"
+        },
+        {
+          "gewaehlt": false,
+          "kennung": "mutig",
+          "text": "Automatisch ab 80 %; Kategorien ab 50 %; Steuerliches ab 90 %.",
+          "titel": "mutig"
+        }
+      ],
+      "zeitraum": {
+        "an_ki": 1,
+        "auftraege": 1,
+        "gegenparteien": 1,
+        "haendler": 0,
+        "kosten": "keine",
+        "moeglich": true,
+        "ohne": 0,
+        "text": "1 Buchung mit unbestätigtem Vorschlag. 1 Buchung von 1 Gegenpartei geht in 1 Auftrag an die KI (je höchstens 3 Gegenparteien). Ein lokales Modell kostet nichts. 1 Buchung bleibt außen vor, weil die Zuordnung der KI zurückgenommen wurde. Danach gilt Ihre Schwelle für „Kategorie vergeben“ (automatisch ab 50 %): Was sicher genug ist, wird zugeordnet; bei Unklarem fragt die KI nach.",
+        "vorschlaege": 1
+      }
+    }
+  },
+  "szenario_einlesen_fragen": {
+    "ki_ansicht": {
+      "aktionen": [
+        {
+          "abweichend": false,
+          "angeschlossen": true,
+          "auffaellig": false,
+          "automatisch": 32,
+          "einstellung": "automatisch ab 90 %",
+          "gefragt": 6,
+          "kennung": "dokumentart",
+          "korrigiert": 2,
+          "modus": "automatisch",
+          "prozent": 90,
+          "titel": "Dokumentart erkennen"
+        },
+        {
+          "abweichend": false,
+          "angeschlossen": true,
+          "auffaellig": false,
+          "automatisch": 412,
+          "einstellung": "automatisch ab 50 %",
+          "gefragt": 37,
+          "kennung": "kategorie",
+          "korrigiert": 9,
+          "modus": "automatisch",
+          "prozent": 50,
+          "titel": "Kategorie vergeben"
+        },
+        {
+          "abweichend": false,
+          "angeschlossen": true,
+          "auffaellig": false,
+          "automatisch": 0,
+          "einstellung": "automatisch ab 90 %",
+          "gefragt": 0,
+          "kennung": "zahlung_verknuepfen",
+          "korrigiert": 0,
+          "modus": "automatisch",
+          "prozent": 90,
+          "titel": "Zahlung mit Beleg verknüpfen"
+        },
+        {
+          "abweichend": false,
+          "angeschlossen": true,
+          "auffaellig": false,
+          "automatisch": 0,
+          "einstellung": "automatisch ab 90 %",
+          "gefragt": 0,
+          "kennung": "kauf_anlegen",
+          "korrigiert": 0,
+          "modus": "automatisch",
+          "prozent": 90,
+          "titel": "Kauf und Fristen anlegen"
+        },
+        {
+          "abweichend": false,
+          "angeschlossen": true,
+          "auffaellig": false,
+          "automatisch": 0,
+          "einstellung": "automatisch ab 90 %",
+          "gefragt": 0,
+          "kennung": "bargeld",
+          "korrigiert": 0,
+          "modus": "automatisch",
+          "prozent": 90,
+          "titel": "Bargeld-Ausgabe erfassen"
+        },
+        {
+          "abweichend": false,
+          "angeschlossen": true,
+          "auffaellig": false,
+          "automatisch": 1,
+          "einstellung": "automatisch ab 90 %",
+          "gefragt": 0,
+          "kennung": "garantieschein",
+          "korrigiert": 0,
+          "modus": "automatisch",
+          "prozent": 90,
+          "titel": "Garantieschein zuordnen"
+        },
+        {
+          "abweichend": false,
+          "angeschlossen": true,
+          "auffaellig": false,
+          "automatisch": 0,
+          "einstellung": "automatisch ab 95 %",
+          "gefragt": 0,
+          "kennung": "betriebsausgabe",
+          "korrigiert": 0,
+          "modus": "automatisch",
+          "prozent": 95,
+          "titel": "Betriebsausgabe (EÜR)"
+        },
+        {
+          "abweichend": false,
+          "angeschlossen": true,
+          "auffaellig": false,
+          "automatisch": 0,
+          "einstellung": "automatisch ab 95 %",
+          "gefragt": 0,
+          "kennung": "forderung",
+          "korrigiert": 0,
+          "modus": "automatisch",
+          "prozent": 95,
+          "titel": "Rechnung an Kunden → Forderung"
+        },
+        {
+          "abweichend": false,
+          "angeschlossen": true,
+          "auffaellig": false,
+          "automatisch": 0,
+          "einstellung": "immer fragen",
+          "gefragt": 0,
+          "kennung": "nebenkosten",
+          "korrigiert": 0,
+          "modus": "fragen",
+          "prozent": 95,
+          "titel": "Nebenkostenabrechnung bewerten"
+        },
+        {
+          "abweichend": false,
+          "angeschlossen": true,
+          "auffaellig": false,
+          "automatisch": 0,
+          "einstellung": "immer fragen",
+          "gefragt": 0,
+          "kennung": "kontoauszug",
+          "korrigiert": 0,
+          "modus": "fragen",
+          "prozent": 95,
+          "titel": "Kontoauszug lesen (KI)"
+        }
+      ],
+      "anbindung": {
+        "adresse": "http://192.168.178.20:11434/v1",
+        "aktiv": true,
+        "art_text": "Lokales Modell (auf diesem PC oder im eigenen Netz)",
+        "bereit": true,
+        "budget_cent": "800",
+        "budget_text": "8,00 €",
+        "kostenlos": false,
+        "lokal": true,
+        "modell": "deepseek-r1:14b",
+        "preis_ausgabe": "200",
+        "preis_eingabe": "50",
+        "schluessel_eingetragen": false,
+        "ton": "gut",
+        "zeitlimit_sekunden": "300",
+        "zustand": "bereit"
+      },
+      "budget_erreicht": false,
+      "hinweis": "Die KI ist bereit. Vor jedem Senden wird auf diesem PC geschwärzt.",
+      "kosten": {
+        "betrag": {
+          "cent": 214,
+          "negativ": false,
+          "text": "2,14 €"
+        },
+        "rechenweg": [
+          {
+            "betrag": {
+              "cent": 85,
+              "negativ": false,
+              "text": "0,85 €"
+            },
+            "text": "Dokumentart erkennen · 6 Aufträge"
+          },
+          {
+            "betrag": {
+              "cent": 129,
+              "negativ": false,
+              "text": "1,29 €"
+            },
+            "text": "Kategorie vergeben · 5 Aufträge"
+          }
+        ],
+        "schluessel": "ki_kosten_monat",
+        "titel": "KI-Kosten November",
+        "untertitel": "von 8,00 € Monatsbudget"
+      },
+      "nach_einlesen": {
+        "letzter": null,
+        "modus": "fragen",
+        "status": "nur fragen (Anbieter mit Kosten)",
+        "text": "Nach dem Einlesen fragt eine Aufgabe in „Zu erledigen“, ob die KI die neuen Buchungen einordnen soll – mit geschätzten Kosten.",
+        "wahl": [
+          {
+            "gewaehlt": true,
+            "kennung": "standard",
+            "text": "Bei einem kostenlosen (lokalen) Modell automatisch, bei einem Anbieter mit Kosten erst fragen.",
+            "titel": "Passend zum Anbieter"
+          },
+          {
+            "gewaehlt": false,
+            "kennung": "automatisch",
+            "text": "Nach jedem Einlesen ordnet die KI die neuen Buchungen gleich ein. Sie korrigieren nur, was nicht passt.",
+            "titel": "Automatisch"
+          },
+          {
+            "gewaehlt": false,
+            "kennung": "fragen",
+            "text": "Nach dem Einlesen fragt eine Aufgabe in „Zu erledigen“, ob die KI starten soll – mit geschätzten Kosten.",
+            "titel": "Nur fragen"
+          },
+          {
+            "gewaehlt": false,
+            "kennung": "aus",
+            "text": "Nach dem Einlesen ordnen nur Regeln und Händlerwissen zu. „Kategorien vergeben“ geht weiter von Hand.",
+            "titel": "Aus"
+          }
+        ],
+        "wartend": 0
+      },
+      "neue_kategorien": [],
+      "nur_lesen": false,
+      "ohne_kategorie": 1,
+      "ohne_kategorie_text": "1 Buchung ohne Kategorie.",
+      "protokoll": [
+        {
+          "aktion": "Kategorie vergeben",
+          "ergebnis": "17 Buchungen: 14 automatisch, 3 als Vorschlag.",
+          "groesse": "7.760 Zeichen",
+          "id": 17,
+          "kosten": "13,68 ct",
+          "status": "Erledigt",
+          "tag": "29.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Dokumentart erkennen",
+          "ergebnis": "Nicht gesendet: Das Schwärzen ist nicht sicher gelungen. Das Dokument kommt als Rückfrage.",
+          "groesse": "–",
+          "id": 16,
+          "kosten": "keine",
+          "status": "Nicht gesendet",
+          "tag": "28.11.2026",
+          "ton": "info"
+        },
+        {
+          "aktion": "Dokumentart erkennen",
+          "ergebnis": "Der KI-Anbieter hat nicht innerhalb von 60 Sekunden geantwortet.",
+          "groesse": "2.240 Zeichen",
+          "id": 15,
+          "kosten": "keine",
+          "status": "Fehler",
+          "tag": "27.11.2026",
+          "ton": "achtung"
+        },
+        {
+          "aktion": "Dokumentart erkennen",
+          "ergebnis": "Sicherheit 78 % – als Rückfrage.",
+          "groesse": "4.146 Zeichen",
+          "id": 14,
+          "kosten": "17,10 ct",
+          "status": "Erledigt",
+          "tag": "26.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Dokumentart erkennen",
+          "ergebnis": "Sicherheit 91 % – automatisch eingeordnet.",
+          "groesse": "2.776 Zeichen",
+          "id": 13,
+          "kosten": "14,36 ct",
+          "status": "Erledigt",
+          "tag": "21.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Dokumentart erkennen",
+          "ergebnis": "Sicherheit 62 % – als Rückfrage. Der genannte Betrag steht nicht im Text.",
+          "groesse": "1.366 Zeichen",
+          "id": 12,
+          "kosten": "11,54 ct",
+          "status": "Erledigt",
+          "tag": "18.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Dokumentart erkennen",
+          "ergebnis": "Sicherheit 95 % – automatisch eingeordnet.",
+          "groesse": "3.216 Zeichen",
+          "id": 11,
+          "kosten": "15,24 ct",
+          "status": "Erledigt",
+          "tag": "12.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Dokumentart erkennen",
+          "ergebnis": "Sicherheit 93 % – automatisch eingeordnet.",
+          "groesse": "2.406 Zeichen",
+          "id": 10,
+          "kosten": "13,62 ct",
+          "status": "Erledigt",
+          "tag": "09.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Dokumentart erkennen",
+          "ergebnis": "Sicherheit 96 % – automatisch eingeordnet.",
+          "groesse": "1.936 Zeichen",
+          "id": 9,
+          "kosten": "12,68 ct",
+          "status": "Erledigt",
+          "tag": "04.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Kategorie vergeben",
+          "ergebnis": "39 Buchungen: 35 automatisch, 4 als Vorschlag.",
+          "groesse": "11.543 Zeichen",
+          "id": 8,
+          "kosten": "27,09 ct",
+          "status": "Erledigt",
+          "tag": "24.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Kategorie vergeben",
+          "ergebnis": "46 Buchungen: 43 automatisch, 3 als Vorschlag.",
+          "groesse": "12.502 Zeichen",
+          "id": 7,
+          "kosten": "29,26 ct",
+          "status": "Erledigt",
+          "tag": "17.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Kategorie vergeben",
+          "ergebnis": "41 Buchungen: 38 automatisch, 3 als Vorschlag.",
+          "groesse": "11.817 Zeichen",
+          "id": 6,
+          "kosten": "27,71 ct",
+          "status": "Erledigt",
+          "tag": "10.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Kategorie vergeben",
+          "ergebnis": "52 Buchungen: 47 automatisch, 5 als Vorschlag.",
+          "groesse": "13.324 Zeichen",
+          "id": 5,
+          "kosten": "31,12 ct",
+          "status": "Erledigt",
+          "tag": "03.11.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Kategorie vergeben",
+          "ergebnis": "38 Buchungen: 34 automatisch, 4 als Vorschlag.",
+          "groesse": "10.730 Zeichen",
+          "id": 4,
+          "kosten": "14,80 ct",
+          "status": "Erledigt",
+          "tag": "27.10.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Kategorie vergeben",
+          "ergebnis": "38 Buchungen: 34 automatisch, 4 als Vorschlag.",
+          "groesse": "10.730 Zeichen",
+          "id": 3,
+          "kosten": "14,80 ct",
+          "status": "Erledigt",
+          "tag": "20.10.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Kategorie vergeben",
+          "ergebnis": "38 Buchungen: 34 automatisch, 4 als Vorschlag.",
+          "groesse": "10.730 Zeichen",
+          "id": 2,
+          "kosten": "14,80 ct",
+          "status": "Erledigt",
+          "tag": "13.10.2026",
+          "ton": "gut"
+        },
+        {
+          "aktion": "Kategorie vergeben",
+          "ergebnis": "38 Buchungen: 34 automatisch, 4 als Vorschlag.",
+          "groesse": "10.730 Zeichen",
+          "id": 1,
+          "kosten": "14,80 ct",
+          "status": "Erledigt",
+          "tag": "06.10.2026",
+          "ton": "gut"
+        }
+      ],
+      "protokoll_hinweis": "Die letzten 100 Aufträge. Hier stehen nie Belegtexte, Namen oder Schlüssel – nur Aktion, Größe, Kosten und Ergebnis.",
+      "rueckfragen": 0,
+      "rueckfragen_text": "Keine offenen Rückfragen der KI.",
+      "schritte": {
+        "hinweis": "Was KI, Regeln und Automatik in den letzten 90 Tagen von selbst getan haben. Zurückgenommenes geschieht nicht noch einmal von selbst und zählt bei der KI als „korrigiert“.",
+        "offen": 29,
+        "tage": "90",
+        "zeilen": [
+          {
+            "grund": "",
+            "knopf": "Verknüpfung lösen",
+            "korrektur": null,
+            "schluessel": "automatik:zahlung_verknuepfen:kauf:4",
+            "tag": "30.11.2026",
+            "ton": "gut",
+            "was": "Zahlung mit „Kopfhörer Funk“ verknüpft",
+            "wer": "Automatik",
+            "zustand": "automatisch"
+          },
+          {
+            "grund": "",
+            "knopf": "Verknüpfung lösen",
+            "korrektur": null,
+            "schluessel": "automatik:zahlung_verknuepfen:kauf:5",
+            "tag": "30.11.2026",
+            "ton": "gut",
+            "was": "Zahlung mit „Wasserkocher“ verknüpft",
+            "wer": "Automatik",
+            "zustand": "automatisch"
+          },
+          {
+            "grund": "",
+            "knopf": "Zuordnung lösen",
+            "korrektur": null,
+            "schluessel": "ki:garantieschein:dokument:2",
+            "tag": "29.11.2026",
+            "ton": "gut",
+            "was": "Garantieschein Wasserkocher.pdf als Garantieschein an „Wasserkocher“ gehängt",
+            "wer": "KI",
+            "zustand": "automatisch · 92 %"
+          },
+          {
+            "grund": "Eine Art lässt sich nicht weglassen – aber korrigieren. Dann laufen die abhängigen Schritte neu.",
+            "knopf": "",
+            "korrektur": {
+              "arten": [
+                {
+                  "gewaehlt": false,
+                  "kennung": "kontoauszug",
+                  "text": "",
+                  "titel": "Kontoauszug"
+                },
+                {
+                  "gewaehlt": false,
+                  "kennung": "kassenbon",
+                  "text": "",
+                  "titel": "Kassenbon"
+                },
+                {
+                  "gewaehlt": false,
+                  "kennung": "rechnung",
+                  "text": "",
+                  "titel": "Rechnung"
+                },
+                {
+                  "gewaehlt": true,
+                  "kennung": "garantieschein",
+                  "text": "",
+                  "titel": "Garantieschein"
+                },
+                {
+                  "gewaehlt": false,
+                  "kennung": "vertrag",
+                  "text": "",
+                  "titel": "Vertrag oder Versicherung"
+                },
+                {
+                  "gewaehlt": false,
+                  "kennung": "steuer",
+                  "text": "",
+                  "titel": "Steuerbeleg oder Bescheinigung"
+                },
+                {
+                  "gewaehlt": false,
+                  "kennung": "nebenkosten",
+                  "text": "",
+                  "titel": "Nebenkostenabrechnung"
+                },
+                {
+                  "gewaehlt": false,
+                  "kennung": "zaehler",
+                  "text": "",
+                  "titel": "Foto eines Zählerstands"
+                },
+                {
+                  "gewaehlt": false,
+                  "kennung": "sonstiges",
+                  "text": "",
+                  "titel": "Sonstiges"
+                }
+              ],
+              "betrag": null,
+              "betriebe": [],
+              "datum": null,
+              "hinweis": "Nach dem Speichern legt das Programm das Dokument neu ab: Was aus der alten Art von selbst entstand, wird entfernt, die Schritte der neuen Art laufen neu."
+            },
+            "schluessel": "ki:dokumentart:dokument:2",
+            "tag": "29.11.2026",
+            "ton": "gut",
+            "was": "Dokumentart „Garantieschein“ · Garantieschein Wasserkocher.pdf",
+            "wer": "KI",
+            "zustand": "automatisch · 94 %"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:74",
+            "tag": "29.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Mobilität › Tanken“ · Tankstelle Nord · −62,40 € vom 29.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Tankstelle Nord“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:59",
+            "tag": "28.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Lebensmittel › Supermarkt“ · REWE Markt · −54,12 € vom 28.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „REWE“"
+          },
+          {
+            "grund": "",
+            "knopf": "",
+            "korrektur": null,
+            "schluessel": "ki:kategorie:umsatz:57",
+            "tag": "27.11.2026",
+            "ton": "neutral",
+            "was": "Kategorie „Freizeit › Restaurant“ der Buchung vom 26.11.2026 zurückgenommen – jetzt ohne Kategorie.",
+            "wer": "KI",
+            "zustand": "zurückgenommen"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:68",
+            "tag": "25.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Abos › Telefon“ · Mobilfunk Anbieter · −44,99 € vom 25.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Mobilfunk Anbieter“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:56",
+            "tag": "24.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Wohnen › Reparatur“ · Elektro Brandt GmbH · −480,00 € vom 24.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Elektro Brandt“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:67",
+            "tag": "23.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Mobilität › Tanken“ · Tankstelle Nord · −74,91 € vom 23.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Tankstelle Nord“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:54",
+            "tag": "21.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Energie › Strom“ · Stadtwerke · −96,00 € vom 21.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Strom“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:53",
+            "tag": "18.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Lebensmittel › Supermarkt“ · REWE Markt · −261,40 € vom 18.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „REWE“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:52",
+            "tag": "13.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Haushalt › Drogerie“ · Drogerie Beispiel · −127,00 € vom 13.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Drogerie Beispiel“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:71",
+            "tag": "12.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Haushalt › Drogerie“ · Drogerie Beispiel · −80,55 € vom 12.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Drogerie Beispiel“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:51",
+            "tag": "11.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Lebensmittel › Supermarkt“ · REWE Markt · −213,10 € vom 11.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „REWE“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:64",
+            "tag": "09.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Mobilität › Tanken“ · Tankstelle Nord · −81,30 € vom 09.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Tankstelle Nord“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:48",
+            "tag": "04.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Lebensmittel › Supermarkt“ · REWE Markt · −248,55 € vom 04.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „REWE“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:63",
+            "tag": "02.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Kinder › Kita und Schule“ · Kita Sonnenschein · −470,20 € vom 02.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Kita Sonnenschein“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:46",
+            "tag": "01.11.2026",
+            "ton": "gut",
+            "was": "Kategorie „Wohnen › Miete“ · Hausverwaltung Beispiel · −1.240,00 € vom 01.11.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Miete“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:23",
+            "tag": "26.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Mobilität › Tanken“ · Tankstelle Nord · −76,00 € vom 26.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Tankstelle Nord“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:22",
+            "tag": "25.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Abos › Telefon“ · Mobilfunk Anbieter · −39,99 € vom 25.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Mobilfunk Anbieter“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:14",
+            "tag": "25.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Lebensmittel › Supermarkt“ · REWE Markt · −246,12 € vom 25.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „REWE“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:12",
+            "tag": "21.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Energie › Strom“ · Stadtwerke · −96,00 € vom 21.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Strom“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:11",
+            "tag": "18.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Lebensmittel › Supermarkt“ · REWE Markt · −312,77 € vom 18.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „REWE“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:10",
+            "tag": "14.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Haushalt › Drogerie“ · Drogerie Beispiel · −91,30 € vom 14.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Drogerie Beispiel“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:20",
+            "tag": "12.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Mobilität › Tanken“ · Tankstelle Nord · −84,96 € vom 12.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Tankstelle Nord“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:9",
+            "tag": "11.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Lebensmittel › Supermarkt“ · REWE Markt · −281,45 € vom 11.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „REWE“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:27",
+            "tag": "08.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Haushalt › Drogerie“ · Drogerie Beispiel · −69,30 € vom 08.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Drogerie Beispiel“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:5",
+            "tag": "04.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Lebensmittel › Supermarkt“ · REWE Markt · −234,88 € vom 04.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „REWE“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:19",
+            "tag": "02.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Kinder › Kita und Schule“ · Kita Sonnenschein · −470,20 € vom 02.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Kita Sonnenschein“"
+          },
+          {
+            "grund": "",
+            "knopf": "Zurücknehmen",
+            "korrektur": null,
+            "schluessel": "regel:kategorie:umsatz:3",
+            "tag": "01.10.2026",
+            "ton": "gut",
+            "was": "Kategorie „Wohnen › Miete“ · Hausverwaltung Beispiel · −1.240,00 € vom 01.10.2026",
+            "wer": "Regel",
+            "zustand": "Regel „Miete“"
+          }
+        ]
+      },
+      "schwaerzen": {
+        "anschrift": "",
+        "begriffe": "",
+        "beispieltext": "Möbelhaus Beispiel GmbH · Rechnung Nr. 2026-1187\nAn: Tom\nSofa „Lund“, 3-Sitzer · 899,00 €\nWir buchen den Betrag von Ihrem Konto DE00 2505 0180 0000 1111 01 ab.",
+        "fallbacks": [
+          {
+            "gewaehlt": true,
+            "kennung": "abbrechen",
+            "text": "das Dokument kommt als Rückfrage, wir bearbeiten es selbst",
+            "titel": "Anhalten"
+          },
+          {
+            "gewaehlt": false,
+            "kennung": "ungeschwaerzt",
+            "text": "so weit geschwärzt wie möglich; wird im Protokoll vermerkt",
+            "titel": "Trotzdem an die KI senden"
+          },
+          {
+            "gewaehlt": false,
+            "kennung": "nicht_verarbeiten",
+            "text": "nur mit Original ablegen",
+            "titel": "Nicht verarbeiten"
+          }
+        ],
+        "gruppen": [
+          {
+            "anzahl": 2,
+            "titel": "Namen im Haushalt"
+          },
+          {
+            "anzahl": 4,
+            "titel": "eigene IBANs"
+          },
+          {
+            "anzahl": 0,
+            "titel": "Anschrift"
+          },
+          {
+            "anzahl": 0,
+            "titel": "weitere Begriffe"
+          }
+        ],
+        "probe": {
+          "ersetzt": [
+            {
+              "anzahl": 1,
+              "platzhalter": "[Person 1]"
+            },
+            {
+              "anzahl": 1,
+              "platzhalter": "[IBAN 1]"
+            }
+          ],
+          "gesendet": "Möbelhaus Beispiel GmbH · Rechnung Nr. 2026-1187\nAn: [Person 1]\nSofa „Lund“, 3-Sitzer · 899,00 €\nWir buchen den Betrag von Ihrem Konto [IBAN 1] ab.",
+          "original": "Möbelhaus Beispiel GmbH · Rechnung Nr. 2026-1187\nAn: Tom\nSofa „Lund“, 3-Sitzer · 899,00 €\nWir buchen den Betrag von Ihrem Konto DE00 2505 0180 0000 1111 01 ab.",
+          "sicher": true,
+          "text": "2 Stellen wurden durch Platzhalter ersetzt. Die Nachprüfung findet nichts mehr."
+        }
+      },
+      "statistik_hinweis": "Zahlen der letzten 90 Tage. Die Sicherheit prüft das Programm selbst gegen harte Fakten (Betrag und Datum stehen wirklich im Text) – sie ist nicht nur die Selbsteinschätzung der KI. Viele Korrekturen bei einer Aktion? Dann die Schwelle erhöhen.",
+      "texterkennung": {
+        "text": "Scans und Fotos werden auf diesem PC mit der Texterkennung von Windows gelesen (Deutsch).",
+        "verfuegbar": true
+      },
+      "vorbereiten": {
+        "anzahl": 1,
+        "moeglich": true,
+        "text": "Offen: 1 Nebenkostenabrechnung mit unbekannten Posten. Die KI macht daraus Vorschläge; was sicher genug ist, läuft nach den Schwellen von selbst."
+      },
+      "voreinstellungen": [
+        {
+          "gewaehlt": false,
+          "kennung": "vorsichtig",
+          "text": "Automatisch erst ab 97 %; Kategorien ab 75 %; Steuerliches immer fragen.",
+          "titel": "vorsichtig"
+        },
+        {
+          "gewaehlt": true,
+          "kennung": "ausgewogen",
+          "text": "Automatisch ab 90 %; Kategorien ab 50 %; Steuerliches ab 95 %.",
+          "titel": "ausgewogen"
+        },
+        {
+          "gewaehlt": false,
+          "kennung": "mutig",
+          "text": "Automatisch ab 80 %; Kategorien ab 50 %; Steuerliches ab 90 %.",
+          "titel": "mutig"
+        }
+      ],
+      "zeitraum": {
+        "an_ki": 1,
+        "auftraege": 1,
+        "gegenparteien": 1,
+        "haendler": 0,
+        "kosten": "höchstens 0,10 ct",
+        "moeglich": true,
+        "ohne": 0,
+        "text": "1 Buchung mit unbestätigtem Vorschlag. 1 Buchung von 1 Gegenpartei geht in 1 Auftrag an die KI (je höchstens 3 Gegenparteien). Geschätzte Kosten: höchstens 0,10 ct. 1 Buchung bleibt außen vor, weil die Zuordnung der KI zurückgenommen wurde. Danach gilt Ihre Schwelle für „Kategorie vergeben“ (automatisch ab 50 %): Was sicher genug ist, wird zugeordnet; bei Unklarem fragt die KI nach.",
+        "vorschlaege": 1
+      }
+    }
+  },
   "szenario_vorschlaege": {
     "ki_ansicht": {
       "aktionen": [
@@ -164276,6 +166872,39 @@
         "schluessel": "ki_kosten_monat",
         "titel": "KI-Kosten November",
         "untertitel": "von 8,00 € Monatsbudget"
+      },
+      "nach_einlesen": {
+        "letzter": null,
+        "modus": "automatisch",
+        "status": "automatisch (kostenloses Modell)",
+        "text": "Nach jedem Einlesen ordnet die KI die neuen Buchungen ohne Kategorie im Hintergrund ein, ordnet Vertragsvorschläge ein und ergänzt weitere Vorschläge. Unten rechts sehen Sie, woran sie arbeitet; am Ende kommt eine Meldung mit den Zuordnungen der KI.",
+        "wahl": [
+          {
+            "gewaehlt": true,
+            "kennung": "standard",
+            "text": "Bei einem kostenlosen (lokalen) Modell automatisch, bei einem Anbieter mit Kosten erst fragen.",
+            "titel": "Passend zum Anbieter"
+          },
+          {
+            "gewaehlt": false,
+            "kennung": "automatisch",
+            "text": "Nach jedem Einlesen ordnet die KI die neuen Buchungen gleich ein. Sie korrigieren nur, was nicht passt.",
+            "titel": "Automatisch"
+          },
+          {
+            "gewaehlt": false,
+            "kennung": "fragen",
+            "text": "Nach dem Einlesen fragt eine Aufgabe in „Zu erledigen“, ob die KI starten soll – mit geschätzten Kosten.",
+            "titel": "Nur fragen"
+          },
+          {
+            "gewaehlt": false,
+            "kennung": "aus",
+            "text": "Nach dem Einlesen ordnen nur Regeln und Händlerwissen zu. „Kategorien vergeben“ geht weiter von Hand.",
+            "titel": "Aus"
+          }
+        ],
+        "wartend": 0
       },
       "neue_kategorien": [],
       "nur_lesen": false,
@@ -164985,6 +167614,7 @@
         }
       ],
       "zeitraum": {
+        "an_ki": 15,
         "auftraege": 1,
         "gegenparteien": 4,
         "haendler": 0,

@@ -3,11 +3,14 @@
 // 34 s“), einen Balken und „Abbrechen“. Am Ende eine Meldung mit dem Ergebnis aus dem Kern; hat die
 // KI Rückfragen, öffnet sich der Dialog dazu. Alle Texte und die Balkenbreite kommen fertig aus dem
 // Kern (im Programm als Ereignis `ki-arbeit`, in der Vorschau als `hhb-ki-arbeit`).
+// Schritt 8 · E: Auch der Lauf nach dem Einlesen erscheint hier; seine Meldung trägt einen Sprung
+// zu den Zuordnungen der KI.
 // Hier liegt auch der Dialog „Rückfragen der KI“ – einmal im Programmrahmen, von überall zu öffnen.
 import { useCallback, useEffect, useState } from 'react';
 import { aufrufen, fehlertext, imProgramm } from '../api';
 import { datenGeaendert } from '../ansicht';
 import { Rueckfragen, RUECKFRAGEN_EREIGNIS } from '../ki/Rueckfragen';
+import { zuordnungenAnsehen } from '../ki/zuordnungenAnsehen';
 import '../ki/kistatus.css';
 import type { KiArbeitAnzeige, KiArbeitEnde, KiArbeitMeldung } from '../vertrag/ki';
 import { melden } from './Meldungen';
@@ -51,7 +54,13 @@ export function KiStatus() {
     window.dispatchEvent(new CustomEvent<KiArbeitEnde>(KI_ERGEBNIS_EREIGNIS, { detail: ende }));
     // Die Meldung trägt den ganzen Satz (auch, warum etwas offen bleibt); hat die KI Rückfragen,
     // öffnet sich gleich der Dialog dazu.
-    melden(ende.text, ende.ton === 'achtung' ? 'hinweis' : 'gut');
+    // Schritt 8 · E: Mit Sprung „12 Zuordnungen der KI ansehen →“ (Geld › Buchungen, Herkunft „von der KI“).
+    const sprung = m.sprung ?? null;
+    melden(
+      ende.text,
+      ende.ton === 'achtung' ? 'hinweis' : 'gut',
+      sprung ? { text: `${sprung.text} →`, tun: () => zuordnungenAnsehen(sprung) } : undefined,
+    );
     if (ende.rueckfragen > 0) setRueckfragenOffen(true);
   }, []);
 
@@ -91,6 +100,22 @@ export function KiStatus() {
     return () => window.removeEventListener(RUECKFRAGEN_EREIGNIS, oeffnen);
   }, []);
 
+  // Schritt 8 · E: Ein Lauf nach dem Einlesen beginnt, während unten rechts noch „Im Eingang“ steht –
+  // dann sitzt die Statusanzeige darüber statt darauf (nachgemessen, solange sie zu sehen ist).
+  const [ueber, setUeber] = useState<number | null>(null);
+  useEffect(() => {
+    if (!anzeige) return;
+    const messen = () => {
+      const panel = document.querySelector<HTMLElement>('[data-eingangsmeldung]');
+      const r = panel?.getBoundingClientRect();
+      const neu = r && r.height > 0 ? Math.round(window.innerHeight - r.top + 8) : null;
+      setUeber((alt) => (alt === neu ? alt : neu));
+    };
+    messen();
+    const uhr = window.setInterval(messen, 400);
+    return () => window.clearInterval(uhr);
+  }, [anzeige]);
+
   const abbrechen = () => {
     aufrufen('ki_arbeit_abbrechen').catch((grund: unknown) => setFehler(fehlertext(grund)));
   };
@@ -105,6 +130,7 @@ export function KiStatus() {
           aria-label={`${anzeige.titel}: läuft`}
           data-ki-status
           data-wartet={anzeige.wartet_auf_ki ? 'ja' : 'nein'}
+          style={ueber === null ? undefined : { bottom: `${ueber}px` }}
         >
           <div className="ki-status__kopf">
             <span className="ki-status__kreisel" aria-hidden="true" />

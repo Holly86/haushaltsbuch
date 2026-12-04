@@ -768,6 +768,20 @@ pub const DEFINITIONEN: &[Definition] = &[
         geheim: false,
         art: Art::JaNein,
     },
+    // ── Schritt 8 · E: KI nach dem Einlesen ──
+    Definition {
+        schluessel: "ki.nach_einlesen",
+        titel: "KI nach dem Einlesen",
+        hinweis: "Was nach jedem Einlesen (Kontoauszug, Export, Ordner) mit den neuen Buchungen geschieht: automatisch einordnen, erst fragen oder nichts (dann ordnen nur Regeln und Händlerwissen zu). „Passend zum Anbieter“: automatisch bei einem kostenlosen Modell, sonst erst fragen.",
+        standard: "standard",
+        geheim: false,
+        art: Art::Wahl(&[
+            ("standard", "passend zum Anbieter"),
+            ("automatisch", "automatisch"),
+            ("fragen", "nur fragen"),
+            ("aus", "aus"),
+        ]),
+    },
 ];
 
 pub fn definition(schluessel: &str) -> Ergebnis<&'static Definition> {

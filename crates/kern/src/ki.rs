@@ -18,6 +18,7 @@ pub mod dokumentart;
 pub mod erklaeren;
 pub mod kategorisieren;
 pub mod kontoauszug;
+pub mod nach_einlesen; // Schritt 8 · E: die KI arbeitet nach dem Einlesen selbstständig
 pub mod nebenkosten;
 pub mod protokoll;
 pub mod rueckfragen; // Schritt 7 · K: Rückfragen der KI zu Gegenparteien
@@ -91,6 +92,7 @@ pub fn aufgabe_beantwortet(
 ) -> Ergebnis<()> {
     belege::aufgabe_beantwortet(h, aufgabe, antwort)?;
     kontoauszug::aufgabe_beantwortet(h, aufgabe, antwort)?;
+    nach_einlesen::aufgabe_beantwortet(h, aufgabe, antwort)?;
     betrieb::aufgabe_beantwortet(h, aufgabe, antwort)
 }
 
@@ -430,6 +432,8 @@ fn einstellung_schreiben(h: &Haushalt, schluessel: &str, wert: &str) -> Ergebnis
         // Schritt 7 · K
         "ki.stapel_gruppen" => ganze_zahl(wert, 1, 200, "Gegenparteien je Auftrag")?,
         "ki.neue_kategorien" if wert == "ja" || wert == "nein" => wert.to_string(),
+        // Schritt 8 · E
+        nach_einlesen::EINSTELLUNG => nach_einlesen::wert_pruefen(wert)?,
         // Voreinstellung für den Anbieter: setzt mehrere Einstellungen auf einmal.
         "ki.vorlage" => return vorlage_anwenden(h, wert),
         "ki.schritte_tage" => ganze_zahl(wert, 1, 3650, "Tage im Protokoll")?,
@@ -714,6 +718,8 @@ pub struct KiAnsicht {
     pub rueckfragen_text: String,
     /// Schritt 7: Von der KI angelegte Kategorien (zurücknehmbar).
     pub neue_kategorien: Vec<kategorisieren::NeueKategorie>,
+    /// Schritt 8 · E: Was nach dem Einlesen geschieht und der letzte Lauf.
+    pub nach_einlesen: nach_einlesen::NachEinlesenAnsicht,
 }
 
 fn tausender(n: i64) -> String {
@@ -963,6 +969,7 @@ pub fn ansicht(h: &Haushalt, heute: Tag) -> Ergebnis<KiAnsicht> {
             n => format!("Die KI hat {n} Rückfragen."),
         },
         neue_kategorien: kategorisieren::neue_kategorien(h)?,
+        nach_einlesen: nach_einlesen::ansicht(h)?,
     })
 }
 

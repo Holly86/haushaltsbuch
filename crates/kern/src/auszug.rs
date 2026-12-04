@@ -746,6 +746,8 @@ pub fn buchen(
         }
     }
     crate::buchungen::nach_dem_buchen(h, &neue_ids)?;
+    // Schritt 8 · E: Die neuen Buchungen für die KI vormerken (der Lauf startet nach dem Einlesen).
+    crate::ki::nach_einlesen::vormerken(h, &neue_ids)?;
 
     let mut nachweis_bis = None;
     if belegt && let Some(ende) = auszug.endsaldo {

@@ -4,6 +4,7 @@
 // nachgespielt; Beträge rechnet die Vorschau nicht (das kann nur der Kern).
 
 import type {
+  AufgabeAnzeige,
   AufgabenBefehle,
   BankzeichenAnsicht,
   KontenVerwaltung,
@@ -13,6 +14,7 @@ import type {
   ZuErledigenAnsicht,
 } from '../vertrag/aufgaben';
 import { fehler, vorschauOffen, type TeilAntworten } from '../vorschau';
+import { nachEinlesenStarten } from './ki';
 
 interface Speicher {
   aufgaben: ZuErledigenAnsicht;
@@ -39,6 +41,17 @@ async function holen(aendern = false): Promise<Speicher> {
     };
   }
   return speicher;
+}
+
+/**
+ * Schritt 8 · E: eine Aufgabe nachgespielt hinzufügen („Die KI kann … einordnen – starten?“ nach dem
+ * Einlesen). Wie im Kern hinten angestellt (nicht wichtig, ohne Frist); eine gleichartige ersetzt sie.
+ */
+export async function aufgabeHinzufuegen(a: AufgabeAnzeige): Promise<void> {
+  const s = await holen();
+  const neu = { ...a, id: 90_000 + s.aufgaben.aufgaben.length };
+  s.aufgaben.aufgaben = [...s.aufgaben.aufgaben.filter((x) => x.art !== a.art), neu];
+  zaehlen(s.aufgaben);
 }
 
 /** Spielt die Kopfzeile nach, die der Kern nach einer Antwort liefern würde. */
@@ -128,6 +141,8 @@ export const antworten: TeilAntworten<AufgabenBefehle> = {
       throw fehler('ungueltig', 'Diese Antwort passt nicht zur Frage.');
     }
     s.aufgaben.aufgaben = s.aufgaben.aufgaben.filter((a) => a.id !== id);
+    // Schritt 8 · E: „Jetzt einordnen“ startet den (aufgezeichneten) Lauf nach dem Einlesen.
+    if (aufgabe.art === 'ki.nach_einlesen' && antwort === 'starten') void nachEinlesenStarten();
     return zaehlen(s.aufgaben);
   },
 

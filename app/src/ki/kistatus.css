@@ -199,3 +199,30 @@
 .ki-neu__pfad {
   flex: 1 1 200px;
 }
+
+/* Schritt 8 · E: Abschnitt „Nach dem Einlesen“ (System › KI und Automatik). */
+.ki-nach-einlesen {
+  display: grid;
+  gap: 10px;
+}
+
+.ki-nach-einlesen p {
+  margin: 0;
+}
+
+.ki-nach-einlesen__wartend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ki-nach-einlesen__letzter {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.ki-nach-einlesen__letzter p {
+  margin: 0;
+}

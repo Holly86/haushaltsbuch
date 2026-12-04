@@ -398,6 +398,21 @@
   border-left-color: #6b8afd;
 }
 
+/* Schritt 8 · E: Langer Knopftext („12 Zuordnungen der KI ansehen →“): Knopf unter dem Text. */
+.meldung--lang {
+  flex-wrap: wrap;
+}
+
+.meldung--lang .meldung__text {
+  flex: 1 1 calc(100% - 70px);
+}
+
+.meldung--lang .meldung__aktionen {
+  order: 3;
+  margin-left: 30px;
+  flex-direction: row;
+}
+
 .meldung--fehler {
   border-left-color: var(--rot);
 }

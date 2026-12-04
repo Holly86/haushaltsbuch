@@ -37,10 +37,13 @@ pub async fn eingang_pfade_aufnehmen(app: AppHandle, pfade: Vec<String>) -> Antw
 }
 
 async fn aufnehmen(app: &AppHandle, pfade: Vec<PathBuf>) -> Result<Vec<Meldung>, Fehler> {
-    arbeit::mit_ki(app, "Dokumente einlesen", move |h, _| {
+    let meldungen = arbeit::mit_ki(app, "Dokumente einlesen", move |h, _| {
         eingang::aufnehmen_von_pfaden(h, &pfade)
     })
-    .await
+    .await?;
+    // Schritt 8 · E: Neue Buchungen? Dann ordnet die KI sie jetzt im Hintergrund ein (oder fragt).
+    arbeit::nach_dem_einlesen(app);
+    Ok(meldungen)
 }
 
 /// Öffnet den Dateidialog von Windows (mehrere Dateien möglich). `None` = abgebrochen.
@@ -72,18 +75,23 @@ pub async fn eingang_dateien_waehlen(
 /// Beantwortet eine Rückfrage mit einer Ein-Klick-Antwort; die übrigen Schritte laufen im Kern.
 #[tauri::command]
 pub async fn eingang_antworten(app: AppHandle, aufgabe_id: i64, antwort: String) -> Antwort<()> {
-    Ok(arbeit::mit_ki(&app, "Antwort übernehmen", move |h, _| {
+    arbeit::mit_ki(&app, "Antwort übernehmen", move |h, _| {
         aufgaben::beantworten(h, aufgabe_id, Some(&antwort), Quelle::Hand)
     })
-    .await?)
+    .await?;
+    // Schritt 8 · E: Eine Antwort kann einen Auszug buchen (z. B. das Konto gewählt).
+    arbeit::nach_dem_einlesen(&app);
+    Ok(())
 }
 
 #[tauri::command]
 pub async fn eingang_erneut_versuchen(app: AppHandle, dokument_id: i64) -> Antwort<Meldung> {
-    Ok(arbeit::mit_ki(&app, "Dokument erneut lesen", move |h, _| {
+    let meldung = arbeit::mit_ki(&app, "Dokument erneut lesen", move |h, _| {
         Ok(eingang::erneut_versuchen(h, dokument_id)?.into())
     })
-    .await?)
+    .await?;
+    arbeit::nach_dem_einlesen(&app); // Schritt 8 · E
+    Ok(meldung)
 }
 
 /// Schreibt das Original in eine temporäre Datei und öffnet es mit dem Standardprogramm.
