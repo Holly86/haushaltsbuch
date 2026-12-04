@@ -1,11 +1,33 @@
 import { useCallback, useState } from 'react';
 import { useAnsicht } from '../ansicht';
 import type { Kennzahl } from '../vertrag';
+import type { TopfEingabe } from '../vertrag/plan';
+import { Abschnitt } from '../teile/Abschnitt';
 import { Hilfe } from '../teile/Hilfe';
 import { KennzahlKarte, RechenwegPanel } from './RechenwegPanel';
 import { TopfPanel } from './TopfPanel';
 
-type Panel = { art: 'topf'; id: number | null } | { art: 'weg'; kennzahl: Kennzahl } | null;
+type Panel =
+  | { art: 'topf'; id: number | null; vorlage?: TopfEingabe | null }
+  | { art: 'weg'; kennzahl: Kennzahl }
+  | null;
+
+/** Eine Zahl, die selbst den Rechenweg öffnet (Tabelle der Jahreszahlungen). */
+function Zahl({ kennzahl, onWeg }: { kennzahl: Kennzahl; onWeg: (k: Kennzahl) => void }) {
+  return (
+    <button
+      type="button"
+      className="prognose-spanne__knopf"
+      title="Wie gerechnet?"
+      aria-label={`${kennzahl.titel}: ${kennzahl.betrag.text} – Wie gerechnet?`}
+      onClick={() => onWeg(kennzahl)}
+    >
+      <span className="zahl" data-kennzahl={kennzahl.schluessel}>
+        {kennzahl.betrag.text}
+      </span>
+    </button>
+  );
+}
 
 /**
  * Plan › Rücklagen: Töpfe mit Ziel, Fälligkeit, reserviertem Betrag und dem, was je Einzahltermin noch fehlt.
@@ -33,6 +55,7 @@ export function Ruecklagen() {
     ) : null;
   }
   const zeigeWeg = (kennzahl: Kennzahl) => setPanel({ art: 'weg', kennzahl });
+  const jz = daten.jahreszahlungen;
 
   return (
     <>
@@ -140,12 +163,135 @@ export function Ruecklagen() {
           </table>
         )}
       </section>
+      {jz.zahlungen.length > 0 && (
+        <Abschnitt
+          titel="Jahres- und Quartalszahlungen"
+          merken="ruecklagen.jahreszahlungen"
+          offen
+          status={
+            jz.zahlungen.some((z) => z.zustand === 'achtung') ? (
+              <span className="pille pille--achtung">
+                {jz.zahlungen.filter((z) => z.zustand === 'achtung').length} mit Lücke
+              </span>
+            ) : (
+              <span className="pille pille--gut">im Plan</span>
+            )
+          }
+          rechts={
+            jz.monatlich && (
+              <span className="leise">
+                monatlich zurücklegen{' '}
+                <Zahl kennzahl={jz.monatlich} onWeg={zeigeWeg} />
+                {jz.luecke && jz.luecke.betrag.cent > 0 && (
+                  <>
+                    {' '}
+                    · Lücke <Zahl kennzahl={jz.luecke} onWeg={zeigeWeg} />
+                  </>
+                )}
+              </span>
+            )
+          }
+          aktionen={<Hilfe titel="Jahres- und Quartalszahlungen">{jz.hinweis}</Hilfe>}
+          merkmale={{ 'aria-label': 'Jahres- und Quartalszahlungen', 'data-jahreszahlungen': '' }}
+        >
+          <div className="schiebekasten">
+            <table className="vorschau-tabelle vorschau-tabelle--eng jahreszahlungen-tabelle">
+              <thead>
+                <tr>
+                  <th scope="col">Zahlung</th>
+                  <th scope="col">Nächste</th>
+                  <th scope="col" className="rechts">
+                    Betrag
+                  </th>
+                  <th scope="col" className="rechts">
+                    Monatlich
+                  </th>
+                  <th scope="col" className="rechts">
+                    Sollte jetzt da sein
+                  </th>
+                  <th scope="col" className="rechts">
+                    In der Rücklage
+                  </th>
+                  <th scope="col" className="rechts">
+                    Lücke
+                  </th>
+                  <th scope="col">Stand</th>
+                  <th scope="col">
+                    <span className="nur-vorlesen">Aktion</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {jz.zahlungen.map((z) => (
+                  <tr key={z.posten_id} data-jahreszahlung={z.posten_id}>
+                    <th scope="row">
+                      {z.name}
+                      <span className="topf-art">
+                        {z.rhythmus} · {z.konto}
+                        {z.herkunft && ` · ${z.herkunft}`}
+                      </span>
+                    </th>
+                    <td className="zahl leise">{z.naechste}</td>
+                    <td className="rechts zahl">{z.betrag.text}</td>
+                    <td className="rechts">
+                      <Zahl kennzahl={z.monatlich} onWeg={zeigeWeg} />
+                    </td>
+                    <td className="rechts">
+                      <Zahl kennzahl={z.soll} onWeg={zeigeWeg} />
+                    </td>
+                    <td className="rechts">{z.stand ? <Zahl kennzahl={z.stand} onWeg={zeigeWeg} /> : <span className="leise">keine</span>}</td>
+                    <td className="rechts">
+                      <Zahl kennzahl={z.luecke} onWeg={zeigeWeg} />
+                      {z.noetig && (
+                        <span className="topf-art">
+                          nötig ab jetzt <Zahl kennzahl={z.noetig} onWeg={zeigeWeg} /> im Monat
+                        </span>
+                      )}
+                    </td>
+                    <td>
+                      <span className={`pille pille--${z.zustand}`}>{z.zustand_text}</span>
+                    </td>
+                    <td>
+                      {z.vorlage ? (
+                        <button
+                          type="button"
+                          className="knopf knopf--klein"
+                          onClick={() => setPanel({ art: 'topf', id: null, vorlage: z.vorlage })}
+                        >
+                          Rücklage anlegen
+                        </button>
+                      ) : (
+                        z.topf_id !== null && (
+                          <button
+                            type="button"
+                            className="knopf knopf--klein"
+                            onClick={() => setPanel({ art: 'topf', id: z.topf_id })}
+                          >
+                            Rücklage →
+                          </button>
+                        )
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Abschnitt>
+      )}
+
       <p className="vorschau-fuss" style={{ borderTop: 0, padding: '0 2px' }}>
         {daten.hinweis}
       </p>
 
       {panel?.art === 'topf' && (
-        <TopfPanel key={panel.id ?? 'neu'} ansicht={daten} topfId={panel.id} onSchliessen={schliessen} />
+        <TopfPanel
+          key={panel.id ?? `neu-${panel.vorlage?.planposten_id ?? ''}`}
+          ansicht={daten}
+          topfId={panel.id}
+          vorlage={panel.vorlage}
+          onSchliessen={schliessen}
+        />
       )}
       {panel?.art === 'weg' && (
         <RechenwegPanel titel={panel.kennzahl.titel} kennzahlen={[panel.kennzahl]} onSchliessen={schliessen} />

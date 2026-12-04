@@ -268,3 +268,60 @@
   align-self: flex-start;
   margin-top: 4px;
 }
+
+/* ---------- Schritt 8 · P: „Was wäre, wenn …?“ als Frage ---------- */
+
+.szenario-frage {
+  margin-bottom: 16px;
+}
+
+.szenario-frage__form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.szenario-frage__titel {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.szenario-frage__zeile {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.szenario-frage__zeile .eingabe {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.szenario-frage__hinweis {
+  margin: 0;
+  font-size: 12px;
+}
+
+.szenario-frage__beispiele {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.szenario-frage__antwort {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid var(--rand-innen);
+}
+
+.szenario-frage__liste {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.szenario-vergleich {
+  max-width: 760px;
+}

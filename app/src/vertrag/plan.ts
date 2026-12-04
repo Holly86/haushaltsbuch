@@ -215,6 +215,44 @@ export interface VorschauBereich {
   tage: TagPunkt[];
   monate: MonatPunkt[];
   termine: TerminZeile[];
+  /** Schritt 8 · P: Prognose in 3, 6 und 12 Monaten mit Band. */
+  prognose: PrognoseBereich;
+}
+
+/** Ein Tag der Prognose: Linie (mit Sicherheit), Real und die Ränder des Bands. */
+export interface BandPunkt {
+  datum: string;
+  sicher: BetragAnzeige;
+  real: BetragAnzeige;
+  unten: BetragAnzeige;
+  oben: BetragAnzeige;
+}
+
+export interface HorizontZeile {
+  /** Stelle in `verlauf`. */
+  stelle: number;
+  text: string;
+}
+
+export interface Horizont {
+  monate: number;
+  /** „3 Monate“ */
+  titel: string;
+  /** Letzte Stelle in `verlauf`. */
+  bis: number;
+  stand: Kennzahl;
+  unten: Kennzahl;
+  oben: Kennzahl;
+  diagramm: Diagramm;
+  engpaesse: Marke[];
+  /** „Tag“ oder „Stichtag“ */
+  zeilen_titel: string;
+  zeilen: HorizontZeile[];
+}
+
+export interface PrognoseBereich {
+  verlauf: BandPunkt[];
+  horizonte: Horizont[];
 }
 
 export interface EngpassAnzeige {
@@ -248,7 +286,13 @@ export interface LiquiditaetAnsicht {
   hinweis: string;
   bereiche: VorschauBereich[];
   engpaesse: EngpassAnzeige[];
+  /** Schritt 8 · P: Engpässe nach den 90 Tagen (nur Vorschlag, noch keine Aufgabe). */
+  spaeter: EngpassAnzeige[];
   konten: KontoUeberblick[];
+  linie_titel: string;
+  /** leer ohne Band */
+  band_titel: string;
+  band_hinweis: string;
 }
 
 // ── Schritt 2 · P1 Planen (docs/PLAN-SCHRITT-2.md) ──
@@ -307,6 +351,37 @@ export interface RuecklagenAnsicht {
   auswahl: TopfAuswahl;
   heute: string;
   hinweis: string;
+  /** Schritt 8 · P: Rücklagen für Jahres-, Halbjahres- und Quartalszahlungen. */
+  jahreszahlungen: JahreszahlungenAnsicht;
+}
+
+export interface Jahreszahlung {
+  posten_id: number;
+  name: string;
+  /** „aus dem Vertrag „Kfz-Versicherung““ – leer ohne Vertrag. */
+  herkunft: string;
+  rhythmus: string;
+  konto: string;
+  naechste: string;
+  betrag: BetragAnzeige;
+  monatlich: Kennzahl;
+  soll: Kennzahl;
+  /** null ohne verknüpfte Rücklage */
+  stand: Kennzahl | null;
+  luecke: Kennzahl;
+  noetig: Kennzahl | null;
+  zustand_text: string;
+  zustand: Ampelfarbe;
+  topf_id: number | null;
+  /** Vorbelegtes Formular „Rücklage anlegen“ – nur ohne verknüpfte Rücklage. */
+  vorlage: TopfEingabe | null;
+}
+
+export interface JahreszahlungenAnsicht {
+  zahlungen: Jahreszahlung[];
+  monatlich: Kennzahl | null;
+  luecke: Kennzahl | null;
+  hinweis: string;
 }
 
 /** Eine Rücklage, wie das Formular sie zeigt und zurückgibt. Beträge und Datum als Text. */
@@ -347,7 +422,7 @@ export interface TopfAngaben {
 
 // Plan › Was wäre wenn
 
-export type AenderungArt = 'verschieben' | 'ausblenden' | 'betrag' | 'sparrate' | 'einmalig';
+export type AenderungArt = 'verschieben' | 'ausblenden' | 'betrag' | 'sparrate' | 'einmalig' | 'neu';
 
 /** Eine Änderung eines Szenarios. Je nach `art` zählen andere Felder; gelesen wird im Kern. */
 export interface AenderungEingabe {
@@ -366,8 +441,12 @@ export interface AenderungEingabe {
   /** Nur Einmalig: „05.12.2026“ */
   datum: string;
   name: string;
-  /** Nur Einmalig: Es kommt Geld. */
+  /** Nur Einmalig und Neu: Es kommt Geld. */
   einnahme: boolean;
+  /** Nur Neu: „monatlich“, „vierteljaehrlich“, „halbjaehrlich“, „jaehrlich“. */
+  rhythmus?: string;
+  /** Nur Neu: Tag im Monat (31 = Monatsletzter). */
+  tag?: number | null;
 }
 
 export interface SzenarioEingabe {
@@ -389,6 +468,11 @@ export interface KontoWirkung {
   engpass_vorher: string;
   engpass_nachher: string;
   geaendert: boolean;
+  /** Schritt 8 · P: Stand in 3, 6, 12 Monaten vorher/nachher (soweit die Vorschau reicht). */
+  prognose: { monate: number; vorher: Kennzahl; nachher: Kennzahl }[];
+  /** Engpass nach den 90 Tagen – leer ohne. */
+  spaeter_vorher: string;
+  spaeter_nachher: string;
 }
 
 export interface SimulierteZahlung {
@@ -444,11 +528,30 @@ export interface SzenarienAnsicht {
   /** Ohne Planposten gibt es nichts durchzuspielen. */
   leer: boolean;
   gespeichert: GespeichertesSzenario[];
-  auswahl: { konten: Wahl[]; posten: Wahl[]; monate: { wert: string; text: string }[] };
+  auswahl: {
+    konten: Wahl[];
+    posten: Wahl[];
+    monate: { wert: string; text: string }[];
+    /** Schritt 8 · P: „Wie oft“ für einen neuen Posten, Texte aus dem Kern. */
+    rhythmen: { wert: string; text: string }[];
+  };
   /** Vorbelegung für „Leisten wir uns das?“. */
   leisten: LeistenEingabe;
   heute: string;
   hinweis: string;
+  /** Schritt 8 · P: Eingabezeile „Was wäre, wenn …?“. */
+  frage: { ki_bereit: boolean; hinweis: string; beispiele: string[] };
+}
+
+/** Antwort auf eine Frage „Was wäre wenn“ – übersetzt von der KI oder nach Stichworten, gerechnet im Kern. */
+export interface SzenarioAntwort {
+  moeglich: boolean;
+  text: string;
+  ton: 'gut' | 'info' | 'achtung';
+  quelle: 'ki' | 'stichworte';
+  eingabe: SzenarioEingabe | null;
+  ergebnis: SzenarioErgebnis | null;
+  verworfen: string[];
 }
 
 // Plan › Ziele
@@ -516,6 +619,8 @@ export interface PlanBefehle {
   plan_szenario_loeschen: { args: { id: number }; antwort: null };
   /** Ausdrückliche Übernahme in den Plan. */
   plan_szenario_uebernehmen: { args: { id: number }; antwort: null };
+  /** Schritt 8 · P: Frage in Klartext → Szenario (KI oder Stichworte), im Kern gerechnet. Ändert nichts. */
+  plan_szenario_fragen: { args: { frage: string }; antwort: SzenarioAntwort };
   plan_leisten: { args: { eingabe: LeistenEingabe }; antwort: LeistenErgebnis };
   plan_leisten_uebernehmen: { args: { eingabe: LeistenEingabe; variante: string }; antwort: null };
   // P1 · Ziele

@@ -1,26 +1,43 @@
-// AP5 · Geld › Vorschau (Liquidität) (docs/PLAN-SCHRITT-1.md); Schritt 2 (P1): zweckgebundenes Geld. Nur dieses Arbeitspaket ändert diese Datei.
+// AP5 · Geld › Vorschau (Liquidität) (docs/PLAN-SCHRITT-1.md); Schritt 2 (P1): zweckgebundenes Geld;
+// Schritt 8 (P): Prognose in 3, 6 und 12 Monaten als Linie mit Band, spätere Engpässe.
 import { useState } from 'react';
 import { datenGeaendert, useAnsicht } from '../ansicht';
 import { aufrufen, fehlertext, imProgramm } from '../api';
-import { Diagramm } from '../plan/Diagramm';
+import { PrognoseDiagramm } from '../plan/PrognoseDiagramm';
 import '../plan/plan.css';
 import { springen } from '../springen';
 import { RechenwegPanel } from '../plan/RechenwegPanel';
 import { Abschnitt } from '../teile/Abschnitt';
+import { Hilfe } from '../teile/Hilfe';
 import { Kennzahl as KennzahlKachel } from '../teile/Kennzahl';
 import type { Kennzahl } from '../vertrag';
-import type { EngpassAnzeige } from '../vertrag/plan';
+import type { EngpassAnzeige, Horizont } from '../vertrag/plan';
 
 /** Hat dieser Teil schon Inhalt? Erst auf true setzen, wenn er fertig ist. */
 export const VERFUEGBAR = true;
 
-type Zeitraum = 'tage' | 'monate';
+/** Eine Zahl, die selbst den Rechenweg öffnet (im Untertitel einer Kachel). */
+function ZahlKnopf({ kennzahl, onWeg }: { kennzahl: Kennzahl; onWeg: (k: Kennzahl) => void }) {
+  return (
+    <button
+      type="button"
+      className="prognose-spanne__knopf"
+      title="Wie gerechnet?"
+      aria-label={`${kennzahl.titel}: ${kennzahl.betrag.text} – Wie gerechnet?`}
+      onClick={() => onWeg(kennzahl)}
+    >
+      <span className="zahl" data-kennzahl={kennzahl.schluessel}>
+        {kennzahl.betrag.text}
+      </span>
+    </button>
+  );
+}
 
 /** Geld › Vorschau: Reicht das Geld bis zum nächsten Eingang, und wann wird welches Konto knapp? */
 export function Vorschau() {
   const { daten, fehler: ladefehler } = useAnsicht('vorschau_ansicht');
   const [kennung, setKennung] = useState('gesamt');
-  const [zeitraum, setZeitraum] = useState<Zeitraum>('tage');
+  const [monate, setMonate] = useState(3);
   const [tabelle, setTabelle] = useState(false);
   const [fehler, setFehler] = useState<string | null>(null);
   const [meldung, setMeldung] = useState<string | null>(null);
@@ -60,6 +77,9 @@ export function Vorschau() {
   const bereich = daten.bereiche.find((b) => b.kennung === kennung) ?? daten.bereiche[0];
   if (!bereich) return null;
   const engpaesse = daten.engpaesse.filter((e) => kennung === 'gesamt' || `konto:${e.konto_id}` === kennung);
+  const spaeter = daten.spaeter.filter((e) => kennung === 'gesamt' || `konto:${e.konto_id}` === kennung);
+  const horizonte = bereich.prognose.horizonte;
+  const horizont: Horizont | undefined = horizonte.find((h) => h.monate === monate) ?? horizonte[0];
 
   return (
     <>
@@ -79,14 +99,6 @@ export function Vorschau() {
             </option>
           ))}
         </select>
-        <div className="plan-umschalter" role="group" aria-label="Zeitraum">
-          <button type="button" aria-pressed={zeitraum === 'tage'} onClick={() => setZeitraum('tage')}>
-            90 Tage
-          </button>
-          <button type="button" aria-pressed={zeitraum === 'monate'} onClick={() => setZeitraum('monate')}>
-            12 Monate
-          </button>
-        </div>
         <span className="plan-leiste__hinweis" />
         <span className="plan-leiste__hinweis" style={{ flex: '0 1 auto' }}>
           Heute:{' '}
@@ -178,197 +190,243 @@ export function Vorschau() {
               )}
             </div>
           ))}
+          {spaeter.map((engpass) => (
+            <div key={`spaeter-${engpass.konto_id}`} className="vorschau-engpass" data-engpass-spaeter={engpass.konto_id}>
+              <span className="pille pille--achtung">Später</span>
+              <h3>{engpass.titel}</h3>
+              <span>{engpass.grund}</span>
+              <div className="vorschau-engpass__vorschlag">
+                <strong>Vorschlag</strong>
+                {engpass.vorschlag}
+                {engpass.termin && <span className="leise"> · {engpass.termin}</span>}
+              </div>
+              <span className="leise">
+                Nur ein Vorschlag. In den 90 Tagen davor erscheint er unter „Zu erledigen“.
+              </span>
+            </div>
+          ))}
         </section>
       </div>
 
-      {zeitraum === 'tage' ? (
-        <>
-          <section className="karte" aria-label="Verlauf der nächsten 90 Tage">
-            <div className="karte__kopf">
-              <h2 className="karte__titel">{bereich.titel}, nächste 90 Tage</h2>
-              <span className="legende">
-                <span>
-                  <i /> {daten.sicher_titel}
-                </span>
-                <span>
-                  <i className="legende--real" /> {daten.real_titel}
-                </span>
-                {bereich.diagramm.grenze && (
-                  <span>
-                    <i className="legende--grenze" /> {bereich.diagramm.grenze_titel} {bereich.diagramm.grenze.text}
-                  </span>
-                )}
-              </span>
-              <button
-                type="button"
-                className="knopf knopf--klein"
-                aria-expanded={tabelle}
-                onClick={() => setTabelle(!tabelle)}
-              >
-                {tabelle ? 'Tabelle ausblenden' : 'Als Tabelle zeigen'}
-              </button>
-            </div>
-            <Diagramm bereich={bereich} sicherTitel={daten.sicher_titel} realTitel={daten.real_titel} />
-            {tabelle && (
-              <div className="vorschau-kasten-hoch" tabIndex={0} aria-label="Tageswerte als Tabelle">
-                <table className="vorschau-tabelle">
-                  <thead>
-                    <tr>
-                      <th scope="col">Tag</th>
-                      <th scope="col" className="rechts">
-                        {daten.sicher_titel}
-                      </th>
-                      <th scope="col" className="rechts">
-                        {daten.real_titel}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {bereich.tage.map((tag) => (
-                      <tr key={tag.datum}>
-                        <th scope="row" className="zahl">
-                          {tag.datum}
-                        </th>
-                        <td className="rechts zahl">{tag.sicher.text}</td>
-                        <td className="rechts zahl">{tag.real.text}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
-
-          <Abschnitt
-            titel="Je Konto: tiefster Stand in 90 Tagen"
-            merken="vorschau.je-konto"
-            kurz="Zeile anklicken zeigt die Vorschau dieses Kontos."
-            status={daten.konten
-              .filter((konto) => konto.zustand === 'engpass' || konto.zustand === 'achtung')
-              .map((konto) => (
-                <span key={konto.konto_id} className={`pille pille--${konto.zustand}`}>
-                  {konto.name}: {konto.bewertung}
-                </span>
-              ))}
-            merkmale={{ 'aria-label': 'Je Konto: tiefster Stand in 90 Tagen' }}
-          >
-            <div className="schiebekasten">
-            <table className="vorschau-tabelle vorschau-tabelle--eng">
-              <thead>
-                <tr>
-                  <th scope="col">Konto</th>
-                  <th scope="col" className="rechts">
-                    heute
-                  </th>
-                  <th scope="col" className="rechts">
-                    tiefster Stand
-                  </th>
-                  <th scope="col">am</th>
-                  <th scope="col">Bewertung</th>
-                </tr>
-              </thead>
-              <tbody>
-                {daten.konten.map((konto) => (
-                  <tr key={konto.konto_id}>
-                    <th scope="row">
-                      <button
-                        type="button"
-                        className="blatt__knopf"
-                        title="Vorschau für dieses Konto zeigen"
-                        onClick={() => setKennung(`konto:${konto.konto_id}`)}
-                      >
-                        {konto.name} →
-                      </button>
-                    </th>
-                    <td className="rechts zahl" data-kennzahl={konto.heute_schluessel}>
-                      {konto.heute.text}
-                    </td>
-                    <td className="rechts zahl fett" data-kennzahl={konto.niedrigster_schluessel}>
-                      {konto.niedrigster.text}
-                    </td>
-                    <td className="zahl leise">{konto.am}</td>
-                    <td>
-                      <span className={`pille pille--${konto.zustand}`}>{konto.bewertung}</span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            </div>
-          </Abschnitt>
-
-          <Abschnitt
-            titel="Nächste Termine"
-            merken="vorschau.termine"
-            kurz="die kommenden 31 Tage, mit Herkunft jedes Werts"
-            merkmale={{ 'aria-label': 'Nächste Termine' }}
-          >
-            <div className="schiebekasten">
-            <table className="vorschau-tabelle vorschau-tabelle--eng">
-              <thead>
-                <tr>
-                  <th scope="col">Tag</th>
-                  <th scope="col">Posten</th>
-                  <th scope="col">Konto</th>
-                  <th scope="col" className="rechts">
-                    Betrag
-                  </th>
-                  <th scope="col" className="rechts">
-                    mit Sicherheit
-                  </th>
-                  <th scope="col">Herkunft</th>
-                </tr>
-              </thead>
-              <tbody>
-                {bereich.termine.map((termin, nummer) => (
-                  <tr key={nummer}>
-                    <td className="zahl leise">{termin.datum}</td>
-                    <th scope="row">{termin.text}</th>
-                    <td className="leise">{termin.konto}</td>
-                    <td className="rechts zahl fett">{termin.betrag.text}</td>
-                    <td className="rechts zahl leise">{termin.sicher?.text ?? ''}</td>
-                    <td>
-                      <span className={`pille pille--${termin.herkunft_art}`}>{termin.herkunft}</span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            </div>
-            {bereich.termine.length === 0 && <p className="karte__leer">In den nächsten 31 Tagen ist nichts geplant.</p>}
-          </Abschnitt>
-        </>
-      ) : (
-        <section className="karte schiebekasten" aria-label="Stände am Monatsende für 12 Monate">
+      {horizont && (
+        <section className="karte" aria-label="Prognose" data-prognose>
           <div className="karte__kopf">
-            <h2 className="karte__titel">{bereich.titel}, Stand am Monatsende</h2>
-          </div>
-          <table className="vorschau-tabelle vorschau-tabelle--eng">
-            <thead>
-              <tr>
-                <th scope="col">Monat</th>
-                <th scope="col">Stichtag</th>
-                <th scope="col" className="rechts">
-                  {daten.sicher_titel}
-                </th>
-                <th scope="col" className="rechts">
-                  {daten.real_titel}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {bereich.monate.map((monat) => (
-                <tr key={monat.stichtag}>
-                  <th scope="row">{monat.monat}</th>
-                  <td className="zahl leise">{monat.stichtag}</td>
-                  <td className="rechts zahl fett">{monat.sicher.text}</td>
-                  <td className="rechts zahl">{monat.real.text}</td>
-                </tr>
+            <h2 className="karte__titel">
+              {bereich.titel}: Prognose für {horizont.titel}
+            </h2>
+            <Hilfe titel="Linie und Band">{daten.band_hinweis}</Hilfe>
+            <div className="plan-umschalter" role="group" aria-label="Zeitraum der Prognose">
+              {horizonte.map((h) => (
+                <button key={h.monate} type="button" aria-pressed={h.monate === horizont.monate} onClick={() => setMonate(h.monate)}>
+                  {h.titel}
+                </button>
               ))}
-            </tbody>
-          </table>
+            </div>
+            <button
+              type="button"
+              className="knopf knopf--klein"
+              aria-expanded={tabelle}
+              onClick={() => setTabelle(!tabelle)}
+            >
+              {tabelle ? 'Tabelle ausblenden' : 'Als Tabelle zeigen'}
+            </button>
+          </div>
+          <div className="prognose-kacheln" aria-label="Stand in 3, 6 und 12 Monaten">
+            {horizonte.map((h) => (
+              <KennzahlKachel
+                key={h.monate}
+                titel={h.stand.titel}
+                wert={h.stand.betrag}
+                schluessel={h.stand.schluessel}
+                onRechenweg={() => setWeg(h.stand)}
+                untertitel={
+                  <span className="prognose-spanne">
+                    {h.stand.untertitel}
+                    {daten.band_titel && (
+                      <>
+                        <br />
+                        Spanne <ZahlKnopf kennzahl={h.unten} onWeg={setWeg} /> bis{' '}
+                        <ZahlKnopf kennzahl={h.oben} onWeg={setWeg} />
+                      </>
+                    )}
+                  </span>
+                }
+              />
+            ))}
+          </div>
+          <div className="karte__inhalt prognose-legende">
+            <span className="legende">
+              <span>
+                <i /> {daten.linie_titel}
+              </span>
+              {daten.band_titel && (
+                <span>
+                  <i className="legende--band" /> {daten.band_titel}
+                </span>
+              )}
+              <span>
+                <i className="legende--real legende--gestrichelt" /> {daten.real_titel}
+              </span>
+              {horizont.diagramm.grenze && (
+                <span>
+                  <i className="legende--grenze" /> {horizont.diagramm.grenze_titel} {horizont.diagramm.grenze.text}
+                </span>
+              )}
+            </span>
+          </div>
+          <PrognoseDiagramm
+            key={`${bereich.kennung}-${horizont.monate}`}
+            titel={bereich.titel}
+            horizont={horizont}
+            verlauf={bereich.prognose.verlauf}
+            linieTitel={daten.sicher_titel}
+            realTitel={daten.real_titel}
+            bandTitel={daten.band_titel}
+          />
+          {tabelle && (
+            <div className="vorschau-kasten-hoch" role="region" tabIndex={0} aria-label={`Prognose ${horizont.titel} als Tabelle`}>
+              <table className="vorschau-tabelle">
+                <thead>
+                  <tr>
+                    <th scope="col">{horizont.zeilen_titel}</th>
+                    <th scope="col" className="rechts">
+                      {daten.sicher_titel}
+                    </th>
+                    {daten.band_titel && (
+                      <th scope="col" className="rechts">
+                        Spanne
+                      </th>
+                    )}
+                    <th scope="col" className="rechts">
+                      {daten.real_titel}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {horizont.zeilen.map((zeile) => {
+                    const punkt = bereich.prognose.verlauf[zeile.stelle];
+                    if (!punkt) return null;
+                    return (
+                      <tr key={zeile.stelle}>
+                        <th scope="row" className="zahl">
+                          {zeile.text}
+                        </th>
+                        <td className="rechts zahl fett">{punkt.sicher.text}</td>
+                        {daten.band_titel && (
+                          <td className="rechts zahl leise">
+                            {punkt.unten.text} bis {punkt.oben.text}
+                          </td>
+                        )}
+                        <td className="rechts zahl">{punkt.real.text}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
       )}
+
+
+      <Abschnitt
+        titel="Je Konto: tiefster Stand in 90 Tagen"
+        merken="vorschau.je-konto"
+        kurz="Zeile anklicken zeigt die Vorschau dieses Kontos."
+        status={daten.konten
+          .filter((konto) => konto.zustand === 'engpass' || konto.zustand === 'achtung')
+          .map((konto) => (
+            <span key={konto.konto_id} className={`pille pille--${konto.zustand}`}>
+              {konto.name}: {konto.bewertung}
+            </span>
+          ))}
+        merkmale={{ 'aria-label': 'Je Konto: tiefster Stand in 90 Tagen' }}
+      >
+        <div className="schiebekasten">
+        <table className="vorschau-tabelle vorschau-tabelle--eng">
+          <thead>
+            <tr>
+              <th scope="col">Konto</th>
+              <th scope="col" className="rechts">
+                heute
+              </th>
+              <th scope="col" className="rechts">
+                tiefster Stand
+              </th>
+              <th scope="col">am</th>
+              <th scope="col">Bewertung</th>
+            </tr>
+          </thead>
+          <tbody>
+            {daten.konten.map((konto) => (
+              <tr key={konto.konto_id}>
+                <th scope="row">
+                  <button
+                    type="button"
+                    className="blatt__knopf"
+                    title="Vorschau für dieses Konto zeigen"
+                    onClick={() => setKennung(`konto:${konto.konto_id}`)}
+                  >
+                    {konto.name} →
+                  </button>
+                </th>
+                <td className="rechts zahl" data-kennzahl={konto.heute_schluessel}>
+                  {konto.heute.text}
+                </td>
+                <td className="rechts zahl fett" data-kennzahl={konto.niedrigster_schluessel}>
+                  {konto.niedrigster.text}
+                </td>
+                <td className="zahl leise">{konto.am}</td>
+                <td>
+                  <span className={`pille pille--${konto.zustand}`}>{konto.bewertung}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        </div>
+      </Abschnitt>
+
+      <Abschnitt
+        titel="Nächste Termine"
+        merken="vorschau.termine"
+        kurz="die kommenden 31 Tage, mit Herkunft jedes Werts"
+        merkmale={{ 'aria-label': 'Nächste Termine' }}
+      >
+        <div className="schiebekasten">
+        <table className="vorschau-tabelle vorschau-tabelle--eng">
+          <thead>
+            <tr>
+              <th scope="col">Tag</th>
+              <th scope="col">Posten</th>
+              <th scope="col">Konto</th>
+              <th scope="col" className="rechts">
+                Betrag
+              </th>
+              <th scope="col" className="rechts">
+                mit Sicherheit
+              </th>
+              <th scope="col">Herkunft</th>
+            </tr>
+          </thead>
+          <tbody>
+            {bereich.termine.map((termin, nummer) => (
+              <tr key={nummer}>
+                <td className="zahl leise">{termin.datum}</td>
+                <th scope="row">{termin.text}</th>
+                <td className="leise">{termin.konto}</td>
+                <td className="rechts zahl fett">{termin.betrag.text}</td>
+                <td className="rechts zahl leise">{termin.sicher?.text ?? ''}</td>
+                <td>
+                  <span className={`pille pille--${termin.herkunft_art}`}>{termin.herkunft}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        </div>
+        {bereich.termine.length === 0 && <p className="karte__leer">In den nächsten 31 Tagen ist nichts geplant.</p>}
+      </Abschnitt>
       <p className="vorschau-fuss" style={{ borderTop: 0, padding: '0 2px' }}>
         {daten.hinweis}
       </p>

@@ -13,6 +13,8 @@ interface Eigenschaften {
   ansicht: RuecklagenAnsicht;
   /** null = neue Rücklage */
   topfId: number | null;
+  /** Schritt 8 · P: vorbelegtes Formular für eine neue Rücklage (z. B. zu einer Jahreszahlung). */
+  vorlage?: TopfEingabe | null;
   onSchliessen: () => void;
 }
 
@@ -29,7 +31,7 @@ function Feld({ titel, children }: { titel: string; children: (id: string) => Re
 const VORSCHAU_MELDUNG = 'Vorschau: Hier würde jetzt gespeichert. Es wurde nichts geändert.';
 
 /** Seitenpanel einer Rücklage: Zahlen mit Rechenweg, Formular, Zahlungen aus der Rücklage. */
-export function TopfPanel({ ansicht, topfId, onSchliessen }: Eigenschaften) {
+export function TopfPanel({ ansicht, topfId, vorlage, onSchliessen }: Eigenschaften) {
   const formId = useId();
   const [angaben, setAngaben] = useState<TopfAngaben | null>(null);
   const [eingabe, setEingabe] = useState<TopfEingabe | null>(null);
@@ -41,6 +43,10 @@ export function TopfPanel({ ansicht, topfId, onSchliessen }: Eigenschaften) {
 
   useEffect(() => {
     let aktuell = true;
+    if (topfId === null && vorlage) {
+      setEingabe(vorlage);
+      return;
+    }
     if (topfId === null) {
       setEingabe({
         id: null,

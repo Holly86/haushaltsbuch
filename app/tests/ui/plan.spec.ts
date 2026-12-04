@@ -67,6 +67,14 @@ test.describe('Bildvergleich Plan und Vorschau', () => {
     await expect(page).toHaveScreenshot('start-mit-frei.png');
   });
 
+  test('vorschau-12-monate-tom', async ({ page }) => {
+    await oeffneVorschau(page);
+    await page.getByLabel('Konto', { exact: true }).selectOption({ label: 'Girokonto Tom' });
+    await page.getByRole('button', { name: '12 Monate', exact: true }).click();
+    await page.mouse.move(250, 5);
+    await expect(page.locator('[data-prognose]')).toHaveScreenshot('vorschau-12-monate-tom.png');
+  });
+
   test('vorschau-dunkel-konto', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await oeffneVorschau(page);
@@ -250,25 +258,59 @@ test('Vorschau: Engpass mit Vorschlag, Umschalter Konto und Zeitraum, Tabelle al
   await abschnittOeffnen(page, 'Je Konto: tiefster Stand in 90 Tagen');
   await page.getByRole('button', { name: 'Girokonto Tom →' }).click();
   await expect(page.getByLabel('Konto', { exact: true })).toHaveValue(/^konto:/);
-  await expect(page.getByRole('heading', { name: 'Girokonto Tom, nächste 90 Tage' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Girokonto Tom: Prognose für 3 Monate' })).toBeVisible();
   await expect(page.locator('.diagramm svg')).toContainText('Engpass 02.12.');
 
   // Diagramm mit der Tastatur ablesen.
   await page.locator('.diagramm svg').focus();
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
-  await expect(page.locator('.diagramm__tipp')).toContainText('02.12.2026');
-  await expect(page.locator('.diagramm__tipp')).toContainText('−146,80 €');
+  await expect(page.locator('.aw-zeiger')).toContainText('02.12.2026');
+  await expect(page.locator('.aw-zeiger')).toContainText('−146,80 €');
 
-  // Tabelle als Alternative zum Diagramm.
+  // Tabelle als Alternative zum Diagramm (3 Monate: Tageswerte).
   await page.getByRole('button', { name: 'Als Tabelle zeigen' }).click();
   await expect(page.getByRole('row', { name: /^02\.12\.2026/ })).toContainText('−146,80 €');
 
-  // 12 Monate
-  await page.getByRole('button', { name: '12 Monate' }).click();
-  const monate = page.getByRole('region', { name: 'Stände am Monatsende für 12 Monate' });
-  await expect(monate.getByRole('row')).toHaveCount(13);
-  await expect(monate.getByRole('row', { name: /Oktober 2027/ })).toBeVisible();
+  // 12 Monate: Monatsenden bis heute + 12 Monate.
+  await page.getByRole('button', { name: '12 Monate', exact: true }).click();
+  const monate = page.getByRole('region', { name: 'Prognose 12 Monate als Tabelle' });
+  await expect(monate.getByRole('row')).toHaveCount(14);
+  await expect(monate.getByRole('row', { name: /Ende Oktober 2027/ })).toBeVisible();
+  await expect(monate.getByRole('row', { name: /Ende November 2027/ })).toBeVisible();
+});
+
+test('Vorschau: Prognose in 3, 6, 12 Monaten mit Band, Spanne mit Rechenweg', async ({ page }) => {
+  await oeffneVorschau(page);
+  const prognose = page.locator('[data-prognose]');
+  await expect(prognose.getByRole('heading')).toHaveText('Haushaltskonten zusammen: Prognose für 3 Monate');
+  // Drei Stände mit Tag und Spanne – der Wert öffnet den Rechenweg.
+  const drei = prognose.locator('[data-kennzahl="prognose:3"]');
+  await expect(drei).toHaveText('12.257,67 €');
+  await expect(prognose).toContainText('am 28.02.2027');
+  await expect(prognose).toContainText('am 30.11.2027');
+  await prognose.locator('[data-kennzahl="prognose:3:unten"]').click();
+  const panel = page.locator('[data-seitenpanel]');
+  await expect(panel).toContainText('Schätzungen 10 % höher');
+  await page.keyboard.press('Escape');
+  await prognose.getByRole('button', { name: /^In 12 Monaten: / }).click();
+  await expect(panel.locator('.rechenweg')).toContainText('Erwartete Eingänge bis 30.11.2027');
+  await page.keyboard.press('Escape');
+  // Legende nennt Linie und Band; Erklärung hinter „?“.
+  await expect(prognose.locator('.legende')).toContainText('Spanne: Schätzungen ± 10 %, Gehälter voll');
+  await prognose.getByRole('button', { name: /Linie und Band/ }).click();
+  await expect(page.getByText(/Das Band zeigt, wie es aussieht/)).toBeVisible();
+  await page.keyboard.press('Escape');
+  // Umschalten: 6 Monate bis 30.05.2027, Tastatur ans Ende.
+  await prognose.getByRole('button', { name: '6 Monate', exact: true }).click();
+  await expect(prognose.getByRole('button', { name: '6 Monate', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(prognose.locator('svg')).toContainText('30.05.2027');
+  await prognose.locator('svg').focus();
+  await page.keyboard.press('End');
+  await expect(page.locator('.aw-zeiger')).toContainText('30.05.2027');
+  await expect(page.locator('.aw-zeiger')).toContainText('Spanne: 16.214,71 € bis 20.611,29 €');
+  // Kein roter Hauptknopf auf der Seite.
+  expect(await page.locator('.knopf--haupt:visible').count()).toBe(0);
 });
 
 test('Plan und Vorschau laufen bei 900 px nicht seitlich über, auch mit Panel', async ({ page }) => {
@@ -281,7 +323,8 @@ test('Plan und Vorschau laufen bei 900 px nicht seitlich über, auch mit Panel',
   await ohneUeberlauf(page, 'plan mit Panel');
   await oeffneVorschau(page);
   await ohneUeberlauf(page, 'vorschau');
-  await page.getByRole('button', { name: '12 Monate' }).click();
+  await page.getByRole('button', { name: '12 Monate', exact: true }).click();
+  await page.getByRole('button', { name: 'Als Tabelle zeigen' }).click();
   await ohneUeberlauf(page, 'vorschau 12 Monate');
 });
 
@@ -336,6 +379,15 @@ test.describe('Bildvergleich Planen', () => {
     await page.locator('[data-szenario-wirkung]').waitFor();
     await page.mouse.move(400, 895);
     await expect(page).toHaveScreenshot('was-waere-wenn-szenario-dunkel.png');
+  });
+
+  test('was-waere-wenn-frage-dunkel', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await oeffneSeite(page, 'plan&reiter=was-wäre-wenn&szenario=planki');
+    await page.getByRole('button', { name: 'Was, wenn die Miete ab März 80 € steigt?' }).click();
+    await page.locator('[data-szenario-antwort]').waitFor();
+    await page.mouse.move(700, 5);
+    await expect(page.locator('[data-szenario-frage]')).toHaveScreenshot('was-waere-wenn-frage-dunkel.png');
   });
 
   test('ziele', async ({ page }) => {
@@ -511,7 +563,7 @@ test('Was wäre wenn: Leisten mit Ampel und Rechenweg, Szenario mit Wirkung in S
   await expect(gemeinschaft).toContainText('Gemeinschaftskonto');
   await expect(gemeinschaft).toContainText('−138,15 €');
   await gemeinschaft.getByRole('button', { name: 'Wie gerechnet?' }).click();
-  await expect(gemeinschaft.locator('.rechenweg')).toHaveCount(3);
+  await expect(gemeinschaft.locator('.rechenweg')).toHaveCount(6);
   await panel.getByRole('button', { name: /Geänderte Zahlungen der nächsten 90 Tage/ }).click();
   await expect(panel).toContainText('25.12. · Girokonto Lena · simuliert');
   // Übernehmen fragt ausdrücklich nach; „Szenario speichern“ ist der eine rote Knopf in der Fußleiste.
@@ -540,6 +592,80 @@ test('Was wäre wenn: Leisten mit Ampel und Rechenweg, Szenario mit Wirkung in S
   await expect(panel.getByRole('heading', { name: 'Neues Szenario' })).toBeVisible();
   await expect(panel.getByLabel('Tage später (mit Minus: früher)')).toHaveValue('30');
   await expect(panel.getByRole('button', { name: 'Szenario speichern' })).toBeDisabled();
+});
+
+test('Rücklagen: Jahres- und Quartalszahlungen mit Monatsbetrag, Soll, Stand und Lücke', async ({ page }) => {
+  await oeffneRuecklagen(page);
+  const bereich = page.getByRole('region', { name: 'Jahres- und Quartalszahlungen' });
+  await expect(bereich).toContainText('1 mit Lücke');
+  await expect(bereich.locator('[data-kennzahl="jahreszahlungen:monatlich"]')).toHaveText('47,74 €');
+  const kfz = bereich.getByRole('row', { name: /Kfz-Versicherung \(jährlich\)/ });
+  await expect(kfz).toContainText('aus dem Vertrag „Kfz-Versicherung“');
+  await expect(kfz).toContainText('34,40 €');
+  await expect(kfz).toContainText('im Plan');
+  const sport = bereich.getByRole('row', { name: /Sportverein/ });
+  await expect(sport).toContainText('30.10.2027');
+  await expect(sport).toContainText('keine Rücklage');
+  // Jede Zahl öffnet ihren Rechenweg.
+  await sport.getByRole('button', { name: /^Sollte jetzt zurückgelegt sein/ }).click();
+  const panel = page.locator('[data-seitenpanel]');
+  await expect(panel.locator('.rechenweg')).toContainText('kommt noch dazu: 11 × 13,34 €');
+  await page.keyboard.press('Escape');
+  // „Rücklage anlegen“ öffnet das Formular vorbelegt; gebucht wird nichts.
+  await sport.getByRole('button', { name: 'Rücklage anlegen' }).click();
+  await expect(panel.getByLabel('Name', { exact: true })).toHaveValue('Sportverein (jährlich)');
+  await expect(panel.getByLabel('Ziel in € (leer = ohne Ziel)')).toHaveValue('160,00');
+  await panel.getByRole('button', { name: 'Rücklage anlegen' }).click();
+  await expect(panel.getByRole('status')).toContainText('Vorschau');
+  await page.keyboard.press('Escape');
+  // Die Rücklage der Kfz-Versicherung öffnet sich aus der Zeile.
+  await kfz.getByRole('button', { name: 'Rücklage →' }).click();
+  await expect(panel.getByLabel('Name', { exact: true })).toHaveValue('Kfz-Versicherung');
+});
+
+test('Was wäre wenn als Frage: ohne KI nach Stichworten, mit KI übersetzt, Vergleich und Übernehmen nur auf Klick', async ({ page }) => {
+  await oeffneWasWaere(page);
+  const frage = page.locator('[data-szenario-frage]');
+  await expect(frage.locator('[data-ki-hinweis]')).toContainText('Ohne KI');
+  // Der eine rote Hauptknopf der Seite.
+  expect(await page.locator('.knopf--haupt:visible').count()).toBe(1);
+  await frage.getByLabel('Was wäre, wenn …?').fill('Was, wenn die Miete ab März 80 € steigt?');
+  await frage.getByLabel('Was wäre, wenn …?').press('Enter');
+  const antwort = frage.locator('[data-szenario-antwort="stichworte"]');
+  await expect(antwort).toContainText('nach Stichworten');
+  await expect(antwort).toContainText('Miete ab März 2027: 1.320,00 € statt 1.240,00 €');
+  await expect(antwort).toContainText('wirkt erst nach 90 Tagen');
+  // Vergleich: vorher die echten Kennzahlen, nachher eigene.
+  await expect(antwort.locator('[data-kennzahl="frei_bis_eingang"]')).toHaveText('656,41 €');
+  await expect(antwort.locator('[data-kennzahl="prognose:12"]')).toHaveText('25.916,45 €');
+  await expect(antwort.locator('[data-kennzahl="szenario:entwurf:prognose:12"]')).toHaveText('25.196,45 €');
+  await antwort.locator('[data-kennzahl="szenario:entwurf:prognose:12"]').click();
+  await expect(page.locator('[data-seitenpanel] .rechenweg')).toBeVisible();
+  await page.keyboard.press('Escape');
+  // Speichern nur auf Klick (in der Vorschau nachgespielt).
+  await antwort.getByRole('button', { name: 'Als Szenario speichern' }).click();
+  await expect(antwort.getByRole('status').last()).toContainText('Vorschau');
+  // Anpassen öffnet das Szenario im Dialog, vorbelegt mit der erkannten Änderung.
+  await antwort.getByRole('button', { name: 'Im Szenario anpassen →' }).click();
+  const panel = page.locator('[data-seitenpanel]');
+  await expect(panel).toContainText('Miete ab März 2027: 1.320,00 € statt 1.240,00 €');
+  await expect(panel.locator('[data-szenario-wirkung]')).toContainText('In 12 Monaten');
+  await page.keyboard.press('Escape');
+  // Unbekannte Frage: ehrlicher Satz, kein Szenario.
+  await frage.getByLabel('Was wäre, wenn …?').fill('Was ist mit dem Wetter?');
+  await frage.getByRole('button', { name: 'Durchrechnen' }).click();
+  await expect(frage.locator('[data-szenario-antwort]')).toContainText('Beispielfragen');
+  await expect(frage.getByRole('button', { name: 'Als Szenario speichern' })).toHaveCount(0);
+
+  // Mit (nachgespielter) KI: unordentliche Antwort, vom Kern geprüft und gerechnet.
+  await oeffneSeite(page, 'plan&reiter=was-wäre-wenn&szenario=planki');
+  await page.locator('[data-szenario-frage]').waitFor();
+  await expect(frage.locator('[data-ki-hinweis]')).toContainText('Die KI übersetzt');
+  await frage.getByRole('button', { name: 'Was, wenn wir ab Januar jeden Monat 100 € sparen?' }).click();
+  const ki = frage.locator('[data-szenario-antwort="ki"]');
+  await expect(ki).toContainText('von der KI übersetzt');
+  await expect(ki).toContainText('„Mehr sparen ab Januar“');
+  await expect(ki).toContainText('Zusätzlich sparen: ab Januar 2027 jeden Monat 100,00 € zurücklegen (Gemeinschaftskonto → Tagesgeld)');
 });
 
 test('Ziele: Sparziele mit Zieldatum, Notfallreserve in Monaten, Verlauf mit Herkunft', async ({ page }) => {
@@ -573,6 +699,10 @@ test('Planen läuft bei 900 px nicht seitlich über, auch mit Panel', async ({ p
   await page.locator('.szenario-zeile').click();
   await page.locator('[data-szenario-wirkung]').waitFor();
   await ohneUeberlauf(page, 'szenario');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Was, wenn das Gehalt von Lena 10 Tage später kommt?' }).click();
+  await page.locator('[data-szenario-antwort]').waitFor();
+  await ohneUeberlauf(page, 'was wäre wenn mit Frage');
   await oeffneZiele(page);
   await ohneUeberlauf(page, 'ziele');
 });

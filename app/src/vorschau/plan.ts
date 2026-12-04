@@ -13,6 +13,7 @@ import type {
   PostenAngaben,
   RuecklagenAnsicht,
   SzenarienAnsicht,
+  SzenarioAntwort,
   SzenarioErgebnis,
   TopfAngaben,
   ZieleAnsicht,
@@ -45,6 +46,17 @@ interface PlanenDaten {
 async function planen(aendern = false): Promise<PlanenDaten> {
   const { daten } = await vorschauOffen(aendern);
   return daten['planen'] as PlanenDaten;
+}
+
+/** Schritt 8 · P: vorbereitete Antworten auf die Beispielfragen (ohne KI; `&szenario=planki` mit nachgespielter KI). */
+interface SzenarioFragen {
+  hilfe: SzenarienAnsicht['frage'];
+  antworten: Record<string, SzenarioAntwort>;
+}
+
+async function szenarioFragen(): Promise<SzenarioFragen> {
+  const { daten } = await vorschauOffen();
+  return daten['szenario_fragen'] as SzenarioFragen;
 }
 
 function gefunden<T>(wert: T | undefined, was: string): T {
@@ -90,7 +102,7 @@ export const antworten: TeilAntworten<PlanBefehle> = {
   async plan_szenarien() {
     const daten = await planen();
     // „Leisten wir uns das?“ ist in der Vorschau mit dem gerechneten Beispiel vorbelegt.
-    return { ...daten.szenarien, leisten: daten.leisten_eingabe };
+    return { ...daten.szenarien, leisten: daten.leisten_eingabe, frage: (await szenarioFragen()).hilfe };
   },
 
   async plan_szenario_rechnen(args) {
@@ -103,6 +115,11 @@ export const antworten: TeilAntworten<PlanBefehle> = {
     );
     if (gespeichert) return gespeichert.ergebnis;
     if (args.szenario.aenderungen.length === 0) return daten.szenario_entwurf;
+    // Aus einer Beispielfrage: das im Kern gerechnete Ergebnis.
+    const aus_frage = Object.values((await szenarioFragen()).antworten).find(
+      (a) => JSON.stringify(a.eingabe?.aenderungen) === JSON.stringify(args.szenario.aenderungen),
+    );
+    if (aus_frage?.ergebnis) return aus_frage.ergebnis;
     throw fehler(
       'sonstiges',
       'Vorschau: Neu gerechnet wird nur im Programm. Hier sehen Sie das gespeicherte Beispiel-Szenario.',
@@ -119,6 +136,25 @@ export const antworten: TeilAntworten<PlanBefehle> = {
 
   plan_szenario_loeschen: nurNachgespielt,
   plan_szenario_uebernehmen: nurNachgespielt,
+
+  async plan_szenario_fragen(args) {
+    const fragen = await szenarioFragen();
+    const text = args.frage.trim();
+    if (text === '') {
+      throw fehler('ungueltig', 'Bitte eine Frage eingeben, z. B. „Was, wenn die Miete ab März 80 € steigt?“');
+    }
+    const antwort = fragen.antworten[text];
+    if (antwort) return antwort;
+    return {
+      moeglich: false,
+      text: 'Vorschau: Hier sind nur die Beispielfragen vorbereitet. Im Programm übersetzt die KI (oder die Stichwort-Erkennung) jede Frage.',
+      ton: 'info',
+      quelle: fragen.hilfe.ki_bereit ? 'ki' : 'stichworte',
+      eingabe: null,
+      ergebnis: null,
+      verworfen: [],
+    };
+  },
 
   async plan_leisten(args) {
     const daten = await planen();
