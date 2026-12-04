@@ -301,6 +301,7 @@ fn etikett(a: &Aufgabe) -> (&'static str, &'static str) {
         "betrieb.jahreswechsel" => ("Jahr prüfen", "neutral"),
         "betrieb.rechnung_lesen" => ("Beleg", "info"),
         "uebergabe.nachtrag" => ("Nachtrag", "neutral"),
+        crate::jahresabschluss::ART_ERINNERUNG => ("Jahresabschluss", "neutral"), // Schritt 8 · J
         // Schritt 6 · R3: Vorschläge aus Buchungen
         crate::vorschlaege::ART_VERTRAG => ("Vertrag?", "info"),
         crate::vorschlaege::ART_PLANPOSTEN => ("Planposten?", "info"),
@@ -391,6 +392,13 @@ fn sprung(a: &Aufgabe) -> Option<Sprung> {
                 "steuern",
                 Some("übergabe-an-wiso"),
                 None,
+            )),
+            // Schritt 8 · J: `id` ist das Steuerjahr.
+            crate::jahresabschluss::BEZUG => Some(ziel(
+                "Zum Jahresabschluss",
+                "steuern",
+                Some("jahresabschluss"),
+                Some(b.id),
             )),
             "nebenkosten" => Some(ziel(
                 "Abrechnung ansehen",

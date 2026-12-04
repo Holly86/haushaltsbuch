@@ -256,6 +256,9 @@ pub struct Abschnitt {
     pub journal: Vec<JournalDruck>,
     pub anlagen: Vec<AnlageDruck>,
     pub belege: Vec<BelegDruck>,
+    /// Schritt 8 · J: Betrieb dieses Abschnitts (None = privat). Nur im Kern, nicht in der Ansicht.
+    #[serde(skip)]
+    pub betrieb_id: Option<i64>,
 }
 
 /// Das ganze Paket eines Jahres.
@@ -764,6 +767,7 @@ fn betrieb_abschnitt(
         journal: journal_druck,
         anlagen: anlagen_druck,
         belege,
+        betrieb_id: Some(b.id),
     })
 }
 
@@ -807,6 +811,7 @@ pub fn paket(h: &Haushalt, jahr: i32, heute: Tag) -> Ergebnis<Paket> {
             journal: Vec::new(),
             anlagen: Vec::new(),
             belege: Vec::new(),
+            betrieb_id: None,
         });
     }
     for b in betrieb::alle(h)? {

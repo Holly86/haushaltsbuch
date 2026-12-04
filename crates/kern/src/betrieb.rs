@@ -635,7 +635,9 @@ pub fn aufgaben_aktualisieren(h: &Haushalt, heute: Tag) -> Ergebnis<()> {
         }
     }
     schritt.commit()?;
-    crate::uebergabe::aufgaben_aktualisieren(h, heute)
+    crate::uebergabe::aufgaben_aktualisieren(h, heute)?;
+    // Schritt 8 · J: Erinnerung an den Jahresabschluss des Vorjahres.
+    crate::jahresabschluss::aufgaben_aktualisieren(h, heute)
 }
 
 /// Übernimmt bestätigte oder automatisch eingeschätzte KI-Vorschläge (S5) als Rechnungen:

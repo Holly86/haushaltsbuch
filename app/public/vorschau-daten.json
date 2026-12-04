@@ -131770,9 +131770,24 @@
             "standard_text": "14 Tage",
             "titel": "Steuerzahlung ankündigen",
             "wert_text": "14 Tage"
+          },
+          {
+            "eingabe": {
+              "art": "zahl",
+              "einheit": "Monate nach Jahresende",
+              "wahl": [],
+              "wert": "7"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "Bis zum Ende des wievielten Monats nach Jahresende die Steuererklärung abgegeben sein soll. 7 = Ende Juli des Folgejahres (allgemeine Frist, wenn Sie die Erklärung selbst machen). Mit Steuerberatung gilt meist eine längere Frist, z. B. 14 = Ende Februar des übernächsten Jahres. Fällt das Ende auf ein Wochenende oder einen Feiertag, zeigt das Programm den nächsten Werktag. Bitte die für Sie gültige Frist selbst prüfen; das Programm gibt keine Steuerberatung.",
+            "schluessel": "steuermappe.abgabe_monate",
+            "standard_text": "7 Monate nach Jahresende",
+            "titel": "Abgabefrist der Steuererklärung",
+            "wert_text": "7 Monate nach Jahresende"
           }
         ],
-        "geaendert_text": "1 von 10 geändert",
+        "geaendert_text": "1 von 11 geändert",
         "kennung": "steuern",
         "titel": "Steuern und Betriebe"
       },
@@ -132651,6 +132666,1296 @@
       "wertstellung": null
     }
   },
+  "jahresabschluss": {
+    "2025": {
+      "arten": [
+        {
+          "hinweis": "Es zählen nur Arbeits-, Fahrt- und Maschinenkosten laut Rechnung, kein Material. Bezahlt per Überweisung.",
+          "kennung": "handwerker",
+          "name": "Handwerkerleistungen",
+          "nur_arbeitskosten": true,
+          "ort": "Anlage Haushaltsnahe Aufwendungen · Handwerkerleistungen (nur Arbeitskosten)"
+        },
+        {
+          "hinweis": "Zum Beispiel Reinigung, Gartenpflege, Winterdienst. Es zählen nur die Arbeitskosten laut Rechnung.",
+          "kennung": "haushaltsnah",
+          "name": "Haushaltsnahe Dienstleistungen",
+          "nur_arbeitskosten": true,
+          "ort": "Anlage Haushaltsnahe Aufwendungen · Haushaltsnahe Dienstleistungen (nur Arbeitskosten)"
+        },
+        {
+          "hinweis": "Beleg ist die Zuwendungsbestätigung; bei kleinen Spenden genügt oft der Kontoauszug (Grenze in den Einstellungen).",
+          "kennung": "spende",
+          "name": "Spenden und Mitgliedsbeiträge",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage Sonderausgaben · Zuwendungen (Spenden und Mitgliedsbeiträge)"
+        },
+        {
+          "hinweis": "Kita, Tagesmutter, Hort. Ohne Essensgeld; per Überweisung bezahlt.",
+          "kennung": "kinderbetreuung",
+          "name": "Kinderbetreuung",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage Kind · Kinderbetreuungskosten"
+        },
+        {
+          "hinweis": "Dinge, die überwiegend für den Beruf genutzt werden, zum Beispiel Fachbücher oder Werkzeug.",
+          "kennung": "arbeitsmittel",
+          "name": "Arbeitsmittel",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage N · Werbungskosten · Arbeitsmittel"
+        },
+        {
+          "hinweis": "Beruflich veranlasste Fahrten und Reisen, die der Arbeitgeber nicht erstattet hat.",
+          "kennung": "fahrt",
+          "name": "Fahrt- und Reisekosten",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage N · Werbungskosten · Reisekosten"
+        },
+        {
+          "hinweis": "Beträge aus der Beitragsbescheinigung der Versicherung übernehmen; sie kommt meist Anfang des Folgejahres.",
+          "kennung": "versicherung",
+          "name": "Versicherungen",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage Vorsorgeaufwand · Versicherungsbeiträge laut Bescheinigung"
+        },
+        {
+          "hinweis": "Selbst bezahlte Kosten für Behandlung und verordnete Arznei, abzüglich Erstattungen.",
+          "kennung": "krankheit",
+          "name": "Krankheitskosten",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage Außergewöhnliche Belastungen · Krankheitskosten (selbst getragen)"
+        },
+        {
+          "hinweis": "Was Krankenkasse oder Versicherung zurückgezahlt hat. Mindert die Aufwendungen; in WISO an der passenden Stelle eintragen.",
+          "kennung": "erstattung",
+          "name": "Erstattungen",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage Vorsorgeaufwand · Erstattete Beiträge und Kosten"
+        },
+        {
+          "hinweis": "Für alles andere. Die passende Stelle in WISO bitte selbst wählen.",
+          "kennung": "sonstiges",
+          "name": "Sonstiges",
+          "nur_arbeitskosten": false,
+          "ort": "Zuordnung in WISO offen · Sonstiges (in WISO zuordnen)"
+        }
+      ],
+      "fortschritt": {
+        "erledigt": 3,
+        "gesamt": 13,
+        "prozent": 23,
+        "schluessel": "jahresabschluss:2025:fortschritt",
+        "text": "23 %",
+        "unter": "3 von 13 Punkten erledigt"
+      },
+      "frist": {
+        "erklaerung": "Eingestellt: Ende des 7. Monats nach Jahresende (System › Berechnung › Steuern und Betriebe). Mit Steuerberatung gilt meist eine längere Frist – bitte selbst prüfen. Das Programm gibt keine Steuerberatung und übermittelt nichts.",
+        "hinweis": null,
+        "text": "Freitag, 31.07.2026",
+        "ton": "achtung",
+        "unter": "seit 122 Tagen vorbei"
+      },
+      "gruppen": [
+        {
+          "kennung": "mappen",
+          "kurz": "2 von 4 erledigt",
+          "leer": "Im Haushalt ist keine Person eingetragen.",
+          "offen": 2,
+          "punkte": [
+            {
+              "eigene_id": null,
+              "kennzahl": null,
+              "knoepfe": [
+                {
+                  "text": "Nichts zu erfassen",
+                  "wert": "erledigt"
+                }
+              ],
+              "schluessel": "mappe:1",
+              "sprung": {
+                "id": null,
+                "jahr": 2025,
+                "person_id": 1,
+                "reiter": "steuermappe",
+                "seite": "steuern",
+                "text": "Zur Steuermappe"
+              },
+              "stand": "offen",
+              "stand_text": "noch leer",
+              "text": "Für 2025 steht noch nichts in der Mappe von Tom. Fällt nichts an, „Nichts zu erfassen“ wählen.",
+              "titel": "Steuermappe Tom",
+              "ton": "neutral",
+              "von_der_ki": false,
+              "vorlage": null
+            },
+            {
+              "eigene_id": null,
+              "kennzahl": null,
+              "knoepfe": [],
+              "schluessel": "vorschlaege:1",
+              "sprung": {
+                "id": null,
+                "jahr": 2025,
+                "person_id": 1,
+                "reiter": "steuermappe",
+                "seite": "steuern",
+                "text": "Vorschläge ansehen"
+              },
+              "stand": "erledigt",
+              "stand_text": "alles entschieden",
+              "text": "Keine Buchung wartet auf die Entscheidung „übernehmen“ oder „nicht steuerlich“.",
+              "titel": "„Vielleicht steuerlich?“ · Tom",
+              "ton": "gut",
+              "von_der_ki": false,
+              "vorlage": null
+            },
+            {
+              "eigene_id": null,
+              "kennzahl": null,
+              "knoepfe": [
+                {
+                  "text": "Nichts zu erfassen",
+                  "wert": "erledigt"
+                }
+              ],
+              "schluessel": "mappe:2",
+              "sprung": {
+                "id": null,
+                "jahr": 2025,
+                "person_id": 2,
+                "reiter": "steuermappe",
+                "seite": "steuern",
+                "text": "Zur Steuermappe"
+              },
+              "stand": "offen",
+              "stand_text": "noch leer",
+              "text": "Für 2025 steht noch nichts in der Mappe von Lena. Fällt nichts an, „Nichts zu erfassen“ wählen.",
+              "titel": "Steuermappe Lena",
+              "ton": "neutral",
+              "von_der_ki": false,
+              "vorlage": null
+            },
+            {
+              "eigene_id": null,
+              "kennzahl": null,
+              "knoepfe": [],
+              "schluessel": "vorschlaege:2",
+              "sprung": {
+                "id": null,
+                "jahr": 2025,
+                "person_id": 2,
+                "reiter": "steuermappe",
+                "seite": "steuern",
+                "text": "Vorschläge ansehen"
+              },
+              "stand": "erledigt",
+              "stand_text": "alles entschieden",
+              "text": "Keine Buchung wartet auf die Entscheidung „übernehmen“ oder „nicht steuerlich“.",
+              "titel": "„Vielleicht steuerlich?“ · Lena",
+              "ton": "gut",
+              "von_der_ki": false,
+              "vorlage": null
+            }
+          ],
+          "titel": "Steuermappen"
+        },
+        {
+          "kennung": "betriebe",
+          "kurz": "1 von 4 erledigt",
+          "leer": "Kein Betrieb in diesem Jahr.",
+          "offen": 3,
+          "punkte": [
+            {
+              "eigene_id": null,
+              "kennzahl": null,
+              "knoepfe": [],
+              "schluessel": "betrieb:2:buchungen",
+              "sprung": {
+                "id": 2,
+                "jahr": 2025,
+                "person_id": null,
+                "reiter": "betriebe",
+                "seite": "steuern",
+                "text": "Zum Betrieb"
+              },
+              "stand": "erledigt",
+              "stand_text": "alles zugeordnet",
+              "text": "Keine offene Buchung auf dem Betriebskonto (2025).",
+              "titel": "Fotografie · Buchungen zugeordnet",
+              "ton": "gut",
+              "von_der_ki": false,
+              "vorlage": null
+            },
+            {
+              "eigene_id": null,
+              "kennzahl": null,
+              "knoepfe": [],
+              "schluessel": "betrieb:2:belege",
+              "sprung": {
+                "id": 2,
+                "jahr": 2025,
+                "person_id": null,
+                "reiter": "betriebe",
+                "seite": "steuern",
+                "text": "Zum Journal"
+              },
+              "stand": "offen",
+              "stand_text": "1 Beleg fehlt",
+              "text": "Ohne Beleg: 31.12.2025 · Kamera mit Objektiv. Im Journal anhängen.",
+              "titel": "Fotografie · Belege",
+              "ton": "neutral",
+              "von_der_ki": false,
+              "vorlage": null
+            },
+            {
+              "eigene_id": null,
+              "kennzahl": null,
+              "knoepfe": [],
+              "schluessel": "betrieb:2:anlagen",
+              "sprung": {
+                "id": 2,
+                "jahr": 2025,
+                "person_id": null,
+                "reiter": "betriebe",
+                "seite": "steuern",
+                "text": "Zu den Anlagen"
+              },
+              "stand": "offen",
+              "stand_text": "1 Anlage ohne Beleg",
+              "text": "Ohne Kaufbeleg: Kamera mit Objektiv. Den Beleg an der Anlage anhängen.",
+              "titel": "Fotografie · Anlagen und Abschreibung",
+              "ton": "neutral",
+              "von_der_ki": false,
+              "vorlage": null
+            },
+            {
+              "eigene_id": null,
+              "kennzahl": {
+                "betrag": {
+                  "cent": 30000,
+                  "negativ": false,
+                  "text": "300,00 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 30000,
+                      "negativ": false,
+                      "text": "300,00 €"
+                    },
+                    "text": "Steuern noch zu zahlen"
+                  },
+                  {
+                    "betrag": {
+                      "cent": 0,
+                      "negativ": false,
+                      "text": "0,00 €"
+                    },
+                    "text": "Noch keine Rücklage eingerichtet"
+                  }
+                ],
+                "schluessel": "betrieb:2:ruecklage_fehlt",
+                "titel": "Fehlt in der Rücklage"
+              },
+              "knoepfe": [],
+              "schluessel": "betrieb:2:ruecklage",
+              "sprung": {
+                "id": 2,
+                "jahr": 2025,
+                "person_id": null,
+                "reiter": "betriebe",
+                "seite": "steuern",
+                "text": "Zur Steuerrücklage"
+              },
+              "stand": "offen",
+              "stand_text": "Rücklage reicht nicht",
+              "text": "Für eingetragene Steuern ist nicht genug zurückgelegt (Stand heute). Das ist keine Steuerberechnung – es zählen nur eingetragene Beträge.",
+              "titel": "Fotografie · Steuerrücklage",
+              "ton": "neutral",
+              "von_der_ki": false,
+              "vorlage": null
+            }
+          ],
+          "titel": "Betriebe und EÜR"
+        },
+        {
+          "kennung": "bescheinigungen",
+          "kurz": "0 von 3 erledigt",
+          "leer": "Aus Verträgen, Konten und Plan wird keine Bescheinigung erwartet.",
+          "offen": 3,
+          "punkte": [
+            {
+              "eigene_id": null,
+              "kennzahl": null,
+              "knoepfe": [
+                {
+                  "text": "Liegt vor",
+                  "wert": "erledigt"
+                },
+                {
+                  "text": "Nicht nötig",
+                  "wert": "nicht_noetig"
+                }
+              ],
+              "schluessel": "vertrag:1",
+              "sprung": {
+                "id": 1,
+                "jahr": null,
+                "person_id": null,
+                "reiter": null,
+                "seite": "vertraege",
+                "text": "Vertrag ansehen"
+              },
+              "stand": "offen",
+              "stand_text": "fehlt noch",
+              "text": "Vertrag Autokredit · für Tom. Nur nötig, wenn der Kredit zum Beispiel für eine vermietete Wohnung oder einen Betrieb ist – sonst „Nicht nötig“.",
+              "titel": "Zinsbescheinigung 2025 · Autobank Muster",
+              "ton": "neutral",
+              "von_der_ki": false,
+              "vorlage": null
+            },
+            {
+              "eigene_id": null,
+              "kennzahl": null,
+              "knoepfe": [
+                {
+                  "text": "Nicht nötig",
+                  "wert": "nicht_noetig"
+                }
+              ],
+              "schluessel": "bescheinigung:2025:kfz-versicherung beispiel",
+              "sprung": {
+                "id": 3,
+                "jahr": null,
+                "person_id": null,
+                "reiter": null,
+                "seite": "vertraege",
+                "text": "Vertrag ansehen"
+              },
+              "stand": "offen",
+              "stand_text": "fehlt noch",
+              "text": "Vertrag Kfz-Versicherung · gemeinsam. Ob die Beiträge steuerlich zählen, hängt von der Versicherung ab – wenn nicht: „Nicht nötig“.",
+              "titel": "Beitragsbescheinigung 2025 · Kfz-Versicherung Beispiel",
+              "ton": "neutral",
+              "von_der_ki": false,
+              "vorlage": {
+                "art": "versicherung",
+                "aussteller": "Kfz-Versicherung Beispiel",
+                "beschreibung": "Beitragsbescheinigung 2025",
+                "betrag": "",
+                "datum": "",
+                "id": null,
+                "jahr": "2025",
+                "person_id": 1,
+                "rechnung": "",
+                "zahlung": "ohne"
+              }
+            },
+            {
+              "eigene_id": null,
+              "kennzahl": null,
+              "knoepfe": [
+                {
+                  "text": "Nicht nötig",
+                  "wert": "nicht_noetig"
+                }
+              ],
+              "schluessel": "bescheinigung:2025:versicherung muster ag",
+              "sprung": {
+                "id": 4,
+                "jahr": null,
+                "person_id": null,
+                "reiter": null,
+                "seite": "vertraege",
+                "text": "Vertrag ansehen"
+              },
+              "stand": "offen",
+              "stand_text": "fehlt noch",
+              "text": "Vertrag Hausrat und Haftpflicht · gemeinsam. Ob die Beiträge steuerlich zählen, hängt von der Versicherung ab – wenn nicht: „Nicht nötig“.",
+              "titel": "Beitragsbescheinigung 2025 · Versicherung Muster AG",
+              "ton": "neutral",
+              "von_der_ki": false,
+              "vorlage": {
+                "art": "versicherung",
+                "aussteller": "Versicherung Muster AG",
+                "beschreibung": "Beitragsbescheinigung 2025",
+                "betrag": "",
+                "datum": "",
+                "id": null,
+                "jahr": "2025",
+                "person_id": 1,
+                "rechnung": "",
+                "zahlung": "ohne"
+              }
+            }
+          ],
+          "titel": "Bescheinigungen"
+        },
+        {
+          "kennung": "abgabe",
+          "kurz": "0 von 2 erledigt",
+          "leer": "",
+          "offen": 2,
+          "punkte": [
+            {
+              "eigene_id": null,
+              "kennzahl": null,
+              "knoepfe": [],
+              "schluessel": "uebergabe",
+              "sprung": {
+                "id": null,
+                "jahr": 2025,
+                "person_id": null,
+                "reiter": "übergabe-an-wiso",
+                "seite": "steuern",
+                "text": "Übergabe an WISO erstellen"
+              },
+              "stand": "offen",
+              "stand_text": "noch nicht erstellt",
+              "text": "Als ZIP speichern (Tabellen, Anleitung, Belege für die WISO-Steuer-Box) und den Jahresstand bestätigen. Ein direkter Import in WISO existiert nicht.",
+              "titel": "Übergabe an WISO 2025",
+              "ton": "neutral",
+              "von_der_ki": false,
+              "vorlage": null
+            },
+            {
+              "eigene_id": null,
+              "kennzahl": null,
+              "knoepfe": [
+                {
+                  "text": "Als abgegeben vermerken",
+                  "wert": "erledigt"
+                }
+              ],
+              "schluessel": "abgabe",
+              "sprung": {
+                "id": null,
+                "jahr": 2025,
+                "person_id": null,
+                "reiter": "berechnung",
+                "seite": "einstellungen",
+                "text": "Frist einstellen"
+              },
+              "stand": "offen",
+              "stand_text": "bis 31.07.2026",
+              "text": "Abgabe bis Freitag, 31.07.2026. Abgegeben wird in WISO; das Programm übermittelt nichts.",
+              "titel": "Steuererklärung 2025 abgegeben",
+              "ton": "achtung",
+              "von_der_ki": false,
+              "vorlage": null
+            }
+          ],
+          "titel": "Übergabe und Abgabe"
+        }
+      ],
+      "jahr": 2025,
+      "jahre": [
+        2026,
+        2025
+      ],
+      "keine_steuer": "Hier wird keine Steuer berechnet – keine Erstattung, keine Nachzahlung. Die Liste zeigt, was für die Erklärung bereitliegt und was noch fehlt; ausgefüllt und abgegeben wird in WISO.",
+      "ki_bereit": false,
+      "laufend": null,
+      "nur_lesen": false,
+      "personen": [
+        {
+          "id": 1,
+          "name": "Tom"
+        },
+        {
+          "id": 2,
+          "name": "Lena"
+        }
+      ],
+      "stand": "Stand 30.11.2026",
+      "uebergabe": {
+        "id": null,
+        "jahr": 2025,
+        "person_id": null,
+        "reiter": "übergabe-an-wiso",
+        "seite": "steuern",
+        "text": "Übergabe an WISO erstellen"
+      }
+    },
+    "2026": {
+      "arten": [
+        {
+          "hinweis": "Es zählen nur Arbeits-, Fahrt- und Maschinenkosten laut Rechnung, kein Material. Bezahlt per Überweisung.",
+          "kennung": "handwerker",
+          "name": "Handwerkerleistungen",
+          "nur_arbeitskosten": true,
+          "ort": "Anlage Haushaltsnahe Aufwendungen · Handwerkerleistungen (nur Arbeitskosten)"
+        },
+        {
+          "hinweis": "Zum Beispiel Reinigung, Gartenpflege, Winterdienst. Es zählen nur die Arbeitskosten laut Rechnung.",
+          "kennung": "haushaltsnah",
+          "name": "Haushaltsnahe Dienstleistungen",
+          "nur_arbeitskosten": true,
+          "ort": "Anlage Haushaltsnahe Aufwendungen · Haushaltsnahe Dienstleistungen (nur Arbeitskosten)"
+        },
+        {
+          "hinweis": "Beleg ist die Zuwendungsbestätigung; bei kleinen Spenden genügt oft der Kontoauszug (Grenze in den Einstellungen).",
+          "kennung": "spende",
+          "name": "Spenden und Mitgliedsbeiträge",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage Sonderausgaben · Zuwendungen (Spenden und Mitgliedsbeiträge)"
+        },
+        {
+          "hinweis": "Kita, Tagesmutter, Hort. Ohne Essensgeld; per Überweisung bezahlt.",
+          "kennung": "kinderbetreuung",
+          "name": "Kinderbetreuung",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage Kind · Kinderbetreuungskosten"
+        },
+        {
+          "hinweis": "Dinge, die überwiegend für den Beruf genutzt werden, zum Beispiel Fachbücher oder Werkzeug.",
+          "kennung": "arbeitsmittel",
+          "name": "Arbeitsmittel",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage N · Werbungskosten · Arbeitsmittel"
+        },
+        {
+          "hinweis": "Beruflich veranlasste Fahrten und Reisen, die der Arbeitgeber nicht erstattet hat.",
+          "kennung": "fahrt",
+          "name": "Fahrt- und Reisekosten",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage N · Werbungskosten · Reisekosten"
+        },
+        {
+          "hinweis": "Beträge aus der Beitragsbescheinigung der Versicherung übernehmen; sie kommt meist Anfang des Folgejahres.",
+          "kennung": "versicherung",
+          "name": "Versicherungen",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage Vorsorgeaufwand · Versicherungsbeiträge laut Bescheinigung"
+        },
+        {
+          "hinweis": "Selbst bezahlte Kosten für Behandlung und verordnete Arznei, abzüglich Erstattungen.",
+          "kennung": "krankheit",
+          "name": "Krankheitskosten",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage Außergewöhnliche Belastungen · Krankheitskosten (selbst getragen)"
+        },
+        {
+          "hinweis": "Was Krankenkasse oder Versicherung zurückgezahlt hat. Mindert die Aufwendungen; in WISO an der passenden Stelle eintragen.",
+          "kennung": "erstattung",
+          "name": "Erstattungen",
+          "nur_arbeitskosten": false,
+          "ort": "Anlage Vorsorgeaufwand · Erstattete Beiträge und Kosten"
+        },
+        {
+          "hinweis": "Für alles andere. Die passende Stelle in WISO bitte selbst wählen.",
+          "kennung": "sonstiges",
+          "name": "Sonstiges",
+          "nur_arbeitskosten": false,
+          "ort": "Zuordnung in WISO offen · Sonstiges (in WISO zuordnen)"
+        }
+      ],
+      "fortschritt": {
+        "erledigt": 5,
+        "gesamt": 22,
+        "prozent": 22,
+        "schluessel": "jahresabschluss:2026:fortschritt",
+        "text": "22 %",
+        "unter": "5 von 22 Punkten erledigt"
+      },
+      "frist": {
+        "erklaerung": "Eingestellt: Ende des 7. Monats nach Jahresende (System › Berechnung › Steuern und Betriebe). Mit Steuerberatung gilt meist eine längere Frist – bitte selbst prüfen. Das Programm gibt keine Steuerberatung und übermittelt nichts.",
+        "hinweis": "Der 31.07.2027 ist ein Samstag: Es reicht der nächste Werktag.",
+        "text": "Montag, 02.08.2027",
+        "ton": "neutral",
+        "unter": "noch 245 Tage"
+      },
+      "gruppen": [
+        {
+          "kennung": "mappen",
+          "kurz": "1 von 4 erledigt",
+          "leer": "Im Haushalt ist keine Person eingetragen.",
+          "offen": 3,
+          "punkte": [
+            {
+              "eigene_id": null,
+              "kennzahl": null,
+              "knoepfe": [],
+              "schluessel": "mappe:1",
+              "sprung": {
+                "id": null,
+                "jahr": 2026,
+                "person_id": 1,
+                "reiter": "steuermappe",
+                "seite": "steuern",
+                "text": "Zur Steuermappe"
+              },
+              "stand": "offen",
+              "stand_text": "1 Angabe fehlt",
+              "text": "„Elektro Brandt GmbH“: Es fehlt die Rechnung. In den Eingang legen und hier anhängen – oder „Beleg liegt auf Papier vor“ ankreuzen.",
+              "titel": "Steuermappe Tom",
+              "ton": "neutral",
+              "von_der_ki": false,
+              "vorlage": null
+            },
+            {
+              "eigene_id": null,
+              "kennzahl": null,
+              "knoepfe": [],
+              "schluessel": "vorschlaege:1",
+              "sprung": {
+                "id": null,
+                "jahr": 2026,
+                "person_id": 1,
+                "reiter": "steuermappe",
+                "seite": "steuern",
+                "text": "Vorschläge ansehen"
+              },
+              "stand": "offen",
+              "stand_text": "2 Buchungen offen",
+              "text": "2 Buchungen könnten steuerlich zählen (z. B. Kinderbetreuung). Übernehmen oder als „nicht steuerlich“ vermerken.",
+              "titel": "„Vielleicht steuerlich?“ · Tom",
+              "ton": "neutral",
+              "von_der_ki": false,
+              "vorlage": null
+            },
+            {
+              "eigene_id": null,
+              "kennzahl": null,
+              "knoepfe": [],
+              "schluessel": "mappe:2",
+              "sprung": {
+                "id": null,
+                "jahr": 2026,
+                "person_id": 2,
+                "reiter": "steuermappe",
+                "seite": "steuern",
+                "text": "Zur Steuermappe"
+              },
+              "stand": "offen",
+              "stand_text": "1 Angabe fehlt",
+              "text": "„Schornsteinfeger Beispiel“: Arbeitskosten fehlen. Es zählt nur der Arbeitsanteil laut Rechnung – bitte von der Rechnung übernehmen. Geschätzt wird nichts.",
+              "titel": "Steuermappe Lena",
+              "ton": "neutral",
+              "von_der_ki": false,
+              "vorlage": null
+            },
+            {
+              "eigene_id": null,
+              "kennzahl": null,
+              "knoepfe": [],
+              "schluessel": "vorschlaege:2",
+              "sprung": {
+                "id": null,
+                "jahr": 2026,
+                "person_id": 2,
+                "reiter": "steuermappe",
+                "seite": "steuern",
+                "text": "Vorschläge ansehen"
+              },
+              "stand": "erledigt",
+              "stand_text": "alles entschieden",
+              "text": "Keine Buchung wartet auf die Entscheidung „übernehmen“ oder „nicht steuerlich“.",
+              "titel": "„Vielleicht steuerlich?“ · Lena",
+              "ton": "gut",
+              "von_der_ki": false,
+              "vorlage": null
+            }
+          ],
+          "titel": "Steuermappen"
+        },
+        {
+          "kennung": "betriebe",
+          "kurz": "2 von 8 erledigt",
+          "leer": "Kein Betrieb in diesem Jahr.",
+          "offen": 6,
+          "punkte": [
+            {
+              "eigene_id": null,
+              "kennzahl": null,
+              "knoepfe": [],
+              "schluessel": "betrieb:1:buchungen",
+              "sprung": {
+                "id": 1,
+                "jahr": 2026,
+                "person_id": null,
+                "reiter": "betriebe",
+                "seite": "steuern",
+                "text": "Zum Betrieb"
+              },
+              "stand": "erledigt",
+              "stand_text": "alles zugeordnet",
+              "text": "Keine offene Buchung auf dem Betriebskonto (2026).",
+              "titel": "Grafikdesign · Buchungen zugeordnet",
+              "ton": "gut",
+              "von_der_ki": false,
+              "vorlage": null
+            },
+            {
+              "eigene_id": null,
+              "kennzahl": null,
+              "knoepfe": [],
+              "schluessel": "betrieb:1:belege",
+              "sprung": {
+                "id": 1,
+                "jahr": 2026,
+                "person_id": null,
+                "reiter": "betriebe",
+                "seite": "steuern",
+                "text": "Zum Journal"
+              },
+              "stand": "offen",
+              "stand_text": "4 Belege fehlen",
+              "text": "Ohne Beleg: 06.11.2026 · Druckerpatronen; 20.10.2026 · Rechnung RE-2026-011 · Kurs Bildbearbeitung Oktober; 22.10.2026 · Fachbuch Typografie und 1 weitere. Im Journal anhängen.",
+              "titel": "Grafikdesign · Belege",
+              "ton": "neutral",
+              "von_der_ki": false,
+              "vorlage": null
+            },
+            {
+              "eigene_id": null,
+              "kennzahl": null,
+              "knoepfe": [],
+              "schluessel": "betrieb:1:anlagen",
+              "sprung": {
+                "id": 1,
+                "jahr": 2026,
+                "person_id": null,
+                "reiter": "betriebe",
+                "seite": "steuern",
+                "text": "Zu den Anlagen"
+              },
+              "stand": "offen",
+              "stand_text": "1 Anlage ohne Beleg",
+              "text": "Ohne Kaufbeleg: Rechner mit Bildschirm. Den Beleg an der Anlage anhängen.",
+              "titel": "Grafikdesign · Anlagen und Abschreibung",
+              "ton": "neutral",
+              "von_der_ki": false,
+              "vorlage": null
+            },
+            {
+              "eigene_id": null,
+              "kennzahl": {
+                "betrag": {
+                  "cent": 45000,
+                  "negativ": false,
+                  "text": "450,00 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 45000,
+                      "negativ": false,
+                      "text": "450,00 €"
+                    },
+                    "text": "Steuern noch zu zahlen"
+                  },
+                  {
+                    "betrag": {
+                      "cent": 0,
+                      "negativ": false,
+                      "text": "0,00 €"
+                    },
+                    "text": "Noch keine Rücklage eingerichtet"
+                  }
+                ],
+                "schluessel": "betrieb:1:ruecklage_fehlt",
+                "titel": "Fehlt in der Rücklage"
+              },
+              "knoepfe": [],
+              "schluessel": "betrieb:1:ruecklage",
+              "sprung": {
+                "id": 1,
+                "jahr": 2026,
+                "person_id": null,
+                "reiter": "betriebe",
+                "seite": "steuern",
+                "text": "Zur Steuerrücklage"
+              },
+              "stand": "offen",
+              "stand_text": "Rücklage reicht nicht",
+              "text": "Für eingetragene Steuern ist nicht genug zurückgelegt (Stand heute). Das ist keine Steuerberechnung – es zählen nur eingetragene Beträge.",
+              "titel": "Grafikdesign · Steuerrücklage",
+              "ton": "neutral",
+              "von_der_ki": false,
+              "vorlage": null
+            },
+            {
+              "eigene_id": null,
+              "kennzahl": null,
+              "knoepfe": [],
+              "schluessel": "betrieb:2:buchungen",
+              "sprung": {
+                "id": 2,
+                "jahr": 2026,
+                "person_id": null,
+                "reiter": "betriebe",
+                "seite": "steuern",
+                "text": "Zum Betrieb"
+              },
+              "stand": "erledigt",
+              "stand_text": "alles zugeordnet",
+              "text": "Keine offene Buchung auf dem Betriebskonto (2026).",
+              "titel": "Fotografie · Buchungen zugeordnet",
+              "ton": "gut",
+              "von_der_ki": false,
+              "vorlage": null
+            },
+            {
+              "eigene_id": null,
+              "kennzahl": null,
+              "knoepfe": [],
+              "schluessel": "betrieb:2:belege",
+              "sprung": {
+                "id": 2,
+                "jahr": 2026,
+                "person_id": null,
+                "reiter": "betriebe",
+                "seite": "steuern",
+                "text": "Zum Journal"
+              },
+              "stand": "offen",
+              "stand_text": "5 Belege fehlen",
+              "text": "Ohne Beleg: 04.05.2026 · Stativ; 07.11.2026 · Rechnung 2026-07 · Fotos Familienfeier; 14.11.2026 · Speicherkarten und 2 weitere. Im Journal anhängen.",
+              "titel": "Fotografie · Belege",
+              "ton": "neutral",
+              "von_der_ki": false,
+              "vorlage": null
+            },
+            {
+              "eigene_id": null,
+              "kennzahl": null,
+              "knoepfe": [],
+              "schluessel": "betrieb:2:anlagen",
+              "sprung": {
+                "id": 2,
+                "jahr": 2026,
+                "person_id": null,
+                "reiter": "betriebe",
+                "seite": "steuern",
+                "text": "Zu den Anlagen"
+              },
+              "stand": "offen",
+              "stand_text": "2 Anlagen ohne Beleg",
+              "text": "Ohne Kaufbeleg: Kamera mit Objektiv, Stativ. Den Beleg an der Anlage anhängen.",
+              "titel": "Fotografie · Anlagen und Abschreibung",
+              "ton": "neutral",
+              "von_der_ki": false,
+              "vorlage": null
+            },
+            {
+              "eigene_id": null,
+              "kennzahl": {
+                "betrag": {
+                  "cent": 30000,
+                  "negativ": false,
+                  "text": "300,00 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": 30000,
+                      "negativ": false,
+                      "text": "300,00 €"
+                    },
+                    "text": "Steuern noch zu zahlen"
+                  },
+                  {
+                    "betrag": {
+                      "cent": 0,
+                      "negativ": false,
+                      "text": "0,00 €"
+                    },
+                    "text": "Noch keine Rücklage eingerichtet"
+                  }
+                ],
+                "schluessel": "betrieb:2:ruecklage_fehlt",
+                "titel": "Fehlt in der Rücklage"
+              },
+              "knoepfe": [],
+              "schluessel": "betrieb:2:ruecklage",
+              "sprung": {
+                "id": 2,
+                "jahr": 2026,
+                "person_id": null,
+                "reiter": "betriebe",
+                "seite": "steuern",
+                "text": "Zur Steuerrücklage"
+              },
+              "stand": "offen",
+              "stand_text": "Rücklage reicht nicht",
+              "text": "Für eingetragene Steuern ist nicht genug zurückgelegt (Stand heute). Das ist keine Steuerberechnung – es zählen nur eingetragene Beträge.",
+              "titel": "Fotografie · Steuerrücklage",
+              "ton": "neutral",
+              "von_der_ki": false,
+              "vorlage": null
+            }
+          ],
+          "titel": "Betriebe und EÜR"
+        },
+        {
+          "kennung": "bescheinigungen",
+          "kurz": "2 von 8 erledigt",
+          "leer": "Aus Verträgen, Konten und Plan wird keine Bescheinigung erwartet.",
+          "offen": 6,
+          "punkte": [
+            {
+              "eigene_id": null,
+              "kennzahl": null,
+              "knoepfe": [
+                {
+                  "text": "Wieder aufnehmen",
+                  "wert": "zuruecknehmen"
+                }
+              ],
+              "schluessel": "vertrag:1",
+              "sprung": {
+                "id": 1,
+                "jahr": null,
+                "person_id": null,
+                "reiter": null,
+                "seite": "vertraege",
+                "text": "Vertrag ansehen"
+              },
+              "stand": "entfaellt",
+              "stand_text": "nicht nötig",
+              "text": "Vertrag Autokredit · für Tom. Nur nötig, wenn der Kredit zum Beispiel für eine vermietete Wohnung oder einen Betrieb ist – sonst „Nicht nötig“.",
+              "titel": "Zinsbescheinigung 2026 · Autobank Muster",
+              "ton": "neutral",
+              "von_der_ki": false,
+              "vorlage": null
+            },
+            {
+              "eigene_id": null,
+              "kennzahl": null,
+              "knoepfe": [
+                {
+                  "text": "Nicht nötig",
+                  "wert": "nicht_noetig"
+                }
+              ],
+              "schluessel": "bescheinigung:2026:kfz-versicherung beispiel",
+              "sprung": {
+                "id": 3,
+                "jahr": null,
+                "person_id": null,
+                "reiter": null,
+                "seite": "vertraege",
+                "text": "Vertrag ansehen"
+              },
+              "stand": "wartet",
+              "stand_text": "erwartet Anfang 2027",
+              "text": "Vertrag Kfz-Versicherung · gemeinsam. Ob die Beiträge steuerlich zählen, hängt von der Versicherung ab – wenn nicht: „Nicht nötig“.",
+              "titel": "Beitragsbescheinigung 2026 · Kfz-Versicherung Beispiel",
+              "ton": "neutral",
+              "von_der_ki": false,
+              "vorlage": {
+                "art": "versicherung",
+                "aussteller": "Kfz-Versicherung Beispiel",
+                "beschreibung": "Beitragsbescheinigung 2026",
+                "betrag": "",
+                "datum": "",
+                "id": null,
+                "jahr": "2026",
+                "person_id": 1,
+                "rechnung": "",
+                "zahlung": "ohne"
+              }
+            },
+            {
+              "eigene_id": null,
+              "kennzahl": null,
+              "knoepfe": [
+                {
+                  "text": "Nicht nötig",
+                  "wert": "nicht_noetig"
+                }
+              ],
+              "schluessel": "bescheinigung:2026:versicherung muster ag",
+              "sprung": {
+                "id": 4,
+                "jahr": null,
+                "person_id": null,
+                "reiter": null,
+                "seite": "vertraege",
+                "text": "Vertrag ansehen"
+              },
+              "stand": "wartet",
+              "stand_text": "erwartet Anfang 2027",
+              "text": "Vertrag Hausrat und Haftpflicht · gemeinsam. Ob die Beiträge steuerlich zählen, hängt von der Versicherung ab – wenn nicht: „Nicht nötig“.",
+              "titel": "Beitragsbescheinigung 2026 · Versicherung Muster AG",
+              "ton": "neutral",
+              "von_der_ki": false,
+              "vorlage": {
+                "art": "versicherung",
+                "aussteller": "Versicherung Muster AG",
+                "beschreibung": "Beitragsbescheinigung 2026",
+                "betrag": "",
+                "datum": "",
+                "id": null,
+                "jahr": "2026",
+                "person_id": 1,
+                "rechnung": "",
+                "zahlung": "ohne"
+              }
+            },
+            {
+              "eigene_id": null,
+              "kennzahl": null,
+              "knoepfe": [
+                {
+                  "text": "Liegt vor",
+                  "wert": "erledigt"
+                },
+                {
+                  "text": "Nicht nötig",
+                  "wert": "nicht_noetig"
+                }
+              ],
+              "schluessel": "lohn:1",
+              "sprung": {
+                "id": null,
+                "jahr": null,
+                "person_id": null,
+                "reiter": "monatsblatt",
+                "seite": "plan",
+                "text": "Zum Plan"
+              },
+              "stand": "wartet",
+              "stand_text": "erwartet Anfang 2027",
+              "text": "Planposten Gehalt Tom · für Tom. Kommt vom Arbeitgeber, meist bis Ende Februar.",
+              "titel": "Lohnsteuerbescheinigung 2026 · Muster GmbH",
+              "ton": "neutral",
+              "von_der_ki": false,
+              "vorlage": null
+            },
+            {
+              "eigene_id": null,
+              "kennzahl": null,
+              "knoepfe": [
+                {
+                  "text": "Liegt vor",
+                  "wert": "erledigt"
+                },
+                {
+                  "text": "Nicht nötig",
+                  "wert": "nicht_noetig"
+                }
+              ],
+              "schluessel": "lohn:2",
+              "sprung": {
+                "id": null,
+                "jahr": null,
+                "person_id": null,
+                "reiter": "monatsblatt",
+                "seite": "plan",
+                "text": "Zum Plan"
+              },
+              "stand": "wartet",
+              "stand_text": "erwartet Anfang 2027",
+              "text": "Planposten Gehalt Lena · für Lena. Kommt vom Arbeitgeber, meist bis Ende Februar.",
+              "titel": "Lohnsteuerbescheinigung 2026 · Beispiel AG",
+              "ton": "neutral",
+              "von_der_ki": false,
+              "vorlage": null
+            },
+            {
+              "eigene_id": null,
+              "kennzahl": null,
+              "knoepfe": [
+                {
+                  "text": "Liegt vor",
+                  "wert": "erledigt"
+                },
+                {
+                  "text": "Nicht nötig",
+                  "wert": "nicht_noetig"
+                }
+              ],
+              "schluessel": "konto:4",
+              "sprung": {
+                "id": 4,
+                "jahr": null,
+                "person_id": null,
+                "reiter": "konten",
+                "seite": "geld",
+                "text": "Konto ansehen"
+              },
+              "stand": "wartet",
+              "stand_text": "erwartet Anfang 2027",
+              "text": "Konto Tagesgeld · gemeinsam. Für Zinsen und andere Kapitalerträge. Nur nötig, wenn sie in die Erklärung gehören – sonst „Nicht nötig“.",
+              "titel": "Jahressteuerbescheinigung 2026 · Openbank",
+              "ton": "neutral",
+              "von_der_ki": false,
+              "vorlage": null
+            },
+            {
+              "eigene_id": 1,
+              "kennzahl": null,
+              "knoepfe": [
+                {
+                  "text": "Liegt vor",
+                  "wert": "erledigt"
+                },
+                {
+                  "text": "Nicht nötig",
+                  "wert": "nicht_noetig"
+                }
+              ],
+              "schluessel": "eigen:1",
+              "sprung": null,
+              "stand": "wartet",
+              "stand_text": "erwartet Anfang 2027",
+              "text": "von der KI vorgeschlagen · für Tom. Für die Kinderbetreuungskosten in der Anlage Kind.",
+              "titel": "Jahresbescheinigung über Betreuungskosten · Kita Sonnenschein",
+              "ton": "neutral",
+              "von_der_ki": true,
+              "vorlage": null
+            },
+            {
+              "eigene_id": null,
+              "kennzahl": null,
+              "knoepfe": [],
+              "schluessel": "fall:3",
+              "sprung": {
+                "id": 3,
+                "jahr": null,
+                "person_id": null,
+                "reiter": "steuermappe",
+                "seite": "steuern",
+                "text": "Fall ansehen"
+              },
+              "stand": "erledigt",
+              "stand_text": "eingetroffen",
+              "text": "In der Mappe von Lena.",
+              "titel": "Spenden und Mitgliedsbeiträge · Tierheim Beispielstadt e. V.",
+              "ton": "gut",
+              "von_der_ki": false,
+              "vorlage": null
+            },
+            {
+              "eigene_id": null,
+              "kennzahl": null,
+              "knoepfe": [],
+              "schluessel": "fall:4",
+              "sprung": {
+                "id": 4,
+                "jahr": null,
+                "person_id": null,
+                "reiter": "steuermappe",
+                "seite": "steuern",
+                "text": "Fall ansehen"
+              },
+              "stand": "erledigt",
+              "stand_text": "eingetroffen",
+              "text": "In der Mappe von Lena.",
+              "titel": "Versicherungen · Vorsorge Beispiel Versicherung a. G.",
+              "ton": "gut",
+              "von_der_ki": false,
+              "vorlage": null
+            }
+          ],
+          "titel": "Bescheinigungen"
+        },
+        {
+          "kennung": "abgabe",
+          "kurz": "0 von 2 erledigt",
+          "leer": "",
+          "offen": 2,
+          "punkte": [
+            {
+              "eigene_id": null,
+              "kennzahl": null,
+              "knoepfe": [],
+              "schluessel": "uebergabe",
+              "sprung": {
+                "id": null,
+                "jahr": 2026,
+                "person_id": null,
+                "reiter": "übergabe-an-wiso",
+                "seite": "steuern",
+                "text": "Übergabe an WISO erstellen"
+              },
+              "stand": "offen",
+              "stand_text": "noch nicht erstellt",
+              "text": "Als ZIP speichern (Tabellen, Anleitung, Belege für die WISO-Steuer-Box) und den Jahresstand bestätigen. Ein direkter Import in WISO existiert nicht.",
+              "titel": "Übergabe an WISO 2026",
+              "ton": "neutral",
+              "von_der_ki": false,
+              "vorlage": null
+            },
+            {
+              "eigene_id": null,
+              "kennzahl": null,
+              "knoepfe": [],
+              "schluessel": "abgabe",
+              "sprung": {
+                "id": null,
+                "jahr": 2026,
+                "person_id": null,
+                "reiter": "berechnung",
+                "seite": "einstellungen",
+                "text": "Frist einstellen"
+              },
+              "stand": "wartet",
+              "stand_text": "ab Januar 2027",
+              "text": "Abgabe bis Montag, 02.08.2027. Der 31.07.2027 ist ein Samstag: Es reicht der nächste Werktag. Abgegeben wird in WISO; das Programm übermittelt nichts.",
+              "titel": "Steuererklärung 2026 abgegeben",
+              "ton": "neutral",
+              "von_der_ki": false,
+              "vorlage": null
+            }
+          ],
+          "titel": "Übergabe und Abgabe"
+        }
+      ],
+      "jahr": 2026,
+      "jahre": [
+        2026,
+        2025
+      ],
+      "keine_steuer": "Hier wird keine Steuer berechnet – keine Erstattung, keine Nachzahlung. Die Liste zeigt, was für die Erklärung bereitliegt und was noch fehlt; ausgefüllt und abgegeben wird in WISO.",
+      "ki_bereit": false,
+      "laufend": "Das Jahr 2026 läuft noch. Bescheinigungen kommen meist Anfang 2027; ab Januar erinnert „Zu erledigen“ an das, was dann noch offen ist.",
+      "nur_lesen": false,
+      "personen": [
+        {
+          "id": 1,
+          "name": "Tom"
+        },
+        {
+          "id": 2,
+          "name": "Lena"
+        }
+      ],
+      "stand": "Stand 30.11.2026",
+      "uebergabe": {
+        "id": null,
+        "jahr": 2026,
+        "person_id": null,
+        "reiter": "übergabe-an-wiso",
+        "seite": "steuern",
+        "text": "Übergabe an WISO erstellen"
+      }
+    }
+  },
+  "jahresabschluss_ki": {
+    "jahr": 2026,
+    "text": "Die KI schlägt 2 Bescheinigungen vor. Aufgenommen wird nur, was Sie auswählen.",
+    "ton": "info",
+    "vorschlaege": [
+      {
+        "aussteller": "Muster GmbH",
+        "grund": "Für die Arbeitnehmer-Sparzulage in der Anlage VL.",
+        "person": "für Tom",
+        "person_id": 1,
+        "titel": "Bescheinigung über vermögenswirksame Leistungen"
+      },
+      {
+        "aussteller": "Grafikdesign",
+        "grund": "Falls die Arbeit als Grafikerin über die Künstlersozialkasse versichert ist.",
+        "person": "für Lena",
+        "person_id": 2,
+        "titel": "Beitragsbescheinigung der Künstlersozialkasse"
+      }
+    ]
+  },
+  "jahresabschluss_start": 2026,
   "ki_ansicht": {
     "aktionen": [
       {
@@ -139886,7 +141191,7 @@
     "schutz": "Mit der Passphrase des Haushalts verschlüsselt (AES-256). Ohne Passphrase ist nichts lesbar.",
     "text": "Eine einzelne Datei zum Ansehen im Notfall: Sie öffnet sich ohne Installation und ohne Internet in jedem aktuellen Browser. Sie zeigt den Stand von heute – was danach geschieht, fehlt darin.",
     "version": {
-      "datenstand": "Aufbau der Haushaltsdatei: Stand 33",
+      "datenstand": "Aufbau der Haushaltsdatei: Stand 34",
       "neuigkeiten": [
         {
           "punkte": [
@@ -159529,6 +160834,15 @@
         "standard": "ja",
         "titel": "Beim Start nach Updates suchen",
         "wert": "ja"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Bis zum Ende des wievielten Monats nach Jahresende die Steuererklärung abgegeben sein soll. 7 = Ende Juli des Folgejahres (allgemeine Frist, wenn Sie die Erklärung selbst machen). Mit Steuerberatung gilt meist eine längere Frist, z. B. 14 = Ende Februar des übernächsten Jahres. Fällt das Ende auf ein Wochenende oder einen Feiertag, zeigt das Programm den nächsten Werktag. Bitte die für Sie gültige Frist selbst prüfen; das Programm gibt keine Steuerberatung.",
+        "schluessel": "steuermappe.abgabe_monate",
+        "standard": "7",
+        "titel": "Abgabefrist der Steuererklärung",
+        "wert": "7"
       }
     ],
     "letzte": "30.11.2026 um 03:00 · 96 KB",
