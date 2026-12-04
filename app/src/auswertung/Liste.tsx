@@ -1,7 +1,7 @@
 // Liste der Segmente (zum Ring und für Balken ohne Zeitachse): Farbe, Name, Anteil, Betrag aus dem
 // Kern. Eine Zeile öffnet die Buchungen; „▸“ klappt eine Kategorie in Unterkategorien auf.
 import type { Wert } from '../vertrag/auswertung';
-import { type DiagrammEigenschaften, einzelnVorlaeufig, spaltenFarbe, reihenFarbe } from './gemeinsam';
+import { type DiagrammEigenschaften, differenzZu, einzelnVorlaeufig, spaltenFarbe, reihenFarbe } from './gemeinsam';
 
 function Betrag({ w, pille }: { w: Wert; pille: boolean }) {
   return (
@@ -73,6 +73,18 @@ export function Liste({ ergebnis, onWert, offen, onUmschalten, mitBalken }: Diag
                     {mitBalken && <Strecke pille={pille} w={w} max={skala.max} min={skala.min} farbe={farbe} />}
                     {w.anteil && <span className="aw-liste__anteil">{w.anteil}</span>}
                     <Betrag w={w} pille={pille} />
+                    {(() => {
+                      // Schritt 8 · S: Differenz zum Vorjahr an der Vorjahreszeile.
+                      const d = differenzZu(ergebnis, r.schluessel, i);
+                      return d ? (
+                        <span className="aw-liste__differenz">
+                          Differenz{' '}
+                          <span className="zahl" data-kennzahl={d.schluessel}>
+                            {d.betrag.text}
+                          </span>
+                        </span>
+                      ) : null;
+                    })()}
                   </button>
                 );
               })}

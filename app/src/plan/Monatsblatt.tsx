@@ -13,7 +13,7 @@ import { useGeladen } from './laden';
 import { PostenPanel } from './PostenPanel';
 import { RechenwegPanel } from './RechenwegPanel';
 import { Rechenweg } from '../teile/Rechenweg';
-import { springen } from '../springen';
+import { springen, springenMitFilter } from '../springen';
 
 type Panel =
   | { art: 'posten'; id: number | null }
@@ -451,6 +451,18 @@ export function Monatsblatt() {
                     ergebnis={blatt.ungeplant.betrag}
                     schluessel={blatt.ungeplant.schluessel}
                   />
+                  {/* Schritt 8 · S: die Buchungen dahinter als Liste (Filter „ohne Planposten“). */}
+                  <button
+                    type="button"
+                    className="knopf knopf--klein"
+                    data-sprung-nicht-im-plan
+                    onClick={() => {
+                      kontextSetzen('zeitraum', blatt.monat);
+                      springenMitFilter({ seite: 'geld', reiter: 'buchungen', id: null }, { monat: blatt.monat, plan: 'ohne' });
+                    }}
+                  >
+                    Buchungen ohne Planposten →
+                  </button>
                 </div>
               </Abschnitt>
             </div>

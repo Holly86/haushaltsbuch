@@ -5,10 +5,11 @@ import { aufrufen, fehlertext } from '../api';
 import { springen } from '../springen';
 import { melden, type MeldungAktion } from '../teile/Meldungen';
 import { Seitenpanel } from '../teile/Seitenpanel';
-import type { Aenderung, BuchungDetail, KategorieRueckweg, TeilWunsch } from '../vertrag/buchungen';
+import type { Aenderung, BuchungDetail, KategorieRueckweg, SchlagwortVorschlag, TeilWunsch } from '../vertrag/buchungen';
 import { useLaden } from './laden';
+import { SchlagwortFeld, Vorschlaege } from './Schlagwoerter';
 
-type Modus = 'ansehen' | 'kategorie' | 'aufteilen' | 'notiz' | 'umbuchung';
+type Modus = 'ansehen' | 'kategorie' | 'aufteilen' | 'notiz' | 'umbuchung' | 'schlagwoerter';
 
 interface Eigenschaften {
   id: number;
@@ -40,6 +41,11 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
   const [notiz, setNotiz] = useState('');
   const [art, setArt] = useState<'betrag' | 'prozent'>('betrag');
   const [teile, setTeile] = useState<TeilFeld[]>([LEERER_TEIL, LEERER_TEIL]);
+  // Schritt 8 · S: Schlagwörter der ganzen Buchung und je Teil; Vorschlag der KI (setzt nichts).
+  const [swGanz, setSwGanz] = useState<string[]>([]);
+  const [swTeile, setSwTeile] = useState<string[][]>([]);
+  const [kiVorschlag, setKiVorschlag] = useState<SchlagwortVorschlag | null>(null);
+  const [kiFragt, setKiFragt] = useState(false);
 
   const d = geladen;
   const formId = useId();
@@ -52,6 +58,11 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
       setKuenftig(false);
     }
     if (neu === 'notiz') setNotiz(d.notiz);
+    if (neu === 'schlagwoerter') {
+      setSwGanz(d.schlagwoerter ?? []);
+      setSwTeile(d.teile.map((t) => t.schlagwoerter ?? []));
+      setKiVorschlag(null);
+    }
     if (neu === 'aufteilen') {
       setArt('betrag');
       setTeile([LEERER_TEIL, LEERER_TEIL]);
@@ -101,6 +112,20 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
         melden(antwort.meldung);
       })
       .catch((grund: unknown) => melden(fehlertext(grund), 'fehler'));
+  };
+
+  const schlagwoerterSpeichern = (e: FormEvent) => {
+    e.preventDefault();
+    void ausfuehren(() => aufrufen('buchung_schlagwoerter_setzen', { id, ganz: swGanz, teile: d?.aufgeteilt ? swTeile : [] }));
+  };
+
+  const kiFragen = () => {
+    setKiFragt(true);
+    setFehler(null);
+    aufrufen('buchung_schlagwort_vorschlag', { id })
+      .then(setKiVorschlag)
+      .catch((g: unknown) => setFehler(fehlertext(g)))
+      .finally(() => setKiFragt(false));
   };
 
   const notizSpeichern = (e: FormEvent) => {
@@ -281,6 +306,38 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
                 </div>
               )}
 
+              <div className="angabe" data-angabe-schlagwoerter>
+                <span className="angabe__name">Schlagwörter</span>
+                <span className="angabe__wert">
+                  {(d.schlagwoerter ?? []).length === 0 && !d.teile.some((t) => (t.schlagwoerter ?? []).length > 0) ? (
+                    <span className="angabe__notiz">keine</span>
+                  ) : (
+                    <span className="bu-schlagwoerter bu-schlagwoerter--umbruch">
+                      {(d.schlagwoerter ?? []).map((n) => (
+                        <span key={n} className="bu-schlagwort bu-schlagwort--gross">
+                          {n}
+                        </span>
+                      ))}
+                      {d.teile.map((t, i) =>
+                        (t.schlagwoerter ?? []).map((n) => (
+                          <span key={`${i}-${n}`} className="bu-schlagwort bu-schlagwort--gross" title={`nur Teil ${i + 1}`}>
+                            {n} <span className="leise">(Teil {i + 1})</span>
+                          </span>
+                        )),
+                      )}
+                    </span>
+                  )}
+                </span>
+                <button
+                  type="button"
+                  className="knopf knopf--klein bu-angabe-knopf"
+                  aria-label="Schlagwörter ändern"
+                  onClick={() => oeffnen('schlagwoerter')}
+                >
+                  Ändern
+                </button>
+              </div>
+
               <div className="angabe">
                 <span className="angabe__name">Notiz</span>
                 <span className="angabe__wert">
@@ -329,6 +386,56 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
                 >
                   Regeln ansehen →
                 </button>
+              </div>
+              <Formularfehler text={fehler} />
+            </form>
+          )}
+
+          {modus === 'schlagwoerter' && (
+            <form id={formId} className="bu-formular" onSubmit={schlagwoerterSpeichern} aria-label="Schlagwörter ändern">
+              <p className="klein leise">
+                Schlagwörter markieren zusammengehörige Buchungen quer zu den Kategorien, z. B. einen Urlaub oder ein Fest. Auswertungen zeigen
+                sie unter „Ausgaben nach Schlagwort“.
+              </p>
+              <SchlagwortFeld
+                titel={d.aufgeteilt ? 'Ganze Buchung (gilt für alle Teile)' : 'Schlagwörter'}
+                werte={swGanz}
+                onWerte={setSwGanz}
+                alle={d.alle_schlagwoerter ?? []}
+                autoFocus
+              />
+              <Vorschlaege
+                namen={d.schlagwort_vorschlaege ?? []}
+                vorhanden={swGanz}
+                merkmal="data-sw-vorschlaege"
+                titel="Wie bei früheren Buchungen dieser Gegenpartei:"
+                onWahl={(n) => setSwGanz((alt) => [...alt, n])}
+              />
+              {d.aufgeteilt &&
+                d.teile.map((t, i) => (
+                  <SchlagwortFeld
+                    key={i}
+                    titel={`Nur Teil ${i + 1} · ${t.kategorie} · ${t.betrag.text}`}
+                    werte={swTeile[i] ?? []}
+                    onWerte={(w) => setSwTeile((alt) => alt.map((x, j) => (j === i ? w : x)))}
+                    alle={d.alle_schlagwoerter ?? []}
+                  />
+                ))}
+              <div className="bu-sw-ki">
+                <button type="button" className="knopf knopf--klein" disabled={kiFragt} data-sw-ki onClick={kiFragen}>
+                  {kiFragt ? 'Die KI überlegt …' : 'Vorschlag der KI'}
+                </button>
+                {kiVorschlag && (
+                  <div className={`hinweis hinweis--${kiVorschlag.ton === 'achtung' ? 'achtung' : 'info'}`} role="status" data-sw-ki-antwort>
+                    <p>{kiVorschlag.text}</p>
+                    <Vorschlaege
+                      namen={kiVorschlag.schlagwoerter}
+                      vorhanden={swGanz}
+                      merkmal="data-sw-ki-vorschlaege"
+                      onWahl={(n) => setSwGanz((alt) => [...alt, n])}
+                    />
+                  </div>
+                )}
               </div>
               <Formularfehler text={fehler} />
             </form>

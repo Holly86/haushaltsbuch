@@ -18,6 +18,9 @@ export function Filter({ seite, ergebnis, onAendern, onKonto, onPerson }: Eigens
   const a = ergebnis.abfrage;
   const kategorien = ergebnis.chips.filter((c) => c.feld === 'kategorie');
   const text = ergebnis.chips.find((c) => c.feld === 'text');
+  const schlagwoerter = ergebnis.chips.filter((c) => c.feld === 'schlagwort');
+  const vorjahrChip = ergebnis.chips.find((c) => c.feld === 'vorjahr');
+  const gewaehlteSw = a.schlagwoerter ?? [];
   const imVerlauf = a.gruppe === 'monat' || a.gruppe === 'woche';
   const neu = (teil: Partial<Abfrage>) => onAendern({ ...a, ...teil });
   return (
@@ -133,6 +136,53 @@ export function Filter({ seite, ergebnis, onAendern, onKonto, onPerson }: Eigens
           </select>
         </label>
       )}
+      {schlagwoerter.map((c) => (
+        <span key={`sw-${c.wert}`} className="aw-chip aw-chip--fest" data-chip-schlagwort={c.wert}>
+          {c.text}
+          <button
+            type="button"
+            className="aw-chip__weg"
+            aria-label={`${c.text} entfernen`}
+            title="Entfernen"
+            onClick={() => neu({ schlagwoerter: gewaehlteSw.filter((k) => k !== c.wert) })}
+          >
+            ×
+          </button>
+        </span>
+      ))}
+      {a.kennzahl !== 'kontostand' && (seite.schlagwoerter ?? []).length > 1 && (
+        <label className="aw-chip" htmlFor={`${id}-sw`}>
+          <span className="aw-chip__name">+ Schlagwort</span>
+          <select
+            id={`${id}-sw`}
+            className="auswahl aw-chip__wahl"
+            value=""
+            data-plus-schlagwort
+            onChange={(e) => e.target.value && neu({ schlagwoerter: [...gewaehlteSw, e.target.value] })}
+          >
+            <option value="">wählen …</option>
+            {(seite.schlagwoerter ?? [])
+              .filter((k) => !gewaehlteSw.includes(k.wert))
+              .map((k) => (
+                <option key={k.wert} value={k.wert}>
+                  {k.text}
+                </option>
+              ))}
+          </select>
+        </label>
+      )}
+      {/* Schritt 8 · S: Vorjahresvergleich – zweite Reihe mit demselben Zeitraum ein Jahr früher. */}
+      <button
+        type="button"
+        className="aw-chip aw-chip--schalter"
+        aria-pressed={Boolean(a.vorjahr)}
+        data-vorjahr
+        title={a.aufteilung ? 'Mit einer zweiten Aufteilung gibt es keinen Vorjahresvergleich.' : undefined}
+        disabled={Boolean(a.aufteilung)}
+        onClick={() => neu({ vorjahr: !a.vorjahr, darstellung: null })}
+      >
+        <span aria-hidden="true">{a.vorjahr ? '☑' : '☐'}</span> {vorjahrChip ? vorjahrChip.text : 'mit Vorjahr'}
+      </button>
       {text && (
         <span className="aw-chip aw-chip--fest">
           {text.text}

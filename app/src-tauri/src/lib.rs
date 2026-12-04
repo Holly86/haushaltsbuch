@@ -73,6 +73,11 @@ pub fn starten() {
             befehle::buchungen::buchung_kategorie_zuruecknehmen,
             befehle::buchungen::buchung_vorschlag_bestaetigen,
             befehle::buchungen::buchung_notiz_setzen,
+            // Schritt 8 · S: Schlagwörter und Export
+            befehle::buchungen::buchung_schlagwoerter_setzen,
+            befehle::buchungen::buchungen_schlagwort,
+            befehle::buchungen::buchung_schlagwort_vorschlag,
+            befehle::buchungen::buchungen_csv_speichern,
             befehle::buchungen::buchung_aufteilen,
             befehle::buchungen::buchung_aufteilung_aufheben,
             befehle::buchungen::umbuchung_verbinden,
@@ -308,6 +313,8 @@ pub fn starten() {
             // Schritt 7 · A Auswertungen und Dashboard
             befehle::auswertung::auswertung_seite,
             befehle::auswertung::auswertung_rechnen,
+            befehle::auswertung::auswertung_csv_speichern,
+            befehle::auswertung::bild_speichern,
             befehle::auswertung::auswertung_buchungen,
             befehle::auswertung::auswertung_fragen,
             befehle::auswertung::auswertung_speichern,

@@ -6,7 +6,7 @@ import type { Kennzahl } from '../vertrag';
 import type { Auswahlpunkt, BuchungZeile } from './buchungen';
 
 export type AuswertungKennzahl = 'ausgaben' | 'einnahmen' | 'einnahmen_ausgaben' | 'ueberschuss' | 'kontostand' | 'barabhebungen';
-export type AuswertungGruppe = 'gesamt' | 'kategorie' | 'unterkategorie' | 'monat' | 'woche' | 'gegenpartei' | 'konto' | 'person';
+export type AuswertungGruppe = 'gesamt' | 'kategorie' | 'unterkategorie' | 'monat' | 'woche' | 'gegenpartei' | 'konto' | 'person' | 'schlagwort';
 export type Darstellung = 'ring' | 'balken' | 'gestapelt' | 'linie' | 'tabelle';
 
 /** Eine Auswertung aus festem Vorrat. Leere Texte und Listen heißen „alle“. */
@@ -23,6 +23,10 @@ export interface Abfrage {
   kategorien: string[];
   text: string;
   darstellung: Darstellung | null;
+  /** Schritt 8 · S: Schlagwörter (Namen) oder „ohne“. Fehlt = keine. */
+  schlagwoerter?: string[];
+  /** Schritt 8 · S: Vorjahresvergleich. Fehlt = aus. */
+  vorjahr?: boolean;
 }
 
 export interface Wert {
@@ -56,7 +60,8 @@ export interface Reihe {
   schluessel: string;
   name: string;
   farbe: number;
-  art: 'einnahme' | 'ausgabe' | 'neutral';
+  /** „vorjahr“ (Schritt 8 · S): Werte desselben Zeitraums ein Jahr früher; Schlüssel „vorjahr:<Reihe>“. */
+  art: 'einnahme' | 'ausgabe' | 'neutral' | 'vorjahr';
   werte: (Wert | null)[];
 }
 
@@ -83,7 +88,7 @@ export interface Hinweis {
 }
 
 export interface Chip {
-  feld: 'kennzahl' | 'gruppe' | 'aufteilung' | 'zeitraum' | 'konto' | 'person' | 'kategorie' | 'text';
+  feld: 'kennzahl' | 'gruppe' | 'aufteilung' | 'zeitraum' | 'konto' | 'person' | 'kategorie' | 'text' | 'schlagwort' | 'vorjahr';
   wert: string;
   text: string;
 }
@@ -108,6 +113,19 @@ export interface AuswertungErgebnis {
   buchungen_moeglich: boolean;
   /** Auswahl für „+ Kategorie“ passend zur Kennzahl (aus dem Kern). */
   kategorie_auswahl: Auswahlpunkt[];
+  /** Schritt 8 · S: nur mit „mit Vorjahr“. */
+  vorjahr?: Vorjahr;
+}
+
+/** Schritt 8 · S: Vergleich mit demselben Zeitraum ein Jahr früher. */
+export interface Vorjahr {
+  /** „Vorjahr: November 2025“ */
+  titel: string;
+  erklaerung: string;
+  /** Je Reihe des Zeitraums die Differenz je Spalte (mit Rechenweg). */
+  differenzen: { reihe: string; werte: (Kennzahl | null)[] }[];
+  /** Vorjahressumme und Differenz; leer ohne Daten im Vorjahr. */
+  summen: Kennzahl[];
 }
 
 export interface FertigeAnsicht {
@@ -135,6 +153,8 @@ export interface AuswertungSeite {
   kennzahlen: Auswahlpunkt[];
   gruppen: Auswahlpunkt[];
   aufteilungen: Auswahlpunkt[];
+  /** Schritt 8 · S: Schlagwörter für „+ Schlagwort“ (Name, Name), dazu „ohne“. Fehlt = keine. */
+  schlagwoerter?: Auswahlpunkt[];
   ki_bereit: boolean;
   ki_hinweis: string;
   beispiele: string[];
@@ -188,4 +208,8 @@ export interface AuswertungBefehle {
   auswertung_loeschen: { args: { id: number }; antwort: string };
   start_anordnung_speichern: { args: { kacheln: KachelEingabe[] }; antwort: string };
   start_anordnung_zuruecksetzen: { args: undefined; antwort: string };
+  /** Schritt 8 · S: Auswertung als CSV (Werte aus dem Kern) über den Datei-Dialog. null = abgebrochen. */
+  auswertung_csv_speichern: { args: { abfrage: Abfrage }; antwort: string | null };
+  /** Schritt 8 · S: Diagramm als Bild (SVG-Text oder PNG-Bytes). null = abgebrochen. */
+  bild_speichern: { args: { titel: string; art: 'svg' | 'png'; inhalt: number[] }; antwort: string | null };
 }

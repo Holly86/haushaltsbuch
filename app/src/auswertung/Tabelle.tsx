@@ -1,8 +1,9 @@
 // Tabelle: jede Zahl des Ergebnisses als Text aus dem Kern. Zeile = Spalte des Ergebnisses,
 // je Reihe eine Zelle; ein Klick auf einen Betrag öffnet die Buchungen dazu.
 import { Fragment } from 'react';
+import type { Kennzahl } from '../vertrag';
 import type { AuswertungGruppe, Wert } from '../vertrag/auswertung';
-import { type DiagrammEigenschaften, einzelnVorlaeufig } from './gemeinsam';
+import { type DiagrammEigenschaften, differenzZu, einzelnVorlaeufig } from './gemeinsam';
 
 const KOPF: Record<AuswertungGruppe, string> = {
   gesamt: '',
@@ -13,7 +14,29 @@ const KOPF: Record<AuswertungGruppe, string> = {
   gegenpartei: 'Gegenpartei',
   konto: 'Konto',
   person: 'Person',
+  schlagwort: 'Schlagwort',
 };
+
+/** Schritt 8 · S: Differenz zum Vorjahr; ein Klick zeigt den Rechenweg. */
+function Differenz({ k, onRechenweg }: { k: Kennzahl | null; onRechenweg?: (k: Kennzahl) => void }) {
+  if (!k) return <td className="rechts leise">–</td>;
+  const zahl = (
+    <span className="zahl" data-kennzahl={k.schluessel}>
+      {k.betrag.text}
+    </span>
+  );
+  return (
+    <td className="rechts aw-tabelle__differenz">
+      {onRechenweg ? (
+        <button type="button" className="aw-tabelle__wert" title="Wie gerechnet?" aria-label={`${k.titel}: ${k.betrag.text} – Wie gerechnet?`} onClick={() => onRechenweg(k)}>
+          {zahl}
+        </button>
+      ) : (
+        zahl
+      )}
+    </td>
+  );
+}
 
 function Zelle({ w, onKlick, pille }: { w: Wert | null; onKlick: () => void; pille: boolean }) {
   if (!w) return <td className="rechts leise">–</td>;
@@ -29,7 +52,7 @@ function Zelle({ w, onKlick, pille }: { w: Wert | null; onKlick: () => void; pil
   );
 }
 
-export function Tabelle({ ergebnis, onWert, offen, onUmschalten }: DiagrammEigenschaften) {
+export function Tabelle({ ergebnis, onWert, offen, onUmschalten, onRechenweg }: DiagrammEigenschaften) {
   const { spalten, reihen } = ergebnis;
   const mehrere = reihen.length > 1;
   const mitAnteil = !ergebnis.zeitachse && !mehrere;
@@ -41,9 +64,16 @@ export function Tabelle({ ergebnis, onWert, offen, onUmschalten }: DiagrammEigen
           <tr>
             <th scope="col">{KOPF[ergebnis.abfrage.gruppe] || 'Zeitraum'}</th>
             {reihen.map((r) => (
-              <th key={r.schluessel} scope="col" className="rechts">
-                {r.name}
-              </th>
+              <Fragment key={r.schluessel}>
+                <th scope="col" className="rechts">
+                  {r.name}
+                </th>
+                {r.art === 'vorjahr' && ergebnis.vorjahr && (
+                  <th scope="col" className="rechts">
+                    {reihen.length > 2 ? `Differenz ${r.name.replace(/ · Vorjahr$/, '')}` : 'Differenz'}
+                  </th>
+                )}
+              </Fragment>
             ))}
             {mitAnteil && (
               <th scope="col" className="rechts">
@@ -71,12 +101,14 @@ export function Tabelle({ ergebnis, onWert, offen, onUmschalten }: DiagrammEigen
                   {reihen.map((r) => {
                     const w = r.werte[i] ?? null;
                     return (
-                      <Zelle
-                        key={r.schluessel}
-                        pille={pille}
-                        w={w}
-                        onKlick={() => w && onWert({ spalte: s.schluessel, reihe: mehrere ? r.schluessel : '', wert: w, text: mehrere ? `${s.text} · ${r.name}` : s.text })}
-                      />
+                      <Fragment key={r.schluessel}>
+                        <Zelle
+                          pille={pille}
+                          w={w}
+                          onKlick={() => w && onWert({ spalte: s.schluessel, reihe: mehrere ? r.schluessel : '', wert: w, text: mehrere ? `${s.text} · ${r.name}` : s.text })}
+                        />
+                        {r.art === 'vorjahr' && ergebnis.vorjahr && <Differenz k={differenzZu(ergebnis, r.schluessel, i)} onRechenweg={onRechenweg} />}
+                      </Fragment>
                     );
                   })}
                   {mitAnteil && <td className="rechts leise">{reihen[0]?.werte[i]?.anteil ?? ''}</td>}
@@ -106,7 +138,7 @@ export function Tabelle({ ergebnis, onWert, offen, onUmschalten }: DiagrammEigen
                     </td>
                   ))
                 : ergebnis.summe && (
-                    <td className="rechts" colSpan={reihen.length}>
+                    <td className="rechts" colSpan={reihen.length + (ergebnis.vorjahr ? reihen.filter((r) => r.art === 'vorjahr').length : 0)}>
                       <span className="zahl" data-kennzahl={ergebnis.summe.schluessel}>
                         {ergebnis.summe.betrag.text}
                       </span>

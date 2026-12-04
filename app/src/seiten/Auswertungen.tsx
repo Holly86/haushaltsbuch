@@ -6,6 +6,7 @@ import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import '../auswertung/auswertung.css';
 import { aufrufen, fehlertext } from '../api';
 import { datenGeaendert, useAnsicht } from '../ansicht';
+import { alsPng, alsSvg } from '../auswertung/Bild';
 import { Diagramm } from '../auswertung/Diagramm';
 import { Filter } from '../auswertung/Filter';
 import { Frage } from '../auswertung/Frage';
@@ -83,6 +84,34 @@ function Inhalt({ seite }: { seite: AuswertungSeite }) {
   const [rechenweg, setRechenweg] = useState<KennzahlTyp | null>(null);
   const [aufStart, setAufStart] = useState(false);
   const [loeschen, setLoeschen] = useState<GespeicherteAuswertung | null>(null);
+  const [exportiert, setExportiert] = useState(false);
+
+  // Schritt 8 · S: Export. Die Tabelle schreibt der Kern; das Bild ist das gezeichnete Diagramm.
+  const exportieren = (art: 'csv' | 'svg' | 'png') => {
+    if (!ergebnis) return;
+    setExportiert(true);
+    const fertig = (m: string | null) => m && melden(m);
+    let arbeit: Promise<string | null>;
+    if (art === 'csv') {
+      arbeit = aufrufen('auswertung_csv_speichern', { abfrage: ergebnis.abfrage });
+    } else {
+      const svg = document.querySelector<SVGSVGElement>('[data-haupt-diagramm] svg');
+      if (!svg) {
+        setExportiert(false);
+        melden('Als Bild gibt es Ring, Säulen und Linie. Bitte eine dieser Darstellungen wählen.', 'fehler');
+        return;
+      }
+      const text = alsSvg(svg, ergebnis);
+      arbeit = (art === 'svg' ? Promise.resolve(Array.from(new TextEncoder().encode(text))) : alsPng(text)).then((inhalt) =>
+        aufrufen('bild_speichern', { titel: `${ergebnis.titel} ${ergebnis.untertitel.split(' · ')[0] ?? ''}`, art, inhalt }),
+      );
+    }
+    arbeit
+      .then(fertig)
+      .catch((g: unknown) => melden(fehlertext(g), 'fehler'))
+      .finally(() => setExportiert(false));
+  };
+  const alsBildMoeglich = ergebnis !== null && !ergebnis.leer && ergebnis.darstellung !== 'tabelle' && (ergebnis.zeitachse || ergebnis.darstellung === 'ring');
 
   useEffect(() => {
     gemerkt = stand;
@@ -318,6 +347,31 @@ function Inhalt({ seite }: { seite: AuswertungSeite }) {
                   <button type="button" className="knopf knopf--dunkel" onClick={() => setAufStart(true)}>
                     Auf den Start legen
                   </button>
+                  <div className="aw-export" role="group" aria-label="Speichern als">
+                    <button type="button" className="knopf knopf--klein" disabled={exportiert} data-export="csv" onClick={() => exportieren('csv')}>
+                      Tabelle (CSV)
+                    </button>
+                    <button
+                      type="button"
+                      className="knopf knopf--klein"
+                      disabled={exportiert || !alsBildMoeglich}
+                      title={alsBildMoeglich ? undefined : 'Als Bild gibt es Ring, Säulen und Linie.'}
+                      data-export="png"
+                      onClick={() => exportieren('png')}
+                    >
+                      Bild (PNG)
+                    </button>
+                    <button
+                      type="button"
+                      className="knopf knopf--klein"
+                      disabled={exportiert || !alsBildMoeglich}
+                      title={alsBildMoeglich ? undefined : 'Als Bild gibt es Ring, Säulen und Linie.'}
+                      data-export="svg"
+                      onClick={() => exportieren('svg')}
+                    >
+                      Bild (SVG)
+                    </button>
+                  </div>
                 </div>
               </div>
               <Filter
@@ -358,7 +412,11 @@ function Inhalt({ seite }: { seite: AuswertungSeite }) {
               )}
               {(ergebnis.summe || ergebnis.weitere.length > 0) && (
                 <div className="kennzahlen aw-kennzahlen">
-                  {(ergebnis.weitere.length > 0 ? ergebnis.weitere : ergebnis.summe ? [ergebnis.summe] : []).map((k) => (
+                  {[
+                    ...(ergebnis.weitere.length > 0 ? ergebnis.weitere : ergebnis.summe ? [ergebnis.summe] : []),
+                    // Schritt 8 · S: Vorjahr und Differenz direkt daneben (bei mehreren Summen darunter, zugeklappt).
+                    ...(ergebnis.vorjahr && ergebnis.vorjahr.summen.length <= 2 ? ergebnis.vorjahr.summen : []),
+                  ].map((k) => (
                     <Kennzahl
                       key={k.schluessel}
                       titel={k.titel}
@@ -371,13 +429,35 @@ function Inhalt({ seite }: { seite: AuswertungSeite }) {
                   ))}
                 </div>
               )}
+              {ergebnis.vorjahr && ergebnis.vorjahr.summen.length > 2 && (
+                <details className="aw-werte" data-vorjahr-summen>
+                  <summary>{ergebnis.vorjahr.titel} – Summen und Differenzen</summary>
+                  <div className="kennzahlen aw-kennzahlen">
+                    {ergebnis.vorjahr.summen.map((k) => (
+                      <Kennzahl
+                        key={k.schluessel}
+                        titel={k.titel}
+                        wert={k.betrag}
+                        schluessel={k.schluessel}
+                        marke={k.untertitel?.startsWith('vorläufig') ? <span className="pille pille--achtung">vorläufig</span> : undefined}
+                        onRechenweg={() => setRechenweg(k)}
+                      />
+                    ))}
+                  </div>
+                </details>
+              )}
+              {ergebnis.vorjahr && (
+                <p className="karte__hinweis aw-vorjahr" data-vorjahr-erklaerung>
+                  {ergebnis.vorjahr.titel} · {ergebnis.vorjahr.erklaerung}
+                </p>
+              )}
               <div className={laedt ? 'aw-alt' : undefined} data-haupt-diagramm>
-                <Diagramm ergebnis={ergebnis} onWert={setWert} offen={offen} onUmschalten={umschalten} />
+                <Diagramm ergebnis={ergebnis} onWert={setWert} offen={offen} onUmschalten={umschalten} onRechenweg={setRechenweg} />
               </div>
               {ergebnis.darstellung !== 'tabelle' && ergebnis.darstellung !== 'ring' && ergebnis.zeitachse && !ergebnis.leer && (
                 <details className="aw-werte">
                   <summary>Alle Werte als Tabelle</summary>
-                  <Diagramm ergebnis={{ ...ergebnis, darstellung: 'tabelle' }} onWert={setWert} offen={offen} onUmschalten={umschalten} />
+                  <Diagramm ergebnis={{ ...ergebnis, darstellung: 'tabelle' }} onWert={setWert} offen={offen} onUmschalten={umschalten} onRechenweg={setRechenweg} />
                 </details>
               )}
               <p className="karte__hinweis aw-karte__fuss">

@@ -6,6 +6,7 @@ import {
   type DiagrammEigenschaften,
   type Zeiger,
   ZeigerFeld,
+  differenzZu,
   reihenFarbe,
   tasteWieKlick,
   useBreite,
@@ -99,12 +100,19 @@ export function Achsen({ ergebnis, onWert, kompakt, linie }: DiagrammEigenschaft
     });
   }
 
-  const zeigen = (m: { x: number; y: number }, spaltenText: string, reihenName: string, w: Wert) =>
+  const zeigen = (m: { x: number; y: number }, spaltenText: string, reihenName: string, w: Wert, differenz?: string) =>
     setZeiger({
       x: Math.min(Math.max(m.x, 60), breite - 60),
       y: m.y,
-      zeilen: [spaltenText, ...(reihen.length > 1 ? [`${reihenName}: ${w.kennzahl.betrag.text}`] : [w.kennzahl.betrag.text]), ...(w.anzahl_text ? [w.anzahl_text] : []), ...(w.vorlaeufig ? ['vorläufig'] : [])],
+      zeilen: [
+        spaltenText,
+        ...(reihen.length > 1 ? [`${reihenName}: ${w.kennzahl.betrag.text}`] : [w.kennzahl.betrag.text]),
+        ...(w.anzahl_text ? [w.anzahl_text] : []),
+        ...(differenz ? [`Differenz: ${differenz}`] : []),
+        ...(w.vorlaeufig ? ['vorläufig'] : []),
+      ],
     });
+  const differenzText = (reihe: string, spalte: string) => differenzZu(ergebnis, reihe, spalten.findIndex((s) => s.schluessel === spalte))?.betrag.text;
   const waehlen = (spalte: string, reihe: string, w: Wert, text: string) => onWert({ spalte, reihe, wert: w, text });
 
   return (
@@ -140,9 +148,9 @@ export function Achsen({ ergebnis, onWert, kompakt, linie }: DiagrammEigenschaft
             aria-label={wertText(m.spaltenText, reihen.length > 1 ? m.reihenName : null, m.wert)}
             onClick={() => waehlen(m.spalte, m.reihe, m.wert, `${m.spaltenText}${reihen.length > 1 ? ` · ${m.reihenName}` : ''}`)}
             onKeyDown={tasteWieKlick(() => waehlen(m.spalte, m.reihe, m.wert, `${m.spaltenText}${reihen.length > 1 ? ` · ${m.reihenName}` : ''}`))}
-            onMouseEnter={() => zeigen({ x: m.x + m.breite / 2, y: m.y }, m.spaltenText, m.reihenName, m.wert)}
+            onMouseEnter={() => zeigen({ x: m.x + m.breite / 2, y: m.y }, m.spaltenText, m.reihenName, m.wert, differenzText(m.reihe, m.spalte))}
             onMouseLeave={() => setZeiger(null)}
-            onFocus={() => zeigen({ x: m.x + m.breite / 2, y: m.y }, m.spaltenText, m.reihenName, m.wert)}
+            onFocus={() => zeigen({ x: m.x + m.breite / 2, y: m.y }, m.spaltenText, m.reihenName, m.wert, differenzText(m.reihe, m.spalte))}
             onBlur={() => setZeiger(null)}
           >
             {/* Trefferfläche größer als die Säule */}
@@ -178,9 +186,9 @@ export function Achsen({ ergebnis, onWert, kompakt, linie }: DiagrammEigenschaft
                       aria-label={wertText(spalten[p.i]?.text ?? '', reihen.length > 1 ? r.name : null, p.w)}
                       onClick={() => waehlen(spalten[p.i]?.schluessel ?? '', r.schluessel, p.w, `${spalten[p.i]?.text ?? ''}${reihen.length > 1 ? ` · ${r.name}` : ''}`)}
                       onKeyDown={tasteWieKlick(() => waehlen(spalten[p.i]?.schluessel ?? '', r.schluessel, p.w, `${spalten[p.i]?.text ?? ''}${reihen.length > 1 ? ` · ${r.name}` : ''}`))}
-                      onMouseEnter={() => zeigen(p, spalten[p.i]?.text ?? '', r.name, p.w)}
+                      onMouseEnter={() => zeigen(p, spalten[p.i]?.text ?? '', r.name, p.w, differenzZu(ergebnis, r.schluessel, p.i)?.betrag.text)}
                       onMouseLeave={() => setZeiger(null)}
-                      onFocus={() => zeigen(p, spalten[p.i]?.text ?? '', r.name, p.w)}
+                      onFocus={() => zeigen(p, spalten[p.i]?.text ?? '', r.name, p.w, differenzZu(ergebnis, r.schluessel, p.i)?.betrag.text)}
                       onBlur={() => setZeiger(null)}
                     >
                       <circle cx={p.x} cy={p.y} r={12} className="aw-treffer" />

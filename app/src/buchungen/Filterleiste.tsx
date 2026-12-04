@@ -54,7 +54,7 @@ interface Eigenschaften {
   onFilter: (teil: Partial<BuchungsAnfrage>) => void;
 }
 
-/** Weitere Filter hinter „Filter ▾“: Konto, Kategorie, Herkunft (Review 3), Text. */
+/** Weitere Filter hinter „Filter ▾“: Konto, Kategorie, Herkunft (Review 3), Schlagwort und Plan (Schritt 8 · S), Text. */
 export function Filterleiste({ ansicht, anfrage, text, onText, onFilter }: Eigenschaften) {
   return (
     <div className="bu-filter" role="search" aria-label="Buchungen filtern" id="bu-filter">
@@ -100,6 +100,36 @@ export function Filterleiste({ ansicht, anfrage, text, onText, onFilter }: Eigen
           </select>
         </label>
       )}
+      {ansicht.schlagwoerter && (
+        <label className="bu-filter__feld">
+          Schlagwort
+          <select
+            className="auswahl"
+            aria-label="Schlagwort"
+            data-filter-schlagwort
+            value={anfrage.schlagwort ?? ''}
+            onChange={(e) => onFilter({ schlagwort: e.target.value })}
+          >
+            {ansicht.schlagwoerter.map((k) => (
+              <option key={k.wert} value={k.wert}>
+                {k.text}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {ansicht.plaene && (
+        <label className="bu-filter__feld">
+          Plan
+          <select className="auswahl" aria-label="Plan" data-filter-plan value={anfrage.plan ?? ''} onChange={(e) => onFilter({ plan: e.target.value })}>
+            {ansicht.plaene.map((k) => (
+              <option key={k.wert} value={k.wert}>
+                {k.text}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <label className="bu-filter__feld bu-filter__text">
         Text
         <input
@@ -111,13 +141,18 @@ export function Filterleiste({ ansicht, anfrage, text, onText, onFilter }: Eigen
           autoFocus
         />
       </label>
-      {(anfrage.konto !== null || anfrage.kategorie !== '' || (anfrage.herkunft ?? '') !== '' || text !== '') && (
+      {(anfrage.konto !== null ||
+        anfrage.kategorie !== '' ||
+        (anfrage.herkunft ?? '') !== '' ||
+        (anfrage.schlagwort ?? '') !== '' ||
+        (anfrage.plan ?? '') !== '' ||
+        text !== '') && (
         <button
           type="button"
           className="knopf knopf--klein"
           onClick={() => {
             onText('');
-            onFilter({ konto: null, kategorie: '', herkunft: '' });
+            onFilter({ konto: null, kategorie: '', herkunft: '', schlagwort: '', plan: '' });
           }}
         >
           Filter zurücksetzen
