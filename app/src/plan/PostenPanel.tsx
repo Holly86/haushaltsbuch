@@ -20,6 +20,8 @@ interface Eigenschaften {
   merkmale?: Record<string, string>;
   /** Nach dem Speichern eines neuen Postens; ohne Angabe meldet das Panel selbst. */
   onGespeichert?: (id: number) => void;
+  /** Schritt 8 · A: eigene Zeile unter dem Titel (sonst „Planposten“ bzw. „… · Vorschlag aus Buchungen“). */
+  untertitel?: string;
 }
 
 type Sorte = 'einnahme' | 'ausgabe' | 'budget' | 'umbuchung';
@@ -74,7 +76,7 @@ function nummer(wert: string): number | null {
 }
 
 /** Dialog zum Anlegen und Ändern eines Planpostens. Betrag und Daten liest der Kern. */
-export function PostenPanel({ blatt, postenId, onSchliessen, vorlage, kopf, merkmale, onGespeichert }: Eigenschaften) {
+export function PostenPanel({ blatt, postenId, onSchliessen, vorlage, kopf, merkmale, onGespeichert, untertitel }: Eigenschaften) {
   const formId = useId();
   const [angaben, setAngaben] = useState<PostenAngaben | null>(null);
   const [eingabe, setEingabe] = useState<PostenEingabe | null>(null);
@@ -210,7 +212,7 @@ export function PostenPanel({ blatt, postenId, onSchliessen, vorlage, kopf, merk
   return (
     <Dialog
       titel={titel}
-      untertitel={vorlage ? 'Planposten · Vorschlag aus Buchungen' : 'Planposten'}
+      untertitel={untertitel ?? (vorlage ? 'Planposten · Vorschlag aus Buchungen' : 'Planposten')}
       onSchliessen={onSchliessen}
       fuss={fuss}
       merkmale={{ 'data-seitenpanel': '', ...merkmale }}

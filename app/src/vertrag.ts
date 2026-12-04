@@ -231,6 +231,8 @@ import type { AuswertungBefehle, StartKachel } from './vertrag/auswertung';
 // Schritt 8 (docs/PLAN-SCHRITT-8.md)
 import type { UpdateBefehle } from './vertrag/update';
 import type { JahresabschlussBefehle } from './vertrag/jahresabschluss';
+// Schritt 8 · A
+import type { AssistentBefehle } from './vertrag/assistent';
 
 /** Alle Befehle mit Argumenten und Rückgabe. */
 export interface Befehle
@@ -258,4 +260,5 @@ export interface Befehle
     VorschlaegeBefehle,
     AuswertungBefehle,
     UpdateBefehle,
-    JahresabschlussBefehle {}
+    JahresabschlussBefehle,
+    AssistentBefehle {}

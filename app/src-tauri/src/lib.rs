@@ -325,6 +325,9 @@ pub fn starten() {
             befehle::auswertung::auswertung_loeschen,
             befehle::auswertung::start_anordnung_speichern,
             befehle::auswertung::start_anordnung_zuruecksetzen,
+            // Schritt 8 · A
+            befehle::assistent::assistent_stand,
+            befehle::assistent::assistent_fragen,
             befehle::vorschlaege::vorschlaege_anlegen,
             befehle::vorschlaege::vorschlaege_anlegen_rueckgaengig,
             befehle::vorschlaege::vorschlag_zeigen,

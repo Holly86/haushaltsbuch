@@ -50,7 +50,8 @@ pub mod vorschlaege; // R3
 pub mod auswertung; // A
 
 // Schritt 8 (docs/PLAN-SCHRITT-8.md)
-pub mod jahresabschluss; // J
+pub mod assistent;
+pub mod jahresabschluss; // J // A
 
 /// So sieht ein Fehler für die Oberfläche aus. `text` ist immer verständlich formuliert.
 #[derive(Serialize)]

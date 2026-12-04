@@ -95,6 +95,41 @@ fn kandidaten(text: &str) -> Vec<Value> {
 pub fn json_finden(inhalt: &str) -> Option<Value> {
     let ohne = denktext_entfernen(inhalt);
     let t = ohne.trim();
+    // Schritt 8 · A: Ein Komma vor `}` oder `]` (häufig bei kleinen Modellen) macht sonst das
+    // ganze Objekt unlesbar. Gültiges JSON hat dort nie ein Komma – es wegzulassen ändert nichts.
+    json_in(&ohne_schlusskomma(t))
+}
+
+/// Entfernt Kommas direkt vor `}` oder `]` außerhalb von Zeichenketten.
+fn ohne_schlusskomma(t: &str) -> String {
+    let zeichen: Vec<char> = t.chars().collect();
+    let mut aus = String::with_capacity(t.len());
+    let mut in_text = false;
+    let mut maskiert = false;
+    for (i, &c) in zeichen.iter().enumerate() {
+        if in_text {
+            match c {
+                _ if maskiert => maskiert = false,
+                '\\' => maskiert = true,
+                '"' => in_text = false,
+                _ => {}
+            }
+        } else if c == '"' {
+            in_text = true;
+        } else if c == ','
+            && matches!(
+                zeichen[i + 1..].iter().find(|x| !x.is_whitespace()),
+                Some('}') | Some(']')
+            )
+        {
+            continue;
+        }
+        aus.push(c);
+    }
+    aus
+}
+
+fn json_in(t: &str) -> Option<Value> {
     let als_objekt = |w: Value| match w {
         Value::Object(_) => Some(w),
         Value::Array(_) => Some(json!({ "liste": w })),
@@ -209,6 +244,11 @@ mod tests {
         assert_eq!(json_finden("Ich weiß es nicht."), None);
         assert_eq!(json_finden(""), None);
         assert_eq!(json_finden("{kaputt"), None);
+        // Komma am Ende (auch im Codeblock); Kommas in Texten bleiben.
+        assert_eq!(
+            json_finden("Hier:\n```json\n{\"a\": [1, 2,], \"b\": \"x,}\",}\n```"),
+            Some(json!({"a": [1, 2], "b": "x,}"}))
+        );
     }
 
     #[test]

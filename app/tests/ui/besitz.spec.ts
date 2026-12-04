@@ -151,7 +151,7 @@ test('Energie: Hochrechnung als Kennzahl mit Rechenweg und Annahmen', async ({ p
 
 test('Suche: Tastatur wählt, Enter springt zum Gegenstand, Esc schließt', async ({ page }) => {
   await oeffneSeite(page, 'start');
-  await page.getByRole('button', { name: 'Suchen · Strg K' }).click();
+  await page.getByRole('button', { name: 'Suchen oder fragen · Strg K' }).click();
   const feld = page.getByRole('combobox', { name: 'Suchbegriff' });
   await expect(feld).toBeFocused();
   await page.keyboard.press('Escape');

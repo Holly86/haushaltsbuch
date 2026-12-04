@@ -13,7 +13,7 @@ interface Eigenschaften {
   ansicht: RuecklagenAnsicht;
   /** null = neue Rücklage */
   topfId: number | null;
-  /** Schritt 8 · P: vorbelegtes Formular für eine neue Rücklage (z. B. zu einer Jahreszahlung). */
+  /** Schritt 8 · P/A: vorbelegtes Formular für eine neue Rücklage (Jahreszahlung, Sparziel vom Assistenten). */
   vorlage?: TopfEingabe | null;
   onSchliessen: () => void;
 }
@@ -43,12 +43,8 @@ export function TopfPanel({ ansicht, topfId, vorlage, onSchliessen }: Eigenschaf
 
   useEffect(() => {
     let aktuell = true;
-    if (topfId === null && vorlage) {
-      setEingabe(vorlage);
-      return;
-    }
     if (topfId === null) {
-      setEingabe({
+      setEingabe(vorlage ?? {
         id: null,
         name: '',
         art: ansicht.auswahl.arten[0]?.wert ?? 'sonstiges',

@@ -1,0 +1,321 @@
+/* Schritt 8 · A: Assistent im Dialog „Suchen oder fragen“ (Kopfleiste, Strg K). */
+
+/* Satz unter der Eingabezeile: wer antwortet, und dass nichts ohne Klick geändert wird. */
+[data-suche] .as-hinweis {
+  flex: none;
+  margin: 0;
+  padding: 6px 16px 7px;
+  border-bottom: 1px solid var(--rand-innen);
+  font-size: 12px;
+  color: var(--text-leise);
+}
+
+/* Zeile „Fragen: „…““ – eine Auswahl wie ein Treffer, aber erkennbar anders (Zeichen, Rahmen). */
+[data-suche] .as-frage {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 1px 12px;
+  align-items: center;
+  width: calc(100% - 16px);
+  margin: 6px 8px;
+  padding: 7px 10px;
+  border: 1px dashed var(--rand);
+  border-left: 3px solid transparent;
+  border-radius: var(--radius-knopf);
+  background: var(--flaeche-leise);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+[data-suche] .as-frage[aria-selected='true'] {
+  background: var(--flaeche-gewaehlt);
+  border-left-color: var(--rot);
+}
+
+.as-frage__zeichen {
+  grid-row: 1 / span 2;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--info-flaeche);
+  color: var(--info);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.as-frage__titel {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.as-frage__unter {
+  grid-column: 2;
+  font-size: 12px;
+  color: var(--text-leise);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.as-frage__taste {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  font-size: 11px;
+  color: var(--text-leise);
+}
+
+.as-suche-hinweis {
+  margin: 8px 12px 4px;
+  padding: 8px 12px;
+}
+
+/* Beispiele und Verlauf bei leerer Eingabe */
+.as-vorschlaege {
+  padding-bottom: 6px;
+}
+
+.as-beispiel {
+  display: block;
+  width: 100%;
+  padding: 6px 16px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.as-beispiel:hover,
+.as-beispiel:focus-visible {
+  background: var(--flaeche-gewaehlt);
+}
+
+.as-beispiel::before {
+  content: '› ';
+  color: var(--text-leise);
+}
+
+/* Antwortbereich */
+[data-suche] .as-bereich {
+  padding: 12px 16px;
+}
+
+.as-status {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid var(--rand-innen);
+  border-radius: var(--radius-karte);
+  background: var(--flaeche-karte);
+}
+
+.as-status__kopf {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.as-kreisel {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--rand);
+  border-top-color: var(--info);
+  border-radius: 50%;
+  animation: as-drehen 0.9s linear infinite;
+}
+
+@keyframes as-drehen {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .as-kreisel {
+    animation: none;
+  }
+}
+
+.as-status__schritt,
+.as-status__hinweis {
+  margin: 0;
+  font-size: 13px;
+}
+
+.as-status__hinweis {
+  color: var(--text-leise);
+}
+
+.as-status .knopf {
+  justify-self: start;
+}
+
+.as-karte {
+  display: grid;
+  gap: 10px;
+}
+
+.as-karte__kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.as-karte__kopf h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.as-karte__text,
+.as-satz {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.as-satz {
+  font-size: 14px;
+}
+
+.as-verworfen {
+  margin: 0;
+  padding-left: 30px;
+}
+
+.as-verstanden {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.as-chip {
+  padding: 3px 9px;
+  border: 1px solid var(--rand-innen);
+  border-radius: 999px;
+  background: var(--flaeche-leise);
+  font-size: 12px;
+}
+
+.as-kennzahlen {
+  margin: 0;
+}
+
+.as-diagramm {
+  min-height: 0;
+}
+
+.as-buchungen {
+  display: grid;
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid var(--rand-innen);
+  border-radius: var(--radius-knopf);
+}
+
+.as-buchung {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  min-height: 40px;
+  padding: 4px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--rand-innen);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.as-buchung:last-child {
+  border-bottom: 0;
+}
+
+.as-buchung:hover,
+.as-buchung:focus-visible {
+  background: var(--flaeche-gewaehlt);
+}
+
+.as-buchung__datum {
+  color: var(--text-leise);
+}
+
+.as-buchung__name {
+  display: grid;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.as-buchung__name small {
+  color: var(--text-leise);
+  font-size: 11px;
+}
+
+.as-buchung__betrag--ein {
+  color: var(--gut);
+}
+
+.as-spruenge {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.as-quelle {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-leise);
+}
+
+[data-suche] .as-fuss-rechts {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* Über einem vorausgefüllten Formular */
+.as-herkunft {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: var(--radius-knopf);
+  background: var(--info-flaeche);
+  color: var(--info);
+  font-size: 13px;
+}
+
+/* Eine Antwort braucht mehr Platz als die Trefferliste. */
+[data-suche][data-suche-modus='antwort'] .dialog__inhalt {
+  height: min(640px, calc(100vh - 200px));
+}
+
+.as-hinweis-achtung {
+  margin: 0;
+  padding: 8px 12px;
+}
+
+.as-weitere > summary {
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--text-leise);
+}
+
+.as-weitere .aw-hinweise {
+  margin: 6px 0 0;
+}

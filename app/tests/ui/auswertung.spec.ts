@@ -186,7 +186,7 @@ test('Frage mit vorbereiteter KI-Antwort: Filter-Chips änderbar, „Auf den Sta
 test('Frage ohne vorbereitete Antwort und ohne KI: ehrlicher Satz, nichts erfunden', async ({ page }) => {
   await auswertungen(page);
   await page.getByLabel('Was möchten Sie wissen?').fill('Wie wird das Wetter?');
-  await page.getByRole('button', { name: 'Fragen' }).click();
+  await page.getByRole('button', { name: 'Fragen', exact: true }).click();
   await expect(page.locator('[data-antwort]')).toContainText('keine vorbereitete Antwort');
   // Die bisherige Auswertung bleibt stehen.
   await expect(page.locator(DIAGRAMM)).toBeVisible();

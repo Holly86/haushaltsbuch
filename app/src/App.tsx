@@ -11,6 +11,8 @@ import { SeitenBereich } from './teile/Laden';
 import { Meldungen } from './teile/Meldungen';
 import { KiStatus } from './teile/KiStatus';
 import { VorschlagHost } from './vorschlaege/VorschlagHost';
+import { FormularHost as AssistentFormular } from './assistent/FormularHost';
+import { ASSISTENT_OEFFNEN } from './assistent/zustand';
 import { UpdateBeimStart } from './update/UpdateBeimStart';
 import { Entsperren } from './seiten/Entsperren';
 import { Eingang } from './seiten/Eingang';
@@ -211,6 +213,12 @@ function Programm({ zustand, onSperren, onZustandNeu }: ProgrammEigenschaften) {
     return () => window.removeEventListener(NEU_EREIGNIS, oeffnen);
   }, []);
 
+  // Schritt 8 · A: „Ansehen →“ in der Meldung des Assistenten öffnet „Suchen oder fragen“ wieder.
+  useEffect(() => {
+    window.addEventListener(ASSISTENT_OEFFNEN, sucheZeigen);
+    return () => window.removeEventListener(ASSISTENT_OEFFNEN, sucheZeigen);
+  }, [sucheZeigen]);
+
   // Strg K öffnet die Suche von überall; Esc schließt die übergelagerte Leiste.
   useEffect(() => {
     const beiTaste = (ereignis: KeyboardEvent) => {
@@ -335,6 +343,8 @@ function Programm({ zustand, onSperren, onZustandNeu }: ProgrammEigenschaften) {
       )}
       {fenster && <Hinweisfenster titel={fenster.titel} text={fenster.text} onSchliessen={() => setFenster(null)} />}
       <VorschlagHost />
+      {/* Schritt 8 · A: vom Assistenten vorausgefüllte Formulare (Vertrag, Planposten, Ziel, Kauf, Regel) */}
+      <AssistentFormular />
       {/* Schritt 7 · K: Statusanzeige der KI und Dialog „Rückfragen der KI“ */}
       <KiStatus />
       <Meldungen />
