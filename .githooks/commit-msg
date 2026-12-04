@@ -1,0 +1,3 @@
+#!/bin/sh
+# Prüft den Commit-Text wie die Dateien: keine echten Namen, IBANs oder Schlüssel in der Geschichte.
+exec node werkzeuge/geheimnis-pruefung.mjs --nachricht "$1"

@@ -93,6 +93,7 @@ pub const ORTE: &[(&str, Ort)] = &[
     ("sicherheit.", Ort::DatenUndSicherung),
     ("sicherung.", Ort::DatenUndSicherung),
     ("notfall.", Ort::DatenUndSicherung),
+    ("update.", Ort::DatenUndSicherung), // Schritt 8 · R
     ("ki.", Ort::Ki),
     ("ki.aktiv", Ort::KiAnbindung),
     ("ki.adresse", Ort::KiAnbindung),

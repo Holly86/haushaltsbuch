@@ -10,6 +10,7 @@ import { Abschnitt } from '../teile/Abschnitt';
 import { Hilfe } from '../teile/Hilfe';
 import { melden } from '../teile/Meldungen';
 import { AlteDateiFrage, OrtHinweis } from '../teile/Speicherort';
+import { Updates } from '../update/Updates';
 
 const SCHLUESSEL_SPERREN = 'sicherheit.sperren_nach_minuten';
 const MINUTEN_AUSWAHL = ['5', '15', '30', '60'];
@@ -315,6 +316,8 @@ export function Sicherung({ onGeaendert }: Eigenschaften) {
           </Abschnitt>
 
           {notfall.daten && <Ansichtsfassung ansicht={notfall.daten} onNeu={notfall.setzen} />}
+          {/* Schritt 8 · R: Version, Suche nach Updates, Neuigkeiten der neuen Version */}
+          <Updates />
           {notfall.daten && <Programmversion version={notfall.daten.version} />}
         </div>
       )}

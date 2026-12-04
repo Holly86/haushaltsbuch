@@ -767,6 +767,14 @@ pub const DEFINITIONEN: &[Definition] = &[
         standard: "ja",
         geheim: false,
         art: Art::JaNein,
+    }, // ── Schritt 8 · R: Updates ──
+    Definition {
+        schluessel: "update.beim_start",
+        titel: "Beim Start nach Updates suchen",
+        hinweis: "Fragt nach dem Öffnen des Haushalts einmal bei GitHub, ob es eine neuere Version gibt. Dabei wird nichts aus dem Haushalt gesendet. Installiert wird nur auf Klick, vorher wird die Haushaltsdatei gesichert.",
+        standard: "ja",
+        geheim: false,
+        art: Art::JaNein,
     },
 ];
 

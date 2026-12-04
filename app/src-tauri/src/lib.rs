@@ -6,6 +6,7 @@
 mod arbeit; // Schritt 7 · K: lange Arbeiten der KI im Hintergrund
 mod befehle;
 mod sitzung;
+mod update; // Schritt 8 · R: Updates aus den GitHub-Releases
 
 use std::time::Duration;
 
@@ -26,6 +27,7 @@ pub fn starten() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             // Schritt 7 · Review 3: Kein Befehl wartet mit dem Haushalt in der Hand auf die KI;
             // gefragt wird nur über `arbeit::mit_ki` (Vorabruf, ohne Sperre).
@@ -33,6 +35,7 @@ pub fn starten() {
             let programm = Programm::neu(app.handle())?;
             app.manage(programm);
             app.manage(arbeit::Arbeiten::default());
+            app.manage(update::UpdateStand::default());
             lebenszeichen_starten(app.handle().clone());
             // ── S4 Paperless-ngx: regelmäßig nachsehen ──
             paperless_starten(app.handle().clone());
@@ -318,6 +321,10 @@ pub fn starten() {
             befehle::vorschlaege::vorschlaege_anlegen_rueckgaengig,
             befehle::vorschlaege::vorschlag_zeigen,
             befehle::vorschlaege::vorschlaege_ki_einordnen,
+            // Schritt 8 · R Versionen und Updates
+            update::update_ansicht,
+            update::update_pruefen,
+            update::update_installieren,
         ])
         .build(tauri::generate_context!())
         .expect("Das Programmfenster konnte nicht gestartet werden.");

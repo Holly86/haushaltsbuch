@@ -1,6 +1,7 @@
 // V6 · Hilfe: kurze Fragen und Antworten in aufklappbaren Abschnitten. Nur Text, keine Zahlen
 // aus dem Haushalt. Sprünge führen an den Ort, um den es geht.
 import type { ReactNode } from 'react';
+import { UeberProgramm } from '../update/UeberProgramm';
 import '../einstellungen/einstellungen.css';
 import { springen, type SprungZiel } from '../springen';
 import { Abschnitt } from '../teile/Abschnitt';
@@ -260,6 +261,8 @@ export function Hilfe() {
           </dl>
         </Abschnitt>
       ))}
+      {/* Schritt 8 · R: Version, Lizenz und Updates */}
+      <UeberProgramm />
     </div>
   );
 }
