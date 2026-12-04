@@ -14,6 +14,8 @@
 pub mod abfrage;
 pub mod ansichten;
 pub mod buchungen;
+pub mod export; // Schritt 8 · S: CSV aus dem Kern
+pub mod nicht_im_plan; // Schritt 8 · S: Buchungsfilter „ohne Planposten“
 pub mod rechnen;
 pub mod start;
 pub mod stichworte;

@@ -33,6 +33,8 @@ pub struct AuswertungSeite {
     pub gruppen: Vec<Auswahlpunkt>,
     /// Zweite Aufteilung im Verlauf („“ = keine).
     pub aufteilungen: Vec<Auswahlpunkt>,
+    /// Schritt 8 · S: Schlagwörter für „+ Schlagwort“ (Wert = Name) und „ohne Schlagwort“.
+    pub schlagwoerter: Vec<Auswahlpunkt>,
     /// Ist die KI eingeschaltet und bereit?
     pub ki_bereit: bool,
     /// Satz unter der Eingabezeile.
@@ -144,6 +146,22 @@ pub fn fertige(h: &Haushalt) -> Ergebnis<Vec<FertigeAnsicht>> {
             |_| {},
         ),
         ansicht(
+            "schlagwoerter",
+            "Ausgaben nach Schlagwort",
+            "Was für einen Anlass ausgegeben wurde (Urlaub, Fest, Umbau) – quer zu den Kategorien.",
+            Kennzahl::Ausgaben,
+            Gruppe::Schlagwort,
+            |_| {},
+        ),
+        ansicht(
+            "schlagwoerter_vergleich",
+            "Schlagwörter im Vergleich",
+            "Ausgaben je Monat, eine Reihe je Schlagwort nebeneinander.",
+            Kennzahl::Ausgaben,
+            Gruppe::Monat,
+            |a| a.aufteilung = Some(Gruppe::Schlagwort),
+        ),
+        ansicht(
             "barabhebungen",
             "Barabhebungen",
             "Bargeld vom Konto geholt, je Monat.",
@@ -239,7 +257,13 @@ pub fn seite(h: &Haushalt, heute: Tag) -> Ergebnis<AuswertungSeite> {
             punkt("kategorie", "dazu nach Kategorie"),
             punkt("konto", "dazu nach Konto"),
             punkt("person", "dazu nach Person"),
+            punkt("schlagwort", "dazu nach Schlagwort"),
         ],
+        schlagwoerter: crate::schlagwoerter::alle(h)?
+            .into_iter()
+            .map(|s| punkt(s.name.clone(), s.name))
+            .chain(std::iter::once(punkt("ohne", "ohne Schlagwort")))
+            .collect(),
         ki_bereit,
         ki_hinweis: if ki_bereit {
             "Die KI übersetzt die Frage nur in Filter; gerechnet wird im Programm.".into()

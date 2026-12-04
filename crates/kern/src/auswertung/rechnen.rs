@@ -148,6 +148,30 @@ pub struct AuswertungErgebnis {
     pub buchungen_moeglich: bool,
     /// Auswahl für „+ Kategorie“ passend zur Kennzahl (bei Ausgaben keine Einnahme-Kategorien).
     pub kategorie_auswahl: Vec<Auswahlpunkt>,
+    /// Schritt 8 · S: Vorjahresvergleich (nur mit „mit Vorjahr“). Die Werte des Vorjahrs stehen
+    /// als eigene Reihen (Art „vorjahr“, Schlüssel „vorjahr:<Reihe>“) direkt hinter ihrer Reihe.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub vorjahr: Option<Vorjahr>,
+}
+
+/// Schritt 8 · S: Vergleich mit demselben Zeitraum ein Jahr früher.
+#[derive(Clone, Debug, Serialize, PartialEq)]
+pub struct Vorjahr {
+    /// „Vorjahr: November 2025“
+    pub titel: String,
+    /// Satz zur Differenz (was das Vorzeichen heißt).
+    pub erklaerung: String,
+    /// Je Reihe des Zeitraums die Differenz je Spalte (Zeitraum minus Vorjahr), mit Rechenweg.
+    pub differenzen: Vec<DifferenzReihe>,
+    /// Summe im Vorjahr und Differenz der Summe; leer, wenn es im Vorjahr noch keine Daten gibt.
+    pub summen: Vec<KennzahlAnzeige>,
+}
+
+#[derive(Clone, Debug, Serialize, PartialEq)]
+pub struct DifferenzReihe {
+    /// Schlüssel der Reihe des Zeitraums („wert“, „einnahmen“ …).
+    pub reihe: String,
+    pub werte: Vec<Option<KennzahlAnzeige>>,
 }
 
 // ── Kennzahl-Namen ──────────────────────────────────────────────────────────
@@ -166,6 +190,8 @@ pub(crate) struct Name {
     /// „“, „gemeinsam“ oder die Id.
     person: String,
     text: String,
+    /// Schritt 8 · S: „ohne“, die Id oder mehrere („3,5“) – wie in Geld › Buchungen.
+    schlagwort: Option<String>,
     extra: Vec<String>,
 }
 
@@ -183,6 +209,7 @@ impl Name {
                 .unwrap_or(&a.person)
                 .to_string(),
             text: normal(&a.text),
+            schlagwort: (!g.schlagwoerter.ist_alle()).then(|| g.schlagwoerter.name()),
             ..Default::default()
         };
         match g.kategorien.as_slice() {
@@ -241,6 +268,8 @@ impl Name {
                 }
             }
             "konto" if n.konto.is_none() => n.konto = wert.parse().ok(),
+            "schlagwort" if n.schlagwort.is_none() => n.schlagwort = Some(wert.to_string()),
+            "schlagwort" if n.schlagwort.as_deref() == Some(wert) => {}
             "person" if n.person.is_empty() => n.person = wert.to_string(),
             "einnahmen" => n.art = "einnahmen",
             "ausgaben" => n.art = "ausgaben",
@@ -266,6 +295,9 @@ impl Name {
         }
         if !self.text.is_empty() {
             s.push_str(&format!("|text={}", self.text));
+        }
+        if let Some(sw) = &self.schlagwort {
+            s.push_str(&format!("|schlagwort={sw}"));
         }
         for e in &self.extra {
             s.push('|');
@@ -296,6 +328,12 @@ pub(crate) struct Eintrag {
     pub unter: Option<String>,
     /// Spalte vor dem Zusammenfassen zu „Übrige“ (zum Aufklappen von „Übrige“).
     pub ursprung: Option<String>,
+    /// Schritt 8 · S: Schlagwörter des Postens (Ids).
+    pub schlagwoerter: Vec<i64>,
+    /// Nach Schlagwort aufgeteilt: das eine Schlagwort dieser Zeile (`None` = ohne Schlagwort).
+    pub sw: Option<i64>,
+    /// Weitere Zeile desselben Postens (mehrere Schlagwörter) – zählt in Summen nicht noch einmal.
+    pub kopie: bool,
 }
 
 /// Namen und Zuordnungen für Texte.
@@ -303,6 +341,8 @@ pub(crate) struct Kontext {
     pub kategorien: Vec<Kategorie>,
     pub konten: Vec<KontoInfo>,
     pub personen: Vec<(i64, String)>,
+    /// Schritt 8 · S: Schlagwörter (Id → Name) und ihre Zuordnung zu Buchungen.
+    pub schlagwoerter: crate::schlagwoerter::Karte,
 }
 
 #[derive(Clone, Debug)]
@@ -349,6 +389,7 @@ impl Kontext {
             kategorien: kategorien::alle(h)?,
             konten,
             personen,
+            schlagwoerter: crate::schlagwoerter::Karte::laden(h)?,
         })
     }
 
@@ -463,7 +504,15 @@ pub(crate) struct Auswahl {
 
 fn auswaehlen(h: &Haushalt, g: &Geprueft, ctx: &Kontext) -> Ergebnis<Auswahl> {
     let f = summen_filter(g);
-    let a = summen::auswaehlen(h, &f)?;
+    let mut a = summen::auswaehlen(h, &f)?;
+    // Schritt 8 · S: Schlagwörter grenzen die Posten ein (eines an einem Teil gilt nur dort).
+    let sw = &g.schlagwoerter;
+    if !sw.ist_alle() {
+        a.posten
+            .retain(|p| sw.passt(&ctx.schlagwoerter, p.umsatz_id, p.teil));
+        let ids: HashSet<i64> = a.posten.iter().map(|p| p.umsatz_id).collect();
+        a.umsaetze.retain(|u| ids.contains(&u.id));
+    }
     let umsaetze: HashMap<i64, &kategorien::Umsatz> =
         a.umsaetze.iter().map(|u| (u.id, u)).collect();
     let bargeld_ids: HashSet<i64> = ctx
@@ -529,9 +578,19 @@ fn auswaehlen(h: &Haushalt, g: &Geprueft, ctx: &Kontext) -> Ergebnis<Auswahl> {
             reihe: String::new(),
             unter: None,
             ursprung: None,
+            schlagwoerter: ctx.schlagwoerter.fuer(p.umsatz_id, p.teil),
+            sw: None,
+            kopie: false,
         });
     }
-    let summen = (!mehrere).then(|| summen::einnahmen_ausgaben_aus(&a, &f));
+    let summen = (!mehrere).then(|| {
+        let (mut e, mut a) = summen::einnahmen_ausgaben_aus(&a, &f);
+        if !sw.ist_alle() {
+            e.schluessel = format!("{}|schlagwort={}", e.schluessel, sw.name());
+            a.schluessel = format!("{}|schlagwort={}", a.schluessel, sw.name());
+        }
+        (e, a)
+    });
     Ok(Auswahl { eintraege, summen })
 }
 
@@ -553,6 +612,10 @@ fn gruppen_schluessel(gruppe: Gruppe, e: &Eintrag) -> String {
         Gruppe::Gegenpartei => format!("gegenpartei:{}", normal(&e.gegenpartei)),
         Gruppe::Konto => format!("konto:{}", e.konto_id),
         Gruppe::Person => e.person.clone(),
+        Gruppe::Schlagwort => match e.sw {
+            Some(i) => format!("schlagwort:{i}"),
+            None => "schlagwort:ohne".into(),
+        },
     }
 }
 
@@ -659,6 +722,10 @@ fn spalten_text(gruppe: Gruppe, schluessel: &str, ctx: &Kontext, eintraege: &[Ei
                 n
             }
         }
+        Gruppe::Schlagwort => match wert.parse::<i64>() {
+            Ok(id) => ctx.schlagwoerter.name(id),
+            Err(_) => "ohne Schlagwort".into(),
+        },
         Gruppe::Monat | Gruppe::Woche => schluessel.to_string(),
     }
 }
@@ -979,6 +1046,20 @@ fn titel_fuer(g: &Geprueft) -> String {
     if !a.text.is_empty() {
         t.push_str(&format!(" mit „{}“", a.text));
     }
+    if !a.schlagwoerter.is_empty() {
+        let namen: Vec<String> = a
+            .schlagwoerter
+            .iter()
+            .map(|n| {
+                if n == "ohne" {
+                    "ohne Schlagwort".to_string()
+                } else {
+                    format!("„{n}“")
+                }
+            })
+            .collect();
+        t.push_str(&format!(" · Schlagwort {}", namen.join(", ")));
+    }
     if a.gruppe != Gruppe::Gesamt {
         t.push(' ');
         t.push_str(a.gruppe.text());
@@ -1051,6 +1132,24 @@ fn chips(g: &Geprueft, ctx: &Kontext, heute: Tag) -> Vec<Chip> {
             "text",
             a.text.clone(),
             format!("enthält „{}“", a.text),
+        ));
+    }
+    for n in &a.schlagwoerter {
+        c.push(chip(
+            "schlagwort",
+            n.clone(),
+            if n == "ohne" {
+                "ohne Schlagwort".into()
+            } else {
+                format!("Schlagwort: {n}")
+            },
+        ));
+    }
+    if a.vorjahr {
+        c.push(chip(
+            "vorjahr",
+            "ja".into(),
+            format!("mit Vorjahr ({})", abfrage::vorjahr_spanne(&g.spanne).text),
         ));
     }
     c
@@ -1130,6 +1229,9 @@ pub(crate) fn berechnen(
     } else {
         buchungswerte(h, &r, beginn, &mut hinweise)?
     };
+    if g.abfrage.vorjahr && ergebnis.leer.is_none() {
+        vorjahr_anhaengen(h, &r, beginn, &mut ergebnis, &mut hinweise)?;
+    }
 
     // Ehrlich über den Datenstand – mit derselben Regel wie Kopfleiste und Konten.
     let ende = g.spanne.bis.min(heute);
@@ -1247,6 +1349,7 @@ fn grundgeruest(g: &Geprueft) -> AuswertungErgebnis {
         chips: Vec::new(),
         buchungen_moeglich: g.abfrage.kennzahl != Kennzahl::Kontostand,
         kategorie_auswahl: Vec::new(),
+        vorjahr: None,
     }
 }
 
@@ -1262,6 +1365,60 @@ fn buchungswerte(
     let auswahl = auswaehlen(h, g, ctx)?;
     let mut eintraege = auswahl.eintraege;
     let mut erg = grundgeruest(g);
+
+    // Schritt 8 · S: Nach Schlagwort aufgeteilt steht ein Posten mit mehreren Schlagwörtern bei
+    // jedem (als Kopie, die in Summen nicht noch einmal zählt). Im Vergleich (zweite Aufteilung)
+    // fehlen Posten ohne Schlagwort – das sagt ein Hinweis.
+    let nach_sw = a.gruppe == Gruppe::Schlagwort || a.aufteilung == Some(Gruppe::Schlagwort);
+    if nach_sw {
+        let mut mehrfach = false;
+        let mut ohne: Vec<Eintrag> = Vec::new();
+        let mut neu = Vec::with_capacity(eintraege.len());
+        for e in eintraege {
+            if e.schlagwoerter.is_empty() {
+                if a.aufteilung == Some(Gruppe::Schlagwort) {
+                    ohne.push(e);
+                } else {
+                    neu.push(e);
+                }
+                continue;
+            }
+            mehrfach |= e.schlagwoerter.len() > 1;
+            for (i, id) in e.schlagwoerter.clone().into_iter().enumerate() {
+                let mut k = e.clone();
+                k.sw = Some(id);
+                k.kopie = i > 0;
+                neu.push(k);
+            }
+        }
+        eintraege = neu;
+        if ctx.schlagwoerter.ist_leer() {
+            hinweise.push(Hinweis {
+                text: "Noch trägt keine Buchung ein Schlagwort. Vergeben lassen sie sich unter Geld › Buchungen – im Buchungsdialog oder für mehrere Buchungen auf einmal („Auswählen“).".into(),
+                ton: "info".into(),
+                sprung: None,
+            });
+        } else if mehrfach {
+            hinweise.push(Hinweis {
+                text: "Eine Buchung mit mehreren Schlagwörtern zählt bei jedem – zusammen ergeben die Werte darum mehr als die Summe.".into(),
+                ton: "info".into(),
+                sprung: None,
+            });
+        }
+        if !ohne.is_empty() {
+            let summe: Cent = ohne.iter().map(|e| e.betrag).sum();
+            let n: HashSet<i64> = ohne.iter().map(|e| e.umsatz_id).collect();
+            hinweise.push(Hinweis {
+                text: format!(
+                    "{} ohne Schlagwort ({}) sind im Vergleich nicht dabei; die Summe oben gilt für alle.",
+                    anzahl_text(n.len()),
+                    summe.anzeigen()
+                ),
+                ton: "info".into(),
+                sprung: None,
+            });
+        }
+    }
 
     // Spalten: Zeitabschnitte fest, sonst aus den Daten (größte zuerst).
     // Erster Tag mit Buchungen: der Tag nach dem Anfangssaldo – oder eine frühere Buchung.
@@ -1438,6 +1595,7 @@ fn buchungswerte(
     } else {
         eintraege
             .iter()
+            .filter(|e| !e.kopie)
             .map(|e| hoehe(a.kennzahl, &e.reihe, e.betrag))
             .sum()
     };
@@ -1597,8 +1755,8 @@ fn buchungswerte(
     }
     erg.skala = skala(min, max);
 
-    // Summen.
-    let alle: Vec<&Eintrag> = eintraege.iter().collect();
+    // Summen (Kopien bei mehreren Schlagwörtern zählen nur einmal).
+    let alle: Vec<&Eintrag> = eintraege.iter().filter(|e| !e.kopie).collect();
     let zeitraum_titel = format!(
         "vom {} bis {}",
         datum::anzeigen(g.spanne.von),
@@ -1690,7 +1848,9 @@ fn buchungswerte(
         Kennzahl::Kontostand => {}
     }
 
-    if eintraege.is_empty() {
+    if eintraege.is_empty() && nach_sw && ctx.schlagwoerter.ist_leer() {
+        erg.leer = Some("Noch trägt keine Buchung ein Schlagwort.".into());
+    } else if eintraege.is_empty() {
         erg.leer = Some(format!(
             "Für {} gibt es keine passenden {}.",
             g.spanne.text,
@@ -1704,7 +1864,7 @@ fn buchungswerte(
     if matches!(a.gruppe, Gruppe::Kategorie | Gruppe::Unterkategorie) {
         let ohne: Vec<&Eintrag> = eintraege
             .iter()
-            .filter(|e| e.kategorie_id.is_none())
+            .filter(|e| e.kategorie_id.is_none() && !e.kopie)
             .collect();
         if !ohne.is_empty() {
             let summe: Cent = ohne.iter().map(|e| e.betrag).sum();
@@ -1746,6 +1906,247 @@ fn buchungswerte(
     erg.spalten = spalten;
     erg.reihen = reihen;
     Ok((erg, eintraege))
+}
+
+// ── Vorjahr (Schritt 8 · S) ─────────────────────────────────────────────────
+
+/// Schlüssel einer Spalte ein Jahr früher: „monat:2026-11“ → „monat:2025-11“, eine Woche → dieselbe
+/// Kalenderwoche des Vorjahrs (KW 53 gibt es nicht in jedem Jahr → `None`), sonst unverändert.
+fn spalte_im_vorjahr(schluessel: &str) -> Option<String> {
+    if let Some(m) = schluessel.strip_prefix("monat:").and_then(Monat::lesen) {
+        return Some(format!("monat:{}", m.plus(-12).text()));
+    }
+    if let Some(montag) = schluessel.strip_prefix("woche:").and_then(datum::lesen) {
+        let (jahr, woche, _) = montag.to_iso_week_date();
+        return time::Date::from_iso_week_date(jahr - 1, woche, time::Weekday::Monday)
+            .ok()
+            .map(|d| format!("woche:{}", datum::iso(d)));
+    }
+    Some(schluessel.to_string())
+}
+
+fn differenz(aktuell: &Wert, vorjahr: &Wert) -> KennzahlAnzeige {
+    let jetzt = Cent::new(aktuell.kennzahl.betrag.cent);
+    let vorher = Cent::new(vorjahr.kennzahl.betrag.cent);
+    KennzahlAnzeige {
+        schluessel: format!("{}|vorjahr=differenz", aktuell.kennzahl.schluessel),
+        titel: format!("Differenz zum Vorjahr · {}", aktuell.kennzahl.titel),
+        betrag: (jetzt - vorher).into(),
+        rechenweg: vec![
+            zeile(aktuell.kennzahl.titel.clone(), jetzt),
+            zeile(format!("minus {}", vorjahr.kennzahl.titel), -vorher),
+        ],
+        untertitel: (aktuell.vorlaeufig || vorjahr.vorlaeufig).then(|| "vorläufig".to_string()),
+    }
+}
+
+fn als_wert(k: &KennzahlAnzeige) -> Wert {
+    Wert {
+        kennzahl: k.clone(),
+        hoehe: k.betrag.cent,
+        anteil: None,
+        anzahl: 0,
+        anzahl_text: String::new(),
+        vorlaeufig: k
+            .untertitel
+            .as_deref()
+            .is_some_and(|u| u.starts_with("vorläufig")),
+    }
+}
+
+/// Hängt an ein fertiges Ergebnis die Reihen des Vorjahrs, die Differenzen je Wert und die Summen
+/// an. Gerechnet wird mit denselben Funktionen wie der Zeitraum selbst – nur ein Jahr früher.
+fn vorjahr_anhaengen(
+    h: &Haushalt,
+    r: &Rechner,
+    beginn: Option<Tag>,
+    erg: &mut AuswertungErgebnis,
+    hinweise: &mut Vec<Hinweis>,
+) -> Ergebnis<()> {
+    let g = r.g;
+    let a = &g.abfrage;
+    let spanne = abfrage::vorjahr_spanne(&g.spanne);
+    let mut g_vj = g.clone();
+    g_vj.spanne = spanne.clone();
+    g_vj.abfrage.vorjahr = false;
+    let r_vj = Rechner {
+        g: &g_vj,
+        ctx: r.ctx,
+        heute: r.heute,
+        name: Name::aus(&g_vj, r.art()),
+        konten: r.konten.clone(),
+    };
+    let mut nebenbei = Vec::new();
+    let (erg_vj, eintraege_vj) = if a.kennzahl == Kennzahl::Kontostand {
+        (kontostand(h, &r_vj, beginn, &mut nebenbei)?, Vec::new())
+    } else {
+        buchungswerte(h, &r_vj, beginn, &mut nebenbei)?
+    };
+    // Daten gibt es erst ab dem Tag nach dem Anfangssaldo (oder einer früheren Buchung).
+    let hat_daten = !eintraege_vj.is_empty()
+        || beginn.is_none_or(|b| {
+            if a.kennzahl == Kennzahl::Kontostand {
+                b <= spanne.bis
+            } else {
+                b < spanne.bis
+            }
+        });
+    let vorjahr_titel = |w: &mut Wert| {
+        w.kennzahl.titel = format!("Vorjahr · {}", w.kennzahl.titel);
+        w.anteil = None;
+    };
+
+    let basis: Vec<Reihe> = erg.reihen.clone();
+    let mut neue_reihen: Vec<Reihe> = Vec::new();
+    let mut differenzen = Vec::new();
+    let zeitlich = a.gruppe.ist_zeit() || a.kennzahl == Kennzahl::Kontostand;
+    // Nicht zeitlich: die Posten des Vorjahrs in die Spalten des Zeitraums (sonst „Übrige“).
+    let uebrige = erg
+        .spalten
+        .iter()
+        .find(|s| s.schluessel.starts_with("uebrige:"))
+        .map(|s| s.schluessel.clone());
+    let mut nicht_gezeigt: Vec<&Eintrag> = Vec::new();
+    let mut ziel_vj: Vec<(String, &Eintrag)> = Vec::new();
+    if !zeitlich {
+        for e in &eintraege_vj {
+            let grund = e.ursprung.clone().unwrap_or_else(|| e.spalte.clone());
+            if erg.spalten.iter().any(|s| s.schluessel == grund) {
+                ziel_vj.push((grund, e));
+            } else if let Some(u) = &uebrige {
+                ziel_vj.push((u.clone(), e));
+            } else if !e.kopie {
+                nicht_gezeigt.push(e);
+            }
+        }
+    }
+    for b in &basis {
+        let mut werte = Vec::new();
+        let mut diff = Vec::new();
+        for (i, s) in erg.spalten.iter().enumerate() {
+            let w_vj: Option<Wert> = if zeitlich {
+                spalte_im_vorjahr(&s.schluessel)
+                    .and_then(|k| erg_vj.spalten.iter().position(|x| x.schluessel == k))
+                    .and_then(|j| {
+                        erg_vj
+                            .reihen
+                            .iter()
+                            .find(|x| x.schluessel == b.schluessel)
+                            .and_then(|x| x.werte[j].clone())
+                    })
+            } else if hat_daten {
+                let teil: Vec<&Eintrag> = ziel_vj
+                    .iter()
+                    .filter(|(k, e)| *k == s.schluessel && e.reihe == b.schluessel)
+                    .map(|(_, e)| *e)
+                    .collect();
+                Some(r_vj.wert(
+                    &teil,
+                    &[&s.schluessel, &b.schluessel],
+                    format!("{} · {} · {}", spanne.text, s.text, a.kennzahl.text()),
+                ))
+            } else {
+                None
+            };
+            let w_vj = w_vj.map(|mut w| {
+                vorjahr_titel(&mut w);
+                w
+            });
+            diff.push(match (b.werte.get(i).cloned().flatten(), &w_vj) {
+                (Some(jetzt), Some(vorher)) => Some(differenz(&jetzt, vorher)),
+                _ => None,
+            });
+            werte.push(w_vj);
+        }
+        differenzen.push(DifferenzReihe {
+            reihe: b.schluessel.clone(),
+            werte: diff,
+        });
+        neue_reihen.push(b.clone());
+        neue_reihen.push(Reihe {
+            schluessel: format!("vorjahr:{}", b.schluessel),
+            name: if basis.len() == 1 {
+                format!("Vorjahr ({})", spanne.text)
+            } else {
+                format!("{} · Vorjahr", b.name)
+            },
+            farbe: b.farbe,
+            art: "vorjahr".into(),
+            werte,
+        });
+    }
+    erg.reihen = neue_reihen;
+
+    // Summen: Vorjahr und Differenz je Summe des Zeitraums.
+    let mut summen = Vec::new();
+    if hat_daten {
+        let jetzt: Vec<KennzahlAnzeige> = if erg.weitere.is_empty() {
+            erg.summe.clone().into_iter().collect()
+        } else {
+            erg.weitere.clone()
+        };
+        let vorher: Vec<KennzahlAnzeige> = if erg_vj.weitere.is_empty() {
+            erg_vj.summe.clone().into_iter().collect()
+        } else {
+            erg_vj.weitere.clone()
+        };
+        for (j, v) in jetzt.iter().zip(&vorher) {
+            let mut wv = als_wert(v);
+            vorjahr_titel(&mut wv);
+            summen.push(wv.kennzahl.clone());
+            summen.push(differenz(&als_wert(j), &wv));
+        }
+    } else {
+        let ab = beginn
+            .map(|b| {
+                format!(
+                    " – die Konten beginnen mit dem Anfangssaldo vom {}",
+                    datum::anzeigen(b)
+                )
+            })
+            .unwrap_or_default();
+        hinweise.push(Hinweis {
+            text: format!(
+                "Für das Vorjahr ({}) gibt es noch keine Daten{ab}. Die Vorjahreswerte bleiben leer.",
+                spanne.text
+            ),
+            ton: "info".into(),
+            sprung: None,
+        });
+    }
+    if !nicht_gezeigt.is_empty() {
+        let summe: Cent = nicht_gezeigt.iter().map(|e| e.betrag).sum();
+        hinweise.push(Hinweis {
+            text: format!(
+                "Im Vorjahr außerdem {} ({}) in Gruppen, die es im Zeitraum nicht gibt – sie stehen nur in der Vorjahressumme.",
+                anzahl_text(nicht_gezeigt.iter().map(|e| e.umsatz_id).collect::<HashSet<_>>().len()),
+                summe.anzeigen()
+            ),
+            ton: "info".into(),
+            sprung: None,
+        });
+    }
+    // Achse über beide Jahre.
+    let (mut min, mut max) = (0i64, 0i64);
+    for w in erg.reihen.iter().flat_map(|r| r.werte.iter().flatten()) {
+        min = min.min(w.hoehe);
+        max = max.max(w.hoehe);
+    }
+    erg.skala = skala(min, max);
+    erg.vorjahr = Some(Vorjahr {
+        titel: format!("Vorjahr: {}", spanne.text),
+        erklaerung: match a.kennzahl {
+            Kennzahl::Ausgaben | Kennzahl::Barabhebungen => {
+                "Differenz = Zeitraum minus Vorjahr. Bei Ausgaben heißt Minus: mehr ausgegeben als im Vorjahr."
+            }
+            Kennzahl::Kontostand => "Differenz = Stand minus Stand ein Jahr früher.",
+            _ => "Differenz = Zeitraum minus Vorjahr. Plus heißt: mehr als im Vorjahr.",
+        }
+        .into(),
+        differenzen,
+        summen,
+    });
+    Ok(())
 }
 
 /// Kontostand eines Kontos am Stichtag in Euro (Fremdwährung umgerechnet, ohne Kurs `None`).

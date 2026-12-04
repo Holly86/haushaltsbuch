@@ -21,8 +21,35 @@ fn schluessel(a: &liste::Anfrage) -> String {
     if !a.herkunft.is_empty() {
         s.push_str(&format!("|h={}", a.herkunft));
     }
+    // Schritt 8 · S: Schlagwort und „ohne Planposten“.
+    if !a.schlagwort.is_empty() {
+        s.push_str(&format!("|s={}", a.schlagwort));
+    }
+    if !a.plan.is_empty() {
+        s.push_str(&format!("|p={}", a.plan));
+    }
     s
 }
+
+/// Vorbereitete Antworten „wie ein lokales Modell“ für „Vorschlag der KI“ (Schritt 8 · S), je
+/// (Tag, Gegenpartei). Der Kern liest sie wie eine echte Antwort.
+const KI_SCHLAGWORT: &[(&str, &str, &str)] = &[
+    (
+        "2026-10-24",
+        "Wochenmarkt",
+        "Wochenmarkt ist Alltag, nichts Besonderes. {\"schlagwoerter\": []}",
+    ),
+    (
+        "2026-11-14",
+        "Kino und Essen",
+        "<think>Kino und Essen Mitte November … vorhandenes Schlagwort passt.</think>\n```json\n{\"schlagwoerter\": [\"geburtstag lena\"]}\n```",
+    ),
+    (
+        "2026-11-20",
+        "Spielwaren Beispiel",
+        "Vorschlag: {\"schlagwoerter\": [\"Weihnachten 2026\", \"Geschenke, Familie\"]} – ich hoffe, das hilft.",
+    ),
+];
 
 pub(super) fn eintraege(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>> {
     let basis = liste::ansicht(h, heute, &liste::Anfrage::default())?;
@@ -55,6 +82,21 @@ pub(super) fn eintraege(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>
             ..aktuell()
         });
     }
+    // Schritt 8 · S: je Schlagwort (beide Monate) und „ohne Planposten“ (beide Monate).
+    for monat in basis.monate.iter().take(2) {
+        for sw in basis.schlagwoerter.iter().filter(|p| !p.wert.is_empty()) {
+            anfragen.push(liste::Anfrage {
+                monat: Some(monat.wert.clone()),
+                schlagwort: sw.wert.clone(),
+                ..Default::default()
+            });
+        }
+        anfragen.push(liste::Anfrage {
+            monat: Some(monat.wert.clone()),
+            plan: "ohne".into(),
+            ..Default::default()
+        });
+    }
     for p in basis.personen.iter().filter(|p| !p.wert.is_empty()) {
         anfragen.push(liste::Anfrage {
             person: p.wert.clone(),
@@ -63,8 +105,13 @@ pub(super) fn eintraege(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>
     }
 
     let mut ansichten = Map::new();
+    let mut csv = Map::new();
     let mut ids = Vec::new();
     for a in &anfragen {
+        csv.insert(
+            schluessel(a),
+            serde_json::to_value(crate::auswertung::export::buchungen_csv(h, heute, a)?)?,
+        );
         let mut v = serde_json::to_value(liste::ansicht(h, heute, a)?)?;
         if let Some(zeilen) = v.get("zeilen").and_then(Value::as_array) {
             ids.extend(
@@ -81,6 +128,27 @@ pub(super) fn eintraege(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>
     }
     ids.sort_unstable();
     ids.dedup();
+    // Schritt 8 · S: „Vorschlag der KI“ – ohne KI der Satz des Kerns, mit `?ki=1` vorbereitete
+    // Antworten (gelesen vom Kern), sonst „nichts gefunden“.
+    let mut ki_schlagwort = Map::new();
+    for (tag, gegenpartei, roh) in KI_SCHLAGWORT {
+        let id: Option<i64> = h
+            .conn
+            .query_row(
+                "SELECT id FROM umsatz WHERE datum = ?1 AND gegenpartei = ?2 ORDER BY id LIMIT 1",
+                rusqlite::params![tag, gegenpartei],
+                |r| r.get(0),
+            )
+            .ok();
+        if let Some(id) = id {
+            ki_schlagwort.insert(
+                id.to_string(),
+                serde_json::to_value(crate::schlagwoerter::vorschlag_aus_text(h, id, roh)?)?,
+            );
+        }
+    }
+    let ki_aus = crate::schlagwoerter::ki_vorschlagen(h, heute, 1)?;
+    let ki_nichts = crate::schlagwoerter::vorschlag_aus_text(h, 1, "{\"schlagwoerter\": []}")?;
     let mut details = Map::new();
     for id in ids {
         let mut v = serde_json::to_value(liste::detail(h, id)?)?;
@@ -102,6 +170,10 @@ pub(super) fn eintraege(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>
             "kategorie_auswahl": muster.kategorien,
             "personen_auswahl": muster.personen,
             "verwaltung": verwaltung::ansicht(h)?,
+            "csv": csv,
+            "ki_schlagwort": ki_schlagwort,
+            "ki_schlagwort_aus": ki_aus,
+            "ki_schlagwort_nichts": ki_nichts,
         }),
     );
     Ok(alle)

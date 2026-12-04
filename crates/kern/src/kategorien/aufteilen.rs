@@ -123,6 +123,11 @@ fn pruefen_und_schreiben(h: &Haushalt, umsatz_id: i64, teile: &[TeilEingabe]) ->
                 ],
             )?;
         }
+        // Schritt 8 · S: Schlagwörter an Teilen, die es nicht mehr gibt, fallen weg.
+        h.conn.execute(
+            "DELETE FROM umsatz_schlagwort WHERE umsatz_id = ?1 AND teil > ?2",
+            params![umsatz_id, teile.len() as i64],
+        )?;
         // Die Kategorie steht jetzt an den Teilen; am Umsatz selbst bleibt keine.
         kategorie_schreiben(h, umsatz_id, None, Some(Herkunft::Hand), None)?;
         h.protokollieren(
@@ -170,6 +175,11 @@ pub fn aufheben(h: &Haushalt, umsatz_id: i64) -> Ergebnis<()> {
     sicher(h, || {
         h.conn.execute(
             "DELETE FROM umsatz_teil WHERE umsatz_id = ?1",
+            params![umsatz_id],
+        )?;
+        // Schritt 8 · S: Ohne Teile gibt es keine Schlagwörter an Teilen mehr.
+        h.conn.execute(
+            "DELETE FROM umsatz_schlagwort WHERE umsatz_id = ?1 AND teil > 0",
             params![umsatz_id],
         )?;
         kategorie_schreiben(h, umsatz_id, None, None, None)?;
