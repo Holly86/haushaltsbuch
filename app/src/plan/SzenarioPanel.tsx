@@ -29,6 +29,7 @@ const ARTEN: { wert: AenderungArt; text: string }[] = [
   { wert: 'betrag', text: 'Ein Betrag ändert sich ab einem Monat' },
   { wert: 'sparrate', text: 'Jeden Monat zusätzlich sparen' },
   { wert: 'einmalig', text: 'Einmalige Ausgabe oder Einnahme' },
+  { wert: 'neu', text: 'Neuer regelmäßiger Posten' },
 ];
 
 function leer(art: AenderungArt, ansicht: SzenarienAnsicht): AenderungEingabe {
@@ -44,6 +45,8 @@ function leer(art: AenderungArt, ansicht: SzenarienAnsicht): AenderungEingabe {
     datum: art === 'einmalig' ? ansicht.heute : '',
     name: '',
     einnahme: false,
+    rhythmus: art === 'neu' ? (ansicht.auswahl.rhythmen[0]?.wert ?? 'monatlich') : '',
+    tag: art === 'neu' ? 1 : null,
   };
 }
 
@@ -368,6 +371,62 @@ export function SzenarioPanel({ ansicht, start, onSchliessen }: Eigenschaften) {
                 </label>
               </>
             )}
+            {neu.art === 'neu' && (
+              <>
+                <div className="feld">
+                  <label htmlFor={`${feld}-wofuer-neu`}>Wofür</label>
+                  <input
+                    id={`${feld}-wofuer-neu`}
+                    className="eingabe"
+                    value={neu.name}
+                    placeholder="zum Beispiel: Streaming-Abo"
+                    onChange={(e) => setzeNeu({ name: e.target.value })}
+                  />
+                </div>
+                <div className="plan-formular__paar">
+                  {betrag('Betrag je Zahlung in €')}
+                  <div className="feld">
+                    <label htmlFor={`${feld}-rhythmus`}>Wie oft</label>
+                    <select
+                      id={`${feld}-rhythmus`}
+                      className="auswahl"
+                      value={neu.rhythmus ?? 'monatlich'}
+                      onChange={(e) => setzeNeu({ rhythmus: e.target.value })}
+                    >
+                      {ansicht.auswahl.rhythmen.map((r) => (
+                        <option key={r.wert} value={r.wert}>
+                          {r.text}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <div className="plan-formular__paar">
+                  {monat('Ab Monat')}
+                  <div className="feld">
+                    <label htmlFor={`${feld}-tag`}>Am Tag im Monat</label>
+                    <input
+                      id={`${feld}-tag`}
+                      className="eingabe zahl"
+                      type="number"
+                      min={1}
+                      max={31}
+                      value={neu.tag ?? ''}
+                      onChange={(e) => setzeNeu({ tag: e.target.value === '' ? null : Number(e.target.value) })}
+                    />
+                  </div>
+                </div>
+                {konto('Konto', neu.konto_id, (id) => setzeNeu({ konto_id: id }))}
+                <label className="plan-haken">
+                  <input
+                    type="checkbox"
+                    checked={neu.einnahme}
+                    onChange={(e) => setzeNeu({ einnahme: e.target.checked })}
+                  />
+                  Es kommt Geld (Einnahme)
+                </label>
+              </>
+            )}
             <div className="reihe">
               <button type="button" className="knopf knopf--dunkel" onClick={hinzufuegen}>
                 Hinzufügen und rechnen
@@ -424,6 +483,9 @@ export function SzenarioPanel({ ansicht, start, onSchliessen }: Eigenschaften) {
                 <ul className="rechenweg">
                   <Vergleich titel="Tiefster Stand in 90 Tagen" vorher={w.niedrigster_vorher} nachher={w.niedrigster_nachher} />
                   <Vergleich titel="Frei bis zum nächsten Eingang" vorher={w.frei_vorher} nachher={w.frei_nachher} />
+                  {w.prognose.map((p) => (
+                    <Vergleich key={p.monate} titel={p.vorher.titel} vorher={p.vorher} nachher={p.nachher} />
+                  ))}
                 </ul>
                 <div className="karte__inhalt" style={{ paddingTop: 0 }}>
                   <button
@@ -436,7 +498,7 @@ export function SzenarioPanel({ ansicht, start, onSchliessen }: Eigenschaften) {
                   </button>
                 </div>
                 {weg === kennung &&
-                  [w.niedrigster_nachher, w.frei_nachher].map((k) => (
+                  [w.niedrigster_nachher, w.frei_nachher, ...w.prognose.map((p) => p.nachher)].map((k) => (
                     <div key={k.schluessel}>
                       <h3 className="abschnitt-titel">
                         {k.titel} im Szenario{k.untertitel ? ` · ${k.untertitel}` : ''}

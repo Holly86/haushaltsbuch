@@ -1,6 +1,6 @@
 //! T3 · Szenario-Vorschläge: Eine Frage in Klartext („Was, wenn das Gehalt fünf Tage später
 //! kommt?“) wird von der KI in Szenario-Änderungen übersetzt – nur aus den vorhandenen Arten
-//! (verschieben, ausblenden, betrag, sparrate, einmalig), nur mit Planposten und Konten aus der
+//! (verschieben, ausblenden, betrag, sparrate, einmalig; Schritt 8 · P: neu), nur mit Planposten und Konten aus der
 //! Liste. Das Programm prüft jede Änderung mit derselben Prüfung wie das Formular
 //! (`plan::szenario::lesen`) und **rechnet selbst** (`plan::szenario::rechnen`).
 //!
@@ -68,7 +68,10 @@ fn anweisung() -> String {
          \"mehr\": \"…\" bzw. \"weniger\": \"…\"; \
          {{\"art\": \"sparrate\", \"konto\": \"k1\", \"ziel\": \"k2\" oder null, \"monat\": \"JJJJ-MM\", \"betrag\": \"…\"}}; \
          {{\"art\": \"einmalig\", \"konto\": \"k1\", \"datum\": \"JJJJ-MM-TT\", \"betrag\": \"…\", \"name\": \"…\", \
-         \"einnahme\": false}}. Beträge nur genau so, wie sie in der FRAGE stehen; rechne nichts aus. \
+         \"einnahme\": false}}; \
+         {{\"art\": \"neu\", \"konto\": \"k1\", \"monat\": \"JJJJ-MM\", \"betrag\": \"…\", \"name\": \"…\", \
+         \"rhythmus\": \"monatlich\" oder \"vierteljaehrlich\", \"halbjaehrlich\", \"jaehrlich\", \"einnahme\": false}} \
+         (ein neuer regelmäßiger Posten). Beträge nur genau so, wie sie in der FRAGE stehen; rechne nichts aus. \
          Nur Kennungen aus den Listen. Passt nichts, ist \"aenderungen\" leer. \
          \"sicherheit\" ist deine Sicherheit in Prozent als ganze Zahl."
     )
@@ -185,6 +188,22 @@ fn uebersetzen(
                 .map(datum::anzeigen)
                 .ok_or("Der Tag fehlt oder ist ungültig.")?,
             betrag: betrag("betrag")?.zahl(),
+            name,
+            einnahme: a.get("einnahme").and_then(Value::as_bool).unwrap_or(false),
+            ..Default::default()
+        },
+        // Schritt 8 · P: ein neuer regelmäßiger Posten (Abo, Nebeneinkommen …).
+        "neu" => AenderungEingabe {
+            art: art.into(),
+            konto_id: Some(konto_id("konto")?),
+            monat: monat()?,
+            betrag: betrag("betrag")?.zahl(),
+            rhythmus: a
+                .get("rhythmus")
+                .and_then(Value::as_str)
+                .unwrap_or("monatlich")
+                .into(),
+            tag: Some(1),
             name,
             einnahme: a.get("einnahme").and_then(Value::as_bool).unwrap_or(false),
             ..Default::default()

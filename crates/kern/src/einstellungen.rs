@@ -790,6 +790,15 @@ pub const DEFINITIONEN: &[Definition] = &[
             ("aus", "aus"),
         ]),
     },
+    // ── Schritt 8 · P Prognose und Planung ──
+    Definition {
+        schluessel: "plan.band_prozent",
+        titel: "Prognose: Spanne der Schätzungen",
+        hinweis: "Budgets und aus den bisherigen Ausgaben geschätzte Beträge sind Schätzungen. Die Prognose „in 3, 6, 12 Monaten“ zeigt als Band, wie es aussieht, wenn sie um so viel Prozent höher oder niedriger ausfallen. 0 heißt: ohne Band.",
+        standard: "10",
+        geheim: false,
+        art: Art::Prozent,
+    },
 ];
 
 pub fn definition(schluessel: &str) -> Ergebnis<&'static Definition> {

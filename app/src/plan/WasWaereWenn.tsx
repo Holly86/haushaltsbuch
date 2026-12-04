@@ -1,9 +1,11 @@
 import { useCallback, useState } from 'react';
-import { datenGeaendert, useAnsicht } from '../ansicht';
-import { SzenarioFrage } from '../ki/SzenarioFrage';
+import { useAnsicht } from '../ansicht';
 import { springen } from '../springen';
+import type { Kennzahl } from '../vertrag';
 import type { SzenarioEingabe } from '../vertrag/plan';
 import { Leisten } from './Leisten';
+import { RechenwegPanel } from './RechenwegPanel';
+import { SzenarioFrage } from './SzenarioFrage';
 import { SzenarioPanel } from './SzenarioPanel';
 
 const NEU: SzenarioEingabe = { id: null, name: '', aenderungen: [] };
@@ -15,6 +17,7 @@ const NEU: SzenarioEingabe = { id: null, name: '', aenderungen: [] };
 export function WasWaereWenn() {
   const { daten, fehler } = useAnsicht('plan_szenarien');
   const [panel, setPanel] = useState<SzenarioEingabe | null>(null);
+  const [weg, setWeg] = useState<Kennzahl | null>(null);
 
   const schliessen = useCallback(() => {
     setPanel((bisher) => {
@@ -43,13 +46,13 @@ export function WasWaereWenn() {
 
   return (
     <>
+      {/* Schritt 8 · P: Frage in Klartext → Szenario aus dem festen Vorrat (KI oder Stichworte), gerechnet im Kern. */}
+      <SzenarioFrage ansicht={daten} onAnpassen={setPanel} onWeg={setWeg} />
       <div className="spalten">
         <div className="spalten__breit">
           <Leisten vorbelegung={daten.leisten} konten={daten.auswahl.konten} />
         </div>
         <div className="spalten__schmal">
-          {/* Frage in Klartext → die KI schlägt ein Szenario vor, das Programm rechnet (nur bei bereiter KI). */}
-          <SzenarioFrage onUebernommen={() => datenGeaendert()} />
           <section className="karte" aria-label="Szenarien">
             <div className="karte__kopf">
               <h2 className="karte__titel">Was wäre, wenn …</h2>
@@ -103,8 +106,14 @@ export function WasWaereWenn() {
       </div>
 
       {panel && (
-        <SzenarioPanel key={panel.id ?? 'neu'} ansicht={daten} start={panel} onSchliessen={schliessen} />
+        <SzenarioPanel
+          key={panel.id ?? `neu-${panel.aenderungen.length}-${panel.name}`}
+          ansicht={daten}
+          start={panel}
+          onSchliessen={schliessen}
+        />
       )}
+      {weg && <RechenwegPanel titel={weg.titel} kennzahlen={[weg]} onSchliessen={() => setWeg(null)} />}
     </>
   );
 }

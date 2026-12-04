@@ -691,3 +691,71 @@
   color: var(--text-mittel);
   white-space: normal;
 }
+
+/* ---------- Schritt 8 · P: Prognose mit Band ---------- */
+
+.prognose-diagramm {
+  padding: 8px 0 14px;
+}
+
+.prognose-band {
+  fill: var(--plan-linie-sicher);
+  fill-opacity: 0.14;
+  stroke: none;
+}
+
+.prognose-real {
+  stroke-dasharray: 5 4;
+  stroke-width: 1.5;
+}
+
+.legende i.legende--band {
+  height: 10px;
+  border: 0;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--plan-linie-sicher) 22%, transparent);
+}
+
+.legende i.legende--gestrichelt {
+  border-top-style: dashed;
+}
+
+.prognose-kacheln {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  padding: 0 18px 4px;
+}
+
+.prognose-kacheln .kennzahl {
+  box-shadow: none;
+}
+
+.prognose-spanne {
+  line-height: 1.5;
+}
+
+.prognose-spanne__knopf {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font-weight: 600;
+  border-bottom: 1px dashed transparent;
+}
+
+.prognose-spanne__knopf:hover {
+  border-bottom-color: var(--text-leise);
+}
+
+.prognose-spanne__knopf:focus-visible {
+  outline: 2px solid var(--fokus);
+  outline-offset: 2px;
+}
+
+.prognose-legende {
+  padding-top: 4px;
+  padding-bottom: 0;
+}

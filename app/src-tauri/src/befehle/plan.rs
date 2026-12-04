@@ -4,6 +4,7 @@
 //! Hier wird nichts berechnet: Monatsblatt und Vorschau kommen fertig aus `kern::plan` und `kern::prognose`.
 
 use kern::datei::Quelle;
+use kern::ki::szenario_frage::SzenarioAntwort;
 use kern::plan::blatt::{BetragFrage, Monatsblatt, PlanBuchungen, PostenAngaben, PostenEingabe};
 use kern::plan::kalender::Monat;
 use kern::plan::leisten::{self, LeistenEingabe, LeistenErgebnis};
@@ -16,9 +17,10 @@ use kern::plan::ziele::{self, ZieleAnsicht};
 use kern::plan::{self, Ausnahme, abgleich, blatt};
 use kern::prognose::{self, ansicht::LiquiditaetAnsicht};
 use kern::{Fehler, aufgaben};
-use tauri::State;
+use tauri::{AppHandle, State};
 
 use super::Antwort;
+use crate::arbeit;
 use crate::sitzung::Programm;
 
 fn monat_lesen(text: &str) -> Result<Monat, Fehler> {
@@ -374,6 +376,17 @@ pub async fn plan_szenario_uebernehmen(programm: State<'_, Programm>, id: i64) -
     let stand = programm.stand();
     let offen = stand.offen()?;
     Ok(szenario::uebernehmen(&offen.haushalt, id, offen.heute())?)
+}
+
+/// Schritt 8 · P: „Was wäre, wenn …?“ als Frage. Mit KI übersetzt sie die Frage in ein Szenario aus
+/// dem festen Vorrat, ohne KI erkennt der Kern Stichworte; gerechnet wird immer im Kern. Gewartet wird
+/// auf die KI ohne Sperre (`arbeit::mit_ki`). Geändert wird nichts.
+#[tauri::command]
+pub async fn plan_szenario_fragen(app: AppHandle, frage: String) -> Antwort<SzenarioAntwort> {
+    Ok(arbeit::mit_ki(&app, "Was wäre wenn", move |h, heute| {
+        kern::ki::szenario_frage::fragen(h, heute, &frage)
+    })
+    .await?)
 }
 
 /// „Leisten wir uns das?“ – prüft eine Anschaffung. Geändert wird nichts.

@@ -80,6 +80,8 @@ pub struct RuecklagenAnsicht {
     /// „30.11.2026“
     pub heute: String,
     pub hinweis: String,
+    /// Schritt 8 · P: Rücklagen für Jahres-, Halbjahres- und Quartalszahlungen.
+    pub jahreszahlungen: super::jahreszahlungen::JahreszahlungenAnsicht,
 }
 
 /// Ein Topf, wie das Formular ihn zeigt und zurückgibt. Beträge und Datum als Text; gelesen wird im Kern.
@@ -296,6 +298,7 @@ pub fn ansicht(h: &Haushalt, heute: Tag) -> Ergebnis<RuecklagenAnsicht> {
             .collect(),
         konten: deckung,
         auswahl: auswahl(h, &posten)?,
+        jahreszahlungen: super::jahreszahlungen::ansicht(h, &posten, &toepfe, heute)?,
         heute: datum::anzeigen(heute),
         hinweis: "Eine Rücklage bucht nichts. Sie merkt vor, wofür Geld auf einem Konto gedacht ist – dieses Geld gilt nicht als frei. Wird eine Zahlung aus der Rücklage bezahlt, löst sie die Bindung genau einmal."
             .into(),
