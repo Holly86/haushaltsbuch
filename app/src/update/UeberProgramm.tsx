@@ -28,7 +28,7 @@ export function UeberProgramm() {
           keine Nutzungsdaten. Nach außen spricht es nur mit Diensten, die Sie selbst einschalten (KI, Paperless), und –
           abschaltbar – mit GitHub, um nach Updates zu suchen.
         </p>
-        <div className="knopfreihe" style={{ marginTop: 6 }}>
+        <div className="up-ueber__knoepfe">
           <button
             type="button"
             className="knopf knopf--klein"

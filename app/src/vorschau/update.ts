@@ -28,7 +28,7 @@ async function ansicht(): Promise<UpdateAnsicht> {
     version,
     stand: 'nicht_gesucht',
     text: 'Noch nicht nach Updates gesucht.',
-    kurz: version,
+    kurz: 'Noch nicht gesucht',
     neue_version: null,
     veroeffentlicht: null,
     neuigkeiten: [],
@@ -43,6 +43,7 @@ async function ansicht(): Promise<UpdateAnsicht> {
       ...basis,
       stand: 'nicht_eingerichtet',
       eingerichtet: false,
+      kurz: 'Nicht eingerichtet',
       text: 'In dieser Fassung sind Updates nicht eingerichtet (selbst gebaut, ohne Signaturschlüssel). Neue Versionen gibt es auf der GitHub-Seite des Projekts.',
     };
   }
@@ -53,7 +54,7 @@ async function ansicht(): Promise<UpdateAnsicht> {
       ...zuletzt,
       stand: 'neu',
       text: `Version ${NEUE_VERSION} verfügbar`,
-      kurz: `${version} · Update auf ${NEUE_VERSION} verfügbar`,
+      kurz: `Update auf ${NEUE_VERSION} verfügbar`,
       neue_version: NEUE_VERSION,
       veroeffentlicht: 'Veröffentlicht am 28.11.2026',
       neuigkeiten: [
@@ -73,10 +74,15 @@ async function ansicht(): Promise<UpdateAnsicht> {
       ...zuletzt,
       stand: 'fehler',
       text: 'GitHub ist gerade nicht erreichbar. Bitte die Internetverbindung prüfen und später noch einmal versuchen.',
-      kurz: `${version} · Suche fehlgeschlagen`,
+      kurz: 'Suche fehlgeschlagen',
     };
   }
-  return { ...zuletzt, stand: 'aktuell', text: 'Sie haben die neueste Version.', kurz: `${version} · aktuell` };
+  return {
+    ...zuletzt,
+    stand: 'aktuell',
+    text: 'Sie haben die neueste Version.',
+    kurz: 'Sie haben die neueste Version',
+  };
 }
 
 export const antworten: TeilAntworten<UpdateBefehle> = {

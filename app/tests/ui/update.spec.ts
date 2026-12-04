@@ -19,10 +19,13 @@ async function nachUpdatesSuchen(page: Page) {
 test('Daten und Sicherung: Version, Suche nach Updates, „Sie haben die neueste Version“', async ({ page }) => {
   await oeffneSeite(page, 'sicherung');
   await expect(updates(page)).toBeVisible();
-  // Zu: Kurzzeile mit der laufenden Version.
-  await expect(updates(page).locator('.abschnitt__kurz')).toHaveText(/^Version \d+\.\d+\.\d+$/);
+  // Zu: Kurzzeile mit dem Stand (die Version steht bei „Programmversion und Neuigkeiten“).
+  await expect(updates(page).locator('.abschnitt__kurz')).toHaveText('Noch nicht gesucht');
   await nachUpdatesSuchen(page);
   await expect(updates(page).locator('[data-update-text]')).toHaveText('Sie haben die neueste Version.');
+  await updates(page).locator('> .abschnitt__kopf > .abschnitt__knopf').click();
+  await expect(updates(page).locator('.abschnitt__kurz')).toHaveText('Sie haben die neueste Version');
+  await aufklappen(page);
   await expect(updates(page)).toContainText('Zuletzt gesucht: 30.11.2026, 09:12');
   // Die Einstellung steht an ihrem Ort und lässt sich ändern.
   await expect(updates(page)).toContainText('Beim Start suchen');
@@ -135,8 +138,11 @@ for (const [name, breite, schema] of [
     await page.getByRole('button', { name: 'Jetzt sichern' }).waitFor();
     await nachUpdatesSuchen(page);
     await expect(updates(page).locator('[data-update-neuigkeit]')).toBeVisible();
-    const masse = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
-    expect(masse[0]).toBeLessThanOrEqual(masse[1]);
+    const masse = await page.evaluate(() => ({
+      inhalt: document.documentElement.scrollWidth,
+      fenster: document.documentElement.clientWidth,
+    }));
+    expect(masse.inhalt, 'kein seitliches Überlaufen').toBeLessThanOrEqual(masse.fenster);
     if (name.includes('dialog')) {
       await updates(page).getByRole('button', { name: 'Jetzt aktualisieren …' }).click();
       await expect(page.locator('[data-update-dialog]')).toBeVisible();

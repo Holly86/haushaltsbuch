@@ -65,7 +65,8 @@ pub struct UpdateAnsicht {
     pub stand: &'static str,
     /// Hauptsatz: „Version 0.8.1 verfügbar“, „Sie haben die neueste Version.“ …
     pub text: String,
-    /// Kurzzeile des zugeklappten Abschnitts: „Version 0.8.0 · Update auf 0.8.1 verfügbar“.
+    /// Kurzzeile des zugeklappten Abschnitts: „Update auf 0.8.1 verfügbar“ (die Version steht schon
+    /// bei „Programmversion und Neuigkeiten“).
     pub kurz: String,
     /// „0.8.1“, nur wenn es ein Update gibt.
     pub neue_version: Option<String>,
@@ -128,10 +129,10 @@ const HINWEIS: &str = "Vor dem Update wird die Haushaltsdatei gesichert (ins gew
 fn ansicht(letzte: Option<&Suche>, eingerichtet: bool, laeuft: bool) -> UpdateAnsicht {
     let version = format!("Version {VERSION}");
     let mut a = UpdateAnsicht {
-        version: version.clone(),
+        version,
         stand: "nicht_gesucht",
         text: "Noch nicht nach Updates gesucht.".into(),
-        kurz: version.clone(),
+        kurz: "Noch nicht gesucht".into(),
         neue_version: None,
         veroeffentlicht: None,
         neuigkeiten: Vec::new(),
@@ -142,6 +143,7 @@ fn ansicht(letzte: Option<&Suche>, eingerichtet: bool, laeuft: bool) -> UpdateAn
     };
     if !eingerichtet {
         a.stand = "nicht_eingerichtet";
+        a.kurz = "Nicht eingerichtet".into();
         a.text = "In dieser Fassung sind Updates nicht eingerichtet (selbst gebaut, ohne Signaturschlüssel). Neue Versionen gibt es auf der GitHub-Seite des Projekts.".into();
         return a;
     }
@@ -150,12 +152,12 @@ fn ansicht(letzte: Option<&Suche>, eingerichtet: bool, laeuft: bool) -> UpdateAn
         Some(Gefunden::Aktuell) => {
             a.stand = "aktuell";
             a.text = "Sie haben die neueste Version.".into();
-            a.kurz = format!("{version} · aktuell");
+            a.kurz = "Sie haben die neueste Version".into();
         }
         Some(Gefunden::Neu(update)) => {
             a.stand = "neu";
             a.text = format!("Version {} verfügbar", update.version);
-            a.kurz = format!("{version} · Update auf {} verfügbar", update.version);
+            a.kurz = format!("Update auf {} verfügbar", update.version);
             a.neue_version = Some(update.version.clone());
             a.veroeffentlicht = update
                 .date
@@ -165,7 +167,7 @@ fn ansicht(letzte: Option<&Suche>, eingerichtet: bool, laeuft: bool) -> UpdateAn
         Some(Gefunden::Fehler(text)) => {
             a.stand = "fehler";
             a.text = text.clone();
-            a.kurz = format!("{version} · Suche fehlgeschlagen");
+            a.kurz = "Suche fehlgeschlagen".into();
         }
     }
     a
@@ -479,7 +481,7 @@ mod tests {
             false,
         );
         assert_eq!(aktuell.stand, "aktuell");
-        assert_eq!(aktuell.kurz, format!("Version {VERSION} · aktuell"));
+        assert_eq!(aktuell.kurz, "Sie haben die neueste Version");
         assert!(
             aktuell
                 .gesucht

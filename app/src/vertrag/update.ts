@@ -11,7 +11,7 @@ export interface UpdateAnsicht {
   stand: UpdateStand;
   /** „Version 0.8.1 verfügbar“, „Sie haben die neueste Version.“, Fehlertext … */
   text: string;
-  /** Kurzzeile des zugeklappten Abschnitts. */
+  /** Kurzzeile des zugeklappten Abschnitts („Update auf 0.8.1 verfügbar“). */
   kurz: string;
   /** „0.8.1“, nur wenn es ein Update gibt. */
   neue_version: string | null;
