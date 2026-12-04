@@ -164,6 +164,12 @@ pub(super) fn erkennen(h: &Haushalt, heute: Tag, frage: &str) -> Ergebnis<Value>
         return Ok(v);
     }
 
+    // Sparen: „Ich möchte bis Juni für den Urlaub 1.500 € sparen“.
+    if hat(&["sparen", "spare", "sparziel", "ansparen"]) && !hat(&["wie", "was", "wann", "wieviel"])
+    {
+        return Ok(json!({ "aktion": "ziel" }));
+    }
+
     // Anlegen: Ziel, Planposten, Kauf oder (sonst) Vertrag.
     if ANLEGEN.contains(&erstes.as_str()) || enthaelt("anlegen") || enthaelt("vorbereiten") {
         let aktion = if hat(&["sparziel", "ziel", "spare", "sparen", "rücklage"]) {

@@ -215,25 +215,29 @@ const BEISPIELE: &[&str] = &[
     "Ordne alle Lidl-Buchungen Lebensmittel zu",
 ];
 
+/// Satz unter der Eingabezeile. `modell`: „lokales Modell“ oder der Name des Modells.
+pub(crate) fn hinweis(bereit: bool, modell: &str) -> String {
+    if bereit {
+        format!(
+            "Fragen und Bitten übersetzt die KI ({modell}) in einen Vorschlag; geprüft und gerechnet wird im Programm. Nichts wird ohne Ihren Klick geändert."
+        )
+    } else {
+        "Die KI ist aus: Einfache Fragen und Bitten erkennt das Programm an Stichworten. Nichts wird ohne Ihren Klick geändert.".into()
+    }
+}
+
 /// Stand für die Eingabezeile.
 pub fn stand(h: &Haushalt) -> Ergebnis<AssistentStand> {
     let bereit = super::erklaeren::bereit(h)?;
     let a = protokoll::anbindung(h)?;
-    let hinweis = if bereit {
-        format!(
-            "Fragen und Bitten übersetzt die KI ({}) in einen Vorschlag; geprüft und gerechnet wird im Programm. Nichts wird ohne Ihren Klick geändert.",
-            if a.lokal() {
-                "lokales Modell".to_string()
-            } else {
-                a.modell.clone()
-            }
-        )
+    let modell = if a.lokal() {
+        "lokales Modell".to_string()
     } else {
-        "Die KI ist aus: Einfache Fragen und Bitten erkennt das Programm an Stichworten. Nichts wird ohne Ihren Klick geändert.".into()
+        a.modell.clone()
     };
     Ok(AssistentStand {
         ki_bereit: bereit,
-        hinweis,
+        hinweis: hinweis(bereit, &modell),
         beispiele: BEISPIELE.iter().map(|b| b.to_string()).collect(),
         signalwoerter: SIGNALWOERTER.iter().map(|w| w.to_string()).collect(),
     })
@@ -812,6 +816,7 @@ fn vertrag_vorbereiten(p: &mut Pruefung) -> Ergebnis<Option<Teil>> {
     let name = p
         .text(&["name", "bezeichnung", "titel"], 60)
         .or_else(|| frage::name_nach(p.frage, &["für", "vertrag", "versicherung"]))
+        .or_else(|| frage::hauptwort(p.frage))
         .unwrap_or_default();
     let anbieter = match p.text(&["anbieter", "firma", "gegenpartei"], 60) {
         Some(a) if p.in_frage(&a) => a,
@@ -957,6 +962,7 @@ fn planposten_vorbereiten(p: &mut Pruefung) -> Ergebnis<Option<Teil>> {
     let name = p
         .text(&["name", "bezeichnung", "titel"], 60)
         .or_else(|| frage::name_nach(p.frage, &["für", "planposten", "budget"]))
+        .or_else(|| frage::hauptwort(p.frage))
         .unwrap_or_default();
     let betrag = p.betrag(&["betrag"], "Der Betrag");
     let rhythmus = p.rhythmus(&["rhythmus", "wie_oft"]);
@@ -1049,6 +1055,7 @@ fn ziel_vorbereiten(p: &mut Pruefung) -> Ergebnis<Option<Teil>> {
     let name = p
         .text(&["name", "bezeichnung", "titel"], 60)
         .or_else(|| frage::name_nach(p.frage, &["für", "ziel", "sparziel"]))
+        .or_else(|| frage::hauptwort(p.frage))
         .unwrap_or_default();
     let art = match p.text(&["art"], 30) {
         Some(t) => match TopfArt::ALLE
@@ -1136,6 +1143,7 @@ fn kauf_vorbereiten(p: &mut Pruefung) -> Ergebnis<Option<Teil>> {
     let name = p
         .text(&["name", "gegenstand", "bezeichnung"], 60)
         .or_else(|| frage::name_nach(p.frage, &["kauf", "gekauft", "gegenstand", "für"]))
+        .or_else(|| frage::hauptwort(p.frage))
         .unwrap_or_default();
     let haendler = match p.text(&["haendler", "händler", "anbieter", "laden"], 60) {
         Some(a) if p.in_frage(&a) => a,
@@ -1268,10 +1276,15 @@ fn regel_vorbereiten(p: &mut Pruefung) -> Ergebnis<Option<Teil>> {
             format!("Bisher passt keine Buchung auf „{muster}“; die Regel gilt für künftige.")
         } else {
             let mut teile = vec![format!(
-                "{} passen",
-                mehrzahl(passend.len(), "Buchung", "Buchungen")
+                "{} {}",
+                mehrzahl(passend.len(), "Buchung", "Buchungen"),
+                if passend.len() == 1 {
+                    "passt"
+                } else {
+                    "passen"
+                }
             )];
-            if kategorie.is_some() {
+            if kategorie.is_some() && neu > 0 {
                 teile.push(format!(
                     "{neu} {} die Kategorie",
                     if neu == 1 { "bekäme" } else { "bekämen" }
@@ -1459,11 +1472,12 @@ fn kontostand(p: &mut Pruefung) -> Ergebnis<Option<Teil>> {
     let kennzahlen = match gewaehlt {
         Some(z) => {
             p.verstanden.push(format!("Konto: {}", z.name));
-            saetze.push(format!(
-                "Stand am {}: {}.",
-                datum::anzeigen(p.heute),
-                z.aktualitaet
-            ));
+            let satz = format!("Stand am {}: {}", datum::anzeigen(p.heute), z.aktualitaet);
+            saetze.push(if satz.ends_with('.') {
+                satz
+            } else {
+                format!("{satz}.")
+            });
             if let Some(e) = &z.erklaerung {
                 saetze.push(e.clone());
             }
@@ -1552,13 +1566,19 @@ fn buchungen_zeigen(p: &mut Pruefung) -> Ergebnis<Option<Teil>> {
         .text(&["richtung"], 20)
         .map(|t| normal(&t))
         .unwrap_or_default();
-    v["kennzahl"] = json!(if richtung.starts_with("einnahme") {
-        "einnahmen"
-    } else if richtung.starts_with("ausgabe") {
-        "ausgaben"
-    } else {
-        "ueberschuss"
-    });
+    // Ohne Angabe: Ausgaben (das Häufigste); „alle“ zeigt Ein- und Ausgänge als Überschuss.
+    let einnahmen = ["gehalt", "einnahme", "eingang", "eingänge", "gutschrift"]
+        .iter()
+        .any(|w| normal(p.frage).contains(w));
+    v["kennzahl"] = json!(
+        if richtung.starts_with("einnahme") || (richtung.is_empty() && einnahmen) {
+            "einnahmen"
+        } else if richtung.starts_with("alle") || richtung.contains("beide") {
+            "ueberschuss"
+        } else {
+            "ausgaben"
+        }
+    );
     v["gruppe"] = json!("gesamt");
     v["aufteilung"] = Value::Null;
     if let Some(t) = p.text(

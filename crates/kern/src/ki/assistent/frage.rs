@@ -270,7 +270,7 @@ pub(crate) fn garantie_monate(frage: &str) -> Option<u32> {
 const FUELL: &[&str] = &[
     "der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einem", "einer", "mein",
     "meine", "meinen", "meinem", "unser", "unsere", "unseren", "unserem", "neue", "neuen", "neuer",
-    "neues", "neu", "bitte", "mir", "uns", "mal",
+    "neues", "neu", "bitte", "mir", "uns", "mal", "eines", "meines", "unseres",
 ];
 
 /// Wörter, an denen der Name endet.
@@ -348,6 +348,58 @@ fn name_nach_einem(frage: &str, nach: &str, alle: &[&str]) -> Option<String> {
     let mut zeichen = text.chars();
     let erster = zeichen.next()?;
     Some(erster.to_uppercase().chain(zeichen).collect())
+}
+
+/// Wörter, die groß geschrieben sind, aber keinen Namen ergeben.
+const KEIN_NAME: &[&str] = &[
+    "ich",
+    "wir",
+    "sie",
+    "bitte",
+    "lege",
+    "erstelle",
+    "plane",
+    "erfasse",
+    "neuer",
+    "neue",
+    "neues",
+    "vertrag",
+    "planposten",
+    "budget",
+    "monat",
+    "jahr",
+    "woche",
+    "tag",
+    "kauf",
+    "euro",
+    "eur",
+    "sparziel",
+    "ziel",
+    "rücklage",
+    "garantie",
+    "ordne",
+    "zeig",
+    "trage",
+    "notiere",
+    "merke",
+];
+
+/// Ohne „für …“: das erste groß geschriebene Wort nach dem ersten, das kein Monat, keine Zahl
+/// und kein Wort der Bitte selbst ist („Plane ab Januar 50 € Taschengeld ein“ → „Taschengeld“).
+pub(crate) fn hauptwort(frage: &str) -> Option<String> {
+    frage
+        .split_whitespace()
+        .skip(1)
+        .map(|w| w.trim_matches(|c: char| !c.is_alphanumeric() && c != '-'))
+        .find(|w| {
+            let klein = w.to_lowercase();
+            w.chars().next().is_some_and(char::is_uppercase)
+                && w.chars().count() >= 3
+                && !w.chars().any(|c| c.is_ascii_digit())
+                && !MONATE.contains(&klein.as_str())
+                && !KEIN_NAME.contains(&klein.as_str())
+        })
+        .map(str::to_string)
 }
 
 #[cfg(test)]
@@ -431,5 +483,10 @@ mod tests {
             Some("Fitnessstudio Hafenkante")
         );
         assert_eq!(name_nach("Vertrag für", &["für"]), None);
+        assert_eq!(
+            hauptwort("Plane ab Januar 50 € Taschengeld im Monat ein").as_deref(),
+            Some("Taschengeld")
+        );
+        assert_eq!(hauptwort("Lege einen Vertrag an"), None);
     }
 }

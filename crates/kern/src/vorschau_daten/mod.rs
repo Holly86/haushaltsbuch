@@ -33,6 +33,8 @@ mod speicherort;
 mod vorschlaege;
 // Schritt 7
 mod auswertung; // A
+// Schritt 8
+mod assistent; // A
 
 /// Alle Einträge zusammen. Ein Schlüssel darf nur einmal vorkommen.
 pub fn alle(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>> {
@@ -58,6 +60,7 @@ pub fn alle(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>> {
         speicherort::eintraege(h, heute)?,   // R2
         vorschlaege::eintraege(h, heute)?,   // R3
         auswertung::eintraege(h, heute)?,    // Schritt 7 · A
+        assistent::eintraege(h, heute)?,     // Schritt 8 · A
     ] {
         for (schluessel, wert) in teil {
             assert!(

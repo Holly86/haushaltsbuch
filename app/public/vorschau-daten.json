@@ -2833,6 +2833,2576 @@
     },
     "standard": "2026-11"
   },
+  "assistent": {
+    "beispiele_vorschau": [
+      "Wann ist die Kfz-Versicherung fällig?",
+      "Zeig mir die Tankkosten",
+      "Lege einen Vertrag für die neue Handyrechnung an, 19,99 € im Monat",
+      "Ordne alle Lidl-Buchungen Lebensmittel zu",
+      "Ordne alle Wochenmarkt-Buchungen Lebensmittel zu",
+      "Wie viel ist auf dem Tagesgeld?",
+      "Zeig alle Buchungen bei REWE im November",
+      "Plane ab Januar 50 € Taschengeld im Monat ein",
+      "Ich möchte bis 30.06.2027 für den Urlaub 1.500 € sparen",
+      "Erfasse den Kauf eines Fernsehers für 899 € mit 2 Jahre Garantie",
+      "Wo stelle ich die Sicherung ein?",
+      "Kündige die Kfz-Versicherung"
+    ],
+    "ki": {
+      "erfasse den kauf eines fernsehers für 899 € mit 2 jahre garantie": {
+        "aktion": {
+          "art": "kauf",
+          "eingabe": {
+            "betrieb": false,
+            "garantie_monate": "24",
+            "haendler": "",
+            "id": null,
+            "kaufdatum": "30.11.2026",
+            "lieferdatum": "",
+            "name": "Fernseher",
+            "notiz": "",
+            "online": false,
+            "preis": "899,00",
+            "seriennummer": ""
+          }
+        },
+        "frage": "Erfasse den Kauf eines Fernsehers für 899 € mit 2 Jahre Garantie",
+        "knopf": "Kauf erfassen …",
+        "quelle": "vorschau",
+        "quelle_text": "Vorschau: vorbereitete Antwort im Stil eines lokalen Modells – das Programm hat sie gelesen und geprüft.",
+        "text": "Das Formular ist vorausgefüllt. Gespeichert wird erst, wenn Sie dort „Speichern“ wählen.",
+        "titel": "Kauf vorbereiten",
+        "ton": "gut",
+        "verstanden": [
+          "Gegenstand: Fernseher",
+          "Preis: 899,00 € – aus Ihrer Frage",
+          "Gekauft am 30.11.2026",
+          "Garantie: 24 Monate"
+        ],
+        "verworfen": []
+      },
+      "ich möchte bis 30.06.2027 für den urlaub 1.500 € sparen": {
+        "aktion": {
+          "art": "ziel",
+          "eingabe": {
+            "art": "urlaub",
+            "faellig": "30.06.2027",
+            "id": null,
+            "konto_id": 4,
+            "name": "Urlaub",
+            "planposten_id": null,
+            "reserviert": "",
+            "ziel": "1.500,00",
+            "zufuehrung": "",
+            "zufuehrung_tag": 1
+          }
+        },
+        "frage": "Ich möchte bis 30.06.2027 für den Urlaub 1.500 € sparen",
+        "knopf": "Sparziel anlegen …",
+        "quelle": "vorschau",
+        "quelle_text": "Vorschau: vorbereitete Antwort im Stil eines lokalen Modells – das Programm hat sie gelesen und geprüft.",
+        "text": "Das Formular ist vorausgefüllt. Gespeichert wird erst, wenn Sie dort „Speichern“ wählen. Ein Sparziel ist eine Rücklage mit Zielbetrag; es erscheint unter Plan › Ziele.",
+        "titel": "Sparziel vorbereiten",
+        "ton": "gut",
+        "verstanden": [
+          "Art: Urlaub",
+          "Name: Urlaub",
+          "Ziel: 1.500,00 € – aus Ihrer Frage",
+          "Bis: 30.06.2027",
+          "Konto: Tagesgeld"
+        ],
+        "verworfen": []
+      },
+      "kündige die kfz-versicherung": {
+        "aktion": {
+          "art": "ablehnen",
+          "sprung": {
+            "id": 3,
+            "reiter": null,
+            "seite": "vertraege",
+            "text": "Vertrag „Kfz-Versicherung“ ansehen →"
+          }
+        },
+        "frage": "Kündige die Kfz-Versicherung",
+        "knopf": null,
+        "quelle": "stichworte",
+        "quelle_text": "Vom Programm an Stichworten erkannt.",
+        "text": "Kündigen löst das Programm nie selbst aus. Es formuliert höchstens ein Kündigungsschreiben beim Vertrag – abschicken tun Sie es selbst.",
+        "titel": "Das macht das Programm nicht selbst",
+        "ton": "achtung",
+        "verstanden": [],
+        "verworfen": []
+      },
+      "lege einen vertrag für die neue handyrechnung an, 19,99 € im monat": {
+        "aktion": {
+          "art": "vertrag",
+          "eingabe": {
+            "anbieter": "",
+            "anbieter_anschrift": "",
+            "art": "abo",
+            "bindung_bis": "",
+            "bindung_fundstelle": "",
+            "darlehen": "",
+            "dokumente": [],
+            "erste_faelligkeit": "30.11.2026",
+            "gebuehr": "",
+            "gegen_iban": "",
+            "glaeubiger_id": "",
+            "gruppe": "",
+            "id": null,
+            "kondition_ab": "",
+            "konto_id": 2,
+            "kuendigung_fundstelle": "",
+            "kuendigungsfrist_einheit": "monate",
+            "kuendigungsfrist_zahl": "",
+            "laufzeit_bis": "",
+            "letzte_faelligkeit": "",
+            "mandatsreferenz": "",
+            "name": "Handyrechnung",
+            "notiz": "",
+            "plan": "neu",
+            "planposten_id": null,
+            "rate": "19,99",
+            "referenz": "",
+            "rhythmus": "monatlich",
+            "schlussrate": "",
+            "suchtext": "",
+            "verlaengerung_monate": "",
+            "zins": ""
+          }
+        },
+        "frage": "Lege einen Vertrag für die neue Handyrechnung an, 19,99 € im Monat",
+        "knopf": "Vertrag anlegen …",
+        "quelle": "vorschau",
+        "quelle_text": "Vorschau: vorbereitete Antwort im Stil eines lokalen Modells – das Programm hat sie gelesen und geprüft.",
+        "text": "Das Formular ist vorausgefüllt. Gespeichert wird erst, wenn Sie dort „Speichern“ wählen.",
+        "titel": "Vertrag vorbereiten",
+        "ton": "info",
+        "verstanden": [
+          "Art: Abo",
+          "Name: Handyrechnung",
+          "Betrag: 19,99 € – aus Ihrer Frage",
+          "Wie oft: jeden Monat",
+          "Erste Zahlung: 30.11.2026",
+          "Konto: Girokonto Tom"
+        ],
+        "verworfen": [
+          "Den Anbieter „Funkhaus AG“ nennt Ihre Frage nicht; er wurde nicht übernommen."
+        ]
+      },
+      "ordne alle lidl-buchungen lebensmittel zu": {
+        "aktion": {
+          "art": "regel",
+          "regel": {
+            "art": "stichwort",
+            "kategorie": "Lebensmittel",
+            "kategorie_id": 8,
+            "muster": "Lidl",
+            "treffer_text": "Bisher passt keine Buchung auf „Lidl“; die Regel gilt für künftige."
+          }
+        },
+        "frage": "Ordne alle Lidl-Buchungen Lebensmittel zu",
+        "knopf": "Regel prüfen und anlegen …",
+        "quelle": "vorschau",
+        "quelle_text": "Vorschau: vorbereitete Antwort im Stil eines lokalen Modells – das Programm hat sie gelesen und geprüft.",
+        "text": "Die Regel ist vorbereitet. Angelegt wird sie erst im Formular; von Hand zugeordnete Buchungen ändert eine Regel nie.",
+        "titel": "Regel vorbereiten",
+        "ton": "gut",
+        "verstanden": [
+          "Wenn Text enthält „Lidl“",
+          "dann Kategorie: Lebensmittel"
+        ],
+        "verworfen": []
+      },
+      "ordne alle wochenmarkt-buchungen lebensmittel zu": {
+        "aktion": {
+          "art": "regel",
+          "regel": {
+            "art": "gegenpartei",
+            "kategorie": "Lebensmittel",
+            "kategorie_id": 8,
+            "muster": "Wochenmarkt",
+            "treffer_text": "5 Buchungen passen; 5 haben sie schon."
+          }
+        },
+        "frage": "Ordne alle Wochenmarkt-Buchungen Lebensmittel zu",
+        "knopf": "Regel prüfen und anlegen …",
+        "quelle": "vorschau",
+        "quelle_text": "Vorschau: vorbereitete Antwort im Stil eines lokalen Modells – das Programm hat sie gelesen und geprüft.",
+        "text": "Die Regel ist vorbereitet. Angelegt wird sie erst im Formular; von Hand zugeordnete Buchungen ändert eine Regel nie.",
+        "titel": "Regel vorbereiten",
+        "ton": "gut",
+        "verstanden": [
+          "Wenn Gegenpartei ist „Wochenmarkt“",
+          "dann Kategorie: Lebensmittel"
+        ],
+        "verworfen": []
+      },
+      "plane ab januar 50 € taschengeld im monat ein": {
+        "aktion": {
+          "art": "planposten",
+          "eingabe": {
+            "ab": "01.01.2027",
+            "art": "fest",
+            "betrag": "50,00",
+            "bis": "",
+            "faelligkeitstag": 1,
+            "gegenkonto_id": null,
+            "gehalt": false,
+            "id": null,
+            "kategorie_id": null,
+            "konto_id": 1,
+            "name": "Taschengeld",
+            "person_id": null,
+            "rhythmus": "monatlich",
+            "richtung": "ausgabe",
+            "suchtext": ""
+          }
+        },
+        "frage": "Plane ab Januar 50 € Taschengeld im Monat ein",
+        "knopf": "Planposten anlegen …",
+        "quelle": "vorschau",
+        "quelle_text": "Vorschau: vorbereitete Antwort im Stil eines lokalen Modells – das Programm hat sie gelesen und geprüft.",
+        "text": "Das Formular ist vorausgefüllt. Gespeichert wird erst, wenn Sie dort „Speichern“ wählen.",
+        "titel": "Planposten vorbereiten",
+        "ton": "gut",
+        "verstanden": [
+          "Ausgabe",
+          "Name: Taschengeld",
+          "Betrag: 50,00 € – aus Ihrer Frage",
+          "Wie oft: jeden Monat",
+          "Am 1. · ab 01.01.2027",
+          "Konto: Gemeinschaftskonto"
+        ],
+        "verworfen": []
+      },
+      "wann ist die kfz-versicherung fällig": {
+        "aktion": {
+          "art": "antwort",
+          "kennzahlen": [],
+          "saetze": [
+            "Nächste Zahlung: 15.12.2026 · 412,80 € (einmal im Jahr).",
+            "Kündigen bis 30.11.2026 (heute) zum 31.12.2026 – sonst läuft er bis 31.12.2027.",
+            "Abgebucht von: Gemeinschaftskonto."
+          ],
+          "sprung": {
+            "id": 3,
+            "reiter": null,
+            "seite": "vertraege",
+            "text": "Vertrag ansehen →"
+          }
+        },
+        "frage": "Wann ist die Kfz-Versicherung fällig?",
+        "knopf": null,
+        "quelle": "vorschau",
+        "quelle_text": "Vorschau: vorbereitete Antwort im Stil eines lokalen Modells – das Programm hat sie gelesen und geprüft.",
+        "text": "Aus den Angaben des Vertrags – die Rate rechnet das Programm nicht neu.",
+        "titel": "Kfz-Versicherung",
+        "ton": "gut",
+        "verstanden": [
+          "Vertrag: Kfz-Versicherung"
+        ],
+        "verworfen": []
+      },
+      "wie viel ist auf dem tagesgeld": {
+        "aktion": {
+          "art": "antwort",
+          "kennzahlen": [
+            {
+              "betrag": {
+                "cent": 450000,
+                "negativ": false,
+                "text": "4.500,00 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 366500,
+                    "negativ": false,
+                    "text": "3.665,00 €"
+                  },
+                  "text": "Anfangssaldo am 30.09.2026"
+                },
+                {
+                  "betrag": {
+                    "cent": 83500,
+                    "negativ": false,
+                    "text": "835,00 €"
+                  },
+                  "text": "5 Umsätze bis 30.11.2026"
+                }
+              ],
+              "schluessel": "kontostand:4",
+              "titel": "Tagesgeld"
+            }
+          ],
+          "saetze": [
+            "Stand am 30.11.2026: Nachweis bis 27.11."
+          ],
+          "sprung": {
+            "id": 4,
+            "reiter": "konten",
+            "seite": "geld",
+            "text": "Konten ansehen →"
+          }
+        },
+        "frage": "Wie viel ist auf dem Tagesgeld?",
+        "knopf": null,
+        "quelle": "vorschau",
+        "quelle_text": "Vorschau: vorbereitete Antwort im Stil eines lokalen Modells – das Programm hat sie gelesen und geprüft.",
+        "text": "Gerechnet vom Programm – ein Klick auf die Zahl zeigt den Rechenweg.",
+        "titel": "Kontostand",
+        "ton": "gut",
+        "verstanden": [
+          "Konto: Tagesgeld"
+        ],
+        "verworfen": []
+      },
+      "wo stelle ich die sicherung ein": {
+        "aktion": {
+          "art": "seite",
+          "sprung": {
+            "id": null,
+            "reiter": "daten-und-sicherung",
+            "seite": "einstellungen",
+            "text": "System › Daten und Sicherung öffnen →"
+          }
+        },
+        "frage": "Wo stelle ich die Sicherung ein?",
+        "knopf": "System › Daten und Sicherung öffnen →",
+        "quelle": "vorschau",
+        "quelle_text": "Vorschau: vorbereitete Antwort im Stil eines lokalen Modells – das Programm hat sie gelesen und geprüft.",
+        "text": "Diese Seite öffnet sich mit einem Klick.",
+        "titel": "System › Daten und Sicherung",
+        "ton": "gut",
+        "verstanden": [
+          "Ort: System › Daten und Sicherung"
+        ],
+        "verworfen": []
+      },
+      "zeig alle buchungen bei rewe im november": {
+        "aktion": {
+          "art": "buchungen",
+          "liste": {
+            "hinweis": null,
+            "titel": "Gesamt · Ausgaben",
+            "untertitel": "Ausgaben mit „REWE“ · 4 Buchungen",
+            "wert": {
+              "anteil": "100 %",
+              "anzahl": 4,
+              "anzahl_text": "4 Buchungen",
+              "hoehe": 77717,
+              "kennzahl": {
+                "betrag": {
+                  "cent": -77717,
+                  "negativ": true,
+                  "text": "−777,17 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": -77717,
+                      "negativ": true,
+                      "text": "−777,17 €"
+                    },
+                    "text": "Lebensmittel"
+                  }
+                ],
+                "schluessel": "ausgaben:2026-11-01:2026-11-30|text=rewe",
+                "titel": "Gesamt · Ausgaben",
+                "untertitel": "vorläufig"
+              },
+              "vorlaeufig": true
+            },
+            "zeilen": [
+              {
+                "betrag": {
+                  "cent": -5412,
+                  "negativ": true,
+                  "text": "−54,12 €"
+                },
+                "datum": "28.11.2026",
+                "eingang": false,
+                "id": 59,
+                "kategorie": {
+                  "art": "normal",
+                  "text": "Lebensmittel › Supermarkt"
+                },
+                "konto": "Gemeinschaftskonto",
+                "name": "REWE Markt",
+                "stufe": "gebucht",
+                "zweck": "Kartenzahlung"
+              },
+              {
+                "betrag": {
+                  "cent": -26140,
+                  "negativ": true,
+                  "text": "−261,40 €"
+                },
+                "datum": "18.11.2026",
+                "eingang": false,
+                "id": 53,
+                "kategorie": {
+                  "art": "normal",
+                  "text": "Lebensmittel › Supermarkt"
+                },
+                "konto": "Gemeinschaftskonto",
+                "name": "REWE Markt",
+                "stufe": "nachgewiesen",
+                "zweck": "Kartenzahlung"
+              },
+              {
+                "betrag": {
+                  "cent": -21310,
+                  "negativ": true,
+                  "text": "−213,10 €"
+                },
+                "datum": "11.11.2026",
+                "eingang": false,
+                "id": 51,
+                "kategorie": {
+                  "art": "normal",
+                  "text": "Lebensmittel › Supermarkt"
+                },
+                "konto": "Gemeinschaftskonto",
+                "name": "REWE Markt",
+                "stufe": "nachgewiesen",
+                "zweck": "Kartenzahlung"
+              },
+              {
+                "betrag": {
+                  "cent": -24855,
+                  "negativ": true,
+                  "text": "−248,55 €"
+                },
+                "datum": "04.11.2026",
+                "eingang": false,
+                "id": 48,
+                "kategorie": {
+                  "art": "normal",
+                  "text": "Lebensmittel › Supermarkt"
+                },
+                "konto": "Gemeinschaftskonto",
+                "name": "REWE Markt",
+                "stufe": "nachgewiesen",
+                "zweck": "Kartenzahlung"
+              }
+            ]
+          }
+        },
+        "frage": "Zeig alle Buchungen bei REWE im November",
+        "knopf": null,
+        "quelle": "vorschau",
+        "quelle_text": "Vorschau: vorbereitete Antwort im Stil eines lokalen Modells – das Programm hat sie gelesen und geprüft.",
+        "text": "Die Summe rechnet das Programm wie in Geld › Buchungen; eine Zeile öffnet die Buchung.",
+        "titel": "Buchungen",
+        "ton": "gut",
+        "verstanden": [
+          "Ausgaben",
+          "insgesamt",
+          "November 2026",
+          "enthält „REWE“"
+        ],
+        "verworfen": []
+      },
+      "zeig mir die tankkosten": {
+        "aktion": {
+          "art": "auswertung",
+          "ergebnis": {
+            "abfrage": {
+              "aufteilung": null,
+              "darstellung": "balken",
+              "gruppe": "monat",
+              "kategorien": [
+                "mobilitaet.tanken"
+              ],
+              "kennzahl": "ausgaben",
+              "konto": null,
+              "person": "",
+              "text": "",
+              "zeitraum": "dieses_jahr"
+            },
+            "buchungen_moeglich": true,
+            "chips": [
+              {
+                "feld": "kennzahl",
+                "text": "Ausgaben",
+                "wert": "ausgaben"
+              },
+              {
+                "feld": "gruppe",
+                "text": "je Monat",
+                "wert": "monat"
+              },
+              {
+                "feld": "zeitraum",
+                "text": "Dieses Jahr (2026)",
+                "wert": "dieses_jahr"
+              },
+              {
+                "feld": "kategorie",
+                "text": "Kategorie: Mobilität › Tanken",
+                "wert": "mobilitaet.tanken"
+              }
+            ],
+            "darstellung": "balken",
+            "darstellungen": [
+              {
+                "text": "Balken",
+                "wert": "balken"
+              },
+              {
+                "text": "Linie",
+                "wert": "linie"
+              },
+              {
+                "text": "Tabelle",
+                "wert": "tabelle"
+              }
+            ],
+            "hinweise": [
+              {
+                "text": "Vorläufig: Für Girokonto Lena (belegt bis 31.10.2026) fehlen Kontoauszüge für mehr als 20 Tage bis 30.11.2026.",
+                "ton": "achtung"
+              },
+              {
+                "text": "Noch nicht durch Kontoauszüge belegt (bis 30.11.2026): 3 Konten ab 28.11. und Kreditkarte ab 21.11.",
+                "ton": "info"
+              },
+              {
+                "text": "Der Zeitraum läuft noch bis 31.12.2026. Enthalten sind die Buchungen bis heute und vorgemerkte.",
+                "ton": "info"
+              },
+              {
+                "text": "Die Konten beginnen mit dem Anfangssaldo vom 30.09.2026; Abschnitte davor sind ausgelassen.",
+                "ton": "info"
+              }
+            ],
+            "kategorie_auswahl": [
+              {
+                "text": "Wohnen",
+                "wert": "wohnen"
+              },
+              {
+                "text": "Wohnen › Miete",
+                "wert": "wohnen.miete"
+              },
+              {
+                "text": "Wohnen › Nebenkosten",
+                "wert": "wohnen.nebenkosten"
+              },
+              {
+                "text": "Wohnen › Reparatur",
+                "wert": "wohnen.reparatur"
+              },
+              {
+                "text": "Wohnen › Einrichtung",
+                "wert": "wohnen.einrichtung"
+              },
+              {
+                "text": "Energie",
+                "wert": "energie"
+              },
+              {
+                "text": "Energie › Strom",
+                "wert": "energie.strom"
+              },
+              {
+                "text": "Energie › Heizung",
+                "wert": "energie.heizung"
+              },
+              {
+                "text": "Energie › Wasser",
+                "wert": "energie.wasser"
+              },
+              {
+                "text": "Lebensmittel",
+                "wert": "lebensmittel"
+              },
+              {
+                "text": "Lebensmittel › Supermarkt",
+                "wert": "lebensmittel.supermarkt"
+              },
+              {
+                "text": "Lebensmittel › Bäcker und Markt",
+                "wert": "lebensmittel.baecker_markt"
+              },
+              {
+                "text": "Haushalt",
+                "wert": "haushalt"
+              },
+              {
+                "text": "Haushalt › Drogerie",
+                "wert": "haushalt.drogerie"
+              },
+              {
+                "text": "Haushalt › Haushaltswaren",
+                "wert": "haushalt.haushaltswaren"
+              },
+              {
+                "text": "Mobilität",
+                "wert": "mobilitaet"
+              },
+              {
+                "text": "Mobilität › Tanken",
+                "wert": "mobilitaet.tanken"
+              },
+              {
+                "text": "Mobilität › Werkstatt",
+                "wert": "mobilitaet.werkstatt"
+              },
+              {
+                "text": "Mobilität › Bus und Bahn",
+                "wert": "mobilitaet.bus_bahn"
+              },
+              {
+                "text": "Versicherungen",
+                "wert": "versicherungen"
+              },
+              {
+                "text": "Versicherungen › Haftpflicht und Hausrat",
+                "wert": "versicherungen.haftpflicht_hausrat"
+              },
+              {
+                "text": "Versicherungen › Kfz-Versicherung",
+                "wert": "versicherungen.kfz"
+              },
+              {
+                "text": "Versicherungen › Krankenversicherung",
+                "wert": "versicherungen.kranken"
+              },
+              {
+                "text": "Versicherungen › Leben und Berufsunfähigkeit",
+                "wert": "versicherungen.leben"
+              },
+              {
+                "text": "Kredite und Raten",
+                "wert": "kredite"
+              },
+              {
+                "text": "Kredite und Raten › Autokredit",
+                "wert": "kredite.autokredit"
+              },
+              {
+                "text": "Kredite und Raten › Ratenkredit",
+                "wert": "kredite.ratenkredit"
+              },
+              {
+                "text": "Kredite und Raten › Baufinanzierung",
+                "wert": "kredite.baufinanzierung"
+              },
+              {
+                "text": "Abos",
+                "wert": "abos"
+              },
+              {
+                "text": "Abos › Telefon",
+                "wert": "abos.telefon"
+              },
+              {
+                "text": "Abos › Streaming",
+                "wert": "abos.streaming"
+              },
+              {
+                "text": "Abos › Zeitung",
+                "wert": "abos.zeitung"
+              },
+              {
+                "text": "Abos › Mitgliedschaften",
+                "wert": "abos.mitgliedschaften"
+              },
+              {
+                "text": "Kinder",
+                "wert": "kinder"
+              },
+              {
+                "text": "Kinder › Kita und Schule",
+                "wert": "kinder.kita_schule"
+              },
+              {
+                "text": "Kinder › Kinderkleidung",
+                "wert": "kinder.kleidung"
+              },
+              {
+                "text": "Kinder › Spielzeug",
+                "wert": "kinder.spielzeug"
+              },
+              {
+                "text": "Gesundheit",
+                "wert": "gesundheit"
+              },
+              {
+                "text": "Gesundheit › Apotheke",
+                "wert": "gesundheit.apotheke"
+              },
+              {
+                "text": "Gesundheit › Arzt",
+                "wert": "gesundheit.arzt"
+              },
+              {
+                "text": "Freizeit",
+                "wert": "freizeit"
+              },
+              {
+                "text": "Freizeit › Restaurant",
+                "wert": "freizeit.restaurant"
+              },
+              {
+                "text": "Freizeit › Ausflüge und Kino",
+                "wert": "freizeit.ausfluege"
+              },
+              {
+                "text": "Freizeit › Sport und Verein",
+                "wert": "freizeit.sport_verein"
+              },
+              {
+                "text": "Freizeit › Bücher und Medien",
+                "wert": "freizeit.buecher_medien"
+              },
+              {
+                "text": "Freizeit › Urlaub",
+                "wert": "freizeit.urlaub"
+              },
+              {
+                "text": "Persönliches",
+                "wert": "persoenliches"
+              },
+              {
+                "text": "Persönliches › Friseur",
+                "wert": "persoenliches.friseur"
+              },
+              {
+                "text": "Persönliches › Kleidung",
+                "wert": "persoenliches.kleidung"
+              },
+              {
+                "text": "Bargeld",
+                "wert": "bargeld"
+              },
+              {
+                "text": "Sonstiges",
+                "wert": "sonstiges"
+              },
+              {
+                "text": "Sonstiges › Geschenke",
+                "wert": "sonstiges.geschenke"
+              },
+              {
+                "text": "Sonstiges › Gebühren",
+                "wert": "sonstiges.gebuehren"
+              },
+              {
+                "text": "Sonstiges › Spenden",
+                "wert": "sonstiges.spenden"
+              },
+              {
+                "text": "ohne Kategorie",
+                "wert": "ohne"
+              }
+            ],
+            "leer": null,
+            "reihen": [
+              {
+                "art": "ausgabe",
+                "farbe": 1,
+                "name": "Ausgaben",
+                "schluessel": "wert",
+                "werte": [
+                  {
+                    "anteil": null,
+                    "anzahl": 2,
+                    "anzahl_text": "2 Buchungen",
+                    "hoehe": 16096,
+                    "kennzahl": {
+                      "betrag": {
+                        "cent": -16096,
+                        "negativ": true,
+                        "text": "−160,96 €"
+                      },
+                      "rechenweg": [
+                        {
+                          "betrag": {
+                            "cent": -16096,
+                            "negativ": true,
+                            "text": "−160,96 €"
+                          },
+                          "text": "Mobilität"
+                        }
+                      ],
+                      "schluessel": "ausgaben:2026-10-01:2026-10-31|kategorie=40",
+                      "titel": "Oktober 2026 · Ausgaben"
+                    },
+                    "vorlaeufig": false
+                  },
+                  {
+                    "anteil": null,
+                    "anzahl": 3,
+                    "anzahl_text": "3 Buchungen",
+                    "hoehe": 21861,
+                    "kennzahl": {
+                      "betrag": {
+                        "cent": -21861,
+                        "negativ": true,
+                        "text": "−218,61 €"
+                      },
+                      "rechenweg": [
+                        {
+                          "betrag": {
+                            "cent": -21861,
+                            "negativ": true,
+                            "text": "−218,61 €"
+                          },
+                          "text": "Mobilität"
+                        },
+                        {
+                          "betrag": {
+                            "cent": -6240,
+                            "negativ": true,
+                            "text": "−62,40 €"
+                          },
+                          "text": "davon vorgemerkt (schon enthalten)"
+                        }
+                      ],
+                      "schluessel": "ausgaben:2026-11-01:2026-11-30|kategorie=40",
+                      "titel": "November 2026 · Ausgaben",
+                      "untertitel": "vorläufig"
+                    },
+                    "vorlaeufig": true
+                  }
+                ]
+              }
+            ],
+            "schluessel": "ausgaben|monat||dieses_jahr|||mobilitaet.tanken|",
+            "skala": {
+              "max": 30000,
+              "min": 0,
+              "striche": [
+                {
+                  "cent": 0,
+                  "text": "0 €"
+                },
+                {
+                  "cent": 10000,
+                  "text": "100 €"
+                },
+                {
+                  "cent": 20000,
+                  "text": "200 €"
+                },
+                {
+                  "cent": 30000,
+                  "text": "300 €"
+                }
+              ]
+            },
+            "spalten": [
+              {
+                "farbe": 0,
+                "kurz": "Okt.",
+                "schluessel": "monat:2026-10",
+                "text": "Oktober 2026",
+                "unter": []
+              },
+              {
+                "farbe": 0,
+                "kurz": "Nov.",
+                "schluessel": "monat:2026-11",
+                "text": "November 2026",
+                "unter": []
+              }
+            ],
+            "summe": {
+              "betrag": {
+                "cent": -37957,
+                "negativ": true,
+                "text": "−379,57 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": -37957,
+                    "negativ": true,
+                    "text": "−379,57 €"
+                  },
+                  "text": "Mobilität"
+                },
+                {
+                  "betrag": {
+                    "cent": -6240,
+                    "negativ": true,
+                    "text": "−62,40 €"
+                  },
+                  "text": "davon vorgemerkt (schon enthalten)"
+                }
+              ],
+              "schluessel": "ausgaben:2026-01-01:2026-12-31|kategorie=40",
+              "titel": "Ausgaben vom 01.01.2026 bis 31.12.2026 · 5 Buchungen",
+              "untertitel": "vorläufig"
+            },
+            "titel": "Ausgaben für Tanken je Monat",
+            "untertitel": "2026 · alle Konten · 5 Buchungen",
+            "vorlaeufig": true,
+            "weitere": [],
+            "zeitachse": true
+          }
+        },
+        "frage": "Zeig mir die Tankkosten",
+        "knopf": null,
+        "quelle": "vorschau",
+        "quelle_text": "Vorschau: vorbereitete Antwort im Stil eines lokalen Modells – das Programm hat sie gelesen und geprüft.",
+        "text": "Gerechnet vom Programm; ein Klick auf einen Wert zeigt die Buchungen dahinter.",
+        "titel": "Tankkosten je Monat",
+        "ton": "gut",
+        "verstanden": [
+          "Ausgaben",
+          "je Monat",
+          "Dieses Jahr (2026)",
+          "Kategorie: Mobilität › Tanken"
+        ],
+        "verworfen": []
+      }
+    },
+    "ohne": {
+      "erfasse den kauf eines fernsehers für 899 € mit 2 jahre garantie": {
+        "aktion": {
+          "art": "kauf",
+          "eingabe": {
+            "betrieb": false,
+            "garantie_monate": "24",
+            "haendler": "",
+            "id": null,
+            "kaufdatum": "30.11.2026",
+            "lieferdatum": "",
+            "name": "Fernsehers",
+            "notiz": "",
+            "online": false,
+            "preis": "899,00",
+            "seriennummer": ""
+          }
+        },
+        "frage": "Erfasse den Kauf eines Fernsehers für 899 € mit 2 Jahre Garantie",
+        "knopf": "Kauf erfassen …",
+        "quelle": "stichworte",
+        "quelle_text": "Vom Programm an Stichworten erkannt.",
+        "text": "Das Formular ist vorausgefüllt. Gespeichert wird erst, wenn Sie dort „Speichern“ wählen.",
+        "titel": "Kauf vorbereiten",
+        "ton": "gut",
+        "verstanden": [
+          "Gegenstand: Fernsehers",
+          "Preis: 899,00 € – aus Ihrer Frage",
+          "Gekauft am 30.11.2026",
+          "Garantie: 24 Monate"
+        ],
+        "verworfen": []
+      },
+      "ich möchte bis 30.06.2027 für den urlaub 1.500 € sparen": {
+        "aktion": {
+          "art": "ziel",
+          "eingabe": {
+            "art": "urlaub",
+            "faellig": "30.06.2027",
+            "id": null,
+            "konto_id": 4,
+            "name": "Urlaub",
+            "planposten_id": null,
+            "reserviert": "",
+            "ziel": "1.500,00",
+            "zufuehrung": "",
+            "zufuehrung_tag": 1
+          }
+        },
+        "frage": "Ich möchte bis 30.06.2027 für den Urlaub 1.500 € sparen",
+        "knopf": "Sparziel anlegen …",
+        "quelle": "stichworte",
+        "quelle_text": "Vom Programm an Stichworten erkannt.",
+        "text": "Das Formular ist vorausgefüllt. Gespeichert wird erst, wenn Sie dort „Speichern“ wählen. Ein Sparziel ist eine Rücklage mit Zielbetrag; es erscheint unter Plan › Ziele.",
+        "titel": "Sparziel vorbereiten",
+        "ton": "gut",
+        "verstanden": [
+          "Art: Urlaub",
+          "Name: Urlaub",
+          "Ziel: 1.500,00 € – aus Ihrer Frage",
+          "Bis: 30.06.2027",
+          "Konto: Tagesgeld"
+        ],
+        "verworfen": []
+      },
+      "kfz-versicherung": {
+        "aktion": {
+          "art": "antwort",
+          "kennzahlen": [],
+          "saetze": [
+            "Nächste Zahlung: 15.12.2026 · 412,80 € (einmal im Jahr).",
+            "Kündigen bis 30.11.2026 (heute) zum 31.12.2026 – sonst läuft er bis 31.12.2027.",
+            "Abgebucht von: Gemeinschaftskonto."
+          ],
+          "sprung": {
+            "id": 3,
+            "reiter": null,
+            "seite": "vertraege",
+            "text": "Vertrag ansehen →"
+          }
+        },
+        "frage": "Kfz-Versicherung",
+        "knopf": null,
+        "quelle": "stichworte",
+        "quelle_text": "Vom Programm an Stichworten erkannt.",
+        "text": "Aus den Angaben des Vertrags – die Rate rechnet das Programm nicht neu.",
+        "titel": "Kfz-Versicherung",
+        "ton": "gut",
+        "verstanden": [
+          "Vertrag: Kfz-Versicherung"
+        ],
+        "verworfen": []
+      },
+      "kontostand": {
+        "aktion": {
+          "art": "antwort",
+          "kennzahlen": [
+            {
+              "betrag": {
+                "cent": 811120,
+                "negativ": false,
+                "text": "8.111,20 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 218437,
+                    "negativ": false,
+                    "text": "2.184,37 €"
+                  },
+                  "text": "Gemeinschaftskonto"
+                },
+                {
+                  "betrag": {
+                    "cent": 61240,
+                    "negativ": false,
+                    "text": "612,40 €"
+                  },
+                  "text": "Girokonto Tom"
+                },
+                {
+                  "betrag": {
+                    "cent": 104615,
+                    "negativ": false,
+                    "text": "1.046,15 €"
+                  },
+                  "text": "Girokonto Lena"
+                },
+                {
+                  "betrag": {
+                    "cent": 450000,
+                    "negativ": false,
+                    "text": "4.500,00 €"
+                  },
+                  "text": "Tagesgeld"
+                },
+                {
+                  "betrag": {
+                    "cent": -31822,
+                    "negativ": true,
+                    "text": "−318,22 €"
+                  },
+                  "text": "Kreditkarte"
+                },
+                {
+                  "betrag": {
+                    "cent": 8650,
+                    "negativ": false,
+                    "text": "86,50 €"
+                  },
+                  "text": "Bargeld"
+                }
+              ],
+              "schluessel": "auf_allen_konten",
+              "titel": "Auf allen Konten"
+            }
+          ],
+          "saetze": [
+            "Vorläufig: Girokonto Lena – dort fehlt ein aktueller Kontoauszug."
+          ],
+          "sprung": {
+            "id": null,
+            "reiter": "konten",
+            "seite": "geld",
+            "text": "Konten ansehen →"
+          }
+        },
+        "frage": "Kontostand",
+        "knopf": null,
+        "quelle": "stichworte",
+        "quelle_text": "Vom Programm an Stichworten erkannt.",
+        "text": "Gerechnet vom Programm – ein Klick auf die Zahl zeigt den Rechenweg.",
+        "titel": "Kontostand",
+        "ton": "gut",
+        "verstanden": [
+          "Alle Konten"
+        ],
+        "verworfen": []
+      },
+      "kündige die kfz-versicherung": {
+        "aktion": {
+          "art": "ablehnen",
+          "sprung": {
+            "id": 3,
+            "reiter": null,
+            "seite": "vertraege",
+            "text": "Vertrag „Kfz-Versicherung“ ansehen →"
+          }
+        },
+        "frage": "Kündige die Kfz-Versicherung",
+        "knopf": null,
+        "quelle": "stichworte",
+        "quelle_text": "Vom Programm an Stichworten erkannt.",
+        "text": "Kündigen löst das Programm nie selbst aus. Es formuliert höchstens ein Kündigungsschreiben beim Vertrag – abschicken tun Sie es selbst.",
+        "titel": "Das macht das Programm nicht selbst",
+        "ton": "achtung",
+        "verstanden": [],
+        "verworfen": []
+      },
+      "lege einen vertrag für die neue handyrechnung an, 19,99 € im monat": {
+        "aktion": {
+          "art": "vertrag",
+          "eingabe": {
+            "anbieter": "",
+            "anbieter_anschrift": "",
+            "art": "abo",
+            "bindung_bis": "",
+            "bindung_fundstelle": "",
+            "darlehen": "",
+            "dokumente": [],
+            "erste_faelligkeit": "30.11.2026",
+            "gebuehr": "",
+            "gegen_iban": "",
+            "glaeubiger_id": "",
+            "gruppe": "",
+            "id": null,
+            "kondition_ab": "",
+            "konto_id": 1,
+            "kuendigung_fundstelle": "",
+            "kuendigungsfrist_einheit": "monate",
+            "kuendigungsfrist_zahl": "",
+            "laufzeit_bis": "",
+            "letzte_faelligkeit": "",
+            "mandatsreferenz": "",
+            "name": "Handyrechnung",
+            "notiz": "",
+            "plan": "neu",
+            "planposten_id": null,
+            "rate": "19,99",
+            "referenz": "",
+            "rhythmus": "monatlich",
+            "schlussrate": "",
+            "suchtext": "",
+            "verlaengerung_monate": "",
+            "zins": ""
+          }
+        },
+        "frage": "Lege einen Vertrag für die neue Handyrechnung an, 19,99 € im Monat",
+        "knopf": "Vertrag anlegen …",
+        "quelle": "stichworte",
+        "quelle_text": "Vom Programm an Stichworten erkannt.",
+        "text": "Das Formular ist vorausgefüllt. Gespeichert wird erst, wenn Sie dort „Speichern“ wählen.",
+        "titel": "Vertrag vorbereiten",
+        "ton": "gut",
+        "verstanden": [
+          "Art: Abo",
+          "Name: Handyrechnung",
+          "Betrag: 19,99 € – aus Ihrer Frage",
+          "Wie oft: jeden Monat",
+          "Erste Zahlung: 30.11.2026",
+          "Konto: Gemeinschaftskonto"
+        ],
+        "verworfen": []
+      },
+      "ordne alle lidl-buchungen lebensmittel zu": {
+        "aktion": {
+          "art": "regel",
+          "regel": {
+            "art": "stichwort",
+            "kategorie": "Lebensmittel",
+            "kategorie_id": 8,
+            "muster": "Lidl",
+            "treffer_text": "Bisher passt keine Buchung auf „Lidl“; die Regel gilt für künftige."
+          }
+        },
+        "frage": "Ordne alle Lidl-Buchungen Lebensmittel zu",
+        "knopf": "Regel prüfen und anlegen …",
+        "quelle": "stichworte",
+        "quelle_text": "Vom Programm an Stichworten erkannt.",
+        "text": "Die Regel ist vorbereitet. Angelegt wird sie erst im Formular; von Hand zugeordnete Buchungen ändert eine Regel nie.",
+        "titel": "Regel vorbereiten",
+        "ton": "gut",
+        "verstanden": [
+          "Wenn Text enthält „Lidl“",
+          "dann Kategorie: Lebensmittel"
+        ],
+        "verworfen": []
+      },
+      "ordne alle wochenmarkt-buchungen lebensmittel zu": {
+        "aktion": {
+          "art": "regel",
+          "regel": {
+            "art": "gegenpartei",
+            "kategorie": "Lebensmittel",
+            "kategorie_id": 8,
+            "muster": "Wochenmarkt",
+            "treffer_text": "5 Buchungen passen; 5 haben sie schon."
+          }
+        },
+        "frage": "Ordne alle Wochenmarkt-Buchungen Lebensmittel zu",
+        "knopf": "Regel prüfen und anlegen …",
+        "quelle": "stichworte",
+        "quelle_text": "Vom Programm an Stichworten erkannt.",
+        "text": "Die Regel ist vorbereitet. Angelegt wird sie erst im Formular; von Hand zugeordnete Buchungen ändert eine Regel nie.",
+        "titel": "Regel vorbereiten",
+        "ton": "gut",
+        "verstanden": [
+          "Wenn Gegenpartei ist „Wochenmarkt“",
+          "dann Kategorie: Lebensmittel"
+        ],
+        "verworfen": []
+      },
+      "plane ab januar 50 € taschengeld im monat ein": {
+        "aktion": {
+          "art": "planposten",
+          "eingabe": {
+            "ab": "01.01.2027",
+            "art": "fest",
+            "betrag": "50,00",
+            "bis": "",
+            "faelligkeitstag": 1,
+            "gegenkonto_id": null,
+            "gehalt": false,
+            "id": null,
+            "kategorie_id": null,
+            "konto_id": 1,
+            "name": "Taschengeld",
+            "person_id": null,
+            "rhythmus": "monatlich",
+            "richtung": "ausgabe",
+            "suchtext": ""
+          }
+        },
+        "frage": "Plane ab Januar 50 € Taschengeld im Monat ein",
+        "knopf": "Planposten anlegen …",
+        "quelle": "stichworte",
+        "quelle_text": "Vom Programm an Stichworten erkannt.",
+        "text": "Das Formular ist vorausgefüllt. Gespeichert wird erst, wenn Sie dort „Speichern“ wählen.",
+        "titel": "Planposten vorbereiten",
+        "ton": "gut",
+        "verstanden": [
+          "Ausgabe",
+          "Name: Taschengeld",
+          "Betrag: 50,00 € – aus Ihrer Frage",
+          "Wie oft: jeden Monat",
+          "Am 1. · ab 01.01.2027",
+          "Konto: Gemeinschaftskonto"
+        ],
+        "verworfen": []
+      },
+      "tanken": {
+        "aktion": {
+          "art": "auswertung",
+          "ergebnis": {
+            "abfrage": {
+              "aufteilung": null,
+              "darstellung": "balken",
+              "gruppe": "monat",
+              "kategorien": [
+                "mobilitaet.tanken"
+              ],
+              "kennzahl": "ausgaben",
+              "konto": null,
+              "person": "",
+              "text": "",
+              "zeitraum": "dieses_jahr"
+            },
+            "buchungen_moeglich": true,
+            "chips": [
+              {
+                "feld": "kennzahl",
+                "text": "Ausgaben",
+                "wert": "ausgaben"
+              },
+              {
+                "feld": "gruppe",
+                "text": "je Monat",
+                "wert": "monat"
+              },
+              {
+                "feld": "zeitraum",
+                "text": "Dieses Jahr (2026)",
+                "wert": "dieses_jahr"
+              },
+              {
+                "feld": "kategorie",
+                "text": "Kategorie: Mobilität › Tanken",
+                "wert": "mobilitaet.tanken"
+              }
+            ],
+            "darstellung": "balken",
+            "darstellungen": [
+              {
+                "text": "Balken",
+                "wert": "balken"
+              },
+              {
+                "text": "Linie",
+                "wert": "linie"
+              },
+              {
+                "text": "Tabelle",
+                "wert": "tabelle"
+              }
+            ],
+            "hinweise": [
+              {
+                "text": "Vorläufig: Für Girokonto Lena (belegt bis 31.10.2026) fehlen Kontoauszüge für mehr als 20 Tage bis 30.11.2026.",
+                "ton": "achtung"
+              },
+              {
+                "text": "Noch nicht durch Kontoauszüge belegt (bis 30.11.2026): 3 Konten ab 28.11. und Kreditkarte ab 21.11.",
+                "ton": "info"
+              },
+              {
+                "text": "Der Zeitraum läuft noch bis 31.12.2026. Enthalten sind die Buchungen bis heute und vorgemerkte.",
+                "ton": "info"
+              },
+              {
+                "text": "Die Konten beginnen mit dem Anfangssaldo vom 30.09.2026; Abschnitte davor sind ausgelassen.",
+                "ton": "info"
+              }
+            ],
+            "kategorie_auswahl": [
+              {
+                "text": "Wohnen",
+                "wert": "wohnen"
+              },
+              {
+                "text": "Wohnen › Miete",
+                "wert": "wohnen.miete"
+              },
+              {
+                "text": "Wohnen › Nebenkosten",
+                "wert": "wohnen.nebenkosten"
+              },
+              {
+                "text": "Wohnen › Reparatur",
+                "wert": "wohnen.reparatur"
+              },
+              {
+                "text": "Wohnen › Einrichtung",
+                "wert": "wohnen.einrichtung"
+              },
+              {
+                "text": "Energie",
+                "wert": "energie"
+              },
+              {
+                "text": "Energie › Strom",
+                "wert": "energie.strom"
+              },
+              {
+                "text": "Energie › Heizung",
+                "wert": "energie.heizung"
+              },
+              {
+                "text": "Energie › Wasser",
+                "wert": "energie.wasser"
+              },
+              {
+                "text": "Lebensmittel",
+                "wert": "lebensmittel"
+              },
+              {
+                "text": "Lebensmittel › Supermarkt",
+                "wert": "lebensmittel.supermarkt"
+              },
+              {
+                "text": "Lebensmittel › Bäcker und Markt",
+                "wert": "lebensmittel.baecker_markt"
+              },
+              {
+                "text": "Haushalt",
+                "wert": "haushalt"
+              },
+              {
+                "text": "Haushalt › Drogerie",
+                "wert": "haushalt.drogerie"
+              },
+              {
+                "text": "Haushalt › Haushaltswaren",
+                "wert": "haushalt.haushaltswaren"
+              },
+              {
+                "text": "Mobilität",
+                "wert": "mobilitaet"
+              },
+              {
+                "text": "Mobilität › Tanken",
+                "wert": "mobilitaet.tanken"
+              },
+              {
+                "text": "Mobilität › Werkstatt",
+                "wert": "mobilitaet.werkstatt"
+              },
+              {
+                "text": "Mobilität › Bus und Bahn",
+                "wert": "mobilitaet.bus_bahn"
+              },
+              {
+                "text": "Versicherungen",
+                "wert": "versicherungen"
+              },
+              {
+                "text": "Versicherungen › Haftpflicht und Hausrat",
+                "wert": "versicherungen.haftpflicht_hausrat"
+              },
+              {
+                "text": "Versicherungen › Kfz-Versicherung",
+                "wert": "versicherungen.kfz"
+              },
+              {
+                "text": "Versicherungen › Krankenversicherung",
+                "wert": "versicherungen.kranken"
+              },
+              {
+                "text": "Versicherungen › Leben und Berufsunfähigkeit",
+                "wert": "versicherungen.leben"
+              },
+              {
+                "text": "Kredite und Raten",
+                "wert": "kredite"
+              },
+              {
+                "text": "Kredite und Raten › Autokredit",
+                "wert": "kredite.autokredit"
+              },
+              {
+                "text": "Kredite und Raten › Ratenkredit",
+                "wert": "kredite.ratenkredit"
+              },
+              {
+                "text": "Kredite und Raten › Baufinanzierung",
+                "wert": "kredite.baufinanzierung"
+              },
+              {
+                "text": "Abos",
+                "wert": "abos"
+              },
+              {
+                "text": "Abos › Telefon",
+                "wert": "abos.telefon"
+              },
+              {
+                "text": "Abos › Streaming",
+                "wert": "abos.streaming"
+              },
+              {
+                "text": "Abos › Zeitung",
+                "wert": "abos.zeitung"
+              },
+              {
+                "text": "Abos › Mitgliedschaften",
+                "wert": "abos.mitgliedschaften"
+              },
+              {
+                "text": "Kinder",
+                "wert": "kinder"
+              },
+              {
+                "text": "Kinder › Kita und Schule",
+                "wert": "kinder.kita_schule"
+              },
+              {
+                "text": "Kinder › Kinderkleidung",
+                "wert": "kinder.kleidung"
+              },
+              {
+                "text": "Kinder › Spielzeug",
+                "wert": "kinder.spielzeug"
+              },
+              {
+                "text": "Gesundheit",
+                "wert": "gesundheit"
+              },
+              {
+                "text": "Gesundheit › Apotheke",
+                "wert": "gesundheit.apotheke"
+              },
+              {
+                "text": "Gesundheit › Arzt",
+                "wert": "gesundheit.arzt"
+              },
+              {
+                "text": "Freizeit",
+                "wert": "freizeit"
+              },
+              {
+                "text": "Freizeit › Restaurant",
+                "wert": "freizeit.restaurant"
+              },
+              {
+                "text": "Freizeit › Ausflüge und Kino",
+                "wert": "freizeit.ausfluege"
+              },
+              {
+                "text": "Freizeit › Sport und Verein",
+                "wert": "freizeit.sport_verein"
+              },
+              {
+                "text": "Freizeit › Bücher und Medien",
+                "wert": "freizeit.buecher_medien"
+              },
+              {
+                "text": "Freizeit › Urlaub",
+                "wert": "freizeit.urlaub"
+              },
+              {
+                "text": "Persönliches",
+                "wert": "persoenliches"
+              },
+              {
+                "text": "Persönliches › Friseur",
+                "wert": "persoenliches.friseur"
+              },
+              {
+                "text": "Persönliches › Kleidung",
+                "wert": "persoenliches.kleidung"
+              },
+              {
+                "text": "Bargeld",
+                "wert": "bargeld"
+              },
+              {
+                "text": "Sonstiges",
+                "wert": "sonstiges"
+              },
+              {
+                "text": "Sonstiges › Geschenke",
+                "wert": "sonstiges.geschenke"
+              },
+              {
+                "text": "Sonstiges › Gebühren",
+                "wert": "sonstiges.gebuehren"
+              },
+              {
+                "text": "Sonstiges › Spenden",
+                "wert": "sonstiges.spenden"
+              },
+              {
+                "text": "ohne Kategorie",
+                "wert": "ohne"
+              }
+            ],
+            "leer": null,
+            "reihen": [
+              {
+                "art": "ausgabe",
+                "farbe": 1,
+                "name": "Ausgaben",
+                "schluessel": "wert",
+                "werte": [
+                  {
+                    "anteil": null,
+                    "anzahl": 2,
+                    "anzahl_text": "2 Buchungen",
+                    "hoehe": 16096,
+                    "kennzahl": {
+                      "betrag": {
+                        "cent": -16096,
+                        "negativ": true,
+                        "text": "−160,96 €"
+                      },
+                      "rechenweg": [
+                        {
+                          "betrag": {
+                            "cent": -16096,
+                            "negativ": true,
+                            "text": "−160,96 €"
+                          },
+                          "text": "Mobilität"
+                        }
+                      ],
+                      "schluessel": "ausgaben:2026-10-01:2026-10-31|kategorie=40",
+                      "titel": "Oktober 2026 · Ausgaben"
+                    },
+                    "vorlaeufig": false
+                  },
+                  {
+                    "anteil": null,
+                    "anzahl": 3,
+                    "anzahl_text": "3 Buchungen",
+                    "hoehe": 21861,
+                    "kennzahl": {
+                      "betrag": {
+                        "cent": -21861,
+                        "negativ": true,
+                        "text": "−218,61 €"
+                      },
+                      "rechenweg": [
+                        {
+                          "betrag": {
+                            "cent": -21861,
+                            "negativ": true,
+                            "text": "−218,61 €"
+                          },
+                          "text": "Mobilität"
+                        },
+                        {
+                          "betrag": {
+                            "cent": -6240,
+                            "negativ": true,
+                            "text": "−62,40 €"
+                          },
+                          "text": "davon vorgemerkt (schon enthalten)"
+                        }
+                      ],
+                      "schluessel": "ausgaben:2026-11-01:2026-11-30|kategorie=40",
+                      "titel": "November 2026 · Ausgaben",
+                      "untertitel": "vorläufig"
+                    },
+                    "vorlaeufig": true
+                  }
+                ]
+              }
+            ],
+            "schluessel": "ausgaben|monat||dieses_jahr|||mobilitaet.tanken|",
+            "skala": {
+              "max": 30000,
+              "min": 0,
+              "striche": [
+                {
+                  "cent": 0,
+                  "text": "0 €"
+                },
+                {
+                  "cent": 10000,
+                  "text": "100 €"
+                },
+                {
+                  "cent": 20000,
+                  "text": "200 €"
+                },
+                {
+                  "cent": 30000,
+                  "text": "300 €"
+                }
+              ]
+            },
+            "spalten": [
+              {
+                "farbe": 0,
+                "kurz": "Okt.",
+                "schluessel": "monat:2026-10",
+                "text": "Oktober 2026",
+                "unter": []
+              },
+              {
+                "farbe": 0,
+                "kurz": "Nov.",
+                "schluessel": "monat:2026-11",
+                "text": "November 2026",
+                "unter": []
+              }
+            ],
+            "summe": {
+              "betrag": {
+                "cent": -37957,
+                "negativ": true,
+                "text": "−379,57 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": -37957,
+                    "negativ": true,
+                    "text": "−379,57 €"
+                  },
+                  "text": "Mobilität"
+                },
+                {
+                  "betrag": {
+                    "cent": -6240,
+                    "negativ": true,
+                    "text": "−62,40 €"
+                  },
+                  "text": "davon vorgemerkt (schon enthalten)"
+                }
+              ],
+              "schluessel": "ausgaben:2026-01-01:2026-12-31|kategorie=40",
+              "titel": "Ausgaben vom 01.01.2026 bis 31.12.2026 · 5 Buchungen",
+              "untertitel": "vorläufig"
+            },
+            "titel": "Ausgaben für Tanken je Monat",
+            "untertitel": "2026 · alle Konten · 5 Buchungen",
+            "vorlaeufig": true,
+            "weitere": [],
+            "zeitachse": true
+          }
+        },
+        "frage": "Tanken",
+        "knopf": null,
+        "quelle": "stichworte",
+        "quelle_text": "Vom Programm an Stichworten erkannt.",
+        "text": "Gerechnet vom Programm; ein Klick auf einen Wert zeigt die Buchungen dahinter.",
+        "titel": "Ausgaben für Tanken je Monat",
+        "ton": "gut",
+        "verstanden": [
+          "Ausgaben",
+          "je Monat",
+          "Dieses Jahr (2026)",
+          "Kategorie: Mobilität › Tanken"
+        ],
+        "verworfen": []
+      },
+      "wann ist die kfz-versicherung fällig": {
+        "aktion": {
+          "art": "antwort",
+          "kennzahlen": [],
+          "saetze": [
+            "Nächste Zahlung: 15.12.2026 · 412,80 € (einmal im Jahr).",
+            "Kündigen bis 30.11.2026 (heute) zum 31.12.2026 – sonst läuft er bis 31.12.2027.",
+            "Abgebucht von: Gemeinschaftskonto."
+          ],
+          "sprung": {
+            "id": 3,
+            "reiter": null,
+            "seite": "vertraege",
+            "text": "Vertrag ansehen →"
+          }
+        },
+        "frage": "Wann ist die Kfz-Versicherung fällig?",
+        "knopf": null,
+        "quelle": "stichworte",
+        "quelle_text": "Vom Programm an Stichworten erkannt.",
+        "text": "Aus den Angaben des Vertrags – die Rate rechnet das Programm nicht neu.",
+        "titel": "Kfz-Versicherung",
+        "ton": "gut",
+        "verstanden": [
+          "Vertrag: Kfz-Versicherung"
+        ],
+        "verworfen": []
+      },
+      "wie viel ist auf dem tagesgeld": {
+        "aktion": {
+          "art": "antwort",
+          "kennzahlen": [
+            {
+              "betrag": {
+                "cent": 450000,
+                "negativ": false,
+                "text": "4.500,00 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 366500,
+                    "negativ": false,
+                    "text": "3.665,00 €"
+                  },
+                  "text": "Anfangssaldo am 30.09.2026"
+                },
+                {
+                  "betrag": {
+                    "cent": 83500,
+                    "negativ": false,
+                    "text": "835,00 €"
+                  },
+                  "text": "5 Umsätze bis 30.11.2026"
+                }
+              ],
+              "schluessel": "kontostand:4",
+              "titel": "Tagesgeld"
+            }
+          ],
+          "saetze": [
+            "Stand am 30.11.2026: Nachweis bis 27.11."
+          ],
+          "sprung": {
+            "id": 4,
+            "reiter": "konten",
+            "seite": "geld",
+            "text": "Konten ansehen →"
+          }
+        },
+        "frage": "Wie viel ist auf dem Tagesgeld?",
+        "knopf": null,
+        "quelle": "stichworte",
+        "quelle_text": "Vom Programm an Stichworten erkannt.",
+        "text": "Gerechnet vom Programm – ein Klick auf die Zahl zeigt den Rechenweg.",
+        "titel": "Kontostand",
+        "ton": "gut",
+        "verstanden": [
+          "Konto: Tagesgeld"
+        ],
+        "verworfen": []
+      },
+      "wo stelle ich die sicherung ein": {
+        "aktion": {
+          "art": "seite",
+          "sprung": {
+            "id": null,
+            "reiter": "daten-und-sicherung",
+            "seite": "einstellungen",
+            "text": "System › Daten und Sicherung öffnen →"
+          }
+        },
+        "frage": "Wo stelle ich die Sicherung ein?",
+        "knopf": "System › Daten und Sicherung öffnen →",
+        "quelle": "stichworte",
+        "quelle_text": "Vom Programm an Stichworten erkannt.",
+        "text": "Diese Seite öffnet sich mit einem Klick.",
+        "titel": "System › Daten und Sicherung",
+        "ton": "gut",
+        "verstanden": [
+          "Ort: System › Daten und Sicherung"
+        ],
+        "verworfen": []
+      },
+      "zeig alle buchungen bei rewe im november": {
+        "aktion": {
+          "art": "buchungen",
+          "liste": {
+            "hinweis": null,
+            "titel": "Gesamt · Ausgaben",
+            "untertitel": "Ausgaben mit „REWE“ · 4 Buchungen",
+            "wert": {
+              "anteil": "100 %",
+              "anzahl": 4,
+              "anzahl_text": "4 Buchungen",
+              "hoehe": 77717,
+              "kennzahl": {
+                "betrag": {
+                  "cent": -77717,
+                  "negativ": true,
+                  "text": "−777,17 €"
+                },
+                "rechenweg": [
+                  {
+                    "betrag": {
+                      "cent": -77717,
+                      "negativ": true,
+                      "text": "−777,17 €"
+                    },
+                    "text": "Lebensmittel"
+                  }
+                ],
+                "schluessel": "ausgaben:2026-11-01:2026-11-30|text=rewe",
+                "titel": "Gesamt · Ausgaben",
+                "untertitel": "vorläufig"
+              },
+              "vorlaeufig": true
+            },
+            "zeilen": [
+              {
+                "betrag": {
+                  "cent": -5412,
+                  "negativ": true,
+                  "text": "−54,12 €"
+                },
+                "datum": "28.11.2026",
+                "eingang": false,
+                "id": 59,
+                "kategorie": {
+                  "art": "normal",
+                  "text": "Lebensmittel › Supermarkt"
+                },
+                "konto": "Gemeinschaftskonto",
+                "name": "REWE Markt",
+                "stufe": "gebucht",
+                "zweck": "Kartenzahlung"
+              },
+              {
+                "betrag": {
+                  "cent": -26140,
+                  "negativ": true,
+                  "text": "−261,40 €"
+                },
+                "datum": "18.11.2026",
+                "eingang": false,
+                "id": 53,
+                "kategorie": {
+                  "art": "normal",
+                  "text": "Lebensmittel › Supermarkt"
+                },
+                "konto": "Gemeinschaftskonto",
+                "name": "REWE Markt",
+                "stufe": "nachgewiesen",
+                "zweck": "Kartenzahlung"
+              },
+              {
+                "betrag": {
+                  "cent": -21310,
+                  "negativ": true,
+                  "text": "−213,10 €"
+                },
+                "datum": "11.11.2026",
+                "eingang": false,
+                "id": 51,
+                "kategorie": {
+                  "art": "normal",
+                  "text": "Lebensmittel › Supermarkt"
+                },
+                "konto": "Gemeinschaftskonto",
+                "name": "REWE Markt",
+                "stufe": "nachgewiesen",
+                "zweck": "Kartenzahlung"
+              },
+              {
+                "betrag": {
+                  "cent": -24855,
+                  "negativ": true,
+                  "text": "−248,55 €"
+                },
+                "datum": "04.11.2026",
+                "eingang": false,
+                "id": 48,
+                "kategorie": {
+                  "art": "normal",
+                  "text": "Lebensmittel › Supermarkt"
+                },
+                "konto": "Gemeinschaftskonto",
+                "name": "REWE Markt",
+                "stufe": "nachgewiesen",
+                "zweck": "Kartenzahlung"
+              }
+            ]
+          }
+        },
+        "frage": "Zeig alle Buchungen bei REWE im November",
+        "knopf": null,
+        "quelle": "stichworte",
+        "quelle_text": "Vom Programm an Stichworten erkannt.",
+        "text": "Die Summe rechnet das Programm wie in Geld › Buchungen; eine Zeile öffnet die Buchung.",
+        "titel": "Buchungen",
+        "ton": "gut",
+        "verstanden": [
+          "Ausgaben",
+          "insgesamt",
+          "November 2026",
+          "enthält „REWE“"
+        ],
+        "verworfen": []
+      },
+      "zeig mir die tankkosten": {
+        "aktion": {
+          "art": "auswertung",
+          "ergebnis": {
+            "abfrage": {
+              "aufteilung": null,
+              "darstellung": "balken",
+              "gruppe": "monat",
+              "kategorien": [
+                "mobilitaet.tanken"
+              ],
+              "kennzahl": "ausgaben",
+              "konto": null,
+              "person": "",
+              "text": "",
+              "zeitraum": "dieses_jahr"
+            },
+            "buchungen_moeglich": true,
+            "chips": [
+              {
+                "feld": "kennzahl",
+                "text": "Ausgaben",
+                "wert": "ausgaben"
+              },
+              {
+                "feld": "gruppe",
+                "text": "je Monat",
+                "wert": "monat"
+              },
+              {
+                "feld": "zeitraum",
+                "text": "Dieses Jahr (2026)",
+                "wert": "dieses_jahr"
+              },
+              {
+                "feld": "kategorie",
+                "text": "Kategorie: Mobilität › Tanken",
+                "wert": "mobilitaet.tanken"
+              }
+            ],
+            "darstellung": "balken",
+            "darstellungen": [
+              {
+                "text": "Balken",
+                "wert": "balken"
+              },
+              {
+                "text": "Linie",
+                "wert": "linie"
+              },
+              {
+                "text": "Tabelle",
+                "wert": "tabelle"
+              }
+            ],
+            "hinweise": [
+              {
+                "text": "Vorläufig: Für Girokonto Lena (belegt bis 31.10.2026) fehlen Kontoauszüge für mehr als 20 Tage bis 30.11.2026.",
+                "ton": "achtung"
+              },
+              {
+                "text": "Noch nicht durch Kontoauszüge belegt (bis 30.11.2026): 3 Konten ab 28.11. und Kreditkarte ab 21.11.",
+                "ton": "info"
+              },
+              {
+                "text": "Der Zeitraum läuft noch bis 31.12.2026. Enthalten sind die Buchungen bis heute und vorgemerkte.",
+                "ton": "info"
+              },
+              {
+                "text": "Die Konten beginnen mit dem Anfangssaldo vom 30.09.2026; Abschnitte davor sind ausgelassen.",
+                "ton": "info"
+              }
+            ],
+            "kategorie_auswahl": [
+              {
+                "text": "Wohnen",
+                "wert": "wohnen"
+              },
+              {
+                "text": "Wohnen › Miete",
+                "wert": "wohnen.miete"
+              },
+              {
+                "text": "Wohnen › Nebenkosten",
+                "wert": "wohnen.nebenkosten"
+              },
+              {
+                "text": "Wohnen › Reparatur",
+                "wert": "wohnen.reparatur"
+              },
+              {
+                "text": "Wohnen › Einrichtung",
+                "wert": "wohnen.einrichtung"
+              },
+              {
+                "text": "Energie",
+                "wert": "energie"
+              },
+              {
+                "text": "Energie › Strom",
+                "wert": "energie.strom"
+              },
+              {
+                "text": "Energie › Heizung",
+                "wert": "energie.heizung"
+              },
+              {
+                "text": "Energie › Wasser",
+                "wert": "energie.wasser"
+              },
+              {
+                "text": "Lebensmittel",
+                "wert": "lebensmittel"
+              },
+              {
+                "text": "Lebensmittel › Supermarkt",
+                "wert": "lebensmittel.supermarkt"
+              },
+              {
+                "text": "Lebensmittel › Bäcker und Markt",
+                "wert": "lebensmittel.baecker_markt"
+              },
+              {
+                "text": "Haushalt",
+                "wert": "haushalt"
+              },
+              {
+                "text": "Haushalt › Drogerie",
+                "wert": "haushalt.drogerie"
+              },
+              {
+                "text": "Haushalt › Haushaltswaren",
+                "wert": "haushalt.haushaltswaren"
+              },
+              {
+                "text": "Mobilität",
+                "wert": "mobilitaet"
+              },
+              {
+                "text": "Mobilität › Tanken",
+                "wert": "mobilitaet.tanken"
+              },
+              {
+                "text": "Mobilität › Werkstatt",
+                "wert": "mobilitaet.werkstatt"
+              },
+              {
+                "text": "Mobilität › Bus und Bahn",
+                "wert": "mobilitaet.bus_bahn"
+              },
+              {
+                "text": "Versicherungen",
+                "wert": "versicherungen"
+              },
+              {
+                "text": "Versicherungen › Haftpflicht und Hausrat",
+                "wert": "versicherungen.haftpflicht_hausrat"
+              },
+              {
+                "text": "Versicherungen › Kfz-Versicherung",
+                "wert": "versicherungen.kfz"
+              },
+              {
+                "text": "Versicherungen › Krankenversicherung",
+                "wert": "versicherungen.kranken"
+              },
+              {
+                "text": "Versicherungen › Leben und Berufsunfähigkeit",
+                "wert": "versicherungen.leben"
+              },
+              {
+                "text": "Kredite und Raten",
+                "wert": "kredite"
+              },
+              {
+                "text": "Kredite und Raten › Autokredit",
+                "wert": "kredite.autokredit"
+              },
+              {
+                "text": "Kredite und Raten › Ratenkredit",
+                "wert": "kredite.ratenkredit"
+              },
+              {
+                "text": "Kredite und Raten › Baufinanzierung",
+                "wert": "kredite.baufinanzierung"
+              },
+              {
+                "text": "Abos",
+                "wert": "abos"
+              },
+              {
+                "text": "Abos › Telefon",
+                "wert": "abos.telefon"
+              },
+              {
+                "text": "Abos › Streaming",
+                "wert": "abos.streaming"
+              },
+              {
+                "text": "Abos › Zeitung",
+                "wert": "abos.zeitung"
+              },
+              {
+                "text": "Abos › Mitgliedschaften",
+                "wert": "abos.mitgliedschaften"
+              },
+              {
+                "text": "Kinder",
+                "wert": "kinder"
+              },
+              {
+                "text": "Kinder › Kita und Schule",
+                "wert": "kinder.kita_schule"
+              },
+              {
+                "text": "Kinder › Kinderkleidung",
+                "wert": "kinder.kleidung"
+              },
+              {
+                "text": "Kinder › Spielzeug",
+                "wert": "kinder.spielzeug"
+              },
+              {
+                "text": "Gesundheit",
+                "wert": "gesundheit"
+              },
+              {
+                "text": "Gesundheit › Apotheke",
+                "wert": "gesundheit.apotheke"
+              },
+              {
+                "text": "Gesundheit › Arzt",
+                "wert": "gesundheit.arzt"
+              },
+              {
+                "text": "Freizeit",
+                "wert": "freizeit"
+              },
+              {
+                "text": "Freizeit › Restaurant",
+                "wert": "freizeit.restaurant"
+              },
+              {
+                "text": "Freizeit › Ausflüge und Kino",
+                "wert": "freizeit.ausfluege"
+              },
+              {
+                "text": "Freizeit › Sport und Verein",
+                "wert": "freizeit.sport_verein"
+              },
+              {
+                "text": "Freizeit › Bücher und Medien",
+                "wert": "freizeit.buecher_medien"
+              },
+              {
+                "text": "Freizeit › Urlaub",
+                "wert": "freizeit.urlaub"
+              },
+              {
+                "text": "Persönliches",
+                "wert": "persoenliches"
+              },
+              {
+                "text": "Persönliches › Friseur",
+                "wert": "persoenliches.friseur"
+              },
+              {
+                "text": "Persönliches › Kleidung",
+                "wert": "persoenliches.kleidung"
+              },
+              {
+                "text": "Bargeld",
+                "wert": "bargeld"
+              },
+              {
+                "text": "Sonstiges",
+                "wert": "sonstiges"
+              },
+              {
+                "text": "Sonstiges › Geschenke",
+                "wert": "sonstiges.geschenke"
+              },
+              {
+                "text": "Sonstiges › Gebühren",
+                "wert": "sonstiges.gebuehren"
+              },
+              {
+                "text": "Sonstiges › Spenden",
+                "wert": "sonstiges.spenden"
+              },
+              {
+                "text": "ohne Kategorie",
+                "wert": "ohne"
+              }
+            ],
+            "leer": null,
+            "reihen": [
+              {
+                "art": "ausgabe",
+                "farbe": 1,
+                "name": "Ausgaben",
+                "schluessel": "wert",
+                "werte": [
+                  {
+                    "anteil": null,
+                    "anzahl": 2,
+                    "anzahl_text": "2 Buchungen",
+                    "hoehe": 16096,
+                    "kennzahl": {
+                      "betrag": {
+                        "cent": -16096,
+                        "negativ": true,
+                        "text": "−160,96 €"
+                      },
+                      "rechenweg": [
+                        {
+                          "betrag": {
+                            "cent": -16096,
+                            "negativ": true,
+                            "text": "−160,96 €"
+                          },
+                          "text": "Mobilität"
+                        }
+                      ],
+                      "schluessel": "ausgaben:2026-10-01:2026-10-31|kategorie=40",
+                      "titel": "Oktober 2026 · Ausgaben"
+                    },
+                    "vorlaeufig": false
+                  },
+                  {
+                    "anteil": null,
+                    "anzahl": 3,
+                    "anzahl_text": "3 Buchungen",
+                    "hoehe": 21861,
+                    "kennzahl": {
+                      "betrag": {
+                        "cent": -21861,
+                        "negativ": true,
+                        "text": "−218,61 €"
+                      },
+                      "rechenweg": [
+                        {
+                          "betrag": {
+                            "cent": -21861,
+                            "negativ": true,
+                            "text": "−218,61 €"
+                          },
+                          "text": "Mobilität"
+                        },
+                        {
+                          "betrag": {
+                            "cent": -6240,
+                            "negativ": true,
+                            "text": "−62,40 €"
+                          },
+                          "text": "davon vorgemerkt (schon enthalten)"
+                        }
+                      ],
+                      "schluessel": "ausgaben:2026-11-01:2026-11-30|kategorie=40",
+                      "titel": "November 2026 · Ausgaben",
+                      "untertitel": "vorläufig"
+                    },
+                    "vorlaeufig": true
+                  }
+                ]
+              }
+            ],
+            "schluessel": "ausgaben|monat||dieses_jahr|||mobilitaet.tanken|",
+            "skala": {
+              "max": 30000,
+              "min": 0,
+              "striche": [
+                {
+                  "cent": 0,
+                  "text": "0 €"
+                },
+                {
+                  "cent": 10000,
+                  "text": "100 €"
+                },
+                {
+                  "cent": 20000,
+                  "text": "200 €"
+                },
+                {
+                  "cent": 30000,
+                  "text": "300 €"
+                }
+              ]
+            },
+            "spalten": [
+              {
+                "farbe": 0,
+                "kurz": "Okt.",
+                "schluessel": "monat:2026-10",
+                "text": "Oktober 2026",
+                "unter": []
+              },
+              {
+                "farbe": 0,
+                "kurz": "Nov.",
+                "schluessel": "monat:2026-11",
+                "text": "November 2026",
+                "unter": []
+              }
+            ],
+            "summe": {
+              "betrag": {
+                "cent": -37957,
+                "negativ": true,
+                "text": "−379,57 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": -37957,
+                    "negativ": true,
+                    "text": "−379,57 €"
+                  },
+                  "text": "Mobilität"
+                },
+                {
+                  "betrag": {
+                    "cent": -6240,
+                    "negativ": true,
+                    "text": "−62,40 €"
+                  },
+                  "text": "davon vorgemerkt (schon enthalten)"
+                }
+              ],
+              "schluessel": "ausgaben:2026-01-01:2026-12-31|kategorie=40",
+              "titel": "Ausgaben vom 01.01.2026 bis 31.12.2026 · 5 Buchungen",
+              "untertitel": "vorläufig"
+            },
+            "titel": "Ausgaben für Tanken je Monat",
+            "untertitel": "2026 · alle Konten · 5 Buchungen",
+            "vorlaeufig": true,
+            "weitere": [],
+            "zeitachse": true
+          }
+        },
+        "frage": "Zeig mir die Tankkosten",
+        "knopf": null,
+        "quelle": "stichworte",
+        "quelle_text": "Vom Programm an Stichworten erkannt.",
+        "text": "Gerechnet vom Programm; ein Klick auf einen Wert zeigt die Buchungen dahinter.",
+        "titel": "Ausgaben für Tanken je Monat",
+        "ton": "gut",
+        "verstanden": [
+          "Ausgaben",
+          "je Monat",
+          "Dieses Jahr (2026)",
+          "Kategorie: Mobilität › Tanken"
+        ],
+        "verworfen": []
+      }
+    },
+    "stand_an": {
+      "beispiele": [
+        "Wann ist die Kfz-Versicherung fällig?",
+        "Zeig mir die Tankkosten",
+        "Lege einen Vertrag für die neue Handyrechnung an, 19,99 € im Monat",
+        "Ordne alle Lidl-Buchungen Lebensmittel zu"
+      ],
+      "hinweis": "Fragen und Bitten übersetzt die KI (lokales Modell) in einen Vorschlag; geprüft und gerechnet wird im Programm. Nichts wird ohne Ihren Klick geändert.",
+      "ki_bereit": true,
+      "signalwoerter": [
+        "wann",
+        "wie",
+        "was",
+        "wo",
+        "wer",
+        "warum",
+        "wieso",
+        "welche",
+        "welcher",
+        "welches",
+        "wieviel",
+        "zeig",
+        "zeige",
+        "zeigt",
+        "lege",
+        "leg",
+        "erstelle",
+        "erstell",
+        "ordne",
+        "plane",
+        "öffne",
+        "geh",
+        "gehe",
+        "trage",
+        "notiere",
+        "merke",
+        "neuer",
+        "neue",
+        "neues",
+        "kündige",
+        "überweise",
+        "zahle",
+        "bezahle",
+        "lösche",
+        "bitte",
+        "kannst",
+        "können",
+        "könntest",
+        "habe",
+        "haben",
+        "hab",
+        "gib",
+        "liste",
+        "nenne",
+        "sind",
+        "ist",
+        "spare",
+        "sparen"
+      ]
+    },
+    "stand_aus": {
+      "beispiele": [
+        "Wann ist die Kfz-Versicherung fällig?",
+        "Zeig mir die Tankkosten",
+        "Lege einen Vertrag für die neue Handyrechnung an, 19,99 € im Monat",
+        "Ordne alle Lidl-Buchungen Lebensmittel zu"
+      ],
+      "hinweis": "Die KI ist aus: Einfache Fragen und Bitten erkennt das Programm an Stichworten. Nichts wird ohne Ihren Klick geändert.",
+      "ki_bereit": false,
+      "signalwoerter": [
+        "wann",
+        "wie",
+        "was",
+        "wo",
+        "wer",
+        "warum",
+        "wieso",
+        "welche",
+        "welcher",
+        "welches",
+        "wieviel",
+        "zeig",
+        "zeige",
+        "zeigt",
+        "lege",
+        "leg",
+        "erstelle",
+        "erstell",
+        "ordne",
+        "plane",
+        "öffne",
+        "geh",
+        "gehe",
+        "trage",
+        "notiere",
+        "merke",
+        "neuer",
+        "neue",
+        "neues",
+        "kündige",
+        "überweise",
+        "zahle",
+        "bezahle",
+        "lösche",
+        "bitte",
+        "kannst",
+        "können",
+        "könntest",
+        "habe",
+        "haben",
+        "hab",
+        "gib",
+        "liste",
+        "nenne",
+        "sind",
+        "ist",
+        "spare",
+        "sparen"
+      ]
+    },
+    "warten": [
+      {
+        "abbrechen_angefragt": false,
+        "prozent": null,
+        "schritt": "Eine Frage an die KI",
+        "titel": "Frage an den Assistenten",
+        "wartet_auf_ki": true,
+        "wartezeit": "Das Modell antwortet seit 1 s",
+        "zaehler": ""
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": null,
+        "schritt": "Eine Frage an die KI",
+        "titel": "Frage an den Assistenten",
+        "wartet_auf_ki": true,
+        "wartezeit": "Das Modell antwortet seit 2 s",
+        "zaehler": ""
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": null,
+        "schritt": "Eine Frage an die KI",
+        "titel": "Frage an den Assistenten",
+        "wartet_auf_ki": true,
+        "wartezeit": "Das Modell antwortet seit 3 s",
+        "zaehler": ""
+      },
+      {
+        "abbrechen_angefragt": false,
+        "prozent": null,
+        "schritt": "Eine Frage an die KI",
+        "titel": "Frage an den Assistenten",
+        "wartet_auf_ki": true,
+        "wartezeit": "Das Modell antwortet seit 4 s",
+        "zaehler": ""
+      }
+    ]
+  },
   "auswertung": {
     "buchungen": {
       "ausgaben|gegenpartei||dieser_monat||||#gegenpartei:autobank muster#": {

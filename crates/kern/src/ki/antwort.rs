@@ -96,8 +96,8 @@ pub fn json_finden(inhalt: &str) -> Option<Value> {
     let ohne = denktext_entfernen(inhalt);
     let t = ohne.trim();
     // Schritt 8 · A: Ein Komma vor `}` oder `]` (häufig bei kleinen Modellen) macht sonst das
-    // ganze Objekt unlesbar – erst so versuchen, wie es kam, dann ohne diese Kommas.
-    json_in(t).or_else(|| json_in(&ohne_schlusskomma(t)))
+    // ganze Objekt unlesbar. Gültiges JSON hat dort nie ein Komma – es wegzulassen ändert nichts.
+    json_in(&ohne_schlusskomma(t))
 }
 
 /// Entfernt Kommas direkt vor `}` oder `]` außerhalb von Zeichenketten.

@@ -49,6 +49,9 @@ pub mod vorschlaege; // R3
 // Schritt 7 (docs/PLAN-SCHRITT-7.md)
 pub mod auswertung; // A
 
+// Schritt 8 (docs/PLAN-SCHRITT-8.md)
+pub mod assistent; // A
+
 /// So sieht ein Fehler für die Oberfläche aus. `text` ist immer verständlich formuliert.
 #[derive(Serialize)]
 pub struct Fehlermeldung {
