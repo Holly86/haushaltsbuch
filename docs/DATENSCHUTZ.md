@@ -1,6 +1,6 @@
 # Datenschutzerklärung – Haushaltsbuch
 
-Stand: 01.12.2026 · gilt für das Programm „Haushaltsbuch“ (Windows), Version siehe Einstellungen › Daten und Sicherung.
+Stand: 04.12.2026 · gilt für das Programm „Haushaltsbuch“ (Windows), Version siehe Einstellungen › Daten und Sicherung.
 
 Kurz: Das Haushaltsbuch ist ein Programm für den eigenen PC. Es hat **kein Benutzerkonto, keinen Server und keine Telemetrie**. Ihre Daten bleiben auf Ihrem PC und an den Orten, die Sie selbst wählen. Nur wenn Sie einen der unten genannten Dienste ausdrücklich einschalten, spricht das Programm mit diesem Dienst – und nur mit ihm.
 
@@ -25,7 +25,7 @@ Die Passphrase selbst wird **nirgends gespeichert**. Ohne sie lassen sich Hausha
 
 ## Wohin Daten gehen – nur auf Ihren Wunsch
 
-Jede Verbindung nach außen hat einen eigenen Schalter und ist ab Werk **aus**.
+Jede Verbindung nach außen hat einen eigenen Schalter und ist ab Werk **aus** – einzige Ausnahme ist die Suche nach Updates (siehe unten), die nichts aus dem Haushalt sendet.
 
 | Dienst | Schalter | Was gesendet wird | An wen |
 |---|---|---|---|
@@ -35,7 +35,7 @@ Jede Verbindung nach außen hat einen eigenen Schalter und ist ab Werk **aus**.
 Darüber hinaus:
 
 - **Keine Telemetrie, keine Absturzberichte, keine Werbung, keine Nutzungsstatistik.**
-- **Keine automatische Update-Prüfung.** Updates installieren Sie selbst (bzw. über den Microsoft Store).
+- **Suche nach Updates:** Nach dem Öffnen des Haushalts fragt das Programm einmal bei GitHub die Datei `latest.json` des neuesten Releases ab (Schalter: System › Daten und Sicherung › Updates › „Beim Start nach Updates suchen“, Standard: ja; „Nach Updates suchen“ fragt auf Knopfdruck). Gesendet wird dabei nichts aus dem Haushalt – es ist ein gewöhnliches Herunterladen; GitHub sieht wie bei jedem Abruf Ihre IP-Adresse und die Programmkennung. Installiert wird nur auf Ihren Klick, nach einer Sicherung der Haushaltsdatei und nur, wenn die Signatur des Updates stimmt.
 - Die Oberfläche lädt nichts aus dem Internet (Schriften und Bilder sind im Programm enthalten). Die Ansichtsfassung verbietet sich per Inhaltsrichtlinie jeden Netzzugriff.
 - Der Installer kann beim ersten Einrichten die Microsoft-Edge-WebView2-Laufzeit von Microsoft herunterladen, falls sie auf dem PC fehlt (bei Windows 10/11 meist schon vorhanden). Das ist ein Vorgang des Installers, nicht des Programms.
 - Das Programm löst nie selbst Zahlungen, Vertragsänderungen oder Steuerabgaben aus. Entwürfe (z. B. Kündigungen) speichern Sie selbst; verschickt wird nichts.
