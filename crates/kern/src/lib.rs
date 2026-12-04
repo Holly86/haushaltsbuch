@@ -59,6 +59,7 @@ pub mod speicherort; // R2
 
 pub mod auswertung; // Schritt 7 · A: Auswertungen und Dashboard
 pub mod hintergrund;
+pub mod jahresabschluss; // Schritt 8 · J: Steuer-Jahresabschluss
 pub mod schlagwoerter; // Schritt 8 · S: Schlagwörter an Buchungen und Teilen
 pub mod vorschlaege; // R3 // Schritt 7: lange Arbeiten in Schritten, mit Fortschritt
 

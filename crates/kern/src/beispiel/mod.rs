@@ -46,6 +46,8 @@ mod einstellungen;
 mod kurse;
 mod notfall;
 mod schlagwoerter; // Schritt 8 · S
+// Schritt 8
+mod jahresabschluss;
 
 use Stufe::{Gebucht as G, Nachgewiesen as N, Vorgemerkt as V};
 
@@ -1008,6 +1010,7 @@ fn fuellen(h: &Haushalt) -> Ergebnis<()> {
     kurse::ergaenzen(h)?; // T4
     notfall::ergaenzen(h)?; // T5
     schlagwoerter::ergaenzen(h)?; // Schritt 8 · S
+    jahresabschluss::ergaenzen(h)?; // Schritt 8 · J
     aufgaben::ergaenzen(h)?;
     Ok(())
 }

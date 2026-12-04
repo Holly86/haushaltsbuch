@@ -18,6 +18,7 @@ mod plan;
 mod vertraege;
 // Schritt 3
 mod betrieb;
+mod jahresabschluss; // Schritt 8 · J
 mod nebenkosten;
 mod paperless;
 mod steuermappe;
@@ -49,18 +50,19 @@ pub fn alle(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>> {
         vertraege::eintraege(h, heute)?,
         besitz::eintraege(h, heute)?,
         ki::eintraege(h, heute)?,
-        steuermappe::eintraege(h, heute)?,   // S1
-        betrieb::eintraege(h, heute)?,       // S2
-        paperless::eintraege(h, heute)?,     // S4
-        nebenkosten::eintraege(h, heute)?,   // S5
-        einstellungen::eintraege(h, heute)?, // T1
-        kurse::eintraege(h, heute)?,         // T4
-        notfall::eintraege(h, heute)?,       // T5
-        ordner::eintraege(h, heute)?,        // U3
-        speicherort::eintraege(h, heute)?,   // R2
-        vorschlaege::eintraege(h, heute)?,   // R3
-        auswertung::eintraege(h, heute)?,    // Schritt 7 · A
-        nach_einlesen::eintraege(h, heute)?, // Schritt 8 · E
+        steuermappe::eintraege(h, heute)?,     // S1
+        betrieb::eintraege(h, heute)?,         // S2
+        paperless::eintraege(h, heute)?,       // S4
+        nebenkosten::eintraege(h, heute)?,     // S5
+        einstellungen::eintraege(h, heute)?,   // T1
+        kurse::eintraege(h, heute)?,           // T4
+        notfall::eintraege(h, heute)?,         // T5
+        ordner::eintraege(h, heute)?,          // U3
+        speicherort::eintraege(h, heute)?,     // R2
+        vorschlaege::eintraege(h, heute)?,     // R3
+        auswertung::eintraege(h, heute)?,      // Schritt 7 · A
+        nach_einlesen::eintraege(h, heute)?,   // Schritt 8 · E
+        jahresabschluss::eintraege(h, heute)?, // Schritt 8 · J
     ] {
         for (schluessel, wert) in teil {
             assert!(

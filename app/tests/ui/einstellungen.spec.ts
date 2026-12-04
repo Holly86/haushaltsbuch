@@ -101,14 +101,14 @@ test('Berechnung: Gruppen, Klartext und „geändert“; Einstellungen anderer B
   await expect(zeile(page, 'rechnen.gehaelter_prozent').locator('.es-zeile__text')).toHaveText('90 %');
   // Zugeklappte Gruppen zeigen „geändert“ schon in der Kopfzeile; ihre Zeilen erst nach dem Aufklappen.
   await expect(zeile(page, 'steuermappe.erinnern_ab_monat')).toHaveCount(0);
-  await expect(page.locator('[data-es-gruppe="steuern"]')).toContainText('1 von 10 geändert');
+  await expect(page.locator('[data-es-gruppe="steuern"]')).toContainText('1 von 11 geändert');
   for (const kennung of ['steuern', 'eingang']) await gruppeAuf(page, kennung);
   await expect(zeile(page, 'steuermappe.erinnern_ab_monat')).toContainText('geändert');
   await expect(zeile(page, 'steuermappe.erinnern_ab_monat').locator('.es-zeile__text')).toHaveText('Februar');
   await expect(zeile(page, 'aufgaben.auszug_fehlt_nach_tagen')).toContainText('geändert');
   await expect(zeile(page, 'aufgaben.auszug_fehlt_nach_tagen').locator('.es-zeile__text')).toHaveText('28 Tage');
   await expect(zeile(page, 'rechnen.mindestreserve_cent')).not.toContainText('geändert');
-  await expect(page.locator('[data-es-gruppe="steuern"]')).toContainText('1 von 10 geändert');
+  await expect(page.locator('[data-es-gruppe="steuern"]')).toContainText('1 von 11 geändert');
 
   // Einstellungen mit eigenem Ort stehen hier nicht, nur der Sprung dorthin.
   await expect(zeile(page, 'ki.modell')).toHaveCount(0);

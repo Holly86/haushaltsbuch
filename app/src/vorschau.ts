@@ -37,6 +37,7 @@ import { antworten as speicherortAntworten, ortAusAdresse } from './vorschau/spe
 import { antworten as vorschlaegeAntworten } from './vorschau/vorschlaege';
 import { antworten as auswertungAntworten } from './vorschau/auswertung';
 import { antworten as updateAntworten } from './vorschau/update';
+import { antworten as jahresabschlussAntworten } from './vorschau/jahresabschluss';
 import type {
   BasisBefehle,
   Befehle,
@@ -325,6 +326,7 @@ const antworten = {
   ...vorschlaegeAntworten,
   ...auswertungAntworten,
   ...updateAntworten,
+  ...jahresabschlussAntworten,
 } satisfies TeilAntworten<Befehle>;
 
 export async function vorschauAufrufen<K extends keyof Befehle>(

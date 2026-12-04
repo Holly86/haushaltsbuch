@@ -133,6 +133,7 @@ pub fn titel(kennung: &str) -> String {
         crate::energie::foto_ki::KI_AKTION => "Zählerstand lesen".into(),
         ERKLAEREN => "Rechenweg erklären".into(),
         SZENARIO => "Szenario vorschlagen".into(),
+        crate::jahresabschluss::ki::KI_AKTION => "Fehlende Bescheinigungen vorschlagen".into(), // Schritt 8 · J
         super::vorschlag::KI_AKTION => "Vorschlag aus Buchungen ergänzen".into(),
         super::vorschlag::EINORDNEN_AKTION => "Vorschläge aus Buchungen einordnen".into(),
         k => AKTIONEN

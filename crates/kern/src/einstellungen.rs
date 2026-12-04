@@ -799,6 +799,15 @@ pub const DEFINITIONEN: &[Definition] = &[
         geheim: false,
         art: Art::Prozent,
     },
+    // ── Schritt 8 · J: Steuer-Jahresabschluss ──
+    Definition {
+        schluessel: "steuermappe.abgabe_monate",
+        titel: "Abgabefrist der Steuererklärung",
+        hinweis: "Bis zum Ende des wievielten Monats nach Jahresende die Steuererklärung abgegeben sein soll. 7 = Ende Juli des Folgejahres (allgemeine Frist, wenn Sie die Erklärung selbst machen). Mit Steuerberatung gilt meist eine längere Frist, z. B. 14 = Ende Februar des übernächsten Jahres. Fällt das Ende auf ein Wochenende oder einen Feiertag, zeigt das Programm den nächsten Werktag. Bitte die für Sie gültige Frist selbst prüfen; das Programm gibt keine Steuerberatung.",
+        standard: "7",
+        geheim: false,
+        art: Art::Zahl("Monate nach Jahresende"),
+    },
 ];
 
 pub fn definition(schluessel: &str) -> Ergebnis<&'static Definition> {

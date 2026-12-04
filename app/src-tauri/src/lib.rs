@@ -329,6 +329,12 @@ pub fn starten() {
             befehle::vorschlaege::vorschlaege_anlegen_rueckgaengig,
             befehle::vorschlaege::vorschlag_zeigen,
             befehle::vorschlaege::vorschlaege_ki_einordnen,
+            // Schritt 8 · J Steuer-Jahresabschluss
+            befehle::jahresabschluss::jahresabschluss_ansicht,
+            befehle::jahresabschluss::jahresabschluss_haken,
+            befehle::jahresabschluss::jahresabschluss_bescheinigung_aufnehmen,
+            befehle::jahresabschluss::jahresabschluss_bescheinigung_entfernen,
+            befehle::jahresabschluss::jahresabschluss_ki_vorschlagen,
             // Schritt 8 · R Versionen und Updates
             update::update_ansicht,
             update::update_pruefen,
