@@ -144,7 +144,7 @@ test('Betriebe: Betrieb und Jahr wechseln, Journalzeile im Seitenpanel', async (
   await expect(panel).toHaveCount(0);
   await expect(zeile).toBeFocused();
   // Vorjahr: Die Kamera wird schon abgeschrieben, sonst zählt nichts.
-  await page.getByLabel('Jahr').selectOption('2025');
+  await page.locator('#kopf-kontext').getByLabel('Jahr').selectOption('2025');
   await bereich(page, 'journal');
   await expect(page.getByText('Noch keine Zeile in diesem Jahr.')).toBeVisible();
   await expect(page.locator('.kennzahl').nth(1)).toContainText('285,71 €');

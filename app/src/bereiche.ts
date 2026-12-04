@@ -67,7 +67,7 @@ export const MENUE: Menuegruppe[] = [
     kennung: 'steuern',
     titel: 'Steuern',
     symbol: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 15l6-6',
-    unterseiten: [u('Steuermappe', 'steuern'), u('Betriebe', 'steuern'), u('Übergabe an WISO', 'steuern')],
+    unterseiten: [u('Steuermappe', 'steuern'), u('Betriebe', 'steuern'), u('Übergabe an WISO', 'steuern'), u('Jahresabschluss', 'steuern')],
   },
   {
     kennung: 'system',

@@ -1,0 +1,222 @@
+/* Steuern › Jahresabschluss (Schritt 8 · J): Fortschritt und Frist oben, je Gruppe eine
+   aufklappbare Liste der Prüfpunkte mit Stand, Knöpfen und Sprung „→“. */
+
+.ja-seite {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.ja-kennzahlen {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.ja-kennzahlen .kennzahl__unter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.ja-balken {
+  display: block;
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--flaeche-feld);
+  box-shadow: inset 0 0 0 1px var(--rand);
+  overflow: hidden;
+}
+
+.ja-balken__fuellung {
+  display: block;
+  height: 100%;
+  background: var(--gut);
+}
+
+.ja-achtung {
+  color: var(--rot);
+  font-weight: 600;
+}
+
+.ja-frist-hinweis {
+  color: var(--text-leise);
+  font-size: 12px;
+}
+
+.ja-hinweis,
+.ja-keine-steuer {
+  margin: 0;
+}
+
+.ja-keine-steuer {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.ja-gruppen {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ja-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ja-punkt {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  align-items: start;
+  padding: 9px 16px;
+  border-top: 1px solid var(--rand-innen);
+}
+
+.ja-liste > .ja-punkt:first-child {
+  border-top: 0;
+}
+
+.ja-liste--dialog .ja-punkt {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 9px 0;
+}
+
+.ja-punkt__zeichen {
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+}
+
+.ja-punkt--erledigt .ja-punkt__zeichen {
+  color: var(--gut);
+}
+
+.ja-punkt--entfaellt .ja-punkt__zeichen,
+.ja-punkt--entfaellt .ja-punkt__titel {
+  color: var(--text-leise);
+}
+
+.ja-punkt__inhalt {
+  min-width: 0;
+}
+
+.ja-punkt__kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-height: 22px;
+}
+
+.ja-punkt__titel {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.ja-punkt__text,
+.ja-punkt__zahl {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--text-mittel);
+  overflow-wrap: anywhere;
+}
+
+.ja-zahlknopf {
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 650;
+  color: var(--text);
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.ja-zahlknopf:focus-visible {
+  outline: 2px solid var(--fokus, var(--info));
+  outline-offset: 2px;
+}
+
+.ja-punkt__knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  max-width: 320px;
+}
+
+.ja-ki {
+  flex: none;
+  padding: 0 5px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 17px;
+  color: var(--info);
+  box-shadow: inset 0 0 0 1px var(--info);
+}
+
+.ja-leer {
+  margin: 0;
+  padding: 12px 16px;
+  color: var(--text-leise);
+}
+
+.ja-schluss {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding: 14px 18px;
+}
+
+.ja-schluss p {
+  flex: 1 1 380px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-mittel);
+}
+
+.ja-dialog {
+  padding: 14px 18px;
+}
+
+.ja-formular {
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ja-ki-satz {
+  margin: 10px 0 0;
+}
+
+/* Schmales Fenster: Knöpfe unter den Text statt daneben. */
+@media (max-width: 1100px) {
+  .ja-punkt {
+    grid-template-columns: 20px minmax(0, 1fr);
+  }
+
+  .ja-punkt__knoepfe {
+    grid-column: 2;
+    justify-content: flex-start;
+    max-width: none;
+  }
+
+  .ja-liste--dialog .ja-punkt {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ja-liste--dialog .ja-punkt__knoepfe {
+    grid-column: 1;
+  }
+}
