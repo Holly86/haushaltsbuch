@@ -12,8 +12,17 @@
   padding-top: 0;
 }
 
+.up-dialog {
+  display: grid;
+  gap: 12px;
+}
+
+.up-dialog .hinweis {
+  margin: 0;
+}
+
 .up-satz {
-  margin: 0 0 12px;
+  margin: 0;
   font-size: 13px;
   line-height: 1.55;
 }

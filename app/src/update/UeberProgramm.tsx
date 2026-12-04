@@ -12,7 +12,7 @@ export function UeberProgramm() {
       titel="Über das Haushaltsbuch"
       merken="hilfe.ueber"
       kurz={daten?.version}
-      merkmale={{ 'aria-label': 'Über das Haushaltsbuch', 'data-hilfe-thema': 'ueber' }}
+      merkmale={{ 'aria-label': 'Über das Haushaltsbuch', 'data-hilfe-ueber': '' }}
     >
       <div className="karte__inhalt up-ueber">
         <p>
@@ -24,9 +24,9 @@ export function UeberProgramm() {
           Neuigkeiten: github.com/Holly86/haushaltsbuch
         </p>
         <p>
-          Ihre Daten liegen nur in Ihrer verschlüsselten Haushaltsdatei. Das Programm hat kein Benutzerkonto und
-          sendet keine Nutzungsdaten. Nach außen spricht es nur mit Diensten, die Sie selbst einschalten (KI,
-          Paperless), und – abschaltbar – mit GitHub, um nach Updates zu suchen.
+          Ihre Daten liegen nur in Ihrer verschlüsselten Haushaltsdatei. Das Programm hat kein Benutzerkonto und sendet
+          keine Nutzungsdaten. Nach außen spricht es nur mit Diensten, die Sie selbst einschalten (KI, Paperless), und –
+          abschaltbar – mit GitHub, um nach Updates zu suchen.
         </p>
         <div className="knopfreihe" style={{ marginTop: 6 }}>
           <button

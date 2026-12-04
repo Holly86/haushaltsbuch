@@ -96,7 +96,13 @@ export function Updates() {
           <div className="karte__inhalt">
             <div
               className={`hinweis ${
-                neu ? 'hinweis--info' : daten.stand === 'aktuell' ? 'hinweis--gut' : daten.stand === 'fehler' ? 'hinweis--fehler' : 'hinweis--info'
+                neu
+                  ? 'hinweis--info'
+                  : daten.stand === 'aktuell'
+                    ? 'hinweis--gut'
+                    : daten.stand === 'fehler'
+                      ? 'hinweis--fehler'
+                      : 'hinweis--info'
               }`}
               role={daten.stand === 'fehler' ? 'alert' : 'status'}
               data-update-text
@@ -118,7 +124,13 @@ export function Updates() {
           <>
             <Neuigkeiten ansicht={daten} />
             <div className="karte__inhalt up-knoepfe">
-              <button type="button" className="knopf" disabled={daten.laeuft} onClick={() => setFragen(true)} data-update-jetzt>
+              <button
+                type="button"
+                className="knopf"
+                disabled={daten.laeuft}
+                onClick={() => setFragen(true)}
+                data-update-jetzt
+              >
                 Jetzt aktualisieren …
               </button>
               <Hilfe titel="Was beim Aktualisieren passiert">{daten.hinweis}</Hilfe>
@@ -215,23 +227,31 @@ function AktualisierenDialog({
           <button type="button" className="knopf" disabled={laeuft} onClick={onSchliessen}>
             Abbrechen
           </button>
-          <button type="button" className="knopf knopf--haupt" disabled={laeuft} aria-busy={laeuft} onClick={aktualisieren}>
+          <button
+            type="button"
+            className="knopf knopf--haupt"
+            disabled={laeuft}
+            aria-busy={laeuft}
+            onClick={aktualisieren}
+          >
             {laeuft ? 'Wird aktualisiert …' : 'Sichern und aktualisieren'}
           </button>
         </>
       }
     >
-      <p className="up-satz">{ansicht.hinweis}</p>
-      {fortschritt && (
-        <div className="hinweis hinweis--info" role="status" data-update-fortschritt>
-          {fortschritt}
-        </div>
-      )}
-      {fehler && (
-        <div className="hinweis hinweis--fehler" role="alert" data-update-fehler>
-          {fehler}
-        </div>
-      )}
+      <div className="karte__inhalt up-dialog">
+        <p className="up-satz">{ansicht.hinweis}</p>
+        {fortschritt && (
+          <div className="hinweis hinweis--info" role="status" data-update-fortschritt>
+            {fortschritt}
+          </div>
+        )}
+        {fehler && (
+          <div className="hinweis hinweis--fehler" role="alert" data-update-fehler>
+            {fehler}
+          </div>
+        )}
+      </div>
     </Dialog>
   );
 }
