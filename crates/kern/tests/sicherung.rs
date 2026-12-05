@@ -113,7 +113,7 @@ fn leerer_haushalt_behauptet_keinen_nachweis() {
     assert_eq!(start.kennzahlen[0].betrag.text, "0,00 €");
 }
 
-/// Review 4: Die Sicherung vor einem Update liest die Datei über eine eigene Verbindung. Der offene
+/// Die Sicherung vor einem Update liest die Datei über eine eigene Verbindung. Der offene
 /// Haushalt bleibt dabei frei (auch Schreiben geht), der Fortschritt kommt als Sätze.
 #[test]
 fn sicherung_ohne_sperre_mit_fortschritt() {

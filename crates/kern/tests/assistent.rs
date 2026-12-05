@@ -514,7 +514,7 @@ fn leere_und_zu_lange_fragen() {
     assert!(s.signalwoerter.iter().any(|w| w == "wann"));
 }
 
-// ── Review 4: Nebenläufigkeit, Prüfung, Vorbelegung, Sprache ────────────────
+// ── Nebenläufigkeit, Prüfung, Vorbelegung, Sprache ────────────────
 
 /// Fragt mit der Attrappe über den Vorabruf, mit einer Marke wie im Programm (`assistent_fragen`).
 fn mit_marke(

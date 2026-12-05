@@ -225,7 +225,7 @@ test("Jahresabschluss: Rücklage mit Rechenweg, dieselbe Zahl wie auf der Seite 
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
 
-  // Review 4: Der Sprung landet beim Abschnitt „Rücklage“ – offen und im Bild – und die Zahl ist dort.
+  // Der Sprung landet beim Abschnitt „Rücklage“ – offen und im Bild – und die Zahl ist dort.
   await zeile.getByRole("button", { name: "Zur Steuerrücklage →" }).click();
   await expect(page).toHaveURL(/reiter=betriebe.*abschnitt=ruecklage/);
   const ziel = page.locator('[data-abschnitt-kennung="ruecklage"]');

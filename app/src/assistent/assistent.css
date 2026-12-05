@@ -100,7 +100,7 @@
   background: var(--flaeche-gewaehlt);
 }
 
-/* Review 4: mit ↑ ↓ gewählt (Option der Liste) – wie ein gewählter Treffer */
+/* mit ↑ ↓ gewählt (Option der Liste) – wie ein gewählter Treffer */
 .as-beispiel[aria-selected='true'] {
   background: var(--flaeche-gewaehlt);
   border-left-color: var(--rot);

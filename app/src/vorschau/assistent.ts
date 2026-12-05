@@ -52,7 +52,7 @@ let laufend: { kennung: number; anzeige: KiArbeitAnzeige; abbrechen: () => void;
 
 /**
  * Spielt „Das Modell antwortet seit … s“ ab, wie die Statusanzeige im Programm. `false` = abgebrochen.
- * Wie im Programm bricht eine neue Frage die laufende ab (Review 4).
+ * Wie im Programm bricht eine neue Frage die laufende ab.
  */
 function warten(staende: KiArbeitAnzeige[], kennung: number): Promise<boolean> {
   laufend?.ersetzen();

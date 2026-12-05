@@ -710,7 +710,7 @@ fn ki_darf_einen_neuen_posten_vorschlagen_betrag_nur_aus_der_frage() {
     );
 }
 
-// ── Review 4: ein Satz je Konto, Sparen ohne KI, Vorschlag am tiefsten Stand, erste Tabellenzeile ──
+// ── ein Satz je Konto, Sparen ohne KI, Vorschlag am tiefsten Stand, erste Tabellenzeile ──
 
 /// Die Sätze, die ein Konto nennen (ohne die Zeile zu allen Haushaltskonten).
 fn saetze_zu<'a>(e: &'a szenario::SzenarioErgebnis, konto: &str) -> Vec<&'a String> {

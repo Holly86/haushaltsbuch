@@ -760,12 +760,12 @@
   padding-bottom: 0;
 }
 
-/* Review 4: tiefster Stand in der Engpass-Karte */
+/* tiefster Stand in der Engpass-Karte */
 .vorschau-engpass__tief {
   font-weight: 600;
 }
 
-/* Review 4: Beschriftungen im Prognose-Diagramm mit Hintergrundfläche – lesbar über Linie und Band */
+/* Beschriftungen im Prognose-Diagramm mit Hintergrundfläche – lesbar über Linie und Band */
 .prognose-diagramm .diagramm__marke {
   paint-order: stroke;
   stroke: var(--flaeche-karte);
@@ -773,14 +773,14 @@
   stroke-linejoin: round;
 }
 
-/* Review 4: Kennzahlen im Kopf von „Jahres- und Quartalszahlungen“ – neben dem Abschnittsknopf */
+/* Kennzahlen im Kopf von „Jahres- und Quartalszahlungen“ – neben dem Abschnittsknopf */
 .jahreszahlungen-kopf {
   align-self: center;
   font-size: 13px;
   text-align: right;
 }
 
-/* ---------- Review 4 · schmales Fenster: Spalten zusammenlegen statt abschneiden ----------
+/* ---------- Spalten zusammenlegen statt abschneiden ----------
    Rücklagen und Jahreszahlungen: Konto und Fälligkeit wandern unter Name bzw. Betrag.
    Monatsblatt: das Konto wandert unter den Namen. Gemessen wird die Breite der Karte selbst
    (Container), damit es auch mit offener Seitenleiste in mittleren Fenstern greift. */

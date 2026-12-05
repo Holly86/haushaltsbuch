@@ -276,7 +276,7 @@ fn vorher_feststellen(programm: &Programm) -> Vorher {
 /// Sonst (Beispielhaushalt offen, Haushalt gesperrt): eine Kopie der verschlüsselten Datei.
 /// Ergebnis: Satz für die Meldung, oder `None`, wenn es keine Haushaltsdatei gibt.
 ///
-/// Review 4: Gesichert wird in einem eigenen Faden über eine eigene, nur lesende Verbindung zur
+/// Gesichert wird in einem eigenen Faden über eine eigene, nur lesende Verbindung zur
 /// Datei (`sicherung::erstellen_ohne_sperre`). Fenster und andere Befehle bleiben frei, auch bei
 /// einer großen Datei mit vielen Belegen; der Fortschritt kommt über `melden`.
 async fn vorher_sichern(app: &AppHandle, programm: &Programm) -> Result<Option<String>, Fehler> {

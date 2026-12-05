@@ -443,12 +443,12 @@ pub struct Lauf {
     /// Davon von der KI zugeordnet (automatisch oder als Vorschlag) – so viele zeigt die
     /// Buchungsliste „von der KI“.
     pub ki_zuordnungen: usize,
-    /// Review 4: Kategorien, die die KI in diesem Lauf automatisch vergeben bzw. nur vorgeschlagen
+    /// Kategorien, die die KI in diesem Lauf automatisch vergeben bzw. nur vorgeschlagen
     /// hat – dieselbe Zählung wie im Ergebnissatz unter System › KI und Automatik.
     pub ki_automatisch: usize,
     pub ki_vorschlaege: usize,
     pub abgebrochen: bool,
-    /// Review 4: Der Lauf hörte mit einem Fehler auf (Satz); die übrigen Buchungen bleiben vorgemerkt.
+    /// Der Lauf hörte mit einem Fehler auf (Satz); die übrigen Buchungen bleiben vorgemerkt.
     pub fehler: Option<String>,
 }
 

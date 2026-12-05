@@ -91,7 +91,7 @@ test('Auszug einlesen: Ergebnis als Meldung mit Sprung zu den Zuordnungen der KI
   await expect(abschnitt.locator('[data-nach-einlesen-letzter]')).toContainText(
     'Zuletzt am 30.11.2026: Nach dem Einlesen (9 neue Buchungen): Die KI hat 6 Buchungen angesehen: 4 automatisch zugeordnet, 1 als Vorschlag, 1 mit Rückfrage.',
   );
-  // Review 4: Meldung und KI-Seite zählen gleich (4 zugeordnet, 1 Vorschlag) – der Vorschlag gilt nicht als zugeordnet.
+  // Meldung und KI-Seite zählen gleich (4 zugeordnet, 1 Vorschlag) – der Vorschlag gilt nicht als zugeordnet.
   await expect(abschnitt.getByRole('button', { name: /^5 Zuordnungen der KI ansehen/ })).toBeVisible();
 });
 

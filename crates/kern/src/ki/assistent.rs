@@ -142,7 +142,7 @@ pub struct AssistentAntwort {
     pub verworfen: Vec<String>,
     /// Text des Hauptknopfs („Vertrag anlegen …“); fehlt, wenn die Antwort für sich steht.
     pub knopf: Option<String>,
-    /// Review 4: `false`, wenn der Knopf nichts sofort bewirkt (Regel, deren Buchungen die Kategorie
+    /// `false`, wenn der Knopf nichts sofort bewirkt (Regel, deren Buchungen die Kategorie
     /// schon haben) – dann ist er umrandet statt rot.
     pub knopf_haupt: bool,
     pub aktion: Aktion,

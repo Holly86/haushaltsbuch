@@ -707,7 +707,7 @@ test('Planen läuft bei 900 px nicht seitlich über, auch mit Panel', async ({ p
   await ohneUeberlauf(page, 'ziele');
 });
 
-// ═══════════════════════ Review 4 · Plan, Prognose ═══════════════════════
+// ═══════════════════════ Plan, Prognose ═══════════════════════
 
 /** Tabellen, die in ihrem Kasten seitlich abgeschnitten sind (scrollWidth > clientWidth). */
 async function abgeschnitteneTabellen(page: Page): Promise<string[]> {
@@ -718,7 +718,7 @@ async function abgeschnitteneTabellen(page: Page): Promise<string[]> {
   );
 }
 
-test('Review 4: Rücklagen und Monatsblatt bei 900 px ohne abgeschnittene Spalten und Knöpfe', async ({ page }) => {
+test('Rücklagen und Monatsblatt bei 900 px ohne abgeschnittene Spalten und Knöpfe', async ({ page }) => {
   for (const modus of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: modus });
     await page.setViewportSize({ width: 900, height: 800 });
@@ -748,7 +748,7 @@ test('Review 4: Rücklagen und Monatsblatt bei 900 px ohne abgeschnittene Spalte
   }
 });
 
-test('Review 4: breit bleiben Konto und Fälligkeit eigene Spalten', async ({ page }) => {
+test('breit bleiben Konto und Fälligkeit eigene Spalten', async ({ page }) => {
   await oeffneRuecklagen(page);
   await expect(page.getByRole('region', { name: 'Rücklagen' }).getByRole('columnheader', { name: 'Konto' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Rücklagen' }).getByRole('columnheader', { name: 'Fällig' })).toBeVisible();
@@ -758,7 +758,7 @@ test('Review 4: breit bleiben Konto und Fälligkeit eigene Spalten', async ({ pa
   await expect(page.locator('.blatt__konto-schmal').first()).toBeHidden();
 });
 
-test('Review 4: Engpass-Karte nennt den tiefsten Stand, der Vorschlag sagt im Rechenweg, woran er bemessen ist', async ({
+test('Engpass-Karte nennt den tiefsten Stand, der Vorschlag sagt im Rechenweg, woran er bemessen ist', async ({
   page,
 }) => {
   await oeffneVorschau(page);
@@ -782,7 +782,7 @@ test('Review 4: Engpass-Karte nennt den tiefsten Stand, der Vorschlag sagt im Re
   );
 });
 
-test('Review 4: späterer Engpass (Vorschau-Szenario „spaet“) in Karte und Diagramm', async ({ page }) => {
+test('späterer Engpass (Vorschau-Szenario „spaet“) in Karte und Diagramm', async ({ page }) => {
   await oeffneSeite(page, 'geld&reiter=vorschau&szenario=spaet');
   const spaeter = page.locator('[data-engpass-spaeter]');
   await expect(spaeter).toContainText('Später');
@@ -797,7 +797,7 @@ test('Review 4: späterer Engpass (Vorschau-Szenario „spaet“) in Karte und D
   await expect(page).toHaveScreenshot('vorschau-spaeter-engpass.png', { fullPage: true });
 });
 
-test('Review 4: Was wäre wenn – je Konto ein Satz, zeitlich geordnet; Sparen ohne KI wie mit KI', async ({ page }) => {
+test('Was wäre wenn – je Konto ein Satz, zeitlich geordnet; Sparen ohne KI wie mit KI', async ({ page }) => {
   await oeffneWasWaere(page);
   const zeile = page.locator('.szenario-zeile');
   const saetze = zeile.locator('span').filter({ hasText: /^Gemeinschaftskonto:/ });

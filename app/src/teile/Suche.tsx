@@ -9,7 +9,7 @@
 // die Frage an den Assistenten (`assistent/`): mit KI oder nach Stichworten, ohne Sperre. Die
 // Antwort erscheint hier im Dialog – nichts wird ohne einen weiteren Klick geändert.
 //
-// Review 4: Bei leerer Eingabe sind „Zuletzt gefragt“ und die Beispiele Optionen derselben Liste:
+// Bei leerer Eingabe sind „Zuletzt gefragt“ und die Beispiele Optionen derselben Liste:
 // ↓ wählt das erste, Enter fragt. Anfangs ist keines gewählt (Enter auf leerem Feld tut nichts).
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { aufrufen, fehlertext } from '../api';

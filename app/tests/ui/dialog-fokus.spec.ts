@@ -41,12 +41,13 @@ test('Auswertungen: nach dem Wertdialog steht der Fokus wieder auf dem Wert', as
   await expect(page.locator('[data-haupt-diagramm] [role="button"]').nth(1)).toBeFocused();
 });
 
-test('ohne Auslöser (Strg K): Fokus auf dem Seitentitel', async ({ page }) => {
+test('Strg K ohne Auslöser: Fokus danach auf „Suchen oder fragen“ in der Kopfleiste', async ({ page }) => {
   await oeffneSeite(page, 'start');
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await page.keyboard.press('Control+k');
   await expect(page.getByRole('combobox', { name: 'Suchbegriff' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.locator('dialog[open]')).toHaveCount(0);
-  await expect(page.locator('main .kopf h1')).toBeFocused();
+  // Strg K gilt als Weg über den Knopf in der Kopfleiste; dorthin kehrt der Fokus zurück.
+  await expect(page.locator('.kopfleiste').getByRole('button', { name: /Suchen oder fragen/ })).toBeFocused();
 });

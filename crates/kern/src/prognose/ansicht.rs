@@ -455,7 +455,7 @@ fn prognose_bereich(
                 }
                 zeilen
             };
-            // Die Zeile von heute heißt so (Review 4): Ihr Wert enthält schon die Termine von heute,
+            // Die Zeile von heute heißt so: Ihr Wert enthält schon die Termine von heute,
             // der Stand „Heute“ oben auf der Seite nur das Gebuchte.
             let zeilen = zeilen
                 .into_iter()

@@ -24,7 +24,7 @@ const MUSTER_NAME: Record<string, string> = {
 };
 
 /**
- * Regel anlegen, ändern oder löschen. Review 4: Fußleiste wie die übrigen Formulare – „Abbrechen“ und
+ * Regel anlegen, ändern oder löschen. Fußleiste wie die übrigen Formulare – „Abbrechen“ und
  * „Speichern“ als einziger roter Knopf rechts, „Löschen“ links.
  */
 export function RegelPanel({ regel, ansicht, onSchliessen, onGeaendert, vorlage, kopf }: Eigenschaften) {

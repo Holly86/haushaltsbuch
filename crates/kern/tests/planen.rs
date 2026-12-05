@@ -547,7 +547,7 @@ fn fall_15_eingang_30_tage_spaeter_engster_tag_neu() {
         "{:?}",
         ergebnis.saetze
     );
-    // Ein Satz je Konto (Review 4): Beginn und Tiefe stehen zusammen.
+    // Ein Satz je Konto: Beginn und Tiefe stehen zusammen.
     assert_eq!(
         ergebnis
             .saetze

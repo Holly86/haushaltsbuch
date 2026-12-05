@@ -116,7 +116,7 @@ test('mit KI: unordentliche Antwort wird ein vorausgefülltes Vertragsformular; 
   await expect(formular.getByLabel('Betrag je Zahlung in €')).toHaveValue('19,99');
   await expect(formular.getByLabel('Anbieter')).toHaveValue('');
   await expect(formular).toContainText('Vom Assistenten vorausgefüllt – bitte prüfen.');
-  // Review 4: Die Frage nennt keinen Tag – die erste Fälligkeit bleibt leer und ist Pflicht (nicht „heute“).
+  // Die Frage nennt keinen Tag – die erste Fälligkeit bleibt leer und ist Pflicht (nicht „heute“).
   const erste = formular.locator('[data-vertrag-feld="erste_faelligkeit"]');
   await expect(erste).toHaveValue('');
   await expect(erste).toHaveAttribute('required', '');
@@ -138,7 +138,7 @@ test('Regel, Sparziel, Planposten und Kauf öffnen die vorhandenen Formulare vor
         await expect(d.getByRole('textbox', { name: 'Gegenpartei' })).toHaveValue('Wochenmarkt');
         await expect(d).toContainText('Alle 5 passenden Buchungen haben die Kategorie schon; die Regel wirkt nur für künftige.');
         await expect(d).toContainText('Vom Assistenten vorausgefüllt – bitte prüfen.');
-        // Review 4: Fußleiste wie die übrigen Formulare – „Abbrechen“ und ein roter „Speichern“.
+        // Fußleiste wie die übrigen Formulare – „Abbrechen“ und ein roter „Speichern“.
         await expect(d.locator('.knopf--haupt')).toHaveCount(1);
         await expect(d.locator('.knopf--haupt')).toHaveText('Speichern');
         await expect(d.getByRole('button', { name: 'Abbrechen' })).toBeVisible();
@@ -149,7 +149,7 @@ test('Regel, Sparziel, Planposten und Kauf öffnen die vorhandenen Formulare vor
       'Sparziel anlegen …',
       async (p) => {
         const d = p.getByRole('dialog', { name: 'Neue Rücklage' });
-        // Review 4: Auch das Sparziel sagt, dass es vorausgefüllt ist.
+        // Auch das Sparziel sagt, dass es vorausgefüllt ist.
         await expect(d).toHaveAttribute('data-assistent-formular', 'ziel');
         await expect(d).toContainText('Vom Assistenten vorausgefüllt – bitte prüfen.');
         await expect(d.getByLabel('Ziel in € (leer = ohne Ziel)')).toHaveValue('1.500,00');
@@ -172,7 +172,7 @@ test('Regel, Sparziel, Planposten und Kauf öffnen die vorhandenen Formulare vor
         const d = p.locator('[data-assistent-formular="kauf"]');
         await expect(d.getByRole('textbox', { name: 'Gegenstand', exact: true })).toHaveValue('Fernseher');
         await expect(d.getByLabel('Herstellergarantie')).toHaveValue('24');
-        // Review 4: Ohne genannten Tag bleibt das Kaufdatum leer (der Kern verlangt es beim Speichern), nicht „heute“.
+        // Ohne genannten Tag bleibt das Kaufdatum leer (der Kern verlangt es beim Speichern), nicht „heute“.
         await expect(d.getByLabel('Kaufdatum')).toHaveValue('');
       },
     ],

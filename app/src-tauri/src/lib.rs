@@ -36,7 +36,7 @@ pub fn starten() {
             app.manage(programm);
             app.manage(arbeit::Arbeiten::default());
             app.manage(update::UpdateStand::default());
-            app.manage(befehle::assistent::AssistentFragen::default()); // Review 4
+            app.manage(befehle::assistent::AssistentFragen::default()); // Assistent: laufende Frage je Kennung
             lebenszeichen_starten(app.handle().clone());
             // ── S4 Paperless-ngx: regelmäßig nachsehen ──
             paperless_starten(app.handle().clone());

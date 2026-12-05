@@ -204,7 +204,7 @@ function Programm({ zustand, onSperren, onZustandNeu }: ProgrammEigenschaften) {
   };
 
   const [sucheOffen, setSucheOffen] = useState(false);
-  // Review 4: Steht der Fokus auf nichts Bedienbarem (Strg K von der Seite aus, „Ansehen →“ einer
+  // Steht der Fokus auf nichts Bedienbarem (Strg K von der Seite aus, „Ansehen →“ einer
   // Meldung), gilt der Knopf „Suchen oder fragen“ als Auslöser – nach Esc steht der Fokus wieder dort.
   const sucheZeigen = useCallback(() => {
     const jetzt = document.activeElement;

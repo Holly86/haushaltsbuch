@@ -11,7 +11,7 @@ export interface SprungZiel {
   reiter: string | null;
   id: number | null;
   /**
-   * Review 4: Abschnitt der Zielseite (`Abschnitt` mit `sprungKennung`), der aufgeklappt und ins Bild
+   * Abschnitt der Zielseite (`Abschnitt` mit `sprungKennung`), der aufgeklappt und ins Bild
    * gerückt wird – dort, wo man den Punkt erledigt. Ohne Angabe wie bisher.
    */
   abschnitt?: string | null;

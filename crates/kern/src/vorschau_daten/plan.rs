@@ -96,7 +96,7 @@ pub(super) fn eintraege(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>
         "szenario_planki".into(),
         json!({ "szenario_fragen": fragen_mit_ki(heute)? }),
     );
-    // Review 4: `&szenario=spaet` – ein Engpass nach den 90 Tagen, damit Prognose „Später“ und die
+    // `&szenario=spaet` – ein Engpass nach den 90 Tagen, damit Prognose „Später“ und die
     // Engpass-Karte in Vorschau und Bildvergleich zu sehen sind.
     alle.insert("szenario_spaet".into(), spaeter_engpass(heute)?);
     Ok(alle)

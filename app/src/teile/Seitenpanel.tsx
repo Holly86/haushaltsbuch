@@ -9,7 +9,7 @@ interface Eigenschaften {
   untertitel?: string;
   breite?: DialogBreite;
   fuss?: ReactNode;
-  /** Zusätzliche Merkmale (Review 4, rein ergänzend), z. B. `{ 'data-assistent-formular': 'ziel' }`. */
+  /** Zusätzliche Merkmale, z. B. `{ 'data-assistent-formular': 'ziel' }`. */
   merkmale?: Record<string, string>;
   children: ReactNode;
 }

@@ -15,7 +15,7 @@ interface Eigenschaften {
   topfId: number | null;
   /** Schritt 8 · P/A: vorbelegtes Formular für eine neue Rücklage (Jahreszahlung, Sparziel vom Assistenten). */
   vorlage?: TopfEingabe | null;
-  /** Review 4 (rein ergänzend): Satz über dem Formular, z. B. „Vom Assistenten vorausgefüllt – bitte prüfen“. */
+  /** Rein ergänzend: Satz über dem Formular, z. B. „Vom Assistenten vorausgefüllt – bitte prüfen“. */
   kopf?: ReactNode;
   untertitel?: string;
   merkmale?: Record<string, string>;

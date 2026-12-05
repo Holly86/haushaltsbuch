@@ -134,7 +134,7 @@ export function Ruecklagen() {
                     </button>
                     <span className="topf-art">
                       {topf.art}
-                      {/* Schmal (Review 4): Konto und Fälligkeit stehen hier statt in eigenen Spalten. */}
+                      {/* Schmal: Konto und Fälligkeit stehen hier statt in eigenen Spalten. */}
                       <span className="plan-nur-schmal"> · {topf.konto}</span>
                     </span>
                   </th>
@@ -190,7 +190,7 @@ export function Ruecklagen() {
           }
           aktionen={
             <>
-              {/* Die Kennzahlen stehen neben dem Knopf des Abschnitts, nicht darin: kein Knopf im Knopf (Review 4). */}
+              {/* Die Kennzahlen stehen neben dem Knopf des Abschnitts, nicht darin: kein Knopf im Knopf. */}
               {jz.monatlich && (
                 <span className="leise jahreszahlungen-kopf">
                   monatlich zurücklegen{' '}

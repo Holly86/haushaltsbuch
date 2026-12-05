@@ -91,7 +91,7 @@ pub fn erstellen_zum(
     Ok(ziel)
 }
 
-/// Review 4: Sicherung, ohne den offenen Haushalt dafür festzuhalten. Sie liest die Datei über eine
+/// Sicherung, ohne den offenen Haushalt dafür festzuhalten. Sie liest die Datei über eine
 /// eigene, nur lesende Verbindung; das Programm bleibt währenddessen benutzbar (große Dateien mit
 /// vielen Belegen brauchen eine Weile). `melden` bekommt fertige Sätze zum Fortschritt.
 /// „Letzte Sicherung“ vermerkt danach [`letzte_vermerken`] über den offenen Haushalt.

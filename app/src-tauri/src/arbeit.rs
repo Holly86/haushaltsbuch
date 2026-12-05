@@ -38,7 +38,7 @@ pub struct ArbeitsMeldung {
 pub struct Abschluss {
     pub ende: Ende,
     pub sprung: Option<nach_einlesen::Sprung>,
-    /// Review 4: Danach prüfen, ob ein Lauf nach dem Einlesen wartet? Nicht nach einem Lauf, der
+    /// Danach prüfen, ob ein Lauf nach dem Einlesen wartet? Nicht nach einem Lauf, der
     /// selbst mit einem Fehler aufhörte – sonst startete er sofort wieder (und scheiterte erneut).
     /// Seine Buchungen bleiben vorgemerkt; das nächste Einlesen oder die nächste Arbeit nimmt sie.
     pub erneut_pruefen: bool,
@@ -313,7 +313,7 @@ pub struct Einzelmelder {
     melder: Melder,
     /// `None` = noch nicht gemeldet, `Some(true)` = Anzeige gehört uns, `Some(false)` = still
     /// (eine andere Arbeit hatte die Anzeige). Still heißt nicht für immer: Ist die Anzeige beim
-    /// nächsten Stand frei, übernimmt der Befehl sie (Review 4 – z. B. wenn eine neue Frage an den
+    /// nächsten Stand frei, übernimmt der Befehl sie (z. B. wenn eine neue Frage an den
     /// Assistenten die alte ersetzt und die alte noch kurz die Anzeige hielt).
     angemeldet: std::cell::Cell<Option<bool>>,
 }
@@ -428,7 +428,7 @@ where
     .map_err(|_| Fehler::Ungueltig("Der Befehl wurde unerwartet beendet.".into()))?
 }
 
-/// Review 4: Wie [`mit_ki`], aber auch abbrechbar über eine [`Marke`] (Assistent: Eine neue Frage
+/// Wie [`mit_ki`], aber auch abbrechbar über eine [`Marke`] (Assistent: Eine neue Frage
 /// bricht die laufende ab; „Abbrechen“ im Dialog trifft genau diese Frage – auch dann, wenn eine
 /// andere Arbeit die Statusanzeige hat).
 pub async fn mit_ki_marke<T, F>(

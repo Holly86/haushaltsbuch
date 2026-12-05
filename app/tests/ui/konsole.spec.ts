@@ -1,4 +1,4 @@
-// Review 4 · Konsolenfehler von React auf allen Seiten. React meldet ungültiges HTML (z. B. ein Knopf im
+// Konsolenfehler von React auf allen Seiten. React meldet ungültiges HTML (z. B. ein Knopf im
 // Knopf: „<button> cannot be a descendant of <button>“), doppelte Schlüssel und Ähnliches nur in der
 // Konsole – im Bild sieht man es nicht, Tastatur und Bildschirmleser leiden trotzdem. Geprüft wird jede
 // Unterseite der Seitenleiste mit allen Abschnitten offen.

@@ -463,7 +463,7 @@ pub fn vergleichen(
         if gebunden_mehr > Cent::NULL {
             gebunden_neu = true;
         }
-        // Je Konto ein Satz (Review 4): Beginn eines Engpasses, tiefster Stand, ein späterer Engpass
+        // Je Konto ein Satz: Beginn eines Engpasses, tiefster Stand, ein späterer Engpass
         // und der Stand in 12 Monaten – in dieser zeitlichen Reihenfolge.
         let mut teile: Vec<String> = Vec::new();
         let tief_teil = |teile: &mut Vec<String>| {
@@ -617,7 +617,7 @@ pub fn vergleichen(
     } else if geloest {
         ("Engpass gelöst", "gut")
     } else if gebunden_neu && !sonst_geaendert {
-        // Nur zurückgelegt: Der Stand bleibt, aber das Geld ist gebunden (Review 4).
+        // Nur zurückgelegt: Der Stand bleibt, aber das Geld ist gebunden.
         ("Geld wird zurückgelegt", "gut")
     } else if !etwas_geaendert {
         ("keine Änderung in 12 Monaten", "neutral")

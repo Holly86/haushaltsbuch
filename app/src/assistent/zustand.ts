@@ -3,7 +3,7 @@
 // mit einem lokalen Modell lange brauchen, und niemand soll so lange warten müssen. Kommt die
 // Antwort bei geschlossenem Dialog, sagt eine Meldung Bescheid („Ansehen →“ öffnet ihn wieder).
 // Hier wird nichts gerechnet und nichts entschieden: Aktion, Texte und Zahlen kommen vom Kern.
-// Review 4: Jede Frage hat eine Kennung. Eine neue Frage bricht die laufende im Kern ab (sie kostet
+// Jede Frage hat eine Kennung. Eine neue Frage bricht die laufende im Kern ab (sie kostet
 // nichts mehr); „Abbrechen“ schickt die Kennung der gezeigten Frage und trifft nur sie.
 import { useSyncExternalStore } from 'react';
 import { aufrufen, fehlertext } from '../api';

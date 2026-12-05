@@ -22,7 +22,7 @@ const QUELLE: Record<string, string> = { ki: 'KI', stichworte: 'Stichworte', vor
 
 /**
  * Während der Assistent arbeitet: Frage, Schritt, Wartezeit, „Abbrechen“. Texte aus dem Kern.
- * „Abbrechen“ steht immer da und trifft genau diese Frage (Review 4) – auch wenn gerade eine andere
+ * „Abbrechen“ steht immer da und trifft genau diese Frage – auch wenn gerade eine andere
  * Arbeit der KI (z. B. „Nach dem Einlesen“) die Statusanzeige unten rechts hat.
  */
 export function Arbeitet({ frage, abbrechenGewaehlt }: { frage: string; abbrechenGewaehlt: boolean }) {

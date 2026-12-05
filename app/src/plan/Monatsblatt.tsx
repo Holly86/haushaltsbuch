@@ -174,7 +174,7 @@ export function Monatsblatt() {
               {zeile.hinweis}
             </span>
           )}
-          {/* Schmal (Review 4): das Konto unter dem Namen statt in einer eigenen Spalte. */}
+          {/* Schmal: das Konto unter dem Namen statt in einer eigenen Spalte. */}
           <span className="blatt__konto-schmal">{zeile.konto}</span>
         </td>
         <td className="blatt__leise blatt__konto">{zeile.konto}</td>

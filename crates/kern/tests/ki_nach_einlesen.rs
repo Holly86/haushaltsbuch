@@ -591,7 +591,7 @@ fn ki_ausgeschaltet_nach_dem_vormerken_vergisst_die_vormerkung() {
     );
 }
 
-// ── Review 4: Fehler mitten im Lauf, eine Zählung für Meldung und KI-Seite ──
+// ── Fehler mitten im Lauf, eine Zählung für Meldung und KI-Seite ──
 
 /// Zugriff, der beim `n`-ten Schritt (ab 1) scheitert – wie ein Haushalt, der inzwischen gesperrt
 /// wurde, oder ein Fehler beim Schreiben. `immer`: danach scheitert jeder weitere Schritt.

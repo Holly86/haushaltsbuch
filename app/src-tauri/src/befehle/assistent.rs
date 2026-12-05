@@ -3,7 +3,7 @@
 //!
 //! Hier wird nichts entschieden und nichts geändert: Die Aktion, alle Texte und Zahlen kommen aus
 //! `kern::ki::assistent`. Auf die KI wird ohne Sperre gewartet (`arbeit::mit_ki_marke`); andere
-//! Seiten bleiben benutzbar. Review 4: Jede Frage hat eine Kennung (von der Oberfläche). Eine neue
+//! Seiten bleiben benutzbar. Jede Frage hat eine Kennung (von der Oberfläche). Eine neue
 //! Frage bricht die laufende im Kern ab (`kern::hintergrund::Ersetzbar`); „Abbrechen“ im Dialog
 //! (`assistent_abbrechen`) trifft genau die gezeigte Frage.
 

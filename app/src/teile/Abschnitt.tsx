@@ -22,7 +22,7 @@ interface Eigenschaften {
   children: ReactNode;
   merkmale?: Record<string, string>;
   /**
-   * Review 4: Kennung für Sprünge. Steht `&abschnitt=<kennung>` in der Adresse (Sprung mit Abschnitt),
+   * Kennung für Sprünge. Steht `&abschnitt=<kennung>` in der Adresse (Sprung mit Abschnitt),
    * ist der Abschnitt beim Aufbau offen und rückt ins Bild. Ohne Angabe wie bisher.
    */
   sprungKennung?: string;

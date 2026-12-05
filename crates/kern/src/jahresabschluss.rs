@@ -68,7 +68,7 @@ pub struct Sprung {
     pub person_id: Option<i64>,
     pub jahr: Option<i32>,
     /// Abschnitt der Zielseite, der offen sein und ins Bild rücken soll (z. B. „ruecklage“) –
-    /// dort, wo man den Punkt erledigt (Review 4).
+    /// dort, wo man den Punkt erledigt.
     pub abschnitt: Option<String>,
 }
 
