@@ -235,33 +235,90 @@ pub fn sicherungsordner(ziel: Option<PathBuf>, haushaltsdatei: &Path) -> PathBuf
     })
 }
 
-/// Sichert die Haushaltsdatei vor dem Update. Offen: eine normale Sicherung (ZIP mit Passphrase).
-/// Sonst (Beispielhaushalt offen, Haushalt gesperrt): eine Kopie der verschlüsselten Datei.
-/// Ergebnis: Satz für die Meldung, oder `None`, wenn es keine Haushaltsdatei gibt.
-fn vorher_sichern(programm: &Programm) -> Result<Option<String>, Fehler> {
+/// Was vor dem Update gesichert wird – kurz unter der Sperre festgestellt.
+enum Vorher {
+    /// Offener echter Haushalt: normale Sicherung (ZIP mit Passphrase).
+    Sicherung {
+        datei: PathBuf,
+        passphrase: String,
+        ordner: PathBuf,
+    },
+    /// Beispielhaushalt offen oder Haushalt gesperrt: Kopie der verschlüsselten Datei.
+    Kopie { datei: PathBuf, ordner: PathBuf },
+    /// Es gibt keine Haushaltsdatei.
+    Nichts,
+}
+
+fn vorher_feststellen(programm: &Programm) -> Vorher {
     let stand = programm.stand();
     if let Some(offen) = stand.offen.as_ref().filter(|o| !o.beispiel) {
         let ziel = stand.sicherungsziel().ok();
-        let ordner = sicherungsordner(ziel, offen.haushalt.speicherort());
-        let datei = sicherung::erstellen(&offen.haushalt, &offen.passphrase, &ordner)?;
-        return Ok(Some(format!(
-            "Die Haushaltsdatei ist gesichert: {}",
-            datei.display()
-        )));
+        return Vorher::Sicherung {
+            datei: offen.haushalt.speicherort().to_path_buf(),
+            passphrase: offen.passphrase.clone(),
+            ordner: sicherungsordner(ziel, offen.haushalt.speicherort()),
+        };
     }
     if !stand.speicherort.exists() {
-        return Ok(None);
+        return Vorher::Nichts;
     }
     let ziel = stand
         .offen
         .as_ref()
         .and_then(|_| stand.sicherungsziel().ok());
-    let ordner = sicherungsordner(ziel, &stand.speicherort);
-    Ok(Some(datei_kopieren(
-        &stand.speicherort,
-        &ordner,
-        sitzung::jetzt(),
-    )?))
+    Vorher::Kopie {
+        datei: stand.speicherort.clone(),
+        ordner: sicherungsordner(ziel, &stand.speicherort),
+    }
+}
+
+/// Sichert die Haushaltsdatei vor dem Update. Offen: eine normale Sicherung (ZIP mit Passphrase).
+/// Sonst (Beispielhaushalt offen, Haushalt gesperrt): eine Kopie der verschlüsselten Datei.
+/// Ergebnis: Satz für die Meldung, oder `None`, wenn es keine Haushaltsdatei gibt.
+///
+/// Review 4: Gesichert wird in einem eigenen Faden über eine eigene, nur lesende Verbindung zur
+/// Datei (`sicherung::erstellen_ohne_sperre`). Fenster und andere Befehle bleiben frei, auch bei
+/// einer großen Datei mit vielen Belegen; der Fortschritt kommt über `melden`.
+async fn vorher_sichern(app: &AppHandle, programm: &Programm) -> Result<Option<String>, Fehler> {
+    let vorher = vorher_feststellen(programm);
+    let app2 = app.clone();
+    let ergebnis = tauri::async_runtime::spawn_blocking(move || match vorher {
+        Vorher::Nichts => Ok(None),
+        Vorher::Kopie { datei, ordner } => {
+            datei_kopieren(&datei, &ordner, sitzung::jetzt()).map(|t| Some((t, None)))
+        }
+        Vorher::Sicherung {
+            datei,
+            passphrase,
+            ordner,
+        } => {
+            let melden = |text: &str| {
+                let _ = app2.emit(EREIGNIS_FORTSCHRITT, text.to_string());
+            };
+            let zip = sicherung::erstellen_ohne_sperre(&datei, &passphrase, &ordner, &melden)?;
+            Ok(Some((
+                format!("Die Haushaltsdatei ist gesichert: {}", zip.display()),
+                Some((datei, zip)),
+            )))
+        }
+    })
+    .await
+    .map_err(|_| Fehler::Ungueltig("Das Sichern wurde unerwartet beendet.".into()))??;
+    let Some((text, sicherung_von)) = ergebnis else {
+        return Ok(None);
+    };
+    // „Letzte Sicherung“ vermerken – kurz unter der Sperre, nur wenn derselbe Haushalt noch offen ist.
+    if let Some((datei, zip)) = sicherung_von {
+        let stand = programm.stand();
+        if let Some(offen) = stand
+            .offen
+            .as_ref()
+            .filter(|o| o.haushalt.speicherort() == datei && !o.haushalt.ist_nur_lesend())
+        {
+            sicherung::letzte_vermerken(&offen.haushalt, &zip)?;
+        }
+    }
+    Ok(Some(text))
 }
 
 /// Kopie der (verschlüsselten) Haushaltsdatei, z. B. `haushalt-vor-Update-2026-12-04-1012.hhb`.
@@ -389,7 +446,7 @@ async fn installieren(app: &AppHandle, programm: &Programm, update: Update) -> A
     };
 
     melden("Die Haushaltsdatei wird gesichert …".into());
-    let gesichert = vorher_sichern(programm).map_err(|e| {
+    let gesichert = vorher_sichern(app, programm).await.map_err(|e| {
         Fehler::Ungueltig(format!(
             "Vor dem Update ließ sich die Haushaltsdatei nicht sichern: {e} Das Update wurde nicht installiert."
         ))
