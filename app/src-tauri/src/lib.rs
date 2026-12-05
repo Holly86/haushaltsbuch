@@ -36,6 +36,7 @@ pub fn starten() {
             app.manage(programm);
             app.manage(arbeit::Arbeiten::default());
             app.manage(update::UpdateStand::default());
+            app.manage(befehle::assistent::AssistentFragen::default()); // Review 4
             lebenszeichen_starten(app.handle().clone());
             // ── S4 Paperless-ngx: regelmäßig nachsehen ──
             paperless_starten(app.handle().clone());
@@ -328,6 +329,7 @@ pub fn starten() {
             // Schritt 8 · A
             befehle::assistent::assistent_stand,
             befehle::assistent::assistent_fragen,
+            befehle::assistent::assistent_abbrechen,
             befehle::vorschlaege::vorschlaege_anlegen,
             befehle::vorschlaege::vorschlaege_anlegen_rueckgaengig,
             befehle::vorschlaege::vorschlag_zeigen,

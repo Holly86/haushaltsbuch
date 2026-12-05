@@ -2,11 +2,14 @@
 //! Vertrag: app/src/vertrag/assistent.ts.
 //!
 //! Hier wird nichts entschieden und nichts geändert: Die Aktion, alle Texte und Zahlen kommen aus
-//! `kern::ki::assistent`. Auf die KI wird ohne Sperre gewartet (`arbeit::mit_ki`); andere Seiten
-//! bleiben benutzbar, „Abbrechen“ geht über `ki_arbeit_abbrechen`.
+//! `kern::ki::assistent`. Auf die KI wird ohne Sperre gewartet (`arbeit::mit_ki_marke`); andere
+//! Seiten bleiben benutzbar. Review 4: Jede Frage hat eine Kennung (von der Oberfläche). Eine neue
+//! Frage bricht die laufende im Kern ab (`kern::hintergrund::Ersetzbar`); „Abbrechen“ im Dialog
+//! (`assistent_abbrechen`) trifft genau die gezeigte Frage.
 
+use kern::hintergrund::Ersetzbar;
 use kern::ki::assistent::{self, AssistentAntwort, AssistentStand};
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State};
 
 use super::Antwort;
 use crate::arbeit;
@@ -19,13 +22,36 @@ pub async fn assistent_stand(programm: State<'_, Programm>) -> Antwort<Assistent
     Ok(assistent::stand(&stand.offen()?.haushalt)?)
 }
 
-/// Eine Frage oder Bitte: genau eine geprüfte Aktion (mit KI oder nach Stichworten).
+/// Die laufende Frage an den Assistenten (höchstens eine).
+#[derive(Default)]
+pub struct AssistentFragen(pub Ersetzbar);
+
+/// Eine Frage oder Bitte: genau eine geprüfte Aktion (mit KI oder nach Stichworten). `kennung`
+/// vergibt die Oberfläche; eine neue Frage bricht die noch laufende ab.
 #[tauri::command]
-pub async fn assistent_fragen(app: AppHandle, frage: String) -> Antwort<AssistentAntwort> {
-    Ok(
-        arbeit::mit_ki(&app, "Frage an den Assistenten", move |h, heute| {
-            assistent::fragen(h, heute, &frage)
-        })
-        .await?,
+pub async fn assistent_fragen(
+    app: AppHandle,
+    frage: String,
+    kennung: u64,
+) -> Antwort<AssistentAntwort> {
+    let marke = app.state::<AssistentFragen>().0.beginnen(kennung);
+    let ergebnis = arbeit::mit_ki_marke(
+        &app,
+        "Frage an den Assistenten",
+        marke.clone(),
+        move |h, heute| assistent::fragen(h, heute, &frage),
     )
+    .await;
+    app.state::<AssistentFragen>().0.beenden(&marke);
+    Ok(ergebnis?)
+}
+
+/// „Abbrechen“ im Dialog: bricht die Frage mit dieser Kennung ab (nach dem laufenden Schritt).
+/// `false`, wenn sie nicht mehr läuft.
+#[tauri::command]
+pub async fn assistent_abbrechen(
+    fragen: State<'_, AssistentFragen>,
+    kennung: u64,
+) -> Antwort<bool> {
+    Ok(fragen.0.abbrechen(kennung))
 }

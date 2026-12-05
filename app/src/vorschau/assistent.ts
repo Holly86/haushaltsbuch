@@ -47,20 +47,27 @@ function senden(meldung: KiArbeitMeldung) {
   window.dispatchEvent(new CustomEvent<KiArbeitMeldung>(KI_ARBEIT_EREIGNIS, { detail: meldung }));
 }
 
-/** Das laufende Warten auf das (nachgespielte) Modell. */
-let laufend: { anzeige: KiArbeitAnzeige; abbrechen: () => void } | null = null;
+/** Das laufende Warten auf das (nachgespielte) Modell, mit der Kennung der Frage. */
+let laufend: { kennung: number; anzeige: KiArbeitAnzeige; abbrechen: () => void; ersetzen: () => void } | null = null;
 
-/** Spielt „Das Modell antwortet seit … s“ ab, wie die Statusanzeige im Programm. `false` = abgebrochen. */
-function warten(staende: KiArbeitAnzeige[]): Promise<boolean> {
+/**
+ * Spielt „Das Modell antwortet seit … s“ ab, wie die Statusanzeige im Programm. `false` = abgebrochen.
+ * Wie im Programm bricht eine neue Frage die laufende ab (Review 4).
+ */
+function warten(staende: KiArbeitAnzeige[], kennung: number): Promise<boolean> {
+  laufend?.ersetzen();
   return new Promise((fertig) => {
     const modus = tempo();
     const takt = modus === 'schnell' ? 30 : 700;
     let i = 0;
     let uhr: number | null = null;
-    const ende = (ok: boolean) => {
+    let vorbei = false;
+    const ende = (ok: boolean, still = false) => {
+      if (vorbei) return;
+      vorbei = true;
       if (uhr !== null) window.clearTimeout(uhr);
-      laufend = null;
-      senden({ laeuft: false, anzeige: null, ende: null });
+      if (laufend?.kennung === kennung) laufend = null;
+      if (!still) senden({ laeuft: false, anzeige: null, ende: null });
       fertig(ok);
     };
     const weiter = () => {
@@ -76,7 +83,10 @@ function warten(staende: KiArbeitAnzeige[]): Promise<boolean> {
       uhr = window.setTimeout(weiter, takt);
     };
     laufend = {
+      kennung,
       anzeige: staende[0] as KiArbeitAnzeige,
+      // Ersetzt: sofort aufhören; die Anzeige gehört gleich der neuen Frage.
+      ersetzen: () => ende(false, true),
       abbrechen: () => {
         if (!laufend) return;
         const anzeige = { ...laufend.anzeige, schritt: 'Wird nach dem laufenden Schritt beendet …', abbrechen_angefragt: true };
@@ -100,6 +110,7 @@ function ohneVorbereitung(frage: string): AssistentAntwort {
     verstanden: [],
     verworfen: [],
     knopf: null,
+    knopf_haupt: true,
     aktion: { art: 'suchen', text: frage },
   };
 }
@@ -111,7 +122,7 @@ export const antworten: TeilAntworten<AssistentBefehle> = {
     return s;
   },
 
-  async assistent_fragen({ frage }) {
+  async assistent_fragen({ frage, kennung }) {
     const d = await daten();
     if (frage.trim() === '') throw fehler('ungueltig', 'Bitte eine Frage oder Bitte eingeben, z. B. „Wann ist die Kfz-Versicherung fällig?“.');
     const schluessel = frageSchluessel(frage);
@@ -119,7 +130,7 @@ export const antworten: TeilAntworten<AssistentBefehle> = {
     const vorbereitet = d.ki[schluessel];
     // Zahlungen, Kündigungen, Löschen fragt das Programm die KI gar nicht.
     if (vorbereitet?.aktion.art !== 'ablehnen') {
-      const ok = await warten(d.warten);
+      const ok = await warten(d.warten, kennung);
       if (!ok) {
         const ohne = structuredClone(d.ohne[schluessel] ?? ohneVorbereitung(frage));
         ohne.text = `Abgebrochen – die KI wurde nicht weiter gefragt. ${ohne.text}`;
@@ -128,6 +139,12 @@ export const antworten: TeilAntworten<AssistentBefehle> = {
       }
     }
     return structuredClone(vorbereitet ?? d.ohne[schluessel] ?? ohneVorbereitung(frage));
+  },
+
+  async assistent_abbrechen({ kennung }) {
+    if (laufend?.kennung !== kennung) return false;
+    laufend.abbrechen();
+    return true;
   },
 };
 
