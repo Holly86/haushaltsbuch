@@ -48,7 +48,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "OEFFENTLICHER-SCHLUESSEL-FEHLT – siehe docs/ENTWICKLUNG.md, Abschnitt „Updates veröffentlichen“",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEZBNkVEMDQ1NTc4NDlGMkUKUldRdW40UlhSZEJ1K3NlYmExL09jd3RxT01zcm1XYXRNZVRxZXRtNlo2WElGcWxuSnpMV3lrb00K",
       "endpoints": ["https://github.com/Holly86/haushaltsbuch/releases/latest/download/latest.json"],
       "windows": { "installMode": "passive" }
     }
