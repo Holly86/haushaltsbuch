@@ -14,8 +14,10 @@
 //!   Buchungen einordnen – starten?“ mit geschätzten Kosten. Erst die Antwort startet den Lauf.
 //! - **aus**: nichts weiter; Regeln und Händlerwissen haben schon zugeordnet.
 //!
-//! Das Budget gilt wie bei jedem Auftrag. Ein Lauf schreibt genau einen Eintrag ins Protokoll.
-//! Kommt während eines Laufs ein weiteres Einlesen dazu, nimmt derselbe Lauf es am Ende mit.
+//! Das Budget gilt wie bei jedem Auftrag. Ein Lauf schreibt genau einen Eintrag ins Protokoll –
+//! auch, wenn er mit einem Fehler aufhört. Kommt während eines Laufs ein weiteres Einlesen dazu,
+//! nimmt derselbe Lauf es am Ende mit. Die Vormerkung einer Buchung fällt erst weg, wenn ihr
+//! Durchgang gelaufen ist; bricht er mit einem Fehler ab, bleibt sie für den nächsten Lauf stehen.
 
 use super::kategorisieren::{self, Bereich, KategorisierErgebnis};
 use super::protokoll;
@@ -438,9 +440,16 @@ pub struct Lauf {
     pub bericht: String,
     /// Angesehene neue Buchungen (alle Durchgänge).
     pub buchungen: usize,
-    /// Davon von der KI zugeordnet (automatisch oder als Vorschlag).
+    /// Davon von der KI zugeordnet (automatisch oder als Vorschlag) – so viele zeigt die
+    /// Buchungsliste „von der KI“.
     pub ki_zuordnungen: usize,
+    /// Review 4: Kategorien, die die KI in diesem Lauf automatisch vergeben bzw. nur vorgeschlagen
+    /// hat – dieselbe Zählung wie im Ergebnissatz unter System › KI und Automatik.
+    pub ki_automatisch: usize,
+    pub ki_vorschlaege: usize,
     pub abgebrochen: bool,
+    /// Review 4: Der Lauf hörte mit einem Fehler auf (Satz); die übrigen Buchungen bleiben vorgemerkt.
+    pub fehler: Option<String>,
 }
 
 /// Meldet Stände eines Teils unter dem gemeinsamen Titel des Laufs.
@@ -468,19 +477,26 @@ impl<F: Fortschritt> Fortschritt for Teil<'_, F> {
 }
 
 /// Nimmt die Buchungen für einen Durchgang: alle (automatisch) bzw. die freigegebenen (nur fragen).
-/// Was genommen ist, steht nicht mehr in der Vormerkung; die Aufgabe „… starten?“ ist dann erledigt,
-/// wenn nichts mehr wartet.
-fn nehmen(h: &Haushalt) -> Ergebnis<Vec<i64>> {
+/// Sie bleiben vorgemerkt, bis ihr Durchgang gelaufen ist ([`durchgang_erledigt`]) – endet er mit
+/// einem Fehler, nimmt sie der nächste Lauf.
+fn nehmen(h: &Haushalt, schon: &[i64]) -> Ergebnis<Vec<i64>> {
     if !protokoll::anbindung(h)?.bereit() || modus(h)? == Modus::Aus {
         alles_vergessen(h)?;
         return Ok(Vec::new());
     }
-    let ids = vorgemerkt(h, modus(h)? != Modus::Automatisch)?;
-    vergessen(h, &ids)?;
+    let mut ids = vorgemerkt(h, modus(h)? != Modus::Automatisch)?;
+    ids.retain(|id| !schon.contains(id));
+    Ok(ids)
+}
+
+/// Der Durchgang mit `ids` ist gelaufen: Vormerkung weg; wartet nichts mehr, ist die Aufgabe
+/// „… starten?“ erledigt.
+fn durchgang_erledigt(h: &Haushalt, ids: &[i64]) -> Ergebnis<()> {
+    vergessen(h, ids)?;
     if vorgemerkt(h, false)?.is_empty() {
         aufgaben::erledigen_per_schluessel(h, AUFGABE, Quelle::Automatik)?;
     }
-    Ok(ids)
+    Ok(())
 }
 
 /// Zuordnungen der KI unter `ids` (automatisch oder als unbestätigter Vorschlag) und der neueste
@@ -554,89 +570,115 @@ pub fn ausfuehren(z: &impl Zugriff, f: &impl Fortschritt, heute: Tag) -> Ergebni
     let mut ergaenzt = 0usize;
     let mut abgebrochen = false;
     let mut budget = false;
+    let mut fehler: Option<Fehler> = None;
     for _ in 0..HOECHSTENS_DURCHGAENGE {
-        let ids = z.mit(nehmen)?;
+        let ids = match z.mit(|h| nehmen(h, &alle_ids)) {
+            Ok(ids) => ids,
+            Err(e) => {
+                fehler = Some(e);
+                break;
+            }
+        };
         if ids.is_empty() {
             break;
         }
         alle_ids.extend(&ids);
-        let v = z.mit(|h| vorhaben(h, heute, ids.clone()))?;
+        // Ein Durchgang; `Ok(false)` = danach nicht weiter (abgebrochen, Budget).
+        let mut durchgang = || -> Ergebnis<bool> {
+            let v = z.mit(|h| vorhaben(h, heute, ids.clone()))?;
 
-        // 1. Kategorien – nur die neuen Buchungen ohne Kategorie.
-        if v.schaetzung.an_ki > 0 || v.schaetzung.haendler > 0 {
-            let teil = Teil {
-                f,
-                name: "Kategorien",
-            };
-            let e = kategorisieren::kategorisieren(
-                z,
-                &teil,
-                heute,
-                &Bereich::Nur(ids.clone()),
-                false,
-                false,
-            )?;
-            addieren(&mut kat, e);
-        }
-        abgebrochen |= kat.abgebrochen || f.abgebrochen();
-        budget |= z.mit(|h| protokoll::budget_erreicht(h, heute))?;
-        if abgebrochen || budget {
-            break;
-        }
-
-        // 2. Vertragsvorschläge aus diesen Buchungen einordnen (angelegt wird nichts).
-        if !v.vertraege.is_empty() {
-            let teil = Teil {
-                f,
-                name: "Vertragsvorschläge",
-            };
-            let e = vorschlag::einordnen(z, &teil, heute, Some(&v.vertraege), false)?;
-            vertraege_eingeordnet += e.eingeordnet;
-            if e.eingeordnet > 0 {
-                let kein = if e.kein_vertrag > 0 {
-                    format!(
-                        " ({} wohl kein Vertrag, jetzt unter „Ausgeblendet“)",
-                        e.kein_vertrag
-                    )
-                } else {
-                    String::new()
+            // 1. Kategorien – nur die neuen Buchungen ohne Kategorie.
+            if v.schaetzung.an_ki > 0 || v.schaetzung.haendler > 0 {
+                let teil = Teil {
+                    f,
+                    name: "Kategorien",
                 };
-                vertrag_saetze.push(format!(
-                    "Die KI hat {} eingeordnet{kein}; angelegt wird nur, was Sie bestätigen.",
-                    mehrzahl(e.eingeordnet, "Vertragsvorschlag", "Vertragsvorschläge")
-                ));
-            } else if e.ton == "achtung" {
-                vertrag_saetze.push(e.text);
+                let e = kategorisieren::kategorisieren(
+                    z,
+                    &teil,
+                    heute,
+                    &Bereich::Nur(ids.clone()),
+                    false,
+                    false,
+                )?;
+                addieren(&mut kat, e);
+            }
+            abgebrochen |= kat.abgebrochen || f.abgebrochen();
+            budget |= z.mit(|h| protokoll::budget_erreicht(h, heute))?;
+            if abgebrochen || budget {
+                return Ok(false);
+            }
+
+            // 2. Vertragsvorschläge aus diesen Buchungen einordnen (angelegt wird nichts).
+            if !v.vertraege.is_empty() {
+                let teil = Teil {
+                    f,
+                    name: "Vertragsvorschläge",
+                };
+                let e = vorschlag::einordnen(z, &teil, heute, Some(&v.vertraege), false)?;
+                vertraege_eingeordnet += e.eingeordnet;
+                if e.eingeordnet > 0 {
+                    let kein = if e.kein_vertrag > 0 {
+                        format!(
+                            " ({} wohl kein Vertrag, jetzt unter „Ausgeblendet“)",
+                            e.kein_vertrag
+                        )
+                    } else {
+                        String::new()
+                    };
+                    vertrag_saetze.push(format!(
+                        "Die KI hat {} eingeordnet{kein}; angelegt wird nur, was Sie bestätigen.",
+                        mehrzahl(e.eingeordnet, "Vertragsvorschlag", "Vertragsvorschläge")
+                    ));
+                } else if e.ton == "achtung" {
+                    vertrag_saetze.push(e.text);
+                }
+            }
+            abgebrochen |= f.abgebrochen();
+            budget |= z.mit(|h| protokoll::budget_erreicht(h, heute))?;
+            if abgebrochen || budget {
+                return Ok(false);
+            }
+
+            // 3. Planposten- und Gegenstand-Vorschläge ergänzen, damit ihr Formular nicht wartet.
+            if !v.ergaenzen.is_empty() {
+                let teil = Teil {
+                    f,
+                    name: "Weitere Vorschläge",
+                };
+                let aufgaben = v.ergaenzen.clone();
+                ergaenzt += super::vorabruf::ausfuehren(z, &teil, heute, TITEL, |h| {
+                    ergaenzen(h, heute, &aufgaben)
+                })?;
+            }
+            abgebrochen |= f.abgebrochen();
+            Ok(!abgebrochen)
+        };
+        let weiter = durchgang().and_then(|weiter| {
+            z.mit(|h| durchgang_erledigt(h, &ids))?;
+            Ok(weiter)
+        });
+        match weiter {
+            Ok(true) => {}
+            Ok(false) => break,
+            Err(e) => {
+                fehler = Some(e);
+                break;
             }
         }
-        abgebrochen |= f.abgebrochen();
-        budget |= z.mit(|h| protokoll::budget_erreicht(h, heute))?;
-        if abgebrochen || budget {
-            break;
-        }
-
-        // 3. Planposten- und Gegenstand-Vorschläge ergänzen, damit ihr Formular nicht wartet.
-        if !v.ergaenzen.is_empty() {
-            let teil = Teil {
-                f,
-                name: "Weitere Vorschläge",
-            };
-            let aufgaben = v.ergaenzen.clone();
-            ergaenzt += super::vorabruf::ausfuehren(z, &teil, heute, TITEL, |h| {
-                ergaenzen(h, heute, &aufgaben)
-            })?;
-        }
-        abgebrochen |= f.abgebrochen();
-        if abgebrochen {
-            break;
-        }
     }
-    if abgebrochen {
+    if abgebrochen && let Err(e) = z.mit(alles_vergessen) {
         // Was noch vorgemerkt ist, bleibt ohne KI (wie nach „Nicht einordnen“).
-        z.mit(alles_vergessen)?;
+        fehler.get_or_insert(e);
     }
 
-    let (n_ki, neuester, monate) = z.mit(|h| ki_zuordnungen(h, &alle_ids))?;
+    let (n_ki, neuester, monate) = match z.mit(|h| ki_zuordnungen(h, &alle_ids)) {
+        Ok(z) => z,
+        Err(e) => match fehler {
+            None => return Err(e),
+            Some(_) => (0, None, 0),
+        },
+    };
     let mut saetze = Vec::new();
     if alle_ids.is_empty() {
         saetze.push("Es gab keine neuen Buchungen einzuordnen.".to_string());
@@ -664,11 +706,21 @@ pub fn ausfuehren(z: &impl Zugriff, f: &impl Fortschritt, heute: Tag) -> Ergebni
             saetze.push(protokoll::Grund::BudgetErreicht.text());
         }
     }
+    if let Some(e) = &fehler {
+        saetze.push(fehler_satz(e));
+    }
     let text = saetze.join(" ");
     // Kurz für die Meldung unten rechts; der ganze Satz steht im Protokoll und unter KI und Automatik.
+    // Dieselbe Zählung wie im Satz der Kategorien („4 automatisch zugeordnet, 1 als Vorschlag“).
     let mut teile = Vec::new();
-    if n_ki > 0 {
-        teile.push(format!("{n_ki} von der KI zugeordnet"));
+    if kat.automatisch > 0 {
+        teile.push(format!("{} von der KI zugeordnet", kat.automatisch));
+    }
+    if kat.vorgeschlagen > 0 {
+        teile.push(format!(
+            "{} zum Bestätigen",
+            mehrzahl(kat.vorgeschlagen, "Vorschlag", "Vorschläge")
+        ));
     }
     if kat.rueckfragen > 0 {
         teile.push(format!(
@@ -710,7 +762,10 @@ pub fn ausfuehren(z: &impl Zugriff, f: &impl Fortschritt, heute: Tag) -> Ergebni
             teile.join(", ")
         )
     };
-    if abgebrochen {
+    if fehler.is_some() {
+        // Ein Fehler: der ganze Satz, mit Grund und was mit den Buchungen geschieht.
+        kurz = text.clone();
+    } else if abgebrochen {
         kurz.push_str(" Abgebrochen – was bis dahin eingeordnet war, bleibt.");
     } else if budget {
         kurz.push_str(&format!(" {}", protokoll::Grund::BudgetErreicht.text()));
@@ -718,7 +773,7 @@ pub fn ausfuehren(z: &impl Zugriff, f: &impl Fortschritt, heute: Tag) -> Ergebni
         // Ein Fehler der KI (nicht erreichbar …): dann der ganze Satz mit dem Grund.
         kurz = text.clone();
     }
-    let ton = if abgebrochen || budget || kat.ton == "achtung" {
+    let ton = if fehler.is_some() || abgebrochen || budget || kat.ton == "achtung" {
         "achtung"
     } else if kat.offen == 0 && kat.rueckfragen_buchungen == 0 {
         "gut"
@@ -743,9 +798,9 @@ pub fn ausfuehren(z: &impl Zugriff, f: &impl Fortschritt, heute: Tag) -> Ergebni
         monat: datum::iso(tag)[..7].to_string(),
         herkunft: "ki".into(),
     });
-    z.mit(|h| {
+    let geschrieben = z.mit(|h| {
         if !alle_ids.is_empty() {
-            // Genau ein Eintrag je Lauf.
+            // Genau ein Eintrag je Lauf (auch nach einem Fehler).
             h.protokollieren(Quelle::Ki, PROTOKOLL_ART, &text)?;
             h.conn.execute(
                 "INSERT INTO ki_nach_einlesen_lauf(tag, buchungen, ki_zuordnungen, text, ton, monat)
@@ -761,7 +816,12 @@ pub fn ausfuehren(z: &impl Zugriff, f: &impl Fortschritt, heute: Tag) -> Ergebni
             )?;
         }
         Ok(())
-    })?;
+    });
+    if let Err(e) = geschrieben {
+        // Nicht einmal das Protokoll ließ sich schreiben (Haushalt inzwischen gesperrt?): Der erste
+        // Fehler zählt. Die Vormerkung steht noch in der Datei.
+        return Err(fehler.unwrap_or(e));
+    }
     f.melden(&Stand {
         titel: TITEL.into(),
         schritt: "Fertig".into(),
@@ -780,8 +840,25 @@ pub fn ausfuehren(z: &impl Zugriff, f: &impl Fortschritt, heute: Tag) -> Ergebni
         bericht: text,
         buchungen: alle_ids.len(),
         ki_zuordnungen: n_ki,
+        ki_automatisch: kat.automatisch,
+        ki_vorschlaege: kat.vorgeschlagen,
         abgebrochen,
+        fehler: fehler.as_ref().map(fehler_satz),
     })
+}
+
+/// Satz, wenn ein Lauf mit einem Fehler aufhört.
+fn fehler_satz(e: &Fehler) -> String {
+    let grund = e.to_string();
+    let grund = grund.trim_end();
+    let punkt = if grund.ends_with(['.', '!', '?']) {
+        ""
+    } else {
+        "."
+    };
+    format!(
+        "Der Lauf hörte vorzeitig auf: {grund}{punkt} Was bis dahin eingeordnet war, bleibt; die übrigen neuen Buchungen bleiben vorgemerkt und kommen beim nächsten Lauf dran."
+    )
 }
 
 /// Ergänzt die Vorschläge zu den Aufgaben `aufgaben` (ein Durchgang im Vorabruf). Gibt zurück, wie
