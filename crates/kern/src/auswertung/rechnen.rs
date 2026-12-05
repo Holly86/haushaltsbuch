@@ -152,6 +152,18 @@ pub struct AuswertungErgebnis {
     /// als eigene Reihen (Art „vorjahr“, Schlüssel „vorjahr:<Reihe>“) direkt hinter ihrer Reihe.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub vorjahr: Option<Vorjahr>,
+    /// Texte für das exportierte Bild, das ohne die Seite drumherum weitergegeben wird.
+    pub bild: BildTexte,
+}
+
+/// Was unter einem exportierten Diagramm steht: der Datenstand und – wenn Werte vorläufig sind –
+/// derselbe Satz wie der Hinweis über dem Diagramm. So zeigt ein weitergegebenes Bild vorläufige
+/// Zahlen nie als endgültig.
+#[derive(Clone, Debug, Default, Serialize, PartialEq)]
+pub struct BildTexte {
+    /// „Datenstand 30.11.2026“
+    pub stand: String,
+    pub vorlaeufig: Option<String>,
 }
 
 /// Schritt 8 · S: Vergleich mit demselben Zeitraum ein Jahr früher.
@@ -1236,6 +1248,7 @@ pub(crate) fn berechnen(
     // Ehrlich über den Datenstand – mit derselben Regel wie Kopfleiste und Konten.
     let ende = g.spanne.bis.min(heute);
     let fehlend = ohne_nachweis(&ctx, &konten, ende);
+    ergebnis.bild.stand = format!("Datenstand {}", datum::anzeigen(heute));
     if !fehlend.is_empty() {
         let liste: Vec<String> = fehlend
             .iter()
@@ -1244,15 +1257,18 @@ pub(crate) fn berechnen(
                 None => format!("{} (noch kein Kontoauszug)", k.name),
             })
             .collect();
+        let text = format!(
+            "Vorläufig: Für {} fehlen Kontoauszüge für mehr als {} Tage bis {}.",
+            aufzaehlung(&liste),
+            rechenstelle::VORLAEUFIG_AB_TAGEN,
+            datum::anzeigen(ende)
+        );
+        // Derselbe Satz steht auch unter dem exportierten Bild.
+        ergebnis.bild.vorlaeufig = Some(text.clone());
         hinweise.insert(
             0,
             Hinweis {
-                text: format!(
-                    "Vorläufig: Für {} fehlen Kontoauszüge für mehr als {} Tage bis {}.",
-                    aufzaehlung(&liste),
-                    rechenstelle::VORLAEUFIG_AB_TAGEN,
-                    datum::anzeigen(ende)
-                ),
+                text,
                 ton: "achtung".into(),
                 sprung: None,
             },
@@ -1350,6 +1366,7 @@ fn grundgeruest(g: &Geprueft) -> AuswertungErgebnis {
         buchungen_moeglich: g.abfrage.kennzahl != Kennzahl::Kontostand,
         kategorie_auswahl: Vec::new(),
         vorjahr: None,
+        bild: BildTexte::default(),
     }
 }
 

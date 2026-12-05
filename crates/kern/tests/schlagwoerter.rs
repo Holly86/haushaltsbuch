@@ -383,6 +383,9 @@ fn csv_deutsch_und_centgenau_aus_dem_kern() {
     let d = export::auswertung_csv(h, HEUTE, &a).unwrap();
     assert!(d.inhalt.starts_with('\u{feff}'));
     assert!(d.inhalt.contains("\r\n"));
+    // Leerzeilen sind wirklich leer – kein `""`, das Excel als Zelle mit leerem Text zeigt.
+    assert!(d.inhalt.contains("\r\n\r\n"), "{:?}", d.inhalt);
+    assert!(!d.inhalt.contains("\"\""), "{:?}", d.inhalt);
     assert!(d.dateiname.ends_with(".csv") && d.dateiname.contains("November 2026"));
     let zeilen: Vec<&str> = d.inhalt.trim_start_matches('\u{feff}').lines().collect();
     assert!(zeilen.contains(&"Monat;Einnahmen (Euro);Ausgaben (Euro);vorläufig"));
@@ -426,6 +429,8 @@ fn csv_deutsch_und_centgenau_aus_dem_kern() {
         "{moebel}"
     );
     assert!(b.dateiname.starts_with("Buchungen November 2026"));
+    assert!(!b.inhalt.contains("\"\""), "{:?}", b.inhalt);
+    assert!(zeilen.contains(&""), "Leerzeile vor den Summen");
 }
 
 // ── KI schlägt nur vor ──────────────────────────────────────────────────────

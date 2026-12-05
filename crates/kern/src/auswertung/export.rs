@@ -39,8 +39,20 @@ pub fn dateiname(titel: &str, endung: &str) -> String {
     )
 }
 
+/// CSV-Text mit BOM. Eine leere Zeile bleibt wirklich leer: Der CSV-Schreiber machte daraus `""`,
+/// das Tabellenprogramme als Zelle mit leerem Text zeigen.
 fn als_text(zeilen: &[Vec<String>]) -> Ergebnis<String> {
-    Ok(String::from_utf8(csv_datei(zeilen)?).expect("CSV ist UTF-8"))
+    let mut aus = String::from('\u{feff}');
+    for z in zeilen {
+        if z.iter().all(String::is_empty) {
+            aus.push_str("\r\n");
+            continue;
+        }
+        let datei = csv_datei(std::slice::from_ref(z))?;
+        let text = String::from_utf8(datei).expect("CSV ist UTF-8");
+        aus.push_str(text.trim_start_matches('\u{feff}'));
+    }
+    Ok(aus)
 }
 
 fn kopf(g: Gruppe) -> &'static str {
@@ -299,5 +311,19 @@ mod tests {
             "Kategorie - Unter.png"
         );
         assert_eq!(dateiname("  ", "csv"), "Export.csv");
+    }
+
+    #[test]
+    fn leerzeilen_ohne_anfuehrungszeichen() {
+        let zeilen = vec![
+            vec!["Titel".to_string()],
+            Vec::new(),
+            vec![String::new()],
+            vec!["a;b".to_string(), "-1,50".into()],
+        ];
+        assert_eq!(
+            als_text(&zeilen).unwrap(),
+            "\u{feff}Titel\r\n\r\n\r\n\"a;b\";-1,50\r\n"
+        );
     }
 }

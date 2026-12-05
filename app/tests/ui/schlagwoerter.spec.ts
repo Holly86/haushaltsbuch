@@ -157,7 +157,7 @@ test('Export: Buchungsliste und Auswertung als CSV (deutsch, centgenau aus dem K
   expect(t).toContain(`;${ausgaben.replace(/\./g, '').replace(' €', '').replace('−', '-')}`);
 });
 
-test('Export: Diagramm als Bild (PNG und SVG), Liste und Tabelle ohne Bild', async ({ page }) => {
+test('Export: Diagramm als Bild (PNG und SVG) mit Datenstand und „vorläufig“, Balken auch, Tabelle mit sichtbarem Grund', async ({ page }) => {
   await auswertungen(page, 'einnahmen_ausgaben');
   const png = await herunterladen(page, () => page.locator('[data-export="png"]').click());
   expect(png.name).toBe('Einnahmen und Ausgaben je Monat 2026.png');
@@ -167,8 +167,38 @@ test('Export: Diagramm als Bild (PNG und SVG), Liste und Tabelle ohne Bild', asy
   expect(s).toContain('<svg');
   expect(s).toContain('Einnahmen und Ausgaben je Monat');
   expect(s).not.toContain('var(--');
+  // Ein weitergegebenes Bild sagt, was vorläufig ist und wie alt die Daten sind (Texte aus dem Kern).
+  expect(s).toContain('Datenstand 30.11.2026');
+  expect(s).toContain('Schraffiert = vorläufig');
+  expect(s).toContain('Vorläufig: Für Girokonto Lena');
+  await page.locator('.aw-umschalter__knopf', { hasText: 'Linie' }).click();
+  await expect(page.locator(DIAGRAMM)).toHaveAttribute('data-darstellung', 'linie');
+  const linie = (await herunterladen(page, () => page.locator('[data-export="svg"]').click())).inhalt.toString('utf8');
+  expect(linie).toContain('Hohler Punkt = vorläufig');
   await page.locator('.aw-umschalter__knopf', { hasText: 'Tabelle' }).click();
   await expect(page.locator('[data-export="png"]')).toBeDisabled();
+  await expect(page.locator('[data-export-grund]')).toBeVisible();
+  await expect(page.locator('[data-export-grund]')).toContainText('als CSV');
+});
+
+test('Export: Bild immer hell, Balken als Bild, Schraffur erklärt', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await auswertungen(page, 'schlagwoerter');
+  await expect(page.locator(DIAGRAMM)).toHaveAttribute('data-darstellung', 'balken');
+  await expect(page.locator('[data-export="svg"]')).toBeEnabled();
+  await expect(page.locator('[data-export-grund]')).toHaveCount(0);
+  const s = (await herunterladen(page, () => page.locator('[data-export="svg"]').click())).inhalt.toString('utf8');
+  // Heller Grund (weiß) statt der dunklen Kartenfläche, obwohl das Programm dunkel ist.
+  expect(s).toMatch(/<rect width="100%" height="100%" fill="rgb\(255, 255, 255\)"/);
+  // Jede Zeile der Liste steht im Bild, mit Betrag aus dem Kern.
+  for (const name of ['Weihnachten 2026', 'Herbstferien 2026', 'Geburtstag Lena', 'ohne Schlagwort']) expect(s).toContain(name);
+  const betrag = (await page.locator(`${DIAGRAMM} .aw-liste__betrag .zahl`).first().textContent()) ?? '';
+  expect(s).toContain(betrag);
+  expect(s).toContain('Schraffiert = vorläufig');
+  expect(s).toContain('url(#bild-schraffur)');
+  expect(s).toContain('Datenstand 30.11.2026');
+  const png = await herunterladen(page, () => page.locator('[data-export="png"]').click());
+  expect(png.inhalt.subarray(1, 4).toString('latin1')).toBe('PNG');
 });
 
 test('Auswertungen: nach Schlagwort, im Vergleich, „+ Schlagwort“ und „mit Vorjahr“', async ({ page }) => {

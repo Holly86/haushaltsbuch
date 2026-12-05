@@ -583,10 +583,16 @@ fn vorlaeufig_ohne_kontoauszug() {
         "{}",
         h.text
     );
+    // Das exportierte Bild trägt Datenstand und denselben Satz (Bild ohne die Seite drumherum).
+    assert_eq!(e.bild.stand, "Datenstand 30.11.2026");
+    assert_eq!(e.bild.vorlaeufig.as_deref(), Some(h.text.as_str()));
     // Das Konto eines anderen Filters macht nichts vorläufig.
     let mut a = abfrage(Kennzahl::Ausgaben, Gruppe::Monat, "dieses_jahr");
     a.konto = Some(p.tom);
-    assert!(!auswertung::rechnen(&p.h, HEUTE, &a).unwrap().vorlaeufig);
+    let ohne = auswertung::rechnen(&p.h, HEUTE, &a).unwrap();
+    assert!(!ohne.vorlaeufig);
+    assert_eq!(ohne.bild.vorlaeufig, None);
+    assert_eq!(ohne.bild.stand, "Datenstand 30.11.2026");
 }
 
 #[test]
