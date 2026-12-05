@@ -321,19 +321,26 @@ fn name_nach_einem(frage: &str, nach: &str, alle: &[&str]) -> Option<String> {
         .filter(|w| !w.is_empty())
         .collect();
     let start = woerter.iter().position(|w| w.to_lowercase() == nach)?;
-    let mut name: Vec<&str> = Vec::new();
+    let mut name: Vec<String> = Vec::new();
+    // Stand ein Artikel im Genitiv davor („eines“, „des“)? Dann ist das erste Wort gebeugt.
+    let mut genitiv = false;
     for w in &woerter[start + 1..] {
         let klein = w.to_lowercase();
         if w.chars().next().is_some_and(|c| c.is_ascii_digit()) || w.contains('€') {
             break;
         }
         if name.is_empty() && FUELL.contains(&klein.as_str()) {
+            genitiv |= GENITIV.contains(&klein.as_str());
             continue;
         }
         if ENDE.contains(&klein.as_str()) || alle.contains(&klein.as_str()) {
             break;
         }
-        name.push(w);
+        name.push(if name.is_empty() && genitiv {
+            ohne_genitiv(w)
+        } else {
+            w.to_string()
+        });
         if name.len() >= 5 {
             break;
         }
@@ -384,22 +391,50 @@ const KEIN_NAME: &[&str] = &[
     "merke",
 ];
 
+/// Artikel im Genitiv: „Kauf eines Fernsehers“.
+const GENITIV: &[&str] = &["eines", "des", "meines", "unseres"];
+
+/// Das Grundwort zu einem Hauptwort im Genitiv: „Fernsehers“ → „Fernseher“, „Hauses“ → „Haus“,
+/// „Tisches“ → „Tisch“, „Autos“ → „Auto“. Ohne Endung bleibt das Wort, wie es ist.
+pub(crate) fn ohne_genitiv(wort: &str) -> String {
+    let zischlaut = |stamm: &str| {
+        let s = stamm.to_lowercase();
+        ["s", "ß", "z", "x", "sch"].iter().any(|e| s.ends_with(e))
+    };
+    if let Some(stamm) = wort.strip_suffix("es")
+        && stamm.chars().count() >= 3
+        && zischlaut(stamm)
+    {
+        return stamm.to_string();
+    }
+    match wort.strip_suffix('s') {
+        Some(stamm) if stamm.chars().count() >= 3 && !stamm.ends_with('s') => stamm.to_string(),
+        _ => wort.to_string(),
+    }
+}
+
 /// Ohne „für …“: das erste groß geschriebene Wort nach dem ersten, das kein Monat, keine Zahl
 /// und kein Wort der Bitte selbst ist („Plane ab Januar 50 € Taschengeld ein“ → „Taschengeld“).
 pub(crate) fn hauptwort(frage: &str) -> Option<String> {
-    frage
+    let woerter: Vec<&str> = frage
         .split_whitespace()
-        .skip(1)
         .map(|w| w.trim_matches(|c: char| !c.is_alphanumeric() && c != '-'))
-        .find(|w| {
-            let klein = w.to_lowercase();
-            w.chars().next().is_some_and(char::is_uppercase)
-                && w.chars().count() >= 3
-                && !w.chars().any(|c| c.is_ascii_digit())
-                && !MONATE.contains(&klein.as_str())
-                && !KEIN_NAME.contains(&klein.as_str())
-        })
-        .map(str::to_string)
+        .collect();
+    let i = (1..woerter.len()).find(|&i| {
+        let w = woerter[i];
+        let klein = w.to_lowercase();
+        w.chars().next().is_some_and(char::is_uppercase)
+            && w.chars().count() >= 3
+            && !w.chars().any(|c| c.is_ascii_digit())
+            && !MONATE.contains(&klein.as_str())
+            && !KEIN_NAME.contains(&klein.as_str())
+    })?;
+    let davor = woerter[i - 1].to_lowercase();
+    Some(if GENITIV.contains(&davor.as_str()) {
+        ohne_genitiv(woerter[i])
+    } else {
+        woerter[i].to_string()
+    })
 }
 
 #[cfg(test)]
@@ -488,5 +523,31 @@ mod tests {
             Some("Taschengeld")
         );
         assert_eq!(hauptwort("Lege einen Vertrag an"), None);
+    }
+
+    #[test]
+    fn genitiv_wird_zum_grundwort() {
+        assert_eq!(
+            name_nach("Erfasse den Kauf eines Fernsehers für 899 €", &["kauf"]).as_deref(),
+            Some("Fernseher")
+        );
+        assert_eq!(
+            hauptwort("Erfasse den Kauf eines Fernsehers für 899 €").as_deref(),
+            Some("Fernseher")
+        );
+        assert_eq!(
+            name_nach("Kauf des neuen Kühlschranks", &["kauf"]).as_deref(),
+            Some("Kühlschrank")
+        );
+        assert_eq!(ohne_genitiv("Tisches"), "Tisch");
+        assert_eq!(ohne_genitiv("Hauses"), "Haus");
+        assert_eq!(ohne_genitiv("Autos"), "Auto");
+        assert_eq!(ohne_genitiv("Bus"), "Bus");
+        assert_eq!(ohne_genitiv("Fahrrad"), "Fahrrad");
+        // Ohne Genitiv bleibt das Wort: „Kauf: Fernsehers“ gibt es nur nach „eines“/„des“.
+        assert_eq!(
+            name_nach("Kauf Rasenmähers Gartenglück", &["kauf"]).as_deref(),
+            Some("Rasenmähers Gartenglück")
+        );
     }
 }

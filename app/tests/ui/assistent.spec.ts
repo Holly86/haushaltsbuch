@@ -116,6 +116,13 @@ test('mit KI: unordentliche Antwort wird ein vorausgefülltes Vertragsformular; 
   await expect(formular.getByLabel('Betrag je Zahlung in €')).toHaveValue('19,99');
   await expect(formular.getByLabel('Anbieter')).toHaveValue('');
   await expect(formular).toContainText('Vom Assistenten vorausgefüllt – bitte prüfen.');
+  // Review 4: Die Frage nennt keinen Tag – die erste Fälligkeit bleibt leer und ist Pflicht (nicht „heute“).
+  const erste = formular.locator('[data-vertrag-feld="erste_faelligkeit"]');
+  await expect(erste).toHaveValue('');
+  await expect(erste).toHaveAttribute('required', '');
+  await formular.getByRole('button', { name: 'Speichern' }).click();
+  await expect(formular).toBeVisible();
+  await erste.fill('01.12.2026');
   await formular.getByRole('button', { name: 'Speichern' }).click();
   await expect(page.locator('[data-assistent-formular]')).toHaveCount(0);
   await expect(page.locator('[data-meldung-art]').first()).toContainText('Handyrechnung');
@@ -129,7 +136,12 @@ test('Regel, Sparziel, Planposten und Kauf öffnen die vorhandenen Formulare vor
       async (p) => {
         const d = p.getByRole('dialog', { name: 'Neue Regel' });
         await expect(d.getByRole('textbox', { name: 'Gegenpartei' })).toHaveValue('Wochenmarkt');
-        await expect(d).toContainText('5 Buchungen passen');
+        await expect(d).toContainText('Alle 5 passenden Buchungen haben die Kategorie schon; die Regel wirkt nur für künftige.');
+        await expect(d).toContainText('Vom Assistenten vorausgefüllt – bitte prüfen.');
+        // Review 4: Fußleiste wie die übrigen Formulare – „Abbrechen“ und ein roter „Speichern“.
+        await expect(d.locator('.knopf--haupt')).toHaveCount(1);
+        await expect(d.locator('.knopf--haupt')).toHaveText('Speichern');
+        await expect(d.getByRole('button', { name: 'Abbrechen' })).toBeVisible();
       },
     ],
     [
@@ -137,6 +149,9 @@ test('Regel, Sparziel, Planposten und Kauf öffnen die vorhandenen Formulare vor
       'Sparziel anlegen …',
       async (p) => {
         const d = p.getByRole('dialog', { name: 'Neue Rücklage' });
+        // Review 4: Auch das Sparziel sagt, dass es vorausgefüllt ist.
+        await expect(d).toHaveAttribute('data-assistent-formular', 'ziel');
+        await expect(d).toContainText('Vom Assistenten vorausgefüllt – bitte prüfen.');
         await expect(d.getByLabel('Ziel in € (leer = ohne Ziel)')).toHaveValue('1.500,00');
         await expect(d.getByLabel('Fällig am (leer = ohne Termin)')).toHaveValue('30.06.2027');
       },
@@ -157,12 +172,16 @@ test('Regel, Sparziel, Planposten und Kauf öffnen die vorhandenen Formulare vor
         const d = p.locator('[data-assistent-formular="kauf"]');
         await expect(d.getByRole('textbox', { name: 'Gegenstand', exact: true })).toHaveValue('Fernseher');
         await expect(d.getByLabel('Herstellergarantie')).toHaveValue('24');
+        // Review 4: Ohne genannten Tag bleibt das Kaufdatum leer (der Kern verlangt es beim Speichern), nicht „heute“.
+        await expect(d.getByLabel('Kaufdatum')).toHaveValue('');
       },
     ],
   ];
   for (const [frage, knopf, pruefen] of faelle) {
     await oeffnen(page, '&ki=1&tempo=schnell');
     await fragen(page, frage);
+    // Eine Regel, deren Buchungen die Kategorie schon haben, bewirkt sofort nichts: Knopf umrandet.
+    await expect(page.locator('[data-assistent-knopf]')).toHaveClass(knopf.startsWith('Regel') ? /^knopf$/ : /knopf--haupt/);
     await page.getByRole('button', { name: knopf }).click();
     await pruefen(page);
     await page.keyboard.press('Escape');
@@ -204,14 +223,65 @@ test('Bilder: Antwort hell, dunkel und 900 px', async ({ page }) => {
   expect(breite).toBeLessThanOrEqual(900);
 });
 
-test('Tastatur: Beispiel wählen, Tab erreicht den Hauptknopf, Esc schließt', async ({ page }) => {
+test('Tastatur: Pfeil nach unten wählt ein Beispiel, Enter fragt, Esc schließt und der Fokus kehrt zurück', async ({ page }) => {
   await oeffneSeite(page, 'start');
-  await page.getByRole('button', { name: 'Suchen oder fragen · Strg K' }).click();
+  await page.locator('[data-kennzahl]').first().waitFor();
+  // Strg K von der Seite aus: Nach Esc steht der Fokus auf „Suchen oder fragen“ in der Kopfleiste.
+  await page.keyboard.press('Control+k');
+  const feld = page.getByRole('combobox', FELD);
+  await expect(feld).toBeFocused();
   await page.locator('.as-beispiel').first().waitFor();
-  await page.keyboard.press('Tab');
-  await expect(page.locator('.as-beispiel').first()).toBeFocused();
+  // Anfangs ist nichts gewählt: Enter auf dem leeren Feld fragt nichts.
+  await expect(page.locator('.as-beispiel[aria-selected="true"]')).toHaveCount(0);
+  await page.keyboard.press('Enter');
+  await expect(page.locator('[data-assistent-antwort]')).toHaveCount(0);
+  // ↓ wählt das erste Beispiel (Option der Liste), ↓ ↑ bleiben im Feld.
+  await page.keyboard.press('ArrowDown');
+  const erstes = page.locator('.as-beispiel').first();
+  await expect(erstes).toHaveAttribute('aria-selected', 'true');
+  await expect(feld).toHaveAttribute('aria-activedescendant', (await erstes.getAttribute('id')) ?? '');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowUp');
+  await expect(erstes).toHaveAttribute('aria-selected', 'true');
+  await expect(feld).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.locator('[data-assistent-antwort="antwort"]')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Suchen oder fragen · Strg K' })).toBeFocused();
+
+  // Wieder offen: „Zuletzt gefragt“ steht vorn in derselben Liste.
+  await page.keyboard.press('Control+k');
+  await page.locator('.as-beispiel').first().waitFor();
+  await expect(page.locator('.as-vorschlaege')).toContainText('Zuletzt gefragt');
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('.as-beispiel').first()).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Suchen oder fragen · Strg K' })).toBeFocused();
+});
+
+test('ohne KI: „Kauf eines Fernsehers“ wird „Fernseher“, das Kaufdatum bleibt leer', async ({ page }) => {
+  await oeffnen(page);
+  await fragen(page, 'Erfasse den Kauf eines Fernsehers für 899 € mit 2 Jahre Garantie');
+  const karte = page.locator('[data-assistent-antwort="kauf"]');
+  await expect(karte.locator('.as-verstanden')).toContainText('Gegenstand: Fernseher');
+  await expect(karte.locator('.as-verstanden')).not.toContainText('Fernsehers');
+  await expect(karte.locator('.as-verstanden')).toContainText('Gekauft am: bitte eintragen');
+});
+
+test('mit KI: eine neue Frage ersetzt die laufende; „Abbrechen“ trifft die neue', async ({ page }) => {
+  await oeffnen(page, '&ki=1&tempo=halt');
+  await fragen(page, 'Zeig mir die Tankkosten');
+  const status = page.locator('[data-assistent-status]');
+  await expect(status).toContainText('„Zeig mir die Tankkosten“');
+  // Neue Frage, während die erste noch wartet: Die erste ist abgebrochen, angezeigt wird die zweite.
+  await fragen(page, 'Wie viel ist auf dem Tagesgeld?');
+  await expect(status).toContainText('„Wie viel ist auf dem Tagesgeld?“');
+  await expect(page.locator('[data-ki-status]')).toContainText('Frage an den Assistenten');
+  // „Abbrechen“ steht im Dialog und wirkt auf die gezeigte (zweite) Frage.
+  await status.getByRole('button', { name: 'Abbrechen' }).click();
+  const karte = page.locator('[data-assistent-antwort]');
+  await expect(karte).toContainText('Abgebrochen – die KI wurde nicht weiter gefragt.');
+  await expect(karte).toContainText('Tagesgeld');
+  await expect(page.locator('[data-ki-status]')).toHaveCount(0);
 });

@@ -9,6 +9,8 @@ interface Eigenschaften {
   untertitel?: string;
   breite?: DialogBreite;
   fuss?: ReactNode;
+  /** Zusätzliche Merkmale (Review 4, rein ergänzend), z. B. `{ 'data-assistent-formular': 'ziel' }`. */
+  merkmale?: Record<string, string>;
   children: ReactNode;
 }
 
@@ -17,9 +19,16 @@ interface Eigenschaften {
  * Seite (Vorlage KITTEN); die Liste bleibt dahinter stehen. Esc oder × schließt.
  * `data-seitenpanel` bleibt als Merkmal, damit Tests und Sprünge es weiter finden.
  */
-export function Seitenpanel({ titel, onSchliessen, untertitel, breite, fuss, children }: Eigenschaften) {
+export function Seitenpanel({ titel, onSchliessen, untertitel, breite, fuss, merkmale, children }: Eigenschaften) {
   return (
-    <Dialog titel={titel} untertitel={untertitel} breite={breite} fuss={fuss} onSchliessen={onSchliessen} merkmale={{ 'data-seitenpanel': '' }}>
+    <Dialog
+      titel={titel}
+      untertitel={untertitel}
+      breite={breite}
+      fuss={fuss}
+      onSchliessen={onSchliessen}
+      merkmale={{ 'data-seitenpanel': '', ...merkmale }}
+    >
       {children}
     </Dialog>
   );

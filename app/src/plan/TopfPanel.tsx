@@ -15,6 +15,10 @@ interface Eigenschaften {
   topfId: number | null;
   /** Schritt 8 · P/A: vorbelegtes Formular für eine neue Rücklage (Jahreszahlung, Sparziel vom Assistenten). */
   vorlage?: TopfEingabe | null;
+  /** Review 4 (rein ergänzend): Satz über dem Formular, z. B. „Vom Assistenten vorausgefüllt – bitte prüfen“. */
+  kopf?: ReactNode;
+  untertitel?: string;
+  merkmale?: Record<string, string>;
   onSchliessen: () => void;
 }
 
@@ -31,7 +35,7 @@ function Feld({ titel, children }: { titel: string; children: (id: string) => Re
 const VORSCHAU_MELDUNG = 'Vorschau: Hier würde jetzt gespeichert. Es wurde nichts geändert.';
 
 /** Seitenpanel einer Rücklage: Zahlen mit Rechenweg, Formular, Zahlungen aus der Rücklage. */
-export function TopfPanel({ ansicht, topfId, vorlage, onSchliessen }: Eigenschaften) {
+export function TopfPanel({ ansicht, topfId, vorlage, kopf, untertitel, merkmale, onSchliessen }: Eigenschaften) {
   const formId = useId();
   const [angaben, setAngaben] = useState<TopfAngaben | null>(null);
   const [eingabe, setEingabe] = useState<TopfEingabe | null>(null);
@@ -133,7 +137,8 @@ export function TopfPanel({ ansicht, topfId, vorlage, onSchliessen }: Eigenschaf
   return (
     <Seitenpanel
       titel={topfId === null ? 'Neue Rücklage' : eingabe.name || 'Rücklage'}
-      untertitel="Rücklage"
+      untertitel={untertitel ?? 'Rücklage'}
+      merkmale={merkmale}
       onSchliessen={onSchliessen}
       fuss={
         <>
@@ -192,6 +197,7 @@ export function TopfPanel({ ansicht, topfId, vorlage, onSchliessen }: Eigenschaf
       )}
 
       <form id={formId} className="plan-formular" onSubmit={speichern}>
+        {kopf}
         <Feld titel="Name">
           {(id) => (
             <input

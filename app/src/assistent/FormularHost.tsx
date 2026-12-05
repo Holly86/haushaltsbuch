@@ -131,7 +131,17 @@ function Planposten({ aktion, onSchliessen }: { aktion: Extract<FormularAktion, 
 function Ziel({ aktion, onSchliessen }: { aktion: Extract<FormularAktion, { art: 'ziel' }>; onSchliessen: () => void }) {
   const ansicht = useAnsicht('plan_ruecklagen');
   if (!ansicht.daten) return <Laedt titel="Neue Rücklage" fehler={ansicht.fehler} onSchliessen={onSchliessen} />;
-  return <TopfPanel ansicht={ansicht.daten} topfId={null} vorlage={aktion.eingabe} onSchliessen={onSchliessen} />;
+  return (
+    <TopfPanel
+      ansicht={ansicht.daten}
+      topfId={null}
+      vorlage={aktion.eingabe}
+      kopf={<Herkunft />}
+      untertitel="Sparziel · vom Assistenten vorbereitet"
+      merkmale={{ 'data-assistent-formular': 'ziel' }}
+      onSchliessen={onSchliessen}
+    />
+  );
 }
 
 function Kauf({ aktion, onSchliessen }: { aktion: Extract<FormularAktion, { art: 'kauf' }>; onSchliessen: () => void }) {

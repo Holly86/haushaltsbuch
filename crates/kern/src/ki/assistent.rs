@@ -142,6 +142,9 @@ pub struct AssistentAntwort {
     pub verworfen: Vec<String>,
     /// Text des Hauptknopfs („Vertrag anlegen …“); fehlt, wenn die Antwort für sich steht.
     pub knopf: Option<String>,
+    /// Review 4: `false`, wenn der Knopf nichts sofort bewirkt (Regel, deren Buchungen die Kategorie
+    /// schon haben) – dann ist er umrandet statt rot.
+    pub knopf_haupt: bool,
     pub aktion: Aktion,
 }
 
@@ -573,6 +576,32 @@ fn aktion_name(v: &Value) -> Option<String> {
     )
 }
 
+/// Steht `wort` (schon `normal`) als ganzes Wort in `frage` (schon `normal`)? Eine Endung der
+/// Beugung (s, es, n, en, e) darf in der Frage dranhängen: „Tom“ passt zu „Toms“, „Fernseher“ zu
+/// „Fernsehers“ – „Hand“ aber nicht zu „Handyrechnung“.
+fn wort_in(frage: &str, wort: &str) -> bool {
+    frage.split(' ').any(|w| {
+        w == wort
+            || w.strip_prefix(wort)
+                .is_some_and(|rest| ["s", "es", "n", "en", "e"].contains(&rest))
+    })
+}
+
+/// Steht der Name in der Frage – als ganze Wörter? Wörter unter 3 Zeichen zählen nur mit, wenn der
+/// Name aus nichts anderem besteht („O2“, „1&1“): dann muss er als Ganzes dastehen.
+fn in_frage(frage: &str, t: &str) -> bool {
+    let f = normal(frage);
+    let n = normal(t);
+    if n.is_empty() {
+        return false;
+    }
+    if enthaelt_woerter(&f, &n) {
+        return true;
+    }
+    let lange: Vec<&str> = n.split(' ').filter(|w| w.chars().count() >= 3).collect();
+    !lange.is_empty() && lange.iter().all(|w| wort_in(&f, w))
+}
+
 /// Alles, was eine Prüfung braucht, und was sie unterwegs erkennt oder verwirft.
 struct Pruefung<'a> {
     h: &'a Haushalt,
@@ -597,10 +626,49 @@ impl Pruefung<'_> {
 
     /// Steht der Text (als Wörter) in der Frage? Gegen erfundene Namen und Händler.
     fn in_frage(&self, t: &str) -> bool {
+        in_frage(self.frage, t)
+    }
+
+    /// Nennt die Frage wenigstens ein Wort dieses Namens (z. B. „Tagesgeld“ für „Tagesgeld Lena“)?
+    fn genannt(&self, name: &str) -> bool {
         let f = normal(self.frage);
-        let n = normal(t);
-        !n.is_empty()
-            && (f.contains(&n) || n.split(' ').all(|w| w.chars().count() < 3 || f.contains(w)))
+        let n = normal(name);
+        enthaelt_woerter(&f, &n)
+            || n.split(' ')
+                .any(|w| w.chars().count() >= 3 && wort_in(&f, w))
+    }
+
+    /// Konto für ein vorbereitetes Formular: nur, wenn die Frage es nennt; sonst `standard` (gleich,
+    /// ob die KI eines gewählt hat oder die Stichworte keines) – gekennzeichnet zum Prüfen.
+    fn konto_vorbelegen(
+        &mut self,
+        standard: impl FnOnce(&Self) -> Ergebnis<(i64, String)>,
+    ) -> Ergebnis<(i64, String)> {
+        match self.konto(&["konto"])? {
+            Some(k) if self.genannt(&k.1) => {
+                self.verstanden.push(format!("Konto: {}", k.1));
+                Ok(k)
+            }
+            _ => {
+                let k = standard(self)?;
+                self.verstanden
+                    .push(format!("Konto: {} – vorbelegt, bitte prüfen", k.1));
+                Ok(k)
+            }
+        }
+    }
+
+    /// Name mit Kennzeichen, wenn die Frage ihn so nicht nennt (die KI hat ihn vorgeschlagen).
+    fn name_verstanden(&mut self, was: &str, name: &str) {
+        if name.is_empty() {
+            return;
+        }
+        if self.genannt(name) {
+            self.verstanden.push(format!("{was}: {name}"));
+        } else {
+            self.verstanden
+                .push(format!("{was}: {name} – vorgeschlagen, bitte prüfen"));
+        }
     }
 
     /// Ein Betrag – nur einer, der in der Frage steht. „b2“ wählt den zweiten.
@@ -736,6 +804,8 @@ struct Teil {
     text: String,
     ton: &'static str,
     knopf: Option<String>,
+    /// Ist der Knopf der rote Hauptknopf? Nein, wenn er nichts sofort bewirkt (Regel ohne Treffer).
+    knopf_haupt: bool,
     aktion: Aktion,
 }
 
@@ -750,6 +820,7 @@ fn teil(
         text: text.into(),
         ton: "gut",
         knopf: knopf.map(str::to_string),
+        knopf_haupt: true,
         aktion,
     })
 }
@@ -841,15 +912,11 @@ fn vertrag_vorbereiten(p: &mut Pruefung) -> Ergebnis<Option<Teil>> {
         ],
         "Der Tag",
     );
-    let erste = erste.unwrap_or_else(|| naechster_tag_im_monat(p.frage, p.heute));
-    let (konto_id, konto_name) = match p.konto(&["konto"])? {
-        Some(k) => k,
-        None => p.erstes_konto()?,
-    };
+    // Ohne genannten Tag bleibt das Feld leer (Pflichtangabe im Formular): eine erfundene erste
+    // Zahlung „heute“ wäre sofort fällig und verfälschte die Vorschau.
+    let erste = erste.or_else(|| naechster_tag_im_monat(p.frage, p.heute));
     p.verstanden.push(format!("Art: {}", art.anzeige()));
-    if !name.is_empty() {
-        p.verstanden.push(format!("Name: {name}"));
-    }
+    p.name_verstanden("Name", &name);
     if !anbieter.is_empty() {
         p.verstanden.push(format!("Anbieter: {anbieter}"));
     }
@@ -858,9 +925,11 @@ fn vertrag_vorbereiten(p: &mut Pruefung) -> Ergebnis<Option<Teil>> {
         Some(r) => format!("Wie oft: {}", r.wahl_text()),
         None => "Wie oft: jeden Monat – bitte prüfen".into(),
     });
-    p.verstanden
-        .push(format!("Erste Zahlung: {}", datum::anzeigen(erste)));
-    p.verstanden.push(format!("Konto: {konto_name}"));
+    p.verstanden.push(match erste {
+        Some(d) => format!("Erste Zahlung: {}", datum::anzeigen(d)),
+        None => "Erste Zahlung: bitte eintragen – Ihre Frage nennt keinen Tag".into(),
+    });
+    let (konto_id, _) = p.konto_vorbelegen(Pruefung::erstes_konto)?;
     let eingabe = VertragEingabe {
         id: None,
         art,
@@ -870,7 +939,7 @@ fn vertrag_vorbereiten(p: &mut Pruefung) -> Ergebnis<Option<Teil>> {
         referenz: String::new(),
         konto_id,
         rhythmus: rhythmus.unwrap_or(Rhythmus::Monatlich),
-        erste_faelligkeit: datum::anzeigen(erste),
+        erste_faelligkeit: erste.map(datum::anzeigen).unwrap_or_default(),
         letzte_faelligkeit: String::new(),
         schlussrate: String::new(),
         darlehen: String::new(),
@@ -905,21 +974,17 @@ fn vertrag_vorbereiten(p: &mut Pruefung) -> Ergebnis<Option<Teil>> {
     ))
 }
 
-/// Ohne genannten Tag: „am 15.“ → der nächste 15. ab heute; sonst heute.
-fn naechster_tag_im_monat(frage: &str, heute: Tag) -> Tag {
-    match frage::tag_im_monat(frage) {
-        Some(t) => {
-            let m = Monat::von(heute);
-            let diesen = m.tag(t.min(m.tage()));
-            if diesen >= heute {
-                diesen
-            } else {
-                let n = m.plus(1);
-                n.tag(t.min(n.tage()))
-            }
-        }
-        None => heute,
-    }
+/// Ohne genannten Tag: „am 15.“ → der nächste 15. ab heute (heute zählt mit); sonst keiner.
+fn naechster_tag_im_monat(frage: &str, heute: Tag) -> Option<Tag> {
+    let t = frage::tag_im_monat(frage)?;
+    let m = Monat::von(heute);
+    let diesen = m.tag(t.min(m.tage()));
+    Some(if diesen >= heute {
+        diesen
+    } else {
+        let n = m.plus(1);
+        n.tag(t.min(n.tage()))
+    })
 }
 
 fn planposten_vorbereiten(p: &mut Pruefung) -> Ergebnis<Option<Teil>> {
@@ -989,10 +1054,6 @@ fn planposten_vorbereiten(p: &mut Pruefung) -> Ergebnis<Option<Teil>> {
     .unwrap_or(1);
     let ab = ab.unwrap_or_else(|| Monat::von(p.heute).plus(1).tag(1));
     let kategorie = p.kategorie(&["kategorie"], &alle);
-    let (konto_id, konto_name) = match p.konto(&["konto"])? {
-        Some(k) => k,
-        None => p.erstes_konto()?,
-    };
     p.verstanden.push(format!(
         "{}{}",
         match richtung {
@@ -1005,9 +1066,7 @@ fn planposten_vorbereiten(p: &mut Pruefung) -> Ergebnis<Option<Teil>> {
             ""
         }
     ));
-    if !name.is_empty() {
-        p.verstanden.push(format!("Name: {name}"));
-    }
+    p.name_verstanden("Name", &name);
     betrag_verstanden(p, "Betrag", betrag);
     p.verstanden.push(format!(
         "Wie oft: {}{}",
@@ -1023,7 +1082,7 @@ fn planposten_vorbereiten(p: &mut Pruefung) -> Ergebnis<Option<Teil>> {
     if let Some(k) = &kategorie {
         p.verstanden.push(format!("Kategorie: {}", k.pfad));
     }
-    p.verstanden.push(format!("Konto: {konto_name}"));
+    let (konto_id, _) = p.konto_vorbelegen(Pruefung::erstes_konto)?;
     let gehalt = richtung == Richtung::Einnahme && normal(&name).contains("gehalt");
     let eingabe = PostenEingabe {
         id: None,
@@ -1087,35 +1146,29 @@ fn ziel_vorbereiten(p: &mut Pruefung) -> Ergebnis<Option<Teil>> {
     };
     let betrag = p.betrag(&["betrag", "ziel", "zielbetrag"], "Der Zielbetrag");
     let bis = p.tag(&["bis", "faellig", "zieldatum", "datum"], "Der Tag");
-    let konto = match p.konto(&["konto"])? {
-        Some(k) => k,
-        None => {
-            // Ein Sparziel liegt meist auf dem Tagesgeld.
-            let tagesgeld: Option<(i64, String)> = p
-                .h
-                .conn
-                .query_row(
-                    "SELECT id, name FROM konto WHERE aktiv = 1 AND art = 'tagesgeld' ORDER BY sortierung, id LIMIT 1",
-                    [],
-                    |r| Ok((r.get(0)?, r.get(1)?)),
-                )
-                .ok();
-            match tagesgeld {
-                Some(k) => k,
-                None => p.erstes_konto()?,
-            }
-        }
-    };
     p.verstanden.push(format!("Art: {}", art.anzeige()));
-    if !name.is_empty() {
-        p.verstanden.push(format!("Name: {name}"));
-    }
+    p.name_verstanden("Name", &name);
     betrag_verstanden(p, "Ziel", betrag);
     p.verstanden.push(match bis {
         Some(d) => format!("Bis: {}", datum::anzeigen(d)),
         None => "Bis: ohne Termin".into(),
     });
-    p.verstanden.push(format!("Konto: {}", konto.1));
+    // Ein Sparziel liegt meist auf dem Tagesgeld.
+    let konto = p.konto_vorbelegen(|p| {
+        let tagesgeld: Option<(i64, String)> = p
+            .h
+            .conn
+            .query_row(
+                "SELECT id, name FROM konto WHERE aktiv = 1 AND art = 'tagesgeld' ORDER BY sortierung, id LIMIT 1",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .ok();
+        match tagesgeld {
+            Some(k) => Ok(k),
+            None => p.erstes_konto(),
+        }
+    })?;
     let eingabe = TopfEingabe {
         id: None,
         name,
@@ -1157,17 +1210,18 @@ fn kauf_vorbereiten(p: &mut Pruefung) -> Ergebnis<Option<Teil>> {
         None => String::new(),
     };
     let preis = p.betrag(&["preis", "betrag"], "Der Preis");
-    let tag = p.tag(&["datum", "kaufdatum"], "Der Tag").unwrap_or(p.heute);
+    // Ohne genannten Tag bleibt das Kaufdatum leer (Pflichtangabe im Formular).
+    let tag = p.tag(&["datum", "kaufdatum"], "Der Tag");
     let garantie = frage::garantie_monate(p.frage);
-    if !name.is_empty() {
-        p.verstanden.push(format!("Gegenstand: {name}"));
-    }
+    p.name_verstanden("Gegenstand", &name);
     if !haendler.is_empty() {
         p.verstanden.push(format!("Händler: {haendler}"));
     }
     betrag_verstanden(p, "Preis", preis);
-    p.verstanden
-        .push(format!("Gekauft am {}", datum::anzeigen(tag)));
+    p.verstanden.push(match tag {
+        Some(t) => format!("Gekauft am {}", datum::anzeigen(t)),
+        None => "Gekauft am: bitte eintragen".into(),
+    });
     if let Some(g) = garantie {
         p.verstanden.push(format!("Garantie: {g} Monate"));
     }
@@ -1175,7 +1229,7 @@ fn kauf_vorbereiten(p: &mut Pruefung) -> Ergebnis<Option<Teil>> {
         id: None,
         name,
         haendler,
-        kaufdatum: datum::anzeigen(tag),
+        kaufdatum: tag.map(datum::anzeigen).unwrap_or_default(),
         lieferdatum: String::new(),
         preis: preis.map(Cent::zahl).unwrap_or_default(),
         online: normal(p.frage).contains("online"),
@@ -1243,6 +1297,7 @@ fn regel_vorbereiten(p: &mut Pruefung) -> Ergebnis<Option<Teil>> {
             }
         }
     };
+    let mut ohne_wirkung = false;
     let treffer_text = if muster.is_empty() {
         "Bitte das Wort eintragen, an dem die Buchungen zu erkennen sind.".to_string()
     } else {
@@ -1273,8 +1328,18 @@ fn regel_vorbereiten(p: &mut Pruefung) -> Ergebnis<Option<Teil>> {
             })
             .count();
         let neu = passend.len() - bleiben - schon;
+        ohne_wirkung = kategorie.is_some() && !passend.is_empty() && neu == 0;
         if passend.is_empty() {
             format!("Bisher passt keine Buchung auf „{muster}“; die Regel gilt für künftige.")
+        } else if ohne_wirkung && bleiben == 0 {
+            format!(
+                "{} die Kategorie schon; die Regel wirkt nur für künftige.",
+                if schon == 1 {
+                    "Die eine passende Buchung hat".to_string()
+                } else {
+                    format!("Alle {schon} passenden Buchungen haben")
+                }
+            )
         } else {
             let mut teile = vec![format!(
                 "{} {}",
@@ -1304,7 +1369,11 @@ fn regel_vorbereiten(p: &mut Pruefung) -> Ergebnis<Option<Teil>> {
                     if bleiben == 1 { "bleibt" } else { "bleiben" }
                 ));
             }
-            format!("{}.", teile.join("; "))
+            let mut satz = format!("{}.", teile.join("; "));
+            if ohne_wirkung {
+                satz.push_str(" Die Regel wirkt nur für künftige Buchungen.");
+            }
+            satz
         }
     };
     let vorhanden = regeln::alle(p.h)?
@@ -1342,7 +1411,11 @@ fn regel_vorbereiten(p: &mut Pruefung) -> Ergebnis<Option<Teil>> {
         "Die Regel ist vorbereitet. Angelegt wird sie erst im Formular; von Hand zugeordnete Buchungen ändert eine Regel nie.",
         Some("Regel prüfen und anlegen …"),
         Aktion::Regel { regel },
-    ))
+    )
+    .map(|t| Teil {
+        knopf_haupt: !ohne_wirkung,
+        ..t
+    }))
 }
 
 /// Verträge, deren Name, Anbieter oder Erkennungstext in der Frage steht – der längste Treffer zuerst.
@@ -1443,6 +1516,7 @@ fn faelligkeit(p: &mut Pruefung) -> Ergebnis<Option<Teil>> {
         text: "Aus den Angaben des Vertrags – die Rate rechnet das Programm nicht neu.".into(),
         ton: "gut",
         knopf: None,
+        knopf_haupt: true,
         aktion: Aktion::Antwort {
             saetze,
             kennzahlen: Vec::new(),
@@ -1512,6 +1586,7 @@ fn kontostand(p: &mut Pruefung) -> Ergebnis<Option<Teil>> {
         text: "Gerechnet vom Programm – ein Klick auf die Zahl zeigt den Rechenweg.".into(),
         ton: "gut",
         knopf: None,
+        knopf_haupt: true,
         aktion: Aktion::Antwort {
             saetze,
             kennzahlen,
@@ -1620,6 +1695,7 @@ fn buchungen_zeigen(p: &mut Pruefung) -> Ergebnis<Option<Teil>> {
                 .unwrap_or_else(|| "Dazu gibt es keine Buchungen.".into()),
             ton: "info",
             knopf: None,
+            knopf_haupt: true,
             aktion: Aktion::Suchen {
                 text: a.text.clone(),
             },
@@ -1767,6 +1843,7 @@ fn ablehnen(h: &Haushalt, frage: &str, art: Verboten) -> Ergebnis<Teil> {
         text,
         ton: "achtung",
         knopf: None,
+        knopf_haupt: true,
         aktion: Aktion::Ablehnen { sprung },
     })
 }
@@ -1987,6 +2064,7 @@ fn fertig(
         verstanden,
         verworfen,
         knopf: teil.knopf,
+        knopf_haupt: teil.knopf_haupt,
         aktion: teil.aktion,
     }
 }
@@ -2009,6 +2087,7 @@ fn nach_stichworten(
             text: "Darin ließ sich keine Aufgabe erkennen; gezeigt wird die Suche. Tipp: z. B. „Wann ist … fällig?“, „Zeig mir …“, „Lege … an“.".into(),
             ton: "info",
             knopf: None,
+            knopf_haupt: true,
             aktion: Aktion::Suchen {
                 text: frage.to_string(),
             },
