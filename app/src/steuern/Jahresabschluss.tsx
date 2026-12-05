@@ -55,7 +55,7 @@ function jahrAusAdresse(): number | null {
 function hinspringen(s: JahrSprung) {
   if (s.jahr !== null) kontextSetzen("jahr", String(s.jahr));
   if (s.person_id !== null) kontextSetzen("person", `person:${s.person_id}`);
-  springen({ seite: s.seite, reiter: s.reiter, id: s.id });
+  springen({ seite: s.seite, reiter: s.reiter, id: s.id, abschnitt: s.abschnitt });
 }
 
 const STAND_KLASSE: Record<JahrPunkt["stand"], string> = {

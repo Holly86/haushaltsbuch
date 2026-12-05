@@ -174,8 +174,10 @@ export function Monatsblatt() {
               {zeile.hinweis}
             </span>
           )}
+          {/* Schmal (Review 4): das Konto unter dem Namen statt in einer eigenen Spalte. */}
+          <span className="blatt__konto-schmal">{zeile.konto}</span>
         </td>
-        <td className="blatt__leise">{zeile.konto}</td>
+        <td className="blatt__leise blatt__konto">{zeile.konto}</td>
         <td className="blatt__leise zahl">{zeile.faellig}</td>
         <td className="rechts">
           {bearbeiten?.id === zeile.posten_id ? (
@@ -338,7 +340,7 @@ export function Monatsblatt() {
       )}
 
       {blatt && (
-        <section className="karte schiebekasten" aria-label={`Monatsblatt ${blatt.titel}`}>
+        <section className="karte schiebekasten blatt-karte" aria-label={`Monatsblatt ${blatt.titel}`}>
           {blatt.leer ? (
             <p className="karte__leer">
               Für diesen Monat ist noch nichts geplant. Mit „+ Planposten“ legen Sie Gehälter, feste Ausgaben,

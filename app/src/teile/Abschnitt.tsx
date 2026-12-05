@@ -1,6 +1,7 @@
 // Aufklappbarer Abschnitt (Vorlage KITTEN): zu zeigt er eine Kurzzeile „▸ Titel · Status · Kennzahl“,
 // auf den Inhalt. Der Zustand wird je Abschnitt auf diesem PC gemerkt (nicht in der Haushaltsdatei).
-import { useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { abschnittAusAdresse } from '../springen';
 
 interface Eigenschaften {
   titel: string;
@@ -20,6 +21,11 @@ interface Eigenschaften {
   flach?: boolean;
   children: ReactNode;
   merkmale?: Record<string, string>;
+  /**
+   * Review 4: Kennung für Sprünge. Steht `&abschnitt=<kennung>` in der Adresse (Sprung mit Abschnitt),
+   * ist der Abschnitt beim Aufbau offen und rückt ins Bild. Ohne Angabe wie bisher.
+   */
+  sprungKennung?: string;
 }
 
 const SCHLUESSEL = 'hhb-abschnitt:';
@@ -34,9 +40,29 @@ function gemerkt(merken: string | undefined): boolean | null {
   }
 }
 
-export function Abschnitt({ titel, merken, offen = false, status, rechts, kurz, aktionen, flach = false, children, merkmale }: Eigenschaften) {
-  const [auf, setAuf] = useState(() => gemerkt(merken) ?? offen);
+export function Abschnitt({
+  titel,
+  merken,
+  offen = false,
+  status,
+  rechts,
+  kurz,
+  aktionen,
+  flach = false,
+  children,
+  merkmale,
+  sprungKennung,
+}: Eigenschaften) {
+  const [angesprungen] = useState(() => sprungKennung !== undefined && abschnittAusAdresse() === sprungKennung);
+  const [auf, setAuf] = useState(() => angesprungen || (gemerkt(merken) ?? offen));
   const inhaltId = useId();
+  const ref = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!angesprungen) return;
+    ref.current?.scrollIntoView({ block: 'start' });
+    ref.current?.querySelector<HTMLElement>('.abschnitt__knopf')?.focus({ preventScroll: true });
+  }, [angesprungen]);
 
   const umschalten = () => {
     const neu = !auf;
@@ -51,7 +77,12 @@ export function Abschnitt({ titel, merken, offen = false, status, rechts, kurz, 
   };
 
   return (
-    <section className={`${flach ? '' : 'karte '}abschnitt${auf ? ' abschnitt--auf' : ''}`} {...merkmale}>
+    <section
+      ref={ref}
+      className={`${flach ? '' : 'karte '}abschnitt${auf ? ' abschnitt--auf' : ''}`}
+      data-abschnitt-kennung={sprungKennung}
+      {...merkmale}
+    >
       <div className="abschnitt__kopf">
         <button type="button" className="abschnitt__knopf" aria-expanded={auf} aria-controls={inhaltId} onClick={umschalten}>
           <span className="abschnitt__pfeil" aria-hidden="true">

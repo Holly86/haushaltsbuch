@@ -15,6 +15,8 @@ export interface JahrSprung {
   id: number | null;
   person_id: number | null;
   jahr: number | null;
+  /** Abschnitt der Zielseite, der aufgeklappt und ins Bild gerückt wird (z. B. „ruecklage“). */
+  abschnitt: string | null;
 }
 
 /** Knopf am Punkt; `wert` geht an `jahresabschluss_haken`. */

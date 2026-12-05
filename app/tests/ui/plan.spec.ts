@@ -706,3 +706,108 @@ test('Planen läuft bei 900 px nicht seitlich über, auch mit Panel', async ({ p
   await oeffneZiele(page);
   await ohneUeberlauf(page, 'ziele');
 });
+
+// ═══════════════════════ Review 4 · Plan, Prognose ═══════════════════════
+
+/** Tabellen, die in ihrem Kasten seitlich abgeschnitten sind (scrollWidth > clientWidth). */
+async function abgeschnitteneTabellen(page: Page): Promise<string[]> {
+  return page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('main .schiebekasten')]
+      .filter((k) => k.getClientRects().length > 0 && k.scrollWidth > k.clientWidth + 1)
+      .map((k) => `${k.getAttribute('aria-label') ?? k.className}: ${k.scrollWidth} > ${k.clientWidth}`),
+  );
+}
+
+test('Review 4: Rücklagen und Monatsblatt bei 900 px ohne abgeschnittene Spalten und Knöpfe', async ({ page }) => {
+  for (const modus of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: modus });
+    await page.setViewportSize({ width: 900, height: 800 });
+    await oeffneRuecklagen(page);
+    await abschnittOeffnen(page, 'Jahres- und Quartalszahlungen');
+    expect(await abgeschnitteneTabellen(page), `Rücklagen ${modus}`).toEqual([]);
+    // Konto und Fälligkeit stehen schmal unter Name bzw. Betrag – nichts geht verloren.
+    const topf = page.getByRole('region', { name: 'Rücklagen' }).getByRole('row', { name: /Kfz-Versicherung/ });
+    await expect(topf).toContainText('Tagesgeld');
+    await expect(topf).toContainText('15.12.2026');
+    const anlegen = page.getByRole('button', { name: 'Rücklage anlegen' });
+    await anlegen.scrollIntoViewIfNeeded();
+    await expect(anlegen).toBeInViewport({ ratio: 1 });
+    const kasten = await page.getByRole('region', { name: 'Jahres- und Quartalszahlungen' }).boundingBox();
+    const knopf = await anlegen.boundingBox();
+    expect(knopf!.x + knopf!.width).toBeLessThanOrEqual(kasten!.x + kasten!.width);
+    await expect(page.getByRole('region', { name: 'Jahres- und Quartalszahlungen' })).toContainText('am 30.10.2027');
+
+    await oeffnePlan(page);
+    expect(await abgeschnitteneTabellen(page), `Monatsblatt ${modus}`).toEqual([]);
+    const mobil = page.locator('.blatt__zeile', { hasText: 'Mobilfunk' });
+    await expect(mobil.locator('.blatt__konto-schmal')).toBeVisible();
+    await expect(mobil.locator('.blatt__konto-schmal')).toHaveText('Girokonto Tom');
+    // Der Stand ist ganz zu lesen (bricht um statt abgeschnitten zu werden).
+    const stand = mobil.locator('.pille');
+    expect(await stand.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
+  }
+});
+
+test('Review 4: breit bleiben Konto und Fälligkeit eigene Spalten', async ({ page }) => {
+  await oeffneRuecklagen(page);
+  await expect(page.getByRole('region', { name: 'Rücklagen' }).getByRole('columnheader', { name: 'Konto' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Rücklagen' }).getByRole('columnheader', { name: 'Fällig' })).toBeVisible();
+  await expect(page.locator('.plan-nur-schmal').first()).toBeHidden();
+  await expect(page.locator('.topf-art.plan-nur-schmal').first()).toBeHidden();
+  await oeffnePlan(page);
+  await expect(page.locator('.blatt__konto-schmal').first()).toBeHidden();
+});
+
+test('Review 4: Engpass-Karte nennt den tiefsten Stand, der Vorschlag sagt im Rechenweg, woran er bemessen ist', async ({
+  page,
+}) => {
+  await oeffneVorschau(page);
+  const engpass = page.locator('[data-engpass]');
+  await expect(engpass).toContainText('Am tiefsten am 25.12.: −186,79 €');
+  await engpass.getByRole('button', { name: /Vorschlag: Umbuchung auf „Girokonto Tom“: 200,00 €/ }).click();
+  const panel = page.locator('[data-seitenpanel]');
+  await expect(panel).toContainText('Tiefster Stand am 25.12.2026 (−186,79 €) auf 0,00 € bringen');
+  await expect(panel).toContainText('aufgerundet auf volle 50 €');
+  await expect(panel).toContainText('Danach am 25.12. noch 13,21 €');
+  await expect(panel).toContainText('Mindestreserve');
+  await page.keyboard.press('Escape');
+  // Erste Zeile der Tabelle: heute nach den Terminen von heute (nicht „Ende November“).
+  await page.getByRole('button', { name: 'Als Tabelle zeigen' }).click();
+  await page.getByRole('button', { name: '12 Monate', exact: true }).click();
+  const tabelle = page.getByRole('region', { name: 'Prognose 12 Monate als Tabelle' });
+  await expect(tabelle.getByRole('row').nth(1)).toContainText('Heute, Ende November 2026 – nach den Terminen von heute');
+  await page.getByRole('button', { name: '3 Monate', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Prognose 3 Monate als Tabelle' }).getByRole('row').nth(1)).toContainText(
+    'Heute, 30.11.2026 – nach den Terminen von heute',
+  );
+});
+
+test('Review 4: späterer Engpass (Vorschau-Szenario „spaet“) in Karte und Diagramm', async ({ page }) => {
+  await oeffneSeite(page, 'geld&reiter=vorschau&szenario=spaet');
+  const spaeter = page.locator('[data-engpass-spaeter]');
+  await expect(spaeter).toContainText('Später');
+  await expect(spaeter).toContainText('Gemeinschaftskonto fällt am 17.04. auf −289,09 €');
+  await expect(spaeter).toContainText('Am tiefsten am 21.04.: −498,41 €');
+  await expect(spaeter).toContainText('von „Tagesgeld“ auf „Gemeinschaftskonto“ umbuchen');
+  await expect(spaeter).toContainText('spätestens Donnerstag, 15.04.2027');
+  await page.getByLabel('Konto', { exact: true }).selectOption({ label: 'Gemeinschaftskonto' });
+  await page.getByRole('button', { name: '12 Monate', exact: true }).click();
+  await expect(page.locator('[data-prognose] svg')).toContainText('Engpass 17.04.');
+  await page.mouse.move(250, 5);
+  await expect(page).toHaveScreenshot('vorschau-spaeter-engpass.png', { fullPage: true });
+});
+
+test('Review 4: Was wäre wenn – je Konto ein Satz, zeitlich geordnet; Sparen ohne KI wie mit KI', async ({ page }) => {
+  await oeffneWasWaere(page);
+  const zeile = page.locator('.szenario-zeile');
+  const saetze = zeile.locator('span').filter({ hasText: /^Gemeinschaftskonto:/ });
+  await expect(saetze).toHaveCount(1);
+  await expect(saetze).toHaveText(
+    'Gemeinschaftskonto: Engpass ab 20.02. (−11,80 €), tiefster Stand −138,15 € am 21.02. statt 126,36 € am 21.12., danach erneut Engpass ab 19.03. (−26,97 €), in 12 Monaten 707,90 € statt 2.907,90 €.',
+  );
+  await page.getByRole('button', { name: 'Was, wenn wir ab Januar jeden Monat 100 € sparen?' }).click();
+  const antwort = page.locator('[data-szenario-antwort]');
+  await expect(antwort).toContainText('Gemeinschaftskonto → Tagesgeld');
+  await expect(antwort).not.toContainText('keine Änderung in 12 Monaten');
+  await expect(antwort).toContainText('1.100,00 € zusätzlich zurückgelegt');
+});

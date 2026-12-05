@@ -225,9 +225,30 @@ test("Jahresabschluss: Rücklage mit Rechenweg, dieselbe Zahl wie auf der Seite 
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
 
-  await oeffneSeite(page, "steuern&reiter=betriebe&id=2");
+  // Review 4: Der Sprung landet beim Abschnitt „Rücklage“ – offen und im Bild – und die Zahl ist dort.
+  await zeile.getByRole("button", { name: "Zur Steuerrücklage →" }).click();
+  await expect(page).toHaveURL(/reiter=betriebe.*abschnitt=ruecklage/);
+  const ziel = page.locator('[data-abschnitt-kennung="ruecklage"]');
+  await expect(ziel.locator(".abschnitt__knopf").first()).toHaveAttribute("aria-expanded", "true");
+  await expect(ziel).toBeInViewport();
+  await expect(ziel.locator(`[data-kennzahl="${name}"]`).first()).toHaveText(text);
   const dort = await kennzahlen(page);
-  if (dort[name!]) expect(dort[name!]).toContain(text);
+  expect(dort[name!], `Kennzahl ${name} auf der Seite Betriebe`).toBeDefined();
+  expect(dort[name!]).toContain(text);
+});
+
+test("Jahresabschluss: Sprünge „Zum Journal“ und „Zu den Anlagen“ öffnen den Abschnitt", async ({ page }) => {
+  for (const [titel, knopf, kennung] of [
+    ["Fotografie · Belege", "Zum Journal →", "journal"],
+    ["Fotografie · Anlagen und Abschreibung", "Zu den Anlagen →", "anlagen"],
+  ] as const) {
+    await oeffneAbschluss(page);
+    await aufklappen(page, "betriebe");
+    await punkt(page, titel).getByRole("button", { name: knopf }).click();
+    const ziel = page.locator(`[data-abschnitt-kennung="${kennung}"]`);
+    await expect(ziel.locator(".abschnitt__knopf").first()).toHaveAttribute("aria-expanded", "true");
+    await expect(ziel).toBeInViewport();
+  }
 });
 
 test("Jahresabschluss: Bescheinigungen erfassen, abhaken, ergänzen – jeder Dialog schließt und meldet", async ({

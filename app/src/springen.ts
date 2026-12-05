@@ -10,10 +10,15 @@ export interface SprungZiel {
   /** Reiter klein mit Bindestrichen, z. B. „konten-und-banken“. */
   reiter: string | null;
   id: number | null;
+  /**
+   * Review 4: Abschnitt der Zielseite (`Abschnitt` mit `sprungKennung`), der aufgeklappt und ins Bild
+   * gerückt wird – dort, wo man den Punkt erledigt. Ohne Angabe wie bisher.
+   */
+  abschnitt?: string | null;
 }
 
 export function springen(ziel: SprungZiel): void {
-  const detail: SprungZiel = { seite: ziel.seite, reiter: ziel.reiter, id: ziel.id };
+  const detail: SprungZiel = { seite: ziel.seite, reiter: ziel.reiter, id: ziel.id, abschnitt: ziel.abschnitt ?? null };
   window.dispatchEvent(new CustomEvent<SprungZiel>(SPRUNG_EREIGNIS, { detail }));
 }
 
@@ -22,6 +27,11 @@ export function idAusAdresse(): number | null {
   const wert = new URLSearchParams(window.location.search).get('id');
   const zahl = wert === null ? NaN : Number(wert);
   return Number.isInteger(zahl) ? zahl : null;
+}
+
+/** Abschnitt, den die Adresse öffnen soll (?abschnitt=…), oder null. */
+export function abschnittAusAdresse(): string | null {
+  return new URLSearchParams(window.location.search).get('abschnitt');
 }
 
 // Review 3: Sprung mit Filter (z. B. „Zuordnen →“: Geld › Buchungen, Monat und „ohne Kategorie“).

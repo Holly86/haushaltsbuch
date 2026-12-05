@@ -759,3 +759,90 @@
   padding-top: 4px;
   padding-bottom: 0;
 }
+
+/* Review 4: tiefster Stand in der Engpass-Karte */
+.vorschau-engpass__tief {
+  font-weight: 600;
+}
+
+/* Review 4: Beschriftungen im Prognose-Diagramm mit Hintergrundfläche – lesbar über Linie und Band */
+.prognose-diagramm .diagramm__marke {
+  paint-order: stroke;
+  stroke: var(--flaeche-karte);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+/* Review 4: Kennzahlen im Kopf von „Jahres- und Quartalszahlungen“ – neben dem Abschnittsknopf */
+.jahreszahlungen-kopf {
+  align-self: center;
+  font-size: 13px;
+  text-align: right;
+}
+
+/* ---------- Review 4 · schmales Fenster: Spalten zusammenlegen statt abschneiden ----------
+   Rücklagen und Jahreszahlungen: Konto und Fälligkeit wandern unter Name bzw. Betrag.
+   Monatsblatt: das Konto wandert unter den Namen. Gemessen wird die Breite der Karte selbst
+   (Container), damit es auch mit offener Seitenleiste in mittleren Fenstern greift. */
+.plan-schmal-kasten,
+.blatt-karte {
+  container-type: inline-size;
+}
+
+.plan-nur-schmal,
+.topf-art.plan-nur-schmal,
+.blatt__konto-schmal {
+  display: none;
+}
+
+@container (max-width: 1000px) {
+  .plan-nur-breit {
+    display: none;
+  }
+
+  .plan-nur-schmal {
+    display: inline;
+  }
+
+  .topf-art.plan-nur-schmal {
+    display: block;
+  }
+}
+
+@container (max-width: 1060px) {
+  .blatt-karte .blatt-gruppen {
+    min-width: 720px;
+  }
+
+  .blatt-karte .blatt__spalte-konto {
+    width: 0;
+  }
+
+  .blatt-karte .blatt td.blatt__konto,
+  .blatt-karte .blatt thead th:nth-child(2) {
+    padding: 0;
+    font-size: 0;
+    border-left: 0;
+    border-right: 0;
+  }
+
+  .blatt-karte .blatt__spalte-stand {
+    width: 172px;
+  }
+
+  /* Lange Stände („5,00 € mehr als geplant“) brechen um statt abgeschnitten zu werden. */
+  .blatt-karte .blatt td .pille {
+    white-space: normal;
+    text-align: left;
+  }
+
+  .blatt-karte .blatt__konto-schmal {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    line-height: 1.35;
+    color: var(--text-leise);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

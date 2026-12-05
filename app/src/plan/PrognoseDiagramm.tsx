@@ -73,9 +73,17 @@ export function PrognoseDiagramm({ titel, horizont, verlauf, linieTitel, realTit
   const anker = (stelle: number) => (x(stelle) > breite - 190 ? 'end' : 'start');
   const versatz = (stelle: number) => (x(stelle) > breite - 190 ? -10 : 10);
   const textHoehe = (cent: number) => (y(cent) > HOEHE - UNTEN - 26 ? y(cent) - 10 : y(cent) + 18);
-  // Liegt ein Engpass nah am tiefsten Stand, steht dessen Beschriftung über statt unter dem Punkt.
+  // Liegt ein Engpass nah am tiefsten Stand, steht dessen Beschriftung eine Zeile tiefer – beide unter
+  // der Linie (der tiefste Punkt hat darunter nichts mehr), oben nur, wenn unten kein Platz ist.
   const nahAmEngpass = horizont.engpaesse.some((m) => Math.abs(x(m.stelle) - x(diagramm.tiefpunkt.stelle)) < 220);
-  const tiefHoehe = (cent: number) => (nahAmEngpass ? y(cent) - 12 : textHoehe(cent));
+  const tiefHoehe = (cent: number) => {
+    if (!nahAmEngpass) return textHoehe(cent);
+    const zweiteZeile = Math.max(
+      y(cent) + 18,
+      ...horizont.engpaesse.map((m) => textHoehe(tage[m.stelle]?.sicher.cent ?? cent) + 16),
+    );
+    return zweiteZeile <= HOEHE - UNTEN - 4 ? zweiteZeile : y(cent) - 12;
+  };
   const gewaehlt = zeiger !== null ? tage[zeiger] : undefined;
 
   return (
