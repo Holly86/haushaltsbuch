@@ -18,7 +18,13 @@ export interface SprungZiel {
 }
 
 export function springen(ziel: SprungZiel): void {
-  const detail: SprungZiel = { seite: ziel.seite, reiter: ziel.reiter, id: ziel.id, abschnitt: ziel.abschnitt ?? null };
+  // Der Abschnitt kommt nur dazu, wenn er gesetzt ist – sonst bleibt das Ereignis wie bisher.
+  const detail: SprungZiel = {
+    seite: ziel.seite,
+    reiter: ziel.reiter,
+    id: ziel.id,
+    ...(ziel.abschnitt ? { abschnitt: ziel.abschnitt } : {}),
+  };
   window.dispatchEvent(new CustomEvent<SprungZiel>(SPRUNG_EREIGNIS, { detail }));
 }
 
