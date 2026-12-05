@@ -5,76 +5,147 @@ name: Veröffentlichen
 # docs/WAS-IST-NEU.md. Veröffentlicht wird der Entwurf von Hand auf GitHub – erst dann finden die
 # installierten Programme das Update (…/releases/latest/download/latest.json).
 # Ablauf und Schlüssel: docs/ENTWICKLUNG.md, Abschnitt „Updates veröffentlichen“.
+#
+# Schutz des privaten Signaturschlüssels (wer ihn hat, kann Updates für alle installierten Programme
+# signieren):
+#   - Job „bauen“ sieht kein Secret. Hier läuft fremder Code (npm-Pakete, Cargo-Crates, Build-Skripte).
+#     `npm ci --ignore-scripts`, kein Zwischenspeicher (ein vergifteter Cache würde mitsigniert).
+#   - Job „signieren“ läuft auf einem frischen Rechner, installiert nur die Tauri-CLI (Fassung und
+#     Prüfsumme aus app/package-lock.json, ohne Skripte) und signiert die fertige Datei. Nur dieser
+#     eine Schritt bekommt das Secret; er läuft in der Umgebung „release“, für die sich auf GitHub
+#     eine Freigabe von Hand einstellen lässt.
+#   - Fremde Actions sind auf eine Commit-SHA festgelegt (Version im Kommentar), damit ein
+#     verschobener Tag keinen anderen Code einschleust.
 
 on:
   push:
     tags: ['v*']
 
-permissions:
-  contents: write
+# Rechte vergibt jeder Job selbst, so knapp wie möglich.
+permissions: {}
 
 concurrency:
   group: veroeffentlichen-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  windows:
-    name: Installer bauen, signieren, Release-Entwurf
+  bauen:
+    name: Installer bauen (ohne Schlüssel)
     runs-on: windows-latest
+    permissions:
+      contents: read
     defaults:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Version, Tag und öffentlicher Schlüssel passen zusammen
-        run: node werkzeuge/version.mjs pruefen --tag "${{ github.ref_name }}" --veroeffentlichen
-
-      - name: Signaturschlüssel vorhanden?
-        env:
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-        run: |
-          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
-            echo "::error::Secret TAURI_SIGNING_PRIVATE_KEY fehlt (Einstellungen › Secrets and variables › Actions)."
-            exit 1
-          fi
+        run: node werkzeuge/version.mjs pruefen --tag "$GITHUB_REF_NAME" --veroeffentlichen
 
       - name: Geheimnis-Prüfung (alle Dateien)
         run: node werkzeuge/geheimnis-pruefung.mjs --alle
 
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # Zweig „stable“
       # SQLCipher bringt OpenSSL mit; das braucht zum Bauen Perl (auf dem Runner vorhanden) und NASM.
-      - uses: ilammy/setup-nasm@v1
-      - uses: actions/setup-node@v4
+      - uses: ilammy/setup-nasm@72793074d3c8cdda771dba85f6deafe00623038b # v1.5.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: app/package-lock.json
 
-      - name: Installer bauen und signieren
+      - name: Abhängigkeiten der Oberfläche (ohne Installationsskripte)
         working-directory: app
-        env:
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        run: |
-          npm ci
-          # Nur hier entstehen die Update-Dateien (.sig); der normale Bau braucht keinen Schlüssel.
-          npm run tauri -- build --config "$GITHUB_WORKSPACE/app/src-tauri/tauri.release.conf.json"
+        run: npm ci --ignore-scripts --no-audit --no-fund
 
-      - name: Release-Dateien zusammenstellen
-        id: dateien
+      - name: Installer bauen (ohne Signatur)
+        working-directory: app
+        run: npm run tauri build
+
+      - name: Installer heraussuchen
         run: |
           VERSION="$(node werkzeuge/version.mjs)"
           INSTALLER="$(ls target/release/bundle/nsis/*_"$VERSION"_*-setup.exe | head -n 1)"
-          if [ ! -f "$INSTALLER" ] || [ ! -f "$INSTALLER.sig" ]; then
-            echo "::error::Installer oder Signatur fehlt unter target/release/bundle/nsis/."
+          if [ ! -f "$INSTALLER" ]; then
+            echo "::error::Installer für Version $VERSION fehlt unter target/release/bundle/nsis/."
             ls -la target/release/bundle/nsis/ || true
             exit 1
           fi
-          mkdir -p release
-          cp "$INSTALLER" "$INSTALLER.sig" release/
-          node werkzeuge/version.mjs latest-json "${{ github.ref_name }}" "$INSTALLER" "${{ github.repository }}" > release/latest.json
+          mkdir -p ungesigniert
+          cp "$INSTALLER" ungesigniert/
+          ls -la ungesigniert
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: installer-ungesigniert
+          path: ungesigniert/*-setup.exe
+          if-no-files-found: error
+          retention-days: 1
+
+  signieren:
+    name: Signieren und Release-Entwurf
+    needs: bauen
+    runs-on: ubuntu-24.04
+    # Auf GitHub unter Settings › Environments › release: Freigabe von Hand („Required reviewers“)
+    # und nur Tags v* zulassen. Die Secrets gehören am besten in diese Umgebung.
+    environment: release
+    permissions:
+      contents: write # Release-Entwurf anlegen und Dateien hochladen
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+
+      - name: Nur die Tauri-CLI installieren (Fassung aus app/package-lock.json, ohne Skripte)
+        run: |
+          node werkzeuge/version.mjs signierer "$RUNNER_TEMP/signierer"
+          npm ci --prefix "$RUNNER_TEMP/signierer" --ignore-scripts --no-audit --no-fund
+          "$RUNNER_TEMP/signierer/node_modules/.bin/tauri" --version
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: installer-ungesigniert
+          path: release
+
+      - name: Installer und Version festhalten
+        id: dateien
+        run: |
+          VERSION="$(node werkzeuge/version.mjs)"
+          INSTALLER="$(ls release/*_"$VERSION"_*-setup.exe | head -n 1)"
+          if [ ! -f "$INSTALLER" ]; then
+            echo "::error::Der Installer für Version $VERSION fehlt im Artefakt."
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "installer=$INSTALLER" >> "$GITHUB_OUTPUT"
+
+      # Der einzige Schritt mit dem privaten Schlüssel. Er führt nur die eben installierte Tauri-CLI aus.
+      - name: Signieren
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          VERSION: ${{ steps.dateien.outputs.version }}
+          INSTALLER: ${{ steps.dateien.outputs.installer }}
+        run: |
+          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            echo "::error::Secret TAURI_SIGNING_PRIVATE_KEY fehlt (Settings › Environments › release oder Settings › Secrets and variables › Actions)."
+            exit 1
+          fi
+          "$RUNNER_TEMP/signierer/node_modules/.bin/tauri" signer sign --app-version "$VERSION" "$INSTALLER"
+
+      - name: Signatur prüfen, latest.json und Release-Text
+        env:
+          INSTALLER: ${{ steps.dateien.outputs.installer }}
+        run: |
+          # Passt das Secret nicht zum öffentlichen Schlüssel in tauri.conf.json, endet es hier –
+          # sonst würden alle installierten Programme das Update ablehnen.
+          node werkzeuge/version.mjs signatur-pruefen "$INSTALLER"
+          node werkzeuge/version.mjs latest-json "$GITHUB_REF_NAME" "$INSTALLER" "$GITHUB_REPOSITORY" > release/latest.json
           node werkzeuge/version.mjs neuigkeiten > release-text.md
           cat >> release-text.md <<'TEXT'
 
@@ -84,17 +155,20 @@ jobs:
 
           **Aktualisieren:** Ein installiertes Haushaltsbuch findet diese Version selbst (System › Daten und Sicherung › Updates). Vorher sichert es die Haushaltsdatei.
           TEXT
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           ls -la release
 
       - name: Release-Entwurf anlegen
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
           VERSION: ${{ steps.dateien.outputs.version }}
         run: |
+          TAG="$GITHUB_REF_NAME"
           if gh release view "$TAG" > /dev/null 2>&1; then
-            # Erneuter Lauf zum selben Tag: Dateien ersetzen, Text und Entwurfsstatus bleiben.
+            # Erneuter Lauf zum selben Tag: nur einen Entwurf ergänzen, nie ein veröffentlichtes Release.
+            if [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" != "true" ]; then
+              echo "::error::Release $TAG ist schon veröffentlicht. Für Änderungen eine neue Version taggen."
+              exit 1
+            fi
             gh release upload "$TAG" release/* --clobber
           else
             gh release create "$TAG" release/* --draft --verify-tag \

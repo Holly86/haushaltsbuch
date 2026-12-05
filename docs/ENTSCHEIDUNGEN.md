@@ -2,6 +2,12 @@
 
 Getroffene Festlegungen mit Grund. Neue Einträge oben.
 
+## Schritt 8 · Review 4 · Export, Veröffentlichen und Öffentlichkeit (05.12.2026)
+
+- **Signaturschlüssel nur im Signier-Schritt:** Der Release-Workflow hat zwei Jobs. „bauen“ (Windows) sieht kein Secret, installiert mit `npm ci --ignore-scripts` (nur `fsevents` hätte ein Installationsskript, und das braucht Windows nicht) und baut ohne Zwischenspeicher – ein vergifteter Cache aus einem anderen Lauf würde sonst mitsigniert. „signieren“ (frischer Linux-Rechner, Umgebung `release`) installiert nur die Tauri-CLI mit Fassung und Prüfsummen aus `app/package-lock.json` (`version.mjs signierer`) und signiert im einzigen Schritt mit Secret den fertigen Installer (`tauri signer sign --app-version`). Grund: Jedes Installationsskript einer npm-Abhängigkeit und jeder frühere Schritt desselben Jobs könnte sonst den Schlüssel lesen oder das Werkzeug verändern, mit dem signiert wird. `tauri.release.conf.json` (`createUpdaterArtifacts`) entfällt: Für NSIS ist die Update-Datei in Tauri 2 der Installer selbst, die `.sig` entsteht jetzt nachträglich mit demselben Format.
+- **Signatur vor dem Release prüfen:** `version.mjs signatur-pruefen` prüft die `.sig` wie das installierte Programm (minisign, Ed25519 über BLAKE2b-512, vertrauenswürdiger Kommentar mit Datei und Version) gegen den öffentlichen Schlüssel aus `tauri.conf.json`. Passt das Secret nicht dazu, endet der Lauf, bevor ein Entwurf entsteht. Getestet mit einer Signatur aus einem Wegwerf-Schlüssel.
+- **Actions fest, Rechte knapp, nur Entwürfe:** Alle fremden Actions über die Commit-SHA (Version im Kommentar, Dependabot schlägt neue vor); `permissions: {}` oben, `contents: read` zum Bauen, `contents: write` nur im Signier-Job. Der Workflow legt nur Entwürfe an und ersetzt Dateien nur in einem Entwurf; ein veröffentlichtes Release fasst er nicht an. Ein Werkzeugtest (`werkzeuge/workflows.test.mjs`) prüft Secret-Ort, `--ignore-scripts`, Rechte und SHAs.
+
 ## Schritt 8 · J Steuer-Jahresabschluss (04.12.2026)
 
 - **Ort:** eigene Unterseite „Steuern › Jahresabschluss“ (nicht ein Abschnitt der Übergabe), als letzte der Gruppe – die geführte Liste endet mit „Übergabe an WISO erstellen →“ (einziger roter Knopf der Seite). Steuermappe bleibt die erste Unterseite; `?seite=steuern` zeigt wie bisher sie. Das Jahr steht in der Kopfleiste (`ImKopf`, gemeinsamer Kontext „jahr“); `?reiter=jahresabschluss&id=2026` öffnet ein Jahr (Sprung aus „Zu erledigen“).

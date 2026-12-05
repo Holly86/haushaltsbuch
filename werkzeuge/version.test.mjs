@@ -9,6 +9,8 @@ import {
   neuesterAbschnitt,
   pruefen,
   setzen,
+  signaturPruefen,
+  signiererPaket,
 } from './version.mjs';
 
 const CARGO = `[workspace]\nmembers = ["a"]\n\n[workspace.package]\nversion = "0.8.0"\nedition = "2024"\n\n[profile.release]\nlto = true\n`;
@@ -93,4 +95,62 @@ test('latest.json im Format des Tauri-Updaters', () => {
     eintrag.url,
     'https://github.com/beispiel/haushaltsbuch/releases/download/v0.8.1/Haushaltsbuch_0.8.1_x64-setup.exe',
   );
+});
+
+// Mit einem Wegwerf-Schlüssel erzeugt (`tauri signer generate`, dann `tauri signer sign --app-version
+// 0.8.1`); der private Teil ist gelöscht. Öffentlicher Schlüssel und Signatur sind nicht geheim.
+const TEST_PUBKEY =
+  'dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEEyMTNGNDkzNDBEOTE4RTEKUldUaEdObEFrL1FUb3BsWkZRbDVBbzYyaHFqN1N1Z1Vob2Qrdi9jSTNUTTBjV0FMdjdkMzFPem8K';
+const TEST_SIG =
+  'dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUaEdObEFrL1FUb2p0UWJLa0pJd0dGellFZDhYTXFYNE05RmswbnF2djJ3ckpRdElCYnNBWGJ6Wkc2SmFMYnloM0RwdXRQTmpITy8xdDh2cStCMmU3NlIyQWxQam1ITUFNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NDY4ODY3CWZpbGU6SGF1c2hhbHRzYnVjaF8wLjguMV94NjQtc2V0dXAuZXhlCXZlcnNpb246MC44LjEKSW80YzdhT2l3dk53dzhDQ3RrUE92U2JCbkEyMmRYR0M5RHJUdDRQMHZHViszVEsxamsvZklkSHpVUVU0QnRWMUlBVW96N1ArYitrR0l0MmZPMndhRGc9PQo=';
+const TEST_INHALT = Buffer.from('Erfundener Installer nur fuer den Test\n');
+const TEST_DATEI = 'Haushaltsbuch_0.8.1_x64-setup.exe';
+
+test('Signaturprüfung: passende Signatur aus `tauri signer sign` wird angenommen', () => {
+  assert.deepEqual(
+    signaturPruefen({ pubkey: TEST_PUBKEY, signatur: TEST_SIG, inhalt: TEST_INHALT, datei: TEST_DATEI, version: '0.8.1' }),
+    [],
+  );
+});
+
+test('Signaturprüfung: veränderte Datei, andere Version, anderer Name werden genannt', () => {
+  const fehler = signaturPruefen({
+    pubkey: TEST_PUBKEY,
+    signatur: TEST_SIG,
+    inhalt: Buffer.from('Erfundener Installer nur fuer den Test!\n'),
+    datei: 'Haushaltsbuch_0.8.2_x64-setup.exe',
+    version: '0.8.2',
+  });
+  assert.equal(fehler.length, 3);
+  assert.match(fehler[0], /passt nicht zum Inhalt/);
+  assert.match(fehler[1], /Datei/);
+  assert.match(fehler[2], /Version „0\.8\.1“ statt „0\.8\.2“/);
+});
+
+test('Signaturprüfung: Schlüssel aus tauri.conf.json passt nicht zur Wegwerf-Signatur', () => {
+  const pubkey = JSON.parse(readFileSync(new URL('../app/src-tauri/tauri.conf.json', import.meta.url), 'utf8')).plugins
+    .updater.pubkey;
+  const fehler = signaturPruefen({ pubkey, signatur: TEST_SIG, inhalt: TEST_INHALT });
+  assert.deepEqual(fehler, ['Die Signatur stammt von einem anderen Schlüssel als dem öffentlichen in tauri.conf.json.']);
+});
+
+test('Signaturprüfung: unbrauchbare Eingaben ergeben einen Fehlertext statt einer Ausnahme', () => {
+  assert.equal(signaturPruefen({ pubkey: 'kaputt', signatur: TEST_SIG, inhalt: TEST_INHALT }).length, 1);
+  assert.equal(signaturPruefen({ pubkey: TEST_PUBKEY, signatur: 'kaputt', inhalt: TEST_INHALT }).length, 1);
+});
+
+test('Signier-Paket enthält nur die Tauri-CLI aus app/package-lock.json, mit Prüfsummen', () => {
+  const lockText = readFileSync(new URL('../app/package-lock.json', import.meta.url), 'utf8');
+  const lock = JSON.parse(lockText);
+  const { packageJson, packageLock } = signiererPaket(lockText);
+  const cli = lock.packages['node_modules/@tauri-apps/cli'];
+  assert.deepEqual(packageJson.dependencies, { '@tauri-apps/cli': cli.version });
+  const orte = Object.keys(packageLock.packages).filter((ort) => ort !== '');
+  assert.ok(orte.length >= 2);
+  for (const ort of orte) {
+    assert.match(ort, /^node_modules\/@tauri-apps\/cli(?:-|$)/);
+    assert.equal(packageLock.packages[ort].integrity, lock.packages[ort].integrity);
+    assert.equal(packageLock.packages[ort].dev, undefined);
+  }
+  assert.throws(() => signiererPaket('{"packages":{}}'), /@tauri-apps\/cli/);
 });

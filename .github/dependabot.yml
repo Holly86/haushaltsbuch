@@ -1,0 +1,8 @@
+# Neue Fassungen der GitHub-Actions als Pull Request vorschlagen. Die Workflows binden Actions über
+# eine feste Commit-SHA ein; Dependabot aktualisiert SHA und Versionskommentar gemeinsam.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
