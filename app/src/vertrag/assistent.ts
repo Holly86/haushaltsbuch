@@ -59,6 +59,8 @@ export interface AssistentAntwort {
   verworfen: string[];
   /** Text des Hauptknopfs („Vertrag anlegen …“); null, wenn die Antwort für sich steht. */
   knopf: string | null;
+  /** Review 4: false, wenn der Knopf nichts sofort bewirkt – dann umrandet statt rot. */
+  knopf_haupt: boolean;
   aktion: AssistentAktion;
 }
 
@@ -73,6 +75,11 @@ export interface AssistentStand {
 
 export interface AssistentBefehle {
   assistent_stand: { args: undefined; antwort: AssistentStand };
-  /** Läuft im Programm ohne Sperre (Statusanzeige, „Abbrechen“ über `ki_arbeit_abbrechen`). */
-  assistent_fragen: { args: { frage: string }; antwort: AssistentAntwort };
+  /**
+   * Läuft im Programm ohne Sperre (Statusanzeige). `kennung` vergibt die Oberfläche: Eine neue Frage
+   * bricht die laufende im Kern ab (Review 4).
+   */
+  assistent_fragen: { args: { frage: string; kennung: number }; antwort: AssistentAntwort };
+  /** „Abbrechen“ im Dialog: bricht genau die Frage mit dieser Kennung ab. false = läuft nicht mehr. */
+  assistent_abbrechen: { args: { kennung: number }; antwort: boolean };
 }

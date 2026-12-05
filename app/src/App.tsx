@@ -204,7 +204,17 @@ function Programm({ zustand, onSperren, onZustandNeu }: ProgrammEigenschaften) {
   };
 
   const [sucheOffen, setSucheOffen] = useState(false);
-  const sucheZeigen = useCallback(() => setSucheOffen(true), []);
+  // Review 4: Steht der Fokus auf nichts Bedienbarem (Strg K von der Seite aus, „Ansehen →“ einer
+  // Meldung), gilt der Knopf „Suchen oder fragen“ als Auslöser – nach Esc steht der Fokus wieder dort.
+  const sucheZeigen = useCallback(() => {
+    const jetzt = document.activeElement;
+    const frei =
+      !(jetzt instanceof HTMLElement) || jetzt === document.body || jetzt.tabIndex < 0 || jetzt.closest('[data-meldung-art]') !== null;
+    if (frei && !document.querySelector('dialog[open]')) {
+      document.querySelector<HTMLElement>('.kopfleiste__suche')?.focus({ preventScroll: true });
+    }
+    setSucheOffen(true);
+  }, []);
   // „+ Neu“: zu (false), Auswahl (null) oder gleich ein Formular („konto“ …).
   const [neuOffen, setNeuOffen] = useState<false | string | null>(false);
   useEffect(() => {

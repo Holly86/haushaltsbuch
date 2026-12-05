@@ -3,7 +3,7 @@
 // Kern; hier wird nichts gerechnet. „Ausführen“ gibt es nicht: Der Hauptknopf öffnet höchstens ein
 // vorausgefülltes Formular oder springt an einen Ort – gespeichert wird erst dort, auf Klick.
 import { useState } from 'react';
-import { aufrufen, fehlertext } from '../api';
+import { fehlertext } from '../api';
 import { Diagramm } from '../auswertung/Diagramm';
 import type { WertZiel } from '../auswertung/gemeinsam';
 import { WertDialog } from '../auswertung/WertDialog';
@@ -16,15 +16,20 @@ import type { Kennzahl as KennzahlTyp } from '../vertrag';
 import type { AssistentAntwort, AssistentSprung } from '../vertrag/assistent';
 import { useKiArbeit } from '../vorschlaege/kiArbeit';
 import { formularOeffnen, hatFormular } from './FormularHost';
-import type { AssistentZustand } from './zustand';
+import { abbrechen, type AssistentZustand } from './zustand';
 
 const QUELLE: Record<string, string> = { ki: 'KI', stichworte: 'Stichworte', vorschau: 'Vorschau · KI' };
 
-/** Während der Assistent arbeitet: Frage, Schritt, Wartezeit, „Abbrechen“. Texte aus dem Kern. */
-export function Arbeitet({ frage }: { frage: string }) {
+/**
+ * Während der Assistent arbeitet: Frage, Schritt, Wartezeit, „Abbrechen“. Texte aus dem Kern.
+ * „Abbrechen“ steht immer da und trifft genau diese Frage (Review 4) – auch wenn gerade eine andere
+ * Arbeit der KI (z. B. „Nach dem Einlesen“) die Statusanzeige unten rechts hat.
+ */
+export function Arbeitet({ frage, abbrechenGewaehlt }: { frage: string; abbrechenGewaehlt: boolean }) {
   const anzeige = useKiArbeit();
   const [fehler, setFehler] = useState<string | null>(null);
   const eigene = anzeige && anzeige.titel === 'Frage an den Assistenten' ? anzeige : null;
+  const wirdAbgebrochen = abbrechenGewaehlt || (eigene?.abbrechen_angefragt ?? false);
   return (
     <section className="as-status" role="status" aria-live="polite" data-assistent-status>
       <div className="as-status__kopf">
@@ -34,25 +39,26 @@ export function Arbeitet({ frage }: { frage: string }) {
       <p className="as-status__schritt" data-assistent-schritt>
         {eigene ? [eigene.schritt, eigene.wartezeit].filter((t) => t !== '').join(' · ') : 'Wird vorbereitet …'}
       </p>
-      {anzeige && !eigene && <p className="as-status__schritt">Die KI ist noch mit „{anzeige.titel}“ beschäftigt; die Frage wartet daneben.</p>}
+      {anzeige && !eigene && (
+        <p className="as-status__schritt">Die KI arbeitet daneben noch an „{anzeige.titel}“; die Statusanzeige unten rechts gehört dieser Arbeit.</p>
+      )}
       <p className="as-status__hinweis">Sie können dieses Fenster schließen und weiterarbeiten – die Antwort kommt als Meldung.</p>
       {fehler && (
         <p className="hinweis hinweis--fehler" role="alert">
           {fehler}
         </p>
       )}
-      {eigene && (
-        <button
-          type="button"
-          className="knopf knopf--klein"
-          disabled={eigene.abbrechen_angefragt}
-          onClick={() => {
-            aufrufen('ki_arbeit_abbrechen').catch((g: unknown) => setFehler(fehlertext(g)));
-          }}
-        >
-          {eigene.abbrechen_angefragt ? 'Wird abgebrochen …' : 'Abbrechen'}
-        </button>
-      )}
+      <button
+        type="button"
+        className="knopf knopf--klein"
+        disabled={wirdAbgebrochen}
+        data-assistent-abbrechen
+        onClick={() => {
+          abbrechen().catch((g: unknown) => setFehler(fehlertext(g)));
+        }}
+      >
+        {wirdAbgebrochen ? 'Wird abgebrochen …' : 'Abbrechen'}
+      </button>
     </section>
   );
 }
@@ -74,8 +80,9 @@ export function Hauptknopf({ antwort, onSchliessen }: { antwort: AssistentAntwor
       sprungAusfuehren(a.sprung, onSchliessen);
     }
   };
+  // Bewirkt der Knopf nichts sofort (Regel, deren Buchungen die Kategorie schon haben), ist er umrandet.
   return (
-    <button type="button" className="knopf knopf--haupt" onClick={tun} data-assistent-knopf>
+    <button type="button" className={antwort.knopf_haupt ? 'knopf knopf--haupt' : 'knopf'} onClick={tun} data-assistent-knopf>
       {antwort.knopf}
     </button>
   );
@@ -84,7 +91,7 @@ export function Hauptknopf({ antwort, onSchliessen }: { antwort: AssistentAntwor
 export function Antwortkarte({ zustand, onSchliessen }: { zustand: AssistentZustand; onSchliessen: () => void }) {
   const [rechenweg, setRechenweg] = useState<KennzahlTyp | null>(null);
   const [wert, setWert] = useState<WertZiel | null>(null);
-  if (zustand.laeuft) return <Arbeitet frage={zustand.laeuft} />;
+  if (zustand.laeuft) return <Arbeitet frage={zustand.laeuft} abbrechenGewaehlt={zustand.abbrechen} />;
   if (zustand.fehler) {
     return (
       <div className="hinweis hinweis--fehler" role="alert" data-assistent-fehler>

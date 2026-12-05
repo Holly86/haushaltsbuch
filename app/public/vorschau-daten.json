@@ -2857,7 +2857,7 @@
             "garantie_monate": "24",
             "haendler": "",
             "id": null,
-            "kaufdatum": "30.11.2026",
+            "kaufdatum": "",
             "lieferdatum": "",
             "name": "Fernseher",
             "notiz": "",
@@ -2868,6 +2868,7 @@
         },
         "frage": "Erfasse den Kauf eines Fernsehers für 899 € mit 2 Jahre Garantie",
         "knopf": "Kauf erfassen …",
+        "knopf_haupt": true,
         "quelle": "vorschau",
         "quelle_text": "Vorschau: vorbereitete Antwort im Stil eines lokalen Modells – das Programm hat sie gelesen und geprüft.",
         "text": "Das Formular ist vorausgefüllt. Gespeichert wird erst, wenn Sie dort „Speichern“ wählen.",
@@ -2876,7 +2877,7 @@
         "verstanden": [
           "Gegenstand: Fernseher",
           "Preis: 899,00 € – aus Ihrer Frage",
-          "Gekauft am 30.11.2026",
+          "Gekauft am: bitte eintragen",
           "Garantie: 24 Monate"
         ],
         "verworfen": []
@@ -2899,6 +2900,7 @@
         },
         "frage": "Ich möchte bis 30.06.2027 für den Urlaub 1.500 € sparen",
         "knopf": "Sparziel anlegen …",
+        "knopf_haupt": true,
         "quelle": "vorschau",
         "quelle_text": "Vorschau: vorbereitete Antwort im Stil eines lokalen Modells – das Programm hat sie gelesen und geprüft.",
         "text": "Das Formular ist vorausgefüllt. Gespeichert wird erst, wenn Sie dort „Speichern“ wählen. Ein Sparziel ist eine Rücklage mit Zielbetrag; es erscheint unter Plan › Ziele.",
@@ -2909,7 +2911,7 @@
           "Name: Urlaub",
           "Ziel: 1.500,00 € – aus Ihrer Frage",
           "Bis: 30.06.2027",
-          "Konto: Tagesgeld"
+          "Konto: Tagesgeld – vorbelegt, bitte prüfen"
         ],
         "verworfen": []
       },
@@ -2925,6 +2927,7 @@
         },
         "frage": "Kündige die Kfz-Versicherung",
         "knopf": null,
+        "knopf_haupt": true,
         "quelle": "stichworte",
         "quelle_text": "Vom Programm an Stichworten erkannt.",
         "text": "Kündigen löst das Programm nie selbst aus. Es formuliert höchstens ein Kündigungsschreiben beim Vertrag – abschicken tun Sie es selbst.",
@@ -2944,14 +2947,14 @@
             "bindung_fundstelle": "",
             "darlehen": "",
             "dokumente": [],
-            "erste_faelligkeit": "30.11.2026",
+            "erste_faelligkeit": "",
             "gebuehr": "",
             "gegen_iban": "",
             "glaeubiger_id": "",
             "gruppe": "",
             "id": null,
             "kondition_ab": "",
-            "konto_id": 2,
+            "konto_id": 1,
             "kuendigung_fundstelle": "",
             "kuendigungsfrist_einheit": "monate",
             "kuendigungsfrist_zahl": "",
@@ -2973,6 +2976,7 @@
         },
         "frage": "Lege einen Vertrag für die neue Handyrechnung an, 19,99 € im Monat",
         "knopf": "Vertrag anlegen …",
+        "knopf_haupt": true,
         "quelle": "vorschau",
         "quelle_text": "Vorschau: vorbereitete Antwort im Stil eines lokalen Modells – das Programm hat sie gelesen und geprüft.",
         "text": "Das Formular ist vorausgefüllt. Gespeichert wird erst, wenn Sie dort „Speichern“ wählen.",
@@ -2983,8 +2987,8 @@
           "Name: Handyrechnung",
           "Betrag: 19,99 € – aus Ihrer Frage",
           "Wie oft: jeden Monat",
-          "Erste Zahlung: 30.11.2026",
-          "Konto: Girokonto Tom"
+          "Erste Zahlung: bitte eintragen – Ihre Frage nennt keinen Tag",
+          "Konto: Gemeinschaftskonto – vorbelegt, bitte prüfen"
         ],
         "verworfen": [
           "Den Anbieter „Funkhaus AG“ nennt Ihre Frage nicht; er wurde nicht übernommen."
@@ -3003,6 +3007,7 @@
         },
         "frage": "Ordne alle Lidl-Buchungen Lebensmittel zu",
         "knopf": "Regel prüfen und anlegen …",
+        "knopf_haupt": true,
         "quelle": "vorschau",
         "quelle_text": "Vorschau: vorbereitete Antwort im Stil eines lokalen Modells – das Programm hat sie gelesen und geprüft.",
         "text": "Die Regel ist vorbereitet. Angelegt wird sie erst im Formular; von Hand zugeordnete Buchungen ändert eine Regel nie.",
@@ -3022,11 +3027,12 @@
             "kategorie": "Lebensmittel",
             "kategorie_id": 8,
             "muster": "Wochenmarkt",
-            "treffer_text": "5 Buchungen passen; 5 haben sie schon."
+            "treffer_text": "Alle 5 passenden Buchungen haben die Kategorie schon; die Regel wirkt nur für künftige."
           }
         },
         "frage": "Ordne alle Wochenmarkt-Buchungen Lebensmittel zu",
         "knopf": "Regel prüfen und anlegen …",
+        "knopf_haupt": false,
         "quelle": "vorschau",
         "quelle_text": "Vorschau: vorbereitete Antwort im Stil eines lokalen Modells – das Programm hat sie gelesen und geprüft.",
         "text": "Die Regel ist vorbereitet. Angelegt wird sie erst im Formular; von Hand zugeordnete Buchungen ändert eine Regel nie.",
@@ -3061,6 +3067,7 @@
         },
         "frage": "Plane ab Januar 50 € Taschengeld im Monat ein",
         "knopf": "Planposten anlegen …",
+        "knopf_haupt": true,
         "quelle": "vorschau",
         "quelle_text": "Vorschau: vorbereitete Antwort im Stil eines lokalen Modells – das Programm hat sie gelesen und geprüft.",
         "text": "Das Formular ist vorausgefüllt. Gespeichert wird erst, wenn Sie dort „Speichern“ wählen.",
@@ -3072,7 +3079,7 @@
           "Betrag: 50,00 € – aus Ihrer Frage",
           "Wie oft: jeden Monat",
           "Am 1. · ab 01.01.2027",
-          "Konto: Gemeinschaftskonto"
+          "Konto: Gemeinschaftskonto – vorbelegt, bitte prüfen"
         ],
         "verworfen": []
       },
@@ -3094,6 +3101,7 @@
         },
         "frage": "Wann ist die Kfz-Versicherung fällig?",
         "knopf": null,
+        "knopf_haupt": true,
         "quelle": "vorschau",
         "quelle_text": "Vorschau: vorbereitete Antwort im Stil eines lokalen Modells – das Programm hat sie gelesen und geprüft.",
         "text": "Aus den Angaben des Vertrags – die Rate rechnet das Programm nicht neu.",
@@ -3148,6 +3156,7 @@
         },
         "frage": "Wie viel ist auf dem Tagesgeld?",
         "knopf": null,
+        "knopf_haupt": true,
         "quelle": "vorschau",
         "quelle_text": "Vorschau: vorbereitete Antwort im Stil eines lokalen Modells – das Programm hat sie gelesen und geprüft.",
         "text": "Gerechnet vom Programm – ein Klick auf die Zahl zeigt den Rechenweg.",
@@ -3170,6 +3179,7 @@
         },
         "frage": "Wo stelle ich die Sicherung ein?",
         "knopf": "System › Daten und Sicherung öffnen →",
+        "knopf_haupt": true,
         "quelle": "vorschau",
         "quelle_text": "Vorschau: vorbereitete Antwort im Stil eines lokalen Modells – das Programm hat sie gelesen und geprüft.",
         "text": "Diese Seite öffnet sich mit einem Klick.",
@@ -3292,6 +3302,7 @@
         },
         "frage": "Zeig alle Buchungen bei REWE im November",
         "knopf": null,
+        "knopf_haupt": true,
         "quelle": "vorschau",
         "quelle_text": "Vorschau: vorbereitete Antwort im Stil eines lokalen Modells – das Programm hat sie gelesen und geprüft.",
         "text": "Die Summe rechnet das Programm wie in Geld › Buchungen; eine Zeile öffnet die Buchung.",
@@ -3750,6 +3761,7 @@
         },
         "frage": "Zeig mir die Tankkosten",
         "knopf": null,
+        "knopf_haupt": true,
         "quelle": "vorschau",
         "quelle_text": "Vorschau: vorbereitete Antwort im Stil eines lokalen Modells – das Programm hat sie gelesen und geprüft.",
         "text": "Gerechnet vom Programm; ein Klick auf einen Wert zeigt die Buchungen dahinter.",
@@ -3773,9 +3785,9 @@
             "garantie_monate": "24",
             "haendler": "",
             "id": null,
-            "kaufdatum": "30.11.2026",
+            "kaufdatum": "",
             "lieferdatum": "",
-            "name": "Fernsehers",
+            "name": "Fernseher",
             "notiz": "",
             "online": false,
             "preis": "899,00",
@@ -3784,15 +3796,16 @@
         },
         "frage": "Erfasse den Kauf eines Fernsehers für 899 € mit 2 Jahre Garantie",
         "knopf": "Kauf erfassen …",
+        "knopf_haupt": true,
         "quelle": "stichworte",
         "quelle_text": "Vom Programm an Stichworten erkannt.",
         "text": "Das Formular ist vorausgefüllt. Gespeichert wird erst, wenn Sie dort „Speichern“ wählen.",
         "titel": "Kauf vorbereiten",
         "ton": "gut",
         "verstanden": [
-          "Gegenstand: Fernsehers",
+          "Gegenstand: Fernseher",
           "Preis: 899,00 € – aus Ihrer Frage",
-          "Gekauft am 30.11.2026",
+          "Gekauft am: bitte eintragen",
           "Garantie: 24 Monate"
         ],
         "verworfen": []
@@ -3815,6 +3828,7 @@
         },
         "frage": "Ich möchte bis 30.06.2027 für den Urlaub 1.500 € sparen",
         "knopf": "Sparziel anlegen …",
+        "knopf_haupt": true,
         "quelle": "stichworte",
         "quelle_text": "Vom Programm an Stichworten erkannt.",
         "text": "Das Formular ist vorausgefüllt. Gespeichert wird erst, wenn Sie dort „Speichern“ wählen. Ein Sparziel ist eine Rücklage mit Zielbetrag; es erscheint unter Plan › Ziele.",
@@ -3825,7 +3839,7 @@
           "Name: Urlaub",
           "Ziel: 1.500,00 € – aus Ihrer Frage",
           "Bis: 30.06.2027",
-          "Konto: Tagesgeld"
+          "Konto: Tagesgeld – vorbelegt, bitte prüfen"
         ],
         "verworfen": []
       },
@@ -3847,6 +3861,7 @@
         },
         "frage": "Kfz-Versicherung",
         "knopf": null,
+        "knopf_haupt": true,
         "quelle": "stichworte",
         "quelle_text": "Vom Programm an Stichworten erkannt.",
         "text": "Aus den Angaben des Vertrags – die Rate rechnet das Programm nicht neu.",
@@ -3933,6 +3948,7 @@
         },
         "frage": "Kontostand",
         "knopf": null,
+        "knopf_haupt": true,
         "quelle": "stichworte",
         "quelle_text": "Vom Programm an Stichworten erkannt.",
         "text": "Gerechnet vom Programm – ein Klick auf die Zahl zeigt den Rechenweg.",
@@ -3955,6 +3971,7 @@
         },
         "frage": "Kündige die Kfz-Versicherung",
         "knopf": null,
+        "knopf_haupt": true,
         "quelle": "stichworte",
         "quelle_text": "Vom Programm an Stichworten erkannt.",
         "text": "Kündigen löst das Programm nie selbst aus. Es formuliert höchstens ein Kündigungsschreiben beim Vertrag – abschicken tun Sie es selbst.",
@@ -3974,7 +3991,7 @@
             "bindung_fundstelle": "",
             "darlehen": "",
             "dokumente": [],
-            "erste_faelligkeit": "30.11.2026",
+            "erste_faelligkeit": "",
             "gebuehr": "",
             "gegen_iban": "",
             "glaeubiger_id": "",
@@ -4003,6 +4020,7 @@
         },
         "frage": "Lege einen Vertrag für die neue Handyrechnung an, 19,99 € im Monat",
         "knopf": "Vertrag anlegen …",
+        "knopf_haupt": true,
         "quelle": "stichworte",
         "quelle_text": "Vom Programm an Stichworten erkannt.",
         "text": "Das Formular ist vorausgefüllt. Gespeichert wird erst, wenn Sie dort „Speichern“ wählen.",
@@ -4013,8 +4031,8 @@
           "Name: Handyrechnung",
           "Betrag: 19,99 € – aus Ihrer Frage",
           "Wie oft: jeden Monat",
-          "Erste Zahlung: 30.11.2026",
-          "Konto: Gemeinschaftskonto"
+          "Erste Zahlung: bitte eintragen – Ihre Frage nennt keinen Tag",
+          "Konto: Gemeinschaftskonto – vorbelegt, bitte prüfen"
         ],
         "verworfen": []
       },
@@ -4031,6 +4049,7 @@
         },
         "frage": "Ordne alle Lidl-Buchungen Lebensmittel zu",
         "knopf": "Regel prüfen und anlegen …",
+        "knopf_haupt": true,
         "quelle": "stichworte",
         "quelle_text": "Vom Programm an Stichworten erkannt.",
         "text": "Die Regel ist vorbereitet. Angelegt wird sie erst im Formular; von Hand zugeordnete Buchungen ändert eine Regel nie.",
@@ -4050,11 +4069,12 @@
             "kategorie": "Lebensmittel",
             "kategorie_id": 8,
             "muster": "Wochenmarkt",
-            "treffer_text": "5 Buchungen passen; 5 haben sie schon."
+            "treffer_text": "Alle 5 passenden Buchungen haben die Kategorie schon; die Regel wirkt nur für künftige."
           }
         },
         "frage": "Ordne alle Wochenmarkt-Buchungen Lebensmittel zu",
         "knopf": "Regel prüfen und anlegen …",
+        "knopf_haupt": false,
         "quelle": "stichworte",
         "quelle_text": "Vom Programm an Stichworten erkannt.",
         "text": "Die Regel ist vorbereitet. Angelegt wird sie erst im Formular; von Hand zugeordnete Buchungen ändert eine Regel nie.",
@@ -4089,6 +4109,7 @@
         },
         "frage": "Plane ab Januar 50 € Taschengeld im Monat ein",
         "knopf": "Planposten anlegen …",
+        "knopf_haupt": true,
         "quelle": "stichworte",
         "quelle_text": "Vom Programm an Stichworten erkannt.",
         "text": "Das Formular ist vorausgefüllt. Gespeichert wird erst, wenn Sie dort „Speichern“ wählen.",
@@ -4100,7 +4121,7 @@
           "Betrag: 50,00 € – aus Ihrer Frage",
           "Wie oft: jeden Monat",
           "Am 1. · ab 01.01.2027",
-          "Konto: Gemeinschaftskonto"
+          "Konto: Gemeinschaftskonto – vorbelegt, bitte prüfen"
         ],
         "verworfen": []
       },
@@ -4549,6 +4570,7 @@
         },
         "frage": "Tanken",
         "knopf": null,
+        "knopf_haupt": true,
         "quelle": "stichworte",
         "quelle_text": "Vom Programm an Stichworten erkannt.",
         "text": "Gerechnet vom Programm; ein Klick auf einen Wert zeigt die Buchungen dahinter.",
@@ -4580,6 +4602,7 @@
         },
         "frage": "Wann ist die Kfz-Versicherung fällig?",
         "knopf": null,
+        "knopf_haupt": true,
         "quelle": "stichworte",
         "quelle_text": "Vom Programm an Stichworten erkannt.",
         "text": "Aus den Angaben des Vertrags – die Rate rechnet das Programm nicht neu.",
@@ -4634,6 +4657,7 @@
         },
         "frage": "Wie viel ist auf dem Tagesgeld?",
         "knopf": null,
+        "knopf_haupt": true,
         "quelle": "stichworte",
         "quelle_text": "Vom Programm an Stichworten erkannt.",
         "text": "Gerechnet vom Programm – ein Klick auf die Zahl zeigt den Rechenweg.",
@@ -4656,6 +4680,7 @@
         },
         "frage": "Wo stelle ich die Sicherung ein?",
         "knopf": "System › Daten und Sicherung öffnen →",
+        "knopf_haupt": true,
         "quelle": "stichworte",
         "quelle_text": "Vom Programm an Stichworten erkannt.",
         "text": "Diese Seite öffnet sich mit einem Klick.",
@@ -4778,6 +4803,7 @@
         },
         "frage": "Zeig alle Buchungen bei REWE im November",
         "knopf": null,
+        "knopf_haupt": true,
         "quelle": "stichworte",
         "quelle_text": "Vom Programm an Stichworten erkannt.",
         "text": "Die Summe rechnet das Programm wie in Geld › Buchungen; eine Zeile öffnet die Buchung.",
@@ -5236,6 +5262,7 @@
         },
         "frage": "Zeig mir die Tankkosten",
         "knopf": null,
+        "knopf_haupt": true,
         "quelle": "stichworte",
         "quelle_text": "Vom Programm an Stichworten erkannt.",
         "text": "Gerechnet vom Programm; ein Klick auf einen Wert zeigt die Buchungen dahinter.",
@@ -188446,7 +188473,7 @@
     },
     "ende": {
       "rueckfragen": 0,
-      "text": "9 neue Buchungen eingelesen: 5 von der KI zugeordnet, 1 Rückfrage in „Zu erledigen“, 1 Vertragsvorschlag eingeordnet. (Vorschau: nachgespielt, gespeichert wurde nichts.)",
+      "text": "9 neue Buchungen eingelesen: 4 von der KI zugeordnet, 1 Vorschlag zum Bestätigen, 1 Rückfrage in „Zu erledigen“, 1 Vertragsvorschlag eingeordnet. (Vorschau: nachgespielt, gespeichert wurde nichts.)",
       "titel": "Neue Buchungen einordnen",
       "ton": "info"
     },

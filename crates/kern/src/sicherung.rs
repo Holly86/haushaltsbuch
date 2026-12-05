@@ -86,7 +86,59 @@ pub fn erstellen_zum(
     ziel_ordner: &Path,
     zeit: OffsetDateTime,
 ) -> Ergebnis<PathBuf> {
+    let ziel = erstellen_mit(h, passphrase, ziel_ordner, zeit, &|_| {})?;
+    letzte_vermerken_zum(h, &ziel, zeit)?;
+    Ok(ziel)
+}
+
+/// Review 4: Sicherung, ohne den offenen Haushalt dafür festzuhalten. Sie liest die Datei über eine
+/// eigene, nur lesende Verbindung; das Programm bleibt währenddessen benutzbar (große Dateien mit
+/// vielen Belegen brauchen eine Weile). `melden` bekommt fertige Sätze zum Fortschritt.
+/// „Letzte Sicherung“ vermerkt danach [`letzte_vermerken`] über den offenen Haushalt.
+pub fn erstellen_ohne_sperre(
+    haushaltsdatei: &Path,
+    passphrase: &str,
+    ziel_ordner: &Path,
+    melden: &dyn Fn(&str),
+) -> Ergebnis<PathBuf> {
+    let h = Haushalt::oeffnen(haushaltsdatei, passphrase, true)?;
+    erstellen_mit(
+        &h,
+        passphrase,
+        ziel_ordner,
+        OffsetDateTime::now_utc(),
+        melden,
+    )
+}
+
+/// Vermerkt eine fertige Sicherung als „letzte Sicherung“ (Zeit, Datei, Größe).
+pub fn letzte_vermerken(h: &Haushalt, ziel: &Path) -> Ergebnis<()> {
+    letzte_vermerken_zum(h, ziel, OffsetDateTime::now_utc())
+}
+
+fn letzte_vermerken_zum(h: &Haushalt, ziel: &Path, zeit: OffsetDateTime) -> Ergebnis<()> {
+    if h.ist_nur_lesend() {
+        return Ok(());
+    }
+    let groesse = fs::metadata(ziel)?.len();
+    let eintrag = LetzteSicherung {
+        zeit: zeit_schreiben(zeit),
+        datei: ziel.display().to_string(),
+        groesse,
+    };
+    h.meta_setzen("sicherung.letzte", &serde_json::to_string(&eintrag)?)
+}
+
+/// Schreibt das Archiv und meldet unterwegs, wie weit es ist.
+fn erstellen_mit(
+    h: &Haushalt,
+    passphrase: &str,
+    ziel_ordner: &Path,
+    zeit: OffsetDateTime,
+    melden: &dyn Fn(&str),
+) -> Ergebnis<PathBuf> {
     fs::create_dir_all(ziel_ordner)?;
+    melden("Die Haushaltsdatei wird gesichert … Datenbank");
     let klartext = klartext_kopie(h.speicherort(), passphrase)?;
     let ziel = ziel_ordner.join(dateiname(zeit));
     let tmp = ziel.with_extension("zip.teil");
@@ -98,15 +150,31 @@ pub fn erstellen_zum(
             .with_aes_encryption(AesMode::Aes256, passphrase);
         zip.start_file(DB_EINTRAG, opt)?;
         zip.write_all(&klartext)?;
+        melden("Die Haushaltsdatei wird gesichert … Tabellen");
         for tabelle in tabellen(h)? {
             zip.start_file(format!("tabellen/{tabelle}.csv"), opt)?;
             zip.write_all(&tabelle_als_csv(h, &tabelle)?)?;
         }
+        let belege: i64 = h
+            .conn
+            .query_row("SELECT COUNT(*) FROM dokument", [], |r| r.get(0))?;
+        let belege = belege.max(0) as u64;
         let mut stmt = h
             .conn
             .prepare("SELECT id, dateiname, inhalt FROM dokument ORDER BY id")?;
         let mut zeilen = stmt.query([])?;
+        let mut nr: u64 = 0;
+        let mut zuletzt = u64::MAX;
         while let Some(z) = zeilen.next()? {
+            nr += 1;
+            // Höchstens etwa zwanzig Meldungen, egal wie viele Belege.
+            let stufe = nr * 20 / belege.max(1);
+            if stufe != zuletzt {
+                zuletzt = stufe;
+                melden(&format!(
+                    "Die Haushaltsdatei wird gesichert … Belege {nr} von {belege}"
+                ));
+            }
             let id: i64 = z.get(0)?;
             let name: String = z.get(1)?;
             let inhalt: Vec<u8> = z.get(2)?;
@@ -127,15 +195,6 @@ pub fn erstellen_zum(
             "ansichtsfassung_fehlgeschlagen",
             &format!("Ansichtsfassung neben der Sicherung: {e}"),
         )?;
-    }
-    if !h.ist_nur_lesend() {
-        let groesse = fs::metadata(&ziel)?.len();
-        let eintrag = LetzteSicherung {
-            zeit: zeit_schreiben(zeit),
-            datei: ziel.display().to_string(),
-            groesse,
-        };
-        h.meta_setzen("sicherung.letzte", &serde_json::to_string(&eintrag)?)?;
     }
     Ok(ziel)
 }

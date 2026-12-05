@@ -1,5 +1,6 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { aufrufen, fehlertext } from '../api';
+import { FussSpeichern } from '../besitz/Fuss';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { Aenderung, KategorienAnsicht, RegelZeile } from '../vertrag/buchungen';
 import { Rueckfrage } from './Rueckfrage';
@@ -22,8 +23,12 @@ const MUSTER_NAME: Record<string, string> = {
   iban: 'IBAN der Gegenseite',
 };
 
-/** Regel anlegen, ändern oder löschen. */
+/**
+ * Regel anlegen, ändern oder löschen. Review 4: Fußleiste wie die übrigen Formulare – „Abbrechen“ und
+ * „Speichern“ als einziger roter Knopf rechts, „Löschen“ links.
+ */
 export function RegelPanel({ regel, ansicht, onSchliessen, onGeaendert, vorlage, kopf }: Eigenschaften) {
+  const formId = useId();
   const [art, setArt] = useState<string>(regel?.art ?? vorlage?.art ?? 'gegenpartei');
   const [muster, setMuster] = useState(regel?.muster ?? vorlage?.muster ?? '');
   const [kategorie, setKategorie] = useState(
@@ -62,8 +67,26 @@ export function RegelPanel({ regel, ansicht, onSchliessen, onGeaendert, vorlage,
   };
 
   return (
-    <Seitenpanel titel={regel ? 'Regel ändern' : 'Neue Regel'} onSchliessen={onSchliessen} schwebend>
-      <form className="bu-formular" onSubmit={speichern} aria-label="Regel">
+    <Seitenpanel
+      titel={regel ? 'Regel ändern' : 'Neue Regel'}
+      onSchliessen={onSchliessen}
+      schwebend
+      fuss={
+        <FussSpeichern
+          formId={formId}
+          onAbbrechen={onSchliessen}
+          aus={beschaeftigt}
+          links={
+            regel && (
+              <button type="button" className="knopf" disabled={beschaeftigt} onClick={() => setLoeschenFragen(true)}>
+                Löschen
+              </button>
+            )
+          }
+        />
+      }
+    >
+      <form id={formId} className="bu-formular" onSubmit={speichern} aria-label="Regel">
         {kopf}
         <label className="bu-filter__feld">
           Wenn
@@ -109,16 +132,6 @@ export function RegelPanel({ regel, ansicht, onSchliessen, onGeaendert, vorlage,
             {fehler}
           </div>
         )}
-        <div className="reihe">
-          <button type="submit" className="knopf knopf--dunkel" disabled={beschaeftigt}>
-            Speichern
-          </button>
-          {regel && (
-            <button type="button" className="knopf" disabled={beschaeftigt} onClick={() => setLoeschenFragen(true)}>
-              Löschen
-            </button>
-          )}
-        </div>
         <p className="klein leise">
           Von Hand zugeordnete Buchungen ändert eine Regel nie. Neue und noch nicht zugeordnete Buchungen bekommen die
           Kategorie sofort.

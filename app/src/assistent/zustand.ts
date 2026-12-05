@@ -3,6 +3,8 @@
 // mit einem lokalen Modell lange brauchen, und niemand soll so lange warten müssen. Kommt die
 // Antwort bei geschlossenem Dialog, sagt eine Meldung Bescheid („Ansehen →“ öffnet ihn wieder).
 // Hier wird nichts gerechnet und nichts entschieden: Aktion, Texte und Zahlen kommen vom Kern.
+// Review 4: Jede Frage hat eine Kennung. Eine neue Frage bricht die laufende im Kern ab (sie kostet
+// nichts mehr); „Abbrechen“ schickt die Kennung der gezeigten Frage und trifft nur sie.
 import { useSyncExternalStore } from 'react';
 import { aufrufen, fehlertext } from '../api';
 import { melden } from '../teile/Meldungen';
@@ -11,6 +13,8 @@ import type { AssistentAntwort, AssistentStand } from '../vertrag/assistent';
 export interface AssistentZustand {
   /** Die Frage, an der gerade gearbeitet wird. */
   laeuft: string | null;
+  /** „Abbrechen“ ist für die laufende Frage gewählt (bis die Antwort kommt). */
+  abbrechen: boolean;
   antwort: AssistentAntwort | null;
   fehler: string | null;
   /** Die letzten Fragen (neueste zuerst), nur für diese Sitzung. */
@@ -20,13 +24,14 @@ export interface AssistentZustand {
 /** So viele Fragen merkt sich der Verlauf. */
 const VERLAUF = 6;
 
-let zustand: AssistentZustand = { laeuft: null, antwort: null, fehler: null, verlauf: [] };
+let zustand: AssistentZustand = { laeuft: null, abbrechen: false, antwort: null, fehler: null, verlauf: [] };
 const hoerer = new Set<() => void>();
 /** Ist der Dialog gerade offen? Sonst kommt die Antwort als Meldung. */
 let dialogOffen = false;
 /** Beim nächsten Öffnen gleich die Antwort zeigen (statt der Suche). */
 let antwortZeigen = false;
-let laufNummer = 0;
+/** Kennung der laufenden Frage. Beginnt bei der Uhrzeit, damit sie auch nach einem Neuladen neu ist. */
+let laufNummer = Date.now();
 
 function setzen(teil: Partial<AssistentZustand>): void {
   zustand = { ...zustand, ...teil };
@@ -76,14 +81,15 @@ export function fragen(frage: string): void {
   const nummer = laufNummer;
   setzen({
     laeuft: text,
+    abbrechen: false,
     antwort: null,
     fehler: null,
     verlauf: [text, ...zustand.verlauf.filter((v) => v !== text)].slice(0, VERLAUF),
   });
-  aufrufen('assistent_fragen', { frage: text })
+  aufrufen('assistent_fragen', { frage: text, kennung: nummer })
     .then((antwort) => {
       if (nummer !== laufNummer) return;
-      setzen({ laeuft: null, antwort });
+      setzen({ laeuft: null, abbrechen: false, antwort });
       if (!dialogOffen) {
         melden(`Antwort auf „${kurz(text)}“: ${antwort.titel}`, antwort.ton === 'achtung' ? 'hinweis' : 'gut', {
           text: 'Ansehen →',
@@ -94,9 +100,19 @@ export function fragen(frage: string): void {
     .catch((grund: unknown) => {
       if (nummer !== laufNummer) return;
       const fehler = fehlertext(grund);
-      setzen({ laeuft: null, fehler });
+      setzen({ laeuft: null, abbrechen: false, fehler });
       if (!dialogOffen) melden(fehler, 'fehler', { text: 'Ansehen →', tun: antwortOeffnen });
     });
+}
+
+/**
+ * „Abbrechen“ für die laufende Frage: Der Kern hört nach dem laufenden Schritt auf; die Antwort
+ * (nach Stichworten, mit dem Satz „Abgebrochen …“) kommt wie sonst. `false`, wenn nichts läuft.
+ */
+export async function abbrechen(): Promise<boolean> {
+  if (!zustand.laeuft) return false;
+  setzen({ abbrechen: true });
+  return aufrufen('assistent_abbrechen', { kennung: laufNummer });
 }
 
 function kurz(text: string): string {
@@ -120,7 +136,7 @@ export function istBitte(text: string, signalwoerter: string[]): boolean {
 /** Für Tests: alles zurück auf Anfang. */
 export function zuruecksetzen(): void {
   laufNummer += 1;
-  setzen({ laeuft: null, antwort: null, fehler: null });
+  setzen({ laeuft: null, abbrechen: false, antwort: null, fehler: null });
 }
 
 /** Stand der Eingabezeile (KI an/aus, Beispiele) – einmal je Sitzung geladen. */

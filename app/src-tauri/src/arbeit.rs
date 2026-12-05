@@ -12,7 +12,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use kern::datum::Tag;
-use kern::hintergrund::{Anzeige, Ende, Fortschritt, Stand, Zugriff};
+use kern::hintergrund::{Anzeige, Ende, Fortschritt, Marke, MitMarke, Stand, Zugriff};
 use kern::ki::nach_einlesen;
 use kern::{Ergebnis, Fehler, Haushalt};
 use serde::Serialize;
@@ -38,11 +38,19 @@ pub struct ArbeitsMeldung {
 pub struct Abschluss {
     pub ende: Ende,
     pub sprung: Option<nach_einlesen::Sprung>,
+    /// Review 4: Danach prüfen, ob ein Lauf nach dem Einlesen wartet? Nicht nach einem Lauf, der
+    /// selbst mit einem Fehler aufhörte – sonst startete er sofort wieder (und scheiterte erneut).
+    /// Seine Buchungen bleiben vorgemerkt; das nächste Einlesen oder die nächste Arbeit nimmt sie.
+    pub erneut_pruefen: bool,
 }
 
 impl From<Ende> for Abschluss {
     fn from(ende: Ende) -> Abschluss {
-        Abschluss { ende, sprung: None }
+        Abschluss {
+            ende,
+            sprung: None,
+            erneut_pruefen: true,
+        }
     }
 }
 
@@ -221,6 +229,8 @@ where
         // Auch ein unerwarteter Abbruch des Fadens soll die Anzeige beenden.
         let ergebnis =
             std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| arbeit(&zugriff, &melder)));
+        // Ein Lauf nach dem Einlesen, der scheiterte, startet nicht gleich wieder von selbst.
+        let gescheitert = !matches!(ergebnis, Ok(Ok(_))) && titel == nach_einlesen::TITEL;
         let abschluss: Abschluss = match ergebnis {
             Ok(Ok(fertig)) => fertig.into(),
             Ok(Err(f)) => Ende {
@@ -241,6 +251,7 @@ where
         };
         lage.lock().unwrap_or_else(|e| e.into_inner()).fertig = true;
         *app2.state::<Arbeiten>().laufend() = None;
+        let erneut = abschluss.erneut_pruefen && !gescheitert;
         let _ = app2.emit(
             EREIGNIS,
             ArbeitsMeldung {
@@ -251,7 +262,9 @@ where
             },
         );
         // Schritt 8 · E: Kam während der Arbeit etwas Neues herein, startet jetzt sein Lauf.
-        nach_dem_einlesen(&app2);
+        if erneut {
+            nach_dem_einlesen(&app2);
+        }
     });
     Ok(erste)
 }
@@ -298,7 +311,10 @@ pub fn stand(app: &AppHandle) -> Option<Anzeige> {
 /// Ergebnis zeigt die Seite, die gefragt hat.
 pub struct Einzelmelder {
     melder: Melder,
-    /// `None` = noch nicht gemeldet, `Some(true)` = Anzeige gehört uns, `Some(false)` = still.
+    /// `None` = noch nicht gemeldet, `Some(true)` = Anzeige gehört uns, `Some(false)` = still
+    /// (eine andere Arbeit hatte die Anzeige). Still heißt nicht für immer: Ist die Anzeige beim
+    /// nächsten Stand frei, übernimmt der Befehl sie (Review 4 – z. B. wenn eine neue Frage an den
+    /// Assistenten die alte ersetzt und die alte noch kurz die Anzeige hielt).
     angemeldet: std::cell::Cell<Option<bool>>,
 }
 
@@ -315,8 +331,8 @@ impl Einzelmelder {
     }
 
     fn anmelden(&self) -> bool {
-        if let Some(ja) = self.angemeldet.get() {
-            return ja;
+        if self.angemeldet.get() == Some(true) {
+            return true;
         }
         let arbeiten = self.melder.app.state::<Arbeiten>();
         let mut laufend = arbeiten.laufend();
@@ -407,6 +423,42 @@ where
         };
         let melder = Einzelmelder::neu(&app2);
         kern::ki::vorabruf::ausfuehren(&zugriff, &melder, heute, titel, |h| lauf(h, heute))
+    })
+    .await
+    .map_err(|_| Fehler::Ungueltig("Der Befehl wurde unerwartet beendet.".into()))?
+}
+
+/// Review 4: Wie [`mit_ki`], aber auch abbrechbar über eine [`Marke`] (Assistent: Eine neue Frage
+/// bricht die laufende ab; „Abbrechen“ im Dialog trifft genau diese Frage – auch dann, wenn eine
+/// andere Arbeit die Statusanzeige hat).
+pub async fn mit_ki_marke<T, F>(
+    app: &AppHandle,
+    titel: &'static str,
+    marke: Marke,
+    lauf: F,
+) -> Ergebnis<T>
+where
+    T: Send + 'static,
+    F: Fn(&Haushalt, Tag) -> Ergebnis<T> + Send + 'static,
+{
+    let (datei, heute) = {
+        let programm = app.state::<Programm>();
+        let stand = programm.stand();
+        let offen = stand.offen()?;
+        (offen.haushalt.speicherort().to_path_buf(), offen.heute())
+    };
+    let app2 = app.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let zugriff = ProgrammZugriff {
+            app: app2.clone(),
+            datei,
+        };
+        let melder = Einzelmelder::neu(&app2);
+        let f = MitMarke {
+            innen: &melder,
+            marke: &marke,
+        };
+        kern::ki::vorabruf::ausfuehren(&zugriff, &f, heute, titel, |h| lauf(h, heute))
     })
     .await
     .map_err(|_| Fehler::Ungueltig("Der Befehl wurde unerwartet beendet.".into()))?
@@ -516,6 +568,7 @@ pub fn nach_dem_einlesen(app: &AppHandle) {
         Ok(Abschluss {
             ende: lauf.ende,
             sprung: lauf.sprung,
+            erneut_pruefen: lauf.fehler.is_none(),
         })
     });
 }

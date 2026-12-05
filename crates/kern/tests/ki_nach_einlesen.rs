@@ -26,6 +26,8 @@ struct Attrappe {
     gefragt: RefCell<Vec<String>>,
     /// Wird nach der ersten Antwort gesetzt (für den Abbruch-Test).
     nach_erster: Option<Rc<Cell<bool>>>,
+    /// Gegenparteien mit diesem Wort bekommen nur 60 % Sicherheit (dann ein Vorschlag).
+    unsicher: Option<&'static str>,
 }
 
 impl Attrappe {
@@ -34,6 +36,7 @@ impl Attrappe {
             kategorie,
             gefragt: RefCell::default(),
             nach_erster: None,
+            unsicher: None,
         })
     }
 
@@ -56,8 +59,12 @@ impl Anbieter for Attrappe {
         let json = if let Some(teil) = a.text.split("GEGENPARTEIEN:").nth(1) {
             let liste: Vec<_> = teil
                 .lines()
-                .filter_map(|z| z.split(" | ").next()?.trim().parse::<u64>().ok())
-                .map(|nr| json!({"nr": nr, "kategorie": format!("k{}", self.kategorie), "sicherheit": 90}))
+                .filter_map(|z| {
+                    let nr = z.split(" | ").next()?.trim().parse::<u64>().ok()?;
+                    let unsicher = self.unsicher.is_some_and(|w| z.contains(w));
+                    Some((nr, if unsicher { 60 } else { 90 }))
+                })
+                .map(|(nr, sicherheit)| json!({"nr": nr, "kategorie": format!("k{}", self.kategorie), "sicherheit": sicherheit}))
                 .collect();
             json!({ "ergebnisse": liste })
         } else if a.text.contains("VORSCHLÄGE:") {
@@ -504,6 +511,7 @@ fn abbrechen_haelt_den_lauf_an_und_der_rest_bleibt_ohne_ki() {
         kategorie: sonstiges(&h),
         gefragt: RefCell::default(),
         nach_erster: Some(abbrechen.clone()),
+        unsicher: None,
     });
     let lauf = ki::mit_anbieter(attrappe.clone(), || {
         nach_einlesen::ausfuehren(&Direkt(&h), &Abbruch(abbrechen.clone()), HEUTE)
@@ -580,5 +588,162 @@ fn ki_ausgeschaltet_nach_dem_vormerken_vergisst_die_vormerkung() {
     assert_eq!(
         zahl(&h, PASSPHRASE, "SELECT COUNT(*) FROM ki_nach_einlesen"),
         0
+    );
+}
+
+// ── Review 4: Fehler mitten im Lauf, eine Zählung für Meldung und KI-Seite ──
+
+/// Zugriff, der beim `n`-ten Schritt (ab 1) scheitert – wie ein Haushalt, der inzwischen gesperrt
+/// wurde, oder ein Fehler beim Schreiben. `immer`: danach scheitert jeder weitere Schritt.
+struct Wackelig<'a> {
+    h: &'a Haushalt,
+    n: usize,
+    immer: bool,
+    zaehler: Cell<usize>,
+}
+
+impl kern::hintergrund::Zugriff for Wackelig<'_> {
+    fn mit<T>(&self, schritt: impl FnOnce(&Haushalt) -> kern::Ergebnis<T>) -> kern::Ergebnis<T> {
+        let nr = self.zaehler.get() + 1;
+        self.zaehler.set(nr);
+        if nr == self.n || (self.immer && nr > self.n) {
+            return Err(kern::Fehler::Ungueltig(
+                "Der Haushalt wurde inzwischen gesperrt oder gewechselt.".into(),
+            ));
+        }
+        schritt(self.h)
+    }
+}
+
+#[test]
+fn fehler_mitten_im_lauf_buchungen_bleiben_vorgemerkt_und_ein_protokolleintrag() {
+    let (_d, h) = haushalt();
+    lokal(&h);
+    let k = konto(&h);
+    einlesen(&h, k, NEU);
+    assert_eq!(
+        zahl(&h, PASSPHRASE, "SELECT COUNT(*) FROM ki_nach_einlesen"),
+        3
+    );
+    // Schritt 1 nimmt die Buchungen, Schritt 2 sieht nach, was zu tun ist, Schritt 3 scheitert
+    // (mitten in den Kategorien).
+    let attrappe = Attrappe::neu(sonstiges(&h));
+    let zugriff = Wackelig {
+        h: &h,
+        n: 3,
+        immer: false,
+        zaehler: Cell::new(0),
+    };
+    let lauf = ki::mit_anbieter(attrappe.clone(), || {
+        nach_einlesen::ausfuehren(&zugriff, &Still, HEUTE)
+    })
+    .unwrap();
+    assert_eq!(lauf.ende.ton, "achtung");
+    assert!(lauf.fehler.is_some());
+    assert!(
+        lauf.ende.text.contains("bleiben vorgemerkt"),
+        "{}",
+        lauf.ende.text
+    );
+    assert!(lauf.ende.text.contains("inzwischen gesperrt"));
+    // Nichts vergessen: Alle drei warten weiter, der nächste Lauf startet.
+    assert_eq!(
+        zahl(&h, PASSPHRASE, "SELECT COUNT(*) FROM ki_nach_einlesen"),
+        3
+    );
+    assert_eq!(
+        nach_einlesen::pruefen(&h, HEUTE).unwrap(),
+        Pruefung::Starten
+    );
+    // Auch der Lauf mit Fehler steht im Protokoll und unter KI und Automatik.
+    assert_eq!(
+        zahl(
+            &h,
+            PASSPHRASE,
+            "SELECT COUNT(*) FROM protokoll WHERE art = 'ki_nach_einlesen'"
+        ),
+        1
+    );
+    let letzter = ki::ansicht(&h, HEUTE)
+        .unwrap()
+        .nach_einlesen
+        .letzter
+        .unwrap();
+    assert_eq!(letzter.ton, "achtung");
+    assert!(letzter.text.contains("vorzeitig"), "{}", letzter.text);
+
+    // Der nächste Lauf ordnet sie ein und räumt die Vormerkung auf.
+    let lauf = ki::mit_anbieter(attrappe.clone(), || {
+        nach_einlesen::ausfuehren(&Direkt(&h), &Still, HEUTE)
+    })
+    .unwrap();
+    assert!(lauf.fehler.is_none());
+    assert_eq!(lauf.ki_zuordnungen, 2);
+    assert_eq!(
+        zahl(&h, PASSPHRASE, "SELECT COUNT(*) FROM ki_nach_einlesen"),
+        0
+    );
+    assert_eq!(nach_einlesen::pruefen(&h, HEUTE).unwrap(), Pruefung::Nichts);
+}
+
+#[test]
+fn ist_der_haushalt_ganz_weg_kommt_der_fehler_zurueck_und_die_vormerkung_bleibt() {
+    let (_d, h) = haushalt();
+    lokal(&h);
+    let k = konto(&h);
+    einlesen(&h, k, NEU);
+    let attrappe = Attrappe::neu(sonstiges(&h));
+    let zugriff = Wackelig {
+        h: &h,
+        n: 3,
+        immer: true,
+        zaehler: Cell::new(0),
+    };
+    let ergebnis = ki::mit_anbieter(attrappe, || {
+        nach_einlesen::ausfuehren(&zugriff, &Still, HEUTE)
+    });
+    assert!(ergebnis.is_err());
+    assert_eq!(
+        zahl(&h, PASSPHRASE, "SELECT COUNT(*) FROM ki_nach_einlesen"),
+        3
+    );
+}
+
+#[test]
+fn meldung_und_ki_seite_zaehlen_zuordnungen_und_vorschlaege_gleich() {
+    let (_d, h) = haushalt();
+    lokal(&h);
+    let k = konto(&h);
+    einlesen(&h, k, NEU);
+    let attrappe = Rc::new(Attrappe {
+        kategorie: sonstiges(&h),
+        gefragt: RefCell::default(),
+        nach_erster: None,
+        unsicher: Some("Copyshop"),
+    });
+    // Automatisch erst ab 80 % Sicherheit; darunter ein Vorschlag zum Bestätigen.
+    ki::schwellen::schwelle_setzen(&h, ki::schwellen::KATEGORIE, "automatisch", 80).unwrap();
+    let lauf = ki::mit_anbieter(attrappe, || {
+        nach_einlesen::ausfuehren(&Direkt(&h), &Still, HEUTE)
+    })
+    .unwrap();
+    assert_eq!((lauf.ki_automatisch, lauf.ki_vorschlaege), (1, 1));
+    // Die Buchungsliste „von der KI“ zeigt beide.
+    assert_eq!(lauf.ki_zuordnungen, 2);
+    assert_eq!(
+        lauf.ende.text,
+        "3 neue Buchungen eingelesen: 1 von der KI zugeordnet, 1 Vorschlag zum Bestätigen."
+    );
+    let letzter = ki::ansicht(&h, HEUTE)
+        .unwrap()
+        .nach_einlesen
+        .letzter
+        .unwrap();
+    assert!(
+        letzter
+            .text
+            .contains("1 automatisch zugeordnet, 1 als Vorschlag"),
+        "{}",
+        letzter.text
     );
 }

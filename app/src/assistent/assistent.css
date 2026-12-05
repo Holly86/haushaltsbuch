@@ -84,8 +84,9 @@
 .as-beispiel {
   display: block;
   width: 100%;
-  padding: 6px 16px;
+  padding: 6px 16px 6px 13px;
   border: 0;
+  border-left: 3px solid transparent;
   background: none;
   color: var(--text);
   font: inherit;
@@ -97,6 +98,12 @@
 .as-beispiel:hover,
 .as-beispiel:focus-visible {
   background: var(--flaeche-gewaehlt);
+}
+
+/* Review 4: mit ↑ ↓ gewählt (Option der Liste) – wie ein gewählter Treffer */
+.as-beispiel[aria-selected='true'] {
+  background: var(--flaeche-gewaehlt);
+  border-left-color: var(--rot);
 }
 
 .as-beispiel::before {

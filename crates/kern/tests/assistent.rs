@@ -187,7 +187,7 @@ fn ohne_ki_regel_zaehlt_treffer_und_aendert_nichts() {
     assert_eq!(regel.art, "gegenpartei");
     assert_eq!(regel.kategorie, "Lebensmittel");
     assert!(
-        regel.treffer_text.contains("Buchungen passen"),
+        regel.treffer_text.contains("passenden Buchungen"),
         "{}",
         regel.treffer_text
     );
@@ -285,7 +285,13 @@ fn ki_unordentliche_antwort_vertrag_mit_gewaehltem_betrag() {
     assert_eq!(eingabe.name, "Handy");
     assert_eq!(eingabe.rate, "19,99");
     assert_eq!(eingabe.erste_faelligkeit, "01.01.2027");
-    assert_eq!(eingabe.konto_id, 2);
+    // Das Konto „k2“ nennt die Frage nicht: vorbelegt ist das Standardkonto, zum Prüfen gekennzeichnet.
+    assert_ne!(eingabe.konto_id, 2);
+    assert!(
+        a.verstanden
+            .iter()
+            .any(|v| v.ends_with("vorbelegt, bitte prüfen"))
+    );
     // Den Anbieter hat die KI erfunden – er steht nicht in der Frage.
     assert_eq!(eingabe.anbieter, "");
     assert!(a.verworfen.iter().any(|v| v.contains("Funkhaus AG")));
@@ -455,7 +461,7 @@ fn ki_seite_planposten_ziel_und_kauf() {
             eingabe.garantie_monate.as_str(),
             eingabe.kaufdatum.as_str()
         ),
-        ("Fernseher", "Elektro Brandt", "899,00", "24", "30.11.2026")
+        ("Fernseher", "Elektro Brandt", "899,00", "24", "")
     );
 }
 
@@ -506,4 +512,241 @@ fn leere_und_zu_lange_fragen() {
     assert!(!s.ki_bereit);
     assert!(s.hinweis.contains("Nichts wird ohne Ihren Klick geändert"));
     assert!(s.signalwoerter.iter().any(|w| w == "wann"));
+}
+
+// ── Review 4: Nebenläufigkeit, Prüfung, Vorbelegung, Sprache ────────────────
+
+/// Fragt mit der Attrappe über den Vorabruf, mit einer Marke wie im Programm (`assistent_fragen`).
+fn mit_marke(
+    h: &Haushalt,
+    frage: &str,
+    antworten: &[&str],
+    marke: &kern::hintergrund::Marke,
+) -> (AssistentAntwort, Rc<Attrappe>) {
+    let a = Attrappe::mit(antworten);
+    let f = kern::hintergrund::MitMarke {
+        innen: &Still,
+        marke,
+    };
+    let antwort = ki::mit_anbieter(a.clone(), || {
+        vorabruf::ausfuehren(&Direkt(h), &f, HEUTE, "Frage an den Assistenten", |h| {
+            assistent::fragen(h, HEUTE, frage)
+        })
+        .unwrap()
+    });
+    (antwort, a)
+}
+
+#[test]
+fn neue_frage_bricht_die_alte_im_kern_ab_und_abbrechen_trifft_die_laufende() {
+    let (_o, h) = beispielhaushalt();
+    ki_einschalten(&h);
+    let fragen = kern::hintergrund::Ersetzbar::default();
+    let erste = fragen.beginnen(1);
+    // Noch bevor die erste Frage an die KI geht, stellt der Mensch eine neue.
+    let zweite = fragen.beginnen(2);
+    let (a, attrappe) = mit_marke(&h, "Zeig mir die Tankkosten", &[], &erste);
+    assert!(
+        attrappe.gefragt.borrow().is_empty(),
+        "die ersetzte Frage kostet nichts mehr"
+    );
+    assert!(a.text.starts_with("Abgebrochen"), "{}", a.text);
+    fragen.beenden(&erste);
+    // „Abbrechen“ mit der Kennung der ersten trifft die zweite nicht; sie fragt die KI.
+    assert!(!fragen.abbrechen(1));
+    let (b, attrappe) = mit_marke(
+        &h,
+        "Wann ist die Kfz-Versicherung fällig?",
+        &[r#"{"aktion": "faelligkeit", "vertrag": "Kfz-Versicherung"}"#],
+        &zweite,
+    );
+    assert_eq!(attrappe.gefragt.borrow().len(), 1);
+    assert_eq!(b.quelle, "ki");
+    // „Abbrechen“ für die laufende (dritte) Frage wirkt, bevor sie gesendet wird.
+    fragen.beenden(&zweite);
+    let dritte = fragen.beginnen(3);
+    assert!(fragen.abbrechen(3));
+    let (c, attrappe) = mit_marke(&h, "Zeig alle Buchungen bei REWE im November", &[], &dritte);
+    assert!(attrappe.gefragt.borrow().is_empty());
+    assert!(c.text.starts_with("Abgebrochen"), "{}", c.text);
+    assert_eq!(c.quelle, "stichworte");
+}
+
+#[test]
+fn kurze_anbieter_nur_als_ganzes_wort_und_kein_teilwort() {
+    let (_o, h) = beispielhaushalt();
+    ki_einschalten(&h);
+    let antwort = r#"{"aktion": "vertrag", "name": "Handy", "anbieter": "O2", "betrag": "b1"}"#;
+    // „O2“ steht nicht in der Frage – früher ging ein Name aus lauter kurzen Wörtern immer durch.
+    let (a, _) = mit_ki(
+        &h,
+        "Lege einen Vertrag für die neue Handyrechnung an, 19,99 € im Monat",
+        &[antwort],
+    );
+    let Aktion::Vertrag { eingabe } = &a.aktion else {
+        panic!("{:?}", a.aktion)
+    };
+    assert_eq!(eingabe.anbieter, "");
+    assert!(a.verworfen.iter().any(|v| v.contains("„O2“")));
+    // Den Namen „Handy“ nennt die Frage so nicht: Er bleibt, ist aber als Vorschlag gekennzeichnet.
+    assert_eq!(eingabe.name, "Handy");
+    assert!(
+        a.verstanden
+            .iter()
+            .any(|v| v == "Name: Handy – vorgeschlagen, bitte prüfen"),
+        "{:?}",
+        a.verstanden
+    );
+    // Steht er in der Frage, gilt er.
+    let (a, _) = mit_ki(
+        &h,
+        "Lege einen Vertrag bei O2 an, 19,99 € im Monat",
+        &[antwort],
+    );
+    let Aktion::Vertrag { eingabe } = &a.aktion else {
+        panic!("{:?}", a.aktion)
+    };
+    assert_eq!(eingabe.anbieter, "O2");
+    // „Hand“ ist kein Wort der Frage, nur ein Teil von „Handyrechnung“.
+    let (a, _) = mit_ki(
+        &h,
+        "Lege einen Vertrag für die neue Handyrechnung an, 19,99 € im Monat",
+        &[r#"{"aktion": "vertrag", "anbieter": "Hand", "betrag": "b1"}"#],
+    );
+    let Aktion::Vertrag { eingabe } = &a.aktion else {
+        panic!("{:?}", a.aktion)
+    };
+    assert_eq!(eingabe.anbieter, "");
+}
+
+#[test]
+fn konto_das_die_frage_nicht_nennt_ist_das_standardkonto_wie_ohne_ki() {
+    let (_o, h) = beispielhaushalt();
+    let frage = "Lege einen Vertrag für die neue Handyrechnung an, 19,99 € im Monat";
+    let ohne = assistent::fragen(&h, HEUTE, frage).unwrap();
+    let Aktion::Vertrag { eingabe: ohne_ki } = &ohne.aktion else {
+        panic!("{:?}", ohne.aktion)
+    };
+    ki_einschalten(&h);
+    let (a, _) = mit_ki(
+        &h,
+        frage,
+        &[r#"{"aktion": "vertrag", "name": "Handyrechnung", "betrag": "b1", "konto": "k2"}"#],
+    );
+    let Aktion::Vertrag { eingabe } = &a.aktion else {
+        panic!("{:?}", a.aktion)
+    };
+    assert_eq!(eingabe.konto_id, ohne_ki.konto_id, "gleiche Vorbelegung");
+    assert!(
+        a.verstanden
+            .iter()
+            .any(|v| v.starts_with("Konto:") && v.contains("bitte prüfen")),
+        "{:?}",
+        a.verstanden
+    );
+    // Nennt die Frage das Konto, gilt die Wahl der KI.
+    let (a, _) = mit_ki(
+        &h,
+        "Lege einen Vertrag für die Handyrechnung vom Girokonto Tom an, 19,99 € im Monat",
+        &[
+            r#"{"aktion": "vertrag", "name": "Handyrechnung", "betrag": "b1", "konto": "Girokonto Tom"}"#,
+        ],
+    );
+    let Aktion::Vertrag { eingabe } = &a.aktion else {
+        panic!("{:?}", a.aktion)
+    };
+    assert_ne!(eingabe.konto_id, ohne_ki.konto_id);
+    assert!(a.verstanden.iter().any(|v| v == "Konto: Girokonto Tom"));
+}
+
+#[test]
+fn ohne_genannten_tag_bleibt_die_erste_zahlung_leer() {
+    let (_o, h) = beispielhaushalt();
+    let a = assistent::fragen(
+        &h,
+        HEUTE,
+        "Lege einen Vertrag für die neue Handyrechnung an, 19,99 € im Monat",
+    )
+    .unwrap();
+    let Aktion::Vertrag { eingabe } = &a.aktion else {
+        panic!("{:?}", a.aktion)
+    };
+    assert_eq!(eingabe.erste_faelligkeit, "", "nicht heute");
+    assert!(
+        a.verstanden
+            .iter()
+            .any(|v| v == "Erste Zahlung: bitte eintragen – Ihre Frage nennt keinen Tag")
+    );
+    // „am 15.“: der nächste 15. (heute ist der 30.11. → 15.12.).
+    let a = assistent::fragen(
+        &h,
+        HEUTE,
+        "Lege einen Vertrag für das Fitnessstudio an, 29,90 € im Monat, am 15. abbuchen",
+    )
+    .unwrap();
+    let Aktion::Vertrag { eingabe } = &a.aktion else {
+        panic!("{:?}", a.aktion)
+    };
+    assert_eq!(eingabe.erste_faelligkeit, "15.12.2026");
+    // Kauf ohne Tag: Kaufdatum leer; „heute gekauft“ nimmt heute.
+    let a = assistent::fragen(&h, HEUTE, "Erfasse den Kauf eines Fernsehers für 899 €").unwrap();
+    let Aktion::Kauf { eingabe } = &a.aktion else {
+        panic!("{:?}", a.aktion)
+    };
+    assert_eq!(eingabe.kaufdatum, "");
+    assert!(
+        a.verstanden
+            .iter()
+            .any(|v| v == "Gekauft am: bitte eintragen")
+    );
+    let a = assistent::fragen(
+        &h,
+        HEUTE,
+        "Erfasse den Kauf eines Fernsehers, heute gekauft für 899 €",
+    )
+    .unwrap();
+    let Aktion::Kauf { eingabe } = &a.aktion else {
+        panic!("{:?}", a.aktion)
+    };
+    assert_eq!(eingabe.kaufdatum, "30.11.2026");
+}
+
+#[test]
+fn ohne_ki_genitiv_wird_zum_grundwort() {
+    let (_o, h) = beispielhaushalt();
+    let a = assistent::fragen(
+        &h,
+        HEUTE,
+        "Erfasse den Kauf eines Fernsehers für 899 € mit 2 Jahre Garantie",
+    )
+    .unwrap();
+    let Aktion::Kauf { eingabe } = &a.aktion else {
+        panic!("{:?}", a.aktion)
+    };
+    assert_eq!(eingabe.name, "Fernseher");
+    assert!(a.verstanden.iter().any(|v| v == "Gegenstand: Fernseher"));
+}
+
+#[test]
+fn regel_ohne_wirkung_hat_keinen_hauptknopf() {
+    let (_o, h) = beispielhaushalt();
+    let a = assistent::fragen(
+        &h,
+        HEUTE,
+        "Ordne alle Wochenmarkt-Buchungen Lebensmittel zu",
+    )
+    .unwrap();
+    let Aktion::Regel { regel } = &a.aktion else {
+        panic!("{:?}", a.aktion)
+    };
+    assert_eq!(
+        regel.treffer_text,
+        "Alle 5 passenden Buchungen haben die Kategorie schon; die Regel wirkt nur für künftige."
+    );
+    // Der Knopf bleibt (Regel für künftige Buchungen), aber nicht als roter Hauptknopf.
+    assert_eq!(a.knopf.as_deref(), Some("Regel prüfen und anlegen …"));
+    assert!(!a.knopf_haupt);
+    // Eine Regel mit Wirkung behält den Hauptknopf.
+    let a = assistent::fragen(&h, HEUTE, "Ordne alle Wochenmarkt-Buchungen Freizeit zu").unwrap();
+    assert!(a.knopf_haupt, "{:?}", a.aktion);
 }

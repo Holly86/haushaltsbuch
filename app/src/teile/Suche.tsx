@@ -8,6 +8,9 @@
 // steht sie oben und ist gewählt, sonst steht sie unter den Treffern. Enter auf dieser Zeile stellt
 // die Frage an den Assistenten (`assistent/`): mit KI oder nach Stichworten, ohne Sperre. Die
 // Antwort erscheint hier im Dialog – nichts wird ohne einen weiteren Klick geändert.
+//
+// Review 4: Bei leerer Eingabe sind „Zuletzt gefragt“ und die Beispiele Optionen derselben Liste:
+// ↓ wählt das erste, Enter fragt. Anfangs ist keines gewählt (Enter auf leerem Feld tut nichts).
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { aufrufen, fehlertext } from '../api';
 import '../aufgaben/aufgaben.css';
@@ -28,6 +31,8 @@ export function Suche({ onSchliessen }: { onSchliessen: () => void }) {
   const [ergebnis, setErgebnis] = useState<SuchErgebnis | null>(null);
   const [fehler, setFehler] = useState<string | null>(null);
   const [aktiv, setAktiv] = useState(0);
+  /** Gewählte Frage bei leerer Eingabe (Zuletzt gefragt, dann Beispiele); -1 = keine. */
+  const [leerAktiv, setLeerAktiv] = useState(-1);
   const [stand, setStand] = useState<AssistentStand | null>(null);
   const listeId = useId();
 
@@ -81,6 +86,12 @@ export function Suche({ onSchliessen }: { onSchliessen: () => void }) {
   const anzahl = treffer.length + (mitFrage ? 1 : 0);
   const trefferNummer = (i: number) => (bitte ? i + 1 : i);
   const aktivId = aktiv === frageNummer ? `${listeId}-frage` : `${listeId}-${bitte ? aktiv - 1 : aktiv}`;
+  // Bei leerer Eingabe: zuletzt Gefragtes und Beispiele als Optionen.
+  const leerFragen = useMemo(
+    () => (mitFrage || !stand ? [] : [...assistent.verlauf, ...stand.beispiele.filter((b) => !assistent.verlauf.includes(b))]),
+    [mitFrage, stand, assistent.verlauf],
+  );
+  const leerId = (i: number) => `${listeId}-leer-${i}`;
 
   const oeffnen = (t: SuchTreffer) => {
     onSchliessen();
@@ -98,6 +109,10 @@ export function Suche({ onSchliessen }: { onSchliessen: () => void }) {
   useEffect(() => {
     document.getElementById(aktivId)?.scrollIntoView({ block: 'nearest' });
   }, [aktivId]);
+  useEffect(() => {
+    if (leerAktiv >= 0) document.getElementById(leerId(leerAktiv))?.scrollIntoView({ block: 'nearest' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [leerAktiv]);
 
   // Antwortet der Assistent „suchen“, zeigt der Dialog die Suche mit dem Text.
   const nurSuchen = assistent.antwort?.aktion.art === 'suchen' ? assistent.antwort : null;
@@ -113,6 +128,21 @@ export function Suche({ onSchliessen }: { onSchliessen: () => void }) {
       if (e.key === 'Enter') {
         e.preventDefault();
         frageStellen(text);
+      }
+      return;
+    }
+    if (!mitFrage) {
+      const n = leerFragen.length;
+      if (e.key === 'ArrowDown' && n > 0) {
+        e.preventDefault();
+        setLeerAktiv((a) => (a + 1) % n);
+      } else if (e.key === 'ArrowUp' && n > 0) {
+        e.preventDefault();
+        setLeerAktiv((a) => (a <= 0 ? n - 1 : a - 1));
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        const f = leerFragen[leerAktiv];
+        if (f) frageStellen(f);
       }
       return;
     }
@@ -210,15 +240,18 @@ export function Suche({ onSchliessen }: { onSchliessen: () => void }) {
           type="text"
           role="combobox"
           aria-label="Suchbegriff"
-          aria-expanded={modus === 'suche' && anzahl > 0}
-          aria-controls={listeId}
-          aria-activedescendant={modus === 'suche' && anzahl > 0 ? aktivId : undefined}
+          aria-expanded={modus === 'suche' && (mitFrage ? anzahl > 0 : leerFragen.length > 0)}
+          aria-controls={mitFrage ? listeId : `${listeId}-leer`}
+          aria-activedescendant={
+            modus !== 'suche' ? undefined : mitFrage ? (anzahl > 0 ? aktivId : undefined) : leerAktiv >= 0 ? leerId(leerAktiv) : undefined
+          }
           aria-autocomplete="list"
           placeholder="Suchen oder fragen … z. B. „Wann ist die Kfz-Versicherung fällig?“"
           value={text}
           onChange={(e) => {
             setText(e.target.value);
             setModus('suche');
+            setLeerAktiv(-1);
           }}
           onKeyDown={beiTaste}
         />
@@ -279,27 +312,33 @@ export function Suche({ onSchliessen }: { onSchliessen: () => void }) {
           {!bitte && frageZeile}
           </div>
           {!mitFrage && stand && (
-            <div className="as-vorschlaege" role="group" aria-label="Fragen">
-              {assistent.verlauf.length > 0 && (
-                <>
-                  <div className="suche__gruppe" aria-hidden="true">
-                    Zuletzt gefragt
-                  </div>
-                  {assistent.verlauf.map((f) => (
-                    <button key={`v-${f}`} type="button" className="as-beispiel" onClick={() => frageStellen(f)}>
+            <div id={`${listeId}-leer`} className="as-vorschlaege" role="listbox" aria-label="Fragen">
+              {leerFragen.map((f, i) => {
+                const ausVerlauf = i < assistent.verlauf.length;
+                const kopf =
+                  i === 0 && ausVerlauf ? 'Zuletzt gefragt' : i === assistent.verlauf.length ? 'Zum Beispiel fragen' : null;
+                return (
+                  <div key={`${ausVerlauf ? 'v' : 'b'}-${f}`} className="as-vorschlag" role="presentation">
+                    {kopf && (
+                      <div className="suche__gruppe" aria-hidden="true">
+                        {kopf}
+                      </div>
+                    )}
+                    <button
+                      id={leerId(i)}
+                      type="button"
+                      role="option"
+                      tabIndex={-1}
+                      aria-selected={i === leerAktiv}
+                      className="as-beispiel"
+                      onMouseMove={() => setLeerAktiv(i)}
+                      onClick={() => frageStellen(f)}
+                    >
                       {f}
                     </button>
-                  ))}
-                </>
-              )}
-              <div className="suche__gruppe" aria-hidden="true">
-                Zum Beispiel fragen
-              </div>
-              {stand.beispiele.map((b) => (
-                <button key={`b-${b}`} type="button" className="as-beispiel" onClick={() => frageStellen(b)}>
-                  {b}
-                </button>
-              ))}
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>

@@ -10,6 +10,8 @@
 
 use crate::{Ergebnis, Haushalt};
 use serde::Serialize;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
 
 /// Gibt den Haushalt für **einen** kurzen Schritt her (im Programm: Sperre nehmen, Schritt, Sperre
 /// lösen). Zwischen zwei Schritten können andere Befehle die Datei lesen und ändern; ein Schritt
@@ -56,6 +58,94 @@ pub struct Still;
 
 impl Fortschritt for Still {
     fn melden(&self, _stand: &Stand) {}
+}
+
+// ── Eine Frage, die eine neuere ersetzt (Assistent) ─────────────────────────
+
+/// Kennzeichen einer laufenden Frage: ihre Kennung und ob sie abgebrochen ist. Wird geklont und
+/// in den Faden der Frage gegeben; [`Ersetzbar`] setzt das Zeichen von außen.
+#[derive(Clone, Debug)]
+pub struct Marke {
+    pub kennung: u64,
+    abbrechen: Arc<AtomicBool>,
+}
+
+impl Marke {
+    /// Ist die Frage abgebrochen (vom Menschen oder weil eine neue sie ersetzt hat)?
+    pub fn abgebrochen(&self) -> bool {
+        self.abbrechen.load(Ordering::SeqCst)
+    }
+}
+
+/// Höchstens eine laufende Frage einer Art (z. B. an den Assistenten). Eine neue Frage bricht die
+/// laufende ab, damit deren Auftrag nicht still weiterläuft (und bei einem Anbieter mit Preis
+/// kostet). „Abbrechen“ nennt die Kennung der Frage, die der Mensch sieht – und trifft nur sie.
+#[derive(Debug, Default)]
+pub struct Ersetzbar {
+    laufend: Mutex<Option<Marke>>,
+}
+
+impl Ersetzbar {
+    fn laufend(&self) -> std::sync::MutexGuard<'_, Option<Marke>> {
+        self.laufend.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    /// Eine neue Frage beginnt: Die bisher laufende (falls es eine gibt) wird abgebrochen.
+    pub fn beginnen(&self, kennung: u64) -> Marke {
+        let neu = Marke {
+            kennung,
+            abbrechen: Arc::new(AtomicBool::new(false)),
+        };
+        if let Some(alt) = self.laufend().replace(neu.clone()) {
+            alt.abbrechen.store(true, Ordering::SeqCst);
+        }
+        neu
+    }
+
+    /// „Abbrechen“ für die Frage mit dieser Kennung. `false`, wenn sie nicht (mehr) läuft – dann
+    /// bleibt eine andere, laufende Frage unberührt.
+    pub fn abbrechen(&self, kennung: u64) -> bool {
+        match self.laufend().as_ref() {
+            Some(m) if m.kennung == kennung => {
+                m.abbrechen.store(true, Ordering::SeqCst);
+                true
+            }
+            _ => false,
+        }
+    }
+
+    /// Die Frage ist fertig. Eine inzwischen begonnene neuere bleibt eingetragen.
+    pub fn beenden(&self, marke: &Marke) {
+        let mut laufend = self.laufend();
+        if laufend
+            .as_ref()
+            .is_some_and(|m| Arc::ptr_eq(&m.abbrechen, &marke.abbrechen))
+        {
+            *laufend = None;
+        }
+    }
+
+    /// Kennung der laufenden Frage (für Tests und die Anzeige).
+    pub fn kennung(&self) -> Option<u64> {
+        self.laufend().as_ref().map(|m| m.kennung)
+    }
+}
+
+/// Fortschritt mit einer [`Marke`]: meldet wie der innere, ist aber auch abgebrochen, sobald die
+/// Marke es ist (neue Frage, „Abbrechen“ im Dialog).
+pub struct MitMarke<'a, F: Fortschritt> {
+    pub innen: &'a F,
+    pub marke: &'a Marke,
+}
+
+impl<F: Fortschritt> Fortschritt for MitMarke<'_, F> {
+    fn melden(&self, stand: &Stand) {
+        self.innen.melden(stand);
+    }
+
+    fn abgebrochen(&self) -> bool {
+        self.marke.abgebrochen() || self.innen.abgebrochen()
+    }
 }
 
 // ── Schritt 7 · K: Anzeige für die Oberfläche ──────────────────────────────
@@ -162,6 +252,56 @@ mod tests {
         });
         assert_eq!(m.0.borrow().len(), 1);
         assert!(!m.abgebrochen());
+    }
+
+    #[test]
+    fn neue_frage_bricht_die_alte_ab_und_abbrechen_trifft_nur_die_laufende() {
+        let fragen = Ersetzbar::default();
+        let erste = fragen.beginnen(1);
+        assert!(!erste.abgebrochen());
+        assert_eq!(fragen.kennung(), Some(1));
+        // Eine neue Frage ersetzt die erste: Die erste ist abgebrochen, die zweite läuft.
+        let zweite = fragen.beginnen(2);
+        assert!(erste.abgebrochen());
+        assert!(!zweite.abgebrochen());
+        assert_eq!(fragen.kennung(), Some(2));
+        // „Abbrechen“ mit der alten Kennung trifft die laufende nicht.
+        assert!(!fragen.abbrechen(1));
+        assert!(!zweite.abgebrochen());
+        // Die erste endet (spät): Die zweite bleibt eingetragen.
+        fragen.beenden(&erste);
+        assert_eq!(fragen.kennung(), Some(2));
+        // „Abbrechen“ für die laufende wirkt – auch über den Fortschritt.
+        let still = Still;
+        let f = MitMarke {
+            innen: &still,
+            marke: &zweite,
+        };
+        assert!(!f.abgebrochen());
+        assert!(fragen.abbrechen(2));
+        assert!(f.abgebrochen());
+        fragen.beenden(&zweite);
+        assert_eq!(fragen.kennung(), None);
+        assert!(!fragen.abbrechen(2), "nichts läuft mehr");
+    }
+
+    #[test]
+    fn mit_marke_ist_auch_abgebrochen_wenn_der_innere_es_ist() {
+        struct Immer;
+        impl Fortschritt for Immer {
+            fn melden(&self, _stand: &Stand) {}
+            fn abgebrochen(&self) -> bool {
+                true
+            }
+        }
+        let fragen = Ersetzbar::default();
+        let marke = fragen.beginnen(7);
+        let f = MitMarke {
+            innen: &Immer,
+            marke: &marke,
+        };
+        assert!(f.abgebrochen());
+        assert!(!marke.abgebrochen());
     }
 
     #[test]

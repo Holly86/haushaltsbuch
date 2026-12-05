@@ -112,3 +112,56 @@ fn leerer_haushalt_behauptet_keinen_nachweis() {
     assert!(start.konten.is_empty());
     assert_eq!(start.kennzahlen[0].betrag.text, "0,00 €");
 }
+
+/// Review 4: Die Sicherung vor einem Update liest die Datei über eine eigene Verbindung. Der offene
+/// Haushalt bleibt dabei frei (auch Schreiben geht), der Fortschritt kommt als Sätze.
+#[test]
+fn sicherung_ohne_sperre_mit_fortschritt() {
+    let pc = tempfile::tempdir().unwrap();
+    let ziel = tempfile::tempdir().unwrap();
+    let h = beispiel::anlegen(&pc.path().join("haushalt.hhb")).unwrap();
+    let saetze = std::cell::RefCell::new(Vec::<String>::new());
+    let zip = sicherung::erstellen_ohne_sperre(
+        h.speicherort(),
+        beispiel::PASSPHRASE,
+        ziel.path(),
+        &|s| {
+            // Während gesichert wird, kann der offene Haushalt weiter schreiben.
+            if saetze.borrow().is_empty() {
+                h.protokollieren(kern::datei::Quelle::Hand, "probe", "während der Sicherung")
+                    .unwrap();
+            }
+            saetze.borrow_mut().push(s.to_string());
+        },
+    )
+    .unwrap();
+    let saetze = saetze.into_inner();
+    assert_eq!(
+        saetze.first().map(String::as_str),
+        Some("Die Haushaltsdatei wird gesichert … Datenbank")
+    );
+    assert!(saetze.iter().any(|s| s.ends_with("Tabellen")));
+    let belege = saetze
+        .iter()
+        .filter(|s| s.contains("Belege"))
+        .collect::<Vec<_>>();
+    assert!(!belege.is_empty(), "{saetze:?}");
+    assert!(belege.len() <= 21, "nicht für jeden Beleg eine Meldung");
+    let letzter = belege.last().unwrap();
+    let (nr, gesamt) = letzter
+        .rsplit_once("Belege ")
+        .unwrap()
+        .1
+        .split_once(" von ")
+        .unwrap();
+    assert_eq!(nr, gesamt, "{letzter}");
+
+    let bericht = sicherung::pruefen(&zip, beispiel::PASSPHRASE).unwrap();
+    assert!(bericht.in_ordnung, "{}", bericht.text);
+    // „Letzte Sicherung“ vermerkt erst der offene Haushalt.
+    let vorher = sicherung::letzte(&h).unwrap();
+    sicherung::letzte_vermerken(&h, &zip).unwrap();
+    let letzte = sicherung::letzte(&h).unwrap().unwrap();
+    assert_ne!(vorher, Some(letzte.clone()));
+    assert_eq!(letzte.datei, zip.display().to_string());
+}

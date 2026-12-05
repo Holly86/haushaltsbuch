@@ -66,7 +66,7 @@ test('Auszug einlesen: Ergebnis als Meldung mit Sprung zu den Zuordnungen der KI
   const meldung = page.locator('.meldung').filter({ hasText: '9 neue Buchungen eingelesen' });
   await expect(meldung).toBeVisible({ timeout: 15_000 });
   await expect(meldung).toContainText(
-    '5 von der KI zugeordnet, 1 Rückfrage in „Zu erledigen“, 1 Vertragsvorschlag eingeordnet.',
+    '4 von der KI zugeordnet, 1 Vorschlag zum Bestätigen, 1 Rückfrage in „Zu erledigen“, 1 Vertragsvorschlag eingeordnet.',
   );
   // Kein Dialog von selbst: Rückfragen stehen in „Zu erledigen“.
   await expect(page.locator('dialog[open]')).toHaveCount(0);
@@ -91,6 +91,7 @@ test('Auszug einlesen: Ergebnis als Meldung mit Sprung zu den Zuordnungen der KI
   await expect(abschnitt.locator('[data-nach-einlesen-letzter]')).toContainText(
     'Zuletzt am 30.11.2026: Nach dem Einlesen (9 neue Buchungen): Die KI hat 6 Buchungen angesehen: 4 automatisch zugeordnet, 1 als Vorschlag, 1 mit Rückfrage.',
   );
+  // Review 4: Meldung und KI-Seite zählen gleich (4 zugeordnet, 1 Vorschlag) – der Vorschlag gilt nicht als zugeordnet.
   await expect(abschnitt.getByRole('button', { name: /^5 Zuordnungen der KI ansehen/ })).toBeVisible();
 });
 
