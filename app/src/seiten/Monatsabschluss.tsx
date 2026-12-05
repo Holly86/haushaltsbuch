@@ -83,7 +83,7 @@ export function Monatsabschluss() {
       .catch((grund: unknown) => setFehler(fehlertext(grund)));
   };
 
-  // Review 3: Warten und Ladefehler (mit „Erneut laden“) zeigt der Seitenbereich (`useAbschluss`).
+  // Warten und Ladefehler (mit „Erneut laden“) zeigt der Seitenbereich (`useAbschluss`).
   if (!ansicht) return null;
 
   const a = ansicht;

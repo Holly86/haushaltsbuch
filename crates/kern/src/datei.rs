@@ -51,7 +51,7 @@ const MIGRATIONEN: &[&str] = &[
     include_str!("schema/v30.sql"), // K: Händlerwissen, KI-Rückfragen, Kategorien der KI
     include_str!("schema/v31.sql"), // A: gespeicherte Auswertungen, Anordnung der Startseite
     include_str!("schema/v32.sql"), // Schritt 7 · V: Vertragsvorschläge einordnen
-    include_str!("schema/v33.sql"), // Schritt 7 · Review 3: Gruppe eines Vertrags
+    include_str!("schema/v33.sql"), // Schritt 7: Gruppe eines Vertrags
     // Schritt 8 (docs/PLAN-SCHRITT-8.md)
     include_str!("schema/v34.sql"), // S: Schlagwörter
     include_str!("schema/v35.sql"), // E: KI nach dem Einlesen

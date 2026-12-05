@@ -21,13 +21,13 @@ Reihenfolge laut Anforderungen: Dokument rein → Konto/Buchungen → Start „Z
 
 | AP | Inhalt | Wer | Abnahmefälle |
 |---|---|---|---|
-| AP0 | Fundament: gemeinsame Tabellen, Kontoauszug-Struktur, Aufgaben, Haken, Dateigerüste | Hauptagent | – |
+| AP0 | Fundament: gemeinsame Tabellen, Kontoauszug-Struktur, Aufgaben, Haken, Dateigerüste | Zusammenführung | – |
 | AP1 | Import von Exporten und **dieselbe Buchung über mehrere Quellen** erkennen | Unteragent (Opus) | 1 (erweitert) |
 | AP2 | **Eingang**: Datei rein, Original speichern, Art erkennen, Kontoauszug-PDF lesen und buchen | Unteragent (Fable) | 1, 2, 4 (Dokumentart) |
 | AP3 | **Buchungen**: Liste mit Filter, Kategorien, Regeln, Aufteilen, Umbuchungen | Unteragent (Opus) | 6, 7 |
 | AP4 | **Zu erledigen**, **+ Neu** (von Hand erfassen), **Konten und Banken** verwalten | Unteragent (Opus) | 4 (Ein-Klick-Antwort) |
 | AP5 | **Monatsplan** und **Liquidität** (Vorschau, frei bis zum Eingang, Engpass) | Unteragent (Fable) | 8, 9, 12, 20 |
-| AP6 | Zusammenführen, Vorschaudaten, Bildvergleich, unabhängige Prüfung, Push | Hauptagent | alle oben |
+| AP6 | Zusammenführen, Vorschaudaten, Bildvergleich, unabhängige Prüfung, Push | Zusammenführung | alle oben |
 
 AP1–AP5 laufen gleichzeitig, jedes in einer eigenen Arbeitskopie (git worktree, eigener Zweig).
 

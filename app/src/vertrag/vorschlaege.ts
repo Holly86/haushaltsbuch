@@ -76,11 +76,11 @@ export interface Vorlage {
   uebersicht: VorschlagUebersicht | null;
   /** KI bereit, aber noch nicht eingeordnet: „Mit KI ergänzen“ (im Hintergrund). */
   ki_moeglich: boolean;
-  /** Review 3: „Zugehörige Buchungen: 4 (2 Umbuchungen, je zwei Seiten)“ */
+  /** „Zugehörige Buchungen: 4 (2 Umbuchungen, je zwei Seiten)“ */
   buchungen_titel: string;
-  /** Review 3: bei einer Betragsänderung die Zeile unter dem Betrag („Bis 30.09.2026: 1.120,00 € – …“). */
+  /** bei einer Betragsänderung die Zeile unter dem Betrag („Bis 30.09.2026: 1.120,00 € – …“). */
   betrag_vorher: string | null;
-  /** Review 3: Auswahl „Wie oft“ beim Umbuchungs-Formular (sonst leer). */
+  /** Auswahl „Wie oft“ beim Umbuchungs-Formular (sonst leer). */
   rhythmen: RhythmusWahl[];
 }
 

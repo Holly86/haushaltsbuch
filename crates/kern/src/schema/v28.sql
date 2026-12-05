@@ -1,4 +1,4 @@
--- Stand 28: Schritt 6 · Bankabruf (FinTS) und PSD2 ausgebaut (Entscheidung des Nutzers, siehe
+-- Stand 28: Schritt 6 · Bankabruf (FinTS) und PSD2 ausgebaut (Entscheidung im Projekt, siehe
 -- docs/ENTSCHEIDUNGEN.md). Daten kommen nur noch über Kontoauszüge, Exporte, den beobachteten
 -- Ordner, Paperless und von Hand.
 --

@@ -73,7 +73,7 @@ export function Monatsblatt() {
   const { daten: blatt, fehler: ladefehler } = useGeladen(
     () => aufrufen('plan_monatsblatt', { monat }),
     monat ?? 'laufend',
-    true, // Review 3: Ladefehler mit „Erneut laden“ zeigt der Seitenbereich.
+    true, // Ladefehler mit „Erneut laden“ zeigt der Seitenbereich.
   );
   const [panel, setPanel] = useState<Panel>(null);
 

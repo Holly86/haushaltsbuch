@@ -172,7 +172,7 @@ export function VorschlagDialog({ aufgabeId, art, onSchliessen }: Eigenschaften)
   }
   if (art === 'umbuchung' && vorlage.umbuchung) {
     // Speichert selbst (Planposten anlegen und Vorschlag annehmen in einem Schritt im Kern).
-    // Review 3: wie beim Vertrag – Übersicht oben, Buchungen zugeklappt am Ende.
+    // wie beim Vertrag – Übersicht oben, Buchungen zugeklappt am Ende.
     return (
       <UmbuchungFormular
         vorlage={vorlage}

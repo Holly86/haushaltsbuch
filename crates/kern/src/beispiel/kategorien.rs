@@ -14,7 +14,11 @@ const REGELN: &[(RegelArt, &str, &str)] = &[
     (RegelArt::Stichwort, "REWE", "lebensmittel.supermarkt"),
     (RegelArt::Stichwort, "Miete", "wohnen.miete"),
     (RegelArt::Stichwort, "Strom", "energie.strom"),
-    (RegelArt::Gegenpartei, "Elektro Brandt", "wohnen.reparatur"),
+    (
+        RegelArt::Gegenpartei,
+        "Elektro Beispiel",
+        "wohnen.reparatur",
+    ),
     (RegelArt::Gegenpartei, "Mobilfunk Anbieter", "abos.telefon"),
     (
         RegelArt::Gegenpartei,
@@ -61,7 +65,7 @@ pub(super) fn ergaenzen(h: &Haushalt) -> Ergebnis<()> {
     kategorien::nach_dem_buchen(h, &ids)
 }
 
-/// Review 3 (Befund 4): Einige Buchungen im November tragen als Herkunft „von der KI“ bzw.
+/// Einige Buchungen im November tragen als Herkunft „von der KI“ bzw.
 /// „Händlerwissen“, damit Liste, Filter „Herkunft“ und „Stimmt so“/„Ändern“ in Vorschau und Bildern
 /// zu sehen sind. Nur die Herkunft ändert sich – Kategorie, Betrag und Datum bleiben, also auch alle
 /// Summen. Das Händlerwissen bekommt nur Buchungen, die es selbst genau so zuordnen würde.

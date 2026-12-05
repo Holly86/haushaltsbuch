@@ -2,7 +2,7 @@
 // Mittiger Dialog (teile/Dialog: dunkle Titelleiste, roter Strich). Erst wählen (Buchung,
 // Umbuchung / Bargeld abheben, Konto; Weiteres „folgt“), dann das passende Formular. Esc schließt.
 // Schritt 6 (R1): Nach dem Speichern schließt der Dialog; eine Meldung unten rechts sagt, was geschah.
-// Review 3 · Befund 26: Vertrag, Planposten und Kauf öffnen die vorhandenen Formulare ihrer
+// Vertrag, Planposten und Kauf öffnen die vorhandenen Formulare ihrer
 // Bereiche (als eigener Dialog an Stelle der Auswahl); Zählerstand springt zu Besitz › Energie, wo
 // die Ablesung beim Zähler eingetragen wird.
 import { useEffect, useId, useRef, useState } from 'react';

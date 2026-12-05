@@ -230,7 +230,7 @@ test('Kauf in Besitz aufnehmen: Händler, Datum und Preis vorbelegt, Gegenstand 
   const dialog = await beispielOeffnen(page, 'besitz');
   await expect(dialog.getByRole('heading', { level: 2 })).toHaveText('In Besitz aufnehmen');
   await expect(dialog).toContainText('Bitte den Gegenstand benennen');
-  await expect(dialog.getByLabel('Händler')).toHaveValue('Elektro Brandt GmbH');
+  await expect(dialog.getByLabel('Händler')).toHaveValue('Elektro Beispiel GmbH');
   await expect(dialog.getByLabel('Kaufdatum')).toHaveValue('24.11.2026');
   await expect(dialog.getByLabel('Preis in €')).toHaveValue('649,00');
   await dialog.getByRole('textbox', { name: 'Gegenstand' }).fill('Waschmaschine');
@@ -300,7 +300,7 @@ test('Liste: gruppiert und nach Bedeutung sortiert, ein Hauptweg je Eintrag, Res
   await expect(wohnen.nth(1)).toContainText('Strom');
   // Große Angaben und die Betragsänderung als Text aus dem Kern.
   const miete = wohnen.first();
-  // Review 3 · Befund 22: ohne Vorzeichen, wie die Rate in der Vertragsliste.
+  // ohne Vorzeichen, wie die Rate in der Vertragsliste.
   await expect(miete.locator('.vs-zeile__betrag .zahl')).toHaveText('1.240,00 €');
   await expect(miete).toContainText('monatlich');
   await expect(miete).toContainText('nächste 01.12.2026');
@@ -308,7 +308,7 @@ test('Liste: gruppiert und nach Bedeutung sortiert, ein Hauptweg je Eintrag, Res
   await expect(miete.locator('[data-vorschlag-aenderung]')).toHaveText(
     '▲ Zuletzt 1.240,00 €, vorher 1.120,00 € – Erhöhung ab 10/2026?',
   );
-  // Ein Hauptweg als Knopf, keine drei gleichrangigen. Review 3 · Befund 21: Die Miete hat schon einen
+  // Ein Hauptweg als Knopf, keine drei gleichrangigen. Die Miete hat schon einen
   // Planposten – neben dem Hauptweg nur noch „Nein, kein Vertrag“, als kleiner Knopf statt Menü.
   await expect(miete.getByRole('button', { name: 'Vertrag anlegen …' })).toBeVisible();
   await expect(miete.getByRole('button', { name: /^Weitere Möglichkeiten/ })).toHaveCount(0);
@@ -409,13 +409,13 @@ test('Dialog aus der Liste: Übersicht oben, wenige Felder, Rest zugeklappt, „
   await expect(uebersicht.locator('[data-vorschlag-sicherheit]')).toHaveText('Vertrag: sehr wahrscheinlich');
   await expect(uebersicht.locator('[data-vorschlag-aenderung]')).toContainText('Erhöhung ab 10/2026?');
   await expect(dialog.locator('[data-vorschlag-kopf]')).toContainText('Beim Speichern gilt der frühere Betrag bis zur Änderung');
-  // Review 3 · Befund 30: der frühere Betrag direkt beim Feld, mit ihm verbunden.
+  // der frühere Betrag direkt beim Feld, mit ihm verbunden.
   const vorher = dialog.locator('[data-vertrag-vorher]');
   await expect(vorher).toHaveText('Bis 30.09.2026: 1.120,00 € (wird mitgespeichert) – dieser Betrag ab 01.10.2026.');
   await expect(dialog.locator('[data-vertrag-feld="rate"]')).toHaveAttribute('aria-describedby', (await vorher.getAttribute('id')) ?? '');
-  // Review 3 · Befund 10: Die Gruppe des Vorschlags steht im Formular und wird mitgespeichert.
+  // Die Gruppe des Vorschlags steht im Formular und wird mitgespeichert.
   await expect(dialog.locator('[data-vertrag-feld="gruppe"] option:checked')).toHaveText('Wohnen und Energie');
-  // Review 3 · Befund 23: Rhythmus-Texte aus dem Kern.
+  // Rhythmus-Texte aus dem Kern.
   await expect(dialog.getByLabel('Wie oft').locator('option')).toHaveText([
     'jeden Monat',
     'alle 3 Monate',
@@ -447,7 +447,7 @@ test('Dialog aus der Liste: Übersicht oben, wenige Felder, Rest zugeklappt, „
   await expect(page.locator('.meldung').first()).toContainText('Vorschau');
 });
 
-test('Review 3: Umbuchungs-Formular – Übersicht oben, Rhythmus aus dem Kern, Buchungen zugeklappt am Ende', async ({ page }) => {
+test('Umbuchungs-Formular – Übersicht oben, Rhythmus aus dem Kern, Buchungen zugeklappt am Ende', async ({ page }) => {
   await startMitAllen(page);
   const zeile = page.locator('[data-aufgabe]').filter({ hasText: 'Girokonto Lena → Tagesgeld' });
   const knopf = zeile.locator('.aufgabe__zeile');

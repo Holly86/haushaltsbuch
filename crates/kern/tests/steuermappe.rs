@@ -95,7 +95,7 @@ fn alle_faelle(h: &Haushalt, person: i64) -> Vec<steuermappe::Fall> {
 
 // ───────────────────────── Abnahmefälle ─────────────────────────
 
-/// Abnahmefall 14 im Beispielhaushalt: Elektro Brandt 480 € bleibt Ausgabe, die Mappe zählt 180 €.
+/// Abnahmefall 14 im Beispielhaushalt: Elektro Beispiel 480 € bleibt Ausgabe, die Mappe zählt 180 €.
 #[test]
 fn abnahme_14_handwerkerrechnung_480_zaehlt_180_arbeit() {
     let dir = tempfile::tempdir().unwrap();
@@ -103,7 +103,7 @@ fn abnahme_14_handwerkerrechnung_480_zaehlt_180_arbeit() {
     let tom = steuermappe::personen(&h).unwrap()[0].id;
     let fall = alle_faelle(&h, tom)
         .into_iter()
-        .find(|f| f.aussteller == "Elektro Brandt GmbH")
+        .find(|f| f.aussteller == "Elektro Beispiel GmbH")
         .unwrap();
     assert_eq!(fall.betrag, Some(Cent::new(18_000)));
     assert_eq!(fall.rechnung, Some(Cent::new(48_000)));

@@ -23,7 +23,7 @@ pub async fn zu_erledigen_ansicht(programm: State<'_, Programm>) -> Antwort<ZuEr
 
 /// Ein-Klick-Antwort. `antwort` = None erledigt eine Aufgabe ohne Antwortknöpfe.
 ///
-/// Schritt 7 · Review 3: Eine Antwort kann Folgeschritte mit der KI auslösen (z. B. ein Dokument im
+/// Schritt 7: Eine Antwort kann Folgeschritte mit der KI auslösen (z. B. ein Dokument im
 /// Eingang neu einordnen); gewartet wird ohne Sperre.
 #[tauri::command]
 pub async fn aufgabe_beantworten(

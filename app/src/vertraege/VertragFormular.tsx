@@ -28,7 +28,7 @@ interface Eigenschaften {
   gegliedert?: boolean;
   /** Am Ende des Formulars, z. B. die zugehörigen Buchungen (zugeklappt). */
   fuss?: ReactNode;
-  /** Review 3: Zeile direkt unter dem Betrag, z. B. der frühere Betrag bei einer Änderung (Text aus dem Kern). */
+  /** Zeile direkt unter dem Betrag, z. B. der frühere Betrag bei einer Änderung (Text aus dem Kern). */
   betragVorher?: string | null;
   /** Später nachgereichte Werte (z. B. von der KI): übernommen nur in Felder, die noch wie `start` sind. */
   ergaenzt?: Partial<VertragEingabe> | null;
@@ -128,7 +128,7 @@ export function VertragFormular({
     </Abschnitt>
   );
 
-  // Review 3: Die Gruppe in der Liste ist dieselbe wie bei den Vertragsvorschlägen (Liste aus dem
+  // Die Gruppe in der Liste ist dieselbe wie bei den Vertragsvorschlägen (Liste aus dem
   // Kern); leer = passend zur Art. So bleibt z. B. Miete unter „Wohnen und Energie“.
   const artUndKonto = (
     <div className="vt-formular__paar vt-formular__paar--drei">

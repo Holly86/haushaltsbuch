@@ -130,7 +130,7 @@ test('Buchungen: Oktober nennt auch die einzelne Umbuchung (nicht regelmäßig)'
   await expect(dialog).toHaveCount(0);
 });
 
-// Review 3 (Befund 13, 16)
+// Umbuchungen ohne Plan und wechselnder Tag zwischen zwei Posten
 
 test('Buchungen › Umbuchungen: „Planen →“ bei „noch nicht geplant“ öffnet das vorausgefüllte Formular', async ({
   page,

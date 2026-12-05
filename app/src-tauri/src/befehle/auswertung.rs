@@ -58,7 +58,7 @@ pub async fn auswertung_buchungen(
 }
 
 /// „Was möchten Sie wissen?“ – mit KI (nur Abfrage) oder nach Stichworten.
-/// Schritt 7 · Review 3: Auf die KI wird ohne Sperre gewartet (`arbeit::mit_ki`); die anderen
+/// Schritt 7: Auf die KI wird ohne Sperre gewartet (`arbeit::mit_ki`); die anderen
 /// Seiten bleiben benutzbar, unten rechts steht die Statusanzeige.
 #[tauri::command]
 pub async fn auswertung_fragen(app: AppHandle, frage: String) -> Antwort<FrageAntwort> {

@@ -1,4 +1,4 @@
-//! Schritt 7 · Review 3, Befund 1: Im Programmfenster (`protokoll::nur_ohne_sperre_fragen`) fragt
+//! Schritt 7: Im Programmfenster (`protokoll::nur_ohne_sperre_fragen`) fragt
 //! ein Befehl ohne Vorabruf die KI gar nicht – er wartet nie mit dem Haushalt in der Hand. Eigene
 //! Testdatei, weil der Schalter für den ganzen Prozess gilt. Erfundene Daten (Beispielhaushalt).
 

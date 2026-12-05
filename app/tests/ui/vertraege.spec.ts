@@ -223,7 +223,7 @@ test('Maßnahmen: gemeinsam rechnen, Ausschluss, Wirkung messen', async ({ page 
 test('Liste nach Art mit Belastung; gleiche Zahl = gleicher Wert', async ({ page }) => {
   await oeffneVertraege(page);
   const liste = page.locator('[data-vertragsliste]');
-  // Review 3 · Befund 10: dieselben Gruppen wie die Vertragsvorschläge.
+  // dieselben Gruppen wie die Vertragsvorschläge.
   await expect(liste.locator('.vt-gruppe > span:first-child')).toHaveText([
     'Versicherungen',
     'Kredite und Finanzierungen',
@@ -255,7 +255,7 @@ test('Liste nach Art mit Belastung; gleiche Zahl = gleicher Wert', async ({ page
 
 test('Autokredit: Tilgungsplan, Varianten und Fristen', async ({ page }) => {
   await oeffneVertraege(page);
-  // Review 3: Versicherungen stehen jetzt vor den Krediten (Reihenfolge wie bei den Vorschlägen).
+  // Versicherungen stehen jetzt vor den Krediten (Reihenfolge wie bei den Vorschlägen).
   await page.locator('[data-vertragsliste]').getByRole('button', { name: /^Autokredit/ }).click();
   const kopf = page.locator('[data-vertrag-kopf]');
   await expect(kopf).toContainText('Autokredit · Autobank Muster');

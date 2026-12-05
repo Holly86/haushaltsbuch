@@ -790,7 +790,7 @@ fn u14_engpass_beruecksichtigt_geplante_umbuchung() {
     assert_eq!(tg.real[stelle] - tg.real[stelle - 1], Cent::new(250_000));
 }
 
-// ── Review 3 (Befund 16, 17): Monatsgrenze, gleiche Beträge, fremde Vornamen, Monatsanfang ──
+// ── Monatsgrenze, gleiche Beträge, fremde Vornamen, Monatsanfang ──
 
 fn stand_am(h: &Haushalt, konto: i64, tag: Tag) -> i64 {
     kern::rechnen::kontostand(h, konto, tag)
@@ -803,7 +803,7 @@ fn gegenstueck(h: &Haushalt, id: i64) -> Option<String> {
     liste::detail(h, id).unwrap().umbuchung.map(|a| a.wert)
 }
 
-/// U15 (Befund 17a): Ein Paar über die Monatsgrenze (Tom → Tagesgeld, nicht geplant), von dem
+/// U15: Ein Paar über die Monatsgrenze (Tom → Tagesgeld, nicht geplant), von dem
 /// zuerst nur eine Seite eingelesen ist (Ausgang am 30.11. ohne Beleg, der ohne Gegenstück reicht →
 /// zählt erst als Ausgabe). Der November wird abgeschlossen; danach kommt der Eingang am 02.12.
 /// Das Paar entsteht trotzdem: Der Abschluss sichert Kontostände, nicht Kategorien. Die Ausgaben
@@ -866,7 +866,7 @@ fn u15_paar_ueber_die_monatsgrenze_nach_dem_abschluss() {
     assert_eq!(nachtraege, 0, "der Eingang liegt im offenen Dezember");
 }
 
-/// U16 (Befund 17b): Zwei gleich hohe Umbuchungen im Fenster von fünf Tagen – Tom und Lena zahlen
+/// U16: Zwei gleich hohe Umbuchungen im Fenster von fünf Tagen – Tom und Lena zahlen
 /// je 200 € aufs Gemeinschaftskonto. Jede Seite gehört zu der, auf die sie zeigt: Tom zu „Tom
 /// Beispiel“, Lena zu „Lena Beispiel“ – nicht nach dem kürzesten Abstand über Kreuz.
 #[test]
@@ -967,7 +967,7 @@ fn u16b_gleicher_weg_zweimal_im_fenster() {
     assert!(gegenstueck(&p.h, gem[1]).unwrap().contains("13.11.2026"));
 }
 
-/// U17 (Befund 17c): Eine fremde Person mit gleichem Vornamen („Lena Muster“) zahlt Tom 300 €;
+/// U17: Eine fremde Person mit gleichem Vornamen („Lena Muster“) zahlt Tom 300 €;
 /// zufällig hat Lena am Vortag 300 € beim Fahrradladen bezahlt. Kein Paar: Der Vorname allein
 /// mit fremdem Nachnamen reicht nur, wenn auch die andere Seite auf das Konto zeigt.
 #[test]
@@ -1030,7 +1030,7 @@ fn u17_fremde_person_mit_gleichem_vornamen() {
     assert!(ist_paar(&p.h, laden) && ist_paar(&p.h, eigen));
 }
 
-/// U18 (Befund 16): Geplante Umbuchung am Monatsanfang in der Vorschau. Haushaltsgeld Lena (am 1.)
+/// U18: Geplante Umbuchung am Monatsanfang in der Vorschau. Haushaltsgeld Lena (am 1.)
 /// steht am 01.12. in der Vorschau beider Konten (ab Dezember 1.000 €). Tom überweist ab Dezember
 /// erst nach dem Gehalt (am 28.): kein Termin am 01.12., einer am 28.12. Der Engpass auf Toms Konto
 /// am 02.12. kommt von Kreditrate und Kita, nicht vom Haushaltsgeld. Das Monatsblatt zeigt im

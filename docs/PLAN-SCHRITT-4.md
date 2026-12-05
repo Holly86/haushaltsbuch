@@ -22,13 +22,13 @@ Grundlage: `docs/PLAN-SCHRITT-1.md` bis `docs/PLAN-SCHRITT-3.md` (Arbeitsweise, 
 
 | Paket | Inhalt | Wer | Abnahmefälle |
 |---|---|---|---|
-| AP0 | Fundament: Schema-Plätze v19–v23, Art je Einstellung (`einstellungen::Art`), Module `kurse`, `notfall`, Plätze für Befehle/Vertrag/Vorschau/Beispiel | Hauptagent | – |
+| AP0 | Fundament: Schema-Plätze v19–v23, Art je Einstellung (`einstellungen::Art`), Module `kurse`, `notfall`, Plätze für Befehle/Vertrag/Vorschau/Beispiel | Zusammenführung | – |
 | T1 | **Einstellungen**: Reiter Haushalt (Name, Personen, Bundesland), Berechnung (alle übrigen Einstellungen, getippt, Seitenpanel, Standard wiederherstellen), Darstellung (hell/dunkel/Windows, Schriftgröße); Wahl-Listen für Auswahl-Einstellungen | Unteragent (Opus) | – |
 | T2 | **Verträge+**: Versicherungsvergleich, Markt (Konditionen mit Quelle/Gültigkeit), Maßnahmen gemeinsam rechnen (Jahreszahlung + Sondertilgung, niedrigster Saldo, sich ausschließende Varianten), Wirkung messen (geplant vs. realisiert, Prognosefehler getrennt) | Unteragent (Fable) | 12 (mit Sondertilgung) |
 | T3 | **KI erklärt, Rückgängig**: „Erklären“ am Rechenweg, Szenario-Vorschläge (Programm rechnet), Protokoll mit Zurücknehmen, Korrektur führt abhängige Schritte neu aus, Zeitraum nachträglich kategorisieren, Kontoauszug per KI lesen, wenn die lokale Erkennung scheitert | Unteragent (Opus) | 18 bleibt grün |
 | T4 | **Fremdwährung, Bank, Suche**: Kurse mit Beleg, Euro-Gegenwert, Summen ehrlich; photoTAN-/QR-Grafik im TAN-Dialog; PSD2-Konten in der Abruf-Karte; Suche nach Betrieben, Rechnungen, Steuerfällen, Nebenkosten; „fehlt“ statt „0,00 €“ in der Steuermappe | Unteragent (Fable) | – |
 | T5 | **Notfallfassung und Betrieb**: verschlüsselte Ansichtsfassung, Updates ohne Datenverlust (Prüfung, Programmversion, „Was ist neu“), Vorbereitung Microsoft Store, Datenschutzerklärung | Unteragent (Opus) | – |
-| AP6 | Zusammenführen, Prüfen, Push | Hauptagent | alle |
+| AP6 | Zusammenführen, Prüfen, Push | Zusammenführung | alle |
 
 ## Wem welche Datei gehört
 

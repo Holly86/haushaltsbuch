@@ -14,6 +14,8 @@
 //   &ki=1         Schritt 7 · A / 8 · A: KI eingeschaltet (Auswertungen, Assistent „Suchen oder fragen“)
 //   &szenario=vorschlaege  Schritt 7 · V: Teile der Beispieldaten durch `szenario_<name>` ersetzen
 //                  (Kopie des Beispielhaushalts mit vielen Vertragsvorschlägen und lokaler KI)
+//   &szenario=vorjahr  Auswertungen mit einer Kopie des Beispielhaushalts, die ein erfundenes Jahr
+//                  davor hat (ab 30.09.2025) – für „mit Vorjahr“ mit Werten und Differenzen
 
 import { antworten as aufgabenAntworten } from './vorschau/aufgaben';
 import { antworten as buchungenAntworten } from './vorschau/buchungen';

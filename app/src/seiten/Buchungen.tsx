@@ -24,12 +24,12 @@ import type { BuchungenAnsicht, BuchungsAnfrage } from '../vertrag/buchungen';
 /** Hat dieser Teil schon Inhalt? Erst auf true setzen, wenn er fertig ist. */
 export const VERFUEGBAR = true;
 
-/** Review 3: die zuletzt geladene Ansicht dieser Sitzung – für Monat und Person in der Kopfleiste, falls das Laden scheitert. */
+/** die zuletzt geladene Ansicht dieser Sitzung – für Monat und Person in der Kopfleiste, falls das Laden scheitert. */
 let letzteAnsicht: BuchungenAnsicht | null = null;
 
 type Panel = { art: 'buchung'; id: number } | { art: 'rechenweg'; kennzahl: Kennzahl } | null;
 
-/** Herkunftsfilter aus der Adresse (?herkunft=ki), z. B. für „Zuordnungen der KI ansehen →“ (Review 3). */
+/** Herkunftsfilter aus der Adresse (?herkunft=ki), z. B. für „Zuordnungen der KI ansehen →“. */
 function herkunftAusAdresse(): string {
   if (reiterAusAdresse() !== 'buchungen') return '';
   const wert = new URLSearchParams(window.location.search).get('herkunft') ?? '';
@@ -68,7 +68,7 @@ export function Buchungen() {
     const id = idAusAdresse();
     return id !== null && reiterAusAdresse() === 'buchungen' ? { art: 'buchung', id } : null;
   });
-  // Review 3: Warten und Ladefehler (mit „Erneut laden“) zeigt der Seitenbereich.
+  // Warten und Ladefehler (mit „Erneut laden“) zeigt der Seitenbereich.
   const { daten, fehler } = useLaden('buchungen_ansicht', { anfrage }, true);
   useEffect(() => sprungFilterErledigt(), []);
   useEffect(() => {

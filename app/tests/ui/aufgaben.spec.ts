@@ -263,7 +263,7 @@ test('+ Neu: Auswahl ohne „folgt“, Buchung per Tastatur, Esc schließt', asy
   await page.getByRole('button', { name: '+ Neu' }).click();
   const dialog = page.getByRole('dialog', { name: 'Neu anlegen' });
   await expect(dialog).toBeVisible();
-  // Review 3 · Befund 26: Alle Kacheln führen zu einem Formular, keine steht auf „folgt“.
+  // Alle Kacheln führen zu einem Formular, keine steht auf „folgt“.
   for (const name of ['Planposten', 'Kauf', 'Vertrag', 'Zählerstand']) {
     await expect(dialog.getByRole('button', { name: new RegExp(`^${name}`) })).toBeEnabled();
   }

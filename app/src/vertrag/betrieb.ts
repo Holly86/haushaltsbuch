@@ -289,7 +289,7 @@ export interface UebergabePosten {
 
 /** Ein Beleg zu einem Posten: Datei im ZIP oder ehrliche Lücke. */
 export interface SteuerboxBeleg {
-  /** „24.11.2026 · Elektro Brandt GmbH“ */
+  /** „24.11.2026 · Elektro Beispiel GmbH“ */
   wozu: string;
   /** `datei`, `papier` oder `fehlt` */
   art: string;

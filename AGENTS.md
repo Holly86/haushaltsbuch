@@ -6,7 +6,7 @@ Dieses Programm wird mit KI-Assistenten (Claude, Codex) gepflegt. Diese Datei gi
 
 Ein privates Haushaltsbuch für Windows: Konten, Buchungen, Liquidität, Verträge, Steuern eines Haushalts. Die Daten liegen verschlüsselt in einer Datei des Haushalts. Das Programm wird später auch anderen angeboten (GitHub, Lizenz GPL-3.0).
 
-- Anforderungen: `../Haushaltsbuch - Anforderungen Neustart.md` (private Fassung, liegt bewusst **nicht** im Repository). Wer sie nicht hat, arbeitet nach dieser Datei und `docs/`.
+- Anforderungen: Die ausführliche Anforderungsdatei (`../Haushaltsbuch - Anforderungen Neustart.md`) liegt außerhalb des Repositorys und ist nicht öffentlich. Wer sie nicht hat, arbeitet nach dieser Datei und `docs/`.
 - Aufbau: `crates/kern` (Rust: Daten, Rechnen, Sicherung – hier liegt die ganze Fachlogik), `app/src-tauri` (Programmfenster, reicht nur weiter), `app/src` (Oberfläche in React/TypeScript, zeigt nur an).
 - Schnittstelle Oberfläche ↔ Kern: `app/src/vertrag.ts` und `app/src-tauri/src/befehle.rs`. Ändert sich ein Befehl, werden beide im selben Schritt angepasst.
 

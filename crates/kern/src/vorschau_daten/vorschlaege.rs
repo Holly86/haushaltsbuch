@@ -510,7 +510,7 @@ fn szenario(heute: Tag) -> Ergebnis<Value> {
         })?;
         let nachher = vorschlaege::ansicht(&h, "vertrag", heute)?;
         let vorlagen_nachher = vorlagen(&h, heute)?;
-        // Review 3, Befund 18: In diesem Szenario ist die (nachgespielte) KI an – auch auf der Seite
+        // In diesem Szenario ist die (nachgespielte) KI an – auch auf der Seite
         // „KI und Automatik“, sonst stünden „Mit KI einordnen“ und „Die KI ist aus“ nebeneinander.
         let mut ki_ansicht = ki::ansicht(&h, heute)?;
         ki_ansicht.texterkennung = ki::texterkennung::Verfuegbarkeit {
@@ -551,7 +551,7 @@ fn beispiele(h: &Haushalt, heute: Tag) -> Ergebnis<(Value, Map<String, Value>)> 
             konto_id: konto,
             datum: date!(2026 - 11 - 24),
             betrag: Cent::new(-64_900),
-            gegenpartei: "Elektro Brandt GmbH",
+            gegenpartei: "Elektro Beispiel GmbH",
             verwendungszweck: "Waschmaschine WM 7 Kartenzahlung",
             stufe: Stufe::Gebucht,
             quelle: "beispiel",

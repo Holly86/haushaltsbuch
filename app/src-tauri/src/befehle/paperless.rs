@@ -106,7 +106,7 @@ fn durchgang(
     };
     // Ohne Sperre: das Gespräch mit Paperless (kann dauern).
     let abholung = paperless::abholen(&auftrag);
-    // Review 3: Fragt das Ablegen die KI (Dokumentart, Beleg …), wird ohne Sperre gewartet.
+    // Fragt das Ablegen die KI (Dokumentart, Beleg …), wird ohne Sperre gewartet.
     crate::arbeit::im_hintergrund(programm, "Paperless", |h, _| {
         paperless::eintragen(h, abholung.clone(), jetzt())
     })

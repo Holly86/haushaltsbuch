@@ -24,13 +24,13 @@ Grundlage: `docs/PLAN-SCHRITT-1.md` und `docs/PLAN-SCHRITT-2.md` (Arbeitsweise, 
 
 | Paket | Inhalt | Wer | Abnahmefälle |
 |---|---|---|---|
-| AP0 | Fundament: Schema-Plätze v13–v18, steuerliche Zuordnung (`steuern.rs`, gemeinsam), Module und Haken, Bereich Steuern mit Reitern, Plätze in Eingang, Konten-Panel, Besitz, KI; Dokumentarten „Steuerbeleg“ und „Nebenkostenabrechnung“ | Hauptagent | 7, 14 (Kern der Zuordnung) |
+| AP0 | Fundament: Schema-Plätze v13–v18, steuerliche Zuordnung (`steuern.rs`, gemeinsam), Module und Haken, Bereich Steuern mit Reitern, Plätze in Eingang, Konten-Panel, Besitz, KI; Dokumentarten „Steuerbeleg“ und „Nebenkostenabrechnung“ | Zusammenführung | 7, 14 (Kern der Zuordnung) |
 | S1 | **Steuermappe** je Person und Jahr: Fälle sammeln (auch ohne Bankbewegung), Arten und Formularpositionen, Prüfliste, Erfassungsliste je Person | Unteragent (Opus) | 14, 7 (privat) |
 | S2 | **Betriebe, EÜR und WISO**: Wirtschaftsjahr, USt-Status, Einnahmen/Ausgaben nach Zufluss/Abfluss, Forderungen, Verbindlichkeiten, Anlagen mit AfA, Kredite, Einlagen/Entnahmen, privat bezahlte Betriebsausgaben, Steuerrücklage, Vorschau; Übergabepaket je Jahr, Jahresstand und Nachträge | Unteragent (Fable) | 5, 7, 15, 16 |
 | S3 | **Bankabruf FinTS**: Bankzugang je Konto, Dialog, Salden und Umsätze (camt bevorzugt, MT940 als Rückfall), TAN, simulierte Bank | Unteragent (Opus) | 1 (mit Abruf statt Export) |
 | S4 | **Paperless-ngx und PSD2**: regelmäßiges Abholen, E-Rechnungen, Versionen; PSD2-Zugang je Konto | Unteragent (Fable) | – |
 | S5 | **Nebenkosten und KI-Aktionen**: Abrechnung prüfen und Einwand entwerfen; sieben KI-Aktionen anschließen; offene Punkte aus Schritt 2 (Suche Verträge, Fremdwährung, Herkunft „ki“) | Unteragent (Opus) | 18 bleibt grün |
-| AP6 | Zusammenführen, Prüfen, Push | Hauptagent | alle |
+| AP6 | Zusammenführen, Prüfen, Push | Zusammenführung | alle |
 
 ## Wem welche Datei gehört
 

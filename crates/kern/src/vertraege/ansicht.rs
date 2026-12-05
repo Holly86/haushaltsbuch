@@ -83,7 +83,7 @@ pub struct VertragEingabe {
     pub planposten_id: Option<i64>,
     pub dokumente: Vec<i64>,
     pub notiz: String,
-    /// Gruppe in der Liste (`wohnen` …); leer = passend zur Art. Review 3.
+    /// Gruppe in der Liste (`wohnen` …); leer = passend zur Art.
     #[serde(default)]
     pub gruppe: String,
 }
@@ -683,7 +683,7 @@ pub fn uebersicht(h: &Haushalt, heute: Tag) -> Ergebnis<VertraegeAnsicht> {
     }
     let alle = super::alle(h)?;
     let hinweise = waechter::hinweise(h)?;
-    // Review 3: dieselben Gruppen wie die Vertragsvorschläge (`vertraege::gruppe`), dann „Beendet“.
+    // dieselben Gruppen wie die Vertragsvorschläge (`vertraege::gruppe`), dann „Beendet“.
     let mut gruppen: Vec<Gruppe> = VertragGruppe::VERTRAEGE
         .iter()
         .map(|g| (g.kennung(), g.titel()))

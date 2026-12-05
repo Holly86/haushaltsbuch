@@ -61,7 +61,7 @@ pub struct KategorisierErgebnis {
     pub neue_kategorien: Vec<String>,
     /// Buchungen, zu denen auch nach der Nachfrage keine Antwort kam.
     pub ohne_antwort: usize,
-    /// Review 3: Angesehene Buchungen, zu denen die KI in diesem Lauf zurückgefragt hat.
+    /// Angesehene Buchungen, zu denen die KI in diesem Lauf zurückgefragt hat.
     pub mit_rueckfrage: usize,
     /// Angesehene Buchungen, die inzwischen von Hand oder per Regel zugeordnet wurden.
     pub inzwischen_geaendert: usize,

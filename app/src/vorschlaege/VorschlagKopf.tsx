@@ -3,7 +3,7 @@
 // Schritt 7 · V: Beim Vertrag zuerst eine Übersicht mit den großen Angaben (Anbieter, Betrag,
 // Rhythmus, Konto, nächste Fälligkeit, Sicherheit) und einer Betragsänderung; die Buchungen stehen
 // dann zugeklappt am Ende des Formulars (`VorschlagBuchungen`).
-// Review 3: auch beim Umbuchungs-Formular; die Überschrift der Buchungen kommt aus dem Kern.
+// auch beim Umbuchungs-Formular; die Überschrift der Buchungen kommt aus dem Kern.
 import { Abschnitt } from '../teile/Abschnitt';
 import type { KiArbeitAnzeige } from '../vertrag/ki';
 import type { Vorlage, VorschlagUebersicht } from '../vertrag/vorschlaege';

@@ -21,7 +21,7 @@ export interface BuchungsAnfrage {
   /** „“ = alle, „gemeinsam“ oder „person:<id>“. */
   person: string;
   text: string;
-  /** Review 3: „“ = alle, sonst „ki“, „haendler“, „regel“, „hand“, „uebernommen“, „vorschlag“ oder „ohne“. */
+  /** „“ = alle, sonst „ki“, „haendler“, „regel“, „hand“, „uebernommen“, „vorschlag“ oder „ohne“. */
   herkunft?: string;
   /** Schritt 8 · S: „“ = alle, „ohne“ = ohne Schlagwort, sonst Id des Schlagworts als Text. */
   schlagwort?: string;
@@ -31,7 +31,7 @@ export interface BuchungsAnfrage {
   seite: number | null;
 }
 
-/** Review 3: Zeichen an der Kategorie – automatisch von der KI oder vom Händlerwissen zugeordnet. */
+/** Zeichen an der Kategorie – automatisch von der KI oder vom Händlerwissen zugeordnet. */
 export interface HerkunftMarke {
   art: 'ki' | 'haendler';
   /** „KI“ bzw. „Händler“ */
@@ -78,12 +78,12 @@ export interface BuchungenAnsicht {
   konten: Auswahlpunkt[];
   kategorien: Auswahlpunkt[];
   personen: Auswahlpunkt[];
-  /** Review 3: Auswahl „Herkunft“ hinter „Filter ▾“. */
+  /** Auswahl „Herkunft“ hinter „Filter ▾“. */
   herkuenfte?: Auswahlpunkt[];
   /** Mit Herkunftsfilter „von der KI“/„Händlerwissen“ ein Satz, was man hier tun kann. */
   herkunft_hinweis?: string;
   zeilen: BuchungZeile[];
-  /** Review 3: Zeichen an der Kategorie je Zeile (Schlüssel: Kennung der Buchung als Text). */
+  /** Zeichen an der Kategorie je Zeile (Schlüssel: Kennung der Buchung als Text). */
   herkunft_marken?: Record<string, HerkunftMarke>;
   /** Schritt 8 · S: Auswahl „Schlagwort“ („“ alle, „ohne“, Id). */
   schlagwoerter?: Auswahlpunkt[];
@@ -160,9 +160,9 @@ export interface BuchungDetail {
   vorschlag: boolean;
   /** Schritt 7 · K: Die Kategorie hat die KI gesetzt (Kennzeichen „von der KI“). */
   von_der_ki?: boolean;
-  /** Review 3: Zeichen „KI“ bzw. „Händler“ wie in der Liste. */
+  /** Zeichen „KI“ bzw. „Händler“ wie in der Liste. */
   herkunft_marke?: HerkunftMarke;
-  /** Review 3: „Übernehmen“ (Vorschlag) oder „Stimmt so“ (KI, Händlerwissen); null = nichts zu bestätigen. */
+  /** „Übernehmen“ (Vorschlag) oder „Stimmt so“ (KI, Händlerwissen); null = nichts zu bestätigen. */
   bestaetigen_text?: string | null;
   /** Beschriftung für „künftig immer so“; null, wenn die Buchung keine Gegenpartei hat. */
   kuenftig_text: string | null;
@@ -317,7 +317,7 @@ export interface UmbuchungEintrag {
   regelmaessig: string;
   /** Erfüllt einen Termin im Plan. */
   geplant: boolean;
-  /** Review 3: Offener Vorschlag „regelmäßige Umbuchung“ – „Planen →“ öffnet das Formular. */
+  /** Offener Vorschlag „regelmäßige Umbuchung“ – „Planen →“ öffnet das Formular. */
   aufgabe_id?: number;
 }
 

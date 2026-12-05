@@ -1,4 +1,4 @@
-//! Schritt 7 · Review 3: Befehle, die die KI fragen, ohne den Haushalt dabei zu sperren.
+//! Schritt 7: Befehle, die die KI fragen, ohne den Haushalt dabei zu sperren.
 //!
 //! Viele Stellen fragen die KI mitten in einem Ablauf (Auswertungs-Frage, Erklären, Szenario,
 //! Dokumentart im Eingang, Belege, Zählerfoto, Marktkondition, Vorschlag ergänzen, Verbindungstest,

@@ -29,7 +29,7 @@ pub fn starten() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
-            // Schritt 7 · Review 3: Kein Befehl wartet mit dem Haushalt in der Hand auf die KI;
+            // Schritt 7: Kein Befehl wartet mit dem Haushalt in der Hand auf die KI;
             // gefragt wird nur über `arbeit::mit_ki` (Vorabruf, ohne Sperre).
             kern::ki::protokoll::nur_ohne_sperre_fragen();
             let programm = Programm::neu(app.handle())?;

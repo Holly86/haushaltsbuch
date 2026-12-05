@@ -95,7 +95,10 @@ test('Klick auf einen Wert zeigt die Buchungen im Dialog, der Wert öffnet den R
   await expect(dialog.getByRole('heading', { name: 'Lebensmittel' })).toBeVisible();
   await expect(dialog.locator('.kennzahl [data-kennzahl]')).toHaveText(betrag);
   const anzahl = Number(((await dialog.locator('.kennzahl__unter').textContent()) ?? '').match(/(\d+) Buchung/)?.[1]);
-  await expect(dialog.locator('[data-buchung]')).toHaveCount(anzahl);
+  // Eine aufgeteilte Buchung steht mit jedem passenden Teil da; gezählt wird sie einmal.
+  await expect(dialog.locator('[data-buchung]').first()).toBeVisible();
+  const ids = await dialog.locator('[data-buchung]').evaluateAll((z) => z.map((e) => e.getAttribute('data-buchung')));
+  expect(new Set(ids).size).toBe(anzahl);
   // Rechenweg: Klick auf den Wert, Ergebnis mit demselben Namen und Text.
   await dialog.getByRole('button', { name: /Wert: .* – Wie gerechnet\?/ }).click();
   await expect(dialog.locator('.rechenweg__ergebnis [data-kennzahl]')).toHaveText(betrag);
@@ -267,7 +270,7 @@ test.describe('Bildvergleich Auswertungen', () => {
   });
 });
 
-// ── Review 3 (Paket r3-3): Auswertungen, Start und eine Wahrheit ─────────────────────────────
+// ── Auswertungen, Start und eine Wahrheit ────────────────────────────────────────────────────
 
 const UEBERSCHUSS_NOV = 'ueberschuss:2026-11-01:2026-11-30';
 

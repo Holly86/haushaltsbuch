@@ -14,7 +14,7 @@ export interface Geladen<T> {
 /**
  * Wie `useAnsicht`, aber für Befehle mit Angaben (z. B. das Monatsblatt eines Monats).
  * Ändert sich `schluessel`, gelten andere Angaben; dann wird neu geladen.
- * `seite`: Inhalt der Seite – Warten und Ladefehler zeigt der Seitenbereich (Review 3).
+ * `seite`: Inhalt der Seite – Warten und Ladefehler zeigt der Seitenbereich.
  */
 export function useGeladen<T>(holen: () => Promise<T>, schluessel: string, seite = false): Geladen<T> {
   const [stand, setStand] = useState<Geladen<T>>({ daten: null, fehler: null });

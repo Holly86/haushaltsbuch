@@ -25,7 +25,7 @@ test.describe('Bildvergleich Steuermappe', () => {
 
   test('steuermappe-panel', async ({ page }) => {
     await oeffneMappe(page);
-    await page.getByRole('button', { name: /^Elektro Brandt GmbH/ }).click();
+    await page.getByRole('button', { name: /^Elektro Beispiel GmbH/ }).click();
     await page.locator('[data-seitenpanel] [data-zahlung]').waitFor();
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.mouse.move(240, 160);
@@ -57,7 +57,7 @@ test('Abnahmefall 14: Handwerkerrechnung 480 € zählt 180 € Arbeit, Einzelpo
   // Ganze Zeile → Einzelposten im Seitenpanel, dieselbe Zahl.
   await zeile.click();
   const panel = page.locator('[data-seitenpanel]');
-  await expect(panel.getByText('Elektro Brandt GmbH · Arbeitskosten von 480,00 €')).toBeVisible();
+  await expect(panel.getByText('Elektro Beispiel GmbH · Arbeitskosten von 480,00 €')).toBeVisible();
   const zahlen = await kennzahlen(page);
   for (const [name, texte] of Object.entries(zahlen)) {
     expect(new Set(texte).size, `Kennzahl ${name} überall gleich`).toBe(1);
@@ -65,7 +65,7 @@ test('Abnahmefall 14: Handwerkerrechnung 480 € zählt 180 € Arbeit, Einzelpo
   // Fall: Zahlung 480 € bleibt Ausgabe, Sprung zur Buchung.
   await page.keyboard.press('Escape');
   await expect(zeile).toBeFocused();
-  await page.getByRole('button', { name: /^Elektro Brandt GmbH/ }).click();
+  await page.getByRole('button', { name: /^Elektro Beispiel GmbH/ }).click();
   await expect(panel.getByText('Zählt (Arbeitskosten) · 180,00 €')).toBeVisible();
   await expect(panel.getByText(/Überweisung vom 24\.11\.2026 · −480,00 €/)).toBeVisible();
   await panel.getByRole('button', { name: 'Zahlung 24.11. →' }).click();

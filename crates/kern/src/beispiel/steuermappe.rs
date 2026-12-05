@@ -2,7 +2,7 @@
 //! Nur erfundene Daten. Die Kontostände aus mod.rs ändern sich dadurch nicht: Es werden nur
 //! vorhandene Buchungen steuerlich zugeordnet und Fälle ohne Bankbewegung erfasst.
 //!
-//! Tom 2026: Handwerkerrechnung Elektro Brandt 480 €, davon 180 € Arbeit (Abnahmefall 14;
+//! Tom 2026: Handwerkerrechnung Elektro Beispiel 480 €, davon 180 € Arbeit (Abnahmefall 14;
 //! Rechnung fehlt noch), Fachbücher 96,47 € (Kreditkarte). Die Kita-Beiträge erscheinen als
 //! „Vielleicht steuerlich?“.
 //! Lena 2026: Spende 50 € bar (Bestätigung auf Papier), Versicherungsbescheinigung 624 € ohne
@@ -60,7 +60,7 @@ pub(super) fn ergaenzen(h: &Haushalt) -> Ergebnis<()> {
         "handwerker",
         [
             "24.11.2026",
-            "Elektro Brandt GmbH",
+            "Elektro Beispiel GmbH",
             "Austausch Sicherungskasten",
             "180,00",
             "480,00",
@@ -70,7 +70,7 @@ pub(super) fn ergaenzen(h: &Haushalt) -> Ergebnis<()> {
     steuermappe::zahlung_setzen(
         h,
         elektro,
-        &format!("umsatz:{}", umsatz(h, "Elektro Brandt GmbH", -48000)?),
+        &format!("umsatz:{}", umsatz(h, "Elektro Beispiel GmbH", -48000)?),
     )?;
 
     let buecher = fall(

@@ -1,5 +1,5 @@
 //! Gruppen der Verträge – **eine** Liste für die Vertragsvorschläge („In den Buchungen gefunden“)
-//! und die Vertragsliste (Schritt 7 · Review 3).
+//! und die Vertragsliste.
 //!
 //! Vorher hießen dieselben Dinge auf einer Seite verschieden („Kredite und Finanzierungen“ hier,
 //! „Kredite und Ratenkäufe“ dort), und ein angelegter Mietvertrag wechselte von „Wohnen und

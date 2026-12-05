@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { oeffne, oeffneSeite } from './hilfen';
 
-// Review 3, Befund 6: Nach Esc oder × steht der Fokus wieder auf dem Knopf, der den Dialog geöffnet
+// Nach Esc oder × steht der Fokus wieder auf dem Knopf, der den Dialog geöffnet
 // hat (teile/Dialog.tsx) – wer eine lange Liste abarbeitet, muss nicht wieder von oben tabben.
 // Gibt es den Auslöser nicht (z. B. Strg K), steht der Fokus auf dem Seitentitel.
 

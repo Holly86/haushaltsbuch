@@ -63,7 +63,7 @@ export interface VertragEingabe {
   planposten_id: number | null;
   dokumente: number[];
   notiz: string;
-  /** Review 3: Gruppe in der Liste (`wohnen` …); leer = passend zur Art. */
+  /** Gruppe in der Liste (`wohnen` …); leer = passend zur Art. */
   gruppe: string;
 }
 
@@ -150,9 +150,9 @@ export interface VertraegeAnsicht {
   leer: string;
   neu: VertragEingabe;
   neue_forderung: ForderungEingabe;
-  /** Review 3: Auswahl „Gruppe“ – dieselbe Liste wie die Vertragsvorschläge (erster Eintrag: leer = passend zur Art). */
+  /** Auswahl „Gruppe“ – dieselbe Liste wie die Vertragsvorschläge (erster Eintrag: leer = passend zur Art). */
   gruppen_wahl: GruppeWahl[];
-  /** Review 3: Auswahl „Wie oft“ (Texte aus dem Kern). */
+  /** Auswahl „Wie oft“ (Texte aus dem Kern). */
   rhythmen: RhythmusWahl[];
 }
 

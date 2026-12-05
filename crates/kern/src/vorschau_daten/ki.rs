@@ -211,7 +211,7 @@ fn lauf_nachspielen(heute: Tag) -> Ergebnis<((ki::Schaetzung, ki::Schaetzung), V
             ki::einstellung_setzen(&h, s, w)?;
         }
         let schaetzung_lokal = ki::zeitraum_schaetzen(&h, heute, None, None, true)?;
-        // Review 3, Befund 18: Zählzeile und angezeigte Einstellung aus derselben Kopie wie Schätzung
+        // Zählzeile und angezeigte Einstellung aus derselben Kopie wie Schätzung
         // und Lauf – sonst stünden im selben Kasten „1 Buchung“ und „12 Buchungen“, „3“ und „25“.
         let ohne_kategorie_text = ki::ansicht(&h, heute)?.ohne_kategorie_text;
         // „Offenes mit der KI vorbereiten“ mit eingeschalteter KI (sonst sagt es „Die KI ist aus“).

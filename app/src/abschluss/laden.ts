@@ -49,7 +49,7 @@ export function useAbschluss(monat: string | null): Abschluss {
     setFehler(null);
   }, []);
 
-  // Review 3: Warten und Ladefehler (mit „Erneut laden“) zeigt der Seitenbereich.
+  // Warten und Ladefehler (mit „Erneut laden“) zeigt der Seitenbereich.
   useLadeStand('abschluss_ansicht', ansicht !== null, fehler);
   return { ansicht, fehler, setzen };
 }

@@ -111,7 +111,7 @@ pub async fn buchung_vorschlag_bestaetigen(
     id: i64,
 ) -> Antwort<Aenderung<BuchungDetail>> {
     // „Übernehmen“ bei einem Vorschlag, „Stimmt so“ bei einer Zuordnung der KI oder des
-    // Händlerwissens (Review 3, Befund 4).
+    // Händlerwissens.
     let stand = programm.stand();
     let haushalt = &stand.offen()?.haushalt;
     let vorschlag = liste::detail(haushalt, id)?.vorschlag;

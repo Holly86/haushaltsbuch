@@ -771,7 +771,7 @@ pub fn kategorie_zuruecknehmen(
 }
 
 /// Bestätigt einen Vorschlag oder eine automatische Zuordnung der KI bzw. des Händlerwissens
-/// (Review 3, Befund 4: „Stimmt so“). Die Kategorie bleibt, gilt aber als von Hand gesetzt.
+/// („Stimmt so“). Die Kategorie bleibt, gilt aber als von Hand gesetzt.
 pub fn vorschlag_bestaetigen(h: &Haushalt, umsatz_id: i64) -> Ergebnis<()> {
     let u = umsatz(h, umsatz_id)?;
     let bestaetigbar = matches!(

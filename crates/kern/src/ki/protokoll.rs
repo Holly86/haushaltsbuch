@@ -407,7 +407,7 @@ impl Senden {
     }
 }
 
-// ── Schritt 7 · Review 3: nie unter der Sperre auf die KI warten ────────────
+// ── Schritt 7: nie unter der Sperre auf die KI warten ────────────
 
 /// Satz, wenn die KI an einer Stelle gefragt würde, die den Haushalt dabei gesperrt hielte.
 pub const NICHT_UNTER_SPERRE: &str = "Die KI wurde hier nicht gefragt, damit das Programm frei bleibt. Was offen ist, bleibt als Rückfrage; „Offenes mit der KI vorbereiten“ holt es nach.";
@@ -684,7 +684,7 @@ pub(crate) fn abschliessen(
 /// Führt einen Auftrag aus – oder nimmt das Ergebnis eines früheren mit gleichem Inhalt.
 /// Hält den Haushalt während des Wartens; lange Arbeiten nehmen [`vorbereiten`] und [`abschliessen`].
 ///
-/// Schritt 7 · Review 3: Läuft ein Vorabruf ([`super::vorabruf`]), wird hier nicht gewartet: Der
+/// Schritt 7: Läuft ein Vorabruf ([`super::vorabruf`]), wird hier nicht gewartet: Der
 /// Auftrag wird vorgemerkt (der Durchgang wird danach zurückgenommen), die Antwort ohne Sperre
 /// geholt und im nächsten Durchgang genommen. Im Programmfenster ohne Vorabruf
 /// ([`nur_ohne_sperre_fragen`]) wird gar nicht gefragt – nie wartet ein Befehl unter der Sperre.

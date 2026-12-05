@@ -285,7 +285,7 @@ fn ohne_ki_gruppiert_sortiert_und_blendet_offensichtliches_aus() {
 
     // Große Angaben, Sicherheit, Betragsänderung als Text aus dem Kern.
     let u = &miete.uebersicht;
-    // Review 3: ohne Vorzeichen, wie die Rate in der Vertragsliste.
+    // ohne Vorzeichen, wie die Rate in der Vertragsliste.
     assert_eq!(u.betrag.text, "1.240,00 €");
     assert_eq!(u.rhythmus, "monatlich");
     assert_eq!(u.konto, "Girokonto Tom");
@@ -320,9 +320,9 @@ fn ohne_ki_gruppiert_sortiert_und_blendet_offensichtliches_aus() {
     assert!(a.ki.text.starts_with("Nach festen Regeln eingeordnet."));
 }
 
-/// Review 3 · Befund 21: Bei nur einer weiteren Antwort zeigt die Liste einen Knopf statt Menü –
+/// Bei nur einer weiteren Antwort zeigt die Liste einen Knopf statt Menü –
 /// hier prüfen wir, dass der Kern die Antworten so liefert (Hauptweg + genau eine weitere).
-/// Review 3 · Befund 20: Der Satz zur KI nennt keine Anzahl (die steht am Abschnitt).
+/// Der Satz zur KI nennt keine Anzahl (die steht am Abschnitt).
 #[test]
 fn review3_satz_zur_ki_ohne_anzahl() {
     let (t, _, _) = gemischt();
@@ -418,7 +418,7 @@ fn ausgewaehlte_anlegen_mit_ratenverlauf_und_rueckgaengig() {
         ]
     );
     assert_eq!(miete.art, vertraege::Art::Sonstiges);
-    // Review 3 · Befund 10: Der Vertrag bleibt in der Gruppe seines Vorschlags.
+    // Der Vertrag bleibt in der Gruppe seines Vorschlags.
     assert_eq!(miete.gruppe(), vertraege::gruppe::Gruppe::Wohnen);
     let liste = vertraege::ansicht::uebersicht(&t.h, HEUTE).unwrap();
     let wohnen = liste
@@ -469,7 +469,7 @@ fn dialog_vorlage_hat_uebersicht_und_nimmt_den_ratenverlauf_beim_speichern() {
     assert_eq!(u.gruppe, "Wohnen und Energie");
     assert!(u.aenderung.unwrap().contains("Erhöhung ab 10/2026?"));
     assert!(!v.ki_moeglich, "ohne KI kein „Mit KI ergänzen“");
-    // Review 3 · Befund 30: der frühere Betrag direkt beim Feld; Befund 23: Überschrift der Buchungen.
+    // der frühere Betrag direkt beim Feld; Überschrift der Buchungen.
     assert_eq!(
         v.betrag_vorher.as_deref(),
         Some("Bis 30.09.2026: 1.120,00 € (wird mitgespeichert) – dieser Betrag ab 01.10.2026.")
@@ -478,7 +478,7 @@ fn dialog_vorlage_hat_uebersicht_und_nimmt_den_ratenverlauf_beim_speichern() {
     let e = v.vertrag.unwrap();
     assert_eq!(e.rate, "1.240,00");
     assert_eq!(e.erste_faelligkeit, "01.08.2026");
-    // Review 3 · Befund 10: Gruppe aus dem Vorschlag im Formular.
+    // Gruppe aus dem Vorschlag im Formular.
     assert_eq!(e.gruppe, "wohnen");
     let id = vertraege::ansicht::speichern(&t.h, &e, HEUTE).unwrap();
     let umsaetze: Vec<i64> = v.buchungen.iter().map(|b| b.umsatz_id).collect();
@@ -744,7 +744,7 @@ fn ohne_ki_sagt_die_arbeit_das_ehrlich() {
     assert!(e.text.starts_with("Die KI ist aus"));
 }
 
-/// Review 3 · Befund 22/23: Umbuchungs-Vorschlag ohne Vorzeichen, Buchungen mit Überschrift „je
+/// Umbuchungs-Vorschlag ohne Vorzeichen, Buchungen mit Überschrift „je
 /// zwei Seiten“, Auswahl „Wie oft“ aus derselben Quelle wie beim Vertrag (ohne „nur einmal“).
 #[test]
 fn review3_umbuchung_vorlage_aus_einer_quelle() {

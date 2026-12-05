@@ -75,7 +75,7 @@
   gap: 12px;
 }
 
-/* Review 3 (Befund 13): Zeile = Knopf (öffnet die Buchung) + rechts „Planen →“, wo es noch fehlt. */
+/* Zeile = Knopf (öffnet die Buchung) + rechts „Planen →“, wo es noch fehlt. */
 .ub-tabelle .ub-zeile {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 104px;

@@ -90,7 +90,7 @@ pub struct Einzel {
 /// Ein Beleg zu einem Posten für die WISO-Steuer-Box: eine Datei im ZIP oder eine ehrliche Lücke.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct BoxBeleg {
-    /// Wozu er gehört: „24.11.2026 · Elektro Brandt GmbH“.
+    /// Wozu er gehört: „24.11.2026 · Elektro Beispiel GmbH“.
     pub wozu: String,
     /// `datei` (liegt im ZIP), `papier` (nur auf Papier) oder `fehlt`.
     pub art: String,

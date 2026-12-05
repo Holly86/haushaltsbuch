@@ -21,13 +21,13 @@ Grundlage: `docs/PLAN-SCHRITT-1.md` (Arbeitsweise, Dateizuständigkeit, gemeinsa
 
 | Paket | Inhalt | Wer | Abnahmefälle |
 |---|---|---|---|
-| AP0 | Fundament: Schema-Plätze v8–v12, Module und Haken, Schreiben-Baustein, Suche-Platz, Reiter Monatsabschluss, offene Punkte aus Schritt 1 | Hauptagent | – |
+| AP0 | Fundament: Schema-Plätze v8–v12, Module und Haken, Schreiben-Baustein, Suche-Platz, Reiter Monatsabschluss, offene Punkte aus Schritt 1 | Zusammenführung | – |
 | P1 | **Planen**: Rücklagentöpfe (zweckgebunden ≠ frei), Szenarien „Was wäre wenn“, „Leisten wir uns das?“, Sparziele/Notfallreserve, Vermögensverlauf | Unteragent (Fable) | 15, 16 (allgemein), 12, 20 bleiben grün |
 | P2 | **Monatsabschluss**: je Konto Anfang + Bewegungen = Ende mit Nachweis, offene Zeiträume, fehlende Auszüge/Belege, geführter Abschluss, Nachträge als Differenz | Unteragent (Opus) | 17 |
 | P3 | **Verträge und Wächter**: Verträge/Kredite/Versicherungen/Abos, Tilgungsplan, Varianten, Erstattungen, frei werdende Raten, Fristen; Wächter neue Lastschrift, doppelte Abbuchung, Preiserhöhung; Schreiben | Unteragent (Fable) | 10, 11, 13 |
 | P4 | **Besitz und Energie**: Käufe mit Fristen und Belegen, Kauf ↔ Zahlung, Mängel-Schreiben, Suche über alles (Strg K); Zähler, Tarife, Ablesungen, Hochrechnung | Unteragent (Opus) | 3 |
 | P5 | **KI und Automatik**: Anbindung, Schwärzen, Budget, Protokoll, Schwellen je Aktion (vorsichtig/ausgewogen/mutig), Statistik, gesammeltes Kategorisieren, Dokumentart einschätzen, Texterkennung (Windows) | Unteragent (Fable) | 18, 4 (mit KI) |
-| AP6 | Zusammenführen, Prüfen, Push | Hauptagent | alle |
+| AP6 | Zusammenführen, Prüfen, Push | Zusammenführung | alle |
 
 ## Wem welche Datei gehört
 

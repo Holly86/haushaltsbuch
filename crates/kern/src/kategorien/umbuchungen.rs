@@ -203,7 +203,7 @@ impl Kontext {
 
     /// Stehen in der Gegenpartei Wörter, die weder eine Person des Haushalts noch Teil eines
     /// eigenen Namens sind („Lena Muster“, wenn der Haushalt „Lena Beispiel“ heißt)? Dann kann es
-    /// eine fremde Person mit gleichem Vornamen sein (Review 3, Befund 17c).
+    /// eine fremde Person mit gleichem Vornamen sein.
     fn fremde_woerter(&self, gegenpartei: &str) -> bool {
         namenswoerter(gegenpartei)
             .iter()
@@ -444,9 +444,9 @@ pub(crate) fn erkennen(h: &Haushalt, ids: &[i64]) -> Ergebnis<usize> {
         }
         let eigenes = kontext.konto(u.konto_id);
         // Gegenstücke nach Abstand (näher zuerst). Gewählt wird zuerst eines, bei dem beide Seiten
-        // aufeinander zeigen (zwei gleich hohe Umbuchungen im Fenster, Review 3, Befund 17b), sonst
+        // aufeinander zeigen (zwei gleich hohe Umbuchungen im Fenster), sonst
         // das nächste, bei dem eine Seite sicher zeigt. Nur über einen Vornamen mit fremden Wörtern
-        // reicht es nur, wenn auch die andere Seite zurückzeigt (Befund 17c).
+        // reicht es nur, wenn auch die andere Seite zurückzeigt.
         let mut beste: Option<(bool, Umsatz)> = None;
         for v in gegenstuecke(h, &u, tage)? {
             if !automatisch_moeglich(&v, umbuchung) {
@@ -665,7 +665,7 @@ pub struct UmbuchungEintrag {
     pub regelmaessig: String,
     /// Erfüllt einen Termin im Plan.
     pub geplant: bool,
-    /// Review 3 (Befund 13): Regelmäßig, noch nicht geplant und es gibt den Vorschlag dazu – dann
+    /// Regelmäßig, noch nicht geplant und es gibt den Vorschlag dazu – dann
     /// öffnet „Planen →“ das vorausgefüllte Formular (Aufgabe „Umbuchung?“). Sonst `None`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub aufgabe_id: Option<i64>,

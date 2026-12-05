@@ -14,7 +14,7 @@ export function Belege({ startId }: { startId: number | null }) {
   const [anfrage, setAnfrage] = useState<BelegAnfrage>({ art: '', jahr: '', text: '' });
   const [text, setText] = useState('');
   const [gewaehlt, setGewaehlt] = useState<number | null>(startId);
-  // Review 3: Warten und Ladefehler (mit „Erneut laden“) zeigt der Seitenbereich.
+  // Warten und Ladefehler (mit „Erneut laden“) zeigt der Seitenbereich.
   const { daten } = useLaden('besitz_belege', { anfrage }, true);
   const artId = useId();
   const jahrId = useId();

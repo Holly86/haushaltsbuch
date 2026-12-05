@@ -44,7 +44,7 @@ const tagWert = (z: BuchungZeile) => z.datum.split('.').slice(0, 2).reverse().jo
 
 /**
  * Kategorie als Pille; daneben ein kleines Zeichen, wenn die KI oder das Händlerwissen sie gesetzt hat
- * (Review 3) – damit man automatische Zuordnungen beim Durchsehen erkennt. Das Zeichen trägt den
+ * – damit man automatische Zuordnungen beim Durchsehen erkennt. Das Zeichen trägt den
  * ausgeschriebenen Text für Vorleseprogramme.
  */
 function KategorieZelle({ zeile, marke }: { zeile: BuchungZeile; marke?: HerkunftMarke }) {

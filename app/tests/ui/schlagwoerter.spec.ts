@@ -42,8 +42,10 @@ test('Liste: Schlagwörter an den Zeilen, Filter „Schlagwort“ zeigt nur dies
   await expect(zeile(page, 'REWE Markt').locator('[data-schlagwoerter]')).toHaveCount(0);
   await page.getByRole('button', { name: /^Filter/ }).click();
   await page.getByLabel('Schlagwort').selectOption({ label: 'Geburtstag Lena' });
-  await expect(page.locator('[data-buchung-zeile]')).toHaveCount(2);
-  await expect(page.locator('.bu-fuss')).toContainText('2 von 90 Buchungen');
+  // Zwei ganze Buchungen und der Einkauf vom 11.11., bei dem nur ein Teil (40,00 €) das Schlagwort trägt.
+  await expect(page.locator('[data-buchung-zeile]')).toHaveCount(3);
+  await expect(page.locator('.bu-fuss')).toContainText('3 von 90 Buchungen');
+  await expect(page.locator('.bu-fuss [data-kennzahl^="ausgaben:"]')).toHaveText('−179,95 €');
   // Die Summe trägt den Filter im Namen (gleiche Zahl = gleicher Wert).
   await expect(page.locator('.bu-fuss [data-kennzahl$="|schlagwort=2"], .bu-fuss [data-kennzahl*="|schlagwort="]').first()).toBeVisible();
 });

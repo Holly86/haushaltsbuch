@@ -218,7 +218,7 @@ pub async fn energie_foto_waehlen(
     let Some(pfad) = gewaehlt.and_then(|d| d.into_path().ok()) else {
         return Ok(None);
     };
-    // Schritt 7 · Review 3: Fragt das Ablesen die KI, wird ohne Sperre gewartet.
+    // Schritt 7: Fragt das Ablesen die KI, wird ohne Sperre gewartet.
     Ok(Some(
         arbeit::mit_ki(&app, "Zählerfoto lesen", move |h, _| {
             energie::foto_ablesen_von_pfad(h, zaehler_id, &pfad)

@@ -32,7 +32,7 @@ pub struct Anfrage {
     pub person: String,
     #[serde(default)]
     pub text: String,
-    /// Review 3 (Befund 4): Woher die Kategorie kommt. „“ = alle, sonst „ki“, „haendler“, „regel“,
+    /// Woher die Kategorie kommt. „“ = alle, sonst „ki“, „haendler“, „regel“,
     /// „hand“, „uebernommen“, „vorschlag“ oder „ohne“ (noch ohne Kategorie).
     #[serde(default)]
     pub herkunft: String,
@@ -202,13 +202,13 @@ pub struct BuchungenAnsicht {
     pub konten: Vec<Auswahlpunkt>,
     pub kategorien: Vec<Auswahlpunkt>,
     pub personen: Vec<Auswahlpunkt>,
-    /// Auswahl „Herkunft“ (Review 3, Befund 4).
+    /// Auswahl „Herkunft“.
     pub herkuenfte: Vec<Auswahlpunkt>,
     /// Mit Herkunftsfilter ein Satz, was man hier tun kann; sonst `None`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub herkunft_hinweis: Option<String>,
     pub zeilen: Vec<BuchungZeile>,
-    /// Review 3 (Befund 4): Zeichen an der Kategorie je Zeile (Schlüssel: Kennung der Buchung als
+    /// Zeichen an der Kategorie je Zeile (Schlüssel: Kennung der Buchung als
     /// Text), nur für Zuordnungen der KI und des Händlerwissens – damit man sie findet und prüft.
     pub herkunft_marken: std::collections::BTreeMap<String, HerkunftMarke>,
     /// Schritt 8 · S: Auswahl „Schlagwort“ („“ alle, „ohne“, Id).
@@ -791,7 +791,7 @@ pub struct BuchungDetail {
     /// Schritt 7 · K: Die Kategorie hat die KI gesetzt (automatisch oder als Vorschlag) – die
     /// Buchung zeigt „von der KI“ und lädt zum schnellen Ändern ein.
     pub von_der_ki: bool,
-    /// Review 3 (Befund 4): Zeichen „KI“ bzw. „Händler“ wie in der Liste; sonst `None`.
+    /// Zeichen „KI“ bzw. „Händler“ wie in der Liste; sonst `None`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub herkunft_marke: Option<HerkunftMarke>,
     /// Knopf zum Bestätigen einer automatischen Zuordnung: „Übernehmen“ (Vorschlag) oder

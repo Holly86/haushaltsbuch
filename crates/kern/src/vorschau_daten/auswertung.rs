@@ -120,6 +120,37 @@ fn buchungen_rein(
 }
 
 pub(super) fn eintraege(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>> {
+    let mut alle = Map::new();
+    alle.insert("auswertung".into(), daten(h, heute, true)?);
+    alle.insert(
+        "szenario_vorjahr".into(),
+        json!({ "auswertung": vorjahr(heute)? }),
+    );
+    Ok(alle)
+}
+
+/// `&szenario=vorjahr`: dieselbe Seite mit einer Kopie des Beispielhaushalts, die ein erfundenes
+/// Jahr davor hat (`beispiel::vorjahr`). Nur „Dieses Jahr“ und „Dieser Monat“, mit und ohne
+/// Vorjahr – keine Buchungen hinter den Werten, damit die Datei klein bleibt.
+fn vorjahr(heute: Tag) -> Ergebnis<Value> {
+    let ordner = std::env::temp_dir().join(format!(
+        "hhb-vorschau-vorjahr-{}-{}",
+        std::process::id(),
+        time::OffsetDateTime::now_utc().unix_timestamp_nanos()
+    ));
+    std::fs::create_dir_all(&ordner)?;
+    let ergebnis = (|| {
+        let h = crate::beispiel::anlegen(&ordner.join("vorjahr.hhb"))?;
+        crate::beispiel::vorjahr::ergaenzen(&h)?;
+        daten(&h, heute, false)
+    })();
+    let _ = std::fs::remove_dir_all(&ordner);
+    ergebnis
+}
+
+/// Die Daten der Seite Auswertungen. `voll`: auch je Person, Schlagwort und Konto und die
+/// Buchungen hinter den Werten (der gewöhnliche Beispielhaushalt).
+fn daten(h: &Haushalt, heute: Tag, voll: bool) -> Ergebnis<Value> {
     let seite = auswertung::seite(h, heute)?;
     let mut ergebnisse = Map::new();
     let mut buchungen = Map::new();
@@ -129,15 +160,20 @@ pub(super) fn eintraege(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>
         b
     };
     for ansicht in &seite.ansichten {
-        for z in &seite.zeitraeume {
+        // Ohne `voll` nur die beiden Zeiträume, für die es auch „mit Vorjahr“ gibt.
+        for z in seite
+            .zeitraeume
+            .iter()
+            .filter(|z| voll || ["dieses_jahr", "dieser_monat"].contains(&z.wert.as_str()))
+        {
             let a = mit(&ansicht.abfrage, &|b| b.zeitraum = z.wert.clone());
             let e = auswertung::rechnen(h, heute, &a)?;
-            if z.wert == "dieses_jahr" || z.wert == "dieser_monat" {
+            if voll && (z.wert == "dieses_jahr" || z.wert == "dieser_monat") {
                 buchungen_rein(h, heute, &mut buchungen, &e)?;
             }
             rein(&mut ergebnisse, &e)?;
         }
-        for p in seite.personen.iter().filter(|p| !p.wert.is_empty()) {
+        for p in seite.personen.iter().filter(|p| voll && !p.wert.is_empty()) {
             let a = mit(&ansicht.abfrage, &|b| {
                 b.zeitraum = "dieses_jahr".into();
                 b.person = p.wert.clone();
@@ -156,7 +192,8 @@ pub(super) fn eintraege(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>
             rein_als(&mut ergebnisse, &a, &e)?;
         }
         // Je Schlagwort für zwei Ansichten („Dieses Jahr“) – damit „+ Schlagwort“ etwas zeigt.
-        if ["ausgaben_kategorie", "einnahmen_ausgaben"].contains(&ansicht.kennung.as_str()) {
+        if voll && ["ausgaben_kategorie", "einnahmen_ausgaben"].contains(&ansicht.kennung.as_str())
+        {
             for sw in &seite.schlagwoerter {
                 let a = mit(&ansicht.abfrage, &|b| {
                     b.zeitraum = "dieses_jahr".into();
@@ -168,7 +205,8 @@ pub(super) fn eintraege(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>
             }
         }
         // Je Konto nur zwei Ansichten, damit die Datei klein bleibt (sonst ein ehrlicher Hinweis).
-        let je_konto = ["ausgaben_kategorie", "kontostand"].contains(&ansicht.kennung.as_str());
+        let je_konto =
+            voll && ["ausgaben_kategorie", "kontostand"].contains(&ansicht.kennung.as_str());
         for k in seite
             .konten
             .iter()
@@ -211,22 +249,19 @@ pub(super) fn eintraege(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>
     }
     for (frage, a) in antworten {
         if let Some(e) = &a.ergebnis {
-            buchungen_rein(h, heute, &mut buchungen, e)?;
+            if voll {
+                buchungen_rein(h, heute, &mut buchungen, e)?;
+            }
             rein(&mut ergebnisse, e)?;
         }
         fragen.insert(frage_schluessel(&frage), serde_json::to_value(a)?);
     }
-    let mut alle = Map::new();
-    alle.insert(
-        "auswertung".into(),
-        json!({
-            "seite": seite,
-            "vorbereitete_fragen": FRAGEN.iter().map(|(f, _)| *f).collect::<Vec<_>>(),
-            "ki_hinweis_an": "Die KI übersetzt die Frage nur in Filter; gerechnet wird im Programm.",
-            "ergebnisse": ergebnisse,
-            "buchungen": buchungen,
-            "fragen": fragen,
-        }),
-    );
-    Ok(alle)
+    Ok(json!({
+        "seite": seite,
+        "vorbereitete_fragen": FRAGEN.iter().map(|(f, _)| *f).collect::<Vec<_>>(),
+        "ki_hinweis_an": "Die KI übersetzt die Frage nur in Filter; gerechnet wird im Programm.",
+        "ergebnisse": ergebnisse,
+        "buchungen": buchungen,
+        "fragen": fragen,
+    }))
 }

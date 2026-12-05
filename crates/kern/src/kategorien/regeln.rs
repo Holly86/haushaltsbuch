@@ -19,7 +19,7 @@ use time::OffsetDateTime;
 pub enum RegelArt {
     /// Text (Gegenpartei und Verwendungszweck) enthält das Stichwort.
     Stichwort,
-    /// Die Gegenpartei enthält diese Wörter (z. B. „Elektro Brandt“ passt auf „Elektro Brandt GmbH“).
+    /// Die Gegenpartei enthält diese Wörter (z. B. „Elektro Beispiel“ passt auf „Elektro Beispiel GmbH“).
     Gegenpartei,
     /// IBAN der Gegenseite ist genau diese.
     Iban,

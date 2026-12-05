@@ -35,7 +35,7 @@ test.describe('Bildvergleich', () => {
 
   test('buchungen-panel', async ({ page }) => {
     await buchungen(page);
-    await zeile(page, 'Elektro Brandt GmbH').click();
+    await zeile(page, 'Elektro Beispiel GmbH').click();
     await page.locator('[data-seitenpanel]').waitFor();
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.mouse.move(700, 890);
@@ -52,7 +52,7 @@ test('Buchungen: Liste zeigt Kategorien, Umbuchungen und die Summenzeile', async
   await buchungen(page);
   await expect(unterseite(page, 'Buchungen')).toHaveAttribute('aria-current', 'page');
   await expect(page.getByLabel('Zeitraum')).toHaveValue('2026-11');
-  await expect(zeile(page, 'Elektro Brandt GmbH')).toContainText('Wohnen › Reparatur');
+  await expect(zeile(page, 'Elektro Beispiel GmbH')).toContainText('Wohnen › Reparatur');
   await expect(zeile(page, 'Fitnessstudio Hafenkante').locator('.bu-pille--ohne')).toHaveText('ohne Kategorie');
   await expect(zeile(page, 'Umbuchung an Tagesgeld')).toContainText('Umbuchung');
   await expect(page.locator('.bu-fuss')).toContainText('45 von 90 Buchungen, davon 2 vorgemerkt');
@@ -115,9 +115,12 @@ test('Buchungen: Klick auf eine Kategoriesumme filtert die Liste, nochmal Klick 
   await expect(summe).toHaveAttribute('aria-pressed', 'true');
   const zeilen = page.locator('[data-buchung-zeile] .bu-pille');
   await expect(zeilen.first()).toContainText('Lebensmittel');
-  for (const text of await zeilen.allTextContents()) {
-    expect(text.startsWith('Lebensmittel')).toBe(true);
+  // Die aufgeteilte Buchung (ein Teil Lebensmittel) steht mit „aufgeteilt“ dabei.
+  const texte = await zeilen.allTextContents();
+  for (const text of texte) {
+    expect(text.startsWith('Lebensmittel') || text === 'aufgeteilt').toBe(true);
   }
+  expect(texte).toContain('aufgeteilt');
   // Ausgaben der gefilterten Liste = Summe der Kategorie.
   await expect(page.locator('.bu-fuss [data-kennzahl^="ausgaben:"]')).toHaveText(betrag);
   await page.getByRole('button', { name: 'Alle zeigen' }).click();
@@ -136,17 +139,17 @@ test('Buchungen: Monat zurück und vor', async ({ page }) => {
 
 test('Buchungen: Dialog zeigt Herkunft der Kategorie, Bearbeiten im Dialog, Esc schließt', async ({ page }) => {
   await buchungen(page);
-  await zeile(page, 'Elektro Brandt GmbH').click();
+  await zeile(page, 'Elektro Beispiel GmbH').click();
   const panel = page.locator('[data-seitenpanel]');
-  await expect(panel.getByRole('heading', { level: 2 })).toHaveText('Elektro Brandt GmbH');
-  await expect(panel).toContainText('automatisch per Regel „Elektro Brandt“');
+  await expect(panel.getByRole('heading', { level: 2 })).toHaveText('Elektro Beispiel GmbH');
+  await expect(panel).toContainText('automatisch per Regel „Elektro Beispiel“');
   await expect(panel).toContainText('−480,00 €');
   // Liste bleibt sichtbar.
-  await expect(zeile(page, 'Elektro Brandt GmbH')).toHaveAttribute('aria-expanded', 'true');
+  await expect(zeile(page, 'Elektro Beispiel GmbH')).toHaveAttribute('aria-expanded', 'true');
 
   await panel.getByRole('button', { name: 'Kategorie ändern' }).click();
   await expect(panel.getByRole('combobox', { name: /^Kategorie/ })).toHaveValue(/\d+/);
-  await expect(panel.getByText('Künftig immer so für „Elektro Brandt GmbH“')).toBeVisible();
+  await expect(panel.getByText('Künftig immer so für „Elektro Beispiel GmbH“')).toBeVisible();
   await expect(panel.getByRole('button', { name: 'Regeln ansehen →' })).toBeVisible();
   // Beim Bearbeiten ist „Speichern“ der eine rote Knopf, unten in der Fußleiste.
   await expect(panel.locator('.dialog__fuss .knopf--haupt')).toHaveText('Speichern');
@@ -155,7 +158,7 @@ test('Buchungen: Dialog zeigt Herkunft der Kategorie, Bearbeiten im Dialog, Esc 
   await expect(panel).toHaveCount(0);
   await expect(page.locator('.meldungen .meldung--gut')).toContainText('Vorschau');
 
-  await zeile(page, 'Elektro Brandt GmbH').click();
+  await zeile(page, 'Elektro Beispiel GmbH').click();
   // „Kategorie ändern“ gibt es genau einmal (an der Kategorie, ohne Pfeil – es ist kein Sprung).
   await expect(panel.getByRole('button', { name: /Kategorie ändern/ })).toHaveCount(1);
   await expect(panel.getByRole('button', { name: 'Kategorie ändern' })).toHaveText('Ändern');
@@ -168,7 +171,7 @@ test('Buchungen: Dialog zeigt Herkunft der Kategorie, Bearbeiten im Dialog, Esc 
 
   await page.keyboard.press('Escape');
   await expect(panel).toHaveCount(0);
-  await expect(zeile(page, 'Elektro Brandt GmbH')).toBeFocused();
+  await expect(zeile(page, 'Elektro Beispiel GmbH')).toBeFocused();
 });
 
 test('Buchungen: Umbuchung zeigt ihr Gegenstück, Vorschlag lässt sich übernehmen', async ({ page }) => {
@@ -226,7 +229,7 @@ test('gleiche Zahl = gleicher Wert (Buchungen: Summen, Filter, Rechenweg)', asyn
 
 test('Buchungen: bei 900 px kein seitliches Überlaufen, Panel unter der Liste', async ({ page }) => {
   await buchungen(page, 900);
-  await zeile(page, 'Elektro Brandt GmbH').click();
+  await zeile(page, 'Elektro Beispiel GmbH').click();
   await page.locator('[data-seitenpanel]').waitFor();
   const masse = await page.evaluate(() => ({
     inhalt: document.documentElement.scrollWidth,
@@ -244,7 +247,7 @@ test('Kategorien und Regeln: Kategorie und Regel im Seitenpanel, Löschen fragt 
   await expect(panel.getByLabel('Name von Reparatur')).toBeVisible();
   await page.keyboard.press('Escape');
 
-  const regel = page.locator('[data-regel-zeile]').filter({ hasText: 'Elektro Brandt' });
+  const regel = page.locator('[data-regel-zeile]').filter({ hasText: 'Elektro Beispiel' });
   await expect(regel).toContainText('1 Treffer');
   await regel.click();
   await expect(panel.getByRole('heading', { level: 2 })).toHaveText('Regel ändern');
@@ -276,7 +279,7 @@ test('Buchungen und Kategorien: keine Textlinks, nichts unterstrichen, höchsten
   };
   await buchungen(page);
   await pruefen('Buchungen');
-  await zeile(page, 'Elektro Brandt GmbH').click();
+  await zeile(page, 'Elektro Beispiel GmbH').click();
   await pruefen('Buchungen mit Panel');
   await kategorienUndRegeln(page);
   await pruefen('Kategorien und Regeln');
@@ -284,7 +287,7 @@ test('Buchungen und Kategorien: keine Textlinks, nichts unterstrichen, höchsten
   await pruefen('Kategorie im Panel');
 });
 
-// Review 3 (Befund 4): Automatische Zuordnungen finden, prüfen, bestätigen oder ändern.
+// Automatische Zuordnungen finden, prüfen, bestätigen oder ändern.
 
 test('Buchungen: Zuordnungen der KI und des Händlerwissens tragen ein Zeichen an der Kategorie', async ({ page }) => {
   await buchungen(page);
@@ -300,7 +303,7 @@ test('Buchungen: Zuordnungen der KI und des Händlerwissens tragen ein Zeichen a
   await expect(zeichen.locator('[aria-hidden="true"]')).toHaveText('KI');
   await expect(zeichen.locator('.nur-vorlesen')).toHaveText('von der KI zugeordnet');
   // Regel und Import bekommen kein Zeichen.
-  await expect(zeile(page, 'Elektro Brandt GmbH').locator('[data-herkunft]')).toHaveCount(0);
+  await expect(zeile(page, 'Elektro Beispiel GmbH').locator('[data-herkunft]')).toHaveCount(0);
 });
 
 test('Buchungen: KI-Zuordnung finden (Filter „Herkunft“) und ändern – künftig immer so', async ({ page }) => {

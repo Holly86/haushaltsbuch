@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { oeffne } from './hilfen';
 
-// Review 3, Befund 3: Jede Seite zeigt bei einem Ladefehler „Diese Seite konnte nicht geladen werden“
+// Jede Seite zeigt bei einem Ladefehler „Diese Seite konnte nicht geladen werden“
 // mit „Erneut laden“ – auch Seiten, die mit Angaben laden (Monat, Jahr, Filter). Nachgespielt mit einem
 // Aufruf, der in der Vorschau eine Zeit lang absichtlich scheitert (`?fehlschlag=befehl:ms[:erst nach ms]`).
 

@@ -141,7 +141,7 @@ fn beispiel_2026_teils_offen_aus_vorhandenen_daten() {
         (tom.stand, tom.stand_text.as_str()),
         (Stand::Offen, "1 Angabe fehlt")
     );
-    assert!(tom.text.contains("Elektro Brandt GmbH"));
+    assert!(tom.text.contains("Elektro Beispiel GmbH"));
     let sprung = tom.sprung.as_ref().unwrap();
     assert_eq!(
         (sprung.seite.as_str(), sprung.reiter.as_deref(), sprung.jahr),

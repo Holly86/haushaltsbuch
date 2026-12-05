@@ -280,7 +280,7 @@ export interface KiKategorisiert {
   rueckfragen: number;
   neue_kategorien: string[];
   ohne_antwort: number;
-  /** Review 3: Teile von „angesehen“ – zusammen mit automatisch, Vorschlag, ohne Antwort ergeben sie `gesendet`. */
+  /** Teile von „angesehen“ – zusammen mit automatisch, Vorschlag, ohne Antwort ergeben sie `gesendet`. */
   mit_rueckfrage: number;
   inzwischen_geaendert: number;
   vorschlag_bleibt: number;

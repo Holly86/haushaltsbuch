@@ -1,4 +1,4 @@
--- Stand 33: Schritt 7 · Review 3 · Gruppe eines Vertrags (docs/ENTSCHEIDUNGEN.md).
+-- Stand 33: Schritt 7 · Gruppe eines Vertrags (docs/ENTSCHEIDUNGEN.md).
 --
 -- Vertragsvorschläge und Vertragsliste teilen eine Gruppenliste (`vertraege::gruppe`). Die Art
 -- eines Vertrags legt seine Gruppe fest (Kredit → Kredite und Finanzierungen …); für Miete, Strom

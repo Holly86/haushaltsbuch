@@ -572,7 +572,7 @@ export function Betriebe() {
     jahr: kontextJahr(),
   }));
   const [neu, setNeu] = useState(false);
-  // Review 3: Warten und Ladefehler (mit „Erneut laden“) zeigt der Seitenbereich.
+  // Warten und Ladefehler (mit „Erneut laden“) zeigt der Seitenbereich.
   const { daten } = useGeladen(() => aufrufen('betriebe_ansicht', wahl), `${wahl.betriebId}:${wahl.jahr}`, true);
 
   // Ein gemerktes Jahr, das der Betrieb nicht hat, gilt hier nicht.

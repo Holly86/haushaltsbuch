@@ -472,7 +472,7 @@ test('K: dunkel und 900 px – Statusanzeige und Rückfragen ohne seitliches Üb
   await expect(status).toHaveCount(0);
 });
 
-test('Review 3: KI-Kasten ohne Widersprüche – Zählzeile, Schätzung, Einstellung und Vorbereiten aus derselben Kopie', async ({ page }) => {
+test('KI-Kasten ohne Widersprüche – Zählzeile, Schätzung, Einstellung und Vorbereiten aus derselben Kopie', async ({ page }) => {
   await lokalEinschalten(page, 'halt');
   await zuKategorienVergeben(page);
   const zeitraum = page.locator('[data-ki-zeitraum]');

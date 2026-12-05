@@ -1,4 +1,4 @@
-//! Schritt 7 · Review 3, Befund 1: Kein Befehl wartet mehr mit dem Haushalt in der Hand auf die KI.
+//! Schritt 7: Kein Befehl wartet mehr mit dem Haushalt in der Hand auf die KI.
 //! Der Vorabruf (`ki::vorabruf`) hält den Haushalt nur zum Vorbereiten und Übernehmen; während das
 //! Modell antwortet, können andere Befehle lesen und schreiben. Antworten kommen von einer
 //! Attrappe, alle Daten sind erfunden (Beispielhaushalt), der „Schlüssel“ ist erkennbar ausgedacht.
