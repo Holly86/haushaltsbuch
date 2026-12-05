@@ -111,7 +111,11 @@ fn abbild(ordner: &Path) -> Vec<(PathBuf, bool, u64, SystemTime, Vec<u8>)> {
             let m = e.metadata().unwrap();
             if m.is_dir() {
                 offen.push(e.path());
-                alles.push((e.path(), true, 0, m.modified().unwrap(), Vec::new()));
+                // Die Änderungszeit eines Ordners setzt Windows (NTFS) teils verzögert nach, wenn darin
+                // kurz zuvor eine Datei angelegt wurde – auch ohne Zutun des Programms. Ob das Programm
+                // etwas angelegt, gelöscht oder geändert hat, zeigen Liste, Größen, Zeiten und Inhalte
+                // der Dateien; die Ordnerzeit selbst bleibt deshalb außen vor.
+                alles.push((e.path(), true, 0, SystemTime::UNIX_EPOCH, Vec::new()));
             } else {
                 let inhalt = fs::read(e.path()).unwrap();
                 alles.push((e.path(), false, m.len(), m.modified().unwrap(), inhalt));

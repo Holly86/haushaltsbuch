@@ -71,7 +71,8 @@ test('Auszug einlesen: Ergebnis als Meldung mit Sprung zu den Zuordnungen der KI
   // Kein Dialog von selbst: Rückfragen stehen in „Zu erledigen“.
   await expect(page.locator('dialog[open]')).toHaveCount(0);
   await page.mouse.move(1100, 700);
-  await expect(meldung).toHaveScreenshot('nach-einlesen-meldung.png');
+  // Kleines Bild: wenige abweichend geglättete Schriftpixel auf dem Prüfrechner sind schon 1 %.
+  await expect(meldung).toHaveScreenshot('nach-einlesen-meldung.png', { maxDiffPixelRatio: 0.02 });
   await meldung.getByRole('button', { name: '5 Zuordnungen der KI ansehen →' }).click();
   // Geld › Buchungen, gefiltert auf „von der KI“ im November.
   await expect(page.getByRole('heading', { level: 1, name: 'Buchungen' })).toBeVisible();
