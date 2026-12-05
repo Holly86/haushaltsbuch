@@ -247,9 +247,11 @@ function Programm({ zustand, onSperren, onZustandNeu }: ProgrammEigenschaften) {
   const [sprung, setSprung] = useState(0);
   useEffect(() => {
     const beiSprung = (ereignis: Event) => {
-      const { seite: ziel, reiter, id } = (ereignis as CustomEvent<SprungZiel>).detail;
+      const { seite: ziel, reiter, id, abschnitt } = (ereignis as CustomEvent<SprungZiel>).detail;
       const adresse = new URLSearchParams(window.location.search);
       adresse.set('seite', ziel);
+      if (abschnitt) adresse.set('abschnitt', abschnitt);
+      else adresse.delete('abschnitt');
       if (reiter) adresse.set('reiter', reiter);
       else adresse.delete('reiter');
       if (id !== null) adresse.set('id', String(id));

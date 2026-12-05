@@ -16,6 +16,7 @@
 //                  (Kopie des Beispielhaushalts mit vielen Vertragsvorschlägen und lokaler KI)
 //   &szenario=vorjahr  Auswertungen mit einer Kopie des Beispielhaushalts, die ein erfundenes Jahr
 //                  davor hat (ab 30.09.2025) – für „mit Vorjahr“ mit Werten und Differenzen
+//   &szenario=spaet  Engpass nach den 90 Tagen (Geld › Vorschau: Karte „Später“, Diagramm)
 
 import { antworten as aufgabenAntworten } from './vorschau/aufgaben';
 import { antworten as buchungenAntworten } from './vorschau/buchungen';

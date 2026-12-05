@@ -157,8 +157,16 @@ pub struct EngpassAnzeige {
     /// Offene Aufgabe zu diesem Engpass; fehlt, wenn schon entschieden wurde.
     pub aufgabe_id: Option<i64>,
     pub titel: String,
+    /// „Am tiefsten am 25.12.: −186,79 €“ – fehlt, wenn der tiefste Tag der erste ist.
+    pub tiefster: Option<String>,
     pub grund: String,
     pub vorschlag: String,
+    /// Betrag des Vorschlags als Kennzahl mit Rechenweg (woran bemessen) – fehlt ohne Vorschlag.
+    pub vorschlag_betrag: Option<Kennzahl>,
+    /// Der Vorschlag ohne Betrag: „von „Tagesgeld“ auf „Girokonto Tom“ umbuchen“.
+    pub vorschlag_rest: String,
+    /// Sichtbare Warnung, wenn alle Haushaltskonten zusammen unter die Mindestreserve fallen.
+    pub reserve_warnung: Option<String>,
     pub termin: Option<String>,
     pub antworten: Vec<Antwort>,
 }
@@ -367,6 +375,12 @@ fn prognose_bereich(
         })
         .collect();
     let grenze = p.grenze(konto);
+    let start = p.start(konto);
+    let heute_zusatz = if b.linie.first() != Some(&start) || b.real.first() != Some(&start) {
+        " – nach den Terminen von heute"
+    } else {
+        ""
+    };
     let horizonte = horizonte
         .into_iter()
         .map(|h| {
@@ -415,7 +429,7 @@ fn prognose_bereich(
                     text: text.clone(),
                 })
                 .collect();
-            let zeilen = if h.monate <= 3 {
+            let zeilen: Vec<HorizontZeile> = if h.monate <= 3 {
                 (0..=bis)
                     .map(|s| HorizontZeile {
                         stelle: s,
@@ -441,6 +455,19 @@ fn prognose_bereich(
                 }
                 zeilen
             };
+            // Die Zeile von heute heißt so (Review 4): Ihr Wert enthält schon die Termine von heute,
+            // der Stand „Heute“ oben auf der Seite nur das Gebuchte.
+            let zeilen = zeilen
+                .into_iter()
+                .map(|z| HorizontZeile {
+                    text: if z.stelle == 0 {
+                        format!("Heute, {}{heute_zusatz}", z.text)
+                    } else {
+                        z.text
+                    },
+                    ..z
+                })
+                .collect();
             Horizont {
                 monate: h.monate,
                 titel: format!("{} Monate", h.monate),
@@ -680,8 +707,12 @@ pub fn liquiditaet(h: &Haushalt, heute: Tag) -> Ergebnis<LiquiditaetAnsicht> {
             konto_id: e.konto_id,
             aufgabe_id: None,
             titel: e.titel(),
+            tiefster: e.tiefster_text(),
             grund: e.grund(Cent::NULL),
             vorschlag: e.vorschlag_text(),
+            vorschlag_betrag: e.vorschlag_kennzahl(&p),
+            vorschlag_rest: e.vorschlag_rest(),
+            reserve_warnung: e.reserve_warnung(),
             termin: e.termin_text(heute),
             antworten: Vec::new(),
         })
@@ -700,8 +731,12 @@ pub fn liquiditaet(h: &Haushalt, heute: Tag) -> Ergebnis<LiquiditaetAnsicht> {
                 konto_id: e.konto_id,
                 aufgabe_id: aufgabe.map(|a| a.id),
                 titel: e.titel(),
+                tiefster: e.tiefster_text(),
                 grund: e.grund(start),
                 vorschlag: e.vorschlag_text(),
+                vorschlag_betrag: e.vorschlag_kennzahl(&p),
+                vorschlag_rest: e.vorschlag_rest(),
+                reserve_warnung: e.reserve_warnung(),
                 termin: e.termin_text(heute),
                 antworten: aufgabe.map(|a| a.antworten.clone()).unwrap_or_default(),
             }

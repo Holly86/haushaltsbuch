@@ -541,14 +541,20 @@ fn fall_15_eingang_30_tage_spaeter_engster_tag_neu() {
         ergebnis
             .saetze
             .iter()
-            .any(|s| s
-                == "Betriebskonto fällt am 15.12. auf −1.000,00 € statt 500,00 € (am 30.11.).")
+            .any(|s| s.starts_with(
+                "Betriebskonto: Engpass ab 15.12., tiefster Stand −1.000,00 € am 15.12. statt 500,00 € am 30.11."
+            )),
+        "{:?}",
+        ergebnis.saetze
     );
-    assert!(
+    // Ein Satz je Konto (Review 4): Beginn und Tiefe stehen zusammen.
+    assert_eq!(
         ergebnis
             .saetze
             .iter()
-            .any(|s| s.starts_with("Engpass entsteht: Betriebskonto"))
+            .filter(|s| s.contains("Betriebskonto"))
+            .count(),
+        1
     );
     // Herkunft „simuliert“: die verschobene Zahlung am 09.01.
     assert_eq!(ergebnis.zahlungen.len(), 1);

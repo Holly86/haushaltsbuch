@@ -33,6 +33,33 @@ function ZahlKnopf({ kennzahl, onWeg }: { kennzahl: Kennzahl; onWeg: (k: Kennzah
   );
 }
 
+/**
+ * Vorschlag zu einem Engpass. Der Betrag ist eine Kennzahl: Ein Klick zeigt, woran er bemessen ist
+ * (tiefster Stand, Untergrenze, Aufrundung). Eine Warnung zur Mindestreserve steht immer sichtbar da.
+ */
+function EngpassVorschlag({ engpass, onWeg }: { engpass: EngpassAnzeige; onWeg: (k: Kennzahl) => void }) {
+  return (
+    <>
+      <div className="vorschau-engpass__vorschlag">
+        <strong>Vorschlag</strong>
+        {engpass.vorschlag_betrag ? (
+          <span>
+            <ZahlKnopf kennzahl={engpass.vorschlag_betrag} onWeg={onWeg} /> {engpass.vorschlag_rest}
+          </span>
+        ) : (
+          engpass.vorschlag
+        )}
+        {engpass.termin && <span className="leise"> · {engpass.termin}</span>}
+      </div>
+      {engpass.reserve_warnung && (
+        <div className="hinweis hinweis--achtung" role="note">
+          {engpass.reserve_warnung}
+        </div>
+      )}
+    </>
+  );
+}
+
 /** Geld › Vorschau: Reicht das Geld bis zum nächsten Eingang, und wann wird welches Konto knapp? */
 export function Vorschau() {
   const { daten, fehler: ladefehler } = useAnsicht('vorschau_ansicht');
@@ -166,12 +193,9 @@ export function Vorschau() {
             <div key={engpass.konto_id} className="vorschau-engpass" data-engpass={engpass.konto_id}>
               <span className="pille pille--engpass">Engpass</span>
               <h3>{engpass.titel}</h3>
+              {engpass.tiefster && <strong className="vorschau-engpass__tief">{engpass.tiefster}</strong>}
               <span>{engpass.grund}</span>
-              <div className="vorschau-engpass__vorschlag">
-                <strong>Vorschlag</strong>
-                {engpass.vorschlag}
-                {engpass.termin && <span className="leise"> · {engpass.termin}</span>}
-              </div>
+              <EngpassVorschlag engpass={engpass} onWeg={setWeg} />
               {engpass.aufgabe_id !== null ? (
                 <div className="reihe">
                   {engpass.antworten.map((antwort, nummer) => (
@@ -194,12 +218,9 @@ export function Vorschau() {
             <div key={`spaeter-${engpass.konto_id}`} className="vorschau-engpass" data-engpass-spaeter={engpass.konto_id}>
               <span className="pille pille--achtung">Später</span>
               <h3>{engpass.titel}</h3>
+              {engpass.tiefster && <strong className="vorschau-engpass__tief">{engpass.tiefster}</strong>}
               <span>{engpass.grund}</span>
-              <div className="vorschau-engpass__vorschlag">
-                <strong>Vorschlag</strong>
-                {engpass.vorschlag}
-                {engpass.termin && <span className="leise"> · {engpass.termin}</span>}
-              </div>
+              <EngpassVorschlag engpass={engpass} onWeg={setWeg} />
               <span className="leise">
                 Nur ein Vorschlag. In den 90 Tagen davor erscheint er unter „Zu erledigen“.
               </span>

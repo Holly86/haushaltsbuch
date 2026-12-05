@@ -260,8 +260,16 @@ export interface EngpassAnzeige {
   /** Offene Aufgabe zu diesem Engpass; null, wenn schon entschieden. */
   aufgabe_id: number | null;
   titel: string;
+  /** „Am tiefsten am 25.12.: −186,79 €“ – null, wenn der tiefste Tag der erste ist. */
+  tiefster: string | null;
   grund: string;
   vorschlag: string;
+  /** Betrag des Vorschlags mit Rechenweg (woran bemessen); null ohne Vorschlag. */
+  vorschlag_betrag: Kennzahl | null;
+  /** Der Vorschlag ohne Betrag: „von „Tagesgeld“ auf „Girokonto Tom“ umbuchen“. */
+  vorschlag_rest: string;
+  /** Sichtbare Warnung, wenn alle Haushaltskonten zusammen unter die Mindestreserve fallen. */
+  reserve_warnung: string | null;
   termin: string | null;
   antworten: { kennung: string; text: string }[];
 }

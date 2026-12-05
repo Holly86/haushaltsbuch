@@ -181,7 +181,7 @@ fn beispielhaushalt_prognose_in_der_ansicht_und_die_90_tage_bleiben_gleich() {
         assert_eq!(pr.horizonte[0].zeilen.len(), pr.horizonte[0].bis + 1);
         let zeilen = &pr.horizonte[2].zeilen;
         assert_eq!(zeilen.len(), 13, "{}: {zeilen:?}", b.titel);
-        assert_eq!(zeilen[0].text, "Ende November 2026");
+        assert!(zeilen[0].text.starts_with("Heute, Ende November 2026"));
         assert_eq!(zeilen[12].text, "Ende November 2027");
     }
     let gesamt = &a.bereiche[0].prognose.horizonte[0];
@@ -707,5 +707,266 @@ fn ki_darf_einen_neuen_posten_vorschlagen_betrag_nur_aus_der_frage() {
     assert!(
         a.ergebnis.unwrap().aenderungen[0]
             .starts_with("Streaming: ab Januar 2027 jeden Monat 12,99 €")
+    );
+}
+
+// ── Review 4: ein Satz je Konto, Sparen ohne KI, Vorschlag am tiefsten Stand, erste Tabellenzeile ──
+
+/// Die Sätze, die ein Konto nennen (ohne die Zeile zu allen Haushaltskonten).
+fn saetze_zu<'a>(e: &'a szenario::SzenarioErgebnis, konto: &str) -> Vec<&'a String> {
+    e.saetze.iter().filter(|s| s.contains(konto)).collect()
+}
+
+/// Stelle eines Textstücks im Satz (für die zeitliche Reihenfolge).
+fn stelle(satz: &str, stueck: &str) -> usize {
+    satz.find(stueck)
+        .unwrap_or_else(|| panic!("„{stueck}“ fehlt in: {satz}"))
+}
+
+#[test]
+fn szenario_je_konto_ein_satz_zeitlich_geordnet() {
+    let (_d, h) = beispielhaushalt();
+    let ansicht = szenario::ansicht(&h, beispiel::HEUTE).unwrap();
+    let s = ansicht
+        .gespeichert
+        .iter()
+        .find(|s| s.eingabe.name == "Gehalt später, mehr sparen")
+        .unwrap();
+    let e = &s.ergebnis;
+    assert_eq!(e.bewertung, "Engpass entsteht");
+    // Je Konto höchstens ein Satz – auch für die Summe.
+    for w in &e.wirkung {
+        let anzahl = e
+            .saetze
+            .iter()
+            .filter(|s| s.starts_with(&format!("{}:", w.name)))
+            .count();
+        assert!(anzahl <= 1, "{}: {:?}", w.name, e.saetze);
+    }
+    let gem = saetze_zu(e, "Gemeinschaftskonto");
+    assert_eq!(gem.len(), 1, "{:?}", e.saetze);
+    let satz = gem[0].as_str();
+    assert!(
+        satz.starts_with("Gemeinschaftskonto: Engpass ab "),
+        "{satz}"
+    );
+    // Beginn (90 Tage), tiefster Stand, danach erneut (nach 90 Tagen), Stand in 12 Monaten – in dieser Reihenfolge.
+    let w = e
+        .wirkung
+        .iter()
+        .find(|w| w.name == "Gemeinschaftskonto")
+        .unwrap();
+    let beginn = w.engpass_nachher.split(" fällt am ").nth(1).unwrap();
+    let beginn_tag = &beginn[..6];
+    let tief_tag = &w.niedrigster_nachher.untertitel.as_deref().unwrap()[3..9];
+    let spaeter = w.spaeter_nachher.split(" fällt am ").nth(1).unwrap();
+    let spaeter_tag = &spaeter[..6];
+    let a = stelle(satz, &format!("ab {beginn_tag}"));
+    let b = stelle(satz, &format!("am {tief_tag}"));
+    let c = stelle(satz, &format!("danach erneut Engpass ab {spaeter_tag}"));
+    let d = stelle(satz, "in 12 Monaten");
+    assert!(a < b && b < c && c < d, "{satz}");
+    assert!(satz.contains(&w.niedrigster_nachher.betrag.text), "{satz}");
+    assert!(satz.contains(&w.niedrigster_vorher.betrag.text), "{satz}");
+    assert!(satz.ends_with('.'));
+    // Kein zweiter Satz „Später entsteht …“ oder „Engpass entsteht: …“ mehr.
+    assert!(!e.saetze.iter().any(|s| s.starts_with("Später entsteht")));
+    assert!(!e.saetze.iter().any(|s| s.starts_with("Engpass entsteht:")));
+}
+
+#[test]
+fn sparen_ohne_ki_nimmt_das_sparkonto_aus_dem_plan_wie_die_ki() {
+    let (_d, h) = beispielhaushalt();
+    let konto = |name: &str| -> i64 {
+        szenario::ansicht(&h, beispiel::HEUTE)
+            .unwrap()
+            .auswahl
+            .konten
+            .into_iter()
+            .find(|k| k.name == name)
+            .unwrap()
+            .id
+    };
+    let a = frage(&h, "Was, wenn wir ab Januar jeden Monat 100 € sparen?");
+    assert!(a.moeglich, "{}", a.text);
+    let e = &a.eingabe.as_ref().unwrap().aenderungen[0];
+    // Im Plan steht die Umbuchung „Sparen“ vom Gemeinschaftskonto aufs Tagesgeld – dasselbe Ziel wie mit KI.
+    assert_eq!(e.art, "sparrate");
+    assert_eq!(e.konto_id, Some(konto("Gemeinschaftskonto")));
+    assert_eq!(e.gegenkonto_id, Some(konto("Tagesgeld")));
+    let r = a.ergebnis.unwrap();
+    assert!(
+        r.aenderungen[0].contains("Gemeinschaftskonto → Tagesgeld"),
+        "{}",
+        r.aenderungen[0]
+    );
+    assert_ne!(r.bewertung, "keine Änderung in 12 Monaten");
+    let w = r
+        .wirkung
+        .iter()
+        .find(|w| w.name == "Gemeinschaftskonto")
+        .unwrap();
+    let p = w.prognose.last().unwrap();
+    assert_eq!(p.vorher.betrag.cent - p.nachher.betrag.cent, 11 * 10000);
+    // Ein genanntes Konto gilt: „vom Girokonto Tom“ spart von dort aufs Tagesgeld.
+    let a = frage(
+        &h,
+        "Was, wenn wir ab Januar jeden Monat 100 € vom Girokonto Tom sparen?",
+    );
+    let e = &a.eingabe.as_ref().unwrap().aenderungen[0];
+    assert_eq!(e.konto_id, Some(konto("Girokonto Tom")));
+    assert_eq!(e.gegenkonto_id, Some(konto("Tagesgeld")));
+}
+
+#[test]
+fn sparen_ohne_sparkonto_im_plan_zeigt_die_bindung_statt_keine_aenderung() {
+    let t = haushalt();
+    let h = &t.h;
+    let k = giro(h, "Giro", 500000);
+    anlegen(h, posten("Einnahme", k, Richtung::Einnahme, 300000, 28));
+    anlegen(h, posten("Miete", k, Richtung::Ausgabe, 120000, 1));
+    let a = ki::szenario_frage::nach_stichworten(h, HEUTE, "Ab Januar jeden Monat 100 € sparen")
+        .unwrap();
+    assert!(a.moeglich, "{}", a.text);
+    let e = &a.eingabe.as_ref().unwrap().aenderungen[0];
+    assert_eq!((e.konto_id, e.gegenkonto_id), (Some(k), None));
+    let r = a.ergebnis.unwrap();
+    assert_ne!(
+        r.bewertung, "keine Änderung in 12 Monaten",
+        "{:?}",
+        r.saetze
+    );
+    assert_eq!(r.bewertung, "Geld wird zurückgelegt");
+    // Januar bis November 2027: 11 × 100 € zweckgebunden – „frei“ sinkt um diesen Betrag.
+    let satz = saetze_zu(&r, "Giro");
+    assert_eq!(satz.len(), 1, "{:?}", r.saetze);
+    assert!(
+        satz[0].contains("1.100,00 € zusätzlich zurückgelegt"),
+        "{}",
+        satz[0]
+    );
+    assert!(r.wirkung.iter().any(|w| w.geaendert));
+}
+
+#[test]
+fn engpass_vorschlag_am_tiefsten_stand_mit_untergrenze_und_rechenweg() {
+    let t = haushalt();
+    let h = &t.h;
+    let k = giro(h, "Knapp", 50000);
+    konto(h, "Tagesgeld", KontoArt::Tagesgeld, 900000);
+    einstellungen::setzen(h, "plan.untergrenze_je_konto_cent", "5000").unwrap();
+    let einmal = |name: &str, richtung: Richtung, cent: i64, tag: time::Date| NeuerPlanposten {
+        rhythmus: Rhythmus::Einmalig,
+        ab: tag,
+        ..posten(name, k, richtung, cent, tag.day())
+    };
+    // 500 € → 05.12. −100 € (Engpass) → 10.12. +100 € (wieder drüber) → 20.12. −300 € → 28.12. +700 €.
+    anlegen(
+        h,
+        einmal("Werkstatt", Richtung::Ausgabe, 60000, date!(2026 - 12 - 05)),
+    );
+    anlegen(
+        h,
+        einmal(
+            "Erstattung",
+            Richtung::Einnahme,
+            20000,
+            date!(2026 - 12 - 10),
+        ),
+    );
+    anlegen(
+        h,
+        einmal("Geschenke", Richtung::Ausgabe, 40000, date!(2026 - 12 - 20)),
+    );
+    anlegen(
+        h,
+        einmal("Bonus", Richtung::Einnahme, 100000, date!(2026 - 12 - 28)),
+    );
+    let p = prognose::erstellen(h, HEUTE).unwrap();
+    let e = prognose::engpaesse(&p);
+    assert_eq!(e.len(), 1);
+    let e = &e[0];
+    assert_eq!(e.am, date!(2026 - 12 - 05));
+    assert_eq!(e.stand.als_cent(), -10000);
+    // Der tiefste Stand nach Beginn zählt – auch wenn das Konto zwischendurch wieder drüber war.
+    assert_eq!(
+        (e.tiefster.als_cent(), e.tiefster_am),
+        (-30000, date!(2026 - 12 - 20))
+    );
+    let v = e.vorschlag.as_ref().unwrap();
+    // 300 € bis 0 und 50 € Untergrenze = 350 € (schon ein Vielfaches von 50 €).
+    assert_eq!(v.betrag.als_cent(), 35000);
+    let kz = e.vorschlag_kennzahl(&p).unwrap();
+    assert_eq!(kz.betrag.text, "350,00 €");
+    assert_eq!(summe(&kz), 35000, "Rechenweg geht auf: {:?}", kz.rechenweg);
+    assert!(
+        kz.rechenweg[0].text.contains("20.12.2026"),
+        "{:?}",
+        kz.rechenweg
+    );
+    assert!(
+        kz.rechenweg
+            .iter()
+            .any(|z| z.text == "Untergrenze je Konto")
+    );
+    let unter = kz.untertitel.as_deref().unwrap();
+    assert!(unter.contains("50,00 €"), "{unter}");
+    assert!(unter.contains("Mindestreserve"), "{unter}");
+    assert_eq!(kz.schluessel, format!("engpass:{k}:2026-12-05:vorschlag"));
+    // In der Ansicht: tiefster Stand in der Karte, Betrag als Kennzahl, keine Warnung zur Reserve.
+    let a = prognose::ansicht::liquiditaet(h, HEUTE).unwrap();
+    let anzeige = &a.engpaesse[0];
+    assert_eq!(
+        anzeige.tiefster.as_deref(),
+        Some("Am tiefsten am 20.12.: −300,00 €")
+    );
+    assert_eq!(anzeige.vorschlag_betrag.as_ref().unwrap(), &kz);
+    assert_eq!(
+        anzeige.vorschlag_rest,
+        "von „Tagesgeld“ auf „Knapp“ umbuchen"
+    );
+    assert!(anzeige.reserve_warnung.is_none());
+    // Reicht das Geld aller Haushaltskonten nicht für die Mindestreserve, sagt die Karte es sichtbar.
+    einstellungen::setzen(h, "rechnen.mindestreserve_cent", "2000000").unwrap();
+    let a = prognose::ansicht::liquiditaet(h, HEUTE).unwrap();
+    let w = a.engpaesse[0].reserve_warnung.as_deref().unwrap();
+    assert!(
+        w.contains("Mindestreserve") && w.contains("20.000,00 €"),
+        "{w}"
+    );
+}
+
+#[test]
+fn erste_tabellenzeile_heisst_heute_nach_den_terminen_von_heute() {
+    let (_d, h) = beispielhaushalt();
+    let a = prognose::ansicht::liquiditaet(&h, beispiel::HEUTE).unwrap();
+    let mut mit_terminen = 0;
+    for b in &a.bereiche {
+        let pr = &b.prognose;
+        let punkt = &pr.verlauf[0];
+        let gleich = punkt.sicher == b.heute.betrag && punkt.real == b.heute.betrag;
+        let zusatz = if gleich {
+            ""
+        } else {
+            mit_terminen += 1;
+            " – nach den Terminen von heute"
+        };
+        assert_eq!(
+            pr.horizonte[0].zeilen[0].text,
+            format!("Heute, 30.11.2026{zusatz}"),
+            "{}",
+            b.titel
+        );
+        assert_eq!(
+            pr.horizonte[2].zeilen[0].text,
+            format!("Heute, Ende November 2026{zusatz}"),
+            "{}",
+            b.titel
+        );
+        assert_eq!(pr.horizonte[0].zeilen[1].text, "01.12.2026");
+    }
+    assert!(
+        mit_terminen > 0,
+        "im Beispiel ist heute „Zeitung digital“ geplant"
     );
 }

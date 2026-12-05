@@ -82,7 +82,7 @@ export function Ruecklagen() {
           </div>
         ))}
 
-      <section className="karte schiebekasten" aria-label="Rücklagen">
+      <section className="karte schiebekasten plan-schmal-kasten" aria-label="Rücklagen">
         <div className="karte__kopf">
           <h2 className="karte__titel">Rücklagen</h2>
           <span className="karte__hinweis">Stand {daten.heute} · Name anklicken öffnet die Rücklage</span>
@@ -97,14 +97,18 @@ export function Ruecklagen() {
             <thead>
               <tr>
                 <th scope="col">Rücklage</th>
-                <th scope="col">Konto</th>
+                <th scope="col" className="plan-nur-breit">
+                  Konto
+                </th>
                 <th scope="col" className="rechts">
                   Reserviert
                 </th>
                 <th scope="col" className="rechts">
                   Ziel
                 </th>
-                <th scope="col">Fällig</th>
+                <th scope="col" className="plan-nur-breit">
+                  Fällig
+                </th>
                 <th scope="col" className="rechts">
                   Fehlt
                 </th>
@@ -128,9 +132,13 @@ export function Ruecklagen() {
                     >
                       {topf.name}
                     </button>
-                    <span className="topf-art">{topf.art}</span>
+                    <span className="topf-art">
+                      {topf.art}
+                      {/* Schmal (Review 4): Konto und Fälligkeit stehen hier statt in eigenen Spalten. */}
+                      <span className="plan-nur-schmal"> · {topf.konto}</span>
+                    </span>
                   </th>
-                  <td className="leise">{topf.konto}</td>
+                  <td className="leise plan-nur-breit">{topf.konto}</td>
                   <td className="rechts">
                     <span className="zahl fett" data-kennzahl={topf.reserviert.schluessel}>
                       {topf.reserviert.betrag.text}
@@ -141,8 +149,11 @@ export function Ruecklagen() {
                       </span>
                     )}
                   </td>
-                  <td className="rechts zahl">{topf.ziel?.text ?? '–'}</td>
-                  <td className="zahl leise">{topf.faellig}</td>
+                  <td className="rechts zahl">
+                    {topf.ziel?.text ?? '–'}
+                    <span className="topf-art plan-nur-schmal">{topf.faellig}</span>
+                  </td>
+                  <td className="zahl leise plan-nur-breit">{topf.faellig}</td>
                   <td className="rechts zahl">
                     {topf.fehlt ? <span data-kennzahl={topf.fehlt.schluessel}>{topf.fehlt.betrag.text}</span> : '–'}
                   </td>
@@ -177,29 +188,34 @@ export function Ruecklagen() {
               <span className="pille pille--gut">im Plan</span>
             )
           }
-          rechts={
-            jz.monatlich && (
-              <span className="leise">
-                monatlich zurücklegen{' '}
-                <Zahl kennzahl={jz.monatlich} onWeg={zeigeWeg} />
-                {jz.luecke && jz.luecke.betrag.cent > 0 && (
-                  <>
-                    {' '}
-                    · Lücke <Zahl kennzahl={jz.luecke} onWeg={zeigeWeg} />
-                  </>
-                )}
-              </span>
-            )
+          aktionen={
+            <>
+              {/* Die Kennzahlen stehen neben dem Knopf des Abschnitts, nicht darin: kein Knopf im Knopf (Review 4). */}
+              {jz.monatlich && (
+                <span className="leise jahreszahlungen-kopf">
+                  monatlich zurücklegen{' '}
+                  <Zahl kennzahl={jz.monatlich} onWeg={zeigeWeg} />
+                  {jz.luecke && jz.luecke.betrag.cent > 0 && (
+                    <>
+                      {' '}
+                      · Lücke <Zahl kennzahl={jz.luecke} onWeg={zeigeWeg} />
+                    </>
+                  )}
+                </span>
+              )}
+              <Hilfe titel="Jahres- und Quartalszahlungen">{jz.hinweis}</Hilfe>
+            </>
           }
-          aktionen={<Hilfe titel="Jahres- und Quartalszahlungen">{jz.hinweis}</Hilfe>}
           merkmale={{ 'aria-label': 'Jahres- und Quartalszahlungen', 'data-jahreszahlungen': '' }}
         >
-          <div className="schiebekasten">
+          <div className="schiebekasten plan-schmal-kasten">
             <table className="vorschau-tabelle vorschau-tabelle--eng jahreszahlungen-tabelle">
               <thead>
                 <tr>
                   <th scope="col">Zahlung</th>
-                  <th scope="col">Nächste</th>
+                  <th scope="col" className="plan-nur-breit">
+                    Nächste
+                  </th>
                   <th scope="col" className="rechts">
                     Betrag
                   </th>
@@ -231,8 +247,11 @@ export function Ruecklagen() {
                         {z.herkunft && ` · ${z.herkunft}`}
                       </span>
                     </th>
-                    <td className="zahl leise">{z.naechste}</td>
-                    <td className="rechts zahl">{z.betrag.text}</td>
+                    <td className="zahl leise plan-nur-breit">{z.naechste}</td>
+                    <td className="rechts zahl">
+                      {z.betrag.text}
+                      <span className="topf-art plan-nur-schmal">am {z.naechste}</span>
+                    </td>
                     <td className="rechts">
                       <Zahl kennzahl={z.monatlich} onWeg={zeigeWeg} />
                     </td>

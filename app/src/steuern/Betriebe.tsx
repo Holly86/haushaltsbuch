@@ -239,6 +239,7 @@ function Inhalt({ daten, b, onBetrieb, onJahr }: { daten: BetriebeAnsicht; b: Be
 
           <Abschnitt
             titel="Journal"
+            sprungKennung="journal"
             offen={b.offene_buchungen.length > 0}
             merken={b.offene_buchungen.length > 0 ? undefined : 'betrieb.journal'}
             status={
@@ -358,6 +359,7 @@ function Inhalt({ daten, b, onBetrieb, onJahr }: { daten: BetriebeAnsicht; b: Be
 
           <Abschnitt
             titel={`Anlagen ${b.jahr_text}`}
+            sprungKennung="anlagen"
             merken="betrieb.anlagen"
             kurz="Anlagenverzeichnis mit Abschreibung"
             rechts={b.anlagen.length === 1 ? '1 Anlage' : `${b.anlagen.length} Anlagen`}
@@ -410,6 +412,7 @@ function Inhalt({ daten, b, onBetrieb, onJahr }: { daten: BetriebeAnsicht; b: Be
 
           <Abschnitt
             titel="Rücklage"
+            sprungKennung="ruecklage"
             merken="betrieb.ruecklage"
             kurz="Steuerrücklage und eingetragene Steuerzahlungen"
             rechts={b.ruecklage.steuern.length === 1 ? '1 Steuerzahlung' : `${b.ruecklage.steuern.length} Steuerzahlungen`}
