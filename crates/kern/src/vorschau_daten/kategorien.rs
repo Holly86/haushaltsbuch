@@ -9,7 +9,7 @@ use crate::kategorien::{liste, verwaltung};
 use crate::{Ergebnis, Haushalt};
 use serde_json::{Map, Value, json};
 
-/// „Monat|Konto|Kategorie|Person“, mit Herkunftsfilter dahinter „|h=ki“ (Review 3).
+/// „Monat|Konto|Kategorie|Person“, mit Herkunftsfilter dahinter „|h=ki“.
 fn schluessel(a: &liste::Anfrage) -> String {
     let mut s = format!(
         "{}|{}|{}|{}",

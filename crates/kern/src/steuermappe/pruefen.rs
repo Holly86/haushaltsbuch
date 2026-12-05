@@ -320,7 +320,7 @@ impl Frei {
         }
     }
 
-    /// „24.11.2026 · Elektro Brandt GmbH · −480,00 € · Gemeinschaftskonto“
+    /// „24.11.2026 · Elektro Beispiel GmbH · −480,00 € · Gemeinschaftskonto“
     pub fn text(&self) -> String {
         let mut teile = vec![datum::anzeigen(self.datum)];
         if !self.gegenpartei.trim().is_empty() {
@@ -408,7 +408,7 @@ pub struct Kandidat {
     pub umsatz_id: i64,
     pub teil_id: Option<i64>,
     pub wert: String,
-    /// „24.11.2026 · Elektro Brandt GmbH · −480,00 € · Gemeinschaftskonto“
+    /// „24.11.2026 · Elektro Beispiel GmbH · −480,00 € · Gemeinschaftskonto“
     pub text: String,
     /// Betrag = Rechnungsbetrag (oder zählender Betrag, wenn keine Rechnung bekannt).
     pub betrag_passt: bool,

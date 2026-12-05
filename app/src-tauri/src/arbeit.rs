@@ -302,7 +302,7 @@ pub fn stand(app: &AppHandle) -> Option<Anzeige> {
     })
 }
 
-// ── Schritt 7 · Review 3: Befehle, die die KI kurz fragen ───────────────────
+// ── Schritt 7: Befehle, die die KI kurz fragen ───────────────────
 
 /// Fortschritt eines Befehls, der die KI fragt (Auswertungs-Frage, Erklären, Eingang …). Er meldet
 /// sich erst bei der Statusanzeige, wenn wirklich auf die KI gewartet wird – Befehle ohne Frage an

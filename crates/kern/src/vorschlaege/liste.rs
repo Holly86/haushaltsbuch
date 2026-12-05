@@ -368,7 +368,7 @@ pub(crate) fn uebersicht(
             datum::anzeigen(f.letzte)
         )
     };
-    // Review 3: ohne Vorzeichen, wie die Rate in der Vertragsliste – die Richtung ergibt sich aus
+    // ohne Vorzeichen, wie die Rate in der Vertragsliste – die Richtung ergibt sich aus
     // dem Zusammenhang (Vertrag, Umbuchung „von → an“).
     Uebersicht {
         titel,
@@ -499,7 +499,7 @@ pub fn eintraege(
     let offen_ki = vertraege - von_ki;
     let ki = KiStand {
         bereit,
-        // Review 3: ohne Anzahl – die steht einmal am Abschnitt (Zähler und Satz widersprechen
+        // ohne Anzahl – die steht einmal am Abschnitt (Zähler und Satz widersprechen
         // sich so nie, auch nicht nach „Ausgewählte anlegen“).
         text: match (bereit, vertraege, von_ki) {
             (_, 0, _) => String::new(),

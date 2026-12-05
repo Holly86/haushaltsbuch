@@ -1130,7 +1130,7 @@ fn passt(muster: &str, woerter: &[String]) -> Option<usize> {
 }
 
 /// Muster, die auch etwas ganz anderes heißen (Vornamen, gewöhnliche Wörter, Orte). Sie gelten
-/// nur als letzter Ausweg (Review 3, Befund 7):
+/// nur als letzter Ausweg:
 /// - erst, wenn kein anderes Muster passt (weder in der Gegenpartei noch im Zweck);
 /// - in der Gegenpartei nur als erstes Wort und mit einem Zeichen für einen Laden (Filialnummer,
 ///   „Markt“, „Filiale“, „Discount“, „sagt danke“ …), als ganze Gegenpartei („NETTO“) oder bei
@@ -1534,7 +1534,7 @@ mod tests {
         assert_eq!(art("Jetzinger Beispiel", "Geschenk", -2000), None);
     }
 
-    /// Review 3, Befund 7: Mehrdeutige Wörter ordnen nicht mehr falsch zu.
+    /// Mehrdeutige Wörter ordnen nicht mehr falsch zu.
     #[test]
     fn mehrdeutige_woerter_ordnen_nicht_falsch_zu() {
         // „Westfalen“ ist hier ein Stromversorger, keine Tankstelle.

@@ -548,7 +548,7 @@
   text-align: right;
 }
 
-/* Review 3 (Befund 4): Herkunft automatischer Zuordnungen – kleines Zeichen neben der Kategorie. */
+/* Herkunft automatischer Zuordnungen – kleines Zeichen neben der Kategorie. */
 .bu-kategorie-zelle {
   display: flex;
   align-items: center;

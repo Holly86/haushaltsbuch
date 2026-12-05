@@ -115,9 +115,18 @@ export interface AuswertungErgebnis {
   kategorie_auswahl: Auswahlpunkt[];
   /** Schritt 8 · S: nur mit „mit Vorjahr“. */
   vorjahr?: Vorjahr;
+  /** Fußzeilen des exportierten Bilds: Datenstand und – bei vorläufigen Werten – der Grund. */
+  bild: BildTexte;
 }
 
 /** Schritt 8 · S: Vergleich mit demselben Zeitraum ein Jahr früher. */
+/** Was unter einem exportierten Diagramm steht (`kern::auswertung::rechnen::BildTexte`). */
+export interface BildTexte {
+  /** „Datenstand 30.11.2026“ */
+  stand: string;
+  vorlaeufig: string | null;
+}
+
 export interface Vorjahr {
   /** „Vorjahr: November 2025“ */
   titel: string;

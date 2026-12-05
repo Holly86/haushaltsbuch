@@ -4,12 +4,19 @@ on:
   push:
   pull_request:
 
+# Nur lesen. Fremde Actions sind auf eine Commit-SHA festgelegt (Version im Kommentar);
+# Dependabot (.github/dependabot.yml) schlägt neue Fassungen vor.
+permissions:
+  contents: read
+
 jobs:
   linux:
     name: Tests (Linux)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Geheimnis-Prüfung (alle Dateien)
         run: node werkzeuge/geheimnis-pruefung.mjs --alle
@@ -33,10 +40,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # Zweig „stable“
         with:
           components: clippy, rustfmt
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
 
       - name: Format
         run: cargo fmt --all --check
@@ -45,7 +52,7 @@ jobs:
       - name: Rust-Tests
         run: cargo test --workspace
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
@@ -64,7 +71,7 @@ jobs:
         run: npm run test:ui
       - name: Testbericht aufheben
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: playwright-bericht
           path: |
@@ -76,12 +83,14 @@ jobs:
     name: Tests und Installer (Windows)
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # Zweig „stable“
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       # SQLCipher bringt OpenSSL mit; das braucht zum Bauen Perl (auf dem Runner vorhanden) und NASM.
-      - uses: ilammy/setup-nasm@v1
-      - uses: actions/setup-node@v4
+      - uses: ilammy/setup-nasm@72793074d3c8cdda771dba85f6deafe00623038b # v1.5.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
@@ -97,7 +106,7 @@ jobs:
           npm run tauri build
 
       - name: Installer aufheben
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: haushaltsbuch-installer-windows
           path: target/release/bundle/nsis/*.exe

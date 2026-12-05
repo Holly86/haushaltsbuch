@@ -16,7 +16,7 @@ export interface GeladenMit<T> {
 /**
  * Holt `befehl` mit `args` (null = nichts laden) und lädt neu, wenn sich Daten geändert haben.
  * `seite`: Das ist der Inhalt der Seite – Warten und Ladefehler zeigt der Seitenbereich („Lädt …“,
- * Fehler mit „Erneut laden“, Review 3). Dialoge lassen es aus und zeigen ihren Fehler selbst.
+ * Fehler mit „Erneut laden“). Dialoge lassen es aus und zeigen ihren Fehler selbst.
  */
 export function useLaden<K extends keyof Befehle>(
   befehl: K,

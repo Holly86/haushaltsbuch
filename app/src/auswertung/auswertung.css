@@ -904,7 +904,7 @@
   gap: 14px;
 }
 
-/* ---------- Review 3: Start ---------- */
+/* ---------- Start ---------- */
 
 /* Zweiter Wert einer Kennzahl-Kachel („Überschuss bisher“ unter „Übrig laut Plan“), eigener Rechenweg. */
 .kennzahl__zweit {
@@ -940,7 +940,7 @@
   color: var(--achtung);
 }
 
-/* ---------- Review 3: Auswertungen ---------- */
+/* ---------- Auswertungen ---------- */
 
 /* Unter 1000 px steht der Zeitraum wie bei Buchungen über der Seite statt in der Kopfleiste. */
 .aw > .kopf-kontext-seite {
@@ -1076,5 +1076,12 @@
 }
 
 .aw-tabelle__differenz .zahl {
+  color: var(--text-leise);
+}
+
+/* Sichtbarer Grund, wenn es kein Bild gibt (statt eines Tooltips). */
+.aw-export__grund {
+  flex-basis: 100%;
+  font-size: 12px;
   color: var(--text-leise);
 }

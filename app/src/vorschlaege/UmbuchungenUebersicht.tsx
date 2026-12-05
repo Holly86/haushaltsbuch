@@ -1,7 +1,7 @@
 // „8 Umbuchungen erkannt, davon 6 regelmäßig“ (Schritt 7 · U): ein kleiner Knopf in der Summenzeile
 // der Buchungen. Er öffnet die Liste der Umbuchungen des Monats im Dialog – von → an, Betrag, ob
 // beide Seiten eingelesen sind und ob sie regelmäßig (geplant oder noch nicht) ist. Alle Texte und
-// Zahlen kommen fertig aus dem Kern; eine Zeile öffnet die Buchung. Review 3: Bei „noch nicht
+// Zahlen kommen fertig aus dem Kern; eine Zeile öffnet die Buchung. Bei „noch nicht
 // geplant“ mit offenem Vorschlag steht „Planen →“ daneben (dasselbe Formular wie in „Zu erledigen“).
 import { useState } from 'react';
 import { Dialog } from '../teile/Dialog';

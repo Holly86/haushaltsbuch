@@ -1,6 +1,6 @@
-# Schritt 6 · Rückmeldungen aus dem ersten echten Test
+# Schritt 6 · Rückmeldungen aus dem ersten Praxistest
 
-Stand 03.12.2026. Grundlage: Rückmeldungen nach der Installation mit eigenen Daten (Konto angelegt, ein Kontoauszug eingelesen, Kategorien zugeordnet) und das zweite UI/UX-Review. Keine echten Daten aus diesen Rückmeldungen in Code, Tests oder Texte übernehmen – nur Beispielhaushalt „Tom und Lena“.
+Stand 03.12.2026. Grundlage: Rückmeldungen aus dem ersten Praxistest auf einem Windows-PC (Konto angelegt, ein Kontoauszug eingelesen, Kategorien zugeordnet) und das zweite UI/UX-Review. Keine Daten aus diesen Rückmeldungen in Code, Tests oder Texte übernehmen – nur Beispielhaushalt „Tom und Lena“.
 
 ## Entschieden
 
@@ -9,7 +9,7 @@ Stand 03.12.2026. Grundlage: Rückmeldungen nach der Installation mit eigenen Da
 - **Jede Aktion führt zu einer kurzen nächsten Frage**, wo es einen sinnvollen nächsten Schritt gibt (z. B. nach dem Zuordnen einer Kategorie: „Steckt ein Vertrag dahinter?“). Ohne KI aus Regeln, mit KI genauer. Die KI rechnet keine Beträge.
 - **WISO:** Eine offene Import-Schnittstelle für Fremddaten gibt es nicht. Der Weg bleibt: Tabellen und Ausfüllhinweise, dazu neu die Belege als Dateien, die man in die WISO-Steuer-Box hochlädt. Das Programm lädt nichts selbst hoch.
 
-## Schon da (Grundlagen, Hauptagent)
+## Schon da (Grundlagen, gemeinsam)
 
 | Baustein | Datei | Benutzen |
 |---|---|---|
@@ -34,6 +34,6 @@ Stand 03.12.2026. Grundlage: Rückmeldungen nach der Installation mit eigenen Da
 | R2 | `app/src-tauri/src/sitzung.rs`, `app/src-tauri/src/lib.rs` (nur neue Befehle), neue Befehlsdatei `befehle/speicherort.rs`, `seiten/Sicherung.tsx`, `teile/Entsperren*.tsx`/Startseite, `teile/Kopfleiste.tsx` (nur Pille), Kern: Stand/„vorläufig“-Texte (`rechnen.rs`/`ansicht.rs`-Nachbarn), `import`/`auszug` für den Anfangsstand-Vorschlag |
 | R3 | Kern: neues Modul `crates/kern/src/vorschlaege.rs` (+ Untermodule), Anbindung in `erfassen/zu_erledigen.rs`, `kategorien.rs` (Folgefrage nach Zuordnung), `ki/` (Anreicherung); Oberfläche: `vertraege/VertragFormular.tsx` (Vorbelegung), `plan/PostenPanel.tsx` (Vorbelegung), `besitz/` Formular (Vorbelegung), `seiten/Vertraege.tsx` (leerer Zustand), Antworten in `aufgaben/` nur ergänzend |
 | R4 | `crates/kern/src/uebergabe.rs`, `steuern/Uebergabe.tsx`, `teile/Seitenleiste.tsx`, `bereiche.ts` (nur falls nötig), `plan/Ziele.tsx`, `stil/` nur für Seitenleiste |
-| Hauptagent | `teile/Dialog.tsx`, `teile/DatumFeld.tsx`, `teile/Meldungen.tsx`, `App.tsx`, Zusammenführen, Review-Dokument |
+| Zusammenführung | `teile/Dialog.tsx`, `teile/DatumFeld.tsx`, `teile/Meldungen.tsx`, `App.tsx`, Zusammenführen, Review-Dokument |
 
 Bei Überschneidung: nur ergänzend ändern und im Bericht nennen.

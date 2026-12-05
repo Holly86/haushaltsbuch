@@ -445,9 +445,9 @@ fn ki_seite_planposten_ziel_und_kauf() {
 
     let (a, _) = mit_ki(
         &h,
-        "Erfasse den Kauf eines Fernsehers bei Elektro Brandt für 899 € mit 2 Jahre Garantie",
+        "Erfasse den Kauf eines Fernsehers bei Elektro Beispiel für 899 € mit 2 Jahre Garantie",
         &[
-            r#"{"aktion": "kauf", "name": "Fernseher", "haendler": "Elektro Brandt", "preis": "b1"}"#,
+            r#"{"aktion": "kauf", "name": "Fernseher", "haendler": "Elektro Beispiel", "preis": "b1"}"#,
         ],
     );
     let Aktion::Kauf { eingabe } = &a.aktion else {
@@ -461,7 +461,7 @@ fn ki_seite_planposten_ziel_und_kauf() {
             eingabe.garantie_monate.as_str(),
             eingabe.kaufdatum.as_str()
         ),
-        ("Fernseher", "Elektro Brandt", "899,00", "24", "")
+        ("Fernseher", "Elektro Beispiel", "899,00", "24", "")
     );
 }
 

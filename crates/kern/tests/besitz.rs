@@ -964,8 +964,8 @@ fn t4_suche_findet_betriebe_rechnungen_steuerfaelle_und_nebenkosten() {
     assert_eq!(r[0].id, betrieb_foto, "Sprung zum Betrieb der Rechnung");
 
     // Steuerfall über Aussteller und über die Beschreibung.
-    let f = finde("Elektro Brandt", "Steuerfälle");
-    assert_eq!(f[0].titel, "Elektro Brandt GmbH");
+    let f = finde("Elektro Beispiel", "Steuerfälle");
+    assert_eq!(f[0].titel, "Elektro Beispiel GmbH");
     assert_eq!(
         f[0].unter,
         "Handwerkerleistungen · Steuermappe Tom 2026 · Austausch Sicherungskasten"
@@ -973,7 +973,10 @@ fn t4_suche_findet_betriebe_rechnungen_steuerfaelle_und_nebenkosten() {
     assert_eq!(ziel(&f[0]), ("steuern".into(), "steuermappe".into()));
     assert!(f[0].id.is_some());
     // Auch über den Rechnungsbetrag, wenn nur ein Teil zählt.
-    assert_eq!(finde("480", "Steuerfälle")[0].titel, "Elektro Brandt GmbH");
+    assert_eq!(
+        finde("480", "Steuerfälle")[0].titel,
+        "Elektro Beispiel GmbH"
+    );
     let f = finde("Sommerfest", "Steuerfälle");
     assert_eq!(f[0].titel, "Tierheim Beispielstadt e. V.");
     // Fehlt der zählende Betrag, zeigt der Treffer keinen – auch nicht 0,00 €.

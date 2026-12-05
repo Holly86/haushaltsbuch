@@ -180,10 +180,10 @@ test('Suche findet Betrieb, Rechnung, Steuerfall und Nebenkostenabrechnung und s
   await expect(page.locator('.suche__treffer').first()).toContainText('1.190,00 €');
   await page.keyboard.press('Escape');
 
-  await suche(page, 'Elektro Brandt');
-  await page.getByRole('option', { name: /Elektro Brandt GmbH.*Steuermappe Tom 2026/ }).click();
+  await suche(page, 'Elektro Beispiel');
+  await page.getByRole('option', { name: /Elektro Beispiel GmbH.*Steuermappe Tom 2026/ }).click();
   await expect(unterseite(page, 'Steuermappe')).toHaveAttribute('aria-current', 'page');
-  await expect(page.locator('[data-seitenpanel]')).toContainText('Elektro Brandt GmbH');
+  await expect(page.locator('[data-seitenpanel]')).toContainText('Elektro Beispiel GmbH');
 
   await suche(page, 'Musterwohnen');
   await page.getByRole('option', { name: /Musterwohnen GmbH.*Nebenkostenabrechnung/ }).click();

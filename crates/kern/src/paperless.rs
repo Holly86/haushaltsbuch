@@ -304,7 +304,7 @@ pub fn auftrag(h: &Haushalt, jetzt: OffsetDateTime, sofort: bool) -> Ergebnis<Op
 }
 
 /// Ein abgeholtes Dokument, noch nicht im Haushalt.
-#[derive(Clone)] // Review 3: für den Vorabruf der KI (mehrere Durchgänge)
+#[derive(Clone)] // für den Vorabruf der KI (mehrere Durchgänge)
 pub struct Abgeholt {
     pub paperless_id: i64,
     /// Änderungszeit laut Paperless (wörtlich).
@@ -319,7 +319,7 @@ pub struct Abgeholt {
 }
 
 /// Ein Dokument, das sich nicht laden ließ (z. B. zu groß) – wird vermerkt und nicht erneut versucht.
-#[derive(Clone)] // Review 3: für den Vorabruf der KI (mehrere Durchgänge)
+#[derive(Clone)] // für den Vorabruf der KI (mehrere Durchgänge)
 pub struct NichtLadbar {
     pub paperless_id: i64,
     pub geaendert: String,
@@ -328,7 +328,7 @@ pub struct NichtLadbar {
 }
 
 /// Teil 2 liefert das: was Paperless gegeben hat.
-#[derive(Clone)] // Review 3: für den Vorabruf der KI (mehrere Durchgänge)
+#[derive(Clone)] // für den Vorabruf der KI (mehrere Durchgänge)
 pub struct Abholung {
     fuer: PathBuf,
     seit: OffsetDateTime,

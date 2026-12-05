@@ -104,7 +104,7 @@ const THEMEN: Thema[] = [
     ],
   },
   {
-    // Review 3 · Befund 27: die neuen Wege aus Schritt 7, je kurz mit Sprung.
+    // die neuen Wege aus Schritt 7, je kurz mit Sprung.
     kennung: 'neu',
     titel: 'Auswertungen, KI und Vorschläge',
     kurz: 'Auswertungen, Frage an die KI, Start anpassen, Rückfragen, Händlerwissen, Karten, Vorschläge',

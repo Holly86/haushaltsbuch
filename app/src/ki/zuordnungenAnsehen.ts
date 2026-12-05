@@ -1,6 +1,6 @@
 // Schritt 8 · E: Sprung „12 Zuordnungen der KI ansehen →“ nach einem Lauf der KI: Geld › Buchungen
 // im Monat aus dem Kern, Filter „Herkunft: von der KI“. Die Buchungsliste liest den Monat aus dem
-// Sprung (`springenMitFilter`) und die Herkunft aus der Adresse (`?herkunft=ki`, Review 3). Beim
+// Sprung (`springenMitFilter`) und die Herkunft aus der Adresse (`?herkunft=ki`). Beim
 // nächsten Sprung verschwindet die Herkunft wieder aus der Adresse, damit ein späterer Besuch der
 // Buchungen nicht unerwartet gefiltert ist.
 import { SPRUNG_EREIGNIS, springenMitFilter } from '../springen';

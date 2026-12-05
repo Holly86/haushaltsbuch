@@ -338,7 +338,7 @@ pub async fn markt_aus_text(
     vertrag_id: Option<i64>,
     text: String,
 ) -> Antwort<Gelesen> {
-    // Schritt 7 · Review 3: Warten auf die KI ohne Sperre.
+    // Schritt 7: Warten auf die KI ohne Sperre.
     Ok(arbeit::mit_ki(&app, "Aus Text lesen", move |h, heute| {
         markt::aus_text_lesen(h, heute, art, vertrag_id, &text)
     })

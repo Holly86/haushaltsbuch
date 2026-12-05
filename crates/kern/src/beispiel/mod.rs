@@ -48,6 +48,7 @@ mod notfall;
 mod schlagwoerter; // Schritt 8 · S
 // Schritt 8
 mod jahresabschluss;
+pub mod vorjahr; // Szenario „Vorjahr“ (nur Vorschau)
 
 use Stufe::{Gebucht as G, Nachgewiesen as N, Vorgemerkt as V};
 
@@ -556,7 +557,7 @@ const UMSAETZE: &[Zeile] = &[
         GEM,
         "2026-11-24",
         -48000,
-        "Elektro Brandt GmbH",
+        "Elektro Beispiel GmbH",
         "RE 2026-1142 KD 5531",
         N,
         "Wohnen",
@@ -1001,7 +1002,7 @@ fn fuellen(h: &Haushalt) -> Ergebnis<()> {
     besitz::ergaenzen(h)?;
     abschluss::ergaenzen(h)?;
     ki::ergaenzen(h)?;
-    kategorien::automatik_zeigen(h)?; // Review 3: Herkunft „von der KI“ und „Händlerwissen“
+    kategorien::automatik_zeigen(h)?; // Herkunft „von der KI“ und „Händlerwissen“
     steuermappe::ergaenzen(h)?; // S1
     betrieb::ergaenzen(h)?; // S2
     paperless::ergaenzen(h)?; // S4

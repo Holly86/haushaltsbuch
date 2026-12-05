@@ -71,6 +71,9 @@ function anfang(seite: AuswertungSeite): { auswahl: string; abfrage: Abfrage } {
   return { auswahl: erste.kennung, abfrage: mitKopf({ ...erste.abfrage, zeitraum: seite.standard_zeitraum }) };
 }
 
+/** Sichtbarer Grund, wenn es kein Bild gibt (ein Tooltip erreicht Tastatur und Touch nicht). */
+const OHNE_BILD = 'Die Tabelle gibt es als CSV; als Bild eine andere Darstellung wählen.';
+
 function Inhalt({ seite }: { seite: AuswertungSeite }) {
   const ids = useId();
   const [stand, setStand] = useState(() => anfang(seite));
@@ -95,13 +98,13 @@ function Inhalt({ seite }: { seite: AuswertungSeite }) {
     if (art === 'csv') {
       arbeit = aufrufen('auswertung_csv_speichern', { abfrage: ergebnis.abfrage });
     } else {
-      const svg = document.querySelector<SVGSVGElement>('[data-haupt-diagramm] svg');
-      if (!svg) {
+      const huelle = document.querySelector<HTMLElement>('[data-haupt-diagramm]');
+      const text = huelle ? alsSvg(huelle, ergebnis) : null;
+      if (!text) {
         setExportiert(false);
-        melden('Als Bild gibt es Ring, Säulen und Linie. Bitte eine dieser Darstellungen wählen.', 'fehler');
+        melden(OHNE_BILD, 'fehler');
         return;
       }
-      const text = alsSvg(svg, ergebnis);
       arbeit = (art === 'svg' ? Promise.resolve(Array.from(new TextEncoder().encode(text))) : alsPng(text)).then((inhalt) =>
         aufrufen('bild_speichern', { titel: `${ergebnis.titel} ${ergebnis.untertitel.split(' · ')[0] ?? ''}`, art, inhalt }),
       );
@@ -111,7 +114,8 @@ function Inhalt({ seite }: { seite: AuswertungSeite }) {
       .catch((g: unknown) => melden(fehlertext(g), 'fehler'))
       .finally(() => setExportiert(false));
   };
-  const alsBildMoeglich = ergebnis !== null && !ergebnis.leer && ergebnis.darstellung !== 'tabelle' && (ergebnis.zeitachse || ergebnis.darstellung === 'ring');
+  // Als Bild gibt es jede Darstellung außer der Tabelle (die gibt es als CSV).
+  const alsBildMoeglich = ergebnis !== null && !ergebnis.leer && ergebnis.darstellung !== 'tabelle';
 
   useEffect(() => {
     gemerkt = stand;
@@ -355,7 +359,6 @@ function Inhalt({ seite }: { seite: AuswertungSeite }) {
                       type="button"
                       className="knopf knopf--klein"
                       disabled={exportiert || !alsBildMoeglich}
-                      title={alsBildMoeglich ? undefined : 'Als Bild gibt es Ring, Säulen und Linie.'}
                       data-export="png"
                       onClick={() => exportieren('png')}
                     >
@@ -365,12 +368,16 @@ function Inhalt({ seite }: { seite: AuswertungSeite }) {
                       type="button"
                       className="knopf knopf--klein"
                       disabled={exportiert || !alsBildMoeglich}
-                      title={alsBildMoeglich ? undefined : 'Als Bild gibt es Ring, Säulen und Linie.'}
                       data-export="svg"
                       onClick={() => exportieren('svg')}
                     >
                       Bild (SVG)
                     </button>
+                    {!alsBildMoeglich && !ergebnis.leer && (
+                      <span className="aw-export__grund" data-export-grund>
+                        {OHNE_BILD}
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>

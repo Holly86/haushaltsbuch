@@ -1,4 +1,4 @@
-//! Review 3 · Befund 9: Eine Anrede im ganzen Programm – „Sie“ (docs/ENTSCHEIDUNGEN.md).
+//! Eine Anrede im ganzen Programm – „Sie“ (docs/ENTSCHEIDUNGEN.md).
 //!
 //! Durchsucht die Texte von Kern, Programmfenster und Oberfläche (samt Vorschau und Hilfe) nach
 //! Du- und Ihr-Anreden. Ausgenommen sind nur die Anweisungen an das KI-Modell (Prompts: „Du
@@ -150,7 +150,7 @@ fn ueberall_die_anrede_sie() {
     }
     assert!(
         fehler.is_empty(),
-        "Bitte „Sie“ statt „du/ihr“ (Befund 9):\n{}",
+        "Bitte „Sie“ statt „du/ihr“:\n{}",
         fehler.join("\n")
     );
 }

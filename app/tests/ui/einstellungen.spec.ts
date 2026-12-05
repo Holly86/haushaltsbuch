@@ -409,7 +409,7 @@ test('Hilfe: Fragen in Abschnitten, keine Zahlen aus dem Haushalt, Sprünge mit 
   }
   expect(await page.locator('main').textContent()).not.toMatch(/\d+,\d\d\s*€/);
   await expect(page.locator('[data-hilfe-thema="tastatur"]')).toContainText('Suche öffnen');
-  // Review 3 · Befund 27: die neuen Wege dieser Runde, je mit Sprung-Knopf.
+  // die neuen Wege dieser Runde, je mit Sprung-Knopf.
   const neu = page.locator('[data-hilfe-thema="neu"]');
   for (const frage of [
     'Wie sehe ich, wofür das Geld ausgegeben wird?',

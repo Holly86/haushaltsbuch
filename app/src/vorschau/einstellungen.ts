@@ -22,7 +22,7 @@ async function ortStand(ort: string, schluessel: string, aendern = false) {
   const { daten, zustand } = await vorschauOffen(aendern);
   if (!amOrt) {
     amOrt = structuredClone((daten['einstellungen_am_ort'] ?? {}) as Record<string, EinstellungAmOrt>);
-    // Review 3, Befund 18: „Gegenparteien je Auftrag“ wie im nachgespielten Lauf der KI-Seite
+    // „Gegenparteien je Auftrag“ wie im nachgespielten Lauf der KI-Seite
     // (vorschau_daten/ki.rs), damit Schätzung und Einstellung dieselbe Zahl nennen.
     const lauf = daten['ki_lauf'] as { stapel_am_ort?: EinstellungAmOrt } | undefined;
     if (lauf?.stapel_am_ort) amOrt['ki|ki.stapel_gruppen'] = structuredClone(lauf.stapel_am_ort);

@@ -37,7 +37,7 @@ interface Lauf {
   rueckfragen: KiRueckfragen;
   neue_kategorien: KiNeueKategorie[];
   hinweis: string;
-  /** Review 3: Zählzeile und „Offenes vorbereiten“ der Kopie mit eingeschalteter KI (aus dem Kern). */
+  /** Zählzeile und „Offenes vorbereiten“ der Kopie mit eingeschalteter KI (aus dem Kern). */
   ohne_kategorie_text: string;
   vorbereiten: KiAnsicht['vorbereiten'];
 }
@@ -137,7 +137,7 @@ async function ansicht(aendern = false): Promise<KiAnsicht> {
 }
 
 /**
- * Review 3, Befund 18: Ist die (nachgespielte) KI bereit, gelten Zählzeile und „Offenes vorbereiten“ der
+ * Ist die (nachgespielte) KI bereit, gelten Zählzeile und „Offenes vorbereiten“ der
  * Kopie, an der der Kern Schätzung und Lauf aufgezeichnet hat – sonst die des Beispielhaushalts. So
  * widersprechen sich die Sätze im selben Kasten nicht („1 Buchung“ neben „12 Buchungen“, „Die KI ist aus“).
  */

@@ -291,7 +291,7 @@ export function Uebergabe() {
   // Jahr wie zuletzt in dieser Sitzung gewählt (Steuermappe, Betriebe).
   const [jahr, setJahr] = useState<number | null>(kontextJahr);
   const [gewaehlt, setGewaehlt] = useState<string | null>(null);
-  // Review 3: Warten und Ladefehler (mit „Erneut laden“) zeigt der Seitenbereich.
+  // Warten und Ladefehler (mit „Erneut laden“) zeigt der Seitenbereich.
   const { daten } = useGeladen(() => aufrufen('uebergabe_ansicht', { jahr }), String(jahr), true);
 
   // Ein gemerktes Jahr, das die Übergabe nicht anbietet, gilt hier nicht.

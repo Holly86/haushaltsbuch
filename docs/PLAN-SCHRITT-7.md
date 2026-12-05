@@ -1,6 +1,6 @@
 # Schritt 7 · KI als Begleiter, Umbuchungen, Auswertungen
 
-Stand 03.12.2026. Grundlage: Rückmeldungen nach dem Einlesen echter Daten (Import aus finanzblick, ein Lauf „Jetzt kategorisieren“ mit einem lokalen Modell). Keine echten Daten aus diesen Rückmeldungen in Code, Tests oder Texte übernehmen – nur Beispielhaushalt „Tom und Lena“. Händler- und Markennamen (Tankstellen, Supermärkte, Streamingdienste) sind keine persönlichen Daten und dürfen als Wissen ins Programm.
+Stand 03.12.2026. Grundlage: Rückmeldungen aus einem Praxistest (Import eines Exports aus einer Finanz-App, ein Lauf „Jetzt kategorisieren“ mit einem lokalen Modell). Keine Daten aus diesen Rückmeldungen in Code, Tests oder Texte übernehmen – nur Beispielhaushalt „Tom und Lena“. Händler- und Markennamen (Tankstellen, Supermärkte, Streamingdienste) sind keine persönlichen Daten und dürfen als Wissen ins Programm.
 
 ## Was gemeldet wurde und woran es liegt
 
@@ -20,13 +20,13 @@ Stand 03.12.2026. Grundlage: Rückmeldungen nach dem Einlesen echter Daten (Impo
 - **KI ordnet zu, der Mensch korrigiert.** Standard für „Kategorie vergeben“: automatisch ab niedriger Sicherheit (Einstellung, Standard 50 %); darunter stellt die KI eine **Rückfrage** statt still zu schweigen. Jede von der KI gesetzte Kategorie ist in der Buchung erkennbar („von der KI“) und mit einem Klick änderbar; eine Änderung lernt eine Regel (wie bisher „künftig immer so“ anbieten).
 - **Reihenfolge beim Zuordnen:** eigene Regeln → Umbuchung → eingebautes Händlerwissen (ohne KI) → KI. Ohne KI muss das Händlerwissen allein schon den Großteil schaffen.
 - **Die KI darf neue Kategorien anlegen**, wenn keine passt (höchstens 10 je Lauf, als Unterkategorie einer bestehenden Hauptkategorie, gekennzeichnet „von der KI angelegt“, zurücknehmbar). Sie rechnet weiter keine Beträge.
-- **Lokale Modelle** (z. B. DeepSeek über Ollama, LM Studio, vLLM auf einer eigenen Grafikkarte) sind ein vollwertiger Weg: Adresse auch `http://` im eigenen Netz (private Adressen), Preis 0 → keine Kostenangaben, längere Wartezeit, Denk-Text wird überlesen.
+- **Lokale Modelle** (z. B. über Ollama, LM Studio oder vLLM auf eigener Hardware) sind ein vollwertiger Weg: Adresse auch `http://` im eigenen Netz (private Adressen), Preis 0 → keine Kostenangaben, längere Wartezeit, Denk-Text wird überlesen.
 - **Lange Arbeiten sperren die Datei nicht.** Sie laufen in Schritten über `kern::hintergrund::{Zugriff, Fortschritt}` (Grundlage, schon da): kurz mit dem Haushalt, dazwischen ohne. Fortschritt, Wartezeit und „Abbrechen“ sind sichtbar.
 - **Bank-Logos:** keine echten Logos im Programm (Marken- und Urheberrecht; das Programm wird unter GPL weitergegeben). Stattdessen ein **Bankzeichen**: Kürzel der Bank im farbigen Kreis (Farbe aus einer eigenen Palette, nicht die Markenfarbe). Wer möchte, setzt je Konto **ein eigenes Bild** (liegt verschlüsselt in der Haushaltsdatei).
 - **Kreditkarte:** statt IBAN die **Kartennummer, nur maskiert** gespeichert (erste 6 und letzte 4 Ziffern, z. B. `5100 00•• •••• 4711`). Wer die ganze Nummer eingibt, bekommt sie maskiert gespeichert und einen Hinweis.
 - **Auswertungen** als Unterseite „Überblick › Auswertungen“ (keine neue Menügruppe). Jede Zahl rechnet der Kern. Die **KI-Frage** („Was habe ich dieses Jahr für Tanken ausgegeben, je Monat?“) übersetzt die KI nur in eine **Abfrage** aus einem festen Vorrat (Kennzahl, Gruppierung, Filter, Zeitraum, Darstellung); der Kern rechnet, die Oberfläche zeigt die Abfrage als änderbare Filter an. Eine Antwort lässt sich als Kachel auf den Start legen.
 
-## Grundlage (Hauptagent, schon da)
+## Grundlage (gemeinsam, schon da)
 
 | Baustein | Datei | Benutzen |
 |---|---|---|
@@ -53,4 +53,4 @@ Stand 03.12.2026. Grundlage: Rückmeldungen nach dem Einlesen echter Daten (Impo
 | B | Konto-Teile im Kern (Anlegen/Ändern, `erfassen/iban.rs`, Zuordnung von Auszügen zu Konten in `auszug/*`/`import/*` nur für Kartennummern), `app/src/konten/*`, `app/src/seiten/Konten.tsx`, `app/src/seiten/KontenUndBanken.tsx`, Konto-Formular, neu `app/src/teile/Bankzeichen.tsx`, `app/src/api.ts`, `app/src/ansicht.ts`, neu `app/src/teile/Laden.tsx`, `app/src/teile/Kopfleiste.tsx`, Buchungsliste nur Kontospalte |
 | alle | `crates/kern/src/einstellungen.rs` (nur neue Einstellungen anhängen), `crates/kern/src/datei.rs` (nur die eigene Schemadatei), `crates/kern/src/lib.rs` (nur eigene `pub mod`), `app/src-tauri/src/lib.rs` (nur Befehle registrieren), `app/src/App.tsx` (nur eigenes Einhängen), `docs/ENTSCHEIDUNGEN.md` (eigener Abschnitt) |
 
-**Schema:** Wer die Datenbank ändert, nimmt `schema/v29.sql` und `SCHEMA_STAND = 29`; beim Zusammenführen nummeriert der Hauptagent um. Migrationstests ohne feste Nummer (gegen `SCHEMA_STAND`).
+**Schema:** Wer die Datenbank ändert, nimmt `schema/v29.sql` und `SCHEMA_STAND = 29`; beim Zusammenführen wird umnummeriert. Migrationstests ohne feste Nummer (gegen `SCHEMA_STAND`).

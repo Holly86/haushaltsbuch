@@ -96,7 +96,7 @@ fn durchgang(programm: &Programm, sofort: bool) -> Result<Option<ordner::Bericht
     };
     // Ohne Sperre: der Blick in den Ordner (kann dauern, z. B. Netzlaufwerk).
     let fund = ordner::nachsehen(&auftrag);
-    // Review 3: Fragt das Ablegen die KI (Dokumentart, Beleg …), wird ohne Sperre gewartet.
+    // Fragt das Ablegen die KI (Dokumentart, Beleg …), wird ohne Sperre gewartet.
     crate::arbeit::im_hintergrund(programm, "Ordner", |h, _| {
         ordner::eintragen(h, fund.clone(), jetzt())
     })

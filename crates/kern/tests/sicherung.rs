@@ -51,7 +51,7 @@ fn archiv_ist_verschluesselt_und_mit_passphrase_lesbar() {
     let zip = sicherung::erstellen(&h, beispiel::PASSPHRASE, pc.path()).unwrap();
 
     let roh = std::fs::read(&zip).unwrap();
-    assert!(!String::from_utf8_lossy(&roh).contains("Elektro Brandt"));
+    assert!(!String::from_utf8_lossy(&roh).contains("Elektro Beispiel"));
 
     let mut archiv = zip::ZipArchive::new(std::fs::File::open(&zip).unwrap()).unwrap();
     assert!(
@@ -65,7 +65,7 @@ fn archiv_ist_verschluesselt_und_mit_passphrase_lesbar() {
         .unwrap()
         .read_to_string(&mut csv)
         .unwrap();
-    assert!(csv.contains("Elektro Brandt GmbH"));
+    assert!(csv.contains("Elektro Beispiel GmbH"));
     let mut einstellungen = String::new();
     archiv
         .by_name_decrypt("tabellen/einstellung.csv", beispiel::PASSPHRASE.as_bytes())

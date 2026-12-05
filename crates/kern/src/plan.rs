@@ -62,7 +62,7 @@ pub enum Rhythmus {
     Einmalig,
 }
 
-/// Eintrag einer Auswahl „Wie oft“ (Review 3: eine Quelle für alle Formulare).
+/// Eintrag einer Auswahl „Wie oft“ (eine Quelle für alle Formulare).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct RhythmusWahl {
     pub wert: Rhythmus,

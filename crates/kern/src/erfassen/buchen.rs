@@ -438,7 +438,7 @@ pub fn neu_ansicht(h: &Haushalt, heute: Tag) -> Ergebnis<NeuAnsicht> {
             "Girokonto, Karte, Tagesgeld oder Bargeldkasse",
             true,
         ),
-        // Review 3 · Befund 26: Diese öffnen die Formulare ihrer Bereiche (kein „folgt“ mehr).
+        // Diese öffnen die Formulare ihrer Bereiche (kein „folgt“ mehr).
         eintrag(
             "planposten",
             "Planposten",

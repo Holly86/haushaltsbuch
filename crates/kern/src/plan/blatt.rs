@@ -54,7 +54,7 @@ pub struct Blattzeile {
     pub buchungen: usize,
     /// Anfang der Kennzahl-Namen dieser Zeile; dahinter „:plan“, „:ist“, „:offen“, „:abweichung“.
     pub schluessel: String,
-    /// Review 3 (Befund 16): Wechselt der Tag zwischen zwei Posten gleicher Konten (der eine endet,
+    /// Wechselt der Tag zwischen zwei Posten gleicher Konten (der eine endet,
     /// der andere beginnt am Tag danach), sagt die Zeile es – damit Monatsblatt und Vorschau nicht
     /// verschieden wirken. Sonst `None`.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -379,7 +379,7 @@ pub fn monatsblatt(h: &Haushalt, monat: Monat, heute: Tag) -> Ergebnis<Monatsbla
             stand: w.stand,
             zustand: w.zustand.into(),
             ausnahme: t.ausnahme,
-            // Wechselt der Tag (Review 3, Befund 16), bleibt die Zeile offen: Der Satz soll zu sehen sein.
+            // Wechselt der Tag, bleibt die Zeile offen: Der Satz soll zu sehen sein.
             erledigt: w.erledigt && !t.ausnahme && hinweis.is_none(),
             buchungen: w.ist.anzahl,
             schluessel: zeilen_schluessel(monat, p.id),

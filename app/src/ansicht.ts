@@ -110,7 +110,7 @@ export function useAnsicht<K extends AnsichtBefehl>(befehl: K): Geladen<Befehle[
 }
 
 /**
- * Review 3: Für Seiten, die mit Angaben oder eigenem Code laden (`useLaden`, `useGeladen`, Monatsabschluss):
+ * Für Seiten, die mit Angaben oder eigenem Code laden (`useLaden`, `useGeladen`, Monatsabschluss):
  * meldet dem Seitenbereich, ob die Seite noch auf Inhalt wartet oder das Laden gescheitert ist. Dann zeigt
  * der Seitenbereich „Lädt …“ bzw. den Fehler mit „Erneut laden“ – wie bei `useAnsicht`. Anders als dort
  * zählt ein Fehler auch, wenn noch ältere Daten zu sehen sind (z. B. ein anderer Monat scheiterte): Die Seite

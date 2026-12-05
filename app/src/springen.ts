@@ -24,7 +24,7 @@ export function idAusAdresse(): number | null {
   return Number.isInteger(zahl) ? zahl : null;
 }
 
-// Review 3: Sprung mit Filter (z. B. „Zuordnen →“: Geld › Buchungen, Monat und „ohne Kategorie“).
+// Sprung mit Filter (z. B. „Zuordnen →“: Geld › Buchungen, Monat und „ohne Kategorie“).
 // Die Zielseite liest den Filter beim Aufbau mit `sprungFilter` (mehrfach lesbar, z. B. im
 // Strict Mode) und gibt ihn mit `sprungFilterErledigt` frei, sobald sie steht.
 let filter: { reiter: string | null; werte: Record<string, string> } | null = null;

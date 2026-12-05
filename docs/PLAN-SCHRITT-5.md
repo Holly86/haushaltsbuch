@@ -16,12 +16,12 @@ Ziel: die letzten Funktionen aus den Anforderungen, bevor das Programm auf einem
 
 | Paket | Inhalt | Wer |
 |---|---|---|
-| AP0 | Schema-Plätze v24–v27, Modul `ordner`, Dokumentart „Foto eines Zählerstands“ mit Haken `energie::dokument_abgelegt`, Plätze in Einstellungen und `lib.rs` | Hauptagent |
+| AP0 | Schema-Plätze v24–v27, Modul `ordner`, Dokumentart „Foto eines Zählerstands“ mit Haken `energie::dokument_abgelegt`, Plätze in Einstellungen und `lib.rs` | Zusammenführung |
 | U1 | **Excel-Exporte** (`.xlsx`) im Import: Tabelle lesen (Text, Zahl, Datum als Seriennummer, gemeinsame Zeichenketten, mehrere Blätter → das mit Umsätzen), dann wie CSV | Unteragent (Fable) |
 | U2 | **Zählerstand per Foto**: im Eingang (Art „Foto eines Zählerstands“) und direkt beim Zähler („Foto ablesen“); Zähler erkennen (Zählernummer im Bild, sonst Rückfrage), Stand lesen, Plausibilität, Foto als Beleg der Ablesung | Unteragent (Opus) |
 | U3 | **Beobachteter Ordner**: Einstellung Ordner + Abstand, nur neue Dateien (seit Einschalten), je Datei einmal (Prüfsumme), über `eingang::aufnehmen_mit` (Quelle „ordner“), Stand im Eingang, Faden wie Paperless (nie unter der Haushaltssperre lesen) | Unteragent (Fable) |
 | U4 | **Kleinigkeiten**: `sicherung.automatisch`, `ki.zeitlimit_sekunden`, `psd2.erinnern_tage_vorher` an ihrem Ort änderbar; „Notwendige Budgets“ als Mehrfachauswahl mit Kategorienamen; „Wirkung messen“ beziffert wegfallende Raten bei Sondertilgung/Ablösen | Unteragent (Opus) |
-| AP6 | Zusammenführen, Prüfen, Push | Hauptagent |
+| AP6 | Zusammenführen, Prüfen, Push | Zusammenführung |
 
 ## Wem welche Datei gehört
 

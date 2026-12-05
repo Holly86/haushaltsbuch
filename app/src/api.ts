@@ -83,7 +83,7 @@ export function letzterFehlschlag(): FehlgeschlagenerAufruf | null {
  * Nur in der Vorschau (Browser): langsame oder fehlschlagende Aufrufe nachspielen, um Laden und
  * Fehler zu zeigen und zu testen. `?langsam=konten_ansicht:3000` verzögert, `?fehlschlag=konten_ansicht:2000`
  * lässt den Befehl 2 s lang ab seinem ersten Aufruf scheitern (danach klappt er wieder – wie „Erneut laden“
- * nach einer vorübergehenden Störung). Review 3: `?fehlschlag=buchungen_ansicht:5000:3000` scheitert erst
+ * nach einer vorübergehenden Störung). `?fehlschlag=buchungen_ansicht:5000:3000` scheitert erst
  * 3 s nach dem ersten Aufruf (z. B. beim Wechsel des Monats, wenn die Seite schon einmal geladen war).
  */
 const vorschauStoerung = (() => {

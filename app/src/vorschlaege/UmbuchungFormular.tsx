@@ -30,7 +30,7 @@ interface Eigenschaften {
   vorlage: Vorlage;
   start: UmbuchungEingabe;
   kopf: ReactNode;
-  /** Review 3: am Ende des Formulars, z. B. die zugehörigen Buchungen (zugeklappt). */
+  /** am Ende des Formulars, z. B. die zugehörigen Buchungen (zugeklappt). */
   fuss?: ReactNode;
   onSchliessen: () => void;
 }

@@ -583,10 +583,16 @@ fn vorlaeufig_ohne_kontoauszug() {
         "{}",
         h.text
     );
+    // Das exportierte Bild trägt Datenstand und denselben Satz (Bild ohne die Seite drumherum).
+    assert_eq!(e.bild.stand, "Datenstand 30.11.2026");
+    assert_eq!(e.bild.vorlaeufig.as_deref(), Some(h.text.as_str()));
     // Das Konto eines anderen Filters macht nichts vorläufig.
     let mut a = abfrage(Kennzahl::Ausgaben, Gruppe::Monat, "dieses_jahr");
     a.konto = Some(p.tom);
-    assert!(!auswertung::rechnen(&p.h, HEUTE, &a).unwrap().vorlaeufig);
+    let ohne = auswertung::rechnen(&p.h, HEUTE, &a).unwrap();
+    assert!(!ohne.vorlaeufig);
+    assert_eq!(ohne.bild.vorlaeufig, None);
+    assert_eq!(ohne.bild.stand, "Datenstand 30.11.2026");
 }
 
 #[test]
@@ -974,7 +980,7 @@ fn beispielhaushalt_gleiche_zahl_wie_start_und_buchungen() {
     let _ = abfrage::ZEITRAEUME;
 }
 
-// ── Review 3 (Paket r3-3) ──────────────────────────────────────────────────
+// ── Ränder: Anfangsdatum, Kalenderwochen, „vorläufig“, Sprünge, eine Wahrheit ──
 
 fn konto_ab(h: &Haushalt, name: &str, anfang: Tag) -> i64 {
     buchungen::konto_anlegen(
@@ -1000,7 +1006,7 @@ fn leerer_haushalt() -> (tempfile::TempDir, Haushalt) {
     (ordner, h)
 }
 
-/// Befund 11: Anfangsdatum am Monatsletzten (30.09.) – der September hat keine Buchungen und darf
+/// Anfangsdatum am Monatsletzten (30.09.) – der September hat keine Buchungen und darf
 /// nicht als 0,00 € erscheinen. Der Kontostand am 30.09. ist dagegen eine echte Zahl.
 #[test]
 fn anfangsdatum_am_monatsletzten_ohne_erfundene_null() {
@@ -1075,7 +1081,7 @@ fn anfangsdatum_am_monatsletzten_ohne_erfundene_null() {
     assert_eq!(wert(&e, "monat:2026-09").kennzahl.betrag.text, "−5,00 €");
 }
 
-/// Befund 17d: Kalenderwochen über den Jahreswechsel (2026 hat 53 Wochen).
+/// Kalenderwochen über den Jahreswechsel (2026 hat 53 Wochen).
 #[test]
 fn kalenderwochen_ueber_den_jahreswechsel() {
     let (_o, h) = leerer_haushalt();
@@ -1151,7 +1157,7 @@ fn kalenderwochen_ueber_den_jahreswechsel() {
     assert_eq!(summe, e.summe.unwrap().betrag.cent);
 }
 
-/// Befund 29: angeschnittene Wochen ehrlich beschriften.
+/// angeschnittene Wochen ehrlich beschriften.
 #[test]
 fn angeschnittene_wochen_ehrlich_beschriftet() {
     let p = haushalt();
@@ -1183,7 +1189,7 @@ fn angeschnittene_wochen_ehrlich_beschriftet() {
     assert_eq!(st.spalten.last().unwrap().text, "KW 48 (23.11. bis heute)");
 }
 
-/// Befund 12: eine Regel für „vorläufig“ – Kopfleiste, Konten und Auswertungen.
+/// eine Regel für „vorläufig“ – Kopfleiste, Konten und Auswertungen.
 #[test]
 fn vorlaeufig_eine_regel_fuer_konten_und_auswertungen() {
     let p = haushalt();
@@ -1266,7 +1272,7 @@ fn vorlaeufig_eine_regel_fuer_konten_und_auswertungen() {
     assert!(!wert(&e, "monat:2026-10").vorlaeufig);
 }
 
-/// Befund 14: „ohne Kategorie“ mit Sprung-Knopf in die Buchungen (Monat, Filter „ohne“).
+/// „ohne Kategorie“ mit Sprung-Knopf in die Buchungen (Monat, Filter „ohne“).
 #[test]
 fn ohne_kategorie_mit_sprung_in_die_buchungen() {
     let p = haushalt();
@@ -1321,7 +1327,7 @@ fn ohne_kategorie_mit_sprung_in_die_buchungen() {
     assert_eq!(s.monat, "2026-11");
 }
 
-/// Befund 28: „+ Kategorie“ nach Richtung der Kennzahl.
+/// „+ Kategorie“ nach Richtung der Kennzahl.
 #[test]
 fn kategorie_auswahl_nach_richtung() {
     let p = haushalt();
@@ -1364,7 +1370,7 @@ fn kategorie_auswahl_nach_richtung() {
     );
 }
 
-/// Befund 2: „Was bleibt im Monat“ – eine Wahrheit. Der Überschuss (Einnahmen − Ausgaben aller
+/// „Was bleibt im Monat“ – eine Wahrheit. Der Überschuss (Einnahmen − Ausgaben aller
 /// Buchungen ohne Umbuchungen) hat in Monatsblatt, Auswertungen („Überschuss je Monat“) und Start
 /// denselben Namen und Wert. „Übrig laut Plan“ heißt anders; der Unterschied zum Ist der Planposten
 /// steht als „Nicht im Plan“ da.
@@ -1464,7 +1470,7 @@ fn ueberschuss_eine_wahrheit_monatsblatt_auswertung_start() {
         .map(|z| z.betrag.cent)
         .sum();
     assert_eq!(s, blatt.plan_kennzahl.betrag.cent);
-    // Im Beispiel: gut 1.700 € ungeplant (Elektro Brandt, Spielwaren, Drogerie, Restaurant …).
+    // Im Beispiel: gut 1.700 € ungeplant (Elektro Beispiel, Spielwaren, Drogerie, Restaurant …).
     assert!(
         blatt.ungeplant.betrag.cent < -150_000,
         "{}",

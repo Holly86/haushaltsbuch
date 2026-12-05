@@ -45,7 +45,7 @@ pub fn betrag_fehlt() -> BetragAnzeige {
     }
 }
 
-/// Text eines Falls im Rechenweg: „24.11.2026 · Elektro Brandt GmbH · Arbeitskosten von 480,00 €“.
+/// Text eines Falls im Rechenweg: „24.11.2026 · Elektro Beispiel GmbH · Arbeitskosten von 480,00 €“.
 pub fn posten_text(f: &Fall) -> String {
     let mut teile = Vec::new();
     if let Some(d) = f.datum {
@@ -141,7 +141,7 @@ pub struct Einzelposten {
     pub datum: Option<String>,
     /// „24.11.2026“ oder „Datum fehlt“.
     pub datum_anzeige: String,
-    /// „Elektro Brandt GmbH · Austausch Sicherungskasten“
+    /// „Elektro Beispiel GmbH · Austausch Sicherungskasten“
     pub text: String,
     /// Zählender Betrag in Cent; `None` = fehlt (nicht mitgezählt).
     pub betrag_cent: Option<i64>,

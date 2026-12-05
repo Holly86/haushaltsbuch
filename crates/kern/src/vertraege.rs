@@ -12,7 +12,7 @@ pub mod ansicht;
 pub mod briefe;
 pub mod forderungen;
 pub mod fristen;
-pub mod gruppe; // Review 3: eine Gruppenliste für Vorschläge und Vertragsliste
+pub mod gruppe; // eine Gruppenliste für Vorschläge und Vertragsliste
 pub mod markt;
 pub mod massnahmen;
 pub mod tilgung;

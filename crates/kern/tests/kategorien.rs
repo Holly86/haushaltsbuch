@@ -902,11 +902,17 @@ fn liste_filter_seitenweise_und_klick_auf_kategoriesumme() {
         },
     )
     .unwrap();
+    // Eine aufgeteilte Buchung erscheint mit „aufgeteilt“ – sie hat einen Teil in Lebensmittel.
+    assert!(
+        gefiltert.zeilen.iter().all(
+            |z| z.kategorie.text.starts_with("Lebensmittel") || z.kategorie.art == "aufgeteilt"
+        )
+    );
     assert!(
         gefiltert
             .zeilen
             .iter()
-            .all(|z| z.kategorie.text.starts_with("Lebensmittel"))
+            .any(|z| z.kategorie.art == "aufgeteilt")
     );
     assert_eq!(gefiltert.ausgaben.betrag, lm.kennzahl.betrag);
     let lm2 = gefiltert
@@ -988,7 +994,7 @@ fn beispielhaushalt_zugeordnet_kontostaende_unveraendert() {
             .clone()
     };
     assert_eq!(
-        zeile("Elektro Brandt GmbH", "24.11.").kategorie.text,
+        zeile("Elektro Beispiel GmbH", "24.11.").kategorie.text,
         "Wohnen › Reparatur"
     );
     assert_eq!(
@@ -1149,7 +1155,7 @@ fn zuruecknehmen_ohne_kategorie_meldet_wieder_ohne_kategorie() {
     assert!(offen.iter().any(|x| x.titel == "1 Buchung ohne Kategorie"));
 }
 
-/// Review 3 (Befund 4): Im Beispielhaushalt sind Zuordnungen der KI und des Händlerwissens zu sehen
+/// Im Beispielhaushalt sind Zuordnungen der KI und des Händlerwissens zu sehen
 /// und zu filtern. Die Herkunft ändert keine Zahl: Der November bleibt bei 5.081,04 € Ausgaben.
 /// „Stimmt so“ macht daraus eine Zuordnung von Hand; Regeln lassen sich so nicht „bestätigen“.
 #[test]

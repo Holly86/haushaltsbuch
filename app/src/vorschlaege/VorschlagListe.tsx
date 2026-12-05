@@ -247,7 +247,7 @@ function Zeile({ eintrag: e, gewaehlt, gesperrt, onWahl, onAntwort }: ZeileEigen
         <button type="button" className="knopf knopf--klein" disabled={gesperrt} onClick={() => onAntwort(e.hauptweg.kennung)}>
           {e.hauptweg.text}
         </button>
-        {/* Review 3: Bei nur einer weiteren Antwort kein Menü, sondern ein kleiner umrandeter Knopf. */}
+        {/* Bei nur einer weiteren Antwort kein Menü, sondern ein kleiner umrandeter Knopf. */}
         {neben ? (
           <button
             type="button"

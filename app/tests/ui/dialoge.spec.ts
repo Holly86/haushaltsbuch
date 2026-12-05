@@ -167,7 +167,7 @@ test('Konto ändern: Speichern schließt mit Meldung, Abschnitte sind zu bediene
 
 test('Buchung: Kategorie ändern → Dialog zu, Meldung', async ({ page }) => {
   await oeffneSeite(page, 'geld&reiter=buchungen');
-  const zeile = page.locator('[data-buchung-zeile]').filter({ hasText: 'Elektro Brandt GmbH' }).first();
+  const zeile = page.locator('[data-buchung-zeile]').filter({ hasText: 'Elektro Beispiel GmbH' }).first();
   await zeile.click();
   const dialog = page.locator('[data-seitenpanel]');
   await dialog.getByRole('button', { name: 'Kategorie ändern' }).click();
@@ -216,7 +216,7 @@ test('Geld › Konten: „+ Konto hinzufügen“ öffnet gleich das Konto-Formul
   await page.getByRole('button', { name: '+ Konto hinzufügen' }).click();
   const dialog = page.locator('[data-neu-dialog]');
   await expect(dialog.getByRole('textbox', { name: 'Name' })).toBeVisible();
-  // Review 3 (Befund 25): „Abbrechen“ wie überall, kein „Zurück“; es schließt den Dialog.
+  // „Abbrechen“ wie überall, kein „Zurück“; es schließt den Dialog.
   await expect(dialog.getByRole('button', { name: 'Zurück' })).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Abbrechen' }).click();
   await expect(dialog).toHaveCount(0);

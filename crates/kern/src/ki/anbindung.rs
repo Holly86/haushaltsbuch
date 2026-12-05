@@ -61,7 +61,7 @@ pub(crate) fn fragen(anfrage: &Anfrage) -> Result<Rohantwort, String> {
     }
 }
 
-/// Wie [`fragen`], aber „Abbrechen“ wirkt schon während des Wartens (Schritt 7 · Review 3): Die
+/// Wie [`fragen`], aber „Abbrechen“ wirkt schon während des Wartens: Die
 /// Anfrage läuft in einem eigenen Faden; alle 200 ms wird `abgebrochen` gefragt. `None` = der
 /// Mensch hat abgebrochen, bevor die Antwort kam (die Antwort wird dann verworfen).
 /// Mit einer Attrappe (Tests) wird wie bisher im selben Faden gefragt.

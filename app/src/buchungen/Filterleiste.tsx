@@ -54,7 +54,7 @@ interface Eigenschaften {
   onFilter: (teil: Partial<BuchungsAnfrage>) => void;
 }
 
-/** Weitere Filter hinter „Filter ▾“: Konto, Kategorie, Herkunft (Review 3), Schlagwort und Plan (Schritt 8 · S), Text. */
+/** Weitere Filter hinter „Filter ▾“: Konto, Kategorie, Herkunft, Schlagwort und Plan (Schritt 8 · S), Text. */
 export function Filterleiste({ ansicht, anfrage, text, onText, onFilter }: Eigenschaften) {
   return (
     <div className="bu-filter" role="search" aria-label="Buchungen filtern" id="bu-filter">

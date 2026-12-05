@@ -21,7 +21,7 @@ interface Eigenschaften {
 }
 
 /**
- * Review 3: Fokus nach dem Schließen zurückgeben – an `ausloeser`, wenn es noch da ist, sonst an den
+ * Fokus nach dem Schließen zurückgeben – an `ausloeser`, wenn es noch da ist, sonst an den
  * Seitentitel. Hat inzwischen schon jemand bewusst ein anderes Element fokussiert (z. B. die Zeile der
  * Liste), bleibt es dabei.
  */

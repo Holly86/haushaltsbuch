@@ -28,7 +28,7 @@ pub async fn eingang_ansicht(programm: State<'_, Programm>) -> Antwort<EingangAn
 
 /// Dateien, die ins Fenster gezogen wurden.
 ///
-/// Schritt 7 · Review 3: Fragt das Ablegen die KI (Dokumentart, Beleg, Zählerfoto …), wird ohne
+/// Schritt 7: Fragt das Ablegen die KI (Dokumentart, Beleg, Zählerfoto …), wird ohne
 /// Sperre gewartet (`arbeit::mit_ki`).
 #[tauri::command]
 pub async fn eingang_pfade_aufnehmen(app: AppHandle, pfade: Vec<String>) -> Antwort<Vec<Meldung>> {

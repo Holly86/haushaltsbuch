@@ -218,7 +218,7 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
                     {(d.von_der_ki || d.herkunft_marke) && ' · Stimmt nicht? „Ändern“ – auf Wunsch künftig immer so.'}
                   </span>
                 </span>
-                {/* Review 3: „Stimmt so“ bestätigt eine Zuordnung der KI oder des Händlerwissens. */}
+                {/* „Stimmt so“ bestätigt eine Zuordnung der KI oder des Händlerwissens. */}
                 {(d.bestaetigen_text ?? (d.vorschlag ? 'Übernehmen' : null)) && (
                   <button
                     type="button"

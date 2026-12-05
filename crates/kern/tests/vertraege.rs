@@ -1679,7 +1679,7 @@ fn beispielhaushalt_zeigt_vertraege_waechter_und_fristen() {
     assert_eq!(aufgaben::offene(&h).unwrap().len(), vorher);
 }
 
-// ── Review 3 · Befund 10/23: eine Gruppenliste, Rhythmus-Texte aus einer Quelle ─────────────
+// ── eine Gruppenliste, Rhythmus-Texte aus einer Quelle ─────────────
 
 #[test]
 fn review3_gruppe_wird_mitgespeichert_und_folgt_sonst_der_art() {

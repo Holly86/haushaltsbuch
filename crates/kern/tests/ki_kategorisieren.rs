@@ -605,7 +605,7 @@ fn keine_antwort_wird_rueckfrage_statt_schweigen_und_verwerfen_geht() {
     assert_eq!(ki::rueckfragen::anzahl(&h).unwrap(), 0);
 }
 
-/// Review 3, Befund 8: Der Ergebnissatz geht auf – jede angesehene Buchung steht in genau einem Teil
+/// Der Ergebnissatz geht auf – jede angesehene Buchung steht in genau einem Teil
 /// (automatisch, Vorschlag, Rückfrage, ohne Antwort, unverändert).
 #[test]
 fn ergebnissatz_geht_auf_teile_ergeben_angesehen() {

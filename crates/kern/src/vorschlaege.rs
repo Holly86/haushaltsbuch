@@ -788,13 +788,13 @@ pub struct Vorlage {
     /// Die KI ist bereit, hat diesen Vorschlag aber noch nicht eingeordnet: „Mit KI ergänzen“
     /// startet die Einordnung im Hintergrund (der Dialog wartet nicht).
     pub ki_moeglich: bool,
-    /// Review 3: Überschrift der zugehörigen Buchungen (zugeklappt am Ende jedes Dialogs), z. B.
+    /// Überschrift der zugehörigen Buchungen (zugeklappt am Ende jedes Dialogs), z. B.
     /// „Zugehörige Buchungen: 4 (2 Umbuchungen, je zwei Seiten)“.
     pub buchungen_titel: String,
-    /// Review 3: Bei einer Betragsänderung die Zeile direkt unter dem Betrag, z. B. „Bis
+    /// Bei einer Betragsänderung die Zeile direkt unter dem Betrag, z. B. „Bis
     /// 30.09.2026: 1.120,00 € (wird mitgespeichert) – dieser Betrag ab 01.10.2026.“
     pub betrag_vorher: Option<String>,
-    /// Review 3: Auswahl „Wie oft“ (nur beim Umbuchungs-Formular gefüllt; Vertrag: aus der Ansicht).
+    /// Auswahl „Wie oft“ (nur beim Umbuchungs-Formular gefüllt; Vertrag: aus der Ansicht).
     pub rhythmen: Vec<plan::RhythmusWahl>,
 }
 
@@ -848,7 +848,7 @@ pub struct Ergaenzung {
 }
 
 /// Offene Vorschläge „regelmäßige Umbuchung“: (Aufgabe, Umsätze der Reihe). Für „Planen →“ in der
-/// Übersicht der Umbuchungen (Review 3, Befund 13).
+/// Übersicht der Umbuchungen.
 pub(crate) fn umbuchung_aufgaben(h: &Haushalt) -> Ergebnis<Vec<(i64, Vec<i64>)>> {
     let offen: HashMap<String, i64> = aufgaben::offene(h)?
         .into_iter()
@@ -907,7 +907,7 @@ fn buchungen_zum_fund(h: &Haushalt, f: &Fund) -> Ergebnis<Vec<VorschlagBuchung>>
     Ok(liste)
 }
 
-/// Review 3: Überschrift der zugehörigen Buchungen. Bei Umbuchungen zwischen eigenen Konten hat
+/// Überschrift der zugehörigen Buchungen. Bei Umbuchungen zwischen eigenen Konten hat
 /// jede Umbuchung zwei Seiten – das sagt die Überschrift, damit die Zahlen zusammenpassen.
 fn buchungen_titel(f: &Fund, anzahl: usize) -> String {
     if f.art == FundArt::Umbuchung && f.umbuchungen > 0 && anzahl == 2 * f.umbuchungen {
@@ -925,7 +925,7 @@ fn buchungen_titel(f: &Fund, anzahl: usize) -> String {
     }
 }
 
-/// Review 3: Der frühere Betrag bei einer Betragsänderung, als Zeile unter dem Feld „Betrag“
+/// Der frühere Betrag bei einer Betragsänderung, als Zeile unter dem Feld „Betrag“
 /// (gespeichert wird er in [`ratenverlauf_uebernehmen`], außer bei Kredit und Ratenkauf).
 pub fn betrag_vorher_text(f: &Fund) -> Option<String> {
     let (vorher, ab) = f.aenderung?;
@@ -938,7 +938,7 @@ pub fn betrag_vorher_text(f: &Fund) -> Option<String> {
 }
 
 /// Vorausgefülltes Vertragsformular mit der Gruppe der Einordnung (Regel oder KI), damit der
-/// angelegte Vertrag in derselben Gruppe steht wie sein Vorschlag (Review 3).
+/// angelegte Vertrag in derselben Gruppe steht wie sein Vorschlag.
 fn vertrag_eingabe_eingeordnet(f: &Fund, g: Option<&liste::Gespeichert>) -> VertragEingabe {
     let e = liste::ergaenzung(f, g);
     let mut eingabe = vertrag_eingabe(f, &e);
