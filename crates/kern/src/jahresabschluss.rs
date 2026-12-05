@@ -67,6 +67,9 @@ pub struct Sprung {
     pub id: Option<i64>,
     pub person_id: Option<i64>,
     pub jahr: Option<i32>,
+    /// Abschnitt der Zielseite, der offen sein und ins Bild rücken soll (z. B. „ruecklage“) –
+    /// dort, wo man den Punkt erledigt (Review 4).
+    pub abschnitt: Option<String>,
 }
 
 fn sprung(text: &str, seite: &str, reiter: Option<&str>, id: Option<i64>) -> Sprung {
@@ -77,6 +80,7 @@ fn sprung(text: &str, seite: &str, reiter: Option<&str>, id: Option<i64>) -> Spr
         id,
         person_id: None,
         jahr: None,
+        abschnitt: None,
     }
 }
 
@@ -918,6 +922,7 @@ fn betriebe(h: &Haushalt, jahr: i32, heute: Tag, paket: &uebergabe::Paket) -> Er
         );
         p.sprung = Some(Sprung {
             text: "Zum Journal".into(),
+            abschnitt: Some("journal".into()),
             ..zum_betrieb.clone()
         });
         if wozu.is_empty() {
@@ -960,6 +965,7 @@ fn betriebe(h: &Haushalt, jahr: i32, heute: Tag, paket: &uebergabe::Paket) -> Er
         );
         p.sprung = Some(Sprung {
             text: "Zu den Anlagen".into(),
+            abschnitt: Some("anlagen".into()),
             ..zum_betrieb.clone()
         });
         let ohne_beleg: Vec<&str> = im_jahr
@@ -1000,6 +1006,7 @@ fn betriebe(h: &Haushalt, jahr: i32, heute: Tag, paket: &uebergabe::Paket) -> Er
         );
         p.sprung = Some(Sprung {
             text: "Zur Steuerrücklage".into(),
+            abschnitt: Some("ruecklage".into()),
             ..zum_betrieb
         });
         if stand.offen.betrag.cent == 0 {

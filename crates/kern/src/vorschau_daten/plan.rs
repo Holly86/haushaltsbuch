@@ -96,7 +96,53 @@ pub(super) fn eintraege(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>
         "szenario_planki".into(),
         json!({ "szenario_fragen": fragen_mit_ki(heute)? }),
     );
+    // Review 4: `&szenario=spaet` – ein Engpass nach den 90 Tagen, damit Prognose „Später“ und die
+    // Engpass-Karte in Vorschau und Bildvergleich zu sehen sind.
+    alle.insert("szenario_spaet".into(), spaeter_engpass(heute)?);
     Ok(alle)
+}
+
+/// Kopie des Beispielhaushalts mit einer erfundenen, großen Ausgabe im April 2027 auf dem Gemeinschaftskonto:
+/// In den 90 Tagen bleibt alles wie im Beispiel, danach entsteht dort ein Engpass.
+fn spaeter_engpass(heute: Tag) -> Ergebnis<Value> {
+    let ordner = std::env::temp_dir().join(format!(
+        "hhb-vorschau-spaet-{}-{}",
+        std::process::id(),
+        time::OffsetDateTime::now_utc().unix_timestamp_nanos()
+    ));
+    std::fs::create_dir_all(&ordner)?;
+    let ergebnis = (|| {
+        let h = crate::beispiel::anlegen(&ordner.join("spaet.hhb"))?;
+        let gem: i64 = h.conn.query_row(
+            "SELECT id FROM konto WHERE name = 'Gemeinschaftskonto'",
+            [],
+            |r| r.get(0),
+        )?;
+        let tag = time::macros::date!(2027 - 04 - 17); // ein Samstag
+        crate::plan::posten_anlegen(
+            &h,
+            &crate::plan::NeuerPlanposten {
+                rhythmus: crate::plan::Rhythmus::Einmalig,
+                ..crate::plan::NeuerPlanposten::monatlich(
+                    "Autoreparatur",
+                    gem,
+                    crate::plan::Richtung::Ausgabe,
+                    crate::Cent::new(100_000),
+                    tag.day(),
+                    tag,
+                )
+            },
+        )?;
+        let ansicht = prognose::ansicht::liquiditaet(&h, heute)?;
+        if ansicht.spaeter.is_empty() {
+            return Err(crate::Fehler::Ungueltig(
+                "Vorschau „spaet“: Es entsteht kein späterer Engpass.".into(),
+            ));
+        }
+        Ok(json!({ "vorschau_ansicht": ansicht }))
+    })();
+    let _ = std::fs::remove_dir_all(&ordner);
+    ergebnis
 }
 
 /// Antwortet wie ein lokales Modell auf die Beispielfragen: Denk-Text, ein Satz, dann JSON im Codeblock.

@@ -1185,9 +1185,17 @@ pub struct Engpass {
     pub am: Tag,
     /// Stand an diesem Tag.
     pub stand: Cent,
-    /// Tiefster Stand, bis das Konto wieder über der Grenze ist (längstens bis zum Ende der Vorschau).
+    /// Tiefster Stand ab Beginn bis zum Ende des Suchfensters (90 Tage bzw. 12 Monate) – auch wenn das
+    /// Konto zwischendurch wieder über der Grenze war. Daran wird der Vorschlag bemessen: Eine
+    /// Umbuchung hebt den ganzen weiteren Verlauf.
     pub tiefster: Cent,
     pub tiefster_am: Tag,
+    /// Untergrenze je Konto, die der Vorschlag am tiefsten Tag einhält.
+    pub untergrenze: Cent,
+    /// Mindestreserve aller Haushaltskonten und – falls sie im Suchfenster unterschritten wird – der
+    /// knappste Tag. Eine Umbuchung zwischen eigenen Konten ändert die Summe nicht; das wird gesagt.
+    pub reserve: Cent,
+    pub reserve_knapp: Option<Tag>,
     /// Das Konto ist schon heute (vor allen erwarteten Zahlungen) unter der Grenze.
     pub schon_heute: bool,
     /// Die größten Abgänge bis zum Engpass: (Name, Betrag, Tag).
@@ -1278,6 +1286,107 @@ impl Engpass {
             ),
             None => "Kein anderes Konto hat genug freies Geld für eine Umbuchung.".into(),
         }
+    }
+
+    /// „Am tiefsten am 25.12.: −186,79 €“ – nur, wenn das ein anderer Tag ist als der Beginn.
+    pub fn tiefster_text(&self) -> Option<String> {
+        (self.tiefster_am != self.am && !self.schon_heute).then(|| {
+            format!(
+                "Am tiefsten am {}: {}",
+                datum::anzeigen_kurz(self.tiefster_am),
+                self.tiefster.anzeigen()
+            )
+        })
+    }
+
+    /// Der Betrag des Vorschlags als Kennzahl: woran er bemessen ist (tiefster Stand, Untergrenze,
+    /// Aufrundung), was danach am tiefsten Tag übrig bleibt und wie es um die Mindestreserve steht.
+    pub fn vorschlag_kennzahl(&self, p: &Prognose) -> Option<Kennzahl> {
+        let v = self.vorschlag.as_ref()?;
+        let tag = datum::anzeigen(self.tiefster_am);
+        let mut rechenweg = Vec::new();
+        if self.tiefster.ist_negativ() {
+            rechenweg.push(RechenZeile {
+                text: format!(
+                    "Tiefster Stand am {tag} ({}) auf 0,00 € bringen",
+                    self.tiefster.anzeigen()
+                ),
+                betrag: (-self.tiefster).into(),
+            });
+            if self.untergrenze != Cent::NULL {
+                rechenweg.push(RechenZeile {
+                    text: "Untergrenze je Konto".into(),
+                    betrag: self.untergrenze.into(),
+                });
+            }
+        } else {
+            rechenweg.push(RechenZeile {
+                text: format!(
+                    "Untergrenze je Konto ({}) minus tiefster Stand am {tag} ({})",
+                    self.untergrenze.anzeigen(),
+                    self.tiefster.anzeigen()
+                ),
+                betrag: (self.untergrenze - self.tiefster).into(),
+            });
+        }
+        let fehlt = self.untergrenze - self.tiefster;
+        if v.betrag != fehlt {
+            rechenweg.push(RechenZeile {
+                text: format!(
+                    "aufgerundet auf volle {}",
+                    Cent::new(VORSCHLAG_SCHRITT_CENT)
+                        .anzeigen()
+                        .replace(",00", "")
+                ),
+                betrag: (v.betrag - fehlt).into(),
+            });
+        }
+        let danach = self.tiefster + v.betrag;
+        let reserve = match self.reserve_knapp {
+            None if self.reserve == Cent::NULL => {
+                "Die Haushaltskonten zusammen bleiben im Plus.".to_string()
+            }
+            None => format!(
+                "Die Haushaltskonten zusammen bleiben über der Mindestreserve ({}).",
+                self.reserve.anzeigen()
+            ),
+            Some(_) => self.reserve_warnung().unwrap_or_default(),
+        };
+        Some(Kennzahl {
+            schluessel: p.kennzahl_name(format!(
+                "engpass:{}:{}:vorschlag",
+                self.konto_id,
+                datum::iso(self.am)
+            )),
+            titel: format!("Vorschlag: Umbuchung auf „{}“", self.konto),
+            betrag: v.betrag.into(),
+            rechenweg,
+            untertitel: Some(format!(
+                "Danach am {} noch {} auf „{}“. {reserve}",
+                datum::anzeigen_kurz(self.tiefster_am),
+                danach.anzeigen(),
+                self.konto
+            )),
+        })
+    }
+
+    /// „von „Tagesgeld“ auf „Girokonto Tom“ umbuchen“ – der Vorschlag ohne Betrag (der steht als Kennzahl davor).
+    pub fn vorschlag_rest(&self) -> String {
+        match &self.vorschlag {
+            Some(v) => format!("von „{}“ auf „{}“ umbuchen", v.quelle, self.konto),
+            None => self.vorschlag_text(),
+        }
+    }
+
+    /// Sichtbare Warnung, wenn alle Haushaltskonten zusammen unter die Mindestreserve fallen.
+    pub fn reserve_warnung(&self) -> Option<String> {
+        self.reserve_knapp.map(|tag| {
+            format!(
+                "Achtung: Alle Haushaltskonten zusammen haben am {} weniger frei als die Mindestreserve ({}). Eine Umbuchung verschiebt nur Geld zwischen Ihren Konten und löst das nicht.",
+                datum::anzeigen_kurz(tag),
+                self.reserve.anzeigen()
+            )
+        })
     }
 
     /// „spätestens Dienstag, 01.12.2026“ – mit Hinweis auf den Bankarbeitstag.
@@ -1381,11 +1490,10 @@ fn engpaesse_im(p: &Prognose, von: usize, bis: usize) -> Vec<Engpass> {
         }) else {
             continue;
         };
+        // Bemessen wird am tiefsten Stand bis zum Ende des Fensters, nicht nur bis das Konto wieder
+        // über der Grenze ist: Fällt es danach noch tiefer, reicht sonst eine Umbuchung nicht.
         let mut tiefste = erste;
         for stelle in erste..=letzte {
-            if k.sicher[stelle] >= p.untergrenze {
-                break;
-            }
             if k.sicher[stelle] < k.sicher[tiefste] {
                 tiefste = stelle;
             }
@@ -1442,6 +1550,8 @@ fn engpaesse_im(p: &Prognose, von: usize, bis: usize) -> Vec<Engpass> {
         ursachen.sort_by_key(|u| u.1);
         ursachen.truncate(3);
         ursachen.sort_by_key(|u| u.2);
+        // Die Summe aller Haushaltskonten im selben Fenster gegen die Mindestreserve (wie „frei“).
+        let (frei_summe, knapp_summe) = p.spielraum(None, von, letzte);
         liste.push(Engpass {
             konto_id: k.konto_id,
             konto: k.name.clone(),
@@ -1449,6 +1559,9 @@ fn engpaesse_im(p: &Prognose, von: usize, bis: usize) -> Vec<Engpass> {
             stand: k.sicher[erste],
             tiefster: k.sicher[tiefste],
             tiefster_am: p.tag(tiefste),
+            untergrenze: p.untergrenze,
+            reserve: p.reserve,
+            reserve_knapp: frei_summe.ist_negativ().then(|| p.tag(knapp_summe)),
             schon_heute: von == 0 && Cent::new(k.start.betrag.cent) < p.untergrenze,
             ursachen,
             vorschlag,

@@ -105,9 +105,10 @@ pub struct SimulierteZahlung {
 pub struct SzenarioErgebnis {
     /// Je Änderung ein Satz, in der Reihenfolge der Eingabe.
     pub aenderungen: Vec<String>,
-    /// Die Wirkung in Sätzen.
+    /// Die Wirkung in Sätzen: zuerst „Frei bis zum nächsten Eingang“, dann je Bereich genau ein Satz.
     pub saetze: Vec<String>,
-    /// „Engpass entsteht“, „Engpass gelöst“, „Reserve unterschritten“, „tragbar“, „keine Änderung“
+    /// „Engpass entsteht“, „Engpass entsteht später“, „Reserve unterschritten“, „Engpass gelöst“,
+    /// „Geld wird zurückgelegt“, „keine Änderung in 12 Monaten“, „wirkt erst nach 90 Tagen“, „tragbar“
     pub bewertung: String,
     /// „engpass“, „achtung“, „gut“, „neutral“
     pub zustand: String,
@@ -416,6 +417,8 @@ pub fn vergleichen(
     let mut saetze = Vec::new();
     let mut neuer_engpass = false;
     let mut geloest = false;
+    let mut gebunden_neu = false;
+    let mut sonst_geaendert = false;
     let bereiche = std::iter::once(None).chain(vorher.konten.iter().map(|k| Some(k.konto_id)));
     for konto in bereiche {
         let name = match konto.and_then(|id| vorher.konto(id)) {
@@ -453,9 +456,72 @@ pub fn vergleichen(
             || frei_v.kennzahl.betrag != frei_n.kennzahl.betrag
             || e_v.map(|e| (e.am, e.tiefster)) != e_n.map(|e| (e.am, e.tiefster))
             || sp_v.map(|e| (e.am, e.tiefster)) != sp_n.map(|e| (e.am, e.tiefster));
-        if let (None, Some(e)) = (sp_v, sp_n) {
-            spaeter_neu = true;
-            saetze.push(format!("Später entsteht ein Engpass: {}.", e.titel()));
+        // Zusätzlich zurückgelegtes Geld (Sparrate des Szenarios) am Ende der 12 Monate.
+        let gebunden_mehr = nachher.gebunden(konto, bis_12) - vorher.gebunden(konto, bis_12);
+        sonst_geaendert |= geaendert;
+        let geaendert = geaendert || gebunden_mehr != Cent::NULL;
+        if gebunden_mehr > Cent::NULL {
+            gebunden_neu = true;
+        }
+        // Je Konto ein Satz (Review 4): Beginn eines Engpasses, tiefster Stand, ein späterer Engpass
+        // und der Stand in 12 Monaten – in dieser zeitlichen Reihenfolge.
+        let mut teile: Vec<String> = Vec::new();
+        let tief_teil = |teile: &mut Vec<String>| {
+            teile.push(format!(
+                "tiefster Stand {} am {} statt {} am {}",
+                tief_n.betrag.anzeigen(),
+                datum::anzeigen_kurz(tief_n.am),
+                tief_v.betrag.anzeigen(),
+                datum::anzeigen_kurz(tief_v.am)
+            ));
+        };
+        let beginn = |e: &Engpass| {
+            if e.schon_heute {
+                format!("schon heute unter der Grenze ({})", e.stand.anzeigen())
+            } else if konto.is_some() && tief_n.am == e.am {
+                format!("Engpass ab {}", datum::anzeigen_kurz(e.am))
+            } else {
+                format!(
+                    "Engpass ab {} ({})",
+                    datum::anzeigen_kurz(e.am),
+                    e.stand.anzeigen()
+                )
+            }
+        };
+        match (e_v, e_n) {
+            (None, Some(e)) => {
+                neuer_engpass = true;
+                teile.push(beginn(e));
+            }
+            (Some(v), Some(n)) if n.tiefster < v.tiefster => {
+                neuer_engpass = true;
+                teile.push(format!("{}, tiefer als bisher", beginn(n)));
+            }
+            (Some(_), None) => {
+                geloest = true;
+                teile.push("der Engpass entfällt".into());
+            }
+            _ => {}
+        }
+        if konto.is_some() && tief_anders {
+            tief_teil(&mut teile);
+        }
+        match (sp_v, sp_n) {
+            (None, Some(e)) => {
+                spaeter_neu = true;
+                teile.push(format!(
+                    "{} ab {} ({})",
+                    if e_n.is_some() {
+                        "danach erneut Engpass"
+                    } else {
+                        "später Engpass"
+                    },
+                    datum::anzeigen_kurz(e.am),
+                    e.stand.anzeigen()
+                ));
+            }
+            (Some(_), None) => teile.push("der spätere Engpass entfällt".into()),
+            _ => {}
         }
         // Der Stand in 12 Monaten (oder so weit die Vorschau reicht), wenn er sich ändert.
         if let Some(p) = stand_vergleich
@@ -463,48 +529,38 @@ pub fn vergleichen(
             .filter(|p| p.vorher.betrag != p.nachher.betrag)
             && (konto.is_none() || tief_anders || stand_anders)
         {
-            saetze.push(format!(
-                "{name} in {} Monaten: {} statt {}.",
+            teile.push(format!(
+                "in {} Monaten {} statt {}",
                 p.monate, p.nachher.betrag.text, p.vorher.betrag.text
             ));
         }
-        if konto.is_some() && tief_anders {
-            saetze.push(if tief_n.betrag < tief_v.betrag {
+        if gebunden_mehr > Cent::NULL {
+            // Frei = Stand − zweckgebunden. Kommt das Geld per Umbuchung herein, bleibt frei gleich.
+            let stand = |p: &Prognose| {
+                p.verlauf(konto, prognose::Linie::Sicher)
+                    .get(bis_12)
+                    .copied()
+                    .unwrap_or_default()
+                    - p.gebunden(konto, bis_12)
+            };
+            let frei_weniger = stand(vorher) - stand(nachher);
+            teile.push(if frei_weniger > Cent::NULL {
                 format!(
-                    "{name} fällt am {} auf {} statt {} (am {}).",
-                    datum::anzeigen_kurz(tief_n.am),
-                    tief_n.betrag.anzeigen(),
-                    tief_v.betrag.anzeigen(),
-                    datum::anzeigen_kurz(tief_v.am)
+                    "bis {} {} zusätzlich zurückgelegt – „frei“ sinkt um {}",
+                    datum::anzeigen(vorher.tag(bis_12)),
+                    gebunden_mehr.anzeigen(),
+                    frei_weniger.anzeigen()
                 )
             } else {
                 format!(
-                    "{name}: Der engste Tag ist der {} mit {} statt {} (am {}).",
-                    datum::anzeigen_kurz(tief_n.am),
-                    tief_n.betrag.anzeigen(),
-                    tief_v.betrag.anzeigen(),
-                    datum::anzeigen_kurz(tief_v.am)
+                    "bis {} {} zusätzlich zurückgelegt (zweckgebunden)",
+                    datum::anzeigen(vorher.tag(bis_12)),
+                    gebunden_mehr.anzeigen()
                 )
             });
         }
-        match (e_v, e_n) {
-            (None, Some(e)) => {
-                neuer_engpass = true;
-                saetze.push(format!("Engpass entsteht: {}.", e.titel()));
-            }
-            (Some(v), Some(n)) if n.tiefster < v.tiefster => {
-                neuer_engpass = true;
-                saetze.push(format!(
-                    "Der Engpass auf {name} wird tiefer: {} statt {}.",
-                    n.tiefster.anzeigen(),
-                    v.tiefster.anzeigen()
-                ));
-            }
-            (Some(_), None) => {
-                geloest = true;
-                saetze.push(format!("Der Engpass auf {name} entfällt."));
-            }
-            _ => {}
+        if !teile.is_empty() {
+            saetze.push(format!("{name}: {}.", teile.join(", ")));
         }
         wirkung.push(KontoWirkung {
             konto_id: konto,
@@ -560,6 +616,9 @@ pub fn vergleichen(
         ("Reserve unterschritten", "achtung")
     } else if geloest {
         ("Engpass gelöst", "gut")
+    } else if gebunden_neu && !sonst_geaendert {
+        // Nur zurückgelegt: Der Stand bleibt, aber das Geld ist gebunden (Review 4).
+        ("Geld wird zurückgelegt", "gut")
     } else if !etwas_geaendert {
         ("keine Änderung in 12 Monaten", "neutral")
     } else if nur_spaeter {

@@ -234,7 +234,9 @@ fn abnahme_12_jahreszahlung_und_sondertilgung_gemeinsam_niedrigster_saldo_mit_da
         e.wirkung
             .saetze
             .iter()
-            .any(|s| s.contains("Engpass entsteht"))
+            .any(|s| s.contains("Engpass ab 16.12.")),
+        "{:?}",
+        e.wirkung.saetze
     );
 
     // Ablösen und Sondertilgung desselben Kredits schließen sich aus.

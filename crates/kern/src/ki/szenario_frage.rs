@@ -407,7 +407,19 @@ pub mod stichworte {
         let betraege = betraege(frage);
         let betrag = betraege.first().copied();
         let monat = monat(&w, a);
-        let mut posten_id = posten(&w, g, a);
+        // Wörter eines genannten Kontos („vom Girokonto Tom“) zählen nicht für den Planposten
+        // („Gehalt Tom“) – sonst würde aus „… vom Girokonto Tom sparen“ eine Gehaltsänderung.
+        let kontowoerter: Vec<String> = konten(frage, a)
+            .iter()
+            .filter_map(|id| a.konten.iter().find(|k| k.id == *id))
+            .flat_map(|k| woerter(&k.name))
+            .collect();
+        let ohne_konten: Vec<String> = w
+            .iter()
+            .filter(|x| !kontowoerter.contains(x))
+            .cloned()
+            .collect();
+        let mut posten_id = posten(&ohne_konten, g, a);
         let sparen = hat(&w, &["spar", "zurückleg", "zuruecklegen"]);
         // „jeden Monat 100 € sparen“ ist eine zusätzliche Sparrate – auch wenn ein Posten „Sparen“ heißt.
         // Nur „100 € mehr sparen“ (oder „auf 400 €“) ändert diesen Posten.
@@ -554,10 +566,17 @@ pub mod stichworte {
         let erstes_konto = a.konten.first().map(|k| k.id);
         // 2. Sparen: jeden Monat zurücklegen.
         if sparen {
-            let (von, auf) = match genannt.as_slice() {
-                [von, auf, ..] => (Some(*von), Some(*auf)),
-                [eins] => (Some(*eins), None),
-                [] => (erstes_konto, None),
+            // Ohne genanntes Ziel gilt das Sparkonto aus dem Plan (Umbuchung „Sparen …“) – so kommt
+            // ohne KI dasselbe heraus wie mit KI. Gibt es keins, bleibt das Geld zweckgebunden auf
+            // dem Konto; der Vergleich zeigt dann die Bindung.
+            let sparplan = sparumbuchung(g);
+            let (von, auf) = match (genannt.as_slice(), sparplan) {
+                ([von, auf, ..], _) => (Some(*von), Some(*auf)),
+                ([eins], Some((_, ziel))) if *eins == ziel => (sparplan.map(|s| s.0), Some(ziel)),
+                ([eins], Some((_, ziel))) => (Some(*eins), Some(ziel)),
+                ([eins], None) => (Some(*eins), None),
+                ([], Some((von, ziel))) => (Some(von), Some(ziel)),
+                ([], None) => (erstes_konto, None),
             };
             return Ok(AenderungEingabe {
                 art: "sparrate".into(),
@@ -614,6 +633,21 @@ pub mod stichworte {
             });
         }
         Err(KEIN_TREFFER.into())
+    }
+
+    /// Die geplante Umbuchung zum Sparen (Name beginnt mit „Spar“, z. B. „Sparen“ oder „Sparplan“):
+    /// (von Konto, auf Konto). Bei mehreren die erste.
+    fn sparumbuchung(g: &Grundlage) -> Option<(i64, i64)> {
+        g.posten
+            .iter()
+            .filter(|p| p.richtung == crate::plan::Richtung::Umbuchung)
+            .filter(|p| p.bis.is_none_or(|bis| bis >= g.heute))
+            .find(|p| {
+                namenswoerter(&p.name)
+                    .first()
+                    .is_some_and(|w| w.starts_with("spar"))
+            })
+            .and_then(|p| p.gegenkonto_id.map(|ziel| (p.konto_id, ziel)))
     }
 
     /// Das erste groß geschriebene Wort nach dem ersten (kein Monat): „Abo“, „Reparatur“.
