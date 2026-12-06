@@ -61,6 +61,9 @@ jobs:
 
       - name: Installer bauen (ohne Signatur)
         working-directory: app
+        # PowerShell wie im Prüf-Lauf: OpenSSL braucht das vollständige Strawberry-Perl des Runners.
+        # Unter Git-Bash würde dessen eigenes Perl genommen, dem Module fehlen (Locale::Maketext::Simple).
+        shell: pwsh
         run: npm run tauri build
 
       - name: Installer heraussuchen
