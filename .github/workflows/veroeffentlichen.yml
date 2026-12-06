@@ -149,12 +149,14 @@ jobs:
           # sonst würden alle installierten Programme das Update ablehnen.
           node werkzeuge/version.mjs signatur-pruefen "$INSTALLER"
           node werkzeuge/version.mjs latest-json "$GITHUB_REF_NAME" "$INSTALLER" "$GITHUB_REPOSITORY" > release/latest.json
+          # Derselbe Installer zusätzlich als ZIP: Manche Browser halten eine neue .exe zurück.
+          zip -j -9 "${INSTALLER%.exe}.zip" "$INSTALLER"
           node werkzeuge/version.mjs neuigkeiten > release-text.md
           cat >> release-text.md <<'TEXT'
 
           ---
 
-          **Installieren:** `Haushaltsbuch_…_x64-setup.exe` herunterladen und starten (für den aktuellen Benutzer, ohne Administratorrechte). Windows SmartScreen warnt beim ersten Start, weil der Installer nicht mit einem Zertifikat signiert ist: „Weitere Informationen“ › „Trotzdem ausführen“.
+          **Installieren:** `Haushaltsbuch_…_x64-setup.exe` herunterladen und starten (für den aktuellen Benutzer, ohne Administratorrechte). Windows SmartScreen warnt beim ersten Start, weil der Installer nicht mit einem Zertifikat signiert ist: „Weitere Informationen“ › „Trotzdem ausführen“. Hält der Browser die .exe zurück: die gleichnamige `.zip` herunterladen, entpacken und den Installer daraus starten.
 
           **Aktualisieren:** Ein installiertes Haushaltsbuch findet diese Version selbst (System › Daten und Sicherung › Updates). Vorher sichert es die Haushaltsdatei.
           TEXT
