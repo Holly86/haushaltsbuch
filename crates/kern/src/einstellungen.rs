@@ -808,6 +808,23 @@ pub const DEFINITIONEN: &[Definition] = &[
         geheim: false,
         art: Art::Zahl("Monate nach Jahresende"),
     },
+    // ── Schritt 9 · G: Erstattungen dem Kauf zuordnen ──
+    Definition {
+        schluessel: "erstattungen.automatisch",
+        titel: "Erstattungen automatisch verbinden",
+        hinweis: "Kommt eine Gutschrift über denselben Betrag von derselben Gegenpartei und passt genau ein Kauf, verbindet das Programm beide beim Einlesen. Die Gutschrift zählt dann in der Kategorie des Kaufs und nicht als Einnahme. Unter der Buchung steht „automatisch verbunden“; „Lösen“ nimmt es zurück. Andere Fälle erscheinen als Vorschlag in „Zu erledigen“.",
+        standard: "ja",
+        geheim: false,
+        art: Art::JaNein,
+    },
+    Definition {
+        schluessel: "erstattungen.frist_tage",
+        titel: "Erstattung: Kauf gesucht bis",
+        hinweis: "So viele Tage vor einer Gutschrift sucht das Programm den passenden Kauf. Rücksendungen dauern oft einige Wochen.",
+        standard: "90",
+        geheim: false,
+        art: Art::Zahl("Tage"),
+    },
 ];
 
 pub fn definition(schluessel: &str) -> Ergebnis<&'static Definition> {

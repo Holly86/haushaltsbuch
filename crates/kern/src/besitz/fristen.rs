@@ -298,6 +298,38 @@ pub fn stand(frist: &Frist, heute: Tag, vorlauf: i64) -> (String, bool) {
     }
 }
 
+/// Schritt 9 · G: Was Gutschriften zum Kauf für die Rückgabe heißen. Ist der ganze Preis der
+/// Zahlung erstattet, gilt der Gegenstand als zurückgegeben (die Rückgabefrist ist erledigt);
+/// ein Teil erstattet heißt „teilweise erstattet“ – der Gegenstand bleibt, die Fristen auch.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Erstattet {
+    Nichts,
+    Teilweise,
+    Ganz,
+}
+
+impl Erstattet {
+    /// `bezahlt` und `erstattet` ohne Vorzeichen.
+    pub fn aus(bezahlt: crate::geld::Cent, erstattet: crate::geld::Cent) -> Erstattet {
+        if erstattet <= crate::geld::Cent::NULL {
+            Erstattet::Nichts
+        } else if erstattet >= bezahlt {
+            Erstattet::Ganz
+        } else {
+            Erstattet::Teilweise
+        }
+    }
+
+    /// Vermerk am Gegenstand, z. B. „teilweise erstattet“.
+    pub fn vermerk(self) -> Option<&'static str> {
+        match self {
+            Erstattet::Nichts => None,
+            Erstattet::Teilweise => Some("teilweise erstattet"),
+            Erstattet::Ganz => Some("zurückgegeben"),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

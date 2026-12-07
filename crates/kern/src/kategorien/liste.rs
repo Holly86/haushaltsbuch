@@ -42,6 +42,10 @@ pub struct Anfrage {
     /// Schritt 8 · S: „“ = alle, „ohne“ = nur Buchungen ohne Planposten („Nicht im Plan“).
     #[serde(default)]
     pub plan: String,
+    /// Schritt 9 · G: „“ = alle, „erstattet“ = Käufe mit Gutschrift und ihre Gutschriften,
+    /// „ohne_kauf“ = Gutschriften, die mit keinem Kauf verbunden sind.
+    #[serde(default)]
+    pub erstattung: String,
     /// Seite, ab 1.
     #[serde(default)]
     pub seite: Option<usize>,
@@ -223,6 +227,14 @@ pub struct BuchungenAnsicht {
     /// Mit „ohne Planposten“: die Zahl „Nicht im Plan“ aus dem Monatsblatt; sonst `None`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub nicht_im_plan: Option<crate::auswertung::nicht_im_plan::NichtImPlan>,
+    /// Schritt 9 · G: Auswahl „Erstattung“ („“ alle, „erstattet“, „ohne_kauf“).
+    pub erstattungen: Vec<Auswahlpunkt>,
+    /// Zeichen „erstattet“, „teilweise erstattet“ bzw. „Erstattung“ je Zeile (Schlüssel: Kennung
+    /// der Buchung als Text); Zeilen ohne Erstattung fehlen.
+    pub erstattung_marken: std::collections::BTreeMap<String, super::erstattungen::ErstattungMarke>,
+    /// Mit Filter „Gutschrift ohne Kauf“ ein Satz, was man hier tun kann.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub erstattung_hinweis: Option<String>,
     pub seite: usize,
     pub seiten: usize,
     pub seiten_text: String,
@@ -500,7 +512,39 @@ pub fn ansicht_mit_seitengroesse(
         }
         a
     };
+    // Schritt 9 · G: Filter „Erstattung“ grenzt die Buchungen ein (alle ihre Posten bleiben).
+    let erstattung_wahl = match a.erstattung.trim() {
+        "" => "",
+        "erstattet" => "erstattet",
+        "ohne_kauf" => "ohne_kauf",
+        _ => return Err(Fehler::Ungueltig("Unbekannter Erstattungs-Filter.".into())),
+    };
+    let stand = super::erstattungen::Stand::laden(h)?;
+    let alle_kategorien = super::alle(h)?;
+    let mut ohne_kauf: std::collections::HashSet<i64> = std::collections::HashSet::new();
+    if erstattung_wahl == "ohne_kauf" {
+        for u in summen::auswaehlen(h, &f.ohne_kategorie_wahl())?.umsaetze {
+            if stand.gutschrift_ohne_kauf(h, &u, &alle_kategorien)? {
+                ohne_kauf.insert(u.id);
+            }
+        }
+    }
+    let eingrenzen = |a: summen::Auswahl| {
+        let mut a = eingrenzen(a);
+        if !erstattung_wahl.is_empty() {
+            a.umsaetze.retain(|u| match erstattung_wahl {
+                "erstattet" => stand.beteiligt(u.id),
+                _ => ohne_kauf.contains(&u.id),
+            });
+            let ids: std::collections::HashSet<i64> = a.umsaetze.iter().map(|u| u.id).collect();
+            a.posten.retain(|p| ids.contains(&p.umsatz_id));
+        }
+        a
+    };
     let zusatz = |mut k: Kennzahl| {
+        if !erstattung_wahl.is_empty() {
+            k.schluessel = format!("{}|erstattung={erstattung_wahl}", k.schluessel);
+        }
         if !herkunft_wahl.is_empty() {
             k.schluessel = format!("{}|herkunft={herkunft_wahl}", k.schluessel);
         }
@@ -570,14 +614,21 @@ pub fn ansicht_mit_seitengroesse(
     let mut zeilen = Vec::new();
     let mut herkunft_marken = std::collections::BTreeMap::new();
     let mut schlagwort_marken = std::collections::BTreeMap::new();
+    let mut erstattung_marken = std::collections::BTreeMap::new();
     for u in auswahl
         .umsaetze
         .iter()
         .skip((seite - 1) * groesse)
         .take(groesse)
     {
-        if let Some(m) = marke(woher(u, &ki_vorschlag)) {
+        let wirkung = stand.wirkung(u.id);
+        if wirkung.is_none()
+            && let Some(m) = marke(woher(u, &ki_vorschlag))
+        {
             herkunft_marken.insert(u.id.to_string(), m);
+        }
+        if let Some(m) = stand.marke(u) {
+            erstattung_marken.insert(u.id.to_string(), m);
         }
         let sw = karte.an_buchung(u.id);
         if !sw.is_empty() {
@@ -588,7 +639,23 @@ pub fn ansicht_mit_seitengroesse(
             datum: datum::anzeigen_kurz(u.datum),
             name: anzeigename(h, u, &konten)?,
             zweck: u.zweck.trim().to_string(),
-            kategorie: pille(u, &kategorien),
+            kategorie: match wirkung {
+                // Schritt 9 · G: Eine verbundene Gutschrift zählt in der Kategorie des Kaufs.
+                Some(w) => KategoriePille {
+                    text: w
+                        .kategorie_id
+                        .and_then(|k| kategorien.get(&k))
+                        .map(|k| k.pfad.clone())
+                        .unwrap_or_else(|| "ohne Kategorie".into()),
+                    art: if w.kategorie_id.is_some() {
+                        "normal"
+                    } else {
+                        "ohne"
+                    }
+                    .into(),
+                },
+                None => pille(u, &kategorien),
+            },
             konto: kontoname(&konten, u.konto_id),
             stufe: u.stufe.clone(),
             betrag: betrag_mit_vorzeichen(u.betrag),
@@ -659,7 +726,8 @@ pub fn ansicht_mit_seitengroesse(
         || !f.text.is_empty()
         || !herkunft_wahl.is_empty()
         || !schlagwort_wahl.ist_alle()
-        || ohne_plan;
+        || ohne_plan
+        || !erstattung_wahl.is_empty();
     let nicht_im_plan = if ohne_plan {
         let kennzahl = crate::auswertung::nicht_im_plan::kennzahl(h, monat_wahl, heute)?;
         let liste = Cent::new(einnahmen.betrag.cent) + Cent::new(ausgaben.betrag.cent);
@@ -725,6 +793,21 @@ pub fn ansicht_mit_seitengroesse(
             punkt("ohne", "ohne Planposten (Nicht im Plan)"),
         ],
         nicht_im_plan,
+        erstattungen: vec![
+            punkt("", "Alle"),
+            punkt("erstattet", "erstattet (Kauf mit Gutschrift)"),
+            punkt("ohne_kauf", "Gutschrift ohne Kauf"),
+        ],
+        erstattung_hinweis: (erstattung_wahl == "ohne_kauf" && anzahl > 0).then(|| {
+            format!(
+                "{} {} im {}, die nach einer Erstattung {}. Zum Verbinden eine Zeile öffnen: Abschnitt „Erstattung“.",
+                anzahl,
+                if anzahl == 1 { "Eingang" } else { "Eingänge" },
+                monat_text(jahr, monat),
+                if anzahl == 1 { "aussieht" } else { "aussehen" }
+            )
+        }),
+        erstattung_marken,
         seite,
         seiten,
         seiten_text: format!("Seite {seite} von {seiten}"),
@@ -772,7 +855,7 @@ pub struct Kandidat {
     pub betrag: BetragAnzeige,
 }
 
-#[derive(Clone, Debug, Serialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Serialize, PartialEq)]
 pub struct BuchungDetail {
     pub id: i64,
     pub titel: String,
@@ -814,6 +897,11 @@ pub struct BuchungDetail {
     pub schlagwort_vorschlaege: Vec<String>,
     /// Alle vorhandenen Schlagwörter (zum Auswählen beim Eintippen).
     pub alle_schlagwoerter: Vec<String>,
+    /// Schritt 9 · G: Abschnitt „Erstattung“ (Gutschrift ↔ Kauf); `None`, wenn es nichts zu sagen gibt.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub erstattung: Option<super::erstattungen::ErstattungAngabe>,
+    /// Schritt 9 · G: Die Kategorie kommt vom verbundenen Kauf (Gutschrift) – ändern geht dort.
+    pub kategorie_vom_kauf: bool,
 }
 
 fn stufe_text(stufe: &str) -> &'static str {
@@ -902,6 +990,18 @@ pub fn detail(h: &Haushalt, id: i64) -> Ergebnis<BuchungDetail> {
         }
     };
 
+    // Schritt 9 · G: Eine verbundene Gutschrift zählt in der Kategorie ihres Kaufs.
+    let wirkung = super::erstattungen::wirkungen(h)?.remove(&id);
+    let kategorie = match &wirkung {
+        Some(w) => Angabe {
+            wert: pfad(w.kategorie_id).unwrap_or_else(|| "ohne Kategorie".into()),
+            notiz: format!(
+                "vom Kauf vom {} übernommen (Erstattung) · zum Ändern dort ändern oder die Verbindung lösen",
+                datum::anzeigen(w.ausgabe_datum)
+            ),
+        },
+        None => kategorie,
+    };
     let teile = aufteilen::teile(h, id)?;
     let sw = crate::schlagwoerter::an_buchung(h, id)?;
     let person_name = |p: Option<i64>| {
@@ -991,17 +1091,23 @@ pub fn detail(h: &Haushalt, id: i64) -> Ergebnis<BuchungDetail> {
         herkunft: herkunft_text(h, &u)?,
         kategorie,
         kategorie_wahl: u.kategorie_id.map(|k| k.to_string()).unwrap_or_default(),
-        vorschlag: u.herkunft == Some(Herkunft::Vorschlag),
-        herkunft_marke: marke(herkunft_detail),
+        vorschlag: wirkung.is_none() && u.herkunft == Some(Herkunft::Vorschlag),
+        herkunft_marke: if wirkung.is_some() {
+            None
+        } else {
+            marke(herkunft_detail)
+        },
         bestaetigen_text: match (u.aufgeteilt, u.herkunft) {
             (true, _) => None,
+            _ if wirkung.is_some() => None,
             (false, Some(Herkunft::Vorschlag)) => Some("Übernehmen".into()),
             (false, Some(Herkunft::Ki | Herkunft::Haendler)) if u.kategorie_id.is_some() => {
                 Some("Stimmt so".into())
             }
             _ => None,
         },
-        von_der_ki: !u.aufgeteilt
+        von_der_ki: wirkung.is_none()
+            && !u.aufgeteilt
             && (u.herkunft == Some(Herkunft::Ki)
                 || (u.herkunft == Some(Herkunft::Vorschlag)
                     && crate::ki::kategorie_von_der_ki(h, u.id)?)),
@@ -1029,6 +1135,8 @@ pub fn detail(h: &Haushalt, id: i64) -> Ergebnis<BuchungDetail> {
             .into_iter()
             .map(|s| s.name)
             .collect(),
+        erstattung: super::erstattungen::angabe(h, id)?,
+        kategorie_vom_kauf: wirkung.is_some(),
     })
 }
 

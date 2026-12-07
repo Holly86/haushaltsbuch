@@ -6,6 +6,9 @@
 //! - Umbuchungen (Paare und alles in der Kategorie „Umbuchung“) zählen in keiner Summe.
 //! - Einnahmen = alle Posten über null, Ausgaben = alle Posten unter null (mit Minus).
 //! - Je Kategorie wird netto gerechnet: eine Erstattung im Lebensmittelladen senkt „Lebensmittel“.
+//! - Schritt 9 · G: Eine mit einem Kauf verbundene Gutschrift zählt in der Kategorie (und bei der
+//!   Person) des Kaufs bzw. seines Teils, im Monat der Gutschrift, und auf der Seite der Ausgaben
+//!   (sie senkt sie) – nie als Einnahme. Woher das kommt, sagt `erstattungen::wirkungen`.
 //!
 //! Die Buchungsliste nutzt dieselbe Auswahl, damit Liste und Summen immer zusammenpassen.
 
@@ -111,6 +114,28 @@ pub struct Posten {
     /// Schritt 8 · S: 0 = ganze Buchung, sonst Nummer des Teils einer Aufteilung (1, 2, …) –
     /// für Schlagwörter an Teilen.
     pub teil: usize,
+    /// Schritt 9 · G: verbundene Gutschrift – zählt in der Kategorie dieses Kaufs, nicht als Einnahme.
+    pub erstattung: Option<ErstattungBezug>,
+}
+
+/// Schritt 9 · G: Zu welchem Kauf eine verbundene Gutschrift gehört.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ErstattungBezug {
+    pub ausgabe_id: i64,
+    pub ausgabe_datum: Tag,
+}
+
+impl Posten {
+    /// Zählt der Posten bei den Einnahmen? Posten über null, außer verbundenen Gutschriften.
+    pub fn ist_einnahme(&self) -> bool {
+        self.betrag > Cent::NULL && self.erstattung.is_none()
+    }
+
+    /// Zählt der Posten bei den Ausgaben? Posten unter null und verbundene Gutschriften (sie senken
+    /// die Ausgaben).
+    pub fn ist_ausgabe(&self) -> bool {
+        self.betrag.ist_negativ() || (self.erstattung.is_some() && self.betrag != Cent::NULL)
+    }
 }
 
 /// Was ein Filter auswählt: die passenden Umsätze (neueste zuerst) und ihre passenden Posten.
@@ -182,6 +207,8 @@ pub(crate) fn auswaehlen(h: &Haushalt, f: &Filter) -> Ergebnis<Auswahl> {
         });
     }
     let alle_teile = teile_je_umsatz(h, &kandidaten)?;
+    // Schritt 9 · G: verbundene Gutschriften zählen wie ihr Kauf.
+    let wirkungen = super::erstattungen::wirkungen(h)?;
 
     let mut umsaetze = Vec::new();
     let mut posten = Vec::new();
@@ -190,7 +217,22 @@ pub(crate) fn auswaehlen(h: &Haushalt, f: &Filter) -> Ergebnis<Auswahl> {
             .get(&u.konto_id)
             .map(|b| b.to_lowercase())
             .filter(|b| personen_namen.contains(b));
+        let wirkung = wirkungen.get(&u.id).filter(|_| !u.aufgeteilt);
         let roh: Vec<(Cent, Option<i64>, Option<String>)> = match alle_teile.get(&u.id) {
+            _ if wirkung.is_some() => {
+                let w = wirkung.expect("geprüft");
+                let person = w
+                    .teil_person_id
+                    .and_then(|p| personen.get(&p))
+                    .map(|n| n.to_lowercase())
+                    .or_else(|| {
+                        besitzer
+                            .get(&w.ausgabe_konto_id)
+                            .map(|b| b.to_lowercase())
+                            .filter(|b| personen_namen.contains(b))
+                    });
+                vec![(u.betrag, w.kategorie_id, person)]
+            }
             Some(teile) => teile
                 .iter()
                 .map(|t| {
@@ -234,6 +276,10 @@ pub(crate) fn auswaehlen(h: &Haushalt, f: &Filter) -> Ergebnis<Auswahl> {
                     umbuchung,
                     vorgemerkt: u.stufe == "vorgemerkt",
                     teil: if aufgeteilt { nr + 1 } else { 0 },
+                    erstattung: wirkung.map(|w| ErstattungBezug {
+                        ausgabe_id: w.ausgabe_id,
+                        ausgabe_datum: w.ausgabe_datum,
+                    }),
                 });
             }
         }
@@ -279,13 +325,44 @@ fn reihenfolge(kategorien: &[Kategorie], id: Option<i64>) -> usize {
         .unwrap_or(usize::MAX)
 }
 
+/// Schritt 9 · G: Rechenweg-Zeilen „davon erstattet: … (Gutschrift vom …)“ – schon enthalten.
+/// Mehr als fünf Gutschriften werden zusammengefasst.
+pub(crate) fn erstattet_zeilen(posten: &[&Posten]) -> Vec<RechenZeile> {
+    let mut gutschriften: Vec<&&Posten> =
+        posten.iter().filter(|p| p.erstattung.is_some()).collect();
+    gutschriften.sort_by_key(|p| (p.datum, p.umsatz_id));
+    if gutschriften.len() > 5 {
+        return vec![zeile(
+            format!(
+                "davon erstattet: {} Gutschriften zu Käufen (schon enthalten)",
+                gutschriften.len()
+            ),
+            gutschriften.iter().map(|p| p.betrag).sum(),
+        )];
+    }
+    gutschriften
+        .into_iter()
+        .map(|p| {
+            let kauf = p.erstattung.as_ref().expect("gefiltert").ausgabe_datum;
+            zeile(
+                format!(
+                    "davon erstattet: Gutschrift vom {} zum Kauf vom {} (schon enthalten)",
+                    datum::anzeigen(p.datum),
+                    datum::anzeigen(kauf)
+                ),
+                p.betrag,
+            )
+        })
+        .collect()
+}
+
 /// Einnahmen oder Ausgaben einer Auswahl mit Rechenweg je Hauptkategorie.
 fn richtungssumme(a: &Auswahl, f: &Filter, einnahmen: bool) -> Kennzahl {
     let passt = |p: &&Posten| {
         if einnahmen {
-            p.betrag > Cent::NULL
+            p.ist_einnahme()
         } else {
-            p.betrag.ist_negativ()
+            p.ist_ausgabe()
         }
     };
     let gezaehlt: Vec<&Posten> = a
@@ -316,6 +393,7 @@ fn richtungssumme(a: &Auswahl, f: &Filter, einnahmen: bool) -> Kennzahl {
     if vorgemerkt != Cent::NULL {
         rechenweg.push(zeile("davon vorgemerkt (schon enthalten)", vorgemerkt));
     }
+    rechenweg.extend(erstattet_zeilen(&gezaehlt));
     let umbuchungen: Vec<&Posten> = a
         .posten
         .iter()
@@ -409,6 +487,8 @@ pub(crate) fn je_kategorie_aus(a: &Auswahl, f: &Filter) -> Vec<KategorieSumme> {
             if vorgemerkt != Cent::NULL {
                 rechenweg.push(zeile("davon vorgemerkt (schon enthalten)", vorgemerkt));
             }
+            let eigene_posten: Vec<&Posten> = eigene.iter().map(|p| **p).collect();
+            rechenweg.extend(erstattet_zeilen(&eigene_posten));
             let kategorie = hk.and_then(|i| a.kategorien.iter().find(|k| k.id == i));
             let name_im_schluessel = match kategorie {
                 Some(k) => k.kennung.clone().unwrap_or_else(|| k.id.to_string()),

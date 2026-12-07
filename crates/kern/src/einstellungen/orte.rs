@@ -106,6 +106,7 @@ pub const ORTE: &[(&str, Ort)] = &[
     ("paperless.", Ort::Paperless),
     ("ordner.", Ort::Ordner),
     ("kategorien.", Ort::KategorienUndRegeln),
+    ("erstattungen.", Ort::KategorienUndRegeln), // Schritt 9 · G
     ("nebenkosten.", Ort::Nebenkosten),
     ("kalender.bundesland", Ort::Haushalt),
     // Einstellungen › Berechnung
