@@ -325,3 +325,25 @@
 .szenario-vergleich {
   max-width: 760px;
 }
+
+/* Schritt 9 · K · Ziele: letzte Rate eines Kredits unter dem Monat, Trenner vor dem Ausblick */
+.verlauf-marke {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--text-mittel);
+  white-space: normal;
+}
+
+.verlauf-trenner td {
+  padding-top: 10px;
+  font-size: 13px;
+  color: var(--text-mittel);
+  white-space: normal;
+}
+
+.ziele-warnung {
+  margin-bottom: 10px;
+}

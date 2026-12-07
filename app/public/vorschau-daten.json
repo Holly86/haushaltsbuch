@@ -185957,6 +185957,45 @@
             "standard_text": "2 Abbuchungen",
             "titel": "Wirkung messen: ab so vielen Abbuchungen",
             "wert_text": "2 Abbuchungen"
+          },
+          {
+            "eingabe": {
+              "art": "janein",
+              "einheit": "",
+              "wahl": [
+                {
+                  "text": "ja",
+                  "wert": "ja"
+                },
+                {
+                  "text": "nein",
+                  "wert": "nein"
+                }
+              ],
+              "wert": "ja"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "Höchstens einmal im Monat holt das Programm beim Start die Durchschnittszinsen für Konsumenten- und Wohnungsbaukredite aus der öffentlichen Zinsstatistik der Deutschen Bundesbank. Gesendet werden nur die Reihenschlüssel – keine Daten des Haushalts. „nein“ = nur von Hand mit „Marktzinsen abrufen“ unter Verträge › Vergleichen.",
+            "schluessel": "markt.bundesbank_automatisch",
+            "standard_text": "ja",
+            "titel": "Marktzinsen der Bundesbank automatisch abrufen",
+            "wert_text": "ja"
+          },
+          {
+            "eingabe": {
+              "art": "mehrzeilig",
+              "einheit": "",
+              "wahl": [],
+              "wert": "Konsumentenkredite, effektiver Jahreszins | konsum | insgesamt | BBIM1.M.DE.B.A2B.A.C.A.2250.EUR.N\nKonsumentenkredite, Zinsbindung bis 1 Jahr | konsum | bis1 | BBIM1.M.DE.B.A2B.F.R.A.2250.EUR.N\nKonsumentenkredite, Zinsbindung 1 bis 5 Jahre | konsum | 1bis5 | BBIM1.M.DE.B.A2B.I.R.A.2250.EUR.N\nKonsumentenkredite, Zinsbindung über 5 Jahre | konsum | ueber5 | BBIM1.M.DE.B.A2B.J.R.A.2250.EUR.N\nWohnungsbaukredite, effektiver Jahreszins | wohnbau | insgesamt | BBIM1.M.DE.B.A2C.A.C.A.2250.EUR.N\nWohnungsbaukredite, Zinsbindung bis 1 Jahr | wohnbau | bis1 | BBIM1.M.DE.B.A2C.F.R.A.2250.EUR.N\nWohnungsbaukredite, Zinsbindung 1 bis 5 Jahre | wohnbau | 1bis5 | BBIM1.M.DE.B.A2C.I.R.A.2250.EUR.N\nWohnungsbaukredite, Zinsbindung 5 bis 10 Jahre | wohnbau | 5bis10 | BBIM1.M.DE.B.A2C.O.R.A.2250.EUR.N\nWohnungsbaukredite, Zinsbindung über 10 Jahre | wohnbau | ueber10 | BBIM1.M.DE.B.A2C.P.R.A.2250.EUR.N"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "Eine Reihe je Zeile: Name | Art (konsum oder wohnbau) | anfängliche Zinsbindung (insgesamt, bis1, 1bis5, ueber5, 5bis10, ueber10) | Reihenschlüssel der MFI-Zinsstatistik (BBIM1.…). Eine Reihe, die die Bundesbank nicht kennt, wird beim Abruf mit „Reihe nicht gefunden – Schlüssel prüfen“ übersprungen.",
+            "schluessel": "markt.bundesbank_reihen",
+            "standard_text": "Konsumentenkredite, effektiver Jahreszins | konsum | insgesamt | BBIM1.M.DE.B.A2B.A.C.A.2250.EUR.N · Konsumentenkredite, Zinsbindung bis 1 Jahr | konsum | bis1 | BBIM1.M.DE.B.A2B.F.R.A.2250.EUR.N · Konsumentenkredite, Zinsbindung 1 bis 5 Jahre | konsum | 1bis5 | BBIM1.M.DE.B.A2B.I.R.A.2250.EUR.N · Konsumentenkredite, Zinsbindung über 5 Jahre | konsum | ueber5 | BBIM1.M.DE.B.A2B.J.R.A.2250.EUR.N · Wohnungsbaukredite, effektiver Jahreszins | wohnbau | insgesamt | BBIM1.M.DE.B.A2C.A.C.A.2250.EUR.N · Wohnungsbaukredite, Zinsbindung bis 1 Jahr | wohnbau | bis1 | BBIM1.M.DE.B.A2C.F.R.A.2250.EUR.N · Wohnungsbaukredite, Zinsbindung 1 bis 5 Jahre | wohnbau | 1bis5 | BBIM1.M.DE.B.A2C.I.R.A.2250.EUR.N · Wohnungsbaukredite, Zinsbindung 5 bis 10 Jahre | wohnbau | 5bis10 | BBIM1.M.DE.B.A2C.O.R.A.2250.EUR.N · Wohnungsbaukredite, Zinsbindung über 10 Jahre | wohnbau | ueber10 | BBIM1.M.DE.B.A2C.P.R.A.2250.EUR.N",
+            "titel": "Marktzinsen: Reihen der Bundesbank",
+            "wert_text": "Konsumentenkredite, effektiver Jahreszins | konsum | insgesamt | BBIM1.M.DE.B.A2B.A.C.A.2250.EUR.N · Konsumentenkredite, Zinsbindung bis 1 Jahr | konsum | bis1 | BBIM1.M.DE.B.A2B.F.R.A.2250.EUR.N · Konsumentenkredite, Zinsbindung 1 bis 5 Jahre | konsum | 1bis5 | BBIM1.M.DE.B.A2B.I.R.A.2250.EUR.N · Konsumentenkredite, Zinsbindung über 5 Jahre | konsum | ueber5 | BBIM1.M.DE.B.A2B.J.R.A.2250.EUR.N · Wohnungsbaukredite, effektiver Jahreszins | wohnbau | insgesamt | BBIM1.M.DE.B.A2C.A.C.A.2250.EUR.N · Wohnungsbaukredite, Zinsbindung bis 1 Jahr | wohnbau | bis1 | BBIM1.M.DE.B.A2C.F.R.A.2250.EUR.N · Wohnungsbaukredite, Zinsbindung 1 bis 5 Jahre | wohnbau | 1bis5 | BBIM1.M.DE.B.A2C.I.R.A.2250.EUR.N · Wohnungsbaukredite, Zinsbindung 5 bis 10 Jahre | wohnbau | 5bis10 | BBIM1.M.DE.B.A2C.O.R.A.2250.EUR.N · Wohnungsbaukredite, Zinsbindung über 10 Jahre | wohnbau | ueber10 | BBIM1.M.DE.B.A2C.P.R.A.2250.EUR.N"
           }
         ],
         "geaendert_text": "",
@@ -196507,7 +196546,7 @@
     "schutz": "Mit der Passphrase des Haushalts verschlüsselt (AES-256). Ohne Passphrase ist nichts lesbar.",
     "text": "Eine einzelne Datei zum Ansehen im Notfall: Sie öffnet sich ohne Installation und ohne Internet in jedem aktuellen Browser. Sie zeigt den Stand von heute – was danach geschieht, fehlt darin.",
     "version": {
-      "datenstand": "Aufbau der Haushaltsdatei: Stand 36",
+      "datenstand": "Aufbau der Haushaltsdatei: Stand 37",
       "neuigkeiten": [
         {
           "punkte": [
@@ -216845,6 +216884,54 @@
       }
     },
     "ziele": {
+      "ausblick": [
+        {
+          "markierungen": [],
+          "monat": "Dezember 2027",
+          "schulden": {
+            "betrag": {
+              "cent": -330114,
+              "negativ": true,
+              "text": "−3.301,14 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": -330114,
+                  "negativ": true,
+                  "text": "−3.301,14 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
+              }
+            ],
+            "schluessel": "schulden:2027-12",
+            "titel": "Schulden am 31.12.2027",
+            "untertitel": "nur Restschulden laut Tilgungsplan – Kontostände sagt die Vorschau nur zwölf Monate voraus"
+          },
+          "schulden_promille": 135,
+          "stichtag": "31.12.2027"
+        },
+        {
+          "markierungen": [
+            "Autokredit: letzte Rate am 01.12.2028 – danach frei: 289,00 €/Monat"
+          ],
+          "monat": "Dezember 2028",
+          "schulden": {
+            "betrag": {
+              "cent": 0,
+              "negativ": false,
+              "text": "0,00 €"
+            },
+            "rechenweg": [],
+            "schluessel": "schulden:2028-12",
+            "titel": "Schulden am 31.12.2028",
+            "untertitel": "nur Restschulden laut Tilgungsplan – Kontostände sagt die Vorschau nur zwölf Monate voraus"
+          },
+          "schulden_promille": 0,
+          "stichtag": "31.12.2028"
+        }
+      ],
+      "ausblick_hinweis": "Ab Dezember 2027 nur Jahresenden und nur die Restschulden der Kredite laut Tilgungsplan: Kontostände sagt die Vorschau nur zwölf Monate voraus.",
       "notfall": {
         "hinweis": "",
         "notwendig": {
@@ -217054,12 +217141,13 @@
           },
           "guthaben_promille": 284,
           "herkunft": "gebucht",
+          "markierungen": [],
           "monat": "September 2026",
           "schulden": {
             "betrag": {
-              "cent": -40218,
+              "cent": -771148,
               "negativ": true,
-              "text": "−402,18 €"
+              "text": "−7.711,48 €"
             },
             "rechenweg": [
               {
@@ -217069,18 +217157,26 @@
                   "text": "−402,18 €"
                 },
                 "text": "Kreditkarte"
+              },
+              {
+                "betrag": {
+                  "cent": -730930,
+                  "negativ": true,
+                  "text": "−7.309,30 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "schulden:2026-09",
             "titel": "Schulden am 30.09.2026"
           },
-          "schulden_promille": 16,
+          "schulden_promille": 316,
           "stichtag": "30.09.2026",
           "vermoegen": {
             "betrag": {
-              "cent": 652937,
-              "negativ": false,
-              "text": "6.529,37 €"
+              "cent": -77993,
+              "negativ": true,
+              "text": "−779,93 €"
             },
             "rechenweg": [
               {
@@ -217130,6 +217226,14 @@
                   "text": "120,00 €"
                 },
                 "text": "Bargeld"
+              },
+              {
+                "betrag": {
+                  "cent": -730930,
+                  "negativ": true,
+                  "text": "−7.309,30 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "vermoegen:2026-09",
@@ -217190,12 +217294,13 @@
           },
           "guthaben_promille": 325,
           "herkunft": "gebucht",
+          "markierungen": [],
           "monat": "Oktober 2026",
           "schulden": {
             "betrag": {
-              "cent": -29647,
+              "cent": -734595,
               "negativ": true,
-              "text": "−296,47 €"
+              "text": "−7.345,95 €"
             },
             "rechenweg": [
               {
@@ -217205,18 +217310,26 @@
                   "text": "−296,47 €"
                 },
                 "text": "Kreditkarte"
+              },
+              {
+                "betrag": {
+                  "cent": -704948,
+                  "negativ": true,
+                  "text": "−7.049,48 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "schulden:2026-10",
             "titel": "Schulden am 31.10.2026"
           },
-          "schulden_promille": 12,
+          "schulden_promille": 301,
           "stichtag": "31.10.2026",
           "vermoegen": {
             "betrag": {
-              "cent": 763424,
+              "cent": 58476,
               "negativ": false,
-              "text": "7.634,24 €"
+              "text": "584,76 €"
             },
             "rechenweg": [
               {
@@ -217266,6 +217379,14 @@
                   "text": "108,70 €"
                 },
                 "text": "Bargeld"
+              },
+              {
+                "betrag": {
+                  "cent": -704948,
+                  "negativ": true,
+                  "text": "−7.049,48 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "vermoegen:2026-10",
@@ -217326,12 +217447,13 @@
           },
           "guthaben_promille": 343,
           "herkunft": "erwartet",
+          "markierungen": [],
           "monat": "November 2026",
           "schulden": {
             "betrag": {
-              "cent": -31822,
+              "cent": -710684,
               "negativ": true,
-              "text": "−318,22 €"
+              "text": "−7.106,84 €"
             },
             "rechenweg": [
               {
@@ -217341,18 +217463,26 @@
                   "text": "−318,22 €"
                 },
                 "text": "Kreditkarte"
+              },
+              {
+                "betrag": {
+                  "cent": -678862,
+                  "negativ": true,
+                  "text": "−6.788,62 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "schulden:2026-11",
             "titel": "Schulden am 30.11.2026"
           },
-          "schulden_promille": 13,
+          "schulden_promille": 291,
           "stichtag": "30.11.2026",
           "vermoegen": {
             "betrag": {
-              "cent": 806421,
+              "cent": 127559,
               "negativ": false,
-              "text": "8.064,21 €"
+              "text": "1.275,59 €"
             },
             "rechenweg": [
               {
@@ -217402,6 +217532,14 @@
                   "text": "86,50 €"
                 },
                 "text": "Bargeld"
+              },
+              {
+                "betrag": {
+                  "cent": -678862,
+                  "negativ": true,
+                  "text": "−6.788,62 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "vermoegen:2026-11",
@@ -217462,12 +217600,13 @@
           },
           "guthaben_promille": 383,
           "herkunft": "erwartet",
+          "markierungen": [],
           "monat": "Dezember 2026",
           "schulden": {
             "betrag": {
-              "cent": -16822,
+              "cent": -669494,
               "negativ": true,
-              "text": "−168,22 €"
+              "text": "−6.694,94 €"
             },
             "rechenweg": [
               {
@@ -217477,18 +217616,26 @@
                   "text": "−168,22 €"
                 },
                 "text": "Kreditkarte"
+              },
+              {
+                "betrag": {
+                  "cent": -652672,
+                  "negativ": true,
+                  "text": "−6.526,72 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "schulden:2026-12",
             "titel": "Schulden am 31.12.2026"
           },
-          "schulden_promille": 6,
+          "schulden_promille": 274,
           "stichtag": "31.12.2026",
           "vermoegen": {
             "betrag": {
-              "cent": 918683,
+              "cent": 266011,
               "negativ": false,
-              "text": "9.186,83 €"
+              "text": "2.660,11 €"
             },
             "rechenweg": [
               {
@@ -217538,6 +217685,14 @@
                   "text": "136,50 €"
                 },
                 "text": "Bargeld"
+              },
+              {
+                "betrag": {
+                  "cent": -652672,
+                  "negativ": true,
+                  "text": "−6.526,72 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "vermoegen:2026-12",
@@ -217598,12 +217753,13 @@
           },
           "guthaben_promille": 440,
           "herkunft": "erwartet",
+          "markierungen": [],
           "monat": "Januar 2027",
           "schulden": {
             "betrag": {
-              "cent": -1822,
+              "cent": -628199,
               "negativ": true,
-              "text": "−18,22 €"
+              "text": "−6.281,99 €"
             },
             "rechenweg": [
               {
@@ -217613,18 +217769,26 @@
                   "text": "−18,22 €"
                 },
                 "text": "Kreditkarte"
+              },
+              {
+                "betrag": {
+                  "cent": -626377,
+                  "negativ": true,
+                  "text": "−6.263,77 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "schulden:2027-01",
             "titel": "Schulden am 31.01.2027"
           },
-          "schulden_promille": 0,
+          "schulden_promille": 257,
           "stichtag": "31.01.2027",
           "vermoegen": {
             "betrag": {
-              "cent": 1072225,
+              "cent": 445848,
               "negativ": false,
-              "text": "10.722,25 €"
+              "text": "4.458,48 €"
             },
             "rechenweg": [
               {
@@ -217674,6 +217838,14 @@
                   "text": "186,50 €"
                 },
                 "text": "Bargeld"
+              },
+              {
+                "betrag": {
+                  "cent": -626377,
+                  "negativ": true,
+                  "text": "−6.263,77 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "vermoegen:2027-01",
@@ -217742,24 +217914,34 @@
           },
           "guthaben_promille": 502,
           "herkunft": "erwartet",
+          "markierungen": [],
           "monat": "Februar 2027",
           "schulden": {
             "betrag": {
-              "cent": 0,
-              "negativ": false,
-              "text": "0,00 €"
+              "cent": -599977,
+              "negativ": true,
+              "text": "−5.999,77 €"
             },
-            "rechenweg": [],
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": -599977,
+                  "negativ": true,
+                  "text": "−5.999,77 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
+              }
+            ],
             "schluessel": "schulden:2027-02",
             "titel": "Schulden am 28.02.2027"
           },
-          "schulden_promille": 0,
+          "schulden_promille": 246,
           "stichtag": "28.02.2027",
           "vermoegen": {
             "betrag": {
-              "cent": 1225767,
+              "cent": 625790,
               "negativ": false,
-              "text": "12.257,67 €"
+              "text": "6.257,90 €"
             },
             "rechenweg": [
               {
@@ -217809,6 +217991,14 @@
                   "text": "236,50 €"
                 },
                 "text": "Bargeld"
+              },
+              {
+                "betrag": {
+                  "cent": -599977,
+                  "negativ": true,
+                  "text": "−5.999,77 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "vermoegen:2027-02",
@@ -217877,24 +218067,34 @@
           },
           "guthaben_promille": 565,
           "herkunft": "erwartet",
+          "markierungen": [],
           "monat": "März 2027",
           "schulden": {
             "betrag": {
-              "cent": 0,
-              "negativ": false,
-              "text": "0,00 €"
+              "cent": -573472,
+              "negativ": true,
+              "text": "−5.734,72 €"
             },
-            "rechenweg": [],
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": -573472,
+                  "negativ": true,
+                  "text": "−5.734,72 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
+              }
+            ],
             "schluessel": "schulden:2027-03",
             "titel": "Schulden am 31.03.2027"
           },
-          "schulden_promille": 0,
+          "schulden_promille": 235,
           "stichtag": "31.03.2027",
           "vermoegen": {
             "betrag": {
-              "cent": 1379309,
+              "cent": 805837,
               "negativ": false,
-              "text": "13.793,09 €"
+              "text": "8.058,37 €"
             },
             "rechenweg": [
               {
@@ -217944,6 +218144,14 @@
                   "text": "286,50 €"
                 },
                 "text": "Bargeld"
+              },
+              {
+                "betrag": {
+                  "cent": -573472,
+                  "negativ": true,
+                  "text": "−5.734,72 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "vermoegen:2027-03",
@@ -218012,24 +218220,34 @@
           },
           "guthaben_promille": 628,
           "herkunft": "erwartet",
+          "markierungen": [],
           "monat": "April 2027",
           "schulden": {
             "betrag": {
-              "cent": 0,
-              "negativ": false,
-              "text": "0,00 €"
+              "cent": -546861,
+              "negativ": true,
+              "text": "−5.468,61 €"
             },
-            "rechenweg": [],
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": -546861,
+                  "negativ": true,
+                  "text": "−5.468,61 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
+              }
+            ],
             "schluessel": "schulden:2027-04",
             "titel": "Schulden am 30.04.2027"
           },
-          "schulden_promille": 0,
+          "schulden_promille": 224,
           "stichtag": "30.04.2027",
           "vermoegen": {
             "betrag": {
-              "cent": 1532851,
+              "cent": 985990,
               "negativ": false,
-              "text": "15.328,51 €"
+              "text": "9.859,90 €"
             },
             "rechenweg": [
               {
@@ -218079,6 +218297,14 @@
                   "text": "336,50 €"
                 },
                 "text": "Bargeld"
+              },
+              {
+                "betrag": {
+                  "cent": -546861,
+                  "negativ": true,
+                  "text": "−5.468,61 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "vermoegen:2027-04",
@@ -218147,24 +218373,34 @@
           },
           "guthaben_promille": 691,
           "herkunft": "erwartet",
+          "markierungen": [],
           "monat": "Mai 2027",
           "schulden": {
             "betrag": {
-              "cent": 0,
-              "negativ": false,
-              "text": "0,00 €"
+              "cent": -520144,
+              "negativ": true,
+              "text": "−5.201,44 €"
             },
-            "rechenweg": [],
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": -520144,
+                  "negativ": true,
+                  "text": "−5.201,44 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
+              }
+            ],
             "schluessel": "schulden:2027-05",
             "titel": "Schulden am 31.05.2027"
           },
-          "schulden_promille": 0,
+          "schulden_promille": 213,
           "stichtag": "31.05.2027",
           "vermoegen": {
             "betrag": {
-              "cent": 1686393,
+              "cent": 1166249,
               "negativ": false,
-              "text": "16.863,93 €"
+              "text": "11.662,49 €"
             },
             "rechenweg": [
               {
@@ -218214,6 +218450,14 @@
                   "text": "386,50 €"
                 },
                 "text": "Bargeld"
+              },
+              {
+                "betrag": {
+                  "cent": -520144,
+                  "negativ": true,
+                  "text": "−5.201,44 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "vermoegen:2027-05",
@@ -218282,24 +218526,34 @@
           },
           "guthaben_promille": 754,
           "herkunft": "erwartet",
+          "markierungen": [],
           "monat": "Juni 2027",
           "schulden": {
             "betrag": {
-              "cent": 0,
-              "negativ": false,
-              "text": "0,00 €"
+              "cent": -493320,
+              "negativ": true,
+              "text": "−4.933,20 €"
             },
-            "rechenweg": [],
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": -493320,
+                  "negativ": true,
+                  "text": "−4.933,20 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
+              }
+            ],
             "schluessel": "schulden:2027-06",
             "titel": "Schulden am 30.06.2027"
           },
-          "schulden_promille": 0,
+          "schulden_promille": 202,
           "stichtag": "30.06.2027",
           "vermoegen": {
             "betrag": {
-              "cent": 1839935,
+              "cent": 1346615,
               "negativ": false,
-              "text": "18.399,35 €"
+              "text": "13.466,15 €"
             },
             "rechenweg": [
               {
@@ -218349,6 +218603,14 @@
                   "text": "436,50 €"
                 },
                 "text": "Bargeld"
+              },
+              {
+                "betrag": {
+                  "cent": -493320,
+                  "negativ": true,
+                  "text": "−4.933,20 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "vermoegen:2027-06",
@@ -218417,24 +218679,34 @@
           },
           "guthaben_promille": 817,
           "herkunft": "erwartet",
+          "markierungen": [],
           "monat": "Juli 2027",
           "schulden": {
             "betrag": {
-              "cent": 0,
-              "negativ": false,
-              "text": "0,00 €"
+              "cent": -466389,
+              "negativ": true,
+              "text": "−4.663,89 €"
             },
-            "rechenweg": [],
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": -466389,
+                  "negativ": true,
+                  "text": "−4.663,89 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
+              }
+            ],
             "schluessel": "schulden:2027-07",
             "titel": "Schulden am 31.07.2027"
           },
-          "schulden_promille": 0,
+          "schulden_promille": 191,
           "stichtag": "31.07.2027",
           "vermoegen": {
             "betrag": {
-              "cent": 1993477,
+              "cent": 1527088,
               "negativ": false,
-              "text": "19.934,77 €"
+              "text": "15.270,88 €"
             },
             "rechenweg": [
               {
@@ -218484,6 +218756,14 @@
                   "text": "486,50 €"
                 },
                 "text": "Bargeld"
+              },
+              {
+                "betrag": {
+                  "cent": -466389,
+                  "negativ": true,
+                  "text": "−4.663,89 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "vermoegen:2027-07",
@@ -218552,24 +218832,34 @@
           },
           "guthaben_promille": 880,
           "herkunft": "erwartet",
+          "markierungen": [],
           "monat": "August 2027",
           "schulden": {
             "betrag": {
-              "cent": 0,
-              "negativ": false,
-              "text": "0,00 €"
+              "cent": -439351,
+              "negativ": true,
+              "text": "−4.393,51 €"
             },
-            "rechenweg": [],
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": -439351,
+                  "negativ": true,
+                  "text": "−4.393,51 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
+              }
+            ],
             "schluessel": "schulden:2027-08",
             "titel": "Schulden am 31.08.2027"
           },
-          "schulden_promille": 0,
+          "schulden_promille": 180,
           "stichtag": "31.08.2027",
           "vermoegen": {
             "betrag": {
-              "cent": 2147019,
+              "cent": 1707668,
               "negativ": false,
-              "text": "21.470,19 €"
+              "text": "17.076,68 €"
             },
             "rechenweg": [
               {
@@ -218619,6 +218909,14 @@
                   "text": "536,50 €"
                 },
                 "text": "Bargeld"
+              },
+              {
+                "betrag": {
+                  "cent": -439351,
+                  "negativ": true,
+                  "text": "−4.393,51 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "vermoegen:2027-08",
@@ -218687,24 +218985,34 @@
           },
           "guthaben_promille": 943,
           "herkunft": "erwartet",
+          "markierungen": [],
           "monat": "September 2027",
           "schulden": {
             "betrag": {
-              "cent": 0,
-              "negativ": false,
-              "text": "0,00 €"
+              "cent": -412205,
+              "negativ": true,
+              "text": "−4.122,05 €"
             },
-            "rechenweg": [],
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": -412205,
+                  "negativ": true,
+                  "text": "−4.122,05 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
+              }
+            ],
             "schluessel": "schulden:2027-09",
             "titel": "Schulden am 30.09.2027"
           },
-          "schulden_promille": 0,
+          "schulden_promille": 169,
           "stichtag": "30.09.2027",
           "vermoegen": {
             "betrag": {
-              "cent": 2300561,
+              "cent": 1888356,
               "negativ": false,
-              "text": "23.005,61 €"
+              "text": "18.883,56 €"
             },
             "rechenweg": [
               {
@@ -218754,6 +219062,14 @@
                   "text": "586,50 €"
                 },
                 "text": "Bargeld"
+              },
+              {
+                "betrag": {
+                  "cent": -412205,
+                  "negativ": true,
+                  "text": "−4.122,05 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "vermoegen:2027-09",
@@ -218822,24 +219138,34 @@
           },
           "guthaben_promille": 1000,
           "herkunft": "erwartet",
+          "markierungen": [],
           "monat": "Oktober 2027",
           "schulden": {
             "betrag": {
-              "cent": 0,
-              "negativ": false,
-              "text": "0,00 €"
+              "cent": -384950,
+              "negativ": true,
+              "text": "−3.849,50 €"
             },
-            "rechenweg": [],
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": -384950,
+                  "negativ": true,
+                  "text": "−3.849,50 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
+              }
+            ],
             "schluessel": "schulden:2027-10",
             "titel": "Schulden am 31.10.2027"
           },
-          "schulden_promille": 0,
+          "schulden_promille": 157,
           "stichtag": "31.10.2027",
           "vermoegen": {
             "betrag": {
-              "cent": 2438103,
+              "cent": 2053153,
               "negativ": false,
-              "text": "24.381,03 €"
+              "text": "20.531,53 €"
             },
             "rechenweg": [
               {
@@ -218889,6 +219215,14 @@
                   "text": "636,50 €"
                 },
                 "text": "Bargeld"
+              },
+              {
+                "betrag": {
+                  "cent": -384950,
+                  "negativ": true,
+                  "text": "−3.849,50 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "vermoegen:2027-10",
@@ -218896,7 +219230,8 @@
           }
         }
       ],
-      "verlauf_hinweis": "Guthaben sind Konten im Plus, Schulden Konten im Minus (Kreditkarte, Kredite). Vergangene Monatsenden stammen aus den Buchungen, der laufende und künftige Monate aus der Vorschau „mit Sicherheit“.",
+      "verlauf_hinweis": "Guthaben sind Konten im Plus, Schulden Konten im Minus (Kreditkarte, Kreditkonten) und die Restschuld jedes Kredits und Ratenkaufs laut Tilgungsplan – außer er wird schon als Konto geführt: Dann zählt nur das Konto. Vergangene Monatsenden stammen aus den Buchungen, der laufende und künftige Monate aus der Vorschau „mit Sicherheit“.",
+      "verlauf_warnungen": [],
       "ziele": [
         {
           "fortschritt_promille": 916,
@@ -219816,6 +220151,24 @@
         "standard": "7",
         "titel": "Abgabefrist der Steuererklärung",
         "wert": "7"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Höchstens einmal im Monat holt das Programm beim Start die Durchschnittszinsen für Konsumenten- und Wohnungsbaukredite aus der öffentlichen Zinsstatistik der Deutschen Bundesbank. Gesendet werden nur die Reihenschlüssel – keine Daten des Haushalts. „nein“ = nur von Hand mit „Marktzinsen abrufen“ unter Verträge › Vergleichen.",
+        "schluessel": "markt.bundesbank_automatisch",
+        "standard": "ja",
+        "titel": "Marktzinsen der Bundesbank automatisch abrufen",
+        "wert": "ja"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Eine Reihe je Zeile: Name | Art (konsum oder wohnbau) | anfängliche Zinsbindung (insgesamt, bis1, 1bis5, ueber5, 5bis10, ueber10) | Reihenschlüssel der MFI-Zinsstatistik (BBIM1.…). Eine Reihe, die die Bundesbank nicht kennt, wird beim Abruf mit „Reihe nicht gefunden – Schlüssel prüfen“ übersprungen.",
+        "schluessel": "markt.bundesbank_reihen",
+        "standard": "Konsumentenkredite, effektiver Jahreszins | konsum | insgesamt | BBIM1.M.DE.B.A2B.A.C.A.2250.EUR.N\nKonsumentenkredite, Zinsbindung bis 1 Jahr | konsum | bis1 | BBIM1.M.DE.B.A2B.F.R.A.2250.EUR.N\nKonsumentenkredite, Zinsbindung 1 bis 5 Jahre | konsum | 1bis5 | BBIM1.M.DE.B.A2B.I.R.A.2250.EUR.N\nKonsumentenkredite, Zinsbindung über 5 Jahre | konsum | ueber5 | BBIM1.M.DE.B.A2B.J.R.A.2250.EUR.N\nWohnungsbaukredite, effektiver Jahreszins | wohnbau | insgesamt | BBIM1.M.DE.B.A2C.A.C.A.2250.EUR.N\nWohnungsbaukredite, Zinsbindung bis 1 Jahr | wohnbau | bis1 | BBIM1.M.DE.B.A2C.F.R.A.2250.EUR.N\nWohnungsbaukredite, Zinsbindung 1 bis 5 Jahre | wohnbau | 1bis5 | BBIM1.M.DE.B.A2C.I.R.A.2250.EUR.N\nWohnungsbaukredite, Zinsbindung 5 bis 10 Jahre | wohnbau | 5bis10 | BBIM1.M.DE.B.A2C.O.R.A.2250.EUR.N\nWohnungsbaukredite, Zinsbindung über 10 Jahre | wohnbau | ueber10 | BBIM1.M.DE.B.A2C.P.R.A.2250.EUR.N",
+        "titel": "Marktzinsen: Reihen der Bundesbank",
+        "wert": "Konsumentenkredite, effektiver Jahreszins | konsum | insgesamt | BBIM1.M.DE.B.A2B.A.C.A.2250.EUR.N\nKonsumentenkredite, Zinsbindung bis 1 Jahr | konsum | bis1 | BBIM1.M.DE.B.A2B.F.R.A.2250.EUR.N\nKonsumentenkredite, Zinsbindung 1 bis 5 Jahre | konsum | 1bis5 | BBIM1.M.DE.B.A2B.I.R.A.2250.EUR.N\nKonsumentenkredite, Zinsbindung über 5 Jahre | konsum | ueber5 | BBIM1.M.DE.B.A2B.J.R.A.2250.EUR.N\nWohnungsbaukredite, effektiver Jahreszins | wohnbau | insgesamt | BBIM1.M.DE.B.A2C.A.C.A.2250.EUR.N\nWohnungsbaukredite, Zinsbindung bis 1 Jahr | wohnbau | bis1 | BBIM1.M.DE.B.A2C.F.R.A.2250.EUR.N\nWohnungsbaukredite, Zinsbindung 1 bis 5 Jahre | wohnbau | 1bis5 | BBIM1.M.DE.B.A2C.I.R.A.2250.EUR.N\nWohnungsbaukredite, Zinsbindung 5 bis 10 Jahre | wohnbau | 5bis10 | BBIM1.M.DE.B.A2C.O.R.A.2250.EUR.N\nWohnungsbaukredite, Zinsbindung über 10 Jahre | wohnbau | ueber10 | BBIM1.M.DE.B.A2C.P.R.A.2250.EUR.N"
       }
     ],
     "letzte": "30.11.2026 um 03:00 · 96 KB",
@@ -404397,6 +404750,11 @@
         }
       ]
     },
+    "bundesbank_bericht": {
+      "text": "9 Reihen von 9 abgerufen, Stand September 2026.",
+      "ton": "gut",
+      "zeilen": []
+    },
     "details": {
       "1": {
         "abgleich": {
@@ -410100,7 +410458,7 @@
             "datum": "",
             "kosten": "",
             "vertrag_id": 1,
-            "zins": "3,82"
+            "zins": "3,00"
           },
           "felder": [
             "zins",
@@ -410109,7 +410467,7 @@
           "gruppe": "kredit:1",
           "kennung": "umschulden:1",
           "titel": "Umschulden Autokredit",
-          "unter": "Restschuld zum 01.12.2026 in einen neuen Kredit, Rate bleibt gleich – vorbelegt mit dem niedrigsten gültigen Zins am Markt (Onlinebank Beispiel · Ratenkredit)"
+          "unter": "Restschuld zum 01.12.2026 in einen neuen Kredit, Rate bleibt gleich – vorbelegt mit dem niedrigsten gültigen Zins am Markt (Deutsche Bundesbank · Wohnungsbaukredite, Zinsbindung über 10 Jahre (Durchschnitt))"
         },
         {
           "ausschluss": "",
@@ -412674,7 +413032,64 @@
       }
     },
     "vergleich": {
-      "hinweis": "Angebote und Marktdaten werden von Hand eingetragen – immer mit Quelle, Abrufdatum und „gültig bis“. Das Programm sucht nicht selbst im Netz und schätzt keine Beiträge. Nach Ablauf gilt ein Eintrag als veraltet und wird nicht mehr verglichen.",
+      "bundesbank": {
+        "automatisch": "Automatisch höchstens einmal im Monat beim Start (abschaltbar unter System › Einstellungen › Berechnung).",
+        "hinweis": "Die Bundesbank veröffentlicht jeden Monat den durchschnittlichen effektiven Jahreszins neu abgeschlossener Kredite in Deutschland (MFI-Zinsstatistik). Das Programm fragt nur die Reihen ab – ohne Daten Ihres Haushalts. Ein Durchschnitt ist kein Angebot: Ihre Bank oder eine andere kann mehr oder weniger verlangen. Verglichen wird Ihr Sollzins mit dem effektiven Durchschnitt, der auch Kosten enthält; gerechnet wird damit wie mit einem Sollzins, gleiche Rate, ab der nächsten Rate. Ob sich ein Wechsel lohnt, hängt von den Wechselkosten ab (Vorfälligkeitsentschädigung) – das rechnen die Varianten am Vertrag.",
+        "text": "Zuletzt abgerufen am 12.11.2026 · Werte bis September 2026",
+        "warnungen": []
+      },
+      "durchschnitt": [
+        {
+          "bindung": "Zinsbindung 59 Monate (fest bis Laufzeitende) – verglichen mit 1 bis 5 Jahre",
+          "durchschnitt": "4,00 % effektiv · Konsumentenkredite, Zinsbindung 1 bis 5 Jahre · Stand September 2026",
+          "eigener_zins": "4,79 % Sollzins",
+          "kreditart": "konsum",
+          "kreditarten": [
+            {
+              "text": "Konsumentenkredit",
+              "wert": "konsum"
+            },
+            {
+              "text": "Wohnungsbaukredit",
+              "wert": "wohnbau"
+            }
+          ],
+          "name": "Autokredit",
+          "satz": "Läge Ihr Zins beim Durchschnitt, zahlten Sie bis zum Ende (letzte Rate 12/2028) etwa 56,77 € weniger Zinsen.",
+          "ton": "info",
+          "unterschied": "0,79 Prozentpunkte über dem Durchschnitt",
+          "vertrag_id": 1,
+          "wirkung": {
+            "betrag": {
+              "cent": 5677,
+              "negativ": false,
+              "text": "56,77 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 32692,
+                  "negativ": false,
+                  "text": "326,92 €"
+                },
+                "text": "Zinsen von 24 Raten nach dem 01.12.2026 mit Ihrem Sollzins 4,79 % (letzte Rate 12/2028)"
+              },
+              {
+                "betrag": {
+                  "cent": -27015,
+                  "negativ": true,
+                  "text": "−270,15 €"
+                },
+                "text": "Zinsen mit 4,00 % (Durchschnitt, wie ein Sollzins gerechnet), gleiche Rate: 24 Raten (letzte Rate 12/2028)"
+              }
+            ],
+            "schluessel": "zinsvergleich:1:wirkung",
+            "titel": "Autokredit: Ihr Zins gegen den Durchschnitt",
+            "untertitel": "Restschuld 6.526,72 € nach der Rate am 01.12.2026"
+          }
+        }
+      ],
+      "hinweis": "Angebote und Marktdaten werden von Hand eingetragen – immer mit Quelle, Abrufdatum und „gültig bis“. Nur die Durchschnittszinsen der Bundesbank holt das Programm selbst („Marktzinsen abrufen“); sonst sucht es nicht im Netz und schätzt keine Beiträge. Nach Ablauf gilt ein Eintrag als veraltet und wird nicht mehr verglichen.",
       "ki_bereit": false,
       "kredite": [
         {
@@ -412826,7 +413241,7 @@
           ]
         }
       ],
-      "leer_markt": "Noch keine Marktkondition. Mit „Marktkondition eintragen“ kommt ein Kreditzins mit Quelle dazu.",
+      "leer_markt": "Noch keine Marktkondition. Mit „Marktkondition eintragen“ kommt ein Kreditzins mit Quelle dazu, „Marktzinsen abrufen“ holt die Durchschnitte der Bundesbank.",
       "leer_versicherungen": "Noch keine laufende Versicherung. Versicherungen werden im Reiter „Verträge“ angelegt.",
       "markt": [
         {
@@ -412904,6 +413319,348 @@
           },
           "titel": "Onlinebank Beispiel · Ratenkredit",
           "unter": "3,89 % effektiv · 3,82 % Sollzins · 12 bis 84 Monate · 2.500,00 € bis 50.000,00 €"
+        },
+        {
+          "art": "kredit",
+          "beleg": "Quelle: Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2B.A.C.A.2250.EUR.N, Stand September 2026 · abgerufen 12.11.2026 · gültig bis 31.12.2026",
+          "eingabe": {
+            "abgerufen": "12.11.2026",
+            "anbieter": "Deutsche Bundesbank",
+            "art": "kredit",
+            "ausschluesse": "",
+            "beitrag": "",
+            "betrag_bis": "",
+            "betrag_von": "",
+            "bezeichnung": "Konsumentenkredite, effektiver Jahreszins (Durchschnitt)",
+            "gueltig_bis": "31.12.2026",
+            "id": 5,
+            "kuendigungsfrist": "",
+            "laufzeit_bis": "",
+            "laufzeit_von": "",
+            "leistung": "",
+            "notiz": "Durchschnitt neu abgeschlossener Kredite in Deutschland – kein Angebot.",
+            "quelle": "Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2B.A.C.A.2250.EUR.N, Stand September 2026",
+            "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2B.A.C.A.2250.EUR.N",
+            "rhythmus": "jaehrlich",
+            "selbstbehalt": "",
+            "vergleichbar": false,
+            "vertrag_id": null,
+            "wechselkosten": "",
+            "zins_effektiv": "4,50",
+            "zins_nominal": ""
+          },
+          "id": 5,
+          "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2B.A.C.A.2250.EUR.N",
+          "status": {
+            "text": "gültig bis 31.12.2026",
+            "ton": "gut"
+          },
+          "titel": "Deutsche Bundesbank · Konsumentenkredite, effektiver Jahreszins (Durchschnitt)",
+          "unter": "4,50 % effektiv"
+        },
+        {
+          "art": "kredit",
+          "beleg": "Quelle: Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2B.F.R.A.2250.EUR.N, Stand September 2026 · abgerufen 12.11.2026 · gültig bis 31.12.2026",
+          "eingabe": {
+            "abgerufen": "12.11.2026",
+            "anbieter": "Deutsche Bundesbank",
+            "art": "kredit",
+            "ausschluesse": "",
+            "beitrag": "",
+            "betrag_bis": "",
+            "betrag_von": "",
+            "bezeichnung": "Konsumentenkredite, Zinsbindung bis 1 Jahr (Durchschnitt)",
+            "gueltig_bis": "31.12.2026",
+            "id": 6,
+            "kuendigungsfrist": "",
+            "laufzeit_bis": "",
+            "laufzeit_von": "",
+            "leistung": "",
+            "notiz": "Durchschnitt neu abgeschlossener Kredite in Deutschland – kein Angebot.",
+            "quelle": "Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2B.F.R.A.2250.EUR.N, Stand September 2026",
+            "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2B.F.R.A.2250.EUR.N",
+            "rhythmus": "jaehrlich",
+            "selbstbehalt": "",
+            "vergleichbar": false,
+            "vertrag_id": null,
+            "wechselkosten": "",
+            "zins_effektiv": "5,50",
+            "zins_nominal": ""
+          },
+          "id": 6,
+          "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2B.F.R.A.2250.EUR.N",
+          "status": {
+            "text": "gültig bis 31.12.2026",
+            "ton": "gut"
+          },
+          "titel": "Deutsche Bundesbank · Konsumentenkredite, Zinsbindung bis 1 Jahr (Durchschnitt)",
+          "unter": "5,50 % effektiv"
+        },
+        {
+          "art": "kredit",
+          "beleg": "Quelle: Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2B.I.R.A.2250.EUR.N, Stand September 2026 · abgerufen 12.11.2026 · gültig bis 31.12.2026",
+          "eingabe": {
+            "abgerufen": "12.11.2026",
+            "anbieter": "Deutsche Bundesbank",
+            "art": "kredit",
+            "ausschluesse": "",
+            "beitrag": "",
+            "betrag_bis": "",
+            "betrag_von": "",
+            "bezeichnung": "Konsumentenkredite, Zinsbindung 1 bis 5 Jahre (Durchschnitt)",
+            "gueltig_bis": "31.12.2026",
+            "id": 7,
+            "kuendigungsfrist": "",
+            "laufzeit_bis": "",
+            "laufzeit_von": "",
+            "leistung": "",
+            "notiz": "Durchschnitt neu abgeschlossener Kredite in Deutschland – kein Angebot.",
+            "quelle": "Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2B.I.R.A.2250.EUR.N, Stand September 2026",
+            "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2B.I.R.A.2250.EUR.N",
+            "rhythmus": "jaehrlich",
+            "selbstbehalt": "",
+            "vergleichbar": false,
+            "vertrag_id": null,
+            "wechselkosten": "",
+            "zins_effektiv": "4,00",
+            "zins_nominal": ""
+          },
+          "id": 7,
+          "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2B.I.R.A.2250.EUR.N",
+          "status": {
+            "text": "gültig bis 31.12.2026",
+            "ton": "gut"
+          },
+          "titel": "Deutsche Bundesbank · Konsumentenkredite, Zinsbindung 1 bis 5 Jahre (Durchschnitt)",
+          "unter": "4,00 % effektiv"
+        },
+        {
+          "art": "kredit",
+          "beleg": "Quelle: Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2B.J.R.A.2250.EUR.N, Stand September 2026 · abgerufen 12.11.2026 · gültig bis 31.12.2026",
+          "eingabe": {
+            "abgerufen": "12.11.2026",
+            "anbieter": "Deutsche Bundesbank",
+            "art": "kredit",
+            "ausschluesse": "",
+            "beitrag": "",
+            "betrag_bis": "",
+            "betrag_von": "",
+            "bezeichnung": "Konsumentenkredite, Zinsbindung über 5 Jahre (Durchschnitt)",
+            "gueltig_bis": "31.12.2026",
+            "id": 8,
+            "kuendigungsfrist": "",
+            "laufzeit_bis": "",
+            "laufzeit_von": "",
+            "leistung": "",
+            "notiz": "Durchschnitt neu abgeschlossener Kredite in Deutschland – kein Angebot.",
+            "quelle": "Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2B.J.R.A.2250.EUR.N, Stand September 2026",
+            "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2B.J.R.A.2250.EUR.N",
+            "rhythmus": "jaehrlich",
+            "selbstbehalt": "",
+            "vergleichbar": false,
+            "vertrag_id": null,
+            "wechselkosten": "",
+            "zins_effektiv": "4,50",
+            "zins_nominal": ""
+          },
+          "id": 8,
+          "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2B.J.R.A.2250.EUR.N",
+          "status": {
+            "text": "gültig bis 31.12.2026",
+            "ton": "gut"
+          },
+          "titel": "Deutsche Bundesbank · Konsumentenkredite, Zinsbindung über 5 Jahre (Durchschnitt)",
+          "unter": "4,50 % effektiv"
+        },
+        {
+          "art": "kredit",
+          "beleg": "Quelle: Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2C.A.C.A.2250.EUR.N, Stand September 2026 · abgerufen 12.11.2026 · gültig bis 31.12.2026",
+          "eingabe": {
+            "abgerufen": "12.11.2026",
+            "anbieter": "Deutsche Bundesbank",
+            "art": "kredit",
+            "ausschluesse": "",
+            "beitrag": "",
+            "betrag_bis": "",
+            "betrag_von": "",
+            "bezeichnung": "Wohnungsbaukredite, effektiver Jahreszins (Durchschnitt)",
+            "gueltig_bis": "31.12.2026",
+            "id": 9,
+            "kuendigungsfrist": "",
+            "laufzeit_bis": "",
+            "laufzeit_von": "",
+            "leistung": "",
+            "notiz": "Durchschnitt neu abgeschlossener Kredite in Deutschland – kein Angebot.",
+            "quelle": "Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2C.A.C.A.2250.EUR.N, Stand September 2026",
+            "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2C.A.C.A.2250.EUR.N",
+            "rhythmus": "jaehrlich",
+            "selbstbehalt": "",
+            "vergleichbar": false,
+            "vertrag_id": null,
+            "wechselkosten": "",
+            "zins_effektiv": "3,50",
+            "zins_nominal": ""
+          },
+          "id": 9,
+          "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2C.A.C.A.2250.EUR.N",
+          "status": {
+            "text": "gültig bis 31.12.2026",
+            "ton": "gut"
+          },
+          "titel": "Deutsche Bundesbank · Wohnungsbaukredite, effektiver Jahreszins (Durchschnitt)",
+          "unter": "3,50 % effektiv"
+        },
+        {
+          "art": "kredit",
+          "beleg": "Quelle: Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2C.F.R.A.2250.EUR.N, Stand September 2026 · abgerufen 12.11.2026 · gültig bis 31.12.2026",
+          "eingabe": {
+            "abgerufen": "12.11.2026",
+            "anbieter": "Deutsche Bundesbank",
+            "art": "kredit",
+            "ausschluesse": "",
+            "beitrag": "",
+            "betrag_bis": "",
+            "betrag_von": "",
+            "bezeichnung": "Wohnungsbaukredite, Zinsbindung bis 1 Jahr (Durchschnitt)",
+            "gueltig_bis": "31.12.2026",
+            "id": 10,
+            "kuendigungsfrist": "",
+            "laufzeit_bis": "",
+            "laufzeit_von": "",
+            "leistung": "",
+            "notiz": "Durchschnitt neu abgeschlossener Kredite in Deutschland – kein Angebot.",
+            "quelle": "Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2C.F.R.A.2250.EUR.N, Stand September 2026",
+            "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2C.F.R.A.2250.EUR.N",
+            "rhythmus": "jaehrlich",
+            "selbstbehalt": "",
+            "vergleichbar": false,
+            "vertrag_id": null,
+            "wechselkosten": "",
+            "zins_effektiv": "4,00",
+            "zins_nominal": ""
+          },
+          "id": 10,
+          "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2C.F.R.A.2250.EUR.N",
+          "status": {
+            "text": "gültig bis 31.12.2026",
+            "ton": "gut"
+          },
+          "titel": "Deutsche Bundesbank · Wohnungsbaukredite, Zinsbindung bis 1 Jahr (Durchschnitt)",
+          "unter": "4,00 % effektiv"
+        },
+        {
+          "art": "kredit",
+          "beleg": "Quelle: Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2C.I.R.A.2250.EUR.N, Stand September 2026 · abgerufen 12.11.2026 · gültig bis 31.12.2026",
+          "eingabe": {
+            "abgerufen": "12.11.2026",
+            "anbieter": "Deutsche Bundesbank",
+            "art": "kredit",
+            "ausschluesse": "",
+            "beitrag": "",
+            "betrag_bis": "",
+            "betrag_von": "",
+            "bezeichnung": "Wohnungsbaukredite, Zinsbindung 1 bis 5 Jahre (Durchschnitt)",
+            "gueltig_bis": "31.12.2026",
+            "id": 11,
+            "kuendigungsfrist": "",
+            "laufzeit_bis": "",
+            "laufzeit_von": "",
+            "leistung": "",
+            "notiz": "Durchschnitt neu abgeschlossener Kredite in Deutschland – kein Angebot.",
+            "quelle": "Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2C.I.R.A.2250.EUR.N, Stand September 2026",
+            "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2C.I.R.A.2250.EUR.N",
+            "rhythmus": "jaehrlich",
+            "selbstbehalt": "",
+            "vergleichbar": false,
+            "vertrag_id": null,
+            "wechselkosten": "",
+            "zins_effektiv": "3,50",
+            "zins_nominal": ""
+          },
+          "id": 11,
+          "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2C.I.R.A.2250.EUR.N",
+          "status": {
+            "text": "gültig bis 31.12.2026",
+            "ton": "gut"
+          },
+          "titel": "Deutsche Bundesbank · Wohnungsbaukredite, Zinsbindung 1 bis 5 Jahre (Durchschnitt)",
+          "unter": "3,50 % effektiv"
+        },
+        {
+          "art": "kredit",
+          "beleg": "Quelle: Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2C.O.R.A.2250.EUR.N, Stand September 2026 · abgerufen 12.11.2026 · gültig bis 31.12.2026",
+          "eingabe": {
+            "abgerufen": "12.11.2026",
+            "anbieter": "Deutsche Bundesbank",
+            "art": "kredit",
+            "ausschluesse": "",
+            "beitrag": "",
+            "betrag_bis": "",
+            "betrag_von": "",
+            "bezeichnung": "Wohnungsbaukredite, Zinsbindung 5 bis 10 Jahre (Durchschnitt)",
+            "gueltig_bis": "31.12.2026",
+            "id": 12,
+            "kuendigungsfrist": "",
+            "laufzeit_bis": "",
+            "laufzeit_von": "",
+            "leistung": "",
+            "notiz": "Durchschnitt neu abgeschlossener Kredite in Deutschland – kein Angebot.",
+            "quelle": "Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2C.O.R.A.2250.EUR.N, Stand September 2026",
+            "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2C.O.R.A.2250.EUR.N",
+            "rhythmus": "jaehrlich",
+            "selbstbehalt": "",
+            "vergleichbar": false,
+            "vertrag_id": null,
+            "wechselkosten": "",
+            "zins_effektiv": "3,50",
+            "zins_nominal": ""
+          },
+          "id": 12,
+          "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2C.O.R.A.2250.EUR.N",
+          "status": {
+            "text": "gültig bis 31.12.2026",
+            "ton": "gut"
+          },
+          "titel": "Deutsche Bundesbank · Wohnungsbaukredite, Zinsbindung 5 bis 10 Jahre (Durchschnitt)",
+          "unter": "3,50 % effektiv"
+        },
+        {
+          "art": "kredit",
+          "beleg": "Quelle: Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2C.P.R.A.2250.EUR.N, Stand September 2026 · abgerufen 12.11.2026 · gültig bis 31.12.2026",
+          "eingabe": {
+            "abgerufen": "12.11.2026",
+            "anbieter": "Deutsche Bundesbank",
+            "art": "kredit",
+            "ausschluesse": "",
+            "beitrag": "",
+            "betrag_bis": "",
+            "betrag_von": "",
+            "bezeichnung": "Wohnungsbaukredite, Zinsbindung über 10 Jahre (Durchschnitt)",
+            "gueltig_bis": "31.12.2026",
+            "id": 13,
+            "kuendigungsfrist": "",
+            "laufzeit_bis": "",
+            "laufzeit_von": "",
+            "leistung": "",
+            "notiz": "Durchschnitt neu abgeschlossener Kredite in Deutschland – kein Angebot.",
+            "quelle": "Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2C.P.R.A.2250.EUR.N, Stand September 2026",
+            "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2C.P.R.A.2250.EUR.N",
+            "rhythmus": "jaehrlich",
+            "selbstbehalt": "",
+            "vergleichbar": false,
+            "vertrag_id": null,
+            "wechselkosten": "",
+            "zins_effektiv": "3,00",
+            "zins_nominal": ""
+          },
+          "id": 13,
+          "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2C.P.R.A.2250.EUR.N",
+          "status": {
+            "text": "gültig bis 31.12.2026",
+            "ton": "gut"
+          },
+          "titel": "Deutsche Bundesbank · Wohnungsbaukredite, Zinsbindung über 10 Jahre (Durchschnitt)",
+          "unter": "3,00 % effektiv"
         }
       ],
       "neu_kredit": {

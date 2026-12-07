@@ -18,6 +18,7 @@ use crate::vertraege::forderungen::{self, NeueForderung};
 use crate::vertraege::markt::{self, MarktArt, NeueKondition};
 use crate::vertraege::massnahmen::{self, NeueMassnahme};
 use crate::vertraege::vergleich::{self, Angaben};
+use crate::vertraege::zinsstatistik;
 use crate::vertraege::{self, Art, Einheit, NeuerVertrag, PlanWahl, Status};
 use crate::{Ergebnis, Haushalt};
 use rusqlite::params;
@@ -336,6 +337,15 @@ fn vergleichen_und_messen(h: &Haushalt, hausrat: i64) -> Ergebnis<()> {
             )
         },
         HEUTE,
+    )?;
+    // Schritt 9 · K: Durchschnittszinsen der Bundesbank, schon abgerufen am 12.11.2026 – feste,
+    // erfundene Werte (Stand September 2026, gültig bis 31.12.2026); es geht nichts ins Netz.
+    zinsstatistik::abrufen(
+        &crate::hintergrund::Direkt(h),
+        &crate::hintergrund::Still,
+        &zinsstatistik::BeispielNetz,
+        date!(2026 - 11 - 12),
+        true,
     )?;
     // Umgesetzt: Seit Oktober gilt ein höherer Selbstbehalt, dafür sollte der Beitrag von 198,40 €
     // auf 184,40 € sinken. Abgebucht werden 186,40 € – die Wirkung misst das Programm aus den

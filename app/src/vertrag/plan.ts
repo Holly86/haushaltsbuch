@@ -596,6 +596,17 @@ export interface VerlaufZeile {
   herkunft: string;
   guthaben_promille: number;
   schulden_promille: number;
+  /** Schritt 9 · K: „Autokredit: letzte Rate am … – danach frei: … €/Monat“ */
+  markierungen: string[];
+}
+
+/** Schritt 9 · K: Jahresende nach der Vorschau – nur Restschulden laut Tilgungsplan. */
+export interface AusblickZeile {
+  monat: string;
+  stichtag: string;
+  schulden: Kennzahl;
+  schulden_promille: number;
+  markierungen: string[];
 }
 
 export interface ZieleAnsicht {
@@ -604,6 +615,9 @@ export interface ZieleAnsicht {
   notfall: Notfall;
   verlauf: VerlaufZeile[];
   verlauf_hinweis: string;
+  ausblick: AusblickZeile[];
+  ausblick_hinweis: string;
+  verlauf_warnungen: string[];
 }
 
 export interface PlanBefehle {

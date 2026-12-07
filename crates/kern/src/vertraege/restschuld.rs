@@ -114,7 +114,7 @@ impl Restschuld {
                         .unwrap_or_default();
                     let neu = tilgung::plan(&tilgung::Darlehen {
                         betrag: rest,
-                        erste_rate: tilgung::ratentag(tag, d.abstand_monate, 1),
+                        erste_rate: tilgung::ratentag(d.erste_rate, d.abstand_monate, stelle + 1),
                         abstand_monate: d.abstand_monate,
                         staende: vec![tilgung::Stand {
                             ab: tag,

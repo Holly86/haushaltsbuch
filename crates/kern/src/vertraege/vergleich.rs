@@ -12,6 +12,7 @@ use super::ansicht::{self, Pille, betrag_wenn, pille, wahl_liste};
 use super::markt::{self, Gueltigkeit, Kondition, MarktArt, MarktEingabe};
 use super::tilgung::{self, VarianteArt, Wuensche};
 use super::zahlungen::{je_text, mehrzahl};
+use super::zinsstatistik;
 use super::{Art, Einheit, Status, Vertrag};
 use crate::datum::{self, Tag};
 use crate::geld::{BetragAnzeige, Cent};
@@ -267,6 +268,9 @@ pub struct VergleichAnsicht {
     pub hinweis: String,
     pub leer_versicherungen: String,
     pub leer_markt: String,
+    /// Schritt 9 · K: eigene Kredite neben dem Durchschnitt der Bundesbank.
+    pub durchschnitt: Vec<zinsstatistik::DurchschnittVergleich>,
+    pub bundesbank: zinsstatistik::BundesbankStand,
 }
 
 fn status_pille(k: &Kondition, heute: Tag, bald: i64) -> Pille {
@@ -641,9 +645,11 @@ fn kredit(v: &Vertrag, konditionen: &[Kondition], heute: Tag) -> Ergebnis<Option
     if basis.restschuld == Cent::NULL {
         return Ok(None);
     }
+    // Durchschnitte der Bundesbank sind kein Angebot zum Umschulden: Sie stehen im eigenen
+    // Abschnitt „Ihr Zins und der Durchschnitt“ (zinsstatistik).
     let alle: Vec<&Kondition> = konditionen
         .iter()
-        .filter(|k| k.angaben.art == MarktArt::Kredit)
+        .filter(|k| k.angaben.art == MarktArt::Kredit && k.bundesbank.is_none())
         .collect();
     let mut zeilen = Vec::new();
     for k in alle.iter().filter(|k| k.im_vergleich(heute)) {
@@ -756,8 +762,10 @@ pub fn ansicht(h: &Haushalt, heute: Tag) -> Ergebnis<VergleichAnsicht> {
             "SELECT id, name FROM vertrag WHERE art = 'versicherung' AND status != 'abgezahlt' ORDER BY name, id",
         )?,
         ki_bereit: markt::ki_bereit(h)?,
-        hinweis: "Angebote und Marktdaten werden von Hand eingetragen – immer mit Quelle, Abrufdatum und „gültig bis“. Das Programm sucht nicht selbst im Netz und schätzt keine Beiträge. Nach Ablauf gilt ein Eintrag als veraltet und wird nicht mehr verglichen.".into(),
+        hinweis: "Angebote und Marktdaten werden von Hand eingetragen – immer mit Quelle, Abrufdatum und „gültig bis“. Nur die Durchschnittszinsen der Bundesbank holt das Programm selbst („Marktzinsen abrufen“); sonst sucht es nicht im Netz und schätzt keine Beiträge. Nach Ablauf gilt ein Eintrag als veraltet und wird nicht mehr verglichen.".into(),
         leer_versicherungen: "Noch keine laufende Versicherung. Versicherungen werden im Reiter „Verträge“ angelegt.".into(),
-        leer_markt: "Noch keine Marktkondition. Mit „Marktkondition eintragen“ kommt ein Kreditzins mit Quelle dazu.".into(),
+        leer_markt: "Noch keine Marktkondition. Mit „Marktkondition eintragen“ kommt ein Kreditzins mit Quelle dazu, „Marktzinsen abrufen“ holt die Durchschnitte der Bundesbank.".into(),
+        durchschnitt: zinsstatistik::vergleiche(h, &vertraege, &konditionen, heute)?,
+        bundesbank: zinsstatistik::stand(h, &konditionen, heute)?,
     })
 }

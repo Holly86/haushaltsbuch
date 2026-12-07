@@ -3,7 +3,7 @@
 //! Kredits und Jahreszahlung der Hausratversicherung mit ihren Vorbelegungen).
 
 use crate::datum::Tag;
-use crate::vertraege::{self, ansicht, briefe, massnahmen, vergleich};
+use crate::vertraege::{self, ansicht, briefe, massnahmen, vergleich, zinsstatistik};
 use crate::waechter;
 use crate::{Ergebnis, Haushalt};
 use serde_json::{Map, Value, json};
@@ -65,6 +65,20 @@ pub(super) fn eintraege(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>
         )?)?,
         None => Value::Null,
     };
+    // Schritt 9 · K: „Marktzinsen abrufen“ in der Vorschau – dieselben festen Beispielwerte, die der
+    // Beispielhaushalt schon hat. Nur gerechnet, nicht gespeichert (der Schritt wird zurückgenommen).
+    let bundesbank_bericht = {
+        let schritt = h.schritt()?;
+        let bericht = zinsstatistik::abrufen(
+            &crate::hintergrund::Direkt(h),
+            &crate::hintergrund::Still,
+            &zinsstatistik::BeispielNetz,
+            heute,
+            true,
+        )?;
+        schritt.rollback()?;
+        bericht
+    };
     let mut alle = Map::new();
     alle.insert(
         "vertraege".into(),
@@ -77,6 +91,7 @@ pub(super) fn eintraege(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>
             "massnahmen": massnahmen_ansicht,
             "massnahmen_gerechnet": gerechnet,
             "massnahme_kredit_vorschau": kredit_vorschau,
+            "bundesbank_bericht": bundesbank_bericht,
         }),
     );
     Ok(alle)

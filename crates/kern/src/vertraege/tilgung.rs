@@ -384,6 +384,61 @@ pub fn varianten(d: &Darlehen, stichtag: Tag, w: &Wuensche) -> Ergebnis<Option<V
     }))
 }
 
+/// Schritt 9 · K: Ihr Zins gegen einen anderen Zins (z. B. den Durchschnitt der Bundesbank) –
+/// ab der ersten Rate an oder nach dem Stichtag, mit **gleicher Rate** und gleicher Gebühr. Gibt es
+/// laut Vertrag eine letzte Rate, wird dort wie vereinbart der ganze Rest fällig (gleiches Ende).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ZinsVergleich {
+    /// Die Rate, ab der verglichen wird: die erste an oder nach dem gewünschten Stichtag.
+    pub stichtag: Tag,
+    /// Restschuld nach der Rate am Stichtag.
+    pub restschuld: Cent,
+    /// Raten, Zinsen (ohne Gebühren) und letzte Rate nach dem Stichtag – wie vereinbart …
+    pub raten_eigen: usize,
+    pub zinsen_eigen: Cent,
+    pub letzte_eigen: Tag,
+    /// … und mit dem anderen Zins.
+    pub raten_anders: usize,
+    pub zinsen_anders: Cent,
+    pub letzte_anders: Tag,
+}
+
+/// Rechnet [`ZinsVergleich`]. `Ok(None)`, wenn nach dem Stichtag nichts mehr offen ist.
+pub fn bei_anderem_zins(d: &Darlehen, stichtag: Tag, zins: i64) -> Ergebnis<Option<ZinsVergleich>> {
+    let basis = plan(d)?;
+    let Some(stelle) = basis.iter().position(|z| z.datum >= stichtag) else {
+        return Ok(None);
+    };
+    let tag = basis[stelle].datum;
+    let rest = basis[stelle].rest;
+    if rest == Cent::NULL {
+        return Ok(None);
+    }
+    let eigen: Vec<&Rate> = basis.iter().filter(|z| z.datum > tag).collect();
+    let anders = plan(&Darlehen {
+        betrag: rest,
+        // Gleicher Tag im Monat wie bisher (auch der Monatsletzte bleibt der Monatsletzte).
+        erste_rate: ratentag(d.erste_rate, d.abstand_monate, stelle + 1),
+        abstand_monate: d.abstand_monate,
+        staende: d
+            .staende
+            .iter()
+            .map(|s| Stand { zins, ..s.clone() })
+            .collect(),
+        letzte_rate: d.letzte_rate,
+    })?;
+    Ok(Some(ZinsVergleich {
+        stichtag: tag,
+        restschuld: rest,
+        raten_eigen: eigen.len(),
+        zinsen_eigen: eigen.iter().map(|z| z.zins).sum(),
+        letzte_eigen: eigen.last().map_or(tag, |z| z.datum),
+        raten_anders: anders.len(),
+        zinsen_anders: anders.iter().map(|z| z.zins).sum(),
+        letzte_anders: anders.last().map_or(tag, |z| z.datum),
+    }))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -461,6 +516,30 @@ mod tests {
     fn rate_zu_klein_wird_erklaert() {
         let d = darlehen(1_000_000, 1_000, 12000);
         assert!(plan(&d).unwrap_err().to_string().contains("deckt"));
+    }
+
+    #[test]
+    fn anderer_zins_gleiche_rate_gleiche_rechnung_wie_der_plan() {
+        // 10.000,00 € zu 6 %, 300,00 €: gegen denselben Zins kein Unterschied.
+        let d = darlehen(1_000_000, 30_000, 6000);
+        let gleich = bei_anderem_zins(&d, date!(2026 - 06 - 15), 6000)
+            .unwrap()
+            .unwrap();
+        assert_eq!(gleich.stichtag, date!(2026 - 06 - 30));
+        assert_eq!(gleich.zinsen_eigen, gleich.zinsen_anders);
+        assert_eq!(gleich.letzte_eigen, gleich.letzte_anders);
+        // 4 % statt 6 %: weniger Zinsen, früher fertig.
+        let weniger = bei_anderem_zins(&d, date!(2026 - 06 - 15), 4000)
+            .unwrap()
+            .unwrap();
+        assert!(weniger.zinsen_anders < weniger.zinsen_eigen);
+        assert!(weniger.letzte_anders < weniger.letzte_eigen);
+        assert!(weniger.raten_anders < weniger.raten_eigen);
+        // Nach der letzten Rate gibt es nichts zu vergleichen.
+        assert_eq!(
+            bei_anderem_zins(&d, date!(2040 - 01 - 01), 4000).unwrap(),
+            None
+        );
     }
 
     #[test]
