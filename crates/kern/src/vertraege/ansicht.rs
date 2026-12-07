@@ -7,6 +7,7 @@
 use super::forderungen::{self, Forderung, NeueForderung};
 use super::fristen::{self, FristArt, NeueFrist};
 use super::gruppe::{self as vertrag_gruppe, Gruppe as VertragGruppe, GruppeWahl};
+use super::restschuld::Restschuld;
 use super::tilgung::{self, VarianteArt, Wuensche};
 use super::zahlungen::{self, Jahressicht, Zustand, mehrzahl};
 use super::{Art, Einheit, NeuerVertrag, PlanWahl, Status, Vertrag, schluessel};
@@ -1318,7 +1319,12 @@ pub fn varianten(
     }))
 }
 
-fn kacheln(v: &Vertrag, plan: Option<&[tilgung::Rate]>, heute: Tag) -> Vec<Kachel> {
+fn kacheln(
+    v: &Vertrag,
+    plan: Option<&[tilgung::Rate]>,
+    restschuld: Option<&Restschuld>,
+    heute: Tag,
+) -> Vec<Kachel> {
     let mut liste = Vec::new();
     let naechster = v.naechster_termin(heute);
     let rate = v.rate_am(naechster.as_ref().map_or(heute, |t| t.datum));
@@ -1331,35 +1337,16 @@ fn kacheln(v: &Vertrag, plan: Option<&[tilgung::Rate]>, heute: Tag) -> Vec<Kache
         },
     };
     if let Some(plan) = plan {
-        let faellig: Vec<&tilgung::Rate> = plan.iter().filter(|z| z.datum <= heute).collect();
-        let rest = faellig
-            .last()
-            .map_or(v.darlehen.unwrap_or_default(), |z| z.rest);
-        let getilgt: Cent = faellig.iter().map(|z| z.tilgung).sum();
+        // Dieselbe Rechenstelle wie der Vermögensverlauf (Plan › Ziele): Tilgungsplan, umgesetzte
+        // Sondertilgungen, Ablösen und vermerktes Ende.
+        let rest = restschuld.map(|r| r.kennzahl(heute));
         liste.push(Kachel {
             titel: "Restschuld".into(),
-            wert: rest.anzeigen(),
+            wert: rest
+                .as_ref()
+                .map_or_else(|| "–".to_string(), |k| k.betrag.text.clone()),
             unter: format!("nach Tilgungsplan, Stand {}", datum::anzeigen(heute)),
-            kennzahl: Some(Kennzahl {
-                schluessel: schluessel::restschuld(v.id),
-                titel: format!("Restschuld {}", v.name),
-                betrag: rest.into(),
-                rechenweg: vec![
-                    RechenZeile {
-                        text: "Darlehensbetrag".into(),
-                        betrag: v.darlehen.unwrap_or_default().into(),
-                    },
-                    RechenZeile {
-                        text: format!(
-                            "Tilgung in {} bis {}",
-                            mehrzahl(faellig.len(), "fälliger Rate", "fälligen Raten"),
-                            datum::anzeigen(heute)
-                        ),
-                        betrag: (-getilgt).into(),
-                    },
-                ],
-                untertitel: None,
-            }),
+            kennzahl: rest,
         });
         let k = v.kondition_am(heute);
         liste.push(Kachel {
@@ -1761,6 +1748,10 @@ pub fn detail(
         }
         _ => None,
     };
+    let restschuld = match plan_zeilen {
+        Some(_) => Restschuld::laden(h, &v)?,
+        None => None,
+    };
     let mut titel = v.name.clone();
     if !v.anbieter.is_empty() {
         titel.push_str(&format!(" · {}", v.anbieter));
@@ -1779,7 +1770,7 @@ pub fn detail(
         unter,
         status,
         laeuft: v.status == Status::Laeuft,
-        kacheln: kacheln(&v, plan_zeilen.as_deref(), heute),
+        kacheln: kacheln(&v, plan_zeilen.as_deref(), restschuld.as_ref(), heute),
         abgleich,
         plan: plan_satz,
         angaben,
