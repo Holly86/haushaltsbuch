@@ -134,7 +134,8 @@ test('Vergleichen: Beitrag im Jahr, Angebot erforderlich, veraltet zählt nicht'
   await expect(kredit).toContainText('Umschulden lohnt sich, solange die Wechselkosten unter 69,55 € bleiben.');
   await expect(kredit).toContainText('kein Vorteil');
   await aufklappen(page.locator('[data-markt]'));
-  await expect(page.locator('[data-markt] tbody tr')).toHaveCount(2);
+  // Zwei von Hand eingetragene Konditionen und neun Durchschnitte der Bundesbank (Schritt 9 · K).
+  await expect(page.locator('[data-markt] tbody tr')).toHaveCount(11);
   await expect(page.locator('[data-markt]')).toContainText('Zinsstatistik der Bundesbank (Beispielwert)');
 
   // Rechenweg der Ersparnis: gleiche Zahl = gleicher Wert.

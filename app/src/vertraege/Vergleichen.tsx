@@ -4,7 +4,6 @@
 import { useCallback, useId, useState, type FormEvent, type ReactNode } from 'react';
 import { datenGeaendert, useAnsicht } from '../ansicht';
 import { aufrufen, fehlertext, imProgramm } from '../api';
-import { melden as meldenUnten } from '../teile/Meldungen';
 import { Abschnitt } from '../teile/Abschnitt';
 import { Hilfe } from '../teile/Hilfe';
 import { Seitenpanel } from '../teile/Seitenpanel';
@@ -327,9 +326,9 @@ function Durchschnitt({
     melden(null);
     aufrufen('markt_bundesbank_abrufen')
       .then((b) => {
+        // Der Bericht steht im Abschnitt (mit den Reihen, die nicht klappten) – keine zweite Meldung.
         setBericht(b);
         datenGeaendert();
-        meldenUnten(b.text, b.ton === 'achtung' ? 'hinweis' : 'gut');
       })
       .catch((grund: unknown) => melden({ art: 'fehler', text: fehlertext(grund) }))
       .finally(() => setLaeuft(false));

@@ -858,11 +858,7 @@ fn bindung_von(v: &Vertrag, art: KreditArt, heute: Tag) -> Option<(Bindung, Stri
     ))
 }
 
-fn passende<'a>(
-    konditionen: &'a [Kondition],
-    art: KreditArt,
-    bindung: Bindung,
-) -> Option<&'a Kondition> {
+fn passende(konditionen: &[Kondition], art: KreditArt, bindung: Bindung) -> Option<&Kondition> {
     konditionen
         .iter()
         .filter(|k| {

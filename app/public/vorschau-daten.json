@@ -410458,7 +410458,7 @@
             "datum": "",
             "kosten": "",
             "vertrag_id": 1,
-            "zins": "3,00"
+            "zins": "3,82"
           },
           "felder": [
             "zins",
@@ -410467,7 +410467,7 @@
           "gruppe": "kredit:1",
           "kennung": "umschulden:1",
           "titel": "Umschulden Autokredit",
-          "unter": "Restschuld zum 01.12.2026 in einen neuen Kredit, Rate bleibt gleich – vorbelegt mit dem niedrigsten gültigen Zins am Markt (Deutsche Bundesbank · Wohnungsbaukredite, Zinsbindung über 10 Jahre (Durchschnitt))"
+          "unter": "Restschuld zum 01.12.2026 in einen neuen Kredit, Rate bleibt gleich – vorbelegt mit dem niedrigsten gültigen Zins am Markt (Onlinebank Beispiel · Ratenkredit)"
         },
         {
           "ausschluss": "",

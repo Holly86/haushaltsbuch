@@ -22,6 +22,7 @@ fn summe(k: &Kennzahl) -> i64 {
     k.rechenweg.iter().map(|z| z.betrag.cent).sum()
 }
 
+#[allow(clippy::too_many_arguments)]
 fn vertrag(
     h: &Haushalt,
     art: Art,
