@@ -141,6 +141,9 @@ pub fn ansicht(h: &Haushalt) -> Ergebnis<KategorienAnsicht> {
         "kategorien.umbuchung_tage",
         // Schritt 7 · K
         "kategorien.haendlerwissen",
+        // Schritt 9 · G
+        "erstattungen.automatisch",
+        "erstattungen.frist_tage",
     ];
     Ok(KategorienAnsicht {
         kategorien,

@@ -54,7 +54,7 @@ interface Eigenschaften {
   onFilter: (teil: Partial<BuchungsAnfrage>) => void;
 }
 
-/** Weitere Filter hinter „Filter ▾“: Konto, Kategorie, Herkunft, Schlagwort und Plan (Schritt 8 · S), Text. */
+/** Weitere Filter hinter „Filter ▾“: Konto, Kategorie, Herkunft, Schlagwort und Plan (Schritt 8 · S), Erstattung (Schritt 9 · G), Text. */
 export function Filterleiste({ ansicht, anfrage, text, onText, onFilter }: Eigenschaften) {
   return (
     <div className="bu-filter" role="search" aria-label="Buchungen filtern" id="bu-filter">
@@ -130,6 +130,24 @@ export function Filterleiste({ ansicht, anfrage, text, onText, onFilter }: Eigen
           </select>
         </label>
       )}
+      {ansicht.erstattungen && (
+        <label className="bu-filter__feld">
+          Erstattung
+          <select
+            className="auswahl"
+            aria-label="Erstattung"
+            data-filter-erstattung
+            value={anfrage.erstattung ?? ''}
+            onChange={(e) => onFilter({ erstattung: e.target.value })}
+          >
+            {ansicht.erstattungen.map((k) => (
+              <option key={k.wert} value={k.wert}>
+                {k.text}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <label className="bu-filter__feld bu-filter__text">
         Text
         <input
@@ -146,13 +164,14 @@ export function Filterleiste({ ansicht, anfrage, text, onText, onFilter }: Eigen
         (anfrage.herkunft ?? '') !== '' ||
         (anfrage.schlagwort ?? '') !== '' ||
         (anfrage.plan ?? '') !== '' ||
+        (anfrage.erstattung ?? '') !== '' ||
         text !== '') && (
         <button
           type="button"
           className="knopf knopf--klein"
           onClick={() => {
             onText('');
-            onFilter({ konto: null, kategorie: '', herkunft: '', schlagwort: '', plan: '' });
+            onFilter({ konto: null, kategorie: '', herkunft: '', schlagwort: '', plan: '', erstattung: '' });
           }}
         >
           Filter zurücksetzen

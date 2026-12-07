@@ -506,10 +506,15 @@ pub fn loesen(h: &Haushalt, umsatz_id: i64) -> Ergebnis<()> {
 }
 
 /// Bedingung, mit der ein Budget seine Buchungen findet. Platzhalter: ?1 Posten, ?2 Monat (Text),
-/// ?3 Konto, ?4 erster Tag, ?5 letzter Tag, ?6 Kategorie.
+/// ?3 Konto, ?4 erster Tag, ?5 letzter Tag, ?6 Kategorie. `w` ist die Sicht `erstattung_wirkung`
+/// (Schritt 9 · G): Eine mit einem Kauf verbundene Gutschrift zählt mit Konto und Kategorie des
+/// Kaufs (bzw. seines Teils) im Monat der Gutschrift und senkt so den Verbrauch.
 const BUDGET_BEDINGUNG: &str = "
     (e.planposten_id = ?1 AND e.monat = ?2)
-    OR (e.umsatz_id IS NULL AND u.konto_id = ?3 AND u.datum BETWEEN ?4 AND ?5
+    OR (e.umsatz_id IS NULL AND u.datum BETWEEN ?4 AND ?5 AND w.umsatz_id IS NOT NULL
+        AND w.ausgabe_konto_id = ?3
+        AND w.kategorie_id IN (SELECT id FROM kategorie WHERE id = ?6 OR eltern_id = ?6))
+    OR (e.umsatz_id IS NULL AND w.umsatz_id IS NULL AND u.konto_id = ?3 AND u.datum BETWEEN ?4 AND ?5
         AND (u.kategorie_id IN (SELECT id FROM kategorie WHERE id = ?6 OR eltern_id = ?6)
              OR (u.kategorie_id IS NULL AND u.kategorie IS NOT NULL
                  AND u.kategorie = (SELECT name FROM kategorie WHERE id = ?6) COLLATE NOCASE)))";
@@ -519,6 +524,7 @@ const BUDGET_BEDINGUNG: &str = "
 pub fn budget_buchungen(h: &Haushalt, p: &Planposten, monat: Monat) -> Ergebnis<Vec<Buchung>> {
     let mut stmt = h.conn.prepare_cached(&format!(
         "SELECT {BUCHUNG_SPALTEN} FROM umsatz u LEFT JOIN plan_erfuellung e ON e.umsatz_id = u.id
+         LEFT JOIN erstattung_wirkung w ON w.umsatz_id = u.id
          WHERE {BUDGET_BEDINGUNG} ORDER BY u.datum, u.id"
     ))?;
     let liste = stmt

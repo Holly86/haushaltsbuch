@@ -866,9 +866,10 @@ fn liste_filter_seitenweise_und_klick_auf_kategoriesumme() {
     let heute = beispiel::HEUTE;
     let alle = liste::ansicht(&h, heute, &Anfrage::default()).unwrap();
     assert_eq!(alle.monat_text, "November 2026");
-    assert_eq!(alle.zeilen.len(), 45);
+    // Schritt 9 · G: zehn Buchungen mehr im November (Erstattungen im Beispiel); eine Seite hat 50.
+    assert_eq!(alle.zeilen.len(), 50);
     assert_eq!(alle.zeilen[0].datum, "30.11.");
-    assert_eq!(alle.anzahl_text, "45 von 90 Buchungen, davon 2 vorgemerkt");
+    assert_eq!(alle.anzahl_text, "55 von 100 Buchungen, davon 2 vorgemerkt");
     assert_eq!(alle.monate.first().unwrap().text, "November 2026");
     assert_eq!(alle.monate.last().unwrap().text, "Oktober 2026");
     assert_eq!(alle.vorheriger.as_deref(), Some("2026-10"));
@@ -884,7 +885,7 @@ fn liste_filter_seitenweise_und_klick_auf_kategoriesumme() {
         20,
     )
     .unwrap();
-    assert_eq!((s2.seite, s2.seiten, s2.zeilen.len()), (3, 3, 5));
+    assert_eq!((s2.seite, s2.seiten, s2.zeilen.len()), (3, 3, 15));
     assert_eq!(s2.seiten_text, "Seite 3 von 3");
 
     // Klick auf die Kategoriesumme „Lebensmittel“ filtert die Liste; gleiche Zahl, gleicher Wert.
@@ -1032,8 +1033,9 @@ fn beispielhaushalt_zugeordnet_kontostaende_unveraendert() {
     );
     assert_eq!(umbuchung_ohne_paar, 0);
 
-    // Einnahmen November: Gehälter und Kindergeld, ohne Umbuchungen.
-    assert_eq!(nov.einnahmen.betrag.text, "5.558,00 €");
+    // Einnahmen November: Gehälter und Kindergeld, ohne Umbuchungen; dazu (Schritt 9 · G) der
+    // Verkauf eines Kinderwagens (75 €) und eine noch nicht verbundene Gutschrift (25 €).
+    assert_eq!(nov.einnahmen.betrag.text, "5.658,00 €");
     // Summe der Kategorien = Einnahmen + Ausgaben.
     let kategorien_summe: i64 = nov
         .kategorie_summen
@@ -1156,7 +1158,7 @@ fn zuruecknehmen_ohne_kategorie_meldet_wieder_ohne_kategorie() {
 }
 
 /// Im Beispielhaushalt sind Zuordnungen der KI und des Händlerwissens zu sehen
-/// und zu filtern. Die Herkunft ändert keine Zahl: Der November bleibt bei 5.081,04 € Ausgaben.
+/// und zu filtern. Die Herkunft ändert keine Zahl: Der November bleibt bei 5.181,04 € Ausgaben (Schritt 9 · G: 100,00 € mehr durch die Erstattungs-Beispiele).
 /// „Stimmt so“ macht daraus eine Zuordnung von Hand; Regeln lassen sich so nicht „bestätigen“.
 #[test]
 fn herkunft_ki_und_haendler_sichtbar_filterbar_und_bestaetigbar() {
@@ -1169,14 +1171,16 @@ fn herkunft_ki_und_haendler_sichtbar_filterbar_und_bestaetigbar() {
         ..Default::default()
     };
     let alle = liste::ansicht(&h, heute, &anfrage("")).unwrap();
-    assert_eq!(alle.ausgaben.betrag.text, "−5.081,04 €");
+    assert_eq!(alle.ausgaben.betrag.text, "−5.181,04 €");
     let arten: Vec<&str> = alle
         .herkunft_marken
         .values()
         .map(|m| m.art.as_str())
         .collect();
+    // Zeichen gibt es für die Zeilen der gezeigten Seite (50); seit Schritt 9 · G hat der November
+    // 55 Buchungen, eine Zuordnung des Händlerwissens vom Monatsanfang steht auf Seite 2.
     assert_eq!(arten.iter().filter(|a| **a == "ki").count(), 3);
-    assert_eq!(arten.iter().filter(|a| **a == "haendler").count(), 3);
+    assert_eq!(arten.iter().filter(|a| **a == "haendler").count(), 2);
     assert!(alle.herkunft_hinweis.is_none());
 
     let ki = liste::ansicht(&h, heute, &anfrage("ki")).unwrap();
@@ -1208,7 +1212,9 @@ fn herkunft_ki_und_haendler_sichtbar_filterbar_und_bestaetigbar() {
             .parse::<usize>()
             .unwrap();
     }
-    let umbuchungen = alle
+    // Alle Zeilen des Monats (eine Seite reicht seit Schritt 9 · G nicht mehr).
+    let umbuchungen = liste::ansicht_mit_seitengroesse(&h, heute, &anfrage(""), 500)
+        .unwrap()
         .zeilen
         .iter()
         .filter(|z| z.kategorie.art == "umbuchung")
@@ -1251,6 +1257,6 @@ fn herkunft_ki_und_haendler_sichtbar_filterbar_und_bestaetigbar() {
             .ausgaben
             .betrag
             .text,
-        "−5.081,04 €"
+        "−5.181,04 €"
     );
 }

@@ -4,12 +4,21 @@ import { folgefrageNachKategorie } from '../vorschlaege/oeffnen';
 import { aufrufen, fehlertext } from '../api';
 import { springen } from '../springen';
 import { melden, type MeldungAktion } from '../teile/Meldungen';
+import { Rechenweg } from '../teile/Rechenweg';
 import { Seitenpanel } from '../teile/Seitenpanel';
-import type { Aenderung, BuchungDetail, KategorieRueckweg, SchlagwortVorschlag, TeilWunsch } from '../vertrag/buchungen';
+import type {
+  Aenderung,
+  BuchungDetail,
+  ErstattungKandidat,
+  ErstattungRueckweg,
+  KategorieRueckweg,
+  SchlagwortVorschlag,
+  TeilWunsch,
+} from '../vertrag/buchungen';
 import { useLaden } from './laden';
 import { SchlagwortFeld, Vorschlaege } from './Schlagwoerter';
 
-type Modus = 'ansehen' | 'kategorie' | 'aufteilen' | 'notiz' | 'umbuchung' | 'schlagwoerter';
+type Modus = 'ansehen' | 'kategorie' | 'aufteilen' | 'notiz' | 'umbuchung' | 'schlagwoerter' | 'erstattung' | 'erstattung-rechenweg';
 
 interface Eigenschaften {
   id: number;
@@ -114,6 +123,28 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
       .catch((grund: unknown) => melden(fehlertext(grund), 'fehler'));
   };
 
+  // Schritt 9 · G: Gutschrift ↔ Kauf verbinden und lösen.
+  const erstattungVerbinden = (k: ErstattungKandidat) =>
+    void ausfuehren(() =>
+      aufrufen('erstattung_verbinden', { id, gutschriftId: k.gutschrift_id, ausgabeId: k.ausgabe_id, teilId: k.teil_id }),
+    );
+
+  const erstattungLoesen = (gutschriftId: number) =>
+    void ausfuehren(
+      () => aufrufen('erstattung_loesen', { id, gutschriftId }),
+      (antwort) => ({ text: 'Rückgängig', tun: () => erstattungZuruecknehmen(gutschriftId, antwort.rueckweg) }),
+    );
+
+  /** „Rückgängig“ aus der Meldung: Der Dialog ist dann schon zu, Fehler kommen als Meldung. */
+  const erstattungZuruecknehmen = (gutschriftId: number, rueckweg: ErstattungRueckweg) => {
+    aufrufen('erstattung_zuruecknehmen', { id, gutschriftId, rueckweg })
+      .then((antwort) => {
+        datenGeaendert();
+        melden(antwort.meldung);
+      })
+      .catch((grund: unknown) => melden(fehlertext(grund), 'fehler'));
+  };
+
   const schlagwoerterSpeichern = (e: FormEvent) => {
     e.preventDefault();
     void ausfuehren(() => aufrufen('buchung_schlagwoerter_setzen', { id, ganz: swGanz, teile: d?.aufgeteilt ? swTeile : [] }));
@@ -156,14 +187,18 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
   );
   const fuss = !d ? undefined : modus === 'ansehen' ? (
     <>
-      {d.umbuchung === null && (
+      {d.umbuchung === null && !d.kategorie_vom_kauf && (
         <button key="aufteilen" type="button" className="knopf" onClick={() => oeffnen('aufteilen')}>
           {d.aufgeteilt ? 'Neu aufteilen' : 'Aufteilen'}
         </button>
       )}
     </>
-  ) : modus === 'umbuchung' ? (
+  ) : modus === 'umbuchung' || modus === 'erstattung' ? (
     abbrechen
+  ) : modus === 'erstattung-rechenweg' ? (
+    <button key="zurueck" type="button" className="knopf" onClick={() => setModus('ansehen')}>
+      Zurück
+    </button>
   ) : (
     <>
       {abbrechen}
@@ -230,7 +265,7 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
                     {d.bestaetigen_text ?? 'Übernehmen'}
                   </button>
                 )}
-                {!d.aufgeteilt && (
+                {!d.aufgeteilt && !d.kategorie_vom_kauf && (
                   <button
                     type="button"
                     className="knopf knopf--klein bu-angabe-knopf"
@@ -301,6 +336,80 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
                       onClick={() => oeffnen('umbuchung')}
                     >
                       Verbinden
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {d.erstattung && (
+                <div className="angabe" data-angabe-erstattung>
+                  <span className="angabe__name">Erstattung</span>
+                  <span className="angabe__wert">
+                    <strong>{d.erstattung.wert}</strong>
+                    {d.erstattung.notiz && <span className="angabe__notiz">{d.erstattung.notiz}</span>}
+                    {d.erstattung.hinweis && (
+                      <span className="hinweis hinweis--info bu-erstattung__hinweis" role="note">
+                        {d.erstattung.hinweis}
+                      </span>
+                    )}
+                    {d.erstattung.rolle === 'ausgabe' && d.erstattung.zeilen.length > 0 && (
+                      <ul className="bu-teile" data-erstattung-gutschriften>
+                        {d.erstattung.zeilen.map((z) => (
+                          <li key={z.gutschrift_id}>
+                            <span>
+                              {z.text} <span className="leise">· {z.herkunft}</span>
+                            </span>
+                            <span className="bu-erstattung__rechts">
+                              <span className="zahl">{z.betrag.text}</span>
+                              <button
+                                type="button"
+                                className="knopf knopf--klein"
+                                disabled={beschaeftigt}
+                                aria-label={`Lösen: ${z.text}`}
+                                onClick={() => erstattungLoesen(z.gutschrift_id)}
+                              >
+                                Lösen
+                              </button>
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {d.erstattung.netto && (
+                      <span className="bu-erstattung__netto">
+                        {d.erstattung.netto.titel}{' '}
+                        <button
+                          type="button"
+                          className="bu-summe-knopf zahl"
+                          data-kennzahl={d.erstattung.netto.schluessel}
+                          title="Wie gerechnet?"
+                          aria-label={`${d.erstattung.netto.titel}: ${d.erstattung.netto.betrag.text} – Wie gerechnet?`}
+                          onClick={() => setModus('erstattung-rechenweg')}
+                        >
+                          {d.erstattung.netto.betrag.text}
+                        </button>
+                      </span>
+                    )}
+                  </span>
+                  {d.erstattung.rolle === 'gutschrift' && d.erstattung.verbunden && (
+                    <button
+                      type="button"
+                      className="knopf knopf--klein bu-angabe-knopf"
+                      disabled={beschaeftigt}
+                      data-erstattung-loesen
+                      onClick={() => erstattungLoesen(id)}
+                    >
+                      Lösen
+                    </button>
+                  )}
+                  {d.erstattung.kandidaten.length > 0 && (
+                    <button
+                      type="button"
+                      className="knopf knopf--klein bu-angabe-knopf"
+                      data-erstattung-verbinden
+                      onClick={() => oeffnen('erstattung')}
+                    >
+                      {d.erstattung.verbunden && d.erstattung.rolle === 'gutschrift' ? 'Teil wählen' : 'Verbinden'}
                     </button>
                   )}
                 </div>
@@ -534,6 +643,45 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
             </form>
           )}
 
+          {modus === 'erstattung' && d.erstattung && (
+            <div className="bu-formular" role="group" aria-label={d.erstattung.rolle === 'gutschrift' ? 'Kauf wählen' : 'Gutschrift wählen'}>
+              <p className="klein leise">
+                {d.erstattung.rolle === 'gutschrift'
+                  ? d.erstattung.verbunden
+                    ? 'In welchem Teil des Kaufs zählt die Gutschrift?'
+                    : 'Zu welchem Kauf gehört die Gutschrift? Danach zählt sie in dessen Kategorie und nicht als Einnahme.'
+                  : 'Welche Gutschrift gehört zu diesem Kauf? Sie zählt danach in seiner Kategorie, im Monat der Gutschrift.'}
+              </p>
+              {d.erstattung.kandidaten.some((k) => k.passend) && d.erstattung.kandidaten.some((k) => !k.passend) && (
+                <h4 className="bu-erstattung__gruppe">Gleiche Gegenpartei</h4>
+              )}
+              {d.erstattung.kandidaten
+                .filter((k) => k.passend)
+                .map((k) => (
+                  <ErstattungKnopf key={`${k.ausgabe_id}-${k.gutschrift_id}-${k.teil_id ?? 0}`} k={k} aus={beschaeftigt} onWahl={erstattungVerbinden} />
+                ))}
+              {d.erstattung.kandidaten.some((k) => !k.passend) && <h4 className="bu-erstattung__gruppe">Weitere Ausgaben</h4>}
+              {d.erstattung.kandidaten
+                .filter((k) => !k.passend)
+                .map((k) => (
+                  <ErstattungKnopf key={`${k.ausgabe_id}-${k.gutschrift_id}-${k.teil_id ?? 0}`} k={k} aus={beschaeftigt} onWahl={erstattungVerbinden} />
+                ))}
+              <Formularfehler text={fehler} />
+            </div>
+          )}
+
+          {modus === 'erstattung-rechenweg' && d.erstattung?.netto && (
+            <div className="bu-formular" role="group" aria-label={d.erstattung.netto.titel}>
+              <h3 className="abschnitt-titel">Wie gerechnet?</h3>
+              <Rechenweg
+                zeilen={d.erstattung.netto.rechenweg}
+                ergebnisTitel={d.erstattung.netto.titel}
+                ergebnis={d.erstattung.netto.betrag}
+                schluessel={d.erstattung.netto.schluessel}
+              />
+            </div>
+          )}
+
           {modus === 'umbuchung' && (
             <div className="bu-formular" role="group" aria-label="Gegenstück wählen">
               <p className="klein leise">
@@ -558,6 +706,16 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
         </>
       )}
     </Seitenpanel>
+  );
+}
+
+/** Ein Kauf (bzw. eine Gutschrift) zum Verbinden – ein Klick verbindet. */
+function ErstattungKnopf({ k, aus, onWahl }: { k: ErstattungKandidat; aus: boolean; onWahl: (k: ErstattungKandidat) => void }) {
+  return (
+    <button type="button" className="bu-kandidat" disabled={aus} data-erstattung-kandidat onClick={() => onWahl(k)}>
+      <span>{k.text}</span>
+      <span className="zahl fett">{k.betrag.text}</span>
+    </button>
   );
 }
 

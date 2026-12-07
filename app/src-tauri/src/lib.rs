@@ -88,6 +88,9 @@ pub fn starten() {
             befehle::buchungen::buchung_aufteilung_aufheben,
             befehle::buchungen::umbuchung_verbinden,
             befehle::buchungen::umbuchung_loesen,
+            befehle::buchungen::erstattung_verbinden, // Schritt 9 · G
+            befehle::buchungen::erstattung_loesen,
+            befehle::buchungen::erstattung_zuruecknehmen,
             befehle::buchungen::kategorien_ansicht,
             befehle::buchungen::kategorie_anlegen,
             befehle::buchungen::kategorie_umbenennen,

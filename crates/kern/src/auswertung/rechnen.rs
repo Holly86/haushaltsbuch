@@ -342,6 +342,9 @@ pub(crate) struct Eintrag {
     pub ursprung: Option<String>,
     /// Schritt 8 · S: Schlagwörter des Postens (Ids).
     pub schlagwoerter: Vec<i64>,
+    /// Schritt 9 · G: verbundene Gutschrift (Datum des Kaufs) – zählt bei den Ausgaben, die sie
+    /// senkt, nie als Einnahme.
+    pub erstattung: Option<Tag>,
     /// Nach Schlagwort aufgeteilt: das eine Schlagwort dieser Zeile (`None` = ohne Schlagwort).
     pub sw: Option<i64>,
     /// Weitere Zeile desselben Postens (mehrere Schlagwörter) – zählt in Summen nicht noch einmal.
@@ -509,6 +512,13 @@ fn ist_abhebung(
         .any(|w| t.contains(w)))
 }
 
+impl Eintrag {
+    /// Schritt 9 · G: Einnahme sind Posten über null, außer verbundenen Gutschriften.
+    pub(crate) fn ist_einnahme(&self) -> bool {
+        self.betrag > Cent::NULL && self.erstattung.is_none()
+    }
+}
+
 pub(crate) struct Auswahl {
     pub eintraege: Vec<Eintrag>,
     pub summen: Option<(KennzahlAnzeige, KennzahlAnzeige)>,
@@ -559,8 +569,8 @@ fn auswaehlen(h: &Haushalt, g: &Geprueft, ctx: &Kontext) -> Ergebnis<Auswahl> {
             continue;
         };
         let zaehlt = match g.abfrage.kennzahl {
-            Kennzahl::Ausgaben => !p.umbuchung && p.betrag.ist_negativ(),
-            Kennzahl::Einnahmen => !p.umbuchung && p.betrag > Cent::NULL,
+            Kennzahl::Ausgaben => !p.umbuchung && p.ist_ausgabe(),
+            Kennzahl::Einnahmen => !p.umbuchung && p.ist_einnahme(),
             Kennzahl::EinnahmenAusgaben | Kennzahl::Ueberschuss => {
                 !p.umbuchung && p.betrag != Cent::NULL
             }
@@ -591,6 +601,7 @@ fn auswaehlen(h: &Haushalt, g: &Geprueft, ctx: &Kontext) -> Ergebnis<Auswahl> {
             unter: None,
             ursprung: None,
             schlagwoerter: ctx.schlagwoerter.fuer(p.umsatz_id, p.teil),
+            erstattung: p.erstattung.as_ref().map(|e| e.ausgabe_datum),
             sw: None,
             kopie: false,
         });
@@ -793,7 +804,7 @@ fn rechenweg(eintraege: &[&Eintrag], nach: Sicht, ctx: &Kontext) -> Vec<RechenZe
             ),
             Sicht::Konto => (e.konto_id.to_string(), ctx.konto_name(e.konto_id)),
             Sicht::Richtung => {
-                if e.betrag > Cent::NULL {
+                if e.ist_einnahme() {
                     ("e".into(), "Einnahmen".into())
                 } else {
                     ("a".into(), "Ausgaben".into())
@@ -844,6 +855,32 @@ fn rechenweg(eintraege: &[&Eintrag], nach: Sicht, ctx: &Kontext) -> Vec<RechenZe
         .sum();
     if vorgemerkt != Cent::NULL {
         zeilen.push(zeile("davon vorgemerkt (schon enthalten)", vorgemerkt));
+    }
+    // Schritt 9 · G: verbundene Gutschriften sind schon in ihrer Kategorie enthalten.
+    let mut erstattet: Vec<&&Eintrag> = eintraege
+        .iter()
+        .filter(|e| e.erstattung.is_some())
+        .collect();
+    erstattet.sort_by_key(|e| (e.datum, e.umsatz_id));
+    if erstattet.len() > 5 {
+        zeilen.push(zeile(
+            format!(
+                "davon erstattet: {} Gutschriften zu Käufen (schon enthalten)",
+                erstattet.len()
+            ),
+            erstattet.iter().map(|e| e.betrag).sum(),
+        ));
+    } else {
+        for e in erstattet {
+            zeilen.push(zeile(
+                format!(
+                    "davon erstattet: Gutschrift vom {} zum Kauf vom {} (schon enthalten)",
+                    datum::anzeigen(e.datum),
+                    datum::anzeigen(e.erstattung.expect("gefiltert"))
+                ),
+                e.betrag,
+            ));
+        }
     }
     zeilen
 }
@@ -1461,10 +1498,10 @@ fn buchungswerte(
         for e in &eintraege {
             let hoehe = hoehe(
                 a.kennzahl,
-                if e.betrag.ist_negativ() {
-                    "ausgaben"
-                } else {
+                if e.ist_einnahme() {
                     "einnahmen"
+                } else {
+                    "ausgaben"
                 },
                 e.betrag,
             );
@@ -1531,7 +1568,7 @@ fn buchungswerte(
             reihen_def.push(("einnahmen".into(), "Einnahmen".into(), 0, "einnahme"));
             reihen_def.push(("ausgaben".into(), "Ausgaben".into(), 1, "ausgabe"));
             for e in eintraege.iter_mut() {
-                e.reihe = if e.betrag > Cent::NULL {
+                e.reihe = if e.ist_einnahme() {
                     "einnahmen"
                 } else {
                     "ausgaben"
@@ -1791,15 +1828,11 @@ fn buchungswerte(
             untertitel: r.vorlaeufig(&name).then(|| "vorläufig".to_string()),
         }
     };
-    let einnahmen: Vec<&Eintrag> = alle
-        .iter()
-        .copied()
-        .filter(|e| e.betrag > Cent::NULL)
-        .collect();
+    let einnahmen: Vec<&Eintrag> = alle.iter().copied().filter(|e| e.ist_einnahme()).collect();
     let ausgaben: Vec<&Eintrag> = alle
         .iter()
         .copied()
-        .filter(|e| e.betrag.ist_negativ())
+        .filter(|e| !e.ist_einnahme() && e.betrag != Cent::NULL)
         .collect();
     let richtung = |einnahme: bool| -> KennzahlAnzeige {
         match &auswahl.summen {

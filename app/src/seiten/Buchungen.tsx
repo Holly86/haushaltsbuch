@@ -49,6 +49,8 @@ function anfang(): BuchungsAnfrage {
     // Schritt 8 · S: „Nicht im Plan“ aus dem Monatsblatt bringt „ohne Planposten“ mit.
     schlagwort: sprungFilter('buchungen', 'schlagwort') ?? '',
     plan: sprungFilter('buchungen', 'plan') ?? '',
+    // Schritt 9 · G: „erstattet“ / „Gutschrift ohne Kauf“.
+    erstattung: sprungFilter('buchungen', 'erstattung') ?? '',
     seite: null,
   };
 }
@@ -58,7 +60,12 @@ export function Buchungen() {
   const [textEingabe, setTextEingabe] = useState('');
   // Mit einem Filter aus einem Sprung (Kategorie oder Herkunft) stehen die Filter offen, damit man ihn sieht und lösen kann.
   const [filterOffen, setFilterOffen] = useState(
-    () => anfrage.kategorie !== '' || herkunftAusAdresse() !== '' || (anfrage.plan ?? '') !== '' || (anfrage.schlagwort ?? '') !== '',
+    () =>
+      anfrage.kategorie !== '' ||
+      herkunftAusAdresse() !== '' ||
+      (anfrage.plan ?? '') !== '' ||
+      (anfrage.schlagwort ?? '') !== '' ||
+      (anfrage.erstattung ?? '') !== '',
   );
   // Schritt 8 · S: Mehrfachauswahl (null = aus).
   const [auswahl, setAuswahl] = useState<Set<number> | null>(null);
@@ -123,6 +130,7 @@ export function Buchungen() {
     ((anfrage.herkunft ?? '') !== '' ? 1 : 0) +
     ((anfrage.schlagwort ?? '') !== '' ? 1 : 0) +
     ((anfrage.plan ?? '') !== '' ? 1 : 0) +
+    ((anfrage.erstattung ?? '') !== '' ? 1 : 0) +
     (anfrage.text !== '' ? 1 : 0);
 
   const umschalten = (id: number) =>

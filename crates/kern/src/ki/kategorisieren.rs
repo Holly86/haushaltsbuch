@@ -195,6 +195,7 @@ fn auswahl(
     let mut bedingung = format!(
         "((u.kategorie_id IS NULL AND u.kategorie_herkunft IS NULL){}) AND u.gegenbuchung_id IS NULL
          AND NOT EXISTS(SELECT 1 FROM umsatz_teil t WHERE t.umsatz_id = u.id)
+         AND NOT EXISTS(SELECT 1 FROM erstattung_wirkung w WHERE w.umsatz_id = u.id)
          AND NOT EXISTS(SELECT 1 FROM ki_zurueck z WHERE z.aktion = 'kategorie'
                          AND z.bezug_art = 'umsatz' AND z.bezug_id = u.id)",
         if mit_vorschlaegen {

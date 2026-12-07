@@ -55,7 +55,7 @@ test('Buchungen: Liste zeigt Kategorien, Umbuchungen und die Summenzeile', async
   await expect(zeile(page, 'Elektro Beispiel GmbH')).toContainText('Wohnen › Reparatur');
   await expect(zeile(page, 'Fitnessstudio Hafenkante').locator('.bu-pille--ohne')).toHaveText('ohne Kategorie');
   await expect(zeile(page, 'Umbuchung an Tagesgeld')).toContainText('Umbuchung');
-  await expect(page.locator('.bu-fuss')).toContainText('45 von 90 Buchungen, davon 2 vorgemerkt');
+  await expect(page.locator('.bu-fuss')).toContainText('55 von 100 Buchungen, davon 2 vorgemerkt');
   // Der Erklärsatz steht hinter dem „?“ an der Summenzeile.
   await page.getByRole('button', { name: 'Erklärung: Einnahmen und Ausgaben' }).click();
   await expect(page.locator('.bu-fuss')).toContainText('Umbuchungen zwischen eigenen Konten zählen nicht mit.');
@@ -83,7 +83,7 @@ test('Buchungen: weitere Filter hinter „Filter ▾“, Person in der Kopfleist
   await expect(konten.first()).toHaveText('Bargeld');
   await expect(konten.filter({ hasNotText: /^Bargeld$/ })).toHaveCount(0);
   await filter.getByRole('button', { name: 'Filter zurücksetzen' }).click();
-  await expect(page.locator('.bu-fuss')).toContainText('45 von 90 Buchungen');
+  await expect(page.locator('.bu-fuss')).toContainText('55 von 100 Buchungen');
   // Person steht oben in der Kopfleiste.
   const person = page.locator('#kopf-kontext').getByLabel('Person');
   await person.selectOption('person:1');
@@ -124,14 +124,14 @@ test('Buchungen: Klick auf eine Kategoriesumme filtert die Liste, nochmal Klick 
   // Ausgaben der gefilterten Liste = Summe der Kategorie.
   await expect(page.locator('.bu-fuss [data-kennzahl^="ausgaben:"]')).toHaveText(betrag);
   await page.getByRole('button', { name: 'Alle zeigen' }).click();
-  await expect(page.locator('.bu-fuss')).toContainText('45 von 90 Buchungen');
+  await expect(page.locator('.bu-fuss')).toContainText('55 von 100 Buchungen');
 });
 
 test('Buchungen: Monat zurück und vor', async ({ page }) => {
   await buchungen(page);
   await page.getByRole('button', { name: 'Monat zurück' }).click();
   await expect(page.getByLabel('Zeitraum')).toHaveValue('2026-10');
-  await expect(page.locator('.bu-fuss')).toContainText('45 von 90 Buchungen');
+  await expect(page.locator('.bu-fuss')).toContainText('45 von 100 Buchungen');
   await expect(page.locator('.abschnitt__titel').filter({ hasText: 'Oktober 2026' })).toBeVisible();
   await page.getByRole('button', { name: 'Monat vor' }).click();
   await expect(page.getByLabel('Zeitraum')).toHaveValue('2026-11');
@@ -293,8 +293,10 @@ test('Buchungen: Zuordnungen der KI und des Händlerwissens tragen ein Zeichen a
   await buchungen(page);
   const ki = page.locator('[data-buchung-zeile]').filter({ has: page.locator('[data-herkunft="ki"]') });
   const haendler = page.locator('[data-buchung-zeile]').filter({ has: page.locator('[data-herkunft="haendler"]') });
+  // Zeichen stehen an den Zeilen der gezeigten Seite; seit Schritt 9 · G (mehr Novemberbuchungen)
+  // steht eine Zuordnung des Händlerwissens vom Monatsanfang auf Seite 2.
   await expect(ki).toHaveCount(3);
-  await expect(haendler).toHaveCount(3);
+  await expect(haendler).toHaveCount(2);
   await expect(ki.filter({ hasText: 'Kinderkleidung Beispiel' })).toHaveCount(1);
   await expect(haendler.filter({ hasText: 'Familienkasse' })).toHaveCount(1);
   // Zeichen kurz, ausgeschrieben für Vorleseprogramme und als Hinweis.

@@ -205,6 +205,8 @@ mod tests {
                 "Sofa Lindholm 3-Sitzer",
                 "Wasserkocher",
                 "Kopfhörer Funk",
+                // Schritt 9 · G: zurückgegeben (beispiel/erstattungen.rs)
+                "Stabmixer",
                 "Kinderfahrrad 20 Zoll",
                 "Waschmaschine Frontlader 8 kg",
                 "Kaffeemaschine"
@@ -222,7 +224,7 @@ mod tests {
         // Wasserkocher und Kopfhörer haben ihre Zahlung selbst gefunden.
         for k in besitz::kaeufe(&h).unwrap() {
             let erwartet = match k.name.as_str() {
-                "Wasserkocher" | "Kopfhörer Funk" => "verknuepft",
+                "Wasserkocher" | "Kopfhörer Funk" | "Stabmixer" => "verknuepft",
                 "Sofa Lindholm 3-Sitzer" => "wartet",
                 _ => "keine",
             };

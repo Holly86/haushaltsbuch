@@ -3,6 +3,7 @@
 //! Hier wird nichts berechnet; alles kommt fertig aus `kern::kategorien`.
 
 use kern::kategorien::KategorieRueckweg;
+use kern::kategorien::erstattungen::{self, ErstattungHerkunft, ErstattungRueckweg};
 use kern::kategorien::liste::{self, Anfrage, BuchungDetail, BuchungenAnsicht, TeilWunsch};
 use kern::kategorien::verwaltung::{self, KategorienAnsicht, RegelWunsch};
 use kern::kategorien::{self, aufteilen, regeln, umbuchungen};
@@ -326,4 +327,73 @@ pub async fn buchungen_csv_speichern(
         ("Tabelle (CSV)", "csv"),
         datei.inhalt.as_bytes(),
     )
+}
+
+// ── Schritt 9 · G: Erstattungen dem Kauf zuordnen ──────────────────────────
+
+/// Nach dem Lösen: wie [`Aenderung`], dazu der Rückweg für „Rückgängig“.
+#[derive(Serialize)]
+pub struct ErstattungGeloest {
+    meldung: String,
+    daten: BuchungDetail,
+    rueckweg: ErstattungRueckweg,
+}
+
+/// Verbindet eine Gutschrift mit einem Kauf (bei aufgeteilten Käufen mit einem Teil).
+/// `id` ist die Buchung, deren Dialog offen ist.
+#[tauri::command]
+pub async fn erstattung_verbinden(
+    programm: State<'_, Programm>,
+    id: i64,
+    gutschrift_id: i64,
+    ausgabe_id: i64,
+    teil_id: Option<i64>,
+) -> Antwort<Aenderung<BuchungDetail>> {
+    let stand = programm.stand();
+    let haushalt = &stand.offen()?.haushalt;
+    let meldung = erstattungen::verbinden(
+        haushalt,
+        gutschrift_id,
+        ausgabe_id,
+        teil_id,
+        ErstattungHerkunft::VonHand,
+    )?;
+    Ok(Aenderung {
+        meldung,
+        daten: liste::detail(haushalt, id)?,
+    })
+}
+
+/// Löst eine Gutschrift von ihrem Kauf; der Rückweg dient „Rückgängig“ in der Meldung.
+#[tauri::command]
+pub async fn erstattung_loesen(
+    programm: State<'_, Programm>,
+    id: i64,
+    gutschrift_id: i64,
+) -> Antwort<ErstattungGeloest> {
+    let stand = programm.stand();
+    let haushalt = &stand.offen()?.haushalt;
+    let rueckweg = erstattungen::loesen(haushalt, gutschrift_id)?;
+    Ok(ErstattungGeloest {
+        meldung: "Verbindung gelöst. Die Gutschrift zählt wieder für sich (als Einnahme).".into(),
+        daten: liste::detail(haushalt, id)?,
+        rueckweg,
+    })
+}
+
+/// „Rückgängig“ nach dem Lösen: verbindet wieder wie vorher.
+#[tauri::command]
+pub async fn erstattung_zuruecknehmen(
+    programm: State<'_, Programm>,
+    id: i64,
+    gutschrift_id: i64,
+    rueckweg: ErstattungRueckweg,
+) -> Antwort<Aenderung<BuchungDetail>> {
+    let stand = programm.stand();
+    let haushalt = &stand.offen()?.haushalt;
+    erstattungen::zuruecknehmen(haushalt, gutschrift_id, &rueckweg)?;
+    Ok(Aenderung {
+        meldung: "Verbindung wiederhergestellt.".into(),
+        daten: liste::detail(haushalt, id)?,
+    })
 }

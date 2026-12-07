@@ -97,6 +97,7 @@ pub fn aufgaben_aktualisieren(h: &Haushalt, heute: Tag) -> Ergebnis<()> {
     crate::auszug::anfangsstand::aktualisieren(h)?; // R2: Anfangsstand aus dem Kontoauszug
 
     crate::vorschlaege::aktualisieren(h)?; // Schritt 6 · R3: Vertrag, Planposten, Besitz aus Buchungen
+    crate::kategorien::erstattungen::aufgaben_aktualisieren(h)?; // Schritt 9 · G: Erstattungen
     Ok(())
 }
 
@@ -307,6 +308,7 @@ fn etikett(a: &Aufgabe) -> (&'static str, &'static str) {
         crate::vorschlaege::ART_PLANPOSTEN => ("Planposten?", "info"),
         crate::vorschlaege::ART_BESITZ => ("Gegenstand?", "info"),
         crate::vorschlaege::ART_UMBUCHUNG => ("Umbuchung?", "info"), // Schritt 7 · U
+        crate::kategorien::erstattungen::ART_VORSCHLAG => ("Erstattung?", "info"), // Schritt 9 · G
 
         // Schritt 7 · K: Rückfragen der KI beim Kategorisieren (Dialog unter KI und Automatik)
         crate::ki::rueckfragen::ART => ("KI fragt", "info"),
@@ -337,6 +339,13 @@ fn sprung(a: &Aufgabe) -> Option<Sprung> {
             "ki",
             Some("rueckfragen"),
             None,
+        )),
+        // Schritt 9 · G: „Andere Buchung wählen“ öffnet die Gutschrift mit dem Abschnitt „Erstattung“.
+        (crate::kategorien::erstattungen::ART_VORSCHLAG, Some(b)) => Some(ziel(
+            "Andere Buchung wählen",
+            "geld",
+            Some("buchungen"),
+            Some(b.id),
         )),
         ("paperless.nicht_erreichbar", _) => {
             Some(ziel("Zu Paperless", "ki", Some("paperless"), None))

@@ -785,3 +785,50 @@
   background: var(--flaeche-zeile-drueber);
   font-weight: 600;
 }
+
+/* ── Schritt 9 · G: Erstattungen ──────────────────────────────────────────── */
+
+/* Kleines Zeichen neben der Kategorie: „erstattet“, „teilweise erstattet“, „Erstattung“. */
+.bu-erstattet {
+  flex: none;
+  padding: 0 5px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 17px;
+  white-space: nowrap;
+  color: var(--gut);
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.bu-erstattet--teilweise,
+.bu-erstattet--gutschrift {
+  color: var(--text-mittel);
+  box-shadow: inset 0 0 0 1px var(--rand-feld);
+}
+
+.bu-erstattung__hinweis {
+  display: block;
+  margin-top: 6px;
+}
+
+.bu-erstattung__rechts {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.bu-erstattung__netto {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--text-mittel);
+}
+
+.bu-erstattung__gruppe {
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-leise);
+}

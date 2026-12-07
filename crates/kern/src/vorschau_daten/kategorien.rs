@@ -28,6 +28,13 @@ fn schluessel(a: &liste::Anfrage) -> String {
     if !a.plan.is_empty() {
         s.push_str(&format!("|p={}", a.plan));
     }
+    // Schritt 9 · G: Erstattung und weitere Seiten (ab Seite 2).
+    if !a.erstattung.is_empty() {
+        s.push_str(&format!("|e={}", a.erstattung));
+    }
+    if let Some(n) = a.seite.filter(|n| *n > 1) {
+        s.push_str(&format!("|seite={n}"));
+    }
     s
 }
 
@@ -59,6 +66,23 @@ pub(super) fn eintraege(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>
             monat: Some(monat.wert.clone()),
             ..Default::default()
         });
+        // Schritt 9 · G: weitere Seiten des ungefilterten Monats (der November hat mehr als 50).
+        let seiten = liste::ansicht(
+            h,
+            heute,
+            &liste::Anfrage {
+                monat: Some(monat.wert.clone()),
+                ..Default::default()
+            },
+        )?
+        .seiten;
+        for seite in 2..=seiten {
+            anfragen.push(liste::Anfrage {
+                monat: Some(monat.wert.clone()),
+                seite: Some(seite),
+                ..Default::default()
+            });
+        }
     }
     let aktuell = || liste::Anfrage {
         monat: Some(basis.monat.clone()),
@@ -95,6 +119,13 @@ pub(super) fn eintraege(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>
             monat: Some(monat.wert.clone()),
             plan: "ohne".into(),
             ..Default::default()
+        });
+    }
+    // Schritt 9 · G: „erstattet“ und „Gutschrift ohne Kauf“ (aktueller Monat).
+    for e in basis.erstattungen.iter().filter(|p| !p.wert.is_empty()) {
+        anfragen.push(liste::Anfrage {
+            erstattung: e.wert.clone(),
+            ..aktuell()
         });
     }
     for p in basis.personen.iter().filter(|p| !p.wert.is_empty()) {

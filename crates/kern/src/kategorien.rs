@@ -6,6 +6,7 @@
 //! Hand > Umbuchung/Bargeld erkannt > Regel > aus Export übernommen > Händlerwissen > Vorschlag.
 
 pub mod aufteilen;
+pub mod erstattungen; // Schritt 9 · G: Gutschriften dem Kauf zuordnen
 pub mod haendler; // Schritt 7 · K: eingebautes Händlerwissen
 pub mod liste;
 pub mod regeln;
@@ -545,6 +546,7 @@ pub fn nach_dem_buchen(h: &Haushalt, neue_umsaetze: &[i64]) -> Ergebnis<()> {
     regeln::anwenden(h, neue_umsaetze)?;
     vorschlaege_machen(h, neue_umsaetze)?;
     haendler::anwenden(h, neue_umsaetze)?;
+    erstattungen::erkennen(h, neue_umsaetze)?; // Schritt 9 · G
     ohne_kategorie_melden(h)?;
     Ok(())
 }
@@ -611,12 +613,14 @@ fn vorschlaege_machen(h: &Haushalt, ids: &[i64]) -> Ergebnis<()> {
     Ok(())
 }
 
-/// Anzahl der Buchungen ohne Kategorie (aufgeteilte und Umbuchungspaare zählen nicht).
+/// Anzahl der Buchungen ohne Kategorie (aufgeteilte, Umbuchungspaare und mit einem Kauf
+/// verbundene Gutschriften – sie zählen in der Kategorie des Kaufs – zählen nicht).
 pub fn anzahl_ohne_kategorie(h: &Haushalt) -> Ergebnis<i64> {
     Ok(h.conn.query_row(
         "SELECT COUNT(*) FROM umsatz u
          WHERE u.kategorie_id IS NULL AND u.gegenbuchung_id IS NULL
-           AND NOT EXISTS(SELECT 1 FROM umsatz_teil t WHERE t.umsatz_id = u.id)",
+           AND NOT EXISTS(SELECT 1 FROM umsatz_teil t WHERE t.umsatz_id = u.id)
+           AND NOT EXISTS(SELECT 1 FROM erstattung_wirkung w WHERE w.umsatz_id = u.id)",
         [],
         |r| r.get(0),
     )?)
@@ -886,6 +890,9 @@ pub fn aufgabe_beantwortet(
     aufgabe: &crate::aufgaben::Aufgabe,
     antwort: Option<&str>,
 ) -> Ergebnis<()> {
+    if aufgabe.art == erstattungen::ART_VORSCHLAG {
+        return erstattungen::aufgabe_beantwortet(h, aufgabe, antwort); // Schritt 9 · G
+    }
     if aufgabe.art != ART_REGELVORSCHLAG || antwort != Some("regel_anlegen") {
         return Ok(());
     }

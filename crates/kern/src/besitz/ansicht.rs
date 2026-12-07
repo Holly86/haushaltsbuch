@@ -323,6 +323,12 @@ fn zahlung(h: &Haushalt, k: &Kauf) -> Ergebnis<ZahlungAnzeige> {
                     ""
                 }
             );
+            // Schritt 9 · G: Gutschriften zur Zahlung („teilweise erstattet: …“).
+            if let Some(u) = k.umsatz_id
+                && let Some(v) = crate::kategorien::erstattungen::vermerk_fuer_zahlung(h, u)?
+            {
+                z.text = format!("{} · {v}", z.text);
+            }
             z.ton = "gut";
             z.umsatz_id = k.umsatz_id;
             z.sprung_text = tag.map(|t| format!("Zahlung {}", datum::anzeigen_kurz(t)));
