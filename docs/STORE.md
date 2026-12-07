@@ -51,5 +51,5 @@ Es gibt keinen Zugriff auf `current_exe`, `resource_dir` oder das Arbeitsverzeic
 
 ## Offen
 
-- Die Tauri-Vorlage des NSIS-Deinstallers wurde nicht auf einem Windows-PC durchgespielt (siehe `docs/ENTSCHEIDUNGEN.md`). Vor der ersten Veröffentlichung einmal: installieren, Haushalt anlegen, Update installieren, deinstallieren (mit und ohne „Anwendungsdaten löschen“) – die Haushaltsdatei muss jedes Mal bleiben.
+- Installieren, Update und Deinstallieren (mit und ohne „Anwendungsdaten löschen“) prüft der Windows-Prüflauf bei jedem Commit (`werkzeuge/installation-pruefen.mjs`): Die Haushaltsdatei bleibt jedes Mal.
 - MSIX (Weg B) ist nur beschrieben, nicht ausprobiert.
