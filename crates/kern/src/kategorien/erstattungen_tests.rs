@@ -919,7 +919,7 @@ fn buchungsliste_filter_und_zeichen() {
     let alle = a("");
     assert_eq!(
         alle.erstattung_marken[&kauf.to_string()].kurz,
-        "teilweise erstattet"
+        "teils erstattet"
     );
     assert_eq!(alle.erstattung_marken[&teil.to_string()].kurz, "Erstattung");
     let zeile = alle.zeilen.iter().find(|z| z.id == teil).unwrap();
@@ -934,4 +934,51 @@ fn buchungsliste_filter_und_zeichen() {
     assert_eq!(ids(&ohne), [offen]);
     assert!(ohne.einnahmen.schluessel.ends_with("|erstattung=ohne_kauf"));
     assert!(ohne.erstattung_hinweis.is_some());
+}
+
+#[test]
+fn aufgeteilte_gutschrift_zaehlt_nicht_mehr_als_erstattung() {
+    let p = probe();
+    buchen(
+        &p.h,
+        p.giro,
+        "2026-11-03",
+        -6000,
+        "Modeversand Beispiel",
+        Some("Persönliches"),
+    );
+    let gut = buchen(
+        &p.h,
+        p.giro,
+        "2026-11-12",
+        6000,
+        "Modeversand Beispiel",
+        None,
+    );
+    assert!(verbunden_mit(&p.h, gut).is_some());
+    aufteilen::aufteilen(
+        &p.h,
+        gut,
+        &[
+            aufteilen::TeilEingabe {
+                betrag: Cent::new(3000),
+                kategorie_id: None,
+                person_id: None,
+                notiz: String::new(),
+            },
+            aufteilen::TeilEingabe {
+                betrag: Cent::new(3000),
+                kategorie_id: None,
+                person_id: None,
+                notiz: String::new(),
+            },
+        ],
+    )
+    .unwrap();
+    // Keine doppelte Wirkung: die Gutschrift zählt nur noch über ihre Teile (als Einnahme).
+    assert_eq!(ein_aus(&p.h, &november()), (6000, -6000));
+    let e = liste::detail(&p.h, gut).unwrap().erstattung.unwrap();
+    assert!(e.hinweis.is_some());
+    assert!(e.wert.ends_with("zählt nicht"), "{}", e.wert);
+    erstattungen::loesen(&p.h, gut).unwrap();
 }

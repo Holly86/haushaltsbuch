@@ -198,7 +198,7 @@ export interface BuchungDetail {
 /** Schritt 9 · G: Zeichen in der Buchungsliste. */
 export interface ErstattungMarke {
   art: 'erstattet' | 'teilweise' | 'gutschrift';
-  /** „erstattet“, „teilweise erstattet“, „Erstattung“ */
+  /** „erstattet“, „teils erstattet“, „Erstattung“ */
   kurz: string;
   /** Ausgeschrieben für Hinweis und Vorleseprogramme. */
   text: string;

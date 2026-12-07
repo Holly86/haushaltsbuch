@@ -800,10 +800,11 @@ pub fn ansicht_mit_seitengroesse(
         ],
         erstattung_hinweis: (erstattung_wahl == "ohne_kauf" && anzahl > 0).then(|| {
             format!(
-                "{} {} im {}, die nach einer Erstattung {}. Zum Verbinden eine Zeile öffnen: Abschnitt „Erstattung“.",
+                "{} {} im {}, {} nach einer Erstattung {}. Zum Verbinden eine Zeile öffnen: Abschnitt „Erstattung“.",
                 anzahl,
                 if anzahl == 1 { "Eingang" } else { "Eingänge" },
                 monat_text(jahr, monat),
+                if anzahl == 1 { "der" } else { "die" },
                 if anzahl == 1 { "aussieht" } else { "aussehen" }
             )
         }),

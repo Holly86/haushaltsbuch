@@ -28,9 +28,12 @@ fn schluessel(a: &liste::Anfrage) -> String {
     if !a.plan.is_empty() {
         s.push_str(&format!("|p={}", a.plan));
     }
-    // Schritt 9 · G: Erstattung.
+    // Schritt 9 · G: Erstattung und weitere Seiten (ab Seite 2).
     if !a.erstattung.is_empty() {
         s.push_str(&format!("|e={}", a.erstattung));
+    }
+    if let Some(n) = a.seite.filter(|n| *n > 1) {
+        s.push_str(&format!("|seite={n}"));
     }
     s
 }
@@ -63,6 +66,23 @@ pub(super) fn eintraege(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>
             monat: Some(monat.wert.clone()),
             ..Default::default()
         });
+        // Schritt 9 · G: weitere Seiten des ungefilterten Monats (der November hat mehr als 50).
+        let seiten = liste::ansicht(
+            h,
+            heute,
+            &liste::Anfrage {
+                monat: Some(monat.wert.clone()),
+                ..Default::default()
+            },
+        )?
+        .seiten;
+        for seite in 2..=seiten {
+            anfragen.push(liste::Anfrage {
+                monat: Some(monat.wert.clone()),
+                seite: Some(seite),
+                ..Default::default()
+            });
+        }
     }
     let aktuell = || liste::Anfrage {
         monat: Some(basis.monat.clone()),

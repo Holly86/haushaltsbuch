@@ -35,7 +35,7 @@ CREATE UNIQUE INDEX erstattung_abgelehnt_einmal
 -- Die eine Stelle, an der feststeht, wie eine verbundene Gutschrift zählt: Kategorie, Person und
 -- Konto der Ausgabe (bzw. des Teils), Tag der Gutschrift. Summen in Rust (kategorien::summen) und
 -- in SQL (Budgets) lesen beide hier. Nicht mehr wirksam ist eine Verbindung, wenn eine Seite
--- inzwischen eine Umbuchung ist oder der Eingang einer offenen Erstattung unter Verträge
+-- inzwischen eine Umbuchung ist, die Gutschrift aufgeteilt wurde oder der Eingang einer offenen Erstattung unter Verträge
 -- zugeordnet wurde (eine Gutschrift wird nie doppelt verwendet).
 CREATE VIEW erstattung_wirkung AS
 SELECT e.gutschrift_umsatz_id AS umsatz_id,
@@ -54,6 +54,7 @@ LEFT JOIN umsatz_teil t ON t.id = COALESCE(
     (SELECT x.id FROM umsatz_teil x WHERE x.umsatz_id = a.id
       ORDER BY abs(x.betrag_cent) DESC, x.sortierung, x.id LIMIT 1))
 WHERE g.gegenbuchung_id IS NULL
+  AND NOT EXISTS (SELECT 1 FROM umsatz_teil x WHERE x.umsatz_id = g.id)
   AND a.gegenbuchung_id IS NULL
   AND NOT EXISTS (SELECT 1 FROM forderung_eingang f
                   WHERE f.umsatz_id = e.gutschrift_umsatz_id AND f.forderung_id IS NOT NULL);

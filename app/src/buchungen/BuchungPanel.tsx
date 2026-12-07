@@ -187,7 +187,7 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
   );
   const fuss = !d ? undefined : modus === 'ansehen' ? (
     <>
-      {d.umbuchung === null && (
+      {d.umbuchung === null && !d.kategorie_vom_kauf && (
         <button key="aufteilen" type="button" className="knopf" onClick={() => oeffnen('aufteilen')}>
           {d.aufgeteilt ? 'Neu aufteilen' : 'Aufteilen'}
         </button>

@@ -95,7 +95,7 @@ function anfrageSchluessel(b: BuchungenDaten, a: BuchungsAnfrage): string {
     a.schlagwort ?? '',
     a.plan ?? '',
     a.erstattung ?? '',
-  );
+  ) + ((a.seite ?? 1) > 1 ? `|seite=${a.seite}` : '');
 }
 
 function ansicht(b: BuchungenDaten, a: BuchungsAnfrage): BuchungenAnsicht {

@@ -233,7 +233,7 @@ mod tests {
             .values()
             .map(|m| m.kurz.as_str())
             .collect();
-        assert!(kurz.contains(&"teilweise erstattet"), "{kurz:?}");
+        assert!(kurz.contains(&"teils erstattet"), "{kurz:?}");
         assert!(kurz.contains(&"erstattet"), "{kurz:?}");
         assert!(kurz.contains(&"Erstattung"), "{kurz:?}");
     }

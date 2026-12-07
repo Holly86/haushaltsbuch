@@ -1168,7 +1168,7 @@ impl Stand {
             }),
             Erstattet::Teilweise => Some(ErstattungMarke {
                 art: "teilweise".into(),
-                kurz: "teilweise erstattet".into(),
+                kurz: "teils erstattet".into(),
                 text: format!(
                     "teilweise erstattet: {} von {}",
                     summe.anzeigen(),
