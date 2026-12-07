@@ -31,6 +31,7 @@ mod abschluss;
 mod aufgaben;
 mod besitz;
 mod eingang;
+mod erstattungen; // Schritt 9 · G
 mod import;
 mod kategorien;
 mod ki;
@@ -1012,6 +1013,7 @@ fn fuellen(h: &Haushalt) -> Ergebnis<()> {
     notfall::ergaenzen(h)?; // T5
     schlagwoerter::ergaenzen(h)?; // Schritt 8 · S
     jahresabschluss::ergaenzen(h)?; // Schritt 8 · J
+    erstattungen::ergaenzen(h)?; // Schritt 9 · G
     aufgaben::ergaenzen(h)?;
     Ok(())
 }

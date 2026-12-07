@@ -28,6 +28,10 @@ fn schluessel(a: &liste::Anfrage) -> String {
     if !a.plan.is_empty() {
         s.push_str(&format!("|p={}", a.plan));
     }
+    // Schritt 9 · G: Erstattung.
+    if !a.erstattung.is_empty() {
+        s.push_str(&format!("|e={}", a.erstattung));
+    }
     s
 }
 
@@ -95,6 +99,13 @@ pub(super) fn eintraege(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>
             monat: Some(monat.wert.clone()),
             plan: "ohne".into(),
             ..Default::default()
+        });
+    }
+    // Schritt 9 · G: „erstattet“ und „Gutschrift ohne Kauf“ (aktueller Monat).
+    for e in basis.erstattungen.iter().filter(|p| !p.wert.is_empty()) {
+        anfragen.push(liste::Anfrage {
+            erstattung: e.wert.clone(),
+            ..aktuell()
         });
     }
     for p in basis.personen.iter().filter(|p| !p.wert.is_empty()) {

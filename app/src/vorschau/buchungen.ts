@@ -63,26 +63,54 @@ async function daten(aendern = false): Promise<BuchungenDaten> {
   return b;
 }
 
-/** „Monat|Konto|Kategorie|Person“, dahinter „|h=ki“ (Herkunft), „|s=3“ (Schlagwort), „|p=ohne“ (Plan). */
-function schluessel(monat: string, konto: number | null, kategorie: string, person: string, herkunft = '', schlagwort = '', plan = ''): string {
+/**
+ * „Monat|Konto|Kategorie|Person“, dahinter „|h=ki“ (Herkunft), „|s=3“ (Schlagwort), „|p=ohne“ (Plan),
+ * „|e=erstattet“ (Erstattung, Schritt 9 · G).
+ */
+function schluessel(
+  monat: string,
+  konto: number | null,
+  kategorie: string,
+  person: string,
+  herkunft = '',
+  schlagwort = '',
+  plan = '',
+  erstattung = '',
+): string {
   let s = `${monat}|${konto ?? ''}|${kategorie}|${person}`;
   if (herkunft !== '') s += `|h=${herkunft}`;
   if (schlagwort !== '') s += `|s=${schlagwort}`;
   if (plan !== '') s += `|p=${plan}`;
+  if (erstattung !== '') s += `|e=${erstattung}`;
   return s;
 }
 
 function anfrageSchluessel(b: BuchungenDaten, a: BuchungsAnfrage): string {
-  return schluessel(a.monat ?? b.standard, a.konto, a.kategorie, a.person, a.herkunft ?? '', a.schlagwort ?? '', a.plan ?? '');
+  return schluessel(
+    a.monat ?? b.standard,
+    a.konto,
+    a.kategorie,
+    a.person,
+    a.herkunft ?? '',
+    a.schlagwort ?? '',
+    a.plan ?? '',
+    a.erstattung ?? '',
+  );
 }
 
 function ansicht(b: BuchungenDaten, a: BuchungsAnfrage): BuchungenAnsicht {
   const monat = a.monat ?? b.standard;
   const herkunft = a.herkunft ?? '';
   const genau = b.ansichten[anfrageSchluessel(b, a)];
-  const filterZahl = [a.konto !== null, a.kategorie !== '', a.person !== '', herkunft !== '', (a.schlagwort ?? '') !== '', (a.plan ?? '') !== ''].filter(
-    Boolean,
-  ).length;
+  const filterZahl = [
+    a.konto !== null,
+    a.kategorie !== '',
+    a.person !== '',
+    herkunft !== '',
+    (a.schlagwort ?? '') !== '',
+    (a.plan ?? '') !== '',
+    (a.erstattung ?? '') !== '',
+  ].filter(Boolean).length;
   let gefunden = a.text.trim() === '' ? genau : undefined;
   let hinweis: string | null = null;
   if (!gefunden) {
@@ -194,6 +222,13 @@ export const antworten: TeilAntworten<BuchungenBefehle> = {
   },
   umbuchung_verbinden: (args) => unveraendert(args.id),
   umbuchung_loesen: (args) => unveraendert(args.id),
+  // Schritt 9 · G: In der Vorschau bleibt alles, wie es ist (Meldung sagt es).
+  erstattung_verbinden: (args) => unveraendert(args.id),
+  async erstattung_loesen(args) {
+    const antwort = await unveraendert(args.id);
+    return { ...antwort, rueckweg: { ausgabe_id: 0, teil_id: null, herkunft: 'von_hand' } };
+  },
+  erstattung_zuruecknehmen: (args) => unveraendert(args.id),
   async kategorien_ansicht() {
     return (await daten()).verwaltung;
   },

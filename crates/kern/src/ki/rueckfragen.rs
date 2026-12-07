@@ -211,7 +211,8 @@ fn buchungen(h: &Haushalt, schluessel_: &str) -> Ergebnis<Vec<Umsatz>> {
         h,
         "(u.kategorie_id IS NULL OR u.kategorie_herkunft = 'vorschlag') AND u.gegenbuchung_id IS NULL
          AND COALESCE(u.kategorie_herkunft, '') NOT IN ('hand', 'regel', 'automatik')
-         AND NOT EXISTS(SELECT 1 FROM umsatz_teil t WHERE t.umsatz_id = u.id)",
+         AND NOT EXISTS(SELECT 1 FROM umsatz_teil t WHERE t.umsatz_id = u.id)
+         AND NOT EXISTS(SELECT 1 FROM erstattung_wirkung w WHERE w.umsatz_id = u.id)",
         &[],
     )?
     .into_iter()

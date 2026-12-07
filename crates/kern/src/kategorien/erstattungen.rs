@@ -639,6 +639,7 @@ pub fn verbinden(
             besitz_nachziehen(h, alt)?;
         }
         besitz_nachziehen(h, a.id)?;
+        super::ohne_kategorie_melden(h)?;
         Ok(())
     })?;
     Ok(format!(
@@ -711,6 +712,7 @@ pub fn loesen(h: &Haushalt, gutschrift_id: i64) -> Ergebnis<ErstattungRueckweg> 
             ),
         )?;
         besitz_nachziehen(h, ausgabe_id)?;
+        super::ohne_kategorie_melden(h)?;
         Ok(())
     })?;
     Ok(ErstattungRueckweg {

@@ -3,7 +3,7 @@ import { Hilfe } from '../teile/Hilfe';
 import { Bankzeichen } from '../teile/Bankzeichen';
 import { SortKopf, useSortierung } from '../teile/Sortieren';
 import type { Kennzahl } from '../vertrag';
-import type { BuchungenAnsicht, BuchungZeile, HerkunftMarke } from '../vertrag/buchungen';
+import type { BuchungenAnsicht, BuchungZeile, ErstattungMarke, HerkunftMarke } from '../vertrag/buchungen';
 import { UmbuchungenUebersicht } from '../vorschlaege/UmbuchungenUebersicht';
 
 interface Eigenschaften {
@@ -47,7 +47,7 @@ const tagWert = (z: BuchungZeile) => z.datum.split('.').slice(0, 2).reverse().jo
  * – damit man automatische Zuordnungen beim Durchsehen erkennt. Das Zeichen trägt den
  * ausgeschriebenen Text für Vorleseprogramme.
  */
-function KategorieZelle({ zeile, marke }: { zeile: BuchungZeile; marke?: HerkunftMarke }) {
+function KategorieZelle({ zeile, marke, erstattung }: { zeile: BuchungZeile; marke?: HerkunftMarke; erstattung?: ErstattungMarke }) {
   return (
     <span className="bu-kategorie-zelle">
       <span className={`pille bu-pille bu-pille--${zeile.kategorie.art}`} title={zeile.kategorie.text}>
@@ -57,6 +57,13 @@ function KategorieZelle({ zeile, marke }: { zeile: BuchungZeile; marke?: Herkunf
         <span className={`bu-herkunft bu-herkunft--${marke.art}`} title={marke.text} data-herkunft={marke.art}>
           <span aria-hidden="true">{marke.kurz}</span>
           <span className="nur-vorlesen">{marke.text}</span>
+        </span>
+      )}
+      {/* Schritt 9 · G: „erstattet“, „teilweise erstattet“ oder „Erstattung“ (verbundene Gutschrift). */}
+      {erstattung && (
+        <span className={`bu-erstattet bu-erstattet--${erstattung.art}`} title={erstattung.text} data-erstattung={erstattung.art}>
+          <span aria-hidden="true">{erstattung.kurz}</span>
+          <span className="nur-vorlesen">{erstattung.text}</span>
         </span>
       )}
     </span>
@@ -118,6 +125,11 @@ export function Buchungsliste({ ansicht, gewaehlt, onWahl, onRechenweg, onSeite,
         )}
       </div>
       {zusatz}
+      {ansicht.erstattung_hinweis && (
+        <p className="bu-herkunft-hinweis" role="status" data-erstattung-hinweis>
+          {ansicht.erstattung_hinweis}
+        </p>
+      )}
       {ansicht.herkunft_hinweis && (
         <p className="bu-herkunft-hinweis" role="status" data-herkunft-hinweis>
           {ansicht.herkunft_hinweis}
@@ -166,7 +178,11 @@ export function Buchungsliste({ ansicht, gewaehlt, onWahl, onRechenweg, onSeite,
                 <Schlagwoerter namen={ansicht.schlagwort_marken?.[String(z.id)]} />
                 {z.zweck && <span className="bu-zweck">{z.zweck}</span>}
               </span>
-              <KategorieZelle zeile={z} marke={ansicht.herkunft_marken?.[String(z.id)]} />
+              <KategorieZelle
+                zeile={z}
+                marke={ansicht.herkunft_marken?.[String(z.id)]}
+                erstattung={ansicht.erstattung_marken?.[String(z.id)]}
+              />
               <span className="bu-konto-zelle">
                 <Bankzeichen konto={z.konto} groesse="klein" />
                 <span className="bu-konto">{z.konto}</span>

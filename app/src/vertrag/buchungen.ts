@@ -27,6 +27,8 @@ export interface BuchungsAnfrage {
   schlagwort?: string;
   /** Schritt 8 · S: „“ = alle, „ohne“ = nur Buchungen ohne Planposten („Nicht im Plan“). */
   plan?: string;
+  /** Schritt 9 · G: „“ = alle, „erstattet“ = Käufe mit Gutschrift und ihre Gutschriften, „ohne_kauf“ = Gutschrift ohne Kauf. */
+  erstattung?: string;
   /** Ab 1. */
   seite: number | null;
 }
@@ -95,6 +97,12 @@ export interface BuchungenAnsicht {
   plaene?: Auswahlpunkt[];
   /** Mit „ohne Planposten“: „Nicht im Plan“ aus dem Monatsblatt (gleiche Kennzahl). */
   nicht_im_plan?: NichtImPlan;
+  /** Schritt 9 · G: Auswahl „Erstattung“ („“ alle, „erstattet“, „ohne_kauf“). */
+  erstattungen?: Auswahlpunkt[];
+  /** Zeichen „erstattet“, „teilweise erstattet“ bzw. „Erstattung“ je Zeile (Schlüssel: Kennung als Text). */
+  erstattung_marken?: Record<string, ErstattungMarke>;
+  /** Mit Filter „Gutschrift ohne Kauf“ ein Satz, was man hier tun kann. */
+  erstattung_hinweis?: string;
   seite: number;
   seiten: number;
   seiten_text: string;
@@ -181,6 +189,66 @@ export interface BuchungDetail {
   schlagwort_vorschlaege?: string[];
   /** Alle vorhandenen Schlagwörter (zum Auswählen beim Eintippen). */
   alle_schlagwoerter?: string[];
+  /** Schritt 9 · G: Abschnitt „Erstattung“; fehlt, wenn es nichts zu sagen gibt. */
+  erstattung?: ErstattungAngabe;
+  /** Schritt 9 · G: Die Kategorie kommt vom verbundenen Kauf – „Ändern“ gibt es dann hier nicht. */
+  kategorie_vom_kauf?: boolean;
+}
+
+/** Schritt 9 · G: Zeichen in der Buchungsliste. */
+export interface ErstattungMarke {
+  art: 'erstattet' | 'teilweise' | 'gutschrift';
+  /** „erstattet“, „teilweise erstattet“, „Erstattung“ */
+  kurz: string;
+  /** Ausgeschrieben für Hinweis und Vorleseprogramme. */
+  text: string;
+}
+
+/** Eine verbundene Gutschrift (bei einer Gutschrift: ihre Verbindung), je mit „Lösen“. */
+export interface ErstattungZeile {
+  gutschrift_id: number;
+  ausgabe_id: number;
+  text: string;
+  betrag: BetragAnzeige;
+  /** „automatisch verbunden“, „Vorschlag bestätigt“, „von Hand verbunden“ */
+  herkunft: string;
+}
+
+/** Ein möglicher Partner zum Verbinden – ein Klick verbindet. */
+export interface ErstattungKandidat {
+  gutschrift_id: number;
+  ausgabe_id: number;
+  /** Teil einer aufgeteilten Ausgabe; null = ganze Ausgabe. */
+  teil_id: number | null;
+  text: string;
+  betrag: BetragAnzeige;
+  /** Gleiche Gegenpartei (sonst „weitere Ausgaben“). */
+  passend: boolean;
+}
+
+/** Abschnitt „Erstattung“ im Buchungsdialog. */
+export interface ErstattungAngabe {
+  rolle: 'gutschrift' | 'ausgabe';
+  wert: string;
+  notiz: string;
+  verbunden: boolean;
+  zeilen: ErstattungZeile[];
+  /** Kauf nach Erstattungen (Kennzahl mit Rechenweg), nur bei einer Ausgabe mit Gutschriften. */
+  netto?: Kennzahl;
+  kandidaten: ErstattungKandidat[];
+  /** Warum hier nichts verbunden werden kann – sichtbar. */
+  hinweis?: string;
+}
+
+/** So war die Gutschrift verbunden (nur für „Rückgängig“; die Oberfläche liest nichts daraus). */
+export interface ErstattungRueckweg {
+  ausgabe_id: number;
+  teil_id: number | null;
+  herkunft: string;
+}
+
+export interface ErstattungGeloest extends Aenderung<BuchungDetail> {
+  rueckweg: ErstattungRueckweg;
 }
 
 /** Ein Teil im Formular „Aufteilen“: Betrag („60,00“) oder Prozent („60“) als Text. Der Kern prüft und rechnet. */
@@ -292,6 +360,17 @@ export interface BuchungenBefehle {
   buchungen_csv_speichern: { args: { anfrage: BuchungsAnfrage }; antwort: string | null };
   umbuchung_verbinden: { args: { id: number; gegenId: number }; antwort: Aenderung<BuchungDetail> };
   umbuchung_loesen: { args: { id: number }; antwort: Aenderung<BuchungDetail> };
+  /** Schritt 9 · G: Gutschrift mit Kauf verbinden; `id` = Buchung, deren Dialog offen ist. */
+  erstattung_verbinden: {
+    args: { id: number; gutschriftId: number; ausgabeId: number; teilId: number | null };
+    antwort: Aenderung<BuchungDetail>;
+  };
+  erstattung_loesen: { args: { id: number; gutschriftId: number }; antwort: ErstattungGeloest };
+  /** „Rückgängig“ nach dem Lösen: den Rückweg unverändert zurückgeben. */
+  erstattung_zuruecknehmen: {
+    args: { id: number; gutschriftId: number; rueckweg: ErstattungRueckweg };
+    antwort: Aenderung<BuchungDetail>;
+  };
   kategorien_ansicht: { args: undefined; antwort: KategorienAnsicht };
   /** Mit elternId eine Unterkategorie (Richtung wie die Hauptkategorie), sonst eine Hauptkategorie. */
   kategorie_anlegen: {

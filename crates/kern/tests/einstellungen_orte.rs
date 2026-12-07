@@ -90,6 +90,21 @@ const WEGE: &[Weg] = &[
         "einstellung_setzen",
         Some("nein"),
     ),
+    // Schritt 9 · G
+    (
+        "erstattungen.automatisch",
+        "einstellung_setzen",
+        "seiten/KategorienUndRegeln.tsx",
+        "einstellung_setzen",
+        Some("nein"),
+    ),
+    (
+        "erstattungen.frist_tage",
+        "einstellung_setzen",
+        "seiten/KategorienUndRegeln.tsx",
+        "einstellung_setzen",
+        Some("60"),
+    ),
     (
         "ki.stapel_gruppen",
         "einstellung_am_ort_eingeben",
