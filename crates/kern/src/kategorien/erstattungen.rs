@@ -135,6 +135,9 @@ impl ErstattungHerkunft {
     }
 }
 
+/// Eine Gutschrift an einer Ausgabe: (Gutschrift, Betrag, Tag, Herkunft).
+type GutschriftEintrag = (i64, Cent, Tag, ErstattungHerkunft);
+
 // ── Die eine Rechenstelle: wie eine verbundene Gutschrift zählt ───────────────
 
 /// Wie eine verbundene Gutschrift zählt (aus der Sicht `erstattung_wirkung`).
@@ -181,15 +184,13 @@ pub(crate) fn wirkungen(h: &Haushalt) -> Ergebnis<HashMap<i64, Wirkung>> {
 }
 
 /// Gutschriften je Ausgabe (wirksame), älteste zuerst: (Gutschrift, Betrag, Tag, Herkunft).
-fn gutschriften_je_ausgabe(
-    h: &Haushalt,
-) -> Ergebnis<HashMap<i64, Vec<(i64, Cent, Tag, ErstattungHerkunft)>>> {
+fn gutschriften_je_ausgabe(h: &Haushalt) -> Ergebnis<HashMap<i64, Vec<GutschriftEintrag>>> {
     let mut stmt = h.conn.prepare_cached(
         "SELECT w.ausgabe_umsatz_id, w.umsatz_id, g.betrag_cent, g.datum, w.herkunft
          FROM erstattung_wirkung w JOIN umsatz g ON g.id = w.umsatz_id
          ORDER BY g.datum, g.id",
     )?;
-    let mut karte: HashMap<i64, Vec<(i64, Cent, Tag, ErstattungHerkunft)>> = HashMap::new();
+    let mut karte: HashMap<i64, Vec<GutschriftEintrag>> = HashMap::new();
     let zeilen = stmt.query_map([], |r| {
         Ok((
             r.get::<_, i64>(0)?,
@@ -1095,7 +1096,7 @@ pub struct ErstattungMarke {
 /// Was Liste und Filter über Erstattungen wissen müssen (einmal geladen).
 pub(crate) struct Stand {
     wirkungen: HashMap<i64, Wirkung>,
-    je_ausgabe: HashMap<i64, Vec<(i64, Cent, Tag, ErstattungHerkunft)>>,
+    je_ausgabe: HashMap<i64, Vec<GutschriftEintrag>>,
     um: Umfeld,
 }
 
@@ -1296,7 +1297,7 @@ fn kandidat_zeilen(
     Ok(aus)
 }
 
-fn netto_kennzahl(a: &Umsatz, liste: &[(i64, Cent, Tag, ErstattungHerkunft)]) -> Kennzahl {
+fn netto_kennzahl(a: &Umsatz, liste: &[GutschriftEintrag]) -> Kennzahl {
     let mut rechenweg = vec![RechenZeile {
         text: format!("Kauf vom {}", datum::anzeigen(a.datum)),
         betrag: a.betrag.into(),
