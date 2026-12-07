@@ -818,3 +818,63 @@
   color: var(--achtung);
   font-weight: 600;
 }
+
+/* Schritt 9 · K: Ihr Zins und der Durchschnitt der Bundesbank */
+.vt-durchschnitt {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vt-durchschnitt > .vt-kopfzeile,
+.vt-durchschnitt > .vt-meldung {
+  margin: 0;
+}
+
+.vt-kopfzeile--links {
+  justify-content: flex-start;
+}
+
+.vt-zinsvergleich {
+  display: grid;
+  grid-template-columns: minmax(140px, max-content) 1fr;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 12px 18px 0;
+  font-size: 14px;
+}
+
+.vt-zinsvergleich dt {
+  color: var(--text-leise);
+  font-size: 13px;
+  align-self: center;
+}
+
+.vt-zinsvergleich dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.vt-zinsvergleich__unter {
+  display: block;
+}
+
+.vt-zinsvergleich__art {
+  max-width: 260px;
+}
+
+.vt-bericht-liste {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+@media (max-width: 700px) {
+  .vt-zinsvergleich {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .vt-zinsvergleich dd {
+    margin-bottom: 8px;
+  }
+}

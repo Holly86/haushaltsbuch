@@ -966,7 +966,16 @@ fn beispielhaushalt_zeigt_vergleich_markt_und_wirkung() {
         .unwrap();
     assert!(kfz.satz.starts_with("Angebot erforderlich"));
     // Zwei Marktkonditionen für Kredite, beide gültig; der Autokredit wird mit beiden verglichen.
-    assert_eq!(sicht.markt.len(), 2);
+    // Dazu (Schritt 9 · K) neun Durchschnitte der Bundesbank – sie sind kein Angebot zum Umschulden.
+    assert_eq!(sicht.markt.len(), 2 + 9);
+    assert_eq!(
+        sicht
+            .markt
+            .iter()
+            .filter(|m| m.titel.starts_with("Deutsche Bundesbank"))
+            .count(),
+        9
+    );
     assert_eq!(sicht.kredite.len(), 1);
     assert_eq!(sicht.kredite[0].name, "Autokredit");
     assert_eq!(sicht.kredite[0].zeilen.len(), 2);

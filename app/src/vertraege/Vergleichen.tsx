@@ -2,13 +2,15 @@
 // Alle Zahlen und Sätze kommen fertig aus dem Kern (kern::vertraege::vergleich). Hier wird nichts
 // gerechnet und nichts geschätzt: Fehlt ein Beitrag, steht „Angebot erforderlich“ da.
 import { useCallback, useId, useState, type FormEvent, type ReactNode } from 'react';
-import { useAnsicht } from '../ansicht';
-import { imProgramm } from '../api';
+import { datenGeaendert, useAnsicht } from '../ansicht';
+import { aufrufen, fehlertext, imProgramm } from '../api';
 import { Abschnitt } from '../teile/Abschnitt';
 import { Hilfe } from '../teile/Hilfe';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { Kennzahl } from '../vertrag';
 import type {
+  BundesbankBericht,
+  DurchschnittVergleich,
   MarktEingabe,
   VergleichAnsicht,
   VergleichSpalte,
@@ -229,6 +231,151 @@ function Versicherung({
   );
 }
 
+/** Schritt 9 · K: ein eigener Kredit neben dem Durchschnitt der Bundesbank. */
+function ZinsZeile({
+  v,
+  onRechenweg,
+  melden,
+}: {
+  v: DurchschnittVergleich;
+  onRechenweg: (k: Kennzahl) => void;
+  melden: (m: Rueckmeldung | null) => void;
+}) {
+  const artId = useId();
+  return (
+    <Abschnitt
+      titel={`${v.name}: Ihr Zins und der Durchschnitt`}
+      merken={`vergleich.durchschnitt.${v.vertrag_id}`}
+      offen
+      kurz={<span className={`vt-satz--${v.ton}`}>{v.satz}</span>}
+      merkmale={{ 'aria-label': `${v.name}: Ihr Zins und der Durchschnitt`, 'data-durchschnitt': String(v.vertrag_id) }}
+    >
+      <dl className="vt-zinsvergleich">
+        <dt>Ihr Zins</dt>
+        <dd>
+          {v.eigener_zins}
+          <span className="vt-unter vt-zinsvergleich__unter">{v.bindung}</span>
+        </dd>
+        <dt>Durchschnitt</dt>
+        <dd>{v.durchschnitt ?? '–'}</dd>
+        {v.unterschied && (
+          <>
+            <dt>Unterschied</dt>
+            <dd data-unterschied>{v.unterschied}</dd>
+          </>
+        )}
+        {v.wirkung && (
+          <>
+            <dt>Zinsen bis zum Ende</dt>
+            <dd>
+              <ZahlKnopf kennzahl={v.wirkung} onRechenweg={onRechenweg} />
+              <span className="vt-unter vt-zinsvergleich__unter">
+                Ihr Zins minus Durchschnitt, gleiche Rate (Klick zeigt die Rechnung)
+              </span>
+            </dd>
+          </>
+        )}
+        <dt>
+          <label htmlFor={artId}>Art des Kredits</label>
+        </dt>
+        <dd>
+          <select
+            id={artId}
+            className="eingabe vt-zinsvergleich__art"
+            value={v.kreditart}
+            onChange={(x) =>
+              ausfuehren(
+                'vertrag_kreditart_setzen',
+                { vertragId: v.vertrag_id, art: x.target.value },
+                melden,
+                undefined,
+                'Art des Kredits gespeichert.',
+              )
+            }
+          >
+            {v.kreditarten.map((a) => (
+              <option key={a.wert} value={a.wert}>
+                {a.text}
+              </option>
+            ))}
+          </select>
+        </dd>
+      </dl>
+      <p className={`vt-satz vt-satz--${v.ton}`} data-durchschnitt-satz>
+        {v.satz}
+      </p>
+    </Abschnitt>
+  );
+}
+
+/** Schritt 9 · K: Durchschnittszinsen der Bundesbank abrufen und je eigenem Kredit vergleichen. */
+function Durchschnitt({
+  ansicht,
+  onRechenweg,
+  melden,
+}: {
+  ansicht: VergleichAnsicht;
+  onRechenweg: (k: Kennzahl) => void;
+  melden: (m: Rueckmeldung | null) => void;
+}) {
+  const [bericht, setBericht] = useState<BundesbankBericht | null>(null);
+  const [laeuft, setLaeuft] = useState(false);
+  const bb = ansicht.bundesbank;
+  const abrufen = () => {
+    setLaeuft(true);
+    melden(null);
+    aufrufen('markt_bundesbank_abrufen')
+      .then((b) => {
+        // Der Bericht steht im Abschnitt (mit den Reihen, die nicht klappten) – keine zweite Meldung.
+        setBericht(b);
+        datenGeaendert();
+      })
+      .catch((grund: unknown) => melden({ art: 'fehler', text: fehlertext(grund) }))
+      .finally(() => setLaeuft(false));
+  };
+  return (
+    <section className="vt-durchschnitt" aria-label="Ihr Zins und der Durchschnitt" data-bundesbank>
+      <div className="vt-kopfzeile vt-kopfzeile--links">
+        <span className="vt-kopfzeile__text">
+          <span data-bundesbank-stand>{bb.text}</span> · {bb.automatisch}{' '}
+          <Hilfe titel="Durchschnittszinsen der Bundesbank">{bb.hinweis}</Hilfe>
+        </span>
+        <button type="button" className="knopf" onClick={abrufen} disabled={laeuft} aria-busy={laeuft}>
+          {laeuft ? 'Wird abgerufen …' : 'Marktzinsen abrufen'}
+        </button>
+      </div>
+      {bericht && (
+        <div
+          className={`hinweis hinweis--${bericht.ton === 'achtung' ? 'achtung' : bericht.ton === 'gut' ? 'gut' : 'info'} vt-meldung`}
+          role="status"
+          data-bundesbank-bericht={bericht.ton}
+        >
+          {bericht.text}
+          {bericht.zeilen.length > 0 && (
+            <ul className="vt-bericht-liste">
+              {bericht.zeilen.map((z) => (
+                <li key={z}>{z}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+      {bb.warnungen.map((w) => (
+        <div key={w} className="hinweis hinweis--achtung vt-meldung" role="note" data-bundesbank-warnung>
+          {w}
+        </div>
+      ))}
+      {ansicht.durchschnitt.length === 0 ? (
+        <section className="karte">
+          <p className="karte__leer">Kein laufender Kredit mit Zinsen – nichts zu vergleichen.</p>
+        </section>
+      ) : (
+        ansicht.durchschnitt.map((v) => <ZinsZeile key={v.vertrag_id} v={v} onRechenweg={onRechenweg} melden={melden} />)
+      )}
+    </section>
+  );
+}
+
 function Kredite({ ansicht, onRechenweg }: { ansicht: VergleichAnsicht; onRechenweg: (k: Kennzahl) => void }) {
   return (
     <>
@@ -332,6 +479,7 @@ export function Vergleichen({ onRechenweg }: { onRechenweg: (k: Kennzahl) => voi
       )}
 
       <h2 className="vt-abschnitt">Kredite und Markt</h2>
+      <Durchschnitt ansicht={daten} onRechenweg={onRechenweg} melden={setMeldung} />
       <Kredite ansicht={daten} onRechenweg={onRechenweg} />
       <Abschnitt
         titel="Am Markt"

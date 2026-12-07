@@ -1,6 +1,8 @@
 //! T2 · Markt: Konditionen und Angebote mit Quelle, Abrufdatum und Gültigkeit.
 //!
-//! Alles wird **von Hand** eingetragen. Das Programm sucht nicht selbst im Netz. Eine Kondition
+//! Alles wird **von Hand** eingetragen – mit einer Ausnahme (Schritt 9 · K): Durchschnittszinsen
+//! der Deutschen Bundesbank holt [`super::zinsstatistik`] auf Wunsch aus deren öffentlicher
+//! Statistik; sie tragen ihre Reihe ([`Kondition::bundesbank`]). Eine Kondition
 //! ohne Quelle gibt es nicht; nach „gültig bis“ ist sie **veraltet** und wird nicht mehr
 //! verglichen. Fehlt bei einem Tarif der Beitrag, steht „Angebot erforderlich“ da – geschätzt
 //! wird nie.
@@ -119,6 +121,8 @@ impl NeueKondition {
 pub struct Kondition {
     pub id: i64,
     pub angaben: NeueKondition,
+    /// Schritt 9 · K: Aus der Zinsstatistik der Bundesbank abgerufen (`None` = von Hand).
+    pub bundesbank: Option<super::zinsstatistik::Herkunft>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -209,7 +213,7 @@ pub fn bald_tage(h: &Haushalt) -> Ergebnis<i64> {
 const SPALTEN: &str = "id, art, vertrag_id, anbieter, bezeichnung, zins_effektiv, zins_nominal,
     laufzeit_von_monate, laufzeit_bis_monate, betrag_von_cent, betrag_bis_cent, beitrag_cent, rhythmus,
     leistung, selbstbehalt_cent, ausschluesse, kuendigungsfrist, vergleichbar, wechselkosten_cent,
-    quelle, quelle_adresse, abgerufen, gueltig_bis, notiz";
+    quelle, quelle_adresse, abgerufen, gueltig_bis, notiz, reihe, reihe_art, reihe_bindung, reihe_stand";
 
 fn aus_zeile(r: &rusqlite::Row) -> rusqlite::Result<Kondition> {
     let tag = |text: String| datum::lesen(&text).unwrap_or(Tag::MIN);
@@ -241,6 +245,12 @@ fn aus_zeile(r: &rusqlite::Row) -> rusqlite::Result<Kondition> {
             gueltig_bis: tag(r.get(22)?),
             notiz: r.get(23)?,
         },
+        bundesbank: super::zinsstatistik::Herkunft::lesen(
+            r.get::<_, Option<String>>(24)?,
+            r.get::<_, Option<String>>(25)?,
+            r.get::<_, Option<String>>(26)?,
+            r.get::<_, Option<String>>(27)?,
+        ),
     })
 }
 

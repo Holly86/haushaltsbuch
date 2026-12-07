@@ -30,6 +30,8 @@ export function Ziele() {
   const notfall = daten.notfall;
   // Der Rechenweg der Reserve nennt jede Rücklage der Art „Notfall“ – leer heißt: es gibt keine.
   const ohneRuecklage = notfall.reserve.rechenweg.length === 0;
+  // Schritt 9 · K: Bis wann der Ausblick mit den Restschulden reicht (Text aus dem Kern).
+  const ausblickBis = daten.ausblick.at(-1)?.monat ?? null;
 
   return (
     <>
@@ -140,10 +142,20 @@ export function Ziele() {
         ))}
       </Abschnitt>
 
+      {/* Warnungen zum Verlauf stehen außerhalb des zuklappbaren Abschnitts: immer sichtbar. */}
+      {daten.verlauf_warnungen.map((w) => (
+        <div key={w} className="hinweis hinweis--achtung ziele-warnung" role="note" data-verlauf-warnung>
+          {w}
+        </div>
+      ))}
       <Abschnitt
         titel="Vermögen und Schulden je Monatsende"
         merken="ziele.verlauf"
-        kurz="Guthaben, Schulden und Vermögen je Monatsende – gebucht und erwartet"
+        kurz={
+          ausblickBis
+            ? `Guthaben, Schulden und Vermögen je Monatsende – gebucht, erwartet, Kredite bis ${ausblickBis}`
+            : 'Guthaben, Schulden und Vermögen je Monatsende – gebucht und erwartet'
+        }
         merkmale={{ 'aria-label': 'Vermögen und Schulden je Monatsende' }}
       >
         <div className="karte__kopf">
@@ -195,6 +207,11 @@ export function Ziele() {
                   >
                     {zeile.monat}
                   </button>
+                  {zeile.markierungen.map((m) => (
+                    <span key={m} className="verlauf-marke" data-verlauf-marke>
+                      {m}
+                    </span>
+                  ))}
                 </th>
                 <td className="rechts zahl" data-kennzahl={zeile.guthaben.schluessel}>
                   {zeile.guthaben.betrag.text}
@@ -217,6 +234,48 @@ export function Ziele() {
                   <span className={`pille pille--${zeile.herkunft === 'gebucht' ? 'gut' : 'neutral'}`}>
                     {zeile.herkunft}
                   </span>
+                </td>
+              </tr>
+            ))}
+            {daten.ausblick.length > 0 && (
+              <tr className="verlauf-trenner">
+                <td colSpan={6}>{daten.ausblick_hinweis}</td>
+              </tr>
+            )}
+            {daten.ausblick.map((zeile) => (
+              <tr key={zeile.stichtag} data-ausblick>
+                <th scope="row">
+                  <button
+                    type="button"
+                    className="blatt__knopf"
+                    title="Wie gerechnet?"
+                    onClick={() => setPanel({ titel: `${zeile.monat} – wie gerechnet?`, kennzahlen: [zeile.schulden] })}
+                  >
+                    {zeile.monat}
+                  </button>
+                  {zeile.markierungen.map((m) => (
+                    <span key={m} className="verlauf-marke" data-verlauf-marke>
+                      {m}
+                    </span>
+                  ))}
+                </th>
+                <td className="rechts leise" title="Kontostände sagt die Vorschau nur zwölf Monate voraus">
+                  –
+                </td>
+                <td className="rechts zahl" data-kennzahl={zeile.schulden.schluessel}>
+                  {zeile.schulden.betrag.text}
+                </td>
+                <td className="rechts leise" title="Ohne Kontostände kein Vermögen">
+                  –
+                </td>
+                <td className="verlauf-spalte" aria-hidden="true">
+                  <span className="verlauf-balken" />
+                  <span className="verlauf-balken">
+                    <i className="verlauf-farbe--schulden" style={{ width: `${zeile.schulden_promille / 10}%` }} />
+                  </span>
+                </td>
+                <td>
+                  <span className="pille pille--neutral">Tilgungsplan</span>
                 </td>
               </tr>
             ))}

@@ -8,6 +8,10 @@
 //!   (alle festen Ausgaben, dazu die Budgets der Kategorien aus `plan.notwendige_budgets`).
 //! - **Verlauf**: Guthaben und Schulden an jedem Monatsende – vergangene Monate aus den Buchungen
 //!   (`rechnen::kontostand`), der laufende und künftige aus der Vorschau „mit Sicherheit“.
+//!   Schritt 9 · K: Zu den Schulden kommt die Restschuld jedes Kredits und Ratenkaufs laut
+//!   Tilgungsplan ([`crate::vertraege::restschuld`], dieselbe Rechnung wie am Vertrag) – außer er
+//!   wird schon als Konto geführt. Nach den zwölf Monaten der Vorschau folgt ein **Ausblick** mit
+//!   Jahresenden bis zur letzten Rate (höchstens zehn Jahre), dann nur mit den Restschulden.
 
 use super::blatt;
 use super::kalender::Monat;
@@ -18,12 +22,16 @@ use crate::einstellungen;
 use crate::geld::{BetragAnzeige, Cent};
 use crate::prognose::{Grundlage, Linie, MONATE, Prognose};
 use crate::rechnen::{self, Kennzahl, RechenZeile};
+use crate::vertraege::restschuld::{AlsKonto, Restschuld, als_konto};
+use crate::vertraege::{self, zahlungen};
 use crate::{Ergebnis, Haushalt};
 use serde::Serialize;
 use time::Duration;
 
 /// So viele vergangene Monatsenden zeigt der Verlauf höchstens.
 const VERLAUF_ZURUECK: i32 = 12;
+/// So viele Monate reicht der Ausblick mit den Restschulden höchstens (zehn Jahre).
+const AUSBLICK_MONATE: i32 = 120;
 /// Weiter als so viele Jahre wird kein Zieldatum gesucht.
 const ZIEL_JAHRE: i64 = 40;
 
@@ -85,6 +93,28 @@ pub struct VerlaufZeile {
     /// Für den Balken: Anteil am größten Betrag des Verlaufs in Tausendsteln.
     pub guthaben_promille: i64,
     pub schulden_promille: i64,
+    /// „Autokredit: letzte Rate am 01.12.2028 – danach frei: 289,00 €/Monat“ – für Kredite, deren
+    /// letzte Rate in diesen Monat fällt.
+    pub markierungen: Vec<String>,
+}
+
+/// Ein Jahresende nach den zwölf Monaten der Vorschau: nur die Restschulden laut Tilgungsplan.
+#[derive(Clone, Debug, Serialize)]
+pub struct AusblickZeile {
+    /// „Dezember 2027“
+    pub monat: String,
+    pub stichtag: String,
+    pub schulden: Kennzahl,
+    pub schulden_promille: i64,
+    pub markierungen: Vec<String>,
+}
+
+/// Verlauf je Monatsende, Ausblick je Jahresende und Warnungen (immer sichtbar).
+#[derive(Clone, Debug)]
+pub struct Verlauf {
+    pub zeilen: Vec<VerlaufZeile>,
+    pub ausblick: Vec<AusblickZeile>,
+    pub warnungen: Vec<String>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -95,6 +125,12 @@ pub struct ZieleAnsicht {
     pub notfall: Notfall,
     pub verlauf: Vec<VerlaufZeile>,
     pub verlauf_hinweis: String,
+    /// Schritt 9 · K: Jahresenden nach der Vorschau, solange Kredite laufen (leer ohne Kredite).
+    pub ausblick: Vec<AusblickZeile>,
+    /// Satz über dem Ausblick: „Ab Dezember 2027 nur Jahresenden …“ – leer ohne Ausblick.
+    pub ausblick_hinweis: String,
+    /// Was im Verlauf fehlt oder doppelt sein könnte (Kredit ohne Tilgungsplan, unklares Konto).
+    pub verlauf_warnungen: Vec<String>,
 }
 
 /// **Tragbare Sparrate**: Durchschnitt von „übrig laut Plan“ der nächsten zwölf Monate
@@ -330,47 +366,187 @@ fn notfall(h: &Haushalt, g: &Grundlage, heute: Tag) -> Ergebnis<Notfall> {
 
 /// Guthaben (Konten im Plus), Schulden (Konten im Minus, Kredite) und Vermögen (beides zusammen)
 /// aus den Ständen je Konto an einem Stichtag.
-fn drei_kennzahlen(monat: Monat, staende: &[(String, Cent)]) -> (Kennzahl, Kennzahl, Kennzahl) {
+fn drei_kennzahlen(
+    monat: Monat,
+    staende: &[(String, Cent)],
+    notizen: &[String],
+) -> (Kennzahl, Kennzahl, Kennzahl) {
     let text = monat.text();
     let stichtag = datum::anzeigen(monat.letzter());
-    let teil = |name: &str, titel: &str, wahl: &dyn Fn(Cent) -> bool| -> Kennzahl {
-        let zeilen: Vec<RechenZeile> = staende
-            .iter()
-            .filter(|(_, stand)| wahl(*stand) && *stand != Cent::NULL)
-            .map(|(konto, stand)| RechenZeile {
-                text: konto.clone(),
-                betrag: (*stand).into(),
-            })
-            .collect();
-        Kennzahl {
-            schluessel: name.to_string(),
-            titel: format!("{titel} am {stichtag}"),
-            betrag: zeilen
+    let teil =
+        |name: &str, titel: &str, wahl: &dyn Fn(Cent) -> bool, mit_notizen: bool| -> Kennzahl {
+            let mut zeilen: Vec<RechenZeile> = staende
                 .iter()
-                .map(|z| Cent::new(z.betrag.cent))
-                .sum::<Cent>()
-                .into(),
-            rechenweg: zeilen,
-            untertitel: None,
-        }
-    };
+                .filter(|(_, stand)| wahl(*stand) && *stand != Cent::NULL)
+                .map(|(konto, stand)| RechenZeile {
+                    text: konto.clone(),
+                    betrag: (*stand).into(),
+                })
+                .collect();
+            // Nie doppelt: Kredite, die schon als Konto zählen, stehen mit 0,00 € und Grund dabei.
+            if mit_notizen {
+                zeilen.extend(notizen.iter().map(|text| RechenZeile {
+                    text: text.clone(),
+                    betrag: Cent::NULL.into(),
+                }));
+            }
+            Kennzahl {
+                schluessel: name.to_string(),
+                titel: format!("{titel} am {stichtag}"),
+                betrag: zeilen
+                    .iter()
+                    .map(|z| Cent::new(z.betrag.cent))
+                    .sum::<Cent>()
+                    .into(),
+                rechenweg: zeilen,
+                untertitel: None,
+            }
+        };
     (
-        teil(&schluessel::guthaben(&text), "Guthaben", &|c| {
-            !c.ist_negativ()
-        }),
-        teil(&schluessel::schulden(&text), "Schulden", &|c| {
-            c.ist_negativ()
-        }),
-        teil(&schluessel::vermoegen(&text), "Vermögen", &|_| true),
+        teil(
+            &schluessel::guthaben(&text),
+            "Guthaben",
+            &|c| !c.ist_negativ(),
+            false,
+        ),
+        teil(
+            &schluessel::schulden(&text),
+            "Schulden",
+            &|c| c.ist_negativ(),
+            true,
+        ),
+        teil(&schluessel::vermoegen(&text), "Vermögen", &|_| true, true),
     )
 }
 
 /// Stände je Konto (Name, Betrag) an einem Stichtag.
 type Staende = Vec<(String, Cent)>;
 
+/// Ein Kredit oder Ratenkauf mit Tilgungsplan im Verlauf.
+struct KreditImVerlauf {
+    restschuld: Restschuld,
+    als_konto: AlsKonto,
+    /// Rate auf den Monat, die nach dem Ende frei wird (wie bei den frei werdenden Raten).
+    frei: Cent,
+}
+
+/// Alle Verträge mit Tilgungsplan und was im Verlauf fehlt oder unklar ist.
+fn kredite(h: &Haushalt) -> Ergebnis<(Vec<KreditImVerlauf>, Vec<String>)> {
+    let mut liste = Vec::new();
+    let mut warnungen = Vec::new();
+    for v in vertraege::alle(h)? {
+        if !v.art.mit_tilgung() {
+            continue;
+        }
+        let restschuld = match Restschuld::laden(h, &v) {
+            Ok(Some(r)) => r,
+            Ok(None) => {
+                if v.status == vertraege::Status::Laeuft {
+                    warnungen.push(format!(
+                        "„{}“ hat keinen Darlehensbetrag (bzw. keine regelmäßige Rate) – seine Restschuld fehlt in den Schulden.",
+                        v.name
+                    ));
+                }
+                continue;
+            }
+            Err(_) => {
+                warnungen.push(format!(
+                    "Für „{}“ lässt sich kein Tilgungsplan rechnen – seine Restschuld fehlt in den Schulden. Bitte die Angaben am Vertrag prüfen.",
+                    v.name
+                ));
+                continue;
+            }
+        };
+        let konto = als_konto(h, &v)?;
+        if let AlsKonto::Unklar { namen } = &konto {
+            warnungen.push(format!(
+                "„{}“: Mehrere Kreditkonten passen zum Anbieter ({}). Die Restschuld laut Tilgungsplan zählt deshalb zusätzlich – bitte prüfen, ob sie doppelt ist.",
+                v.name,
+                namen.join(", ")
+            ));
+        }
+        liste.push(KreditImVerlauf {
+            frei: zahlungen::frei_im_monat(&v),
+            restschuld,
+            als_konto: konto,
+        });
+    }
+    Ok((liste, warnungen))
+}
+
+/// Restschulden der Kredite am Stichtag. `mit_konten`: Die Kontostände sind bekannt – ein Kredit,
+/// der als Konto geführt wird, zählt dann nicht noch einmal (nur ein Hinweis im Rechenweg).
+fn kredit_staende(
+    kredite: &[KreditImVerlauf],
+    tag: Tag,
+    mit_konten: bool,
+) -> (Staende, Vec<String>) {
+    let mut staende = Vec::new();
+    let mut notizen = Vec::new();
+    for k in kredite {
+        if tag < k.restschuld.ab {
+            continue;
+        }
+        let rest = k.restschuld.am(tag).betrag;
+        if rest == Cent::NULL {
+            continue;
+        }
+        let name = &k.restschuld.name;
+        match &k.als_konto {
+            AlsKonto::Ja { name: konto, .. } if mit_konten => notizen.push(format!(
+                "{name}: als Konto „{konto}“ geführt – zählt nur dort ({} laut Tilgungsplan)",
+                rest.anzeigen()
+            )),
+            AlsKonto::Ja { name: konto, .. } => staende.push((
+                format!("{name} – Restschuld laut Tilgungsplan (Konto „{konto}“)"),
+                -rest,
+            )),
+            _ => staende.push((format!("{name} – Restschuld laut Tilgungsplan"), -rest)),
+        }
+    }
+    (staende, notizen)
+}
+
+/// „Autokredit: letzte Rate am 01.12.2028 – danach frei: 289,00 €/Monat“ für jede letzte Rate
+/// nach `nach` (ausschließlich) bis `bis` (einschließlich).
+fn markierungen(kredite: &[KreditImVerlauf], nach: Option<Tag>, bis: Tag) -> Vec<String> {
+    let mut liste: Vec<(Tag, String)> = kredite
+        .iter()
+        .filter_map(|k| {
+            let l = k.restschuld.letzte_rate()?;
+            (l <= bis && nach.is_none_or(|n| l > n)).then(|| {
+                let text = if k.frei > Cent::NULL {
+                    format!(
+                        "{}: letzte Rate am {} – danach frei: {}/Monat",
+                        k.restschuld.name,
+                        datum::anzeigen(l),
+                        k.frei.anzeigen()
+                    )
+                } else {
+                    format!(
+                        "{}: letzte Rate am {}",
+                        k.restschuld.name,
+                        datum::anzeigen(l)
+                    )
+                };
+                (l, text)
+            })
+        })
+        .collect();
+    liste.sort();
+    liste.into_iter().map(|(_, t)| t).collect()
+}
+
 /// Vermögens- und Schuldenverlauf je Monatsende: vergangene Monate gebucht, ab dem laufenden erwartet.
 pub fn verlauf(h: &Haushalt, p: &Prognose, heute: Tag) -> Ergebnis<Vec<VerlaufZeile>> {
+    Ok(verlauf_mit_ausblick(h, p, heute)?.zeilen)
+}
+
+/// Wie [`verlauf`], dazu der Ausblick nach der Vorschau (Jahresenden, nur Restschulden laut
+/// Tilgungsplan, bis zur letzten Rate, höchstens zehn Jahre) und die Warnungen.
+pub fn verlauf_mit_ausblick(h: &Haushalt, p: &Prognose, heute: Tag) -> Ergebnis<Verlauf> {
     let laufend = Monat::von(heute);
+    let (kredite, warnungen) = kredite(h)?;
     // Erst ab dem Monat, in dem alle heutigen Konten schon geführt wurden – davor wäre die Summe unvollständig.
     let mut stmt = h.conn.prepare(
         "SELECT id, name, anfangsdatum FROM konto WHERE aktiv = 1 ORDER BY sortierung, id",
@@ -383,7 +559,7 @@ pub fn verlauf(h: &Haushalt, p: &Prognose, heute: Tag) -> Ergebnis<Vec<VerlaufZe
         .filter_map(|k| datum::lesen(&k.2))
         .max()
         .unwrap_or(heute);
-    let mut roh: Vec<(Monat, &'static str, Staende)> = Vec::new();
+    let mut roh: Vec<(Monat, &'static str, Staende, Vec<String>)> = Vec::new();
     let mut monat = Monat::von(spaetester_anfang).max(laufend.plus(-VERLAUF_ZURUECK));
     while monat < laufend {
         let mut staende = Vec::new();
@@ -391,12 +567,14 @@ pub fn verlauf(h: &Haushalt, p: &Prognose, heute: Tag) -> Ergebnis<Vec<VerlaufZe
             let stand = rechnen::kontostand(h, *id, monat.letzter())?;
             staende.push((name.clone(), Cent::new(stand.betrag.cent)));
         }
-        roh.push((monat, "gebucht", staende));
+        let (dazu, notizen) = kredit_staende(&kredite, monat.letzter(), true);
+        staende.extend(dazu);
+        roh.push((monat, "gebucht", staende, notizen));
         monat = monat.plus(1);
     }
     for n in 0..MONATE as i32 {
         let monat = laufend.plus(n);
-        let staende = p
+        let mut staende: Staende = p
             .konten
             .iter()
             .map(|k| {
@@ -407,34 +585,108 @@ pub fn verlauf(h: &Haushalt, p: &Prognose, heute: Tag) -> Ergebnis<Vec<VerlaufZe
                 )
             })
             .collect();
+        let (dazu, notizen) = kredit_staende(&kredite, monat.letzter(), true);
+        staende.extend(dazu);
         // Fällt der Stichtag auf heute, ist der Stand der gebuchte Kontostand plus heute Erwartetes.
-        roh.push((monat, "erwartet", staende));
+        roh.push((monat, "erwartet", staende, notizen));
     }
     let teile: Vec<_> = roh
         .iter()
-        .map(|(monat, herkunft, staende)| (*monat, *herkunft, drei_kennzahlen(*monat, staende)))
+        .map(|(monat, herkunft, staende, notizen)| {
+            (*monat, *herkunft, drei_kennzahlen(*monat, staende, notizen))
+        })
         .collect();
+
+    // Ausblick: Jahresenden nach der Vorschau, solange danach noch Restschulden laufen.
+    let vorschau_ende = laufend.plus(MONATE as i32 - 1);
+    let grenze = laufend.plus(AUSBLICK_MONATE);
+    let spaetestes = kredite
+        .iter()
+        .filter(|k| k.restschuld.am(vorschau_ende.letzter()).betrag > Cent::NULL)
+        .filter_map(|k| k.restschuld.letzte_rate())
+        .max()
+        .map(Monat::von);
+    let mut ausblick_roh: Vec<(Monat, Kennzahl)> = Vec::new();
+    if let Some(bis) = spaetestes {
+        let mut m = vorschau_ende.plus(1);
+        while m.monat != 12 {
+            m = m.plus(1);
+        }
+        while m <= grenze {
+            let (staende, _) = kredit_staende(&kredite, m.letzter(), false);
+            let text = m.text();
+            let zeilen: Vec<RechenZeile> = staende
+                .iter()
+                .map(|(t, c)| RechenZeile {
+                    text: t.clone(),
+                    betrag: (*c).into(),
+                })
+                .collect();
+            ausblick_roh.push((
+                m,
+                Kennzahl {
+                    schluessel: schluessel::schulden(&text),
+                    titel: format!("Schulden am {}", datum::anzeigen(m.letzter())),
+                    betrag: staende.iter().map(|(_, c)| *c).sum::<Cent>().into(),
+                    rechenweg: zeilen,
+                    untertitel: Some(
+                        "nur Restschulden laut Tilgungsplan – Kontostände sagt die Vorschau nur zwölf Monate voraus"
+                            .into(),
+                    ),
+                },
+            ));
+            if m >= bis {
+                break;
+            }
+            m = m.plus(12);
+        }
+    }
+
     let groesster = teile
         .iter()
         .map(|(_, _, (g, s, _))| g.betrag.cent.max(-s.betrag.cent))
+        .chain(ausblick_roh.iter().map(|(_, s)| -s.betrag.cent))
         .max()
         .unwrap_or(0)
         .max(1);
-    Ok(teile
-        .into_iter()
-        .map(
-            |(monat, herkunft, (guthaben, schulden, vermoegen))| VerlaufZeile {
-                monat: monat.titel(),
-                stichtag: datum::anzeigen(monat.letzter()),
-                guthaben_promille: guthaben.betrag.cent * 1000 / groesster,
-                schulden_promille: -schulden.betrag.cent * 1000 / groesster,
-                guthaben,
-                schulden,
-                vermoegen,
-                herkunft: herkunft.into(),
-            },
-        )
-        .collect())
+    let mut vorher: Option<Tag> = None;
+    let mut zeilen = Vec::new();
+    for (monat, herkunft, (guthaben, schulden, vermoegen)) in teile {
+        let bis = monat.letzter();
+        zeilen.push(VerlaufZeile {
+            monat: monat.titel(),
+            stichtag: datum::anzeigen(bis),
+            guthaben_promille: guthaben.betrag.cent * 1000 / groesster,
+            schulden_promille: -schulden.betrag.cent * 1000 / groesster,
+            guthaben,
+            schulden,
+            vermoegen,
+            herkunft: herkunft.into(),
+            markierungen: markierungen(
+                &kredite,
+                Some(vorher.unwrap_or_else(|| monat.erster() - Duration::days(1))),
+                bis,
+            ),
+        });
+        vorher = Some(bis);
+    }
+    let mut ausblick = Vec::new();
+    for (monat, schulden) in ausblick_roh {
+        let bis = monat.letzter();
+        ausblick.push(AusblickZeile {
+            monat: monat.titel(),
+            stichtag: datum::anzeigen(bis),
+            schulden_promille: -schulden.betrag.cent * 1000 / groesster,
+            schulden,
+            markierungen: markierungen(&kredite, vorher, bis),
+        });
+        vorher = Some(bis);
+    }
+    Ok(Verlauf {
+        zeilen,
+        ausblick,
+        warnungen,
+    })
 }
 
 /// Die Ansicht „Plan › Ziele“.
@@ -447,6 +699,14 @@ pub fn ansicht(h: &Haushalt, heute: Tag) -> Ergebnis<ZieleAnsicht> {
         None
     };
     let rate = tragbar.as_ref().map(|k| Cent::new(k.betrag.cent));
+    let verlauf = verlauf_mit_ausblick(h, &p, heute)?;
+    let ausblick_hinweis = match verlauf.ausblick.first() {
+        Some(erste) => format!(
+            "Ab {} nur Jahresenden und nur die Restschulden der Kredite laut Tilgungsplan: Kontostände sagt die Vorschau nur zwölf Monate voraus.",
+            erste.monat
+        ),
+        None => String::new(),
+    };
     Ok(ZieleAnsicht {
         ziele: g
             .toepfe
@@ -456,8 +716,11 @@ pub fn ansicht(h: &Haushalt, heute: Tag) -> Ergebnis<ZieleAnsicht> {
             .collect(),
         tragbare_rate: tragbar,
         notfall: notfall(h, &g, heute)?,
-        verlauf: verlauf(h, &p, heute)?,
-        verlauf_hinweis: "Guthaben sind Konten im Plus, Schulden Konten im Minus (Kreditkarte, Kredite). Vergangene Monatsenden stammen aus den Buchungen, der laufende und künftige Monate aus der Vorschau „mit Sicherheit“."
+        verlauf: verlauf.zeilen,
+        verlauf_hinweis: "Guthaben sind Konten im Plus, Schulden Konten im Minus (Kreditkarte, Kreditkonten) und die Restschuld jedes Kredits und Ratenkaufs laut Tilgungsplan – außer er wird schon als Konto geführt: Dann zählt nur das Konto. Vergangene Monatsenden stammen aus den Buchungen, der laufende und künftige Monate aus der Vorschau „mit Sicherheit“."
             .into(),
+        ausblick: verlauf.ausblick,
+        ausblick_hinweis,
+        verlauf_warnungen: verlauf.warnungen,
     })
 }

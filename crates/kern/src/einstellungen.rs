@@ -808,6 +808,23 @@ pub const DEFINITIONEN: &[Definition] = &[
         geheim: false,
         art: Art::Zahl("Monate nach Jahresende"),
     },
+    // ── Schritt 9 · K: Zinsvergleich mit der Bundesbank ──
+    Definition {
+        schluessel: "markt.bundesbank_automatisch",
+        titel: "Marktzinsen der Bundesbank automatisch abrufen",
+        hinweis: "Höchstens einmal im Monat holt das Programm beim Start die Durchschnittszinsen für Konsumenten- und Wohnungsbaukredite aus der öffentlichen Zinsstatistik der Deutschen Bundesbank. Gesendet werden nur die Reihenschlüssel – keine Daten des Haushalts. „nein“ = nur von Hand mit „Marktzinsen abrufen“ unter Verträge › Vergleichen.",
+        standard: "ja",
+        geheim: false,
+        art: Art::JaNein,
+    },
+    Definition {
+        schluessel: "markt.bundesbank_reihen",
+        titel: "Marktzinsen: Reihen der Bundesbank",
+        hinweis: "Eine Reihe je Zeile: Name | Art (konsum oder wohnbau) | anfängliche Zinsbindung (insgesamt, bis1, 1bis5, ueber5, 5bis10, ueber10) | Reihenschlüssel der MFI-Zinsstatistik (BBIM1.…). Eine Reihe, die die Bundesbank nicht kennt, wird beim Abruf mit „Reihe nicht gefunden – Schlüssel prüfen“ übersprungen.",
+        standard: crate::vertraege::zinsstatistik::STANDARD_REIHEN,
+        geheim: false,
+        art: Art::Mehrzeilig,
+    },
 ];
 
 pub fn definition(schluessel: &str) -> Ergebnis<&'static Definition> {

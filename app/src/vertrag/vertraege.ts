@@ -416,6 +416,48 @@ export interface VergleichAnsicht {
   hinweis: string;
   leer_versicherungen: string;
   leer_markt: string;
+  /** Schritt 9 · K: eigene Kredite neben dem Durchschnitt der Bundesbank. */
+  durchschnitt: DurchschnittVergleich[];
+  bundesbank: BundesbankStand;
+}
+
+// ── Schritt 9 · K: Zinsvergleich mit der Bundesbank (kern::vertraege::zinsstatistik) ──
+
+export interface Auswahl {
+  wert: string;
+  text: string;
+}
+
+export interface DurchschnittVergleich {
+  vertrag_id: number;
+  name: string;
+  /** `konsum` oder `wohnbau` – am Vertrag änderbar. */
+  kreditart: string;
+  kreditarten: Auswahl[];
+  bindung: string;
+  eigener_zins: string;
+  durchschnitt: string | null;
+  unterschied: string | null;
+  /** Zinsen bis zum Ende: eigener Zins minus Durchschnitt (gleiche Rate). */
+  wirkung: Kennzahl | null;
+  satz: string;
+  /** `gut`, `info`, `neutral` oder `achtung` */
+  ton: string;
+}
+
+export interface BundesbankStand {
+  text: string;
+  automatisch: string;
+  /** Immer sichtbar: unverständliche Reihen, veraltete Werte. */
+  warnungen: string[];
+  hinweis: string;
+}
+
+export interface BundesbankBericht {
+  text: string;
+  /** `gut`, `info` oder `achtung` */
+  ton: string;
+  zeilen: string[];
 }
 
 export type MassnahmeArt = 'jahreszahlung' | 'sondertilgung' | 'abloesen' | 'umschulden';
@@ -573,4 +615,9 @@ export interface VertraegeBefehle {
   massnahmen_rechnen: { args: { massnahmen: MassnahmeEingabe[] }; antwort: MassnahmenErgebnis };
   massnahme_umgesetzt_speichern: { args: { massnahme: UmgesetztEingabe }; antwort: number };
   massnahme_umgesetzt_loeschen: { args: { id: number }; antwort: null };
+  // Schritt 9 · K
+  /** Holt die Durchschnittszinsen der Bundesbank (im Hintergrund, ohne Sperre). */
+  markt_bundesbank_abrufen: { args: undefined; antwort: BundesbankBericht };
+  /** Art eines eigenen Kredits für den Vergleich: `konsum` oder `wohnbau`. */
+  vertrag_kreditart_setzen: { args: { vertragId: number; art: string }; antwort: null };
 }

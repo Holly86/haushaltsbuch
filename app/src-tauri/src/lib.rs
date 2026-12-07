@@ -42,6 +42,8 @@ pub fn starten() {
             paperless_starten(app.handle().clone());
             // ── U3 Beobachteter Ordner: regelmäßig nachsehen ──
             ordner_starten(app.handle().clone());
+            // ── Schritt 9 · K: Marktzinsen der Bundesbank höchstens einmal im Monat ──
+            bundesbank_starten(app.handle().clone());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -260,6 +262,8 @@ pub fn starten() {
             befehle::vertraege::markt_loeschen,
             befehle::vertraege::markt_vergleichbar_setzen,
             befehle::vertraege::markt_aus_text,
+            befehle::vertraege::markt_bundesbank_abrufen,
+            befehle::vertraege::vertrag_kreditart_setzen,
             befehle::vertraege::massnahmen_ansicht,
             befehle::vertraege::massnahmen_rechnen,
             befehle::vertraege::massnahme_umgesetzt_speichern,
@@ -406,6 +410,23 @@ fn ordner_starten(app: tauri::AppHandle) {
                 let _ = app.emit("ordner-abgeholt", ());
                 arbeit::nach_dem_einlesen(&app); // Schritt 8 · E
             }
+        }
+    });
+}
+
+/// Schritt 9 · K: Kurz nach dem Start (und danach stündlich, falls der Haushalt später geöffnet wird
+/// oder ein neuer Monat beginnt) holt der Kern die Marktzinsen der Bundesbank – höchstens einmal im
+/// Monat und nur, wenn eingeschaltet. Das Netz wird ohne Sperre des Haushalts gefragt.
+fn bundesbank_starten(app: tauri::AppHandle) {
+    std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_secs(20));
+        loop {
+            if let Some(programm) = app.try_state::<Programm>()
+                && befehle::vertraege::bundesbank_regelmaessig(&programm)
+            {
+                let _ = app.emit("marktzinsen-abgerufen", ());
+            }
+            std::thread::sleep(Duration::from_secs(60 * 60));
         }
     });
 }

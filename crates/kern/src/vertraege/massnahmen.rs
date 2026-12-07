@@ -561,11 +561,14 @@ pub fn rechnen(
     })
 }
 
-/// Niedrigster gültiger Zins am Markt, mit dem sich Umschulden vorbelegen lässt.
+/// Niedrigster gültiger Zins am Markt, mit dem sich Umschulden vorbelegen lässt. Durchschnitte der
+/// Bundesbank zählen nicht: Ein Durchschnitt ist kein Angebot (Schritt 9 · K).
 fn bester_marktzins(h: &Haushalt, heute: Tag) -> Ergebnis<Option<(i64, String)>> {
     Ok(markt::alle(h)?
         .into_iter()
-        .filter(|k| k.angaben.art == MarktArt::Kredit && k.im_vergleich(heute))
+        .filter(|k| {
+            k.angaben.art == MarktArt::Kredit && k.im_vergleich(heute) && k.bundesbank.is_none()
+        })
         .filter_map(|k| k.rechenzins().map(|(z, _)| (z, k.titel())))
         .min())
 }

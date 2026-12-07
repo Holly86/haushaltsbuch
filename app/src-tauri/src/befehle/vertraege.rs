@@ -14,7 +14,7 @@ use kern::vertraege::massnahmen::{
     self, MassnahmeEingabe, MassnahmenAnsicht, MassnahmenErgebnis, UmgesetztEingabe,
 };
 use kern::vertraege::vergleich::{self, AngabenEingabe, VergleichAnsicht};
-use kern::vertraege::{self, Status, briefe, forderungen, fristen, zahlungen};
+use kern::vertraege::{self, Status, briefe, forderungen, fristen, zahlungen, zinsstatistik};
 use kern::{Fehler, waechter};
 use tauri::{AppHandle, State};
 
@@ -390,4 +390,100 @@ pub async fn massnahme_umgesetzt_loeschen(programm: State<'_, Programm>, id: i64
         &stand.offen()?.haushalt,
         id,
     )?)
+}
+
+// ── Schritt 9 · K: Marktzinsen der Bundesbank ────────────────────────────────
+
+/// „Marktzinsen abrufen“: fragt die Reihen der MFI-Zinsstatistik ab – ohne Sperre des Haushalts
+/// (nur Auftrag und Eintragen sind kurze Schritte), mit Stand in der Statusanzeige. Im
+/// Beispielhaushalt kommen feste Beispielwerte, es geht nichts ins Netz.
+#[tauri::command]
+pub async fn markt_bundesbank_abrufen(
+    app: AppHandle,
+    programm: State<'_, Programm>,
+) -> Antwort<zinsstatistik::Bericht> {
+    let beispiel = programm.stand().offen()?.beispiel;
+    let bericht = arbeit::in_schritten(&app, move |zugriff, melder, heute| {
+        if beispiel {
+            zinsstatistik::abrufen(zugriff, melder, &zinsstatistik::BeispielNetz, heute, true)
+        } else {
+            zinsstatistik::abrufen(
+                zugriff,
+                melder,
+                &zinsstatistik::Bundesbank::default(),
+                heute,
+                true,
+            )
+        }
+    })
+    .await?;
+    Ok(bericht.ok_or_else(|| Fehler::Ungueltig("Es wurde nichts abgerufen.".into()))?)
+}
+
+/// Art eines eigenen Kredits für den Vergleich mit dem Durchschnitt: `konsum` oder `wohnbau`.
+#[tauri::command]
+pub async fn vertrag_kreditart_setzen(
+    programm: State<'_, Programm>,
+    vertrag_id: i64,
+    art: String,
+) -> Antwort<()> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(zinsstatistik::kreditart_setzen(
+        &offen.haushalt,
+        vertrag_id,
+        &art,
+    )?)
+}
+
+/// Zugriff für den Faden in lib.rs: Sperre nur je Schritt, und nur, solange derselbe Haushalt offen ist.
+struct FadenZugriff<'a> {
+    programm: &'a Programm,
+    datei: std::path::PathBuf,
+}
+
+impl kern::hintergrund::Zugriff for FadenZugriff<'_> {
+    fn mit<T>(
+        &self,
+        schritt: impl FnOnce(&kern::Haushalt) -> kern::Ergebnis<T>,
+    ) -> kern::Ergebnis<T> {
+        let stand = self.programm.stand();
+        match stand
+            .offen
+            .as_ref()
+            .filter(|o| o.haushalt.speicherort() == self.datei)
+        {
+            Some(o) => schritt(&o.haushalt),
+            None => Err(Fehler::Ungueltig(
+                "Der Haushalt wurde inzwischen gesperrt oder gewechselt.".into(),
+            )),
+        }
+    }
+}
+
+/// Für den Faden in lib.rs: Ist der automatische Abruf eingeschaltet und in diesem Monat noch nicht
+/// gelungen, holt er die Marktzinsen (der Kern entscheidet). Der Beispielhaushalt geht nie von
+/// selbst ins Netz. Rückgabe: Es wurde etwas eingetragen.
+pub fn bundesbank_regelmaessig(programm: &Programm) -> bool {
+    let (datei, heute) = {
+        let stand = programm.stand();
+        let Some(offen) = stand.offen.as_ref() else {
+            return false;
+        };
+        if offen.beispiel || offen.haushalt.ist_nur_lesend() {
+            return false;
+        }
+        (offen.haushalt.speicherort().to_path_buf(), offen.heute())
+    };
+    let zugriff = FadenZugriff { programm, datei };
+    matches!(
+        zinsstatistik::abrufen(
+            &zugriff,
+            &kern::hintergrund::Still,
+            &zinsstatistik::Bundesbank::default(),
+            heute,
+            false,
+        ),
+        Ok(Some(b)) if b.ton != "achtung" || !b.text.starts_with("Die Bundesbank ist gerade nicht erreichbar")
+    )
 }

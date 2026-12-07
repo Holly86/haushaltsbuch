@@ -15,9 +15,11 @@ pub mod fristen;
 pub mod gruppe; // eine Gruppenliste für Vorschläge und Vertragsliste
 pub mod markt;
 pub mod massnahmen;
+pub mod restschuld; // Schritt 9 · K: Restschuld zum Stichtag (Vertrag und Verlauf)
 pub mod tilgung;
 pub mod vergleich;
 pub mod zahlungen;
+pub mod zinsstatistik; // Schritt 9 · K: Durchschnittszinsen der Bundesbank
 
 use crate::aufgaben::{self, Antwort, Aufgabe, Bezug, NeueAufgabe};
 use crate::datei::Quelle;

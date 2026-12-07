@@ -5,6 +5,7 @@
 
 import type { Schreiben } from '../vertrag/schreiben';
 import type {
+  BundesbankBericht,
   MassnahmeEingabe,
   MassnahmenAnsicht,
   MassnahmenErgebnis,
@@ -27,6 +28,8 @@ interface VertraegeDaten {
   massnahmen_gerechnet: { eingaben: MassnahmeEingabe[]; ergebnis: MassnahmenErgebnis } | null;
   /** U4: „Wirkung messen“ einer Sondertilgung, fertig gerechnet (nicht gespeichert). */
   massnahme_kredit_vorschau: WirkungZeile | null;
+  /** Schritt 9 · K: Antwort auf „Marktzinsen abrufen“ – feste Beispielwerte, fertig gerechnet. */
+  bundesbank_bericht: BundesbankBericht | null;
 }
 
 /** Dieselbe Maßnahme mit denselben Angaben? */
@@ -159,6 +162,14 @@ export const antworten: TeilAntworten<VertraegeBefehle> = {
     await vorschauOffen(true);
     throw fehler('ungueltig', 'Vorschau: Aus Text lesen kann nur das Programm mit eingeschalteter KI.');
   },
+
+  // ── Schritt 9 · K ──
+  async markt_bundesbank_abrufen() {
+    const bericht = (await daten(true)).bundesbank_bericht;
+    return gefunden(bericht ?? undefined, 'den Abruf der Marktzinsen');
+  },
+
+  vertrag_kreditart_setzen: nurNachgespielt,
 
   async massnahmen_ansicht() {
     return structuredClone((await daten()).massnahmen);

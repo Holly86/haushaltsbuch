@@ -57,6 +57,7 @@ export function App() {
     let beendet = false;
     let abmeldenPaperless: (() => void) | undefined;
     let abmeldenOrdner: (() => void) | undefined;
+    let abmeldenMarktzinsen: (() => void) | undefined;
     void import('@tauri-apps/api/event').then(({ listen }) => {
       void listen<string>('haushalt-geschlossen', (ereignis) => {
         setMeldung(ereignis.payload);
@@ -75,12 +76,18 @@ export function App() {
         if (beendet) weg();
         else abmeldenOrdner = weg;
       });
+      // Schritt 9 · K: Marktzinsen der Bundesbank wurden im Hintergrund abgerufen.
+      void listen('marktzinsen-abgerufen', () => datenGeaendert()).then((weg) => {
+        if (beendet) weg();
+        else abmeldenMarktzinsen = weg;
+      });
     });
     return () => {
       beendet = true;
       abmelden?.();
       abmeldenPaperless?.();
       abmeldenOrdner?.();
+      abmeldenMarktzinsen?.();
     };
   }, [zustandHolen]);
 
