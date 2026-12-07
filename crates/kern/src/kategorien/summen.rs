@@ -123,9 +123,19 @@ pub struct Posten {
 pub struct ErstattungBezug {
     pub ausgabe_id: i64,
     pub ausgabe_datum: Tag,
+    /// Teil des Kaufs, in dem dieser Posten zählt (1, 2, …; 0 = Kauf nicht aufgeteilt) – die
+    /// Schlagwörter des Kaufs (und dieses Teils) gelten auch für die Gutschrift.
+    pub ausgabe_teil: usize,
 }
 
 impl Posten {
+    /// Kauf (und Nummer seines Teils), dessen Schlagwörter für diesen Posten mitgelten.
+    pub fn kauf(&self) -> Option<(i64, usize)> {
+        self.erstattung
+            .as_ref()
+            .map(|e| (e.ausgabe_id, e.ausgabe_teil))
+    }
+
     /// Zählt der Posten bei den Einnahmen? Posten über null, außer verbundenen Gutschriften.
     pub fn ist_einnahme(&self) -> bool {
         self.betrag > Cent::NULL && self.erstattung.is_none()
@@ -218,20 +228,27 @@ pub(crate) fn auswaehlen(h: &Haushalt, f: &Filter) -> Ergebnis<Auswahl> {
             .map(|b| b.to_lowercase())
             .filter(|b| personen_namen.contains(b));
         let wirkung = wirkungen.get(&u.id).filter(|_| !u.aufgeteilt);
-        let roh: Vec<(Cent, Option<i64>, Option<String>)> = match alle_teile.get(&u.id) {
+        // (Betrag, Kategorie, Person, Teil des Kaufs bei einer verbundenen Gutschrift)
+        let roh: Vec<(Cent, Option<i64>, Option<String>, usize)> = match alle_teile.get(&u.id) {
             _ if wirkung.is_some() => {
                 let w = wirkung.expect("geprüft");
-                let person = w
-                    .teil_person_id
-                    .and_then(|p| personen.get(&p))
-                    .map(|n| n.to_lowercase())
-                    .or_else(|| {
-                        besitzer
-                            .get(&w.ausgabe_konto_id)
-                            .map(|b| b.to_lowercase())
-                            .filter(|b| personen_namen.contains(b))
-                    });
-                vec![(u.betrag, w.kategorie_id, person)]
+                // Ein Anteil je Teil des Kaufs (meist genau einer mit dem ganzen Betrag).
+                w.anteile
+                    .iter()
+                    .map(|a| {
+                        let person = a
+                            .teil_person_id
+                            .and_then(|p| personen.get(&p))
+                            .map(|n| n.to_lowercase())
+                            .or_else(|| {
+                                besitzer
+                                    .get(&w.ausgabe_konto_id)
+                                    .map(|b| b.to_lowercase())
+                                    .filter(|b| personen_namen.contains(b))
+                            });
+                        (a.betrag, a.kategorie_id, person, a.teil_nr)
+                    })
+                    .collect()
             }
             Some(teile) => teile
                 .iter()
@@ -241,14 +258,14 @@ pub(crate) fn auswaehlen(h: &Haushalt, f: &Filter) -> Ergebnis<Auswahl> {
                         .and_then(|p| personen.get(&p))
                         .map(|n| n.to_lowercase())
                         .or_else(|| konto_person.clone());
-                    (t.betrag, t.kategorie_id, person)
+                    (t.betrag, t.kategorie_id, person, 0)
                 })
                 .collect(),
-            None => vec![(u.betrag, u.kategorie_id, konto_person.clone())],
+            None => vec![(u.betrag, u.kategorie_id, konto_person.clone(), 0)],
         };
         let mut passend = Vec::new();
         let aufgeteilt = alle_teile.contains_key(&u.id);
-        for (nr, (betrag, kategorie_id, person)) in roh.into_iter().enumerate() {
+        for (nr, (betrag, kategorie_id, person, kauf_teil)) in roh.into_iter().enumerate() {
             let umbuchung = u.gegenbuchung_id.is_some()
                 || kategorie_id.is_some_and(|k| umbuchung_ids.contains(&k));
             let kategorie_passt = match &f.kategorie {
@@ -279,6 +296,7 @@ pub(crate) fn auswaehlen(h: &Haushalt, f: &Filter) -> Ergebnis<Auswahl> {
                     erstattung: wirkung.map(|w| ErstattungBezug {
                         ausgabe_id: w.ausgabe_id,
                         ausgabe_datum: w.ausgabe_datum,
+                        ausgabe_teil: kauf_teil,
                     }),
                 });
             }
@@ -328,29 +346,35 @@ fn reihenfolge(kategorien: &[Kategorie], id: Option<i64>) -> usize {
 /// Schritt 9 · G: Rechenweg-Zeilen „davon erstattet: … (Gutschrift vom …)“ – schon enthalten.
 /// Mehr als fünf Gutschriften werden zusammengefasst.
 pub(crate) fn erstattet_zeilen(posten: &[&Posten]) -> Vec<RechenZeile> {
-    let mut gutschriften: Vec<&&Posten> =
-        posten.iter().filter(|p| p.erstattung.is_some()).collect();
-    gutschriften.sort_by_key(|p| (p.datum, p.umsatz_id));
+    // Je Gutschrift eine Zeile – auch wenn sie sich auf mehrere Teile eines Kaufs verteilt.
+    let mut gutschriften: Vec<(Tag, i64, Tag, Cent)> = Vec::new();
+    for p in posten {
+        let Some(e) = &p.erstattung else { continue };
+        match gutschriften.iter_mut().find(|g| g.1 == p.umsatz_id) {
+            Some(g) => g.3 += p.betrag,
+            None => gutschriften.push((p.datum, p.umsatz_id, e.ausgabe_datum, p.betrag)),
+        }
+    }
+    gutschriften.sort_by_key(|g| (g.0, g.1));
     if gutschriften.len() > 5 {
         return vec![zeile(
             format!(
                 "davon erstattet: {} Gutschriften zu Käufen (schon enthalten)",
                 gutschriften.len()
             ),
-            gutschriften.iter().map(|p| p.betrag).sum(),
+            gutschriften.iter().map(|g| g.3).sum(),
         )];
     }
     gutschriften
         .into_iter()
-        .map(|p| {
-            let kauf = p.erstattung.as_ref().expect("gefiltert").ausgabe_datum;
+        .map(|(tag, _, kauf, betrag)| {
             zeile(
                 format!(
                     "davon erstattet: Gutschrift vom {} zum Kauf vom {} (schon enthalten)",
-                    datum::anzeigen(p.datum),
+                    datum::anzeigen(tag),
                     datum::anzeigen(kauf)
                 ),
-                p.betrag,
+                betrag,
             )
         })
         .collect()

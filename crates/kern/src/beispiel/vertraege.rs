@@ -296,20 +296,22 @@ fn vergleichen_und_messen(h: &Haushalt, hausrat: i64) -> Ergebnis<()> {
         },
         HEUTE,
     )?;
-    // Markt: ein Durchschnittswert und ein Produkt – beide mit Quelle und Gültigkeit.
+    // Markt: zwei Produkte – beide mit Quelle und Gültigkeit. (Durchschnittszinsen kommen aus dem
+    // Abruf der Bundesbank weiter unten; ein zweiter „Durchschnitt“ von Hand widerspräche ihnen.)
     markt::speichern(
         h,
         None,
         &NeueKondition {
-            bezeichnung: "Durchschnitt Ratenkredite, 1 bis 5 Jahre".into(),
+            anbieter: "Hausbank Beispiel".into(),
+            bezeichnung: "Ratenkredit laut Preisaushang".into(),
             zins_effektiv: Some(6_450),
             laufzeit_von: Some(12),
             laufzeit_bis: Some(60),
-            quelle_adresse: "www.zinsstatistik.example/ratenkredite".into(),
+            quelle_adresse: "www.hausbank-beispiel.example/preisaushang".into(),
             notiz: "Beispielwert, erfunden.".into(),
             ..NeueKondition::mit_beleg(
                 MarktArt::Kredit,
-                "Zinsstatistik der Bundesbank (Beispielwert)",
+                "Preisaushang der Hausbank (Beispielwert)",
                 date!(2026 - 11 - 05),
                 date!(2026 - 12 - 31),
             )

@@ -252,6 +252,12 @@ fn kartengebuehr(w: &[String]) -> bool {
     .any(|m| hat(w, m))
 }
 
+/// Name des Zahlungsdienstes, wenn die Gegenpartei einer ist („PayPal Europe S.a.r.l.“ → „PayPal“).
+/// Auch für die Erstattungen (Schritt 9): Hinter einem Zahlungsdienst stecken verschiedene Händler.
+pub(crate) fn zahlungsdienst_von(gegenpartei: &str) -> Option<&'static str> {
+    zahlungsdienst(&woerter(gegenpartei))
+}
+
 fn zahlungsdienst(w: &[String]) -> Option<&'static str> {
     ZAHLUNGSDIENSTE
         .iter()

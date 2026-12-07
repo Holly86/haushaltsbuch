@@ -102,6 +102,25 @@ test('Erstattung: Gutschrift ohne Kauf – Käufe zur Wahl, ein Klick verbindet'
   await expect(page.locator('[data-meldung-art]').last()).toContainText('Vorschau');
 });
 
+test('Erstattung: viele Ausgaben zur Wahl – das Suchfeld grenzt ein, auch ältere Käufe sind erreichbar', async ({ page }) => {
+  await buchungen(page);
+  await zeile(page, 'Buchversand Beispiel').filter({ hasText: 'Gutschrift' }).click();
+  const panel = page.locator('[data-seitenpanel]');
+  await panel.locator('[data-erstattung-verbinden]').click();
+  // Gleiche Gegenpartei zuerst; von den weiteren Ausgaben stehen zwölf da, der Rest hinter dem Suchfeld.
+  await expect(panel.getByRole('heading', { name: 'Gleiche Gegenpartei' })).toBeVisible();
+  await expect(panel.locator('[data-erstattung-mehr]')).toContainText('weitere – mit dem Suchfeld eingrenzen');
+  await expect(panel.locator('[data-erstattung-kandidat]')).toHaveCount(14);
+  // Ein Kauf aus dem Oktober (älter als die gezeigten Zeilen) ist über die Suche erreichbar.
+  await panel.locator('[data-erstattung-suche]').fill('hausverwaltung');
+  await expect(panel.locator('[data-erstattung-kandidat]').first()).toContainText('Hausverwaltung Beispiel');
+  await expect(panel.locator('[data-erstattung-mehr]')).toHaveCount(0);
+  await panel.locator('[data-erstattung-suche]').fill('gibt es nicht');
+  await expect(panel.locator('[data-erstattung-kandidat]')).toHaveCount(0);
+  await expect(panel).toContainText('Nichts gefunden für „gibt es nicht“.');
+  await page.keyboard.press('Escape');
+});
+
 test('Erstattung: Filter „Gutschrift ohne Kauf“ und „erstattet“', async ({ page }) => {
   await buchungen(page);
   await page.getByRole('button', { name: /^Filter/ }).click();

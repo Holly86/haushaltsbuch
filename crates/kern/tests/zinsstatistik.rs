@@ -288,6 +288,7 @@ fn automatisch_hoechstens_einmal_im_monat() {
     let t = haushalt();
     let h = &t.h;
     zwei_reihen(h);
+    autokredit(h);
     let netz = Attrappe::default().csv(KONSUM, "2026-09", "7.82");
     // Ohne Netz: Versuch heute, dann heute nicht noch einmal; morgen wieder.
     let b = abrufen(h, &Weg, HEUTE, false).unwrap();
@@ -582,5 +583,136 @@ fn null_prozent_und_abgezahlt_werden_nicht_verglichen() {
             .unwrap()
             .durchschnitt
             .is_empty()
+    );
+}
+
+// ── Schritt 9 · Review 5 ────────────────────────────────────────────────────
+
+#[test]
+fn automatisch_nur_wenn_es_einen_kredit_mit_zins_gibt() {
+    let t = haushalt();
+    let h = &t.h;
+    zwei_reihen(h);
+    let netz = Attrappe::default().csv(KONSUM, "2026-09", "7.82");
+    // Kein Kredit: Von selbst geht nichts ins Netz – auch kein Versuch wird vermerkt.
+    assert_eq!(abrufen(h, &netz, HEUTE, false), None);
+    assert!(netz.gefragt.borrow().is_empty());
+    // Mit einem Kredit mit Zins: am selben Tag automatisch (es gab noch keinen Versuch).
+    autokredit(h);
+    let netz = Attrappe::default().csv(KONSUM, "2026-09", "7.82");
+    assert!(abrufen(h, &netz, HEUTE, false).is_some());
+    assert_eq!(netz.gefragt.borrow().len(), 2);
+}
+
+/// Erste Reihe da, bei der zweiten ist das Netz weg.
+struct BrichtAb;
+impl Netz for BrichtAb {
+    fn holen(&self, adresse: &str) -> Option<NetzAntwort> {
+        adresse
+            .contains(&format!("/{KONSUM}?"))
+            .then(|| NetzAntwort {
+                status: 200,
+                inhalt: "TIME_PERIOD,OBS_VALUE\n2026-09,7.82\n".into(),
+            })
+    }
+}
+
+#[test]
+fn bricht_das_netz_mitten_im_abruf_ab_kommt_am_naechsten_tag_ein_neuer_versuch() {
+    let t = haushalt();
+    let h = &t.h;
+    zwei_reihen(h);
+    autokredit(h);
+    let b = abrufen(h, &BrichtAb, HEUTE, false).unwrap();
+    assert!(b.text.contains("1 Reihe von 2 abgerufen"), "{}", b.text);
+    assert!(b.text.contains("nicht mehr erreichbar"), "{}", b.text);
+    let voll = Attrappe::default()
+        .csv(KONSUM, "2026-09", "7.82")
+        .csv(KONSUM_1_5, "2026-09", "6.50");
+    // Heute nicht noch einmal, morgen (im selben Monat) schon: Die zweite Reihe fehlt noch.
+    assert_eq!(abrufen(h, &voll, HEUTE, false), None);
+    let morgen = date!(2026 - 12 - 01);
+    assert_eq!(
+        abrufen(h, &BrichtAb, morgen, false).map(|b| b.ton),
+        Some("info".into())
+    );
+    let uebermorgen = date!(2026 - 12 - 02);
+    assert!(abrufen(h, &voll, uebermorgen, false).is_some());
+    assert_eq!(bundesbank(h).len(), 2);
+    // Jetzt vollständig: im Dezember kein weiterer Abruf.
+    assert_eq!(abrufen(h, &voll, date!(2026 - 12 - 03), false), None);
+}
+
+#[test]
+fn unglaubhafter_wert_wird_nicht_eingetragen() {
+    let t = haushalt();
+    let h = &t.h;
+    zwei_reihen(h);
+    // 782 % (Dezimalpunkt verloren oder falsche Reihe): keine Kondition, ein klarer Satz.
+    let netz = Attrappe::default()
+        .csv(KONSUM, "2026-09", "782")
+        .csv(KONSUM_1_5, "2026-09", "30.00");
+    let b = abrufen(h, &netz, HEUTE, true).unwrap();
+    assert!(
+        b.zeilen
+            .iter()
+            .any(|z| z.contains("nicht abrufbar") && z.contains("nicht glaubhaft")),
+        "{:?}",
+        b.zeilen
+    );
+    // Genau 30 % gilt noch.
+    let da = bundesbank(h);
+    assert_eq!(da.len(), 1);
+    assert_eq!(da[0].1, 30_000);
+}
+
+#[test]
+fn vergleich_rechnet_mit_der_restschuld_nach_einer_sondertilgung() {
+    use kern::vertraege::massnahmen::{self, KreditMassnahme, NeueMassnahme, WirkungArt};
+    let t = haushalt();
+    let h = &t.h;
+    let id = autokredit(h);
+    abrufen(h, &zinsstatistik::BeispielNetz, HEUTE, true);
+    let wirkung = |h: &Haushalt| {
+        let a = vergleich::ansicht(h, HEUTE).unwrap();
+        let k = a.durchschnitt[0].wirkung.clone().unwrap();
+        (k.betrag.cent, k.untertitel.unwrap())
+    };
+    let (ohne, _) = wirkung(h);
+    massnahmen::umgesetzt_speichern_mit(
+        h,
+        None,
+        &NeueMassnahme {
+            name: "Sondertilgung".into(),
+            vertrag_id: id,
+            umgesetzt_am: date!(2026 - 06 - 15),
+            vorher: Cent::NULL,
+            geplant: Cent::NULL,
+            wechselkosten_geplant: Cent::NULL,
+            wechselkosten_ist: None,
+            notiz: String::new(),
+        },
+        Some(&KreditMassnahme {
+            art: WirkungArt::Sondertilgung,
+            sondertilgung: Some(Cent::new(500_000)),
+            zins_neu: None,
+            folge_vertrag_id: None,
+        }),
+        HEUTE,
+    )
+    .unwrap();
+    let (mit, untertitel) = wirkung(h);
+    // Weniger Restschuld, kürzere Laufzeit: Der Unterschied in Euro ist deutlich kleiner.
+    assert!(mit > 0 && mit < ohne / 2, "{mit} gegen {ohne}");
+    // Die genannte Restschuld ist die des Vertrags (dieselbe Rechenstelle wie die Kachel).
+    let v = vertraege::laden(h, id).unwrap();
+    let r = kern::vertraege::restschuld::Restschuld::laden(h, &v)
+        .unwrap()
+        .unwrap();
+    let nach_naechster = r.am(date!(2026 - 12 - 01)).betrag;
+    assert!(
+        untertitel.contains(&nach_naechster.anzeigen()),
+        "{untertitel} – erwartet {}",
+        nach_naechster.anzeigen()
     );
 }

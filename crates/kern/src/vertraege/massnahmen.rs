@@ -892,10 +892,11 @@ pub fn tilgung_vergleichen(
                 return ungueltig("Zum Umschulden fehlt der neue Sollzins.");
             };
             // Wie die Variante „Umschulden“: neuer Kredit über die Restschuld, gleiche Rate,
-            // ohne laufende Gebühr, erste Rate eine Ratenlänge nach dem Stichtag.
+            // ohne laufende Gebühr, erste Rate eine Ratenlänge nach dem Stichtag – am gleichen
+            // Tag im Monat wie bisher (von der ersten Rate aus gezählt).
             let neu = tilgung::plan(&tilgung::Darlehen {
                 betrag: rest,
-                erste_rate: tilgung::ratentag(tag, d.abstand_monate, 1),
+                erste_rate: tilgung::ratentag(d.erste_rate, d.abstand_monate, stelle + 1),
                 abstand_monate: d.abstand_monate,
                 staende: vec![tilgung::Stand {
                     ab: tag,

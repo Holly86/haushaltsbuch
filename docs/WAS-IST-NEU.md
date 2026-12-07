@@ -4,6 +4,16 @@ Kurze Liste je Schritt, neuester zuerst. Das Programm zeigt sie unter Einstellun
 
 Aufbau: je Schritt eine Überschrift `## …`, darunter Punkte `- …` in einfachen Sätzen.
 
+## Version 0.9.0 · Schritt 9 · Erstattungen, Kredite und Zinsen
+- Rücksendungen und Erstattungen gehören jetzt zum Kauf: Eine Gutschrift lässt sich mit der ursprünglichen Ausgabe verbinden und zählt dann in deren Kategorie (netto) statt als Einnahme – in Geld › Buchungen, im Monatsblatt, in Budgets, Auswertungen und im Vorjahresvergleich. Der Rechenweg nennt „davon erstattet“.
+- Eindeutige Paare (gleiche Gegenpartei, gleicher Betrag, genau ein Kauf) verbindet das Programm beim Einlesen selbst – sichtbar als „automatisch verbunden“, mit „Lösen“ zurücknehmbar und abschaltbar. Alles andere kommt als Frage nach „Zu erledigen“ („Gutschrift 30,00 € von … – gehört sie zum Kauf vom 05.11.?“). Über Zahlungsdienste wie PayPal wird nie automatisch verbunden.
+- Im Buchungsdialog gibt es den Abschnitt „Erstattung“: Gutschriften eines Kaufs, Rest nach Erstattungen, Verbinden und Lösen. Bei aufgeteilten Käufen wählen Sie den Teil; eine volle Erstattung verteilt sich auf alle Teile. Neue Filter „erstattet“ und „Gutschrift ohne Kauf“.
+- Ist ein Gegenstand unter Besitz ganz erstattet, gilt er als „zurückgegeben“ – die Rückgabefrist ist damit erledigt.
+- Budgets zählen bei aufgeteilten Buchungen jetzt die Teile ihrer Kategorie (wie die Summen je Kategorie).
+- Plan › Ziele rechnet Kredite und Ratenkäufe mit: Die Restschuld laut Tilgungsplan steht bei den Schulden, mit Ausblick bis zur letzten Rate („danach frei: 289,00 € im Monat“). Ein Kredit, der schon als Konto geführt wird, zählt nicht doppelt.
+- Verträge › Vergleichen zeigt je Kredit den eigenen Zins neben dem Durchschnitt der Deutschen Bundesbank und was der Unterschied bis zum Ende in Euro ausmacht. Ein Durchschnitt ist kein Angebot.
+- Neu, was das Programm sendet: Gibt es einen laufenden Kredit mit Zins, holt es höchstens einmal im Monat die öffentlichen Durchschnittszinsen der Bundesbank. Gesendet werden nur die Schlüssel der Zeitreihen, nichts aus dem Haushalt. Abschaltbar unter System › Einstellungen › Berechnung („Marktzinsen der Bundesbank automatisch abrufen“); Einzelheiten in der Datenschutzerklärung.
+
 ## Version 0.8.0 · Schritt 8 · Die KI arbeitet mit
 - Nach jedem Einlesen ordnet die KI die neuen Buchungen selbst ein, ordnet Vertragsvorschläge ein und legt Rückfragen in „Zu erledigen“. Mit einem kostenlosen (lokalen) Modell geschieht das automatisch, bei Anbietern mit Kosten fragt das Programm vorher (System › KI und Automatik).
 - „Suchen oder fragen“ (Strg K): Fragen wie „Was habe ich für Tanken ausgegeben?“ oder „Lege einen Vertrag für die neue Handyrechnung an“ beantwortet der Assistent mit Zahlen aus dem Programm oder einem vorausgefüllten Formular. Geändert wird erst, wenn Sie speichern; Zahlungen und Kündigungen löst er nie aus.

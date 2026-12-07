@@ -832,3 +832,7 @@
   font-weight: 600;
   color: var(--text-leise);
 }
+
+.bu-erstattung__mehr {
+  margin: 2px 0 0;
+}

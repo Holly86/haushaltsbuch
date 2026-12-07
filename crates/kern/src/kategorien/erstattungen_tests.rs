@@ -982,3 +982,422 @@ fn aufgeteilte_gutschrift_zaehlt_nicht_mehr_als_erstattung() {
     assert!(e.wert.ends_with("zählt nicht"), "{}", e.wert);
     erstattungen::loesen(&p.h, gut).unwrap();
 }
+
+// ── Schritt 9 · Review 5 ────────────────────────────────────────────────────
+
+fn zwei_teile(h: &Haushalt, kauf: i64, a: i64, b: i64) {
+    aufteilen::aufteilen(
+        h,
+        kauf,
+        &[
+            aufteilen::TeilEingabe {
+                betrag: Cent::new(a),
+                kategorie_id: Some(kat(h, "persoenliches.kleidung")),
+                person_id: None,
+                notiz: "Jacke".into(),
+            },
+            aufteilen::TeilEingabe {
+                betrag: Cent::new(b),
+                kategorie_id: Some(kat(h, "haushalt")),
+                person_id: None,
+                notiz: "Töpfe".into(),
+            },
+        ],
+    )
+    .unwrap();
+}
+
+#[test]
+fn volle_erstattung_eines_aufgeteilten_kaufs_verteilt_sich_auf_die_teile() {
+    let p = probe();
+    let kauf = buchen(
+        &p.h,
+        p.giro,
+        "2026-11-11",
+        -10000,
+        "Kaufhaus Beispiel",
+        None,
+    );
+    zwei_teile(&p.h, kauf, 7000, 3000);
+    // Alles zurück: größer als jeder einzelne Teil. Das Einlesen darf daran nicht scheitern –
+    // die Gutschrift wird automatisch verbunden und verteilt sich 70,00 € / 30,00 €.
+    let gut = buchen(&p.h, p.giro, "2026-11-20", 10000, "Kaufhaus Beispiel", None);
+    assert_eq!(verbunden_mit(&p.h, gut), Some(kauf));
+    assert_eq!(kategorie_summe(&p.h, &november(), "persoenliches"), 0);
+    assert_eq!(kategorie_summe(&p.h, &november(), "haushalt"), 0);
+    assert_eq!(ein_aus(&p.h, &november()), (0, 0));
+    let d = liste::detail(&p.h, gut).unwrap().erstattung.unwrap();
+    assert!(d.notiz.contains("anteilig"), "{}", d.notiz);
+    // Kauf: ganz erstattet, netto 0.
+    let k = liste::detail(&p.h, kauf).unwrap().erstattung.unwrap();
+    assert_eq!(k.wert, "Ganz erstattet: 100,00 €");
+    assert_eq!(k.netto.unwrap().betrag.cent, 0);
+    assert_eq!(k.zeilen.len(), 1);
+}
+
+#[test]
+fn anteilige_verteilung_ist_centgenau() {
+    let p = probe();
+    let kauf = buchen(
+        &p.h,
+        p.giro,
+        "2026-11-11",
+        -10000,
+        "Kaufhaus Beispiel",
+        None,
+    );
+    // Drei ungleiche Teile: 33,33 € / 33,33 € / 33,34 € – Gutschrift 50,01 € ist größer als jeder.
+    aufteilen::aufteilen(
+        &p.h,
+        kauf,
+        &[
+            aufteilen::TeilEingabe {
+                betrag: Cent::new(3333),
+                kategorie_id: Some(kat(&p.h, "persoenliches.kleidung")),
+                person_id: None,
+                notiz: String::new(),
+            },
+            aufteilen::TeilEingabe {
+                betrag: Cent::new(3333),
+                kategorie_id: Some(kat(&p.h, "haushalt")),
+                person_id: None,
+                notiz: String::new(),
+            },
+            aufteilen::TeilEingabe {
+                betrag: Cent::new(3334),
+                kategorie_id: Some(kat(&p.h, "freizeit")),
+                person_id: None,
+                notiz: String::new(),
+            },
+        ],
+    )
+    .unwrap();
+    crate::einstellungen::setzen(&p.h, erstattungen::EINSTELLUNG_AUTOMATISCH, "nein").unwrap();
+    let gut = buchen(&p.h, p.giro, "2026-11-20", 5001, "Kaufhaus Beispiel", None);
+    erstattungen::verbinden(&p.h, gut, kauf, None, ErstattungHerkunft::VonHand).unwrap();
+    let k = kategorie_summe(&p.h, &november(), "persoenliches") + 3333;
+    let h = kategorie_summe(&p.h, &november(), "haushalt") + 3333;
+    let f = kategorie_summe(&p.h, &november(), "freizeit") + 3334;
+    // Die Anteile ergeben genau die Gutschrift, keiner übersteigt seinen Teil.
+    assert_eq!(k + h + f, 5001, "{k} {h} {f}");
+    assert!(
+        (1666..=1668).contains(&k) && (1666..=1668).contains(&h),
+        "{k} {h} {f}"
+    );
+    assert!(f <= 3334 && k <= 3333 && h <= 3333);
+    assert_eq!(ein_aus(&p.h, &november()), (0, -4999));
+}
+
+#[test]
+fn zweite_teilgutschrift_nimmt_den_teil_in_den_sie_noch_passt() {
+    let p = probe();
+    let kauf = buchen(
+        &p.h,
+        p.giro,
+        "2026-11-11",
+        -10000,
+        "Kaufhaus Beispiel",
+        None,
+    );
+    zwei_teile(&p.h, kauf, 7000, 3000);
+    crate::einstellungen::setzen(&p.h, erstattungen::EINSTELLUNG_AUTOMATISCH, "nein").unwrap();
+    let eins = buchen(&p.h, p.giro, "2026-11-20", 5000, "Kaufhaus Beispiel", None);
+    let zwei = buchen(&p.h, p.giro, "2026-11-21", 2500, "Kaufhaus Beispiel", None);
+    erstattungen::verbinden(&p.h, eins, kauf, None, ErstattungHerkunft::VonHand).unwrap();
+    // Im größten Teil (70,00 €) sind nur noch 20,00 € frei: Die zweite zählt im anderen Teil.
+    erstattungen::verbinden(&p.h, zwei, kauf, None, ErstattungHerkunft::VonHand).unwrap();
+    assert_eq!(kategorie_summe(&p.h, &november(), "persoenliches"), -2000);
+    assert_eq!(kategorie_summe(&p.h, &november(), "haushalt"), -500);
+}
+
+#[test]
+fn budget_zaehlt_teile_aufgeteilter_kaeufe_und_ihre_gutschriften() {
+    use crate::plan::kalender::Monat;
+    use crate::plan::{Art, NeuerPlanposten, Richtung, abgleich, posten_anlegen, posten_laden};
+    let p = probe();
+    let budget = posten_anlegen(
+        &p.h,
+        &NeuerPlanposten {
+            art: Art::Budget,
+            kategorie_id: Some(kat(&p.h, "persoenliches")),
+            ..NeuerPlanposten::monatlich(
+                "Kleidung",
+                p.giro,
+                Richtung::Ausgabe,
+                Cent::new(20000),
+                31,
+                date!(2026 - 10 - 01),
+            )
+        },
+    )
+    .unwrap();
+    let nov = Monat::lesen("2026-11").unwrap();
+    let ist = |h: &Haushalt| {
+        let pp = posten_laden(h, budget).unwrap();
+        abgleich::budget_ist(h, &pp, nov).unwrap().ist.als_cent()
+    };
+    let kauf = buchen(
+        &p.h,
+        p.giro,
+        "2026-11-11",
+        -10000,
+        "Kaufhaus Beispiel",
+        None,
+    );
+    zwei_teile(&p.h, kauf, 7000, 3000);
+    // Nur der Teil „Kleidung“ (70,00 €) belastet das Budget – wie in der Summe der Kategorie.
+    assert_eq!(ist(&p.h), 7000);
+    assert_eq!(kategorie_summe(&p.h, &november(), "persoenliches"), -7000);
+    crate::einstellungen::setzen(&p.h, erstattungen::EINSTELLUNG_AUTOMATISCH, "nein").unwrap();
+    // Gutschrift in den Teil „Töpfe“ (Haushalt): Das Kleidungs-Budget ändert sich nicht.
+    let toepfe = aufteilen::teile(&p.h, kauf).unwrap()[1].id;
+    let g1 = buchen(&p.h, p.giro, "2026-11-20", 1000, "Kaufhaus Beispiel", None);
+    erstattungen::verbinden(&p.h, g1, kauf, Some(toepfe), ErstattungHerkunft::VonHand).unwrap();
+    assert_eq!(ist(&p.h), 7000);
+    // Gutschrift in den Teil „Jacke“: senkt das Budget.
+    let g2 = buchen(&p.h, p.giro, "2026-11-21", 2000, "Kaufhaus Beispiel", None);
+    erstattungen::verbinden(&p.h, g2, kauf, None, ErstattungHerkunft::VonHand).unwrap();
+    assert_eq!(ist(&p.h), 5000);
+    assert_eq!(kategorie_summe(&p.h, &november(), "persoenliches"), -5000);
+    // „Nicht im Plan“ als Liste: nur der Teil Haushalt (−30,00 € + 10,00 €) steht dort.
+    let a = liste::ansicht(
+        &p.h,
+        date!(2026 - 11 - 30),
+        &Anfrage {
+            monat: Some("2026-11".into()),
+            plan: "ohne".into(),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(a.einnahmen.betrag.cent + a.ausgaben.betrag.cent, -2000);
+    let blatt = crate::plan::blatt::monatsblatt(&p.h, nov, date!(2026 - 11 - 30)).unwrap();
+    assert_eq!(blatt.ungeplant.betrag.cent, -2000);
+}
+
+#[test]
+fn gutschrift_zu_einem_kauf_der_einen_festen_posten_erfuellt_senkt_kein_budget() {
+    use crate::plan::kalender::Monat;
+    use crate::plan::{Art, NeuerPlanposten, Richtung, abgleich, posten_anlegen, posten_laden};
+    let p = probe();
+    let kleidung = Some(kat(&p.h, "persoenliches"));
+    let budget = posten_anlegen(
+        &p.h,
+        &NeuerPlanposten {
+            art: Art::Budget,
+            kategorie_id: kleidung,
+            ..NeuerPlanposten::monatlich(
+                "Kleidung",
+                p.giro,
+                Richtung::Ausgabe,
+                Cent::new(20000),
+                31,
+                date!(2026 - 10 - 01),
+            )
+        },
+    )
+    .unwrap();
+    let fest = posten_anlegen(
+        &p.h,
+        &NeuerPlanposten::monatlich(
+            "Winterjacke",
+            p.giro,
+            Richtung::Ausgabe,
+            Cent::new(6000),
+            3,
+            date!(2026 - 10 - 01),
+        ),
+    )
+    .unwrap();
+    let nov = Monat::lesen("2026-11").unwrap();
+    crate::einstellungen::setzen(&p.h, erstattungen::EINSTELLUNG_AUTOMATISCH, "nein").unwrap();
+    let kauf = buchen(
+        &p.h,
+        p.giro,
+        "2026-11-03",
+        -6000,
+        "Modeversand Beispiel",
+        Some("Persönliches › Kleidung"),
+    );
+    abgleich::zuordnen(&p.h, fest, nov, kauf).unwrap();
+    let pp = posten_laden(&p.h, budget).unwrap();
+    assert_eq!(abgleich::budget_ist(&p.h, &pp, nov).unwrap().anzahl, 0);
+    let gut = buchen(
+        &p.h,
+        p.giro,
+        "2026-11-12",
+        2000,
+        "Modeversand Beispiel",
+        None,
+    );
+    erstattungen::verbinden(&p.h, gut, kauf, None, ErstattungHerkunft::VonHand).unwrap();
+    // Der Kauf hat das Budget nie belastet – seine Gutschrift entlastet es auch nicht.
+    let ist = abgleich::budget_ist(&p.h, &pp, nov).unwrap();
+    assert_eq!((ist.ist.als_cent(), ist.anzahl), (0, 0));
+}
+
+/// Bucht mit eigenem Verwendungszweck (der Zweck steht vor der Kette nach dem Buchen fest).
+fn buchen_mit_zweck(h: &Haushalt, konto: i64, am: &str, cent: i64, gp: &str, zweck: &str) -> i64 {
+    let id = buchungen::umsatz_erfassen(
+        h,
+        &NeuerUmsatz {
+            konto_id: konto,
+            datum: tag(am),
+            betrag: Cent::new(cent),
+            gegenpartei: gp,
+            verwendungszweck: zweck,
+            stufe: Stufe::Gebucht,
+            quelle: "test",
+            kategorie: None,
+        },
+    )
+    .unwrap();
+    buchungen::nach_dem_buchen(h, &[id]).unwrap();
+    id
+}
+
+#[test]
+fn zahlungsdienst_ist_keine_gleiche_gegenpartei_und_verbindet_nie_automatisch() {
+    let p = probe();
+    let dienst = "PayPal Europe S.a.r.l. et Cie S.C.A";
+    // Ein Einkauf über den Zahlungsdienst und ein gleich hoher Eingang von jemand anderem über
+    // denselben Dienst: weder verbunden noch vorgeschlagen.
+    let kauf = buchen_mit_zweck(
+        &p.h,
+        p.giro,
+        "2026-11-03",
+        -5000,
+        dienst,
+        "PP.1234.PP . Sportversand Beispiel, Ihr Einkauf bei Sportversand Beispiel",
+    );
+    let fremd = buchen_mit_zweck(
+        &p.h,
+        p.giro,
+        "2026-11-10",
+        5000,
+        dienst,
+        "PP.5678.PP . Anna Muster hat Ihnen Geld gesendet",
+    );
+    assert_eq!(verbunden_mit(&p.h, fremd), None);
+    assert!(vorschlaege(&p.h).is_empty());
+    // Nennt die Gutschrift denselben Händler, kommt ein Vorschlag – aber auch bei gleichem
+    // Betrag keine Automatik.
+    let gut = buchen_mit_zweck(
+        &p.h,
+        p.giro,
+        "2026-11-12",
+        5000,
+        dienst,
+        "PP.1234.PP . Sportversand Beispiel, Ihre Rückzahlung von Sportversand Beispiel",
+    );
+    assert_eq!(verbunden_mit(&p.h, gut), None);
+    let v = vorschlaege(&p.h);
+    assert_eq!(v.len(), 1);
+    assert_eq!(v[0].bezug.as_ref().unwrap().id, gut);
+    // Im Dialog bleibt der Kauf für den fremden Eingang unter „Weitere Ausgaben“ wählbar.
+    let d = liste::detail(&p.h, fremd).unwrap().erstattung.unwrap();
+    assert!(
+        d.kandidaten
+            .iter()
+            .any(|k| k.ausgabe_id == kauf && !k.passend)
+    );
+}
+
+#[test]
+fn schlagwort_des_kaufs_gilt_fuer_die_gutschrift() {
+    let p = probe();
+    let kauf = buchen(
+        &p.h,
+        p.giro,
+        "2026-11-05",
+        -8000,
+        "Sportversand Beispiel",
+        Some("Freizeit"),
+    );
+    crate::schlagwoerter::setzen(&p.h, kauf, &["Urlaub 2026".to_string()], &[]).unwrap();
+    crate::einstellungen::setzen(&p.h, erstattungen::EINSTELLUNG_AUTOMATISCH, "nein").unwrap();
+    let gut = buchen(
+        &p.h,
+        p.giro,
+        "2026-11-17",
+        3000,
+        "Sportversand Beispiel",
+        None,
+    );
+    erstattungen::verbinden(&p.h, gut, kauf, None, ErstattungHerkunft::VonHand).unwrap();
+    let sw = crate::schlagwoerter::alle(&p.h).unwrap()[0].id;
+    let a = |schlagwort: &str| {
+        liste::ansicht(
+            &p.h,
+            date!(2026 - 11 - 30),
+            &Anfrage {
+                monat: Some("2026-11".into()),
+                schlagwort: schlagwort.into(),
+                ..Default::default()
+            },
+        )
+        .unwrap()
+    };
+    // Mit dem Schlagwort: Kauf und Gutschrift, netto −50,00 €.
+    let mit = a(&sw.to_string());
+    assert_eq!(mit.zeilen.len(), 2);
+    assert_eq!(mit.ausgaben.betrag.cent, -5000);
+    // „ohne Schlagwort“: nichts – die Gutschrift steht nicht als Minus-Ausgabe für sich.
+    let ohne = a("ohne");
+    assert_eq!(ohne.zeilen.len(), 0);
+    assert_eq!(ohne.ausgaben.betrag.cent, 0);
+    // Auswertung „Ausgaben nach Schlagwort“: dieselbe Zahl.
+    let mut abfrage = Abfrage::neu(Kennzahl::Ausgaben, Gruppe::Schlagwort);
+    abfrage.zeitraum = "2026-11".into();
+    let aus = auswertung::rechnen(&p.h, date!(2026 - 11 - 30), &abfrage).unwrap();
+    let text = serde_json::to_string(&aus).unwrap();
+    assert!(text.contains("−50,00 €"), "{text}");
+    assert!(!text.contains("−80,00 €"), "{text}");
+}
+
+#[test]
+fn entfernte_buchung_nimmt_ihre_verbindung_mit() {
+    let p = probe();
+    crate::einstellungen::setzen(&p.h, erstattungen::EINSTELLUNG_AUTOMATISCH, "nein").unwrap();
+    let kauf = buchen(
+        &p.h,
+        p.giro,
+        "2026-11-05",
+        -8000,
+        "Sportversand Beispiel",
+        Some("Freizeit"),
+    );
+    let gut = buchen(
+        &p.h,
+        p.giro,
+        "2026-11-17",
+        3000,
+        "Sportversand Beispiel",
+        None,
+    );
+    erstattungen::verbinden(&p.h, gut, kauf, None, ErstattungHerkunft::VonHand).unwrap();
+    // Die Gutschrift war nur vorgemerkt und entfällt: Die Verbindung verschwindet mit ihr, und
+    // eine neue Buchung (die dieselbe Kennung bekommen kann) erbt sie nicht.
+    buchungen::umsatz_entfernen(&p.h, gut).unwrap();
+    let n: i64 =
+        p.h.conn
+            .query_row("SELECT COUNT(*) FROM erstattung", [], |r| r.get(0))
+            .unwrap();
+    assert_eq!(n, 0);
+    let neu = buchungen::umsatz_erfassen(
+        &p.h,
+        &NeuerUmsatz {
+            konto_id: p.giro,
+            datum: tag("2026-11-25"),
+            betrag: Cent::new(99_900),
+            gegenpartei: "Beispiel AG",
+            verwendungszweck: "Gehalt",
+            stufe: Stufe::Gebucht,
+            quelle: "test",
+            kategorie: None,
+        },
+    )
+    .unwrap();
+    assert_eq!(verbunden_mit(&p.h, neu), None);
+    assert_eq!(ein_aus(&p.h, &november()), (99_900, -8000));
+}

@@ -43,7 +43,7 @@ pub const ART_VORSCHLAG: &str = "kategorien.erstattung";
 /// So viele Käufe stehen höchstens als Antwort an einem Vorschlag.
 const ANTWORTEN_HOECHSTENS: usize = 3;
 /// So viele Ausgaben bietet der Dialog zum Verbinden von Hand höchstens an.
-const KANDIDATEN_HOECHSTENS: usize = 15;
+const KANDIDATEN_HOECHSTENS: usize = 150;
 
 /// Kategorien (samt Unterkategorien), deren Eingänge nie eine Gutschrift sind.
 const NIE_GUTSCHRIFT: [&str; 4] = [
@@ -147,13 +147,35 @@ pub struct Wirkung {
     pub ausgabe_id: i64,
     pub ausgabe_datum: Tag,
     pub ausgabe_konto_id: i64,
-    /// Teil der Ausgabe, in dem die Gutschrift zählt (nur bei aufgeteilten Ausgaben).
+    /// Teil der Ausgabe, in dem die Gutschrift zählt (nur bei aufgeteilten Ausgaben). Verteilt
+    /// sie sich auf mehrere Teile, steht hier der Teil mit dem größten Anteil.
     pub teil_id: Option<i64>,
-    /// Kategorie, in der die Gutschrift zählt: die der Ausgabe bzw. des Teils.
+    /// Kategorie, in der die Gutschrift zählt: die der Ausgabe bzw. des Teils (größter Anteil).
     pub kategorie_id: Option<i64>,
     /// Person des Teils (sonst gilt der Besitzer des Kontos der Ausgabe).
     pub teil_person_id: Option<i64>,
     pub herkunft: ErstattungHerkunft,
+    /// Wie sich die Gutschrift verteilt: ein Anteil (ganze Gutschrift) oder – wenn sie größer ist
+    /// als jeder einzelne Teil eines aufgeteilten Kaufs – je Teil einer. Die Summe ist die Gutschrift.
+    pub anteile: Vec<Anteil>,
+}
+
+/// Ein Anteil einer verbundenen Gutschrift: so viel zählt in dieser Kategorie (und Person).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Anteil {
+    pub teil_id: Option<i64>,
+    /// Nummer des Teils in der Aufteilung des Kaufs (1, 2, …); 0 = Kauf nicht aufgeteilt.
+    pub teil_nr: usize,
+    pub kategorie_id: Option<i64>,
+    pub teil_person_id: Option<i64>,
+    pub betrag: Cent,
+}
+
+impl Wirkung {
+    /// Verteilt sich die Gutschrift auf mehrere Teile des Kaufs?
+    pub fn verteilt(&self) -> bool {
+        self.anteile.len() > 1
+    }
 }
 
 /// Alle wirksamen Verbindungen, je Gutschrift. Eine Verbindung, deren eine Seite inzwischen eine
@@ -161,34 +183,53 @@ pub struct Wirkung {
 pub(crate) fn wirkungen(h: &Haushalt) -> Ergebnis<HashMap<i64, Wirkung>> {
     let mut stmt = h.conn.prepare_cached(
         "SELECT umsatz_id, ausgabe_umsatz_id, ausgabe_datum, ausgabe_konto_id, teil_id,
-                kategorie_id, teil_person_id, herkunft
-         FROM erstattung_wirkung",
+                kategorie_id, teil_person_id, herkunft, betrag_cent, teil_nr
+         FROM erstattung_wirkung ORDER BY umsatz_id, betrag_cent DESC, teil_nr",
     )?;
     let liste = stmt
         .query_map([], |r| {
             let tag: String = r.get(2)?;
             let herkunft: String = r.get(7)?;
+            let anteil = Anteil {
+                teil_id: r.get(4)?,
+                teil_nr: r.get::<_, i64>(9)?.max(0) as usize,
+                kategorie_id: r.get(5)?,
+                teil_person_id: r.get(6)?,
+                betrag: Cent::new(r.get(8)?),
+            };
             Ok(Wirkung {
                 gutschrift_id: r.get(0)?,
                 ausgabe_id: r.get(1)?,
                 ausgabe_datum: datum::lesen(&tag).unwrap_or(Tag::MIN),
                 ausgabe_konto_id: r.get(3)?,
-                teil_id: r.get(4)?,
-                kategorie_id: r.get(5)?,
-                teil_person_id: r.get(6)?,
+                teil_id: anteil.teil_id,
+                kategorie_id: anteil.kategorie_id,
+                teil_person_id: anteil.teil_person_id,
                 herkunft: ErstattungHerkunft::aus_text(&herkunft),
+                anteile: vec![anteil],
             })
         })?
         .collect::<Result<Vec<_>, _>>()?;
-    Ok(liste.into_iter().map(|w| (w.gutschrift_id, w)).collect())
+    // Mehrere Zeilen je Gutschrift (verteilt): Die erste (größter Anteil) führt, die übrigen
+    // hängen sich als Anteile an.
+    let mut karte: HashMap<i64, Wirkung> = HashMap::new();
+    for w in liste {
+        match karte.get_mut(&w.gutschrift_id) {
+            Some(da) => da.anteile.extend(w.anteile),
+            None => {
+                karte.insert(w.gutschrift_id, w);
+            }
+        }
+    }
+    Ok(karte)
 }
 
 /// Gutschriften je Ausgabe (wirksame), älteste zuerst: (Gutschrift, Betrag, Tag, Herkunft).
 fn gutschriften_je_ausgabe(h: &Haushalt) -> Ergebnis<HashMap<i64, Vec<GutschriftEintrag>>> {
     let mut stmt = h.conn.prepare_cached(
-        "SELECT w.ausgabe_umsatz_id, w.umsatz_id, g.betrag_cent, g.datum, w.herkunft
+        "SELECT w.ausgabe_umsatz_id, w.umsatz_id, SUM(w.betrag_cent), g.datum, w.herkunft
          FROM erstattung_wirkung w JOIN umsatz g ON g.id = w.umsatz_id
-         ORDER BY g.datum, g.id",
+         GROUP BY w.umsatz_id ORDER BY g.datum, g.id",
     )?;
     let mut karte: HashMap<i64, Vec<GutschriftEintrag>> = HashMap::new();
     let zeilen = stmt.query_map([], |r| {
@@ -215,8 +256,7 @@ fn gutschriften_je_ausgabe(h: &Haushalt) -> Ergebnis<HashMap<i64, Vec<Gutschrift
 /// Schon erstattet zu dieser Ausgabe (ohne Vorzeichen), ohne die Gutschrift `ausser`.
 fn erstattet(h: &Haushalt, ausgabe_id: i64, ausser: Option<i64>) -> Ergebnis<Cent> {
     Ok(Cent::new(h.conn.query_row(
-        "SELECT COALESCE(SUM(g.betrag_cent), 0) FROM erstattung_wirkung w
-         JOIN umsatz g ON g.id = w.umsatz_id
+        "SELECT COALESCE(SUM(w.betrag_cent), 0) FROM erstattung_wirkung w
          WHERE w.ausgabe_umsatz_id = ?1 AND w.umsatz_id IS NOT ?2",
         params![ausgabe_id, ausser],
         |r| r.get(0),
@@ -226,8 +266,7 @@ fn erstattet(h: &Haushalt, ausgabe_id: i64, ausser: Option<i64>) -> Ergebnis<Cen
 /// Schon erstattet zu einem Teil (ohne Vorzeichen), ohne die Gutschrift `ausser`.
 fn erstattet_im_teil(h: &Haushalt, teil_id: i64, ausser: Option<i64>) -> Ergebnis<Cent> {
     Ok(Cent::new(h.conn.query_row(
-        "SELECT COALESCE(SUM(g.betrag_cent), 0) FROM erstattung_wirkung w
-         JOIN umsatz g ON g.id = w.umsatz_id
+        "SELECT COALESCE(SUM(w.betrag_cent), 0) FROM erstattung_wirkung w
          WHERE w.teil_id = ?1 AND w.umsatz_id IS NOT ?2",
         params![teil_id, ausser],
         |r| r.get(0),
@@ -271,6 +310,13 @@ fn namenswoerter(gegenpartei: &str) -> Vec<String> {
 /// Gleiche Gegenpartei: gleiche IBAN der Gegenseite oder gleiches erstes Namenswort (mindestens
 /// drei Zeichen). So passt „Modeversand Beispiel GmbH“ zu „MODEVERSAND BEISPIEL Gutschrift“.
 pub(crate) fn gleiche_gegenpartei(a: &Umsatz, b: &Umsatz) -> bool {
+    // Zahlungsdienste (PayPal, Klarna …): Name und IBAN sind bei jedem Händler gleich. Gleiche
+    // Gegenpartei ist es nur, wenn beide Texte denselben Händler nennen.
+    match (zahlungsdienst(a), zahlungsdienst(b)) {
+        (None, None) => {}
+        (Some(x), Some(y)) if x == y => return gleicher_haendler_im_text(a, b),
+        _ => return false,
+    }
     if let (Some(x), Some(y)) = (&a.gegen_iban, &b.gegen_iban) {
         let (x, y) = (crate::auszug::iban_normal(x), crate::auszug::iban_normal(y));
         if !x.is_empty() && x == y {
@@ -282,6 +328,67 @@ pub(crate) fn gleiche_gegenpartei(a: &Umsatz, b: &Umsatz) -> bool {
         (Some(x), Some(y)) => x.chars().count() >= 3 && x == y,
         _ => false,
     }
+}
+
+/// Läuft die Buchung über einen Zahlungsdienst (PayPal, Klarna …)? Dann sagt die Gegenpartei
+/// nichts über den Händler.
+pub(crate) fn zahlungsdienst(u: &Umsatz) -> Option<&'static str> {
+    crate::vorschlaege::einordnen::zahlungsdienst_von(&u.gegenpartei)
+}
+
+/// Wörter, die in den Texten eines Zahlungsdienstes bei jedem Händler stehen.
+const DIENST_WOERTER: [&str; 30] = [
+    "paypal",
+    "klarna",
+    "europe",
+    "sarl",
+    "cie",
+    "sca",
+    "bank",
+    "ihr",
+    "ihre",
+    "ihrem",
+    "einkauf",
+    "kauf",
+    "bei",
+    "von",
+    "vom",
+    "fuer",
+    "zahlung",
+    "lastschrift",
+    "rechnung",
+    "bestellung",
+    "artikel",
+    "kartenzahlung",
+    "online",
+    "shop",
+    "payments",
+    "payment",
+    "konto",
+    "nummer",
+    "referenz",
+    "rueckzahlung",
+];
+
+/// Nennen beide Buchungen eines Zahlungsdienstes denselben Händler? Ein gemeinsames Wort mit
+/// mindestens vier Buchstaben in Gegenpartei oder Verwendungszweck, das nicht bei jedem Händler
+/// steht („PP.1234.PP . Sportversand Beispiel, Ihr Einkauf bei Sportversand Beispiel“).
+fn gleicher_haendler_im_text(a: &Umsatz, b: &Umsatz) -> bool {
+    let woerter = |u: &Umsatz| -> HashSet<String> {
+        super::haendler::falten(&format!("{} {}", u.gegenpartei, u.zweck))
+            .into_iter()
+            .filter(|w| {
+                w.chars().count() >= 4
+                    && w.chars().all(|c| c.is_alphabetic())
+                    && !FUELLWOERTER.contains(&w.as_str())
+                    && !GUTSCHRIFT_WOERTER.contains(&w.as_str())
+                    && !DIENST_WOERTER.contains(&w.as_str())
+                    && crate::vorschlaege::einordnen::zahlungsdienst_von(w).is_none()
+            })
+            .collect()
+    };
+    let (x, y) = (woerter(a), woerter(b));
+    x.intersection(&y).next().is_some()
 }
 
 /// Was der Haushalt für die Prüfung braucht (einmal geladen).
@@ -554,17 +661,40 @@ pub fn verbinden(
     } else {
         Vec::new()
     };
+    // Größter Teil zuerst (bei Gleichstand der erste) – dieselbe Reihenfolge wie in der Sicht.
+    let mut nach_groesse: Vec<&aufteilen::Teil> = teile.iter().collect();
+    nach_groesse.sort_by_key(|t| std::cmp::Reverse(t.betrag.betrag()));
+    let mut teil_id = teil_id;
+    let mut verteilt = false;
     let teil =
         match teil_id {
-            Some(t) => Some(teile.iter().find(|x| x.id == t).ok_or_else(|| {
+            Some(t) => Some(*nach_groesse.iter().find(|x| x.id == t).ok_or_else(|| {
                 Fehler::Ungueltig("Diesen Teil gibt es bei dem Kauf nicht.".into())
             })?),
-            None => teile.iter().max_by(|x, y| {
-                x.betrag
-                    .betrag()
-                    .cmp(&y.betrag.betrag())
-                    .then(y.id.cmp(&x.id))
-            }),
+            None => match nach_groesse.first().copied() {
+                None => None,
+                // Größer als jeder einzelne Teil (z. B. alles zurückgeschickt): Die Gutschrift
+                // verteilt sich auf alle Teile im Verhältnis ihrer Beträge (Sicht, schema/v39.sql).
+                Some(gross) if g.betrag > gross.betrag.betrag() => {
+                    verteilt = true;
+                    None
+                }
+                Some(gross) => {
+                    // Standard: der größte Teil. Ist dort wegen früherer Gutschriften kein Platz
+                    // mehr, der größte Teil, in den sie noch passt (fest vermerkt).
+                    let mut wahl = gross;
+                    for t in &nach_groesse {
+                        if erstattet_im_teil(h, t.id, Some(g.id))? + g.betrag <= t.betrag.betrag() {
+                            wahl = t;
+                            break;
+                        }
+                    }
+                    if wahl.id != gross.id {
+                        teil_id = Some(wahl.id);
+                    }
+                    Some(wahl)
+                }
+            },
         };
     // Nie mehr erstattet als ausgegeben – weder für den ganzen Kauf noch für den Teil.
     let schon = erstattet(h, a.id, Some(g.id))?;
@@ -581,13 +711,18 @@ pub fn verbinden(
         let im_teil = erstattet_im_teil(h, t.id, Some(g.id))? + g.betrag;
         if im_teil > t.betrag.betrag() {
             return Err(Fehler::Ungueltig(format!(
-                "Zusammen {} Gutschriften wären mehr als dieser Teil des Kaufs ({}). Bitte einen größeren Teil wählen.",
+                "Zusammen {} Gutschriften wären mehr als dieser Teil des Kaufs ({}). Bitte einen anderen Teil wählen oder zuerst eine andere Gutschrift dieses Kaufs lösen.",
                 im_teil.anzeigen(),
                 t.betrag.betrag().anzeigen()
             )));
         }
     }
     let kategorie = teil.map(|t| t.kategorie_id).unwrap_or(a.kategorie_id);
+    let zaehlt_in = if verteilt {
+        "den Kategorien des Kaufs (anteilig auf seine Teile verteilt)".to_string()
+    } else {
+        format!("„{}“", kategorie_pfad(h, kategorie)?)
+    };
     let vorher = verbindung(h, g.id)?;
     sicher(h, || {
         h.conn.execute(
@@ -644,9 +779,8 @@ pub fn verbinden(
         Ok(())
     })?;
     Ok(format!(
-        "Gutschrift mit dem Kauf vom {} verbunden. Sie zählt jetzt in „{}“ und nicht als Einnahme.",
-        datum::anzeigen(a.datum),
-        kategorie_pfad(h, kategorie)?
+        "Gutschrift mit dem Kauf vom {} verbunden. Sie zählt jetzt in {zaehlt_in} und nicht als Einnahme.",
+        datum::anzeigen(a.datum)
     ))
 }
 
@@ -729,6 +863,7 @@ pub fn zuruecknehmen(
     gutschrift_id: i64,
     rueckweg: &ErstattungRueckweg,
 ) -> Ergebnis<String> {
+    h.schreibbar()?;
     h.conn.execute(
         "DELETE FROM erstattung_abgelehnt WHERE gutschrift_umsatz_id = ?1 AND ausgabe_umsatz_id = ?2",
         params![gutschrift_id, rueckweg.ausgabe_id],
@@ -897,9 +1032,12 @@ pub fn erkennen(h: &Haushalt, neue_umsaetze: &[i64]) -> Ergebnis<usize> {
         if kaeufe.is_empty() {
             continue;
         }
+        // Über einen Zahlungsdienst wird nie automatisch verbunden: Derselbe Händlername im Text
+        // ist ein Hinweis, kein Beleg – der Mensch entscheidet über den Vorschlag.
         let eindeutig = kaeufe.len() == 1
             && kaeufe[0].ausgabe.betrag.betrag() == g.betrag
-            && kaeufe[0].rest == g.betrag;
+            && kaeufe[0].rest == g.betrag
+            && zahlungsdienst(&g).is_none();
         if automatisch && eindeutig {
             verbinden(
                 h,
@@ -1270,10 +1408,28 @@ fn kandidat_zeilen(
     });
     let gross = teile.first().map(|t| t.id);
     let mut aus = Vec::new();
+    // Größer als jeder einzelne Teil: nur der ganze Kauf kommt in Frage (anteilig auf alle Teile).
+    if teile.first().is_some_and(|t| g.betrag > t.betrag.betrag()) {
+        if nur_andere_teile_als.is_none() {
+            aus.push(ErstattungKandidat {
+                gutschrift_id: g.id,
+                ausgabe_id: a.id,
+                teil_id: None,
+                text: format!("{grund} · ganzer Kauf (anteilig auf alle Teile)"),
+                betrag,
+                passend,
+            });
+        }
+        return Ok(aus);
+    }
     for t in &teile {
         if let Some(jetzt) = nur_andere_teile_als
             && jetzt.or(gross) == Some(t.id)
         {
+            continue;
+        }
+        // In einen kleineren Teil passt die Gutschrift nicht.
+        if t.betrag.betrag() < g.betrag {
             continue;
         }
         let name = if t.notiz.trim().is_empty() {
@@ -1395,11 +1551,19 @@ fn gutschrift_angabe(h: &Haushalt, um: &Umfeld, g: &Umsatz) -> Ergebnis<Erstattu
                 datum::anzeigen(a.datum),
                 gegenpartei_text(&a)
             ),
-            notiz: format!(
-                "{} · zählt in „{}“{teil_text}, nicht als Einnahme",
-                w.herkunft.klartext(),
-                kategorie_pfad(h, w.kategorie_id)?
-            ),
+            notiz: if w.verteilt() {
+                format!(
+                    "{} · zählt anteilig in den Kategorien des Kaufs (auf seine {} Teile verteilt), nicht als Einnahme",
+                    w.herkunft.klartext(),
+                    w.anteile.len()
+                )
+            } else {
+                format!(
+                    "{} · zählt in „{}“{teil_text}, nicht als Einnahme",
+                    w.herkunft.klartext(),
+                    kategorie_pfad(h, w.kategorie_id)?
+                )
+            },
             verbunden: true,
             zeilen: vec![ErstattungZeile {
                 gutschrift_id: g.id,

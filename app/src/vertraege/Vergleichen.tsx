@@ -266,11 +266,11 @@ function ZinsZeile({
         )}
         {v.wirkung && (
           <>
-            <dt>Zinsen bis zum Ende</dt>
+            <dt>Unterschied bis zum Ende</dt>
             <dd>
               <ZahlKnopf kennzahl={v.wirkung} onRechenweg={onRechenweg} />
               <span className="vt-unter vt-zinsvergleich__unter">
-                Ihr Zins minus Durchschnitt, gleiche Rate (Klick zeigt die Rechnung)
+                Zinsen mit Ihrem Zins minus Zinsen zum Durchschnitt, gleiche Rate (Klick zeigt die Rechnung)
               </span>
             </dd>
           </>

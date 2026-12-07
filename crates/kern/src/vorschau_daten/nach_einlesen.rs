@@ -50,7 +50,9 @@ const AUSZUG: &[(&str, &str, &str, i64, &str)] = &[
         "",
     ),
     ("2026-11-12", "Tierbedarf Pfötchen", "Futter", -2_450, ""),
-    ("2026-11-14", "Max Beispielmann", "Danke", -2_500, ""),
+    // 35,00 €: Kein anderer Betrag des Beispielhaushalts auf diesem Konto, damit der Auszug nicht
+    // eine vorhandene Buchung „belegt“ (gleicher Betrag, Nachbartag), statt eine neue zu bringen.
+    ("2026-11-14", "Max Beispielmann", "Danke", -3_500, ""),
     (
         "2026-11-16",
         "Copyshop Druckpunkt",

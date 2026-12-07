@@ -20,9 +20,23 @@ use rusqlite::params;
 use serde::Serialize;
 use std::collections::HashSet;
 
-/// Umsätze, deren Betrag im Monatsblatt dieses Monats als Ist eines Planpostens zählt
+/// Posten, die im Monatsblatt als Ist eines Planpostens zählen: (Buchung, Teil). Teil 0 = die
+/// ganze Buchung; sonst nur dieser Teil einer aufgeteilten Buchung (ein Budget zählt nur die Teile
+/// seiner Kategorie) bzw. bei einer verbundenen Gutschrift der Teil ihres Kaufs.
+#[derive(Clone, Debug, Default)]
+pub struct ImPlan(HashSet<(i64, usize)>);
+
+impl ImPlan {
+    /// Zählt dieser Posten im Plan? `teil`: Nummer des Teils (0 = ganze Buchung); bei einer
+    /// verbundenen Gutschrift die Nummer des Teils ihres Kaufs.
+    pub fn zaehlt(&self, umsatz_id: i64, teil: usize) -> bool {
+        self.0.contains(&(umsatz_id, 0)) || (teil > 0 && self.0.contains(&(umsatz_id, teil)))
+    }
+}
+
+/// Umsätze (bzw. Teile), deren Betrag im Monatsblatt dieses Monats als Ist eines Planpostens zählt
 /// (Einnahmen, feste Ausgaben, Budgets – nicht Umbuchungen).
-pub fn im_plan(h: &Haushalt, monat: Monat) -> Ergebnis<HashSet<i64>> {
+pub fn im_plan(h: &Haushalt, monat: Monat) -> Ergebnis<ImPlan> {
     let umbuchung_kategorie = kategorien::id_von(h, kategorien::UMBUCHUNG).ok();
     let mut ids = HashSet::new();
     for p in plan::alle_posten(h)? {
@@ -44,19 +58,15 @@ pub fn im_plan(h: &Haushalt, monat: Monat) -> Ergebnis<HashSet<i64>> {
                     "SELECT umsatz_id FROM plan_erfuellung WHERE planposten_id = ?1 AND monat = ?2",
                 )?;
                 for id in stmt.query_map(params![p.id, monat.text()], |r| r.get::<_, i64>(0))? {
-                    ids.insert(id?);
+                    ids.insert((id?, 0));
                 }
             }
             Art::Budget => {
-                ids.extend(
-                    abgleich::budget_buchungen(h, &p, monat)?
-                        .into_iter()
-                        .map(|b| b.id),
-                );
+                ids.extend(abgleich::budget_posten(h, &p, monat)?);
             }
         }
     }
-    Ok(ids)
+    Ok(ImPlan(ids))
 }
 
 /// Was Geld › Buchungen mit dem Filter „ohne Planposten“ über der Liste zeigt.

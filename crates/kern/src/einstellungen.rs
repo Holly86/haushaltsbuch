@@ -812,7 +812,7 @@ pub const DEFINITIONEN: &[Definition] = &[
     Definition {
         schluessel: "markt.bundesbank_automatisch",
         titel: "Marktzinsen der Bundesbank automatisch abrufen",
-        hinweis: "Höchstens einmal im Monat holt das Programm beim Start die Durchschnittszinsen für Konsumenten- und Wohnungsbaukredite aus der öffentlichen Zinsstatistik der Deutschen Bundesbank. Gesendet werden nur die Reihenschlüssel – keine Daten des Haushalts. „nein“ = nur von Hand mit „Marktzinsen abrufen“ unter Verträge › Vergleichen.",
+        hinweis: "Höchstens einmal im Monat holt das Programm beim Start die Durchschnittszinsen für Konsumenten- und Wohnungsbaukredite aus der öffentlichen Zinsstatistik der Deutschen Bundesbank. Das geschieht nur, wenn es einen laufenden Kredit oder Ratenkauf mit Zins gibt – sonst bleibt das Programm still. Gesendet werden nur die Reihenschlüssel – keine Daten des Haushalts; die Bundesbank sieht wie bei jedem Abruf die Internet-Adresse des Anschlusses. „nein“ = nur von Hand mit „Marktzinsen abrufen“ unter Verträge › Vergleichen.",
         standard: "ja",
         geheim: false,
         art: Art::JaNein,
@@ -829,7 +829,7 @@ pub const DEFINITIONEN: &[Definition] = &[
     Definition {
         schluessel: "erstattungen.automatisch",
         titel: "Erstattungen automatisch verbinden",
-        hinweis: "Kommt eine Gutschrift über denselben Betrag von derselben Gegenpartei und passt genau ein Kauf, verbindet das Programm beide beim Einlesen. Die Gutschrift zählt dann in der Kategorie des Kaufs und nicht als Einnahme. Unter der Buchung steht „automatisch verbunden“; „Lösen“ nimmt es zurück. Andere Fälle erscheinen als Vorschlag in „Zu erledigen“.",
+        hinweis: "Kommt eine Gutschrift über denselben Betrag von derselben Gegenpartei und passt genau ein Kauf, verbindet das Programm beide beim Einlesen. Die Gutschrift zählt dann in der Kategorie des Kaufs und nicht als Einnahme. Unter der Buchung steht „automatisch verbunden“; „Lösen“ nimmt es zurück. Andere Fälle erscheinen als Vorschlag in „Zu erledigen“. Über Zahlungsdienste (PayPal, Klarna …) wird nie automatisch verbunden.",
         standard: "ja",
         geheim: false,
         art: Art::JaNein,

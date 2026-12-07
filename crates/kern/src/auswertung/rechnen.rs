@@ -531,7 +531,7 @@ fn auswaehlen(h: &Haushalt, g: &Geprueft, ctx: &Kontext) -> Ergebnis<Auswahl> {
     let sw = &g.schlagwoerter;
     if !sw.ist_alle() {
         a.posten
-            .retain(|p| sw.passt(&ctx.schlagwoerter, p.umsatz_id, p.teil));
+            .retain(|p| sw.passt_posten(&ctx.schlagwoerter, p.umsatz_id, p.teil, p.kauf()));
         let ids: HashSet<i64> = a.posten.iter().map(|p| p.umsatz_id).collect();
         a.umsaetze.retain(|u| ids.contains(&u.id));
     }
@@ -600,7 +600,7 @@ fn auswaehlen(h: &Haushalt, g: &Geprueft, ctx: &Kontext) -> Ergebnis<Auswahl> {
             reihe: String::new(),
             unter: None,
             ursprung: None,
-            schlagwoerter: ctx.schlagwoerter.fuer(p.umsatz_id, p.teil),
+            schlagwoerter: ctx.schlagwoerter.fuer_posten(p.umsatz_id, p.teil, p.kauf()),
             erstattung: p.erstattung.as_ref().map(|e| e.ausgabe_datum),
             sw: None,
             kopie: false,
@@ -856,29 +856,34 @@ fn rechenweg(eintraege: &[&Eintrag], nach: Sicht, ctx: &Kontext) -> Vec<RechenZe
     if vorgemerkt != Cent::NULL {
         zeilen.push(zeile("davon vorgemerkt (schon enthalten)", vorgemerkt));
     }
-    // Schritt 9 · G: verbundene Gutschriften sind schon in ihrer Kategorie enthalten.
-    let mut erstattet: Vec<&&Eintrag> = eintraege
-        .iter()
-        .filter(|e| e.erstattung.is_some())
-        .collect();
-    erstattet.sort_by_key(|e| (e.datum, e.umsatz_id));
+    // Schritt 9 · G: verbundene Gutschriften sind schon in ihrer Kategorie enthalten. Je
+    // Gutschrift eine Zeile – auch wenn sie sich auf mehrere Teile eines Kaufs verteilt.
+    let mut erstattet: Vec<(Tag, i64, Tag, Cent)> = Vec::new();
+    for e in eintraege.iter() {
+        let Some(kauf) = e.erstattung else { continue };
+        match erstattet.iter_mut().find(|g| g.1 == e.umsatz_id) {
+            Some(g) => g.3 += e.betrag,
+            None => erstattet.push((e.datum, e.umsatz_id, kauf, e.betrag)),
+        }
+    }
+    erstattet.sort_by_key(|g| (g.0, g.1));
     if erstattet.len() > 5 {
         zeilen.push(zeile(
             format!(
                 "davon erstattet: {} Gutschriften zu Käufen (schon enthalten)",
                 erstattet.len()
             ),
-            erstattet.iter().map(|e| e.betrag).sum(),
+            erstattet.iter().map(|g| g.3).sum(),
         ));
     } else {
-        for e in erstattet {
+        for (tag, _, kauf, betrag) in erstattet {
             zeilen.push(zeile(
                 format!(
                     "davon erstattet: Gutschrift vom {} zum Kauf vom {} (schon enthalten)",
-                    datum::anzeigen(e.datum),
-                    datum::anzeigen(e.erstattung.expect("gefiltert"))
+                    datum::anzeigen(tag),
+                    datum::anzeigen(kauf)
                 ),
-                e.betrag,
+                betrag,
             ));
         }
     }

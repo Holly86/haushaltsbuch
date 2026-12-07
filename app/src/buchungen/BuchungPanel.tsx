@@ -49,6 +49,8 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
   const [kuenftig, setKuenftig] = useState(false);
   const [notiz, setNotiz] = useState('');
   const [art, setArt] = useState<'betrag' | 'prozent'>('betrag');
+  // Schritt 9: Suchwort in der Auswahl „Kauf wählen“ (grenzt nur die gezeigten Zeilen ein).
+  const [erstattungSuche, setErstattungSuche] = useState('');
   const [teile, setTeile] = useState<TeilFeld[]>([LEERER_TEIL, LEERER_TEIL]);
   // Schritt 8 · S: Schlagwörter der ganzen Buchung und je Teil; Vorschlag der KI (setzt nichts).
   const [swGanz, setSwGanz] = useState<string[]>([]);
@@ -67,6 +69,7 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
       setKuenftig(false);
     }
     if (neu === 'notiz') setNotiz(d.notiz);
+    if (neu === 'erstattung') setErstattungSuche('');
     if (neu === 'schlagwoerter') {
       setSwGanz(d.schlagwoerter ?? []);
       setSwTeile(d.teile.map((t) => t.schlagwoerter ?? []));
@@ -652,20 +655,13 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
                     : 'Zu welchem Kauf gehört die Gutschrift? Danach zählt sie in dessen Kategorie und nicht als Einnahme.'
                   : 'Welche Gutschrift gehört zu diesem Kauf? Sie zählt danach in seiner Kategorie, im Monat der Gutschrift.'}
               </p>
-              {d.erstattung.kandidaten.some((k) => k.passend) && d.erstattung.kandidaten.some((k) => !k.passend) && (
-                <h4 className="bu-erstattung__gruppe">Gleiche Gegenpartei</h4>
-              )}
-              {d.erstattung.kandidaten
-                .filter((k) => k.passend)
-                .map((k) => (
-                  <ErstattungKnopf key={`${k.ausgabe_id}-${k.gutschrift_id}-${k.teil_id ?? 0}`} k={k} aus={beschaeftigt} onWahl={erstattungVerbinden} />
-                ))}
-              {d.erstattung.kandidaten.some((k) => !k.passend) && <h4 className="bu-erstattung__gruppe">Weitere Ausgaben</h4>}
-              {d.erstattung.kandidaten
-                .filter((k) => !k.passend)
-                .map((k) => (
-                  <ErstattungKnopf key={`${k.ausgabe_id}-${k.gutschrift_id}-${k.teil_id ?? 0}`} k={k} aus={beschaeftigt} onWahl={erstattungVerbinden} />
-                ))}
+              <ErstattungAuswahl
+                kandidaten={d.erstattung.kandidaten}
+                suche={erstattungSuche}
+                onSuche={setErstattungSuche}
+                aus={beschaeftigt}
+                onWahl={erstattungVerbinden}
+              />
               <Formularfehler text={fehler} />
             </div>
           )}
@@ -706,6 +702,70 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
         </>
       )}
     </Seitenpanel>
+  );
+}
+
+/** So viele Zeilen je Gruppe stehen höchstens in der Auswahl; mehr findet das Suchfeld. */
+const ERSTATTUNG_ZEILEN = 12;
+
+/**
+ * Auswahl „Kauf wählen“: gleiche Gegenpartei zuerst, dann weitere Ausgaben. Bei vielen Ausgaben
+ * grenzt ein Suchfeld die Zeilen ein (Name, Tag oder Betrag, wie sie in der Zeile stehen).
+ */
+function ErstattungAuswahl({
+  kandidaten,
+  suche,
+  onSuche,
+  aus,
+  onWahl,
+}: {
+  kandidaten: ErstattungKandidat[];
+  suche: string;
+  onSuche: (text: string) => void;
+  aus: boolean;
+  onWahl: (k: ErstattungKandidat) => void;
+}) {
+  const wort = suche.trim().toLowerCase();
+  const passt = (k: ErstattungKandidat) => wort === '' || `${k.text} ${k.betrag.text}`.toLowerCase().includes(wort);
+  const gleiche = kandidaten.filter((k) => k.passend && passt(k));
+  const weitere = kandidaten.filter((k) => !k.passend && passt(k));
+  const beideGruppen = kandidaten.some((k) => k.passend) && kandidaten.some((k) => !k.passend);
+  const gruppe = (titel: string | null, liste: ErstattungKandidat[]) =>
+    liste.length > 0 && (
+      <>
+        {titel && <h4 className="bu-erstattung__gruppe">{titel}</h4>}
+        {liste.slice(0, ERSTATTUNG_ZEILEN).map((k) => (
+          <ErstattungKnopf key={`${k.ausgabe_id}-${k.gutschrift_id}-${k.teil_id ?? 0}`} k={k} aus={aus} onWahl={onWahl} />
+        ))}
+        {liste.length > ERSTATTUNG_ZEILEN && (
+          <p className="klein leise bu-erstattung__mehr" data-erstattung-mehr>
+            {liste.length - ERSTATTUNG_ZEILEN} weitere – mit dem Suchfeld eingrenzen.
+          </p>
+        )}
+      </>
+    );
+  return (
+    <>
+      {kandidaten.length > ERSTATTUNG_ZEILEN && (
+        <label className="bu-filter__feld">
+          Suchen (Name, Tag oder Betrag)
+          <input
+            className="eingabe"
+            type="search"
+            value={suche}
+            data-erstattung-suche
+            onChange={(e) => onSuche(e.target.value)}
+          />
+        </label>
+      )}
+      {gruppe(beideGruppen ? 'Gleiche Gegenpartei' : null, gleiche)}
+      {gruppe(kandidaten.some((k) => !k.passend) ? 'Weitere Ausgaben' : null, weitere)}
+      {wort !== '' && gleiche.length + weitere.length === 0 && (
+        <p className="klein leise" role="status">
+          Nichts gefunden für „{suche.trim()}“.
+        </p>
+      )}
+    </>
   );
 }
 

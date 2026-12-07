@@ -136,7 +136,7 @@ test('Vergleichen: Beitrag im Jahr, Angebot erforderlich, veraltet zählt nicht'
   await aufklappen(page.locator('[data-markt]'));
   // Zwei von Hand eingetragene Konditionen und neun Durchschnitte der Bundesbank (Schritt 9 · K).
   await expect(page.locator('[data-markt] tbody tr')).toHaveCount(11);
-  await expect(page.locator('[data-markt]')).toContainText('Zinsstatistik der Bundesbank (Beispielwert)');
+  await expect(page.locator('[data-markt]')).toContainText('Preisaushang der Hausbank (Beispielwert)');
 
   // Rechenweg der Ersparnis: gleiche Zahl = gleicher Wert.
   await hausrat.getByRole('button', { name: /172,80 €/ }).click();

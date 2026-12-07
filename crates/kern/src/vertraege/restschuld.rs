@@ -57,6 +57,21 @@ pub fn massnahmen_von(h: &Haushalt, vertrag_id: i64) -> Ergebnis<Vec<Massnahme>>
     Ok(liste)
 }
 
+/// Umgesetzte Sondertilgungen (Tag, Betrag) aus den Maßnahmen eines Vertrags.
+pub fn sondertilgungen(massnahmen: &[Massnahme]) -> Vec<(Tag, Cent)> {
+    massnahmen
+        .iter()
+        .filter_map(|m| {
+            let k = m.kredit.clone()?;
+            (k.art == WirkungArt::Sondertilgung)
+                .then_some(())
+                .and(k.sondertilgung)
+                .filter(|b| *b > Cent::NULL)
+                .map(|b| (m.angaben.umgesetzt_am, b))
+        })
+        .collect()
+}
+
 impl Restschuld {
     /// Für einen Vertrag mit Tilgungsplan; `None` ohne Tilgungsplan (kein Kredit/Ratenkauf, kein
     /// Darlehensbetrag, keine regelmäßige Rate). Ein Plan, der sich nicht rechnen lässt, ist ein Fehler.
@@ -80,17 +95,7 @@ impl Restschuld {
         massnahmen: &[Massnahme],
     ) -> Ergebnis<Restschuld> {
         let kredit = |m: &Massnahme| m.kredit.clone();
-        let sonder: Vec<(Tag, Cent)> = massnahmen
-            .iter()
-            .filter_map(|m| {
-                let k = kredit(m)?;
-                (k.art == WirkungArt::Sondertilgung)
-                    .then_some(())
-                    .and(k.sondertilgung)
-                    .filter(|b| *b > Cent::NULL)
-                    .map(|b| (m.angaben.umgesetzt_am, b))
-            })
-            .collect();
+        let sonder = sondertilgungen(massnahmen);
         let mut raten = tilgung::plan_mit(d, &sonder)?;
         let mut schluss = None;
         // Das erste Ablösen oder Umschulden zählt; danach gibt es diesen Kredit so nicht mehr.

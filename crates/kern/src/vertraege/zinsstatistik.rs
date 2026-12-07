@@ -46,6 +46,8 @@ const META_MONAT: &str = "bundesbank.abruf_monat";
 const META_VERSUCH: &str = "bundesbank.versuch_tag";
 /// Größer ist keine Antwort auf eine einzelne Reihe.
 const HOECHSTENS_BYTES: u64 = 1_000_000;
+/// Höchster glaubhafter Durchschnittszins in Tausendstel Prozent (30 %).
+const HOECHSTENS_ZINS: i64 = 30_000;
 
 /// Standard-Reihen (Einstellung `markt.bundesbank_reihen`). Nur die erste ist am echten Dienst
 /// bestätigt; die übrigen folgen demselben Schema (siehe docs/ENTSCHEIDUNGEN.md).
@@ -511,6 +513,14 @@ pub fn abfragen(reihe: &Reihe, netz: &dyn Netz) -> ReihenErgebnis {
     match antwort.status {
         404 => ReihenErgebnis::NichtGefunden,
         200..=299 => match csv_lesen(&antwort.inhalt) {
+            // Ein Durchschnittszins über 30 % ist kein glaubhafter Wert dieser Statistik (falsche
+            // Reihe, anderer Aufbau) – lieber eine Lücke als eine falsche Zahl.
+            Ok(Wert::Zins { zins, .. }) if zins > HOECHSTENS_ZINS => {
+                ReihenErgebnis::Unlesbar(format!(
+                    "Der Wert {} ist als Durchschnittszins nicht glaubhaft – bitte den Schlüssel der Reihe prüfen.",
+                    tilgung::zins_text(zins)
+                ))
+            }
             Ok(Wert::Zins { monat, zins }) => ReihenErgebnis::Wert { monat, zins },
             Ok(Wert::Leer) => ReihenErgebnis::NichtGefunden,
             Err(grund) => ReihenErgebnis::Unlesbar(grund),
@@ -557,6 +567,11 @@ pub fn auftrag(h: &Haushalt, heute: Tag, von_hand: bool) -> Ergebnis<Option<Auft
     if reihen.is_empty() && !von_hand {
         return Ok(None);
     }
+    // Von selbst geht das Programm nur ins Netz, wenn es etwas zu vergleichen gibt: einen
+    // laufenden Kredit oder Ratenkauf mit Zins. Ohne ihn bleibt es still (von Hand geht immer).
+    if !von_hand && !hat_kredit_mit_zins(h, heute)? {
+        return Ok(None);
+    }
     if !von_hand {
         h.meta_setzen(META_VERSUCH, &datum::iso(heute))?;
     }
@@ -564,6 +579,17 @@ pub fn auftrag(h: &Haushalt, heute: Tag, von_hand: bool) -> Ergebnis<Option<Auft
         reihen,
         fehler,
         von_hand,
+    }))
+}
+
+/// Gibt es einen laufenden Kredit oder Ratenkauf mit Zins über 0 % (also etwas zu vergleichen)?
+fn hat_kredit_mit_zins(h: &Haushalt, heute: Tag) -> Ergebnis<bool> {
+    Ok(crate::vertraege::alle(h)?.iter().any(|v| {
+        matches!(v.art, Art::Kredit | Art::Ratenkauf)
+            && v.status == Status::Laeuft
+            && v.aktiv_am(heute)
+            && v.darlehen_angaben().is_some()
+            && v.kondition_am(heute).zins > 0
     }))
 }
 
@@ -636,7 +662,9 @@ pub fn eintragen(
     let nicht_erreichbar = ergebnisse
         .iter()
         .any(|(_, e)| *e == ReihenErgebnis::NichtErreichbar);
-    if gut > 0 {
+    // Der Monat gilt erst als erledigt, wenn der Abruf nicht am Netz abbrach – sonst blieben die
+    // übrigen Reihen bis zum nächsten Monat auf dem alten Stand (morgen kommt der nächste Versuch).
+    if gut > 0 && !nicht_erreichbar {
         h.meta_setzen(META_MONAT, &Monat::von(heute).text())?;
     }
     schritt.commit()?;
@@ -889,6 +917,15 @@ pub fn vergleich(
     let Some((bindung, bindung_text)) = bindung_von(v, art, heute) else {
         return Ok(None);
     };
+    // Dieselbe Restschuld wie am Vertrag und im Verlauf: Umgesetzte Sondertilgungen zählen mit;
+    // ist der Kredit abgelöst oder umgeschuldet, gibt es nichts mehr zu vergleichen.
+    let massnahmen = super::restschuld::massnahmen_von(h, v.id)?;
+    if let Some(Ok(r)) = super::restschuld::Restschuld::rechnen(v, &massnahmen)
+        && r.am(heute).betrag == Cent::NULL
+    {
+        return Ok(None);
+    }
+    let sonder = super::restschuld::sondertilgungen(&massnahmen);
     let mut ergebnis = DurchschnittVergleich {
         vertrag_id: v.id,
         name: v.name.clone(),
@@ -965,7 +1002,7 @@ pub fn vergleich(
         a if a > 0 => format!("{} über dem Durchschnitt", punkte_text(a)),
         a => format!("{} unter dem Durchschnitt", punkte_text(a)),
     });
-    let vg = match tilgung::bei_anderem_zins(&d, heute, schnitt) {
+    let vg = match tilgung::bei_anderem_zins_mit(&d, heute, schnitt, &sonder) {
         Ok(Some(vg)) => vg,
         Ok(None) => {
             ergebnis.satz =

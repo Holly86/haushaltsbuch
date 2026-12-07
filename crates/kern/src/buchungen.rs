@@ -204,6 +204,24 @@ pub fn umsatz_entfernen(h: &Haushalt, umsatz_id: i64) -> Ergebnis<()> {
         "UPDATE kauf SET zahlung = 'wartet', umsatz_id = NULL WHERE umsatz_id = ?1",
         params![umsatz_id],
     )?;
+    // Schritt 9 · G: Verbindungen Gutschrift ↔ Kauf, an denen dieser Umsatz hängt, verschwinden
+    // mit ihm – eine später vergebene gleiche Kennung darf sie nicht erben. War er der Kauf eines
+    // Gegenstands, den eine Gutschrift als „zurückgegeben“ vermerkt hat, bleibt dieser Vermerk.
+    for tabelle in ["erstattung", "erstattung_abgelehnt"] {
+        let vorhanden: bool = h.conn.query_row(
+            "SELECT count(*) > 0 FROM sqlite_master WHERE type = 'table' AND name = ?1",
+            params![tabelle],
+            |r| r.get(0),
+        )?;
+        if vorhanden {
+            h.conn.execute(
+                &format!(
+                    "DELETE FROM {tabelle} WHERE gutschrift_umsatz_id = ?1 OR ausgabe_umsatz_id = ?1"
+                ),
+                params![umsatz_id],
+            )?;
+        }
+    }
     for tabelle in crate::buchungen::ANHAENGENDE_TABELLEN {
         let vorhanden: bool = h.conn.query_row(
             "SELECT count(*) > 0 FROM sqlite_master WHERE type = 'table' AND name = ?1",

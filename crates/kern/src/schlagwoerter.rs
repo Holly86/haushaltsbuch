@@ -383,6 +383,19 @@ impl Karte {
         ids
     }
 
+    /// Schritt 9 · Review 5: Schlagwörter eines Postens in den Summen. Eine mit einem Kauf
+    /// verbundene Gutschrift (`kauf` = Kauf und Nummer seines Teils) trägt zusätzlich die
+    /// Schlagwörter dieses Kaufs – so rechnet auch die Auswertung nach Schlagwort netto.
+    pub fn fuer_posten(&self, umsatz_id: i64, teil: usize, kauf: Option<(i64, usize)>) -> Vec<i64> {
+        let mut ids = self.fuer(umsatz_id, teil);
+        if let Some((kauf_id, kauf_teil)) = kauf {
+            ids.extend(self.fuer(kauf_id, kauf_teil));
+            ids.sort_by_key(|i| self.name(*i).to_lowercase());
+            ids.dedup();
+        }
+        ids
+    }
+
     /// Alle Schlagwörter einer Buchung, auch die ihrer Teile (für die Liste).
     pub fn an_buchung(&self, umsatz_id: i64) -> Vec<String> {
         let mut namen: Vec<String> = self
@@ -420,10 +433,22 @@ impl Wahl {
     }
 
     pub fn passt(&self, karte: &Karte, umsatz_id: i64, teil: usize) -> bool {
+        self.passt_posten(karte, umsatz_id, teil, None)
+    }
+
+    /// Wie [`Wahl::passt`], für einen Posten der Summen (eine verbundene Gutschrift zählt mit den
+    /// Schlagwörtern ihres Kaufs, siehe [`Karte::fuer_posten`]).
+    pub fn passt_posten(
+        &self,
+        karte: &Karte,
+        umsatz_id: i64,
+        teil: usize,
+        kauf: Option<(i64, usize)>,
+    ) -> bool {
         if self.ist_alle() {
             return true;
         }
-        let an = karte.fuer(umsatz_id, teil);
+        let an = karte.fuer_posten(umsatz_id, teil, kauf);
         (self.ohne && an.is_empty()) || an.iter().any(|i| self.ids.contains(i))
     }
 

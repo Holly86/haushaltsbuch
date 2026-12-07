@@ -160,10 +160,17 @@ test('Leere Seite „Alle Verträge“ zeigt die gefundenen Vorschläge', async 
   await expect(page.locator('[data-vorschlag-dialog="vertrag"]')).toBeVisible();
 });
 
+/** Öffnet die Miete vom 01.11. – der November hat seit Schritt 9 mehr als eine Seite (55 Buchungen). */
+async function mieteOeffnen(page: Page) {
+  await page.locator('[data-buchung-zeile]').first().waitFor();
+  await page.getByRole('button', { name: 'Weiter →' }).click();
+  await expect(page.getByText('Seite 2 von 2')).toBeVisible();
+  await page.locator('[data-buchung-zeile]').filter({ hasText: 'Hausverwaltung Beispiel' }).first().click();
+}
+
 test('Nach dem Zuordnen einer Kategorie: Folgefrage als Meldung mit „Vertrag anlegen …“', async ({ page }) => {
   await oeffne(page, 'zustand=offen&seite=geld&reiter=buchungen');
-  await page.locator('[data-buchung-zeile]').first().waitFor();
-  await page.locator('[data-buchung-zeile]').filter({ hasText: 'Hausverwaltung Beispiel' }).first().click();
+  await mieteOeffnen(page);
   const panel = page.locator('[data-seitenpanel]');
   await panel.getByRole('button', { name: 'Kategorie ändern' }).click();
   await panel.getByRole('button', { name: 'Speichern' }).click();
@@ -183,7 +190,7 @@ test('Nach dem Zuordnen einer Kategorie: Folgefrage als Meldung mit „Vertrag a
 
 test('Nach dem Zuordnen: „Rückgängig“ in der Meldung, „Nein, kein Vertrag“ in der Folgefrage', async ({ page }) => {
   await oeffne(page, 'zustand=offen&seite=geld&reiter=buchungen');
-  await page.locator('[data-buchung-zeile]').filter({ hasText: 'Hausverwaltung Beispiel' }).first().click();
+  await mieteOeffnen(page);
   const panel = page.locator('[data-seitenpanel]');
   await panel.getByRole('button', { name: 'Kategorie ändern' }).click();
   await panel.getByRole('button', { name: 'Speichern' }).click();

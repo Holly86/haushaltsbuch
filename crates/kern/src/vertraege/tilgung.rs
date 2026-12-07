@@ -351,7 +351,9 @@ pub fn varianten(d: &Darlehen, stichtag: Tag, w: &Wuensche) -> Ergebnis<Option<V
         let alte_rate = stand_am(d, tag).map(|s| s.rate).unwrap_or_default();
         let neu = plan(&Darlehen {
             betrag: rest,
-            erste_rate: ratentag(tag, d.abstand_monate, 1),
+            // Gleicher Tag im Monat wie bisher: von der ersten Rate aus gezählt, nicht vom
+            // Stichtag – sonst würde aus „am 31.“ nach einem Februar „am 28.“.
+            erste_rate: ratentag(d.erste_rate, d.abstand_monate, stelle + 1),
             abstand_monate: d.abstand_monate,
             staende: vec![Stand {
                 ab: tag,
@@ -405,7 +407,18 @@ pub struct ZinsVergleich {
 
 /// Rechnet [`ZinsVergleich`]. `Ok(None)`, wenn nach dem Stichtag nichts mehr offen ist.
 pub fn bei_anderem_zins(d: &Darlehen, stichtag: Tag, zins: i64) -> Ergebnis<Option<ZinsVergleich>> {
-    let basis = plan(d)?;
+    bei_anderem_zins_mit(d, stichtag, zins, &[])
+}
+
+/// Wie [`bei_anderem_zins`], mit umgesetzten Sondertilgungen (wie [`plan_mit`]): Schon geleistete
+/// stecken in der Restschuld am Stichtag, spätere tilgen auf beiden Seiten gleich.
+pub fn bei_anderem_zins_mit(
+    d: &Darlehen,
+    stichtag: Tag,
+    zins: i64,
+    sondertilgungen: &[(Tag, Cent)],
+) -> Ergebnis<Option<ZinsVergleich>> {
+    let basis = plan_mit(d, sondertilgungen)?;
     let Some(stelle) = basis.iter().position(|z| z.datum >= stichtag) else {
         return Ok(None);
     };
@@ -415,18 +428,26 @@ pub fn bei_anderem_zins(d: &Darlehen, stichtag: Tag, zins: i64) -> Ergebnis<Opti
         return Ok(None);
     }
     let eigen: Vec<&Rate> = basis.iter().filter(|z| z.datum > tag).collect();
-    let anders = plan(&Darlehen {
-        betrag: rest,
-        // Gleicher Tag im Monat wie bisher (auch der Monatsletzte bleibt der Monatsletzte).
-        erste_rate: ratentag(d.erste_rate, d.abstand_monate, stelle + 1),
-        abstand_monate: d.abstand_monate,
-        staende: d
-            .staende
-            .iter()
-            .map(|s| Stand { zins, ..s.clone() })
-            .collect(),
-        letzte_rate: d.letzte_rate,
-    })?;
+    let spaeter: Vec<(Tag, Cent)> = sondertilgungen
+        .iter()
+        .copied()
+        .filter(|(t, _)| *t > tag)
+        .collect();
+    let anders = plan_mit(
+        &Darlehen {
+            betrag: rest,
+            // Gleicher Tag im Monat wie bisher (auch der Monatsletzte bleibt der Monatsletzte).
+            erste_rate: ratentag(d.erste_rate, d.abstand_monate, stelle + 1),
+            abstand_monate: d.abstand_monate,
+            staende: d
+                .staende
+                .iter()
+                .map(|s| Stand { zins, ..s.clone() })
+                .collect(),
+            letzte_rate: d.letzte_rate,
+        },
+        &spaeter,
+    )?;
     Ok(Some(ZinsVergleich {
         stichtag: tag,
         restschuld: rest,
@@ -540,6 +561,56 @@ mod tests {
             bei_anderem_zins(&d, date!(2040 - 01 - 01), 4000).unwrap(),
             None
         );
+    }
+
+    #[test]
+    fn umschulden_behaelt_den_tag_im_monat_auch_nach_einem_kurzen_monat() {
+        // Raten am 31.; Stichtag ist die Rate am 28.02. Die neue Ratenreihe läuft weiter am
+        // Monatsletzten (31.03., 30.04., …), nicht am 28.
+        let d = darlehen(1_000_000, 30_000, 6000);
+        let v = varianten(
+            &d,
+            date!(2026 - 02 - 15),
+            &Wuensche {
+                neuer_zins: Some(4000),
+                ..Wuensche::default()
+            },
+        )
+        .unwrap()
+        .unwrap();
+        assert_eq!(v.stichtag, date!(2026 - 02 - 28));
+        let um = v
+            .liste
+            .iter()
+            .find(|x| x.art == VarianteArt::Umschulden)
+            .unwrap();
+        let weiter = &v.liste[0];
+        let letzte = um.letzte_rate.unwrap();
+        // Die letzte Rate liegt am Monatsletzten ihres Monats.
+        assert_eq!(letzte, ratentag(d.erste_rate, 1, 1 + um.raten));
+        assert_eq!(
+            letzte.day(),
+            Monat::von(letzte).letzter().day(),
+            "letzte Rate {letzte}"
+        );
+        // Gleicher Zins wie bisher: dieselben Termine wie beim Weiterzahlen.
+        let gleich = varianten(
+            &d,
+            date!(2026 - 02 - 15),
+            &Wuensche {
+                neuer_zins: Some(6000),
+                ..Wuensche::default()
+            },
+        )
+        .unwrap()
+        .unwrap();
+        let um_gleich = gleich
+            .liste
+            .iter()
+            .find(|x| x.art == VarianteArt::Umschulden)
+            .unwrap();
+        assert_eq!(um_gleich.letzte_rate, weiter.letzte_rate);
+        assert_eq!(um_gleich.zinsen, weiter.zinsen);
     }
 
     #[test]

@@ -200052,18 +200052,6 @@
               "text": "11.11.2026 · REWE Markt · Gemeinschaftskonto · Teil: Wocheneinkauf (Lebensmittel › Supermarkt)"
             },
             {
-              "ausgabe_id": 51,
-              "betrag": {
-                "cent": -4000,
-                "negativ": true,
-                "text": "−40,00 €"
-              },
-              "gutschrift_id": 100,
-              "passend": false,
-              "teil_id": 2,
-              "text": "11.11.2026 · REWE Markt · Gemeinschaftskonto · Teil: Kuchen und Getränke für die Feier (Lebensmittel › Supermarkt)"
-            },
-            {
               "ausgabe_id": 64,
               "betrag": {
                 "cent": -8130,
@@ -200122,6 +200110,258 @@
               "passend": false,
               "teil_id": null,
               "text": "01.11.2026 · Autobank Muster · Girokonto Tom"
+            },
+            {
+              "ausgabe_id": 47,
+              "betrag": {
+                "cent": -18640,
+                "negativ": true,
+                "text": "−186,40 €"
+              },
+              "gutschrift_id": 100,
+              "passend": false,
+              "teil_id": null,
+              "text": "01.11.2026 · Versicherung Muster AG · Gemeinschaftskonto"
+            },
+            {
+              "ausgabe_id": 46,
+              "betrag": {
+                "cent": -124000,
+                "negativ": true,
+                "text": "−1.240,00 €"
+              },
+              "gutschrift_id": 100,
+              "passend": false,
+              "teil_id": null,
+              "text": "01.11.2026 · Hausverwaltung Beispiel · Gemeinschaftskonto"
+            },
+            {
+              "ausgabe_id": 25,
+              "betrag": {
+                "cent": -16000,
+                "negativ": true,
+                "text": "−160,00 €"
+              },
+              "gutschrift_id": 100,
+              "passend": false,
+              "teil_id": null,
+              "text": "30.10.2026 · Sportverein Beispiel · Girokonto Tom"
+            },
+            {
+              "ausgabe_id": 43,
+              "betrag": {
+                "cent": -8800,
+                "negativ": true,
+                "text": "−88,00 €"
+              },
+              "gutschrift_id": 100,
+              "passend": false,
+              "teil_id": null,
+              "text": "29.10.2026 · Friseur · Bargeld"
+            },
+            {
+              "ausgabe_id": 23,
+              "betrag": {
+                "cent": -7600,
+                "negativ": true,
+                "text": "−76,00 €"
+              },
+              "gutschrift_id": 100,
+              "passend": false,
+              "teil_id": null,
+              "text": "26.10.2026 · Tankstelle Nord · Girokonto Tom"
+            },
+            {
+              "ausgabe_id": 14,
+              "betrag": {
+                "cent": -24612,
+                "negativ": true,
+                "text": "−246,12 €"
+              },
+              "gutschrift_id": 100,
+              "passend": false,
+              "teil_id": null,
+              "text": "25.10.2026 · REWE Markt · Gemeinschaftskonto"
+            },
+            {
+              "ausgabe_id": 36,
+              "betrag": {
+                "cent": -8000,
+                "negativ": true,
+                "text": "−80,00 €"
+              },
+              "gutschrift_id": 100,
+              "passend": false,
+              "teil_id": null,
+              "text": "23.10.2026 · Restaurant Am Markt · Kreditkarte"
+            },
+            {
+              "ausgabe_id": 12,
+              "betrag": {
+                "cent": -9600,
+                "negativ": true,
+                "text": "−96,00 €"
+              },
+              "gutschrift_id": 100,
+              "passend": false,
+              "teil_id": null,
+              "text": "21.10.2026 · Stadtwerke · Gemeinschaftskonto"
+            },
+            {
+              "ausgabe_id": 21,
+              "betrag": {
+                "cent": -12000,
+                "negativ": true,
+                "text": "−120,00 €"
+              },
+              "gutschrift_id": 100,
+              "passend": false,
+              "teil_id": null,
+              "text": "19.10.2026 · Kino und Essen · Girokonto Tom"
+            },
+            {
+              "ausgabe_id": 11,
+              "betrag": {
+                "cent": -31277,
+                "negativ": true,
+                "text": "−312,77 €"
+              },
+              "gutschrift_id": 100,
+              "passend": false,
+              "teil_id": null,
+              "text": "18.10.2026 · REWE Markt · Gemeinschaftskonto"
+            },
+            {
+              "ausgabe_id": 35,
+              "betrag": {
+                "cent": -9647,
+                "negativ": true,
+                "text": "−96,47 €"
+              },
+              "gutschrift_id": 100,
+              "passend": false,
+              "teil_id": null,
+              "text": "17.10.2026 · Buchhandlung Beispiel · Kreditkarte"
+            },
+            {
+              "ausgabe_id": 29,
+              "betrag": {
+                "cent": -10000,
+                "negativ": true,
+                "text": "−100,00 €"
+              },
+              "gutschrift_id": 100,
+              "passend": false,
+              "teil_id": null,
+              "text": "16.10.2026 · Schuhhaus Beispiel · Girokonto Lena"
+            },
+            {
+              "ausgabe_id": 10,
+              "betrag": {
+                "cent": -9130,
+                "negativ": true,
+                "text": "−91,30 €"
+              },
+              "gutschrift_id": 100,
+              "passend": false,
+              "teil_id": null,
+              "text": "14.10.2026 · Drogerie Beispiel · Gemeinschaftskonto"
+            },
+            {
+              "ausgabe_id": 20,
+              "betrag": {
+                "cent": -8496,
+                "negativ": true,
+                "text": "−84,96 €"
+              },
+              "gutschrift_id": 100,
+              "passend": false,
+              "teil_id": null,
+              "text": "12.10.2026 · Tankstelle Nord · Girokonto Tom"
+            },
+            {
+              "ausgabe_id": 9,
+              "betrag": {
+                "cent": -28145,
+                "negativ": true,
+                "text": "−281,45 €"
+              },
+              "gutschrift_id": 100,
+              "passend": false,
+              "teil_id": null,
+              "text": "11.10.2026 · REWE Markt · Gemeinschaftskonto"
+            },
+            {
+              "ausgabe_id": 34,
+              "betrag": {
+                "cent": -12000,
+                "negativ": true,
+                "text": "−120,00 €"
+              },
+              "gutschrift_id": 100,
+              "passend": false,
+              "teil_id": null,
+              "text": "09.10.2026 · Onlineshop · Kreditkarte"
+            },
+            {
+              "ausgabe_id": 5,
+              "betrag": {
+                "cent": -23488,
+                "negativ": true,
+                "text": "−234,88 €"
+              },
+              "gutschrift_id": 100,
+              "passend": false,
+              "teil_id": null,
+              "text": "04.10.2026 · REWE Markt · Gemeinschaftskonto"
+            },
+            {
+              "ausgabe_id": 19,
+              "betrag": {
+                "cent": -47020,
+                "negativ": true,
+                "text": "−470,20 €"
+              },
+              "gutschrift_id": 100,
+              "passend": false,
+              "teil_id": null,
+              "text": "02.10.2026 · Kita Sonnenschein · Girokonto Tom"
+            },
+            {
+              "ausgabe_id": 18,
+              "betrag": {
+                "cent": -28900,
+                "negativ": true,
+                "text": "−289,00 €"
+              },
+              "gutschrift_id": 100,
+              "passend": false,
+              "teil_id": null,
+              "text": "01.10.2026 · Autobank Muster · Girokonto Tom"
+            },
+            {
+              "ausgabe_id": 4,
+              "betrag": {
+                "cent": -18640,
+                "negativ": true,
+                "text": "−186,40 €"
+              },
+              "gutschrift_id": 100,
+              "passend": false,
+              "teil_id": null,
+              "text": "01.10.2026 · Versicherung Muster AG · Gemeinschaftskonto"
+            },
+            {
+              "ausgabe_id": 3,
+              "betrag": {
+                "cent": -124000,
+                "negativ": true,
+                "text": "−1.240,00 €"
+              },
+              "gutschrift_id": 100,
+              "passend": false,
+              "teil_id": null,
+              "text": "01.10.2026 · Hausverwaltung Beispiel · Gemeinschaftskonto"
             }
           ],
           "notiz": "Verbunden zählt eine Gutschrift in der Kategorie des Kaufs und nicht als Einnahme.",
@@ -204600,6 +204840,402 @@
               "passend": false,
               "teil_id": 2,
               "text": "11.11.2026 · REWE Markt · Gemeinschaftskonto · Teil: Kuchen und Getränke für die Feier (Lebensmittel › Supermarkt)"
+            },
+            {
+              "ausgabe_id": 64,
+              "betrag": {
+                "cent": -8130,
+                "negativ": true,
+                "text": "−81,30 €"
+              },
+              "gutschrift_id": 99,
+              "passend": false,
+              "teil_id": null,
+              "text": "09.11.2026 · Tankstelle Nord · Girokonto Tom"
+            },
+            {
+              "ausgabe_id": 77,
+              "betrag": {
+                "cent": -17827,
+                "negativ": true,
+                "text": "−178,27 €"
+              },
+              "gutschrift_id": 99,
+              "passend": false,
+              "teil_id": null,
+              "text": "08.11.2026 · Onlineshop · Kreditkarte"
+            },
+            {
+              "ausgabe_id": 82,
+              "betrag": {
+                "cent": -5100,
+                "negativ": true,
+                "text": "−51,00 €"
+              },
+              "gutschrift_id": 99,
+              "passend": false,
+              "teil_id": null,
+              "text": "07.11.2026 · Wochenmarkt · Bargeld"
+            },
+            {
+              "ausgabe_id": 92,
+              "betrag": {
+                "cent": -8000,
+                "negativ": true,
+                "text": "−80,00 €"
+              },
+              "gutschrift_id": 99,
+              "passend": false,
+              "teil_id": null,
+              "text": "05.11.2026 · Sportversand Beispiel · Girokonto Lena"
+            },
+            {
+              "ausgabe_id": 48,
+              "betrag": {
+                "cent": -24855,
+                "negativ": true,
+                "text": "−248,55 €"
+              },
+              "gutschrift_id": 99,
+              "passend": false,
+              "teil_id": null,
+              "text": "04.11.2026 · REWE Markt · Gemeinschaftskonto"
+            },
+            {
+              "ausgabe_id": 63,
+              "betrag": {
+                "cent": -47020,
+                "negativ": true,
+                "text": "−470,20 €"
+              },
+              "gutschrift_id": 99,
+              "passend": false,
+              "teil_id": null,
+              "text": "02.11.2026 · Kita Sonnenschein · Girokonto Tom"
+            },
+            {
+              "ausgabe_id": 62,
+              "betrag": {
+                "cent": -28900,
+                "negativ": true,
+                "text": "−289,00 €"
+              },
+              "gutschrift_id": 99,
+              "passend": false,
+              "teil_id": null,
+              "text": "01.11.2026 · Autobank Muster · Girokonto Tom"
+            },
+            {
+              "ausgabe_id": 47,
+              "betrag": {
+                "cent": -18640,
+                "negativ": true,
+                "text": "−186,40 €"
+              },
+              "gutschrift_id": 99,
+              "passend": false,
+              "teil_id": null,
+              "text": "01.11.2026 · Versicherung Muster AG · Gemeinschaftskonto"
+            },
+            {
+              "ausgabe_id": 46,
+              "betrag": {
+                "cent": -124000,
+                "negativ": true,
+                "text": "−1.240,00 €"
+              },
+              "gutschrift_id": 99,
+              "passend": false,
+              "teil_id": null,
+              "text": "01.11.2026 · Hausverwaltung Beispiel · Gemeinschaftskonto"
+            },
+            {
+              "ausgabe_id": 25,
+              "betrag": {
+                "cent": -16000,
+                "negativ": true,
+                "text": "−160,00 €"
+              },
+              "gutschrift_id": 99,
+              "passend": false,
+              "teil_id": null,
+              "text": "30.10.2026 · Sportverein Beispiel · Girokonto Tom"
+            },
+            {
+              "ausgabe_id": 16,
+              "betrag": {
+                "cent": -4699,
+                "negativ": true,
+                "text": "−46,99 €"
+              },
+              "gutschrift_id": 99,
+              "passend": false,
+              "teil_id": null,
+              "text": "30.10.2026 · Zeitung digital · Gemeinschaftskonto"
+            },
+            {
+              "ausgabe_id": 43,
+              "betrag": {
+                "cent": -8800,
+                "negativ": true,
+                "text": "−88,00 €"
+              },
+              "gutschrift_id": 99,
+              "passend": false,
+              "teil_id": null,
+              "text": "29.10.2026 · Friseur · Bargeld"
+            },
+            {
+              "ausgabe_id": 23,
+              "betrag": {
+                "cent": -7600,
+                "negativ": true,
+                "text": "−76,00 €"
+              },
+              "gutschrift_id": 99,
+              "passend": false,
+              "teil_id": null,
+              "text": "26.10.2026 · Tankstelle Nord · Girokonto Tom"
+            },
+            {
+              "ausgabe_id": 22,
+              "betrag": {
+                "cent": -3999,
+                "negativ": true,
+                "text": "−39,99 €"
+              },
+              "gutschrift_id": 99,
+              "passend": false,
+              "teil_id": null,
+              "text": "25.10.2026 · Mobilfunk Anbieter · Girokonto Tom"
+            },
+            {
+              "ausgabe_id": 14,
+              "betrag": {
+                "cent": -24612,
+                "negativ": true,
+                "text": "−246,12 €"
+              },
+              "gutschrift_id": 99,
+              "passend": false,
+              "teil_id": null,
+              "text": "25.10.2026 · REWE Markt · Gemeinschaftskonto"
+            },
+            {
+              "ausgabe_id": 42,
+              "betrag": {
+                "cent": -5200,
+                "negativ": true,
+                "text": "−52,00 €"
+              },
+              "gutschrift_id": 99,
+              "passend": false,
+              "teil_id": null,
+              "text": "24.10.2026 · Wochenmarkt · Bargeld"
+            },
+            {
+              "ausgabe_id": 36,
+              "betrag": {
+                "cent": -8000,
+                "negativ": true,
+                "text": "−80,00 €"
+              },
+              "gutschrift_id": 99,
+              "passend": false,
+              "teil_id": null,
+              "text": "23.10.2026 · Restaurant Am Markt · Kreditkarte"
+            },
+            {
+              "ausgabe_id": 12,
+              "betrag": {
+                "cent": -9600,
+                "negativ": true,
+                "text": "−96,00 €"
+              },
+              "gutschrift_id": 99,
+              "passend": false,
+              "teil_id": null,
+              "text": "21.10.2026 · Stadtwerke · Gemeinschaftskonto"
+            },
+            {
+              "ausgabe_id": 21,
+              "betrag": {
+                "cent": -12000,
+                "negativ": true,
+                "text": "−120,00 €"
+              },
+              "gutschrift_id": 99,
+              "passend": false,
+              "teil_id": null,
+              "text": "19.10.2026 · Kino und Essen · Girokonto Tom"
+            },
+            {
+              "ausgabe_id": 11,
+              "betrag": {
+                "cent": -31277,
+                "negativ": true,
+                "text": "−312,77 €"
+              },
+              "gutschrift_id": 99,
+              "passend": false,
+              "teil_id": null,
+              "text": "18.10.2026 · REWE Markt · Gemeinschaftskonto"
+            },
+            {
+              "ausgabe_id": 35,
+              "betrag": {
+                "cent": -9647,
+                "negativ": true,
+                "text": "−96,47 €"
+              },
+              "gutschrift_id": 99,
+              "passend": false,
+              "teil_id": null,
+              "text": "17.10.2026 · Buchhandlung Beispiel · Kreditkarte"
+            },
+            {
+              "ausgabe_id": 29,
+              "betrag": {
+                "cent": -10000,
+                "negativ": true,
+                "text": "−100,00 €"
+              },
+              "gutschrift_id": 99,
+              "passend": false,
+              "teil_id": null,
+              "text": "16.10.2026 · Schuhhaus Beispiel · Girokonto Lena"
+            },
+            {
+              "ausgabe_id": 10,
+              "betrag": {
+                "cent": -9130,
+                "negativ": true,
+                "text": "−91,30 €"
+              },
+              "gutschrift_id": 99,
+              "passend": false,
+              "teil_id": null,
+              "text": "14.10.2026 · Drogerie Beispiel · Gemeinschaftskonto"
+            },
+            {
+              "ausgabe_id": 20,
+              "betrag": {
+                "cent": -8496,
+                "negativ": true,
+                "text": "−84,96 €"
+              },
+              "gutschrift_id": 99,
+              "passend": false,
+              "teil_id": null,
+              "text": "12.10.2026 · Tankstelle Nord · Girokonto Tom"
+            },
+            {
+              "ausgabe_id": 9,
+              "betrag": {
+                "cent": -28145,
+                "negativ": true,
+                "text": "−281,45 €"
+              },
+              "gutschrift_id": 99,
+              "passend": false,
+              "teil_id": null,
+              "text": "11.10.2026 · REWE Markt · Gemeinschaftskonto"
+            },
+            {
+              "ausgabe_id": 39,
+              "betrag": {
+                "cent": -4590,
+                "negativ": true,
+                "text": "−45,90 €"
+              },
+              "gutschrift_id": 99,
+              "passend": false,
+              "teil_id": null,
+              "text": "10.10.2026 · Wochenmarkt · Bargeld"
+            },
+            {
+              "ausgabe_id": 34,
+              "betrag": {
+                "cent": -12000,
+                "negativ": true,
+                "text": "−120,00 €"
+              },
+              "gutschrift_id": 99,
+              "passend": false,
+              "teil_id": null,
+              "text": "09.10.2026 · Onlineshop · Kreditkarte"
+            },
+            {
+              "ausgabe_id": 27,
+              "betrag": {
+                "cent": -6930,
+                "negativ": true,
+                "text": "−69,30 €"
+              },
+              "gutschrift_id": 99,
+              "passend": false,
+              "teil_id": null,
+              "text": "08.10.2026 · Drogerie Beispiel · Girokonto Lena"
+            },
+            {
+              "ausgabe_id": 5,
+              "betrag": {
+                "cent": -23488,
+                "negativ": true,
+                "text": "−234,88 €"
+              },
+              "gutschrift_id": 99,
+              "passend": false,
+              "teil_id": null,
+              "text": "04.10.2026 · REWE Markt · Gemeinschaftskonto"
+            },
+            {
+              "ausgabe_id": 19,
+              "betrag": {
+                "cent": -47020,
+                "negativ": true,
+                "text": "−470,20 €"
+              },
+              "gutschrift_id": 99,
+              "passend": false,
+              "teil_id": null,
+              "text": "02.10.2026 · Kita Sonnenschein · Girokonto Tom"
+            },
+            {
+              "ausgabe_id": 18,
+              "betrag": {
+                "cent": -28900,
+                "negativ": true,
+                "text": "−289,00 €"
+              },
+              "gutschrift_id": 99,
+              "passend": false,
+              "teil_id": null,
+              "text": "01.10.2026 · Autobank Muster · Girokonto Tom"
+            },
+            {
+              "ausgabe_id": 4,
+              "betrag": {
+                "cent": -18640,
+                "negativ": true,
+                "text": "−186,40 €"
+              },
+              "gutschrift_id": 99,
+              "passend": false,
+              "teil_id": null,
+              "text": "01.10.2026 · Versicherung Muster AG · Gemeinschaftskonto"
+            },
+            {
+              "ausgabe_id": 3,
+              "betrag": {
+                "cent": -124000,
+                "negativ": true,
+                "text": "−1.240,00 €"
+              },
+              "gutschrift_id": 99,
+              "passend": false,
+              "teil_id": null,
+              "text": "01.10.2026 · Hausverwaltung Beispiel · Gemeinschaftskonto"
             }
           ],
           "notiz": "Verbunden zählt eine Gutschrift in der Kategorie des Kaufs und nicht als Einnahme.",
@@ -205268,7 +205904,7 @@
         {
           "geaendert": false,
           "geheim": false,
-          "hinweis": "Kommt eine Gutschrift über denselben Betrag von derselben Gegenpartei und passt genau ein Kauf, verbindet das Programm beide beim Einlesen. Die Gutschrift zählt dann in der Kategorie des Kaufs und nicht als Einnahme. Unter der Buchung steht „automatisch verbunden“; „Lösen“ nimmt es zurück. Andere Fälle erscheinen als Vorschlag in „Zu erledigen“.",
+          "hinweis": "Kommt eine Gutschrift über denselben Betrag von derselben Gegenpartei und passt genau ein Kauf, verbindet das Programm beide beim Einlesen. Die Gutschrift zählt dann in der Kategorie des Kaufs und nicht als Einnahme. Unter der Buchung steht „automatisch verbunden“; „Lösen“ nimmt es zurück. Andere Fälle erscheinen als Vorschlag in „Zu erledigen“. Über Zahlungsdienste (PayPal, Klarna …) wird nie automatisch verbunden.",
           "schluessel": "erstattungen.automatisch",
           "standard": "ja",
           "titel": "Erstattungen automatisch verbinden",
@@ -206499,7 +207135,7 @@
         },
         "geaendert": false,
         "geheim": false,
-        "hinweis": "Kommt eine Gutschrift über denselben Betrag von derselben Gegenpartei und passt genau ein Kauf, verbindet das Programm beide beim Einlesen. Die Gutschrift zählt dann in der Kategorie des Kaufs und nicht als Einnahme. Unter der Buchung steht „automatisch verbunden“; „Lösen“ nimmt es zurück. Andere Fälle erscheinen als Vorschlag in „Zu erledigen“.",
+        "hinweis": "Kommt eine Gutschrift über denselben Betrag von derselben Gegenpartei und passt genau ein Kauf, verbindet das Programm beide beim Einlesen. Die Gutschrift zählt dann in der Kategorie des Kaufs und nicht als Einnahme. Unter der Buchung steht „automatisch verbunden“; „Lösen“ nimmt es zurück. Andere Fälle erscheinen als Vorschlag in „Zu erledigen“. Über Zahlungsdienste (PayPal, Klarna …) wird nie automatisch verbunden.",
         "schluessel": "erstattungen.automatisch",
         "standard_text": "ja",
         "titel": "Erstattungen automatisch verbinden",
@@ -207684,6 +208320,45 @@
             "standard_text": "2 Abbuchungen",
             "titel": "Wirkung messen: ab so vielen Abbuchungen",
             "wert_text": "2 Abbuchungen"
+          },
+          {
+            "eingabe": {
+              "art": "janein",
+              "einheit": "",
+              "wahl": [
+                {
+                  "text": "ja",
+                  "wert": "ja"
+                },
+                {
+                  "text": "nein",
+                  "wert": "nein"
+                }
+              ],
+              "wert": "ja"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "Höchstens einmal im Monat holt das Programm beim Start die Durchschnittszinsen für Konsumenten- und Wohnungsbaukredite aus der öffentlichen Zinsstatistik der Deutschen Bundesbank. Das geschieht nur, wenn es einen laufenden Kredit oder Ratenkauf mit Zins gibt – sonst bleibt das Programm still. Gesendet werden nur die Reihenschlüssel – keine Daten des Haushalts; die Bundesbank sieht wie bei jedem Abruf die Internet-Adresse des Anschlusses. „nein“ = nur von Hand mit „Marktzinsen abrufen“ unter Verträge › Vergleichen.",
+            "schluessel": "markt.bundesbank_automatisch",
+            "standard_text": "ja",
+            "titel": "Marktzinsen der Bundesbank automatisch abrufen",
+            "wert_text": "ja"
+          },
+          {
+            "eingabe": {
+              "art": "mehrzeilig",
+              "einheit": "",
+              "wahl": [],
+              "wert": "Konsumentenkredite, effektiver Jahreszins | konsum | insgesamt | BBIM1.M.DE.B.A2B.A.C.A.2250.EUR.N\nKonsumentenkredite, Zinsbindung bis 1 Jahr | konsum | bis1 | BBIM1.M.DE.B.A2B.F.R.A.2250.EUR.N\nKonsumentenkredite, Zinsbindung 1 bis 5 Jahre | konsum | 1bis5 | BBIM1.M.DE.B.A2B.I.R.A.2250.EUR.N\nKonsumentenkredite, Zinsbindung über 5 Jahre | konsum | ueber5 | BBIM1.M.DE.B.A2B.J.R.A.2250.EUR.N\nWohnungsbaukredite, effektiver Jahreszins | wohnbau | insgesamt | BBIM1.M.DE.B.A2C.A.C.A.2250.EUR.N\nWohnungsbaukredite, Zinsbindung bis 1 Jahr | wohnbau | bis1 | BBIM1.M.DE.B.A2C.F.R.A.2250.EUR.N\nWohnungsbaukredite, Zinsbindung 1 bis 5 Jahre | wohnbau | 1bis5 | BBIM1.M.DE.B.A2C.I.R.A.2250.EUR.N\nWohnungsbaukredite, Zinsbindung 5 bis 10 Jahre | wohnbau | 5bis10 | BBIM1.M.DE.B.A2C.O.R.A.2250.EUR.N\nWohnungsbaukredite, Zinsbindung über 10 Jahre | wohnbau | ueber10 | BBIM1.M.DE.B.A2C.P.R.A.2250.EUR.N"
+            },
+            "geaendert": false,
+            "geheim": false,
+            "hinweis": "Eine Reihe je Zeile: Name | Art (konsum oder wohnbau) | anfängliche Zinsbindung (insgesamt, bis1, 1bis5, ueber5, 5bis10, ueber10) | Reihenschlüssel der MFI-Zinsstatistik (BBIM1.…). Eine Reihe, die die Bundesbank nicht kennt, wird beim Abruf mit „Reihe nicht gefunden – Schlüssel prüfen“ übersprungen.",
+            "schluessel": "markt.bundesbank_reihen",
+            "standard_text": "Konsumentenkredite, effektiver Jahreszins | konsum | insgesamt | BBIM1.M.DE.B.A2B.A.C.A.2250.EUR.N · Konsumentenkredite, Zinsbindung bis 1 Jahr | konsum | bis1 | BBIM1.M.DE.B.A2B.F.R.A.2250.EUR.N · Konsumentenkredite, Zinsbindung 1 bis 5 Jahre | konsum | 1bis5 | BBIM1.M.DE.B.A2B.I.R.A.2250.EUR.N · Konsumentenkredite, Zinsbindung über 5 Jahre | konsum | ueber5 | BBIM1.M.DE.B.A2B.J.R.A.2250.EUR.N · Wohnungsbaukredite, effektiver Jahreszins | wohnbau | insgesamt | BBIM1.M.DE.B.A2C.A.C.A.2250.EUR.N · Wohnungsbaukredite, Zinsbindung bis 1 Jahr | wohnbau | bis1 | BBIM1.M.DE.B.A2C.F.R.A.2250.EUR.N · Wohnungsbaukredite, Zinsbindung 1 bis 5 Jahre | wohnbau | 1bis5 | BBIM1.M.DE.B.A2C.I.R.A.2250.EUR.N · Wohnungsbaukredite, Zinsbindung 5 bis 10 Jahre | wohnbau | 5bis10 | BBIM1.M.DE.B.A2C.O.R.A.2250.EUR.N · Wohnungsbaukredite, Zinsbindung über 10 Jahre | wohnbau | ueber10 | BBIM1.M.DE.B.A2C.P.R.A.2250.EUR.N",
+            "titel": "Marktzinsen: Reihen der Bundesbank",
+            "wert_text": "Konsumentenkredite, effektiver Jahreszins | konsum | insgesamt | BBIM1.M.DE.B.A2B.A.C.A.2250.EUR.N · Konsumentenkredite, Zinsbindung bis 1 Jahr | konsum | bis1 | BBIM1.M.DE.B.A2B.F.R.A.2250.EUR.N · Konsumentenkredite, Zinsbindung 1 bis 5 Jahre | konsum | 1bis5 | BBIM1.M.DE.B.A2B.I.R.A.2250.EUR.N · Konsumentenkredite, Zinsbindung über 5 Jahre | konsum | ueber5 | BBIM1.M.DE.B.A2B.J.R.A.2250.EUR.N · Wohnungsbaukredite, effektiver Jahreszins | wohnbau | insgesamt | BBIM1.M.DE.B.A2C.A.C.A.2250.EUR.N · Wohnungsbaukredite, Zinsbindung bis 1 Jahr | wohnbau | bis1 | BBIM1.M.DE.B.A2C.F.R.A.2250.EUR.N · Wohnungsbaukredite, Zinsbindung 1 bis 5 Jahre | wohnbau | 1bis5 | BBIM1.M.DE.B.A2C.I.R.A.2250.EUR.N · Wohnungsbaukredite, Zinsbindung 5 bis 10 Jahre | wohnbau | 5bis10 | BBIM1.M.DE.B.A2C.O.R.A.2250.EUR.N · Wohnungsbaukredite, Zinsbindung über 10 Jahre | wohnbau | ueber10 | BBIM1.M.DE.B.A2C.P.R.A.2250.EUR.N"
           }
         ],
         "geaendert_text": "",
@@ -211841,8 +212516,8 @@
         "seite": "ki",
         "text": "Einstellung ändern"
       },
-      "text": "Nach dem Einlesen: 8 neue Buchungen. Regeln und Händlerwissen haben schon zugeordnet, was sie kennen. Die KI bekäme 4 Gegenparteien in 2 Aufträgen. Dazu ordnet sie Vorschläge aus diesen Buchungen ein; angelegt wird nur, was Sie bestätigen. Geschätzte Kosten für die Kategorien: höchstens 0,20 ct. Was sicher genug ist, wird zugeordnet; bei Unklarem fragt die KI nach.",
-      "titel": "Die KI kann 5 neue Buchungen und 1 Vertragsvorschlag einordnen – starten?",
+      "text": "Nach dem Einlesen: 9 neue Buchungen. Regeln und Händlerwissen haben schon zugeordnet, was sie kennen. Die KI bekäme 5 Gegenparteien in 2 Aufträgen. Dazu ordnet sie Vorschläge aus diesen Buchungen ein; angelegt wird nur, was Sie bestätigen. Geschätzte Kosten für die Kategorien: höchstens 0,21 ct. Was sicher genug ist, wird zugeordnet; bei Unklarem fragt die KI nach.",
+      "titel": "Die KI kann 6 neue Buchungen und 1 Vertragsvorschlag einordnen – starten?",
       "ton": "info",
       "ueberfaellig": false,
       "von_selbst": false,
@@ -211850,9 +212525,9 @@
     },
     "ende": {
       "rueckfragen": 0,
-      "text": "8 neue Buchungen eingelesen: 4 von der KI zugeordnet, 1 Vorschlag zum Bestätigen, 1 Vertragsvorschlag eingeordnet. (Vorschau: nachgespielt, gespeichert wurde nichts.)",
+      "text": "9 neue Buchungen eingelesen: 4 von der KI zugeordnet, 1 Vorschlag zum Bestätigen, 1 Rückfrage in „Zu erledigen“, 1 Vertragsvorschlag eingeordnet. (Vorschau: nachgespielt, gespeichert wurde nichts.)",
       "titel": "Neue Buchungen einordnen",
-      "ton": "gut"
+      "ton": "info"
     },
     "fragen_wartend": {
       "kurz": "Nach dem Einlesen fragt eine Aufgabe, ob die KI starten soll",
@@ -211886,7 +212561,7 @@
           "titel": "Aus"
         }
       ],
-      "wartend": 8
+      "wartend": 9
     },
     "nach_einlesen": {
       "kurz": "Neue Buchungen ordnet die KI gleich nach dem Einlesen ein",
@@ -211899,8 +212574,8 @@
           "text": "5 Zuordnungen der KI ansehen"
         },
         "tag": "30.11.2026",
-        "text": "Nach dem Einlesen (8 neue Buchungen): Die KI hat 5 Buchungen angesehen: 4 automatisch zugeordnet, 1 als Vorschlag. Alle Buchungen unter den neuen Buchungen haben jetzt eine Kategorie. Die KI hat 1 Vertragsvorschlag eingeordnet; angelegt wird nur, was Sie bestätigen.",
-        "ton": "gut"
+        "text": "Nach dem Einlesen (9 neue Buchungen): Die KI hat 6 Buchungen angesehen: 4 automatisch zugeordnet, 1 als Vorschlag, 1 mit Rückfrage. 1 Buchung bleibt ohne Kategorie: 1 Buchung wartet auf Ihre Antwort (1 Rückfrage). Die KI hat 1 Vertragsvorschlag eingeordnet; angelegt wird nur, was Sie bestätigen.",
+        "ton": "info"
       },
       "modus": "automatisch",
       "status": "automatisch (kostenloses Modell)",
@@ -211934,9 +212609,364 @@
       "wartend": 0
     },
     "rueckfragen": {
-      "fragen": [],
-      "text": "Die KI hat gerade keine Rückfragen.",
-      "titel": "Keine Rückfragen der KI"
+      "fragen": [
+        {
+          "andere": [
+            {
+              "gewaehlt": false,
+              "kennung": "6",
+              "text": "",
+              "titel": "Wohnen"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "29",
+              "text": "",
+              "titel": "Wohnen › Miete"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "30",
+              "text": "",
+              "titel": "Wohnen › Nebenkosten"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "31",
+              "text": "",
+              "titel": "Wohnen › Reparatur"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "32",
+              "text": "",
+              "titel": "Wohnen › Einrichtung"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "7",
+              "text": "",
+              "titel": "Energie"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "33",
+              "text": "",
+              "titel": "Energie › Strom"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "34",
+              "text": "",
+              "titel": "Energie › Heizung"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "35",
+              "text": "",
+              "titel": "Energie › Wasser"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "8",
+              "text": "",
+              "titel": "Lebensmittel"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "36",
+              "text": "",
+              "titel": "Lebensmittel › Supermarkt"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "37",
+              "text": "",
+              "titel": "Lebensmittel › Bäcker und Markt"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "9",
+              "text": "",
+              "titel": "Haushalt"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "38",
+              "text": "",
+              "titel": "Haushalt › Drogerie"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "39",
+              "text": "",
+              "titel": "Haushalt › Haushaltswaren"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "10",
+              "text": "",
+              "titel": "Mobilität"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "40",
+              "text": "",
+              "titel": "Mobilität › Tanken"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "41",
+              "text": "",
+              "titel": "Mobilität › Werkstatt"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "42",
+              "text": "",
+              "titel": "Mobilität › Bus und Bahn"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "11",
+              "text": "",
+              "titel": "Versicherungen"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "43",
+              "text": "",
+              "titel": "Versicherungen › Haftpflicht und Hausrat"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "44",
+              "text": "",
+              "titel": "Versicherungen › Kfz-Versicherung"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "45",
+              "text": "",
+              "titel": "Versicherungen › Krankenversicherung"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "46",
+              "text": "",
+              "titel": "Versicherungen › Leben und Berufsunfähigkeit"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "12",
+              "text": "",
+              "titel": "Kredite und Raten"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "47",
+              "text": "",
+              "titel": "Kredite und Raten › Autokredit"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "48",
+              "text": "",
+              "titel": "Kredite und Raten › Ratenkredit"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "49",
+              "text": "",
+              "titel": "Kredite und Raten › Baufinanzierung"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "13",
+              "text": "",
+              "titel": "Abos"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "50",
+              "text": "",
+              "titel": "Abos › Telefon"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "51",
+              "text": "",
+              "titel": "Abos › Streaming"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "52",
+              "text": "",
+              "titel": "Abos › Zeitung"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "53",
+              "text": "",
+              "titel": "Abos › Mitgliedschaften"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "14",
+              "text": "",
+              "titel": "Kinder"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "54",
+              "text": "",
+              "titel": "Kinder › Kita und Schule"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "55",
+              "text": "",
+              "titel": "Kinder › Kinderkleidung"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "56",
+              "text": "",
+              "titel": "Kinder › Spielzeug"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "15",
+              "text": "",
+              "titel": "Gesundheit"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "57",
+              "text": "",
+              "titel": "Gesundheit › Apotheke"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "58",
+              "text": "",
+              "titel": "Gesundheit › Arzt"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "16",
+              "text": "",
+              "titel": "Freizeit"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "59",
+              "text": "",
+              "titel": "Freizeit › Restaurant"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "60",
+              "text": "",
+              "titel": "Freizeit › Ausflüge und Kino"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "61",
+              "text": "",
+              "titel": "Freizeit › Sport und Verein"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "62",
+              "text": "",
+              "titel": "Freizeit › Bücher und Medien"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "63",
+              "text": "",
+              "titel": "Freizeit › Urlaub"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "17",
+              "text": "",
+              "titel": "Persönliches"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "64",
+              "text": "",
+              "titel": "Persönliches › Friseur"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "65",
+              "text": "",
+              "titel": "Persönliches › Kleidung"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "18",
+              "text": "",
+              "titel": "Bargeld"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "19",
+              "text": "",
+              "titel": "Sonstiges"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "66",
+              "text": "",
+              "titel": "Sonstiges › Geschenke"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "67",
+              "text": "",
+              "titel": "Sonstiges › Gebühren"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "68",
+              "text": "",
+              "titel": "Sonstiges › Spenden"
+            }
+          ],
+          "antworten": [
+            {
+              "gewaehlt": false,
+              "kennung": "66",
+              "text": "",
+              "titel": "Sonstiges › Geschenke"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "16",
+              "text": "",
+              "titel": "Freizeit"
+            },
+            {
+              "gewaehlt": false,
+              "kennung": "29",
+              "text": "",
+              "titel": "Wohnen › Miete"
+            }
+          ],
+          "beispiel": "14.11.2026 · Max Beispielmann · Danke · −35,00 €",
+          "frage": "Wofür zahlen Sie an „Max Beispielmann“?",
+          "gegenpartei": "Max Beispielmann",
+          "id": 1,
+          "regel_text": "Künftig immer so für „Max Beispielmann“ (Regel)",
+          "umfang": "1 Buchung · Ausgabe · zuletzt am 14.11.2026"
+        }
+      ],
+      "text": "Hier war sich die KI nicht sicher. Eine Antwort ordnet alle offenen Buchungen dieser Gegenpartei zu und legt eine Regel an – künftig geht das ohne KI.",
+      "titel": "Die KI hat 1 Rückfrage"
     },
     "sprung": {
       "herkunft": "ki",
@@ -212030,7 +213060,7 @@
       {
         "abbrechen_angefragt": false,
         "prozent": 50,
-        "schritt": "Kategorien · Auftrag 2 von 2 · 1 Gegenpartei",
+        "schritt": "Kategorien · Auftrag 2 von 2 · 2 Gegenparteien",
         "titel": "Neue Buchungen einordnen",
         "wartet_auf_ki": true,
         "wartezeit": "Das Modell antwortet seit 0 s",
@@ -212039,7 +213069,7 @@
       {
         "abbrechen_angefragt": false,
         "prozent": 50,
-        "schritt": "Kategorien · Auftrag 2 von 2 · 1 Gegenpartei",
+        "schritt": "Kategorien · Auftrag 2 von 2 · 2 Gegenparteien",
         "titel": "Neue Buchungen einordnen",
         "wartet_auf_ki": true,
         "wartezeit": "Das Modell antwortet seit 1 s",
@@ -212048,7 +213078,7 @@
       {
         "abbrechen_angefragt": false,
         "prozent": 50,
-        "schritt": "Kategorien · Auftrag 2 von 2 · 1 Gegenpartei",
+        "schritt": "Kategorien · Auftrag 2 von 2 · 2 Gegenparteien",
         "titel": "Neue Buchungen einordnen",
         "wartet_auf_ki": true,
         "wartezeit": "Das Modell antwortet seit 2 s",
@@ -212057,7 +213087,7 @@
       {
         "abbrechen_angefragt": false,
         "prozent": 50,
-        "schritt": "Kategorien · Auftrag 2 von 2 · 1 Gegenpartei",
+        "schritt": "Kategorien · Auftrag 2 von 2 · 2 Gegenparteien",
         "titel": "Neue Buchungen einordnen",
         "wartet_auf_ki": true,
         "wartezeit": "Das Modell antwortet seit 3 s",
@@ -212066,7 +213096,7 @@
       {
         "abbrechen_angefragt": false,
         "prozent": 50,
-        "schritt": "Kategorien · Auftrag 2 von 2 · 1 Gegenpartei",
+        "schritt": "Kategorien · Auftrag 2 von 2 · 2 Gegenparteien",
         "titel": "Neue Buchungen einordnen",
         "wartet_auf_ki": true,
         "wartezeit": "Das Modell antwortet seit 4 s",
@@ -217890,8 +218920,21 @@
     "schutz": "Mit der Passphrase des Haushalts verschlüsselt (AES-256). Ohne Passphrase ist nichts lesbar.",
     "text": "Eine einzelne Datei zum Ansehen im Notfall: Sie öffnet sich ohne Installation und ohne Internet in jedem aktuellen Browser. Sie zeigt den Stand von heute – was danach geschieht, fehlt darin.",
     "version": {
-      "datenstand": "Aufbau der Haushaltsdatei: Stand 37",
+      "datenstand": "Aufbau der Haushaltsdatei: Stand 39",
       "neuigkeiten": [
+        {
+          "punkte": [
+            "Rücksendungen und Erstattungen gehören jetzt zum Kauf: Eine Gutschrift lässt sich mit der ursprünglichen Ausgabe verbinden und zählt dann in deren Kategorie (netto) statt als Einnahme – in Geld › Buchungen, im Monatsblatt, in Budgets, Auswertungen und im Vorjahresvergleich. Der Rechenweg nennt „davon erstattet“.",
+            "Eindeutige Paare (gleiche Gegenpartei, gleicher Betrag, genau ein Kauf) verbindet das Programm beim Einlesen selbst – sichtbar als „automatisch verbunden“, mit „Lösen“ zurücknehmbar und abschaltbar. Alles andere kommt als Frage nach „Zu erledigen“ („Gutschrift 30,00 € von … – gehört sie zum Kauf vom 05.11.?“). Über Zahlungsdienste wie PayPal wird nie automatisch verbunden.",
+            "Im Buchungsdialog gibt es den Abschnitt „Erstattung“: Gutschriften eines Kaufs, Rest nach Erstattungen, Verbinden und Lösen. Bei aufgeteilten Käufen wählen Sie den Teil; eine volle Erstattung verteilt sich auf alle Teile. Neue Filter „erstattet“ und „Gutschrift ohne Kauf“.",
+            "Ist ein Gegenstand unter Besitz ganz erstattet, gilt er als „zurückgegeben“ – die Rückgabefrist ist damit erledigt.",
+            "Budgets zählen bei aufgeteilten Buchungen jetzt die Teile ihrer Kategorie (wie die Summen je Kategorie).",
+            "Plan › Ziele rechnet Kredite und Ratenkäufe mit: Die Restschuld laut Tilgungsplan steht bei den Schulden, mit Ausblick bis zur letzten Rate („danach frei: 289,00 € im Monat“). Ein Kredit, der schon als Konto geführt wird, zählt nicht doppelt.",
+            "Verträge › Vergleichen zeigt je Kredit den eigenen Zins neben dem Durchschnitt der Deutschen Bundesbank und was der Unterschied bis zum Ende in Euro ausmacht. Ein Durchschnitt ist kein Angebot.",
+            "Neu, was das Programm sendet: Gibt es einen laufenden Kredit mit Zins, holt es höchstens einmal im Monat die öffentlichen Durchschnittszinsen der Bundesbank. Gesendet werden nur die Schlüssel der Zeitreihen, nichts aus dem Haushalt. Abschaltbar unter System › Einstellungen › Berechnung („Marktzinsen der Bundesbank automatisch abrufen“); Einzelheiten in der Datenschutzerklärung."
+          ],
+          "titel": "Version 0.9.0 · Schritt 9 · Erstattungen, Kredite und Zinsen"
+        },
         {
           "punkte": [
             "Nach jedem Einlesen ordnet die KI die neuen Buchungen selbst ein, ordnet Vertragsvorschläge ein und legt Rückfragen in „Zu erledigen“. Mit einem kostenlosen (lokalen) Modell geschieht das automatisch, bei Anbietern mit Kosten fragt das Programm vorher (System › KI und Automatik).",
@@ -238412,6 +239455,54 @@
       }
     },
     "ziele": {
+      "ausblick": [
+        {
+          "markierungen": [],
+          "monat": "Dezember 2027",
+          "schulden": {
+            "betrag": {
+              "cent": -330114,
+              "negativ": true,
+              "text": "−3.301,14 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": -330114,
+                  "negativ": true,
+                  "text": "−3.301,14 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
+              }
+            ],
+            "schluessel": "schulden:2027-12",
+            "titel": "Schulden am 31.12.2027",
+            "untertitel": "nur Restschulden laut Tilgungsplan – Kontostände sagt die Vorschau nur zwölf Monate voraus"
+          },
+          "schulden_promille": 135,
+          "stichtag": "31.12.2027"
+        },
+        {
+          "markierungen": [
+            "Autokredit: letzte Rate am 01.12.2028 – danach frei: 289,00 €/Monat"
+          ],
+          "monat": "Dezember 2028",
+          "schulden": {
+            "betrag": {
+              "cent": 0,
+              "negativ": false,
+              "text": "0,00 €"
+            },
+            "rechenweg": [],
+            "schluessel": "schulden:2028-12",
+            "titel": "Schulden am 31.12.2028",
+            "untertitel": "nur Restschulden laut Tilgungsplan – Kontostände sagt die Vorschau nur zwölf Monate voraus"
+          },
+          "schulden_promille": 0,
+          "stichtag": "31.12.2028"
+        }
+      ],
+      "ausblick_hinweis": "Ab Dezember 2027 nur Jahresenden und nur die Restschulden der Kredite laut Tilgungsplan: Kontostände sagt die Vorschau nur zwölf Monate voraus.",
       "notfall": {
         "hinweis": "",
         "notwendig": {
@@ -238621,12 +239712,13 @@
           },
           "guthaben_promille": 284,
           "herkunft": "gebucht",
+          "markierungen": [],
           "monat": "September 2026",
           "schulden": {
             "betrag": {
-              "cent": -40218,
+              "cent": -771148,
               "negativ": true,
-              "text": "−402,18 €"
+              "text": "−7.711,48 €"
             },
             "rechenweg": [
               {
@@ -238636,18 +239728,26 @@
                   "text": "−402,18 €"
                 },
                 "text": "Kreditkarte"
+              },
+              {
+                "betrag": {
+                  "cent": -730930,
+                  "negativ": true,
+                  "text": "−7.309,30 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "schulden:2026-09",
             "titel": "Schulden am 30.09.2026"
           },
-          "schulden_promille": 16,
+          "schulden_promille": 316,
           "stichtag": "30.09.2026",
           "vermoegen": {
             "betrag": {
-              "cent": 652937,
-              "negativ": false,
-              "text": "6.529,37 €"
+              "cent": -77993,
+              "negativ": true,
+              "text": "−779,93 €"
             },
             "rechenweg": [
               {
@@ -238697,6 +239797,14 @@
                   "text": "120,00 €"
                 },
                 "text": "Bargeld"
+              },
+              {
+                "betrag": {
+                  "cent": -730930,
+                  "negativ": true,
+                  "text": "−7.309,30 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "vermoegen:2026-09",
@@ -238757,12 +239865,13 @@
           },
           "guthaben_promille": 325,
           "herkunft": "gebucht",
+          "markierungen": [],
           "monat": "Oktober 2026",
           "schulden": {
             "betrag": {
-              "cent": -29647,
+              "cent": -734595,
               "negativ": true,
-              "text": "−296,47 €"
+              "text": "−7.345,95 €"
             },
             "rechenweg": [
               {
@@ -238772,18 +239881,26 @@
                   "text": "−296,47 €"
                 },
                 "text": "Kreditkarte"
+              },
+              {
+                "betrag": {
+                  "cent": -704948,
+                  "negativ": true,
+                  "text": "−7.049,48 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "schulden:2026-10",
             "titel": "Schulden am 31.10.2026"
           },
-          "schulden_promille": 12,
+          "schulden_promille": 301,
           "stichtag": "31.10.2026",
           "vermoegen": {
             "betrag": {
-              "cent": 763424,
+              "cent": 58476,
               "negativ": false,
-              "text": "7.634,24 €"
+              "text": "584,76 €"
             },
             "rechenweg": [
               {
@@ -238833,6 +239950,14 @@
                   "text": "108,70 €"
                 },
                 "text": "Bargeld"
+              },
+              {
+                "betrag": {
+                  "cent": -704948,
+                  "negativ": true,
+                  "text": "−7.049,48 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "vermoegen:2026-10",
@@ -238893,12 +240018,13 @@
           },
           "guthaben_promille": 343,
           "herkunft": "erwartet",
+          "markierungen": [],
           "monat": "November 2026",
           "schulden": {
             "betrag": {
-              "cent": -31822,
+              "cent": -710684,
               "negativ": true,
-              "text": "−318,22 €"
+              "text": "−7.106,84 €"
             },
             "rechenweg": [
               {
@@ -238908,18 +240034,26 @@
                   "text": "−318,22 €"
                 },
                 "text": "Kreditkarte"
+              },
+              {
+                "betrag": {
+                  "cent": -678862,
+                  "negativ": true,
+                  "text": "−6.788,62 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "schulden:2026-11",
             "titel": "Schulden am 30.11.2026"
           },
-          "schulden_promille": 13,
+          "schulden_promille": 291,
           "stichtag": "30.11.2026",
           "vermoegen": {
             "betrag": {
-              "cent": 806421,
+              "cent": 127559,
               "negativ": false,
-              "text": "8.064,21 €"
+              "text": "1.275,59 €"
             },
             "rechenweg": [
               {
@@ -238969,6 +240103,14 @@
                   "text": "86,50 €"
                 },
                 "text": "Bargeld"
+              },
+              {
+                "betrag": {
+                  "cent": -678862,
+                  "negativ": true,
+                  "text": "−6.788,62 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "vermoegen:2026-11",
@@ -239029,12 +240171,13 @@
           },
           "guthaben_promille": 383,
           "herkunft": "erwartet",
+          "markierungen": [],
           "monat": "Dezember 2026",
           "schulden": {
             "betrag": {
-              "cent": -16822,
+              "cent": -669494,
               "negativ": true,
-              "text": "−168,22 €"
+              "text": "−6.694,94 €"
             },
             "rechenweg": [
               {
@@ -239044,18 +240187,26 @@
                   "text": "−168,22 €"
                 },
                 "text": "Kreditkarte"
+              },
+              {
+                "betrag": {
+                  "cent": -652672,
+                  "negativ": true,
+                  "text": "−6.526,72 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "schulden:2026-12",
             "titel": "Schulden am 31.12.2026"
           },
-          "schulden_promille": 6,
+          "schulden_promille": 274,
           "stichtag": "31.12.2026",
           "vermoegen": {
             "betrag": {
-              "cent": 918683,
+              "cent": 266011,
               "negativ": false,
-              "text": "9.186,83 €"
+              "text": "2.660,11 €"
             },
             "rechenweg": [
               {
@@ -239105,6 +240256,14 @@
                   "text": "136,50 €"
                 },
                 "text": "Bargeld"
+              },
+              {
+                "betrag": {
+                  "cent": -652672,
+                  "negativ": true,
+                  "text": "−6.526,72 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "vermoegen:2026-12",
@@ -239165,12 +240324,13 @@
           },
           "guthaben_promille": 440,
           "herkunft": "erwartet",
+          "markierungen": [],
           "monat": "Januar 2027",
           "schulden": {
             "betrag": {
-              "cent": -1822,
+              "cent": -628199,
               "negativ": true,
-              "text": "−18,22 €"
+              "text": "−6.281,99 €"
             },
             "rechenweg": [
               {
@@ -239180,18 +240340,26 @@
                   "text": "−18,22 €"
                 },
                 "text": "Kreditkarte"
+              },
+              {
+                "betrag": {
+                  "cent": -626377,
+                  "negativ": true,
+                  "text": "−6.263,77 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "schulden:2027-01",
             "titel": "Schulden am 31.01.2027"
           },
-          "schulden_promille": 0,
+          "schulden_promille": 257,
           "stichtag": "31.01.2027",
           "vermoegen": {
             "betrag": {
-              "cent": 1072225,
+              "cent": 445848,
               "negativ": false,
-              "text": "10.722,25 €"
+              "text": "4.458,48 €"
             },
             "rechenweg": [
               {
@@ -239241,6 +240409,14 @@
                   "text": "186,50 €"
                 },
                 "text": "Bargeld"
+              },
+              {
+                "betrag": {
+                  "cent": -626377,
+                  "negativ": true,
+                  "text": "−6.263,77 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "vermoegen:2027-01",
@@ -239309,24 +240485,34 @@
           },
           "guthaben_promille": 502,
           "herkunft": "erwartet",
+          "markierungen": [],
           "monat": "Februar 2027",
           "schulden": {
             "betrag": {
-              "cent": 0,
-              "negativ": false,
-              "text": "0,00 €"
+              "cent": -599977,
+              "negativ": true,
+              "text": "−5.999,77 €"
             },
-            "rechenweg": [],
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": -599977,
+                  "negativ": true,
+                  "text": "−5.999,77 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
+              }
+            ],
             "schluessel": "schulden:2027-02",
             "titel": "Schulden am 28.02.2027"
           },
-          "schulden_promille": 0,
+          "schulden_promille": 246,
           "stichtag": "28.02.2027",
           "vermoegen": {
             "betrag": {
-              "cent": 1225767,
+              "cent": 625790,
               "negativ": false,
-              "text": "12.257,67 €"
+              "text": "6.257,90 €"
             },
             "rechenweg": [
               {
@@ -239376,6 +240562,14 @@
                   "text": "236,50 €"
                 },
                 "text": "Bargeld"
+              },
+              {
+                "betrag": {
+                  "cent": -599977,
+                  "negativ": true,
+                  "text": "−5.999,77 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "vermoegen:2027-02",
@@ -239444,24 +240638,34 @@
           },
           "guthaben_promille": 565,
           "herkunft": "erwartet",
+          "markierungen": [],
           "monat": "März 2027",
           "schulden": {
             "betrag": {
-              "cent": 0,
-              "negativ": false,
-              "text": "0,00 €"
+              "cent": -573472,
+              "negativ": true,
+              "text": "−5.734,72 €"
             },
-            "rechenweg": [],
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": -573472,
+                  "negativ": true,
+                  "text": "−5.734,72 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
+              }
+            ],
             "schluessel": "schulden:2027-03",
             "titel": "Schulden am 31.03.2027"
           },
-          "schulden_promille": 0,
+          "schulden_promille": 235,
           "stichtag": "31.03.2027",
           "vermoegen": {
             "betrag": {
-              "cent": 1379309,
+              "cent": 805837,
               "negativ": false,
-              "text": "13.793,09 €"
+              "text": "8.058,37 €"
             },
             "rechenweg": [
               {
@@ -239511,6 +240715,14 @@
                   "text": "286,50 €"
                 },
                 "text": "Bargeld"
+              },
+              {
+                "betrag": {
+                  "cent": -573472,
+                  "negativ": true,
+                  "text": "−5.734,72 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "vermoegen:2027-03",
@@ -239579,24 +240791,34 @@
           },
           "guthaben_promille": 628,
           "herkunft": "erwartet",
+          "markierungen": [],
           "monat": "April 2027",
           "schulden": {
             "betrag": {
-              "cent": 0,
-              "negativ": false,
-              "text": "0,00 €"
+              "cent": -546861,
+              "negativ": true,
+              "text": "−5.468,61 €"
             },
-            "rechenweg": [],
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": -546861,
+                  "negativ": true,
+                  "text": "−5.468,61 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
+              }
+            ],
             "schluessel": "schulden:2027-04",
             "titel": "Schulden am 30.04.2027"
           },
-          "schulden_promille": 0,
+          "schulden_promille": 224,
           "stichtag": "30.04.2027",
           "vermoegen": {
             "betrag": {
-              "cent": 1532851,
+              "cent": 985990,
               "negativ": false,
-              "text": "15.328,51 €"
+              "text": "9.859,90 €"
             },
             "rechenweg": [
               {
@@ -239646,6 +240868,14 @@
                   "text": "336,50 €"
                 },
                 "text": "Bargeld"
+              },
+              {
+                "betrag": {
+                  "cent": -546861,
+                  "negativ": true,
+                  "text": "−5.468,61 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "vermoegen:2027-04",
@@ -239714,24 +240944,34 @@
           },
           "guthaben_promille": 691,
           "herkunft": "erwartet",
+          "markierungen": [],
           "monat": "Mai 2027",
           "schulden": {
             "betrag": {
-              "cent": 0,
-              "negativ": false,
-              "text": "0,00 €"
+              "cent": -520144,
+              "negativ": true,
+              "text": "−5.201,44 €"
             },
-            "rechenweg": [],
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": -520144,
+                  "negativ": true,
+                  "text": "−5.201,44 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
+              }
+            ],
             "schluessel": "schulden:2027-05",
             "titel": "Schulden am 31.05.2027"
           },
-          "schulden_promille": 0,
+          "schulden_promille": 213,
           "stichtag": "31.05.2027",
           "vermoegen": {
             "betrag": {
-              "cent": 1686393,
+              "cent": 1166249,
               "negativ": false,
-              "text": "16.863,93 €"
+              "text": "11.662,49 €"
             },
             "rechenweg": [
               {
@@ -239781,6 +241021,14 @@
                   "text": "386,50 €"
                 },
                 "text": "Bargeld"
+              },
+              {
+                "betrag": {
+                  "cent": -520144,
+                  "negativ": true,
+                  "text": "−5.201,44 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "vermoegen:2027-05",
@@ -239849,24 +241097,34 @@
           },
           "guthaben_promille": 754,
           "herkunft": "erwartet",
+          "markierungen": [],
           "monat": "Juni 2027",
           "schulden": {
             "betrag": {
-              "cent": 0,
-              "negativ": false,
-              "text": "0,00 €"
+              "cent": -493320,
+              "negativ": true,
+              "text": "−4.933,20 €"
             },
-            "rechenweg": [],
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": -493320,
+                  "negativ": true,
+                  "text": "−4.933,20 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
+              }
+            ],
             "schluessel": "schulden:2027-06",
             "titel": "Schulden am 30.06.2027"
           },
-          "schulden_promille": 0,
+          "schulden_promille": 202,
           "stichtag": "30.06.2027",
           "vermoegen": {
             "betrag": {
-              "cent": 1839935,
+              "cent": 1346615,
               "negativ": false,
-              "text": "18.399,35 €"
+              "text": "13.466,15 €"
             },
             "rechenweg": [
               {
@@ -239916,6 +241174,14 @@
                   "text": "436,50 €"
                 },
                 "text": "Bargeld"
+              },
+              {
+                "betrag": {
+                  "cent": -493320,
+                  "negativ": true,
+                  "text": "−4.933,20 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "vermoegen:2027-06",
@@ -239984,24 +241250,34 @@
           },
           "guthaben_promille": 817,
           "herkunft": "erwartet",
+          "markierungen": [],
           "monat": "Juli 2027",
           "schulden": {
             "betrag": {
-              "cent": 0,
-              "negativ": false,
-              "text": "0,00 €"
+              "cent": -466389,
+              "negativ": true,
+              "text": "−4.663,89 €"
             },
-            "rechenweg": [],
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": -466389,
+                  "negativ": true,
+                  "text": "−4.663,89 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
+              }
+            ],
             "schluessel": "schulden:2027-07",
             "titel": "Schulden am 31.07.2027"
           },
-          "schulden_promille": 0,
+          "schulden_promille": 191,
           "stichtag": "31.07.2027",
           "vermoegen": {
             "betrag": {
-              "cent": 1993477,
+              "cent": 1527088,
               "negativ": false,
-              "text": "19.934,77 €"
+              "text": "15.270,88 €"
             },
             "rechenweg": [
               {
@@ -240051,6 +241327,14 @@
                   "text": "486,50 €"
                 },
                 "text": "Bargeld"
+              },
+              {
+                "betrag": {
+                  "cent": -466389,
+                  "negativ": true,
+                  "text": "−4.663,89 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "vermoegen:2027-07",
@@ -240119,24 +241403,34 @@
           },
           "guthaben_promille": 880,
           "herkunft": "erwartet",
+          "markierungen": [],
           "monat": "August 2027",
           "schulden": {
             "betrag": {
-              "cent": 0,
-              "negativ": false,
-              "text": "0,00 €"
+              "cent": -439351,
+              "negativ": true,
+              "text": "−4.393,51 €"
             },
-            "rechenweg": [],
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": -439351,
+                  "negativ": true,
+                  "text": "−4.393,51 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
+              }
+            ],
             "schluessel": "schulden:2027-08",
             "titel": "Schulden am 31.08.2027"
           },
-          "schulden_promille": 0,
+          "schulden_promille": 180,
           "stichtag": "31.08.2027",
           "vermoegen": {
             "betrag": {
-              "cent": 2147019,
+              "cent": 1707668,
               "negativ": false,
-              "text": "21.470,19 €"
+              "text": "17.076,68 €"
             },
             "rechenweg": [
               {
@@ -240186,6 +241480,14 @@
                   "text": "536,50 €"
                 },
                 "text": "Bargeld"
+              },
+              {
+                "betrag": {
+                  "cent": -439351,
+                  "negativ": true,
+                  "text": "−4.393,51 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "vermoegen:2027-08",
@@ -240254,24 +241556,34 @@
           },
           "guthaben_promille": 943,
           "herkunft": "erwartet",
+          "markierungen": [],
           "monat": "September 2027",
           "schulden": {
             "betrag": {
-              "cent": 0,
-              "negativ": false,
-              "text": "0,00 €"
+              "cent": -412205,
+              "negativ": true,
+              "text": "−4.122,05 €"
             },
-            "rechenweg": [],
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": -412205,
+                  "negativ": true,
+                  "text": "−4.122,05 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
+              }
+            ],
             "schluessel": "schulden:2027-09",
             "titel": "Schulden am 30.09.2027"
           },
-          "schulden_promille": 0,
+          "schulden_promille": 169,
           "stichtag": "30.09.2027",
           "vermoegen": {
             "betrag": {
-              "cent": 2300561,
+              "cent": 1888356,
               "negativ": false,
-              "text": "23.005,61 €"
+              "text": "18.883,56 €"
             },
             "rechenweg": [
               {
@@ -240321,6 +241633,14 @@
                   "text": "586,50 €"
                 },
                 "text": "Bargeld"
+              },
+              {
+                "betrag": {
+                  "cent": -412205,
+                  "negativ": true,
+                  "text": "−4.122,05 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "vermoegen:2027-09",
@@ -240389,24 +241709,34 @@
           },
           "guthaben_promille": 1000,
           "herkunft": "erwartet",
+          "markierungen": [],
           "monat": "Oktober 2027",
           "schulden": {
             "betrag": {
-              "cent": 0,
-              "negativ": false,
-              "text": "0,00 €"
+              "cent": -384950,
+              "negativ": true,
+              "text": "−3.849,50 €"
             },
-            "rechenweg": [],
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": -384950,
+                  "negativ": true,
+                  "text": "−3.849,50 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
+              }
+            ],
             "schluessel": "schulden:2027-10",
             "titel": "Schulden am 31.10.2027"
           },
-          "schulden_promille": 0,
+          "schulden_promille": 157,
           "stichtag": "31.10.2027",
           "vermoegen": {
             "betrag": {
-              "cent": 2438103,
+              "cent": 2053153,
               "negativ": false,
-              "text": "24.381,03 €"
+              "text": "20.531,53 €"
             },
             "rechenweg": [
               {
@@ -240456,6 +241786,14 @@
                   "text": "636,50 €"
                 },
                 "text": "Bargeld"
+              },
+              {
+                "betrag": {
+                  "cent": -384950,
+                  "negativ": true,
+                  "text": "−3.849,50 €"
+                },
+                "text": "Autokredit – Restschuld laut Tilgungsplan"
               }
             ],
             "schluessel": "vermoegen:2027-10",
@@ -240463,7 +241801,8 @@
           }
         }
       ],
-      "verlauf_hinweis": "Guthaben sind Konten im Plus, Schulden Konten im Minus (Kreditkarte, Kredite). Vergangene Monatsenden stammen aus den Buchungen, der laufende und künftige Monate aus der Vorschau „mit Sicherheit“.",
+      "verlauf_hinweis": "Guthaben sind Konten im Plus, Schulden Konten im Minus (Kreditkarte, Kreditkonten) und die Restschuld jedes Kredits und Ratenkaufs laut Tilgungsplan – außer er wird schon als Konto geführt: Dann zählt nur das Konto. Vergangene Monatsenden stammen aus den Buchungen, der laufende und künftige Monate aus der Vorschau „mit Sicherheit“.",
+      "verlauf_warnungen": [],
       "ziele": [
         {
           "fortschritt_promille": 916,
@@ -241387,7 +242726,25 @@
       {
         "geaendert": false,
         "geheim": false,
-        "hinweis": "Kommt eine Gutschrift über denselben Betrag von derselben Gegenpartei und passt genau ein Kauf, verbindet das Programm beide beim Einlesen. Die Gutschrift zählt dann in der Kategorie des Kaufs und nicht als Einnahme. Unter der Buchung steht „automatisch verbunden“; „Lösen“ nimmt es zurück. Andere Fälle erscheinen als Vorschlag in „Zu erledigen“.",
+        "hinweis": "Höchstens einmal im Monat holt das Programm beim Start die Durchschnittszinsen für Konsumenten- und Wohnungsbaukredite aus der öffentlichen Zinsstatistik der Deutschen Bundesbank. Das geschieht nur, wenn es einen laufenden Kredit oder Ratenkauf mit Zins gibt – sonst bleibt das Programm still. Gesendet werden nur die Reihenschlüssel – keine Daten des Haushalts; die Bundesbank sieht wie bei jedem Abruf die Internet-Adresse des Anschlusses. „nein“ = nur von Hand mit „Marktzinsen abrufen“ unter Verträge › Vergleichen.",
+        "schluessel": "markt.bundesbank_automatisch",
+        "standard": "ja",
+        "titel": "Marktzinsen der Bundesbank automatisch abrufen",
+        "wert": "ja"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Eine Reihe je Zeile: Name | Art (konsum oder wohnbau) | anfängliche Zinsbindung (insgesamt, bis1, 1bis5, ueber5, 5bis10, ueber10) | Reihenschlüssel der MFI-Zinsstatistik (BBIM1.…). Eine Reihe, die die Bundesbank nicht kennt, wird beim Abruf mit „Reihe nicht gefunden – Schlüssel prüfen“ übersprungen.",
+        "schluessel": "markt.bundesbank_reihen",
+        "standard": "Konsumentenkredite, effektiver Jahreszins | konsum | insgesamt | BBIM1.M.DE.B.A2B.A.C.A.2250.EUR.N\nKonsumentenkredite, Zinsbindung bis 1 Jahr | konsum | bis1 | BBIM1.M.DE.B.A2B.F.R.A.2250.EUR.N\nKonsumentenkredite, Zinsbindung 1 bis 5 Jahre | konsum | 1bis5 | BBIM1.M.DE.B.A2B.I.R.A.2250.EUR.N\nKonsumentenkredite, Zinsbindung über 5 Jahre | konsum | ueber5 | BBIM1.M.DE.B.A2B.J.R.A.2250.EUR.N\nWohnungsbaukredite, effektiver Jahreszins | wohnbau | insgesamt | BBIM1.M.DE.B.A2C.A.C.A.2250.EUR.N\nWohnungsbaukredite, Zinsbindung bis 1 Jahr | wohnbau | bis1 | BBIM1.M.DE.B.A2C.F.R.A.2250.EUR.N\nWohnungsbaukredite, Zinsbindung 1 bis 5 Jahre | wohnbau | 1bis5 | BBIM1.M.DE.B.A2C.I.R.A.2250.EUR.N\nWohnungsbaukredite, Zinsbindung 5 bis 10 Jahre | wohnbau | 5bis10 | BBIM1.M.DE.B.A2C.O.R.A.2250.EUR.N\nWohnungsbaukredite, Zinsbindung über 10 Jahre | wohnbau | ueber10 | BBIM1.M.DE.B.A2C.P.R.A.2250.EUR.N",
+        "titel": "Marktzinsen: Reihen der Bundesbank",
+        "wert": "Konsumentenkredite, effektiver Jahreszins | konsum | insgesamt | BBIM1.M.DE.B.A2B.A.C.A.2250.EUR.N\nKonsumentenkredite, Zinsbindung bis 1 Jahr | konsum | bis1 | BBIM1.M.DE.B.A2B.F.R.A.2250.EUR.N\nKonsumentenkredite, Zinsbindung 1 bis 5 Jahre | konsum | 1bis5 | BBIM1.M.DE.B.A2B.I.R.A.2250.EUR.N\nKonsumentenkredite, Zinsbindung über 5 Jahre | konsum | ueber5 | BBIM1.M.DE.B.A2B.J.R.A.2250.EUR.N\nWohnungsbaukredite, effektiver Jahreszins | wohnbau | insgesamt | BBIM1.M.DE.B.A2C.A.C.A.2250.EUR.N\nWohnungsbaukredite, Zinsbindung bis 1 Jahr | wohnbau | bis1 | BBIM1.M.DE.B.A2C.F.R.A.2250.EUR.N\nWohnungsbaukredite, Zinsbindung 1 bis 5 Jahre | wohnbau | 1bis5 | BBIM1.M.DE.B.A2C.I.R.A.2250.EUR.N\nWohnungsbaukredite, Zinsbindung 5 bis 10 Jahre | wohnbau | 5bis10 | BBIM1.M.DE.B.A2C.O.R.A.2250.EUR.N\nWohnungsbaukredite, Zinsbindung über 10 Jahre | wohnbau | ueber10 | BBIM1.M.DE.B.A2C.P.R.A.2250.EUR.N"
+      },
+      {
+        "geaendert": false,
+        "geheim": false,
+        "hinweis": "Kommt eine Gutschrift über denselben Betrag von derselben Gegenpartei und passt genau ein Kauf, verbindet das Programm beide beim Einlesen. Die Gutschrift zählt dann in der Kategorie des Kaufs und nicht als Einnahme. Unter der Buchung steht „automatisch verbunden“; „Lösen“ nimmt es zurück. Andere Fälle erscheinen als Vorschlag in „Zu erledigen“. Über Zahlungsdienste (PayPal, Klarna …) wird nie automatisch verbunden.",
         "schluessel": "erstattungen.automatisch",
         "standard": "ja",
         "titel": "Erstattungen automatisch verbinden",
@@ -430369,6 +431726,11 @@
         }
       ]
     },
+    "bundesbank_bericht": {
+      "text": "9 Reihen von 9 abgerufen, Stand September 2026.",
+      "ton": "gut",
+      "zeilen": []
+    },
     "details": {
       "1": {
         "abgleich": {
@@ -438646,7 +440008,64 @@
       }
     },
     "vergleich": {
-      "hinweis": "Angebote und Marktdaten werden von Hand eingetragen – immer mit Quelle, Abrufdatum und „gültig bis“. Das Programm sucht nicht selbst im Netz und schätzt keine Beiträge. Nach Ablauf gilt ein Eintrag als veraltet und wird nicht mehr verglichen.",
+      "bundesbank": {
+        "automatisch": "Automatisch höchstens einmal im Monat beim Start (abschaltbar unter System › Einstellungen › Berechnung).",
+        "hinweis": "Die Bundesbank veröffentlicht jeden Monat den durchschnittlichen effektiven Jahreszins neu abgeschlossener Kredite in Deutschland (MFI-Zinsstatistik). Das Programm fragt nur die Reihen ab – ohne Daten Ihres Haushalts. Ein Durchschnitt ist kein Angebot: Ihre Bank oder eine andere kann mehr oder weniger verlangen. Verglichen wird Ihr Sollzins mit dem effektiven Durchschnitt, der auch Kosten enthält; gerechnet wird damit wie mit einem Sollzins, gleiche Rate, ab der nächsten Rate. Ob sich ein Wechsel lohnt, hängt von den Wechselkosten ab (Vorfälligkeitsentschädigung) – das rechnen die Varianten am Vertrag.",
+        "text": "Zuletzt abgerufen am 12.11.2026 · Werte bis September 2026",
+        "warnungen": []
+      },
+      "durchschnitt": [
+        {
+          "bindung": "Zinsbindung 59 Monate (fest bis Laufzeitende) – verglichen mit 1 bis 5 Jahre",
+          "durchschnitt": "4,00 % effektiv · Konsumentenkredite, Zinsbindung 1 bis 5 Jahre · Stand September 2026",
+          "eigener_zins": "4,79 % Sollzins",
+          "kreditart": "konsum",
+          "kreditarten": [
+            {
+              "text": "Konsumentenkredit",
+              "wert": "konsum"
+            },
+            {
+              "text": "Wohnungsbaukredit",
+              "wert": "wohnbau"
+            }
+          ],
+          "name": "Autokredit",
+          "satz": "Läge Ihr Zins beim Durchschnitt, zahlten Sie bis zum Ende (letzte Rate 12/2028) etwa 56,77 € weniger Zinsen.",
+          "ton": "info",
+          "unterschied": "0,79 Prozentpunkte über dem Durchschnitt",
+          "vertrag_id": 1,
+          "wirkung": {
+            "betrag": {
+              "cent": 5677,
+              "negativ": false,
+              "text": "56,77 €"
+            },
+            "rechenweg": [
+              {
+                "betrag": {
+                  "cent": 32692,
+                  "negativ": false,
+                  "text": "326,92 €"
+                },
+                "text": "Zinsen von 24 Raten nach dem 01.12.2026 mit Ihrem Sollzins 4,79 % (letzte Rate 12/2028)"
+              },
+              {
+                "betrag": {
+                  "cent": -27015,
+                  "negativ": true,
+                  "text": "−270,15 €"
+                },
+                "text": "Zinsen mit 4,00 % (Durchschnitt, wie ein Sollzins gerechnet), gleiche Rate: 24 Raten (letzte Rate 12/2028)"
+              }
+            ],
+            "schluessel": "zinsvergleich:1:wirkung",
+            "titel": "Autokredit: Ihr Zins gegen den Durchschnitt",
+            "untertitel": "Restschuld 6.526,72 € nach der Rate am 01.12.2026"
+          }
+        }
+      ],
+      "hinweis": "Angebote und Marktdaten werden von Hand eingetragen – immer mit Quelle, Abrufdatum und „gültig bis“. Nur die Durchschnittszinsen der Bundesbank holt das Programm selbst („Marktzinsen abrufen“); sonst sucht es nicht im Netz und schätzt keine Beiträge. Nach Ablauf gilt ein Eintrag als veraltet und wird nicht mehr verglichen.",
       "ki_bereit": false,
       "kredite": [
         {
@@ -438755,7 +440174,7 @@
                   }
                 ],
                 "schluessel": "markt_umschulden:1:3:ersparnis",
-                "titel": "Autokredit: Umschulden zu Durchschnitt Ratenkredite, 1 bis 5 Jahre – Ersparnis"
+                "titel": "Autokredit: Umschulden zu Hausbank Beispiel · Ratenkredit laut Preisaushang – Ersparnis"
               },
               "grenze": {
                 "betrag": {
@@ -438782,7 +440201,7 @@
                   }
                 ],
                 "schluessel": "markt_umschulden:1:3:grenze",
-                "titel": "Autokredit: Umschulden zu Durchschnitt Ratenkredite, 1 bis 5 Jahre – Zinsersparnis",
+                "titel": "Autokredit: Umschulden zu Hausbank Beispiel · Ratenkredit laut Preisaushang – Zinsersparnis",
                 "untertitel": "bis zu diesen Wechselkosten lohnt es sich"
               },
               "kondition_id": 3,
@@ -438792,27 +440211,27 @@
                 "text": "65,27 €"
               },
               "satz": "Zu diesem Zins spart Umschulden keine Zinsen. Gerechnet mit dem effektiven Jahreszins, weil der Sollzins fehlt – das ist vorsichtig.",
-              "titel": "Durchschnitt Ratenkredite, 1 bis 5 Jahre",
+              "titel": "Hausbank Beispiel · Ratenkredit laut Preisaushang",
               "zins": "6,45 % effektiv"
             }
           ]
         }
       ],
-      "leer_markt": "Noch keine Marktkondition. Mit „Marktkondition eintragen“ kommt ein Kreditzins mit Quelle dazu.",
+      "leer_markt": "Noch keine Marktkondition. Mit „Marktkondition eintragen“ kommt ein Kreditzins mit Quelle dazu, „Marktzinsen abrufen“ holt die Durchschnitte der Bundesbank.",
       "leer_versicherungen": "Noch keine laufende Versicherung. Versicherungen werden im Reiter „Verträge“ angelegt.",
       "markt": [
         {
           "art": "kredit",
-          "beleg": "Quelle: Zinsstatistik der Bundesbank (Beispielwert) · abgerufen 05.11.2026 · gültig bis 31.12.2026",
+          "beleg": "Quelle: Preisaushang der Hausbank (Beispielwert) · abgerufen 05.11.2026 · gültig bis 31.12.2026",
           "eingabe": {
             "abgerufen": "05.11.2026",
-            "anbieter": "",
+            "anbieter": "Hausbank Beispiel",
             "art": "kredit",
             "ausschluesse": "",
             "beitrag": "",
             "betrag_bis": "",
             "betrag_von": "",
-            "bezeichnung": "Durchschnitt Ratenkredite, 1 bis 5 Jahre",
+            "bezeichnung": "Ratenkredit laut Preisaushang",
             "gueltig_bis": "31.12.2026",
             "id": 3,
             "kuendigungsfrist": "",
@@ -438820,8 +440239,8 @@
             "laufzeit_von": "12",
             "leistung": "",
             "notiz": "Beispielwert, erfunden.",
-            "quelle": "Zinsstatistik der Bundesbank (Beispielwert)",
-            "quelle_adresse": "www.zinsstatistik.example/ratenkredite",
+            "quelle": "Preisaushang der Hausbank (Beispielwert)",
+            "quelle_adresse": "www.hausbank-beispiel.example/preisaushang",
             "rhythmus": "jaehrlich",
             "selbstbehalt": "",
             "vergleichbar": false,
@@ -438831,12 +440250,12 @@
             "zins_nominal": ""
           },
           "id": 3,
-          "quelle_adresse": "www.zinsstatistik.example/ratenkredite",
+          "quelle_adresse": "www.hausbank-beispiel.example/preisaushang",
           "status": {
             "text": "gültig bis 31.12.2026",
             "ton": "gut"
           },
-          "titel": "Durchschnitt Ratenkredite, 1 bis 5 Jahre",
+          "titel": "Hausbank Beispiel · Ratenkredit laut Preisaushang",
           "unter": "6,45 % effektiv · 12 bis 60 Monate"
         },
         {
@@ -438876,6 +440295,348 @@
           },
           "titel": "Onlinebank Beispiel · Ratenkredit",
           "unter": "3,89 % effektiv · 3,82 % Sollzins · 12 bis 84 Monate · 2.500,00 € bis 50.000,00 €"
+        },
+        {
+          "art": "kredit",
+          "beleg": "Quelle: Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2B.A.C.A.2250.EUR.N, Stand September 2026 · abgerufen 12.11.2026 · gültig bis 31.12.2026",
+          "eingabe": {
+            "abgerufen": "12.11.2026",
+            "anbieter": "Deutsche Bundesbank",
+            "art": "kredit",
+            "ausschluesse": "",
+            "beitrag": "",
+            "betrag_bis": "",
+            "betrag_von": "",
+            "bezeichnung": "Konsumentenkredite, effektiver Jahreszins (Durchschnitt)",
+            "gueltig_bis": "31.12.2026",
+            "id": 5,
+            "kuendigungsfrist": "",
+            "laufzeit_bis": "",
+            "laufzeit_von": "",
+            "leistung": "",
+            "notiz": "Durchschnitt neu abgeschlossener Kredite in Deutschland – kein Angebot.",
+            "quelle": "Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2B.A.C.A.2250.EUR.N, Stand September 2026",
+            "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2B.A.C.A.2250.EUR.N",
+            "rhythmus": "jaehrlich",
+            "selbstbehalt": "",
+            "vergleichbar": false,
+            "vertrag_id": null,
+            "wechselkosten": "",
+            "zins_effektiv": "4,50",
+            "zins_nominal": ""
+          },
+          "id": 5,
+          "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2B.A.C.A.2250.EUR.N",
+          "status": {
+            "text": "gültig bis 31.12.2026",
+            "ton": "gut"
+          },
+          "titel": "Deutsche Bundesbank · Konsumentenkredite, effektiver Jahreszins (Durchschnitt)",
+          "unter": "4,50 % effektiv"
+        },
+        {
+          "art": "kredit",
+          "beleg": "Quelle: Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2B.F.R.A.2250.EUR.N, Stand September 2026 · abgerufen 12.11.2026 · gültig bis 31.12.2026",
+          "eingabe": {
+            "abgerufen": "12.11.2026",
+            "anbieter": "Deutsche Bundesbank",
+            "art": "kredit",
+            "ausschluesse": "",
+            "beitrag": "",
+            "betrag_bis": "",
+            "betrag_von": "",
+            "bezeichnung": "Konsumentenkredite, Zinsbindung bis 1 Jahr (Durchschnitt)",
+            "gueltig_bis": "31.12.2026",
+            "id": 6,
+            "kuendigungsfrist": "",
+            "laufzeit_bis": "",
+            "laufzeit_von": "",
+            "leistung": "",
+            "notiz": "Durchschnitt neu abgeschlossener Kredite in Deutschland – kein Angebot.",
+            "quelle": "Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2B.F.R.A.2250.EUR.N, Stand September 2026",
+            "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2B.F.R.A.2250.EUR.N",
+            "rhythmus": "jaehrlich",
+            "selbstbehalt": "",
+            "vergleichbar": false,
+            "vertrag_id": null,
+            "wechselkosten": "",
+            "zins_effektiv": "5,50",
+            "zins_nominal": ""
+          },
+          "id": 6,
+          "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2B.F.R.A.2250.EUR.N",
+          "status": {
+            "text": "gültig bis 31.12.2026",
+            "ton": "gut"
+          },
+          "titel": "Deutsche Bundesbank · Konsumentenkredite, Zinsbindung bis 1 Jahr (Durchschnitt)",
+          "unter": "5,50 % effektiv"
+        },
+        {
+          "art": "kredit",
+          "beleg": "Quelle: Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2B.I.R.A.2250.EUR.N, Stand September 2026 · abgerufen 12.11.2026 · gültig bis 31.12.2026",
+          "eingabe": {
+            "abgerufen": "12.11.2026",
+            "anbieter": "Deutsche Bundesbank",
+            "art": "kredit",
+            "ausschluesse": "",
+            "beitrag": "",
+            "betrag_bis": "",
+            "betrag_von": "",
+            "bezeichnung": "Konsumentenkredite, Zinsbindung 1 bis 5 Jahre (Durchschnitt)",
+            "gueltig_bis": "31.12.2026",
+            "id": 7,
+            "kuendigungsfrist": "",
+            "laufzeit_bis": "",
+            "laufzeit_von": "",
+            "leistung": "",
+            "notiz": "Durchschnitt neu abgeschlossener Kredite in Deutschland – kein Angebot.",
+            "quelle": "Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2B.I.R.A.2250.EUR.N, Stand September 2026",
+            "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2B.I.R.A.2250.EUR.N",
+            "rhythmus": "jaehrlich",
+            "selbstbehalt": "",
+            "vergleichbar": false,
+            "vertrag_id": null,
+            "wechselkosten": "",
+            "zins_effektiv": "4,00",
+            "zins_nominal": ""
+          },
+          "id": 7,
+          "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2B.I.R.A.2250.EUR.N",
+          "status": {
+            "text": "gültig bis 31.12.2026",
+            "ton": "gut"
+          },
+          "titel": "Deutsche Bundesbank · Konsumentenkredite, Zinsbindung 1 bis 5 Jahre (Durchschnitt)",
+          "unter": "4,00 % effektiv"
+        },
+        {
+          "art": "kredit",
+          "beleg": "Quelle: Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2B.J.R.A.2250.EUR.N, Stand September 2026 · abgerufen 12.11.2026 · gültig bis 31.12.2026",
+          "eingabe": {
+            "abgerufen": "12.11.2026",
+            "anbieter": "Deutsche Bundesbank",
+            "art": "kredit",
+            "ausschluesse": "",
+            "beitrag": "",
+            "betrag_bis": "",
+            "betrag_von": "",
+            "bezeichnung": "Konsumentenkredite, Zinsbindung über 5 Jahre (Durchschnitt)",
+            "gueltig_bis": "31.12.2026",
+            "id": 8,
+            "kuendigungsfrist": "",
+            "laufzeit_bis": "",
+            "laufzeit_von": "",
+            "leistung": "",
+            "notiz": "Durchschnitt neu abgeschlossener Kredite in Deutschland – kein Angebot.",
+            "quelle": "Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2B.J.R.A.2250.EUR.N, Stand September 2026",
+            "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2B.J.R.A.2250.EUR.N",
+            "rhythmus": "jaehrlich",
+            "selbstbehalt": "",
+            "vergleichbar": false,
+            "vertrag_id": null,
+            "wechselkosten": "",
+            "zins_effektiv": "4,50",
+            "zins_nominal": ""
+          },
+          "id": 8,
+          "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2B.J.R.A.2250.EUR.N",
+          "status": {
+            "text": "gültig bis 31.12.2026",
+            "ton": "gut"
+          },
+          "titel": "Deutsche Bundesbank · Konsumentenkredite, Zinsbindung über 5 Jahre (Durchschnitt)",
+          "unter": "4,50 % effektiv"
+        },
+        {
+          "art": "kredit",
+          "beleg": "Quelle: Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2C.A.C.A.2250.EUR.N, Stand September 2026 · abgerufen 12.11.2026 · gültig bis 31.12.2026",
+          "eingabe": {
+            "abgerufen": "12.11.2026",
+            "anbieter": "Deutsche Bundesbank",
+            "art": "kredit",
+            "ausschluesse": "",
+            "beitrag": "",
+            "betrag_bis": "",
+            "betrag_von": "",
+            "bezeichnung": "Wohnungsbaukredite, effektiver Jahreszins (Durchschnitt)",
+            "gueltig_bis": "31.12.2026",
+            "id": 9,
+            "kuendigungsfrist": "",
+            "laufzeit_bis": "",
+            "laufzeit_von": "",
+            "leistung": "",
+            "notiz": "Durchschnitt neu abgeschlossener Kredite in Deutschland – kein Angebot.",
+            "quelle": "Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2C.A.C.A.2250.EUR.N, Stand September 2026",
+            "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2C.A.C.A.2250.EUR.N",
+            "rhythmus": "jaehrlich",
+            "selbstbehalt": "",
+            "vergleichbar": false,
+            "vertrag_id": null,
+            "wechselkosten": "",
+            "zins_effektiv": "3,50",
+            "zins_nominal": ""
+          },
+          "id": 9,
+          "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2C.A.C.A.2250.EUR.N",
+          "status": {
+            "text": "gültig bis 31.12.2026",
+            "ton": "gut"
+          },
+          "titel": "Deutsche Bundesbank · Wohnungsbaukredite, effektiver Jahreszins (Durchschnitt)",
+          "unter": "3,50 % effektiv"
+        },
+        {
+          "art": "kredit",
+          "beleg": "Quelle: Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2C.F.R.A.2250.EUR.N, Stand September 2026 · abgerufen 12.11.2026 · gültig bis 31.12.2026",
+          "eingabe": {
+            "abgerufen": "12.11.2026",
+            "anbieter": "Deutsche Bundesbank",
+            "art": "kredit",
+            "ausschluesse": "",
+            "beitrag": "",
+            "betrag_bis": "",
+            "betrag_von": "",
+            "bezeichnung": "Wohnungsbaukredite, Zinsbindung bis 1 Jahr (Durchschnitt)",
+            "gueltig_bis": "31.12.2026",
+            "id": 10,
+            "kuendigungsfrist": "",
+            "laufzeit_bis": "",
+            "laufzeit_von": "",
+            "leistung": "",
+            "notiz": "Durchschnitt neu abgeschlossener Kredite in Deutschland – kein Angebot.",
+            "quelle": "Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2C.F.R.A.2250.EUR.N, Stand September 2026",
+            "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2C.F.R.A.2250.EUR.N",
+            "rhythmus": "jaehrlich",
+            "selbstbehalt": "",
+            "vergleichbar": false,
+            "vertrag_id": null,
+            "wechselkosten": "",
+            "zins_effektiv": "4,00",
+            "zins_nominal": ""
+          },
+          "id": 10,
+          "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2C.F.R.A.2250.EUR.N",
+          "status": {
+            "text": "gültig bis 31.12.2026",
+            "ton": "gut"
+          },
+          "titel": "Deutsche Bundesbank · Wohnungsbaukredite, Zinsbindung bis 1 Jahr (Durchschnitt)",
+          "unter": "4,00 % effektiv"
+        },
+        {
+          "art": "kredit",
+          "beleg": "Quelle: Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2C.I.R.A.2250.EUR.N, Stand September 2026 · abgerufen 12.11.2026 · gültig bis 31.12.2026",
+          "eingabe": {
+            "abgerufen": "12.11.2026",
+            "anbieter": "Deutsche Bundesbank",
+            "art": "kredit",
+            "ausschluesse": "",
+            "beitrag": "",
+            "betrag_bis": "",
+            "betrag_von": "",
+            "bezeichnung": "Wohnungsbaukredite, Zinsbindung 1 bis 5 Jahre (Durchschnitt)",
+            "gueltig_bis": "31.12.2026",
+            "id": 11,
+            "kuendigungsfrist": "",
+            "laufzeit_bis": "",
+            "laufzeit_von": "",
+            "leistung": "",
+            "notiz": "Durchschnitt neu abgeschlossener Kredite in Deutschland – kein Angebot.",
+            "quelle": "Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2C.I.R.A.2250.EUR.N, Stand September 2026",
+            "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2C.I.R.A.2250.EUR.N",
+            "rhythmus": "jaehrlich",
+            "selbstbehalt": "",
+            "vergleichbar": false,
+            "vertrag_id": null,
+            "wechselkosten": "",
+            "zins_effektiv": "3,50",
+            "zins_nominal": ""
+          },
+          "id": 11,
+          "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2C.I.R.A.2250.EUR.N",
+          "status": {
+            "text": "gültig bis 31.12.2026",
+            "ton": "gut"
+          },
+          "titel": "Deutsche Bundesbank · Wohnungsbaukredite, Zinsbindung 1 bis 5 Jahre (Durchschnitt)",
+          "unter": "3,50 % effektiv"
+        },
+        {
+          "art": "kredit",
+          "beleg": "Quelle: Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2C.O.R.A.2250.EUR.N, Stand September 2026 · abgerufen 12.11.2026 · gültig bis 31.12.2026",
+          "eingabe": {
+            "abgerufen": "12.11.2026",
+            "anbieter": "Deutsche Bundesbank",
+            "art": "kredit",
+            "ausschluesse": "",
+            "beitrag": "",
+            "betrag_bis": "",
+            "betrag_von": "",
+            "bezeichnung": "Wohnungsbaukredite, Zinsbindung 5 bis 10 Jahre (Durchschnitt)",
+            "gueltig_bis": "31.12.2026",
+            "id": 12,
+            "kuendigungsfrist": "",
+            "laufzeit_bis": "",
+            "laufzeit_von": "",
+            "leistung": "",
+            "notiz": "Durchschnitt neu abgeschlossener Kredite in Deutschland – kein Angebot.",
+            "quelle": "Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2C.O.R.A.2250.EUR.N, Stand September 2026",
+            "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2C.O.R.A.2250.EUR.N",
+            "rhythmus": "jaehrlich",
+            "selbstbehalt": "",
+            "vergleichbar": false,
+            "vertrag_id": null,
+            "wechselkosten": "",
+            "zins_effektiv": "3,50",
+            "zins_nominal": ""
+          },
+          "id": 12,
+          "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2C.O.R.A.2250.EUR.N",
+          "status": {
+            "text": "gültig bis 31.12.2026",
+            "ton": "gut"
+          },
+          "titel": "Deutsche Bundesbank · Wohnungsbaukredite, Zinsbindung 5 bis 10 Jahre (Durchschnitt)",
+          "unter": "3,50 % effektiv"
+        },
+        {
+          "art": "kredit",
+          "beleg": "Quelle: Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2C.P.R.A.2250.EUR.N, Stand September 2026 · abgerufen 12.11.2026 · gültig bis 31.12.2026",
+          "eingabe": {
+            "abgerufen": "12.11.2026",
+            "anbieter": "Deutsche Bundesbank",
+            "art": "kredit",
+            "ausschluesse": "",
+            "beitrag": "",
+            "betrag_bis": "",
+            "betrag_von": "",
+            "bezeichnung": "Wohnungsbaukredite, Zinsbindung über 10 Jahre (Durchschnitt)",
+            "gueltig_bis": "31.12.2026",
+            "id": 13,
+            "kuendigungsfrist": "",
+            "laufzeit_bis": "",
+            "laufzeit_von": "",
+            "leistung": "",
+            "notiz": "Durchschnitt neu abgeschlossener Kredite in Deutschland – kein Angebot.",
+            "quelle": "Deutsche Bundesbank, MFI-Zinsstatistik, Reihe BBIM1.M.DE.B.A2C.P.R.A.2250.EUR.N, Stand September 2026",
+            "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2C.P.R.A.2250.EUR.N",
+            "rhythmus": "jaehrlich",
+            "selbstbehalt": "",
+            "vergleichbar": false,
+            "vertrag_id": null,
+            "wechselkosten": "",
+            "zins_effektiv": "3,00",
+            "zins_nominal": ""
+          },
+          "id": 13,
+          "quelle_adresse": "api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2C.P.R.A.2250.EUR.N",
+          "status": {
+            "text": "gültig bis 31.12.2026",
+            "ton": "gut"
+          },
+          "titel": "Deutsche Bundesbank · Wohnungsbaukredite, Zinsbindung über 10 Jahre (Durchschnitt)",
+          "unter": "3,00 % effektiv"
         }
       ],
       "neu_kredit": {

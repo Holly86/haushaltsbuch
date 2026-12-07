@@ -505,27 +505,65 @@ pub fn loesen(h: &Haushalt, umsatz_id: i64) -> Ergebnis<()> {
     crate::prognose::engpaesse_melden(h, super::heute(h))
 }
 
-/// Bedingung, mit der ein Budget seine Buchungen findet. Platzhalter: ?1 Posten, ?2 Monat (Text),
-/// ?3 Konto, ?4 erster Tag, ?5 letzter Tag, ?6 Kategorie. `w` ist die Sicht `erstattung_wirkung`
-/// (Schritt 9 · G): Eine mit einem Kauf verbundene Gutschrift zählt mit Konto und Kategorie des
-/// Kaufs (bzw. seines Teils) im Monat der Gutschrift und senkt so den Verbrauch.
-const BUDGET_BEDINGUNG: &str = "
-    (e.planposten_id = ?1 AND e.monat = ?2)
-    OR (e.umsatz_id IS NULL AND u.datum BETWEEN ?4 AND ?5 AND w.umsatz_id IS NOT NULL
-        AND w.ausgabe_konto_id = ?3
-        AND w.kategorie_id IN (SELECT id FROM kategorie WHERE id = ?6 OR eltern_id = ?6))
-    OR (e.umsatz_id IS NULL AND w.umsatz_id IS NULL AND u.konto_id = ?3 AND u.datum BETWEEN ?4 AND ?5
-        AND (u.kategorie_id IN (SELECT id FROM kategorie WHERE id = ?6 OR eltern_id = ?6)
-             OR (u.kategorie_id IS NULL AND u.kategorie IS NOT NULL
-                 AND u.kategorie = (SELECT name FROM kategorie WHERE id = ?6) COLLATE NOCASE)))";
+/// Was ein Budget in einem Monat zählt, als (Buchung, Betrag). Platzhalter: ?1 Posten, ?2 Monat
+/// (Text), ?3 Konto, ?4 erster Tag, ?5 letzter Tag, ?6 Kategorie.
+///
+/// 1. Von Hand diesem Budget zugeordnete Buchungen (ganzer Betrag).
+/// 2. Verbundene Gutschriften (Schritt 9 · G, Sicht `erstattung_wirkung`): Sie zählen mit Konto und
+///    Kategorie ihres Kaufs (bzw. seines Teils, anteilig) im Monat der Gutschrift und senken den
+///    Verbrauch – außer der Kauf selbst erfüllt einen anderen Planposten (dann hat er dieses
+///    Budget nie belastet).
+/// 3. Nicht aufgeteilte Buchungen der Kategorie auf dem Konto.
+/// 4. Teile aufgeteilter Buchungen: nur die Teile dieser Kategorie, mit ihrem Betrag (wie in den
+///    Summen je Kategorie).
+///
+/// 2 bis 4 nur für Buchungen ohne eigene Zuordnung zu einem Planposten. Dritte Spalte `nr`: Teil
+/// der Buchung (1, 2, …), 0 = die ganze Buchung; bei einer Gutschrift der Teil ihres Kaufs.
+const BUDGET_QUELLE: &str = "
+    SELECT e.umsatz_id AS id, u.betrag_cent AS cent, 0 AS nr
+      FROM plan_erfuellung e JOIN umsatz u ON u.id = e.umsatz_id
+     WHERE e.planposten_id = ?1 AND e.monat = ?2
+    UNION ALL
+    SELECT w.umsatz_id, w.betrag_cent, w.teil_nr
+      FROM erstattung_wirkung w JOIN umsatz u ON u.id = w.umsatz_id
+     WHERE u.datum BETWEEN ?4 AND ?5 AND w.ausgabe_konto_id = ?3
+       AND w.kategorie_id IN (SELECT id FROM kategorie WHERE id = ?6 OR eltern_id = ?6)
+       AND NOT EXISTS (SELECT 1 FROM plan_erfuellung e WHERE e.umsatz_id = w.umsatz_id)
+       AND NOT EXISTS (SELECT 1 FROM plan_erfuellung ea WHERE ea.umsatz_id = w.ausgabe_umsatz_id
+                        AND ea.planposten_id IS NOT NULL AND ea.planposten_id <> ?1)
+    UNION ALL
+    SELECT u.id, u.betrag_cent, 0
+      FROM umsatz u
+     WHERE u.konto_id = ?3 AND u.datum BETWEEN ?4 AND ?5
+       AND NOT EXISTS (SELECT 1 FROM plan_erfuellung e WHERE e.umsatz_id = u.id)
+       AND NOT EXISTS (SELECT 1 FROM erstattung_wirkung w WHERE w.umsatz_id = u.id)
+       AND NOT EXISTS (SELECT 1 FROM umsatz_teil t WHERE t.umsatz_id = u.id)
+       AND (u.kategorie_id IN (SELECT id FROM kategorie WHERE id = ?6 OR eltern_id = ?6)
+            OR (u.kategorie_id IS NULL AND u.kategorie IS NOT NULL
+                AND u.kategorie = (SELECT name FROM kategorie WHERE id = ?6) COLLATE NOCASE))
+    UNION ALL
+    SELECT u.id, t.betrag_cent,
+           (SELECT COUNT(*) FROM umsatz_teil y WHERE y.umsatz_id = t.umsatz_id
+              AND (y.sortierung < t.sortierung OR (y.sortierung = t.sortierung AND y.id <= t.id)))
+      FROM umsatz_teil t JOIN umsatz u ON u.id = t.umsatz_id
+     WHERE u.konto_id = ?3 AND u.datum BETWEEN ?4 AND ?5
+       AND NOT EXISTS (SELECT 1 FROM plan_erfuellung e WHERE e.umsatz_id = u.id)
+       AND NOT EXISTS (SELECT 1 FROM erstattung_wirkung w WHERE w.umsatz_id = u.id)
+       AND t.kategorie_id IN (SELECT id FROM kategorie WHERE id = ?6 OR eltern_id = ?6)";
 
 /// Buchungen, die ein Budget in diesem Monat verbrauchen: Ausgaben seiner Kategorie auf seinem Konto
-/// (ohne Buchungen, die schon einen festen Posten erfüllen), dazu von Hand zugeordnete.
+/// (ohne Buchungen, die schon einen festen Posten erfüllen), dazu von Hand zugeordnete. Der Betrag
+/// ist der Teil der Buchung, der für das Budget zählt (bei aufgeteilten Buchungen nur die Teile
+/// der Kategorie).
 pub fn budget_buchungen(h: &Haushalt, p: &Planposten, monat: Monat) -> Ergebnis<Vec<Buchung>> {
     let mut stmt = h.conn.prepare_cached(&format!(
-        "SELECT {BUCHUNG_SPALTEN} FROM umsatz u LEFT JOIN plan_erfuellung e ON e.umsatz_id = u.id
-         LEFT JOIN erstattung_wirkung w ON w.umsatz_id = u.id
-         WHERE {BUDGET_BEDINGUNG} ORDER BY u.datum, u.id"
+        "SELECT u.id, u.konto_id, u.datum, x.cent, u.gegenpartei, u.verwendungszweck,
+                u.kategorie_id, u.kategorie,
+                u.gegenbuchung_id IS NOT NULL OR EXISTS(SELECT 1 FROM kategorie uk
+                    WHERE uk.id = u.kategorie_id AND uk.kennung = 'umbuchung')
+         FROM (SELECT id, SUM(cent) AS cent FROM ({BUDGET_QUELLE}) GROUP BY id) x
+         JOIN umsatz u ON u.id = x.id
+         ORDER BY u.datum, u.id"
     ))?;
     let liste = stmt
         .query_map(
@@ -538,6 +576,29 @@ pub fn budget_buchungen(h: &Haushalt, p: &Planposten, monat: Monat) -> Ergebnis<
                 p.kategorie_id
             ],
             buchung_aus_zeile,
+        )?
+        .collect::<Result<_, _>>()?;
+    Ok(liste)
+}
+
+/// Welche Posten ein Budget in diesem Monat zählt: (Buchung, Teil). Teil 0 = die ganze Buchung;
+/// sonst der Teil einer aufgeteilten Buchung bzw. – bei einer verbundenen Gutschrift – der Teil
+/// ihres Kaufs. Für „Nicht im Plan“ als Liste (`auswertung::nicht_im_plan`).
+pub fn budget_posten(h: &Haushalt, p: &Planposten, monat: Monat) -> Ergebnis<Vec<(i64, usize)>> {
+    let mut stmt = h
+        .conn
+        .prepare_cached(&format!("SELECT DISTINCT id, nr FROM ({BUDGET_QUELLE})"))?;
+    let liste = stmt
+        .query_map(
+            params![
+                p.id,
+                monat.text(),
+                p.konto_id,
+                datum::iso(monat.erster()),
+                datum::iso(monat.letzter()),
+                p.kategorie_id
+            ],
+            |r| Ok((r.get(0)?, r.get::<_, i64>(1)?.max(0) as usize)),
         )?
         .collect::<Result<_, _>>()?;
     Ok(liste)

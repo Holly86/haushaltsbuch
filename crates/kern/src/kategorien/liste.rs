@@ -503,8 +503,10 @@ pub fn ansicht_mit_seitengroesse(
         let mut a = eingrenzen(a);
         if !schlagwort_wahl.ist_alle() || ohne_plan {
             a.posten.retain(|p| {
-                schlagwort_wahl.passt(&karte, p.umsatz_id, p.teil)
-                    && (!ohne_plan || (!p.umbuchung && !im_plan.contains(&p.umsatz_id)))
+                schlagwort_wahl.passt_posten(&karte, p.umsatz_id, p.teil, p.kauf())
+                    && (!ohne_plan
+                        || (!p.umbuchung
+                            && !im_plan.zaehlt(p.umsatz_id, p.kauf().map_or(p.teil, |k| k.1))))
             });
             let ids: std::collections::HashSet<i64> =
                 a.posten.iter().map(|p| p.umsatz_id).collect();

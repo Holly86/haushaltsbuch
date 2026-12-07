@@ -53,12 +53,15 @@ test.describe('Bildvergleich Besitz', () => {
 test('Gegenstände: Liste wie im Mockup, Fristen mit Rechenweg, Zahlung als Sprung', async ({ page }) => {
   await oeffneBesitz(page);
   const zeilen = page.locator('[data-gegenstand-zeile]');
-  await expect(zeilen).toHaveCount(6);
+  // Sieben Gegenstände: Seit Schritt 9 steht der zurückgegebene Stabmixer dabei.
+  await expect(zeilen).toHaveCount(7);
+  await expect(zeilen.nth(3)).toContainText('Stabmixer');
+  await expect(zeilen.nth(3)).toContainText('zurückgegeben');
   await expect(zeilen.nth(1)).toContainText('Rückgabe bis 04.12. · noch 4 Tage');
   await expect(zeilen.nth(1).locator('.pille')).toHaveClass(/pille--achtung/);
   // Der Satz zu den Fristen steht hinter dem „?“.
   await page.getByRole('button', { name: 'Erklärung: Fristen' }).click();
-  await expect(page.getByText('6 Gegenstände · Fristen erscheinen 30 Tage vorher')).toBeVisible();
+  await expect(page.getByText('7 Gegenstände · Fristen erscheinen 30 Tage vorher')).toBeVisible();
   await page.keyboard.press('Escape');
   await zeilen.nth(1).click();
   const panel = page.locator('[data-seitenpanel]');
