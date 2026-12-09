@@ -263,6 +263,7 @@ function hauptprogramm(argumente) {
     writeFileSync(pfad('app/package.json'), neu.package);
     writeFileSync(pfad('app/package-lock.json'), neu.packageLock);
     console.log(`Version ${rest[0]} eingetragen. Cargo.lock aktualisiert der nächste cargo-Lauf (z. B. cargo check).`);
+    console.log('Danach die Vorschaudaten neu erzeugen (sie zeigen die Version): cargo run -q -p kern --bin hhb -- vorschau-json app/public/vorschau-daten.json');
     return 0;
   }
   if (befehl === 'neuigkeiten') {

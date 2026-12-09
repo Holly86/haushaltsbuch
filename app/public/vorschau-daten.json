@@ -219037,7 +219037,7 @@
           "titel": "Schritt 1 · Daten rein, Geld im Griff"
         }
       ],
-      "programm": "Version 0.8.0",
+      "programm": "Version 0.9.0",
       "update": "Ein Update ersetzt nur das Programm. Die Haushaltsdatei bleibt, wo sie ist, und wird beim ersten Öffnen auf den neuen Stand gebracht – auch aus älteren Fassungen."
     }
   },
