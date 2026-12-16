@@ -410,7 +410,7 @@ pub(crate) enum Vorbereitung {
     /// Schon entschieden: wiederverwendet, KI aus, Budget erreicht, früher unbrauchbar.
     Fertig(Ausgang),
     /// An die KI senden – ohne den Haushalt in der Hand ([`Senden::fragen`]), danach [`abschliessen`].
-    Senden(Senden),
+    Senden(Box<Senden>),
 }
 
 /// Ein vorbereiteter Auftrag: alles, was zum Senden und zum späteren Eintragen nötig ist.
@@ -595,7 +595,7 @@ pub(crate) fn vorbereiten(
             _ => {}
         }
     }
-    let zeichen_ein = &auftrag.prompt.system.chars().count() + auftrag.text.chars().count();
+    let zeichen_ein = auftrag.prompt.system.chars().count() + auftrag.text.chars().count();
     if !a.kostenlos() {
         let verbrauch = verbrauch_millicent(h, heute)?;
         let geschaetzt =
@@ -614,7 +614,7 @@ pub(crate) fn vorbereiten(
             return Ok(Vorbereitung::Fertig(Err(Grund::BudgetErreicht)));
         }
     }
-    Ok(Vorbereitung::Senden(Senden {
+    Ok(Vorbereitung::Senden(Box::new(Senden {
         anfrage: Anfrage {
             adresse: a.adresse.clone(),
             modell: a.modell.clone(),
@@ -635,7 +635,7 @@ pub(crate) fn vorbereiten(
         bezug: auftrag.bezug.map(|(art, id)| (art.to_string(), id)),
         preis_ein: a.preis_ein,
         preis_aus: a.preis_aus,
-    }))
+    })))
 }
 
 /// Trägt die Antwort ein (kurz, mit dem Haushalt): Kosten, Protokoll, geprüftes JSON.
@@ -770,7 +770,7 @@ pub(crate) fn ausfuehren(h: &Haushalt, heute: Tag, auftrag: &Auftrag) -> Ergebni
                 return satz.clone();
             }
             if !sammlung.offen.iter().any(|o| o.hash == s.hash) {
-                sammlung.offen.push(s);
+                sammlung.offen.push(*s);
             }
             VORGEMERKT.to_string()
         })))),

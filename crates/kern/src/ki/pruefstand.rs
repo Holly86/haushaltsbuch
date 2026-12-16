@@ -98,7 +98,10 @@ pub fn alle_faelle() -> Vec<Faelle> {
         .map(|(name, text)| {
             let f: Faelle = serde_json::from_str(text)
                 .unwrap_or_else(|e| panic!("Fälle {name}.json sind nicht lesbar: {e}"));
-            assert_eq!(&f.prompt, name, "Fälle {name}.json nennen einen anderen Prompt");
+            assert_eq!(
+                &f.prompt, name,
+                "Fälle {name}.json nennen einen anderen Prompt"
+            );
             f
         })
         .collect()
@@ -204,9 +207,8 @@ fn schema_pruefen(muster: &Value, wert: &Value, pfad: &str, hinweise: &mut Vec<S
                 match v {
                     Value::Object(felder) => {
                         for (k, fv) in felder {
-                            if let Some(mk) = m
-                                .iter()
-                                .find_map(|b| b.as_object().and_then(|o| o.get(k)))
+                            if let Some(mk) =
+                                m.iter().find_map(|b| b.as_object().and_then(|o| o.get(k)))
                             {
                                 schema_pruefen(mk, fv, &format!("{pfad}/{i}/{k}"), hinweise);
                             }
@@ -249,7 +251,9 @@ fn iso_als_deutsch(text: &str) -> String {
     let z: Vec<char> = text.chars().collect();
     let mut aus = String::new();
     let mut i = 0;
-    let ziffern = |von: usize, n: usize| z.len() >= von + n && z[von..von + n].iter().all(char::is_ascii_digit);
+    let ziffern = |von: usize, n: usize| {
+        z.len() >= von + n && z[von..von + n].iter().all(char::is_ascii_digit)
+    };
     while i < z.len() {
         let frei_davor = i == 0 || !z[i - 1].is_ascii_digit();
         if frei_davor
@@ -261,7 +265,12 @@ fn iso_als_deutsch(text: &str) -> String {
             && !z.get(i + 10).is_some_and(char::is_ascii_digit)
         {
             let teil = |von: usize, n: usize| z[von..von + n].iter().collect::<String>();
-            aus.push_str(&format!("{}.{}.{}", teil(i + 8, 2), teil(i + 5, 2), teil(i, 4)));
+            aus.push_str(&format!(
+                "{}.{}.{}",
+                teil(i + 8, 2),
+                teil(i + 5, 2),
+                teil(i, 4)
+            ));
             i += 10;
         } else {
             aus.push(z[i]);
@@ -316,7 +325,8 @@ fn felder(erwartet: &Value, wert: Option<&Value>, pfad: &str, b: &mut Befund) {
             } else {
                 b.hinweise.push(format!(
                     "{pfad}: erwartet {blatt}, bekommen {}",
-                    wert.map(Value::to_string).unwrap_or_else(|| "nichts".into())
+                    wert.map(Value::to_string)
+                        .unwrap_or_else(|| "nichts".into())
                 ));
             }
         }
@@ -663,7 +673,11 @@ mod tests {
     #[test]
     fn jeder_prompt_hat_faelle_und_jede_beispielantwort_besteht() {
         let alle = alle_faelle();
-        assert_eq!(alle.len(), prompts::alle().len(), "je Prompt eine Datei mit Fällen");
+        assert_eq!(
+            alle.len(),
+            prompts::alle().len(),
+            "je Prompt eine Datei mit Fällen"
+        );
         for f in &alle {
             let prompt = prompts::laden(&f.prompt);
             assert!(!f.faelle.is_empty(), "{}: keine Fälle", f.prompt);
@@ -671,7 +685,10 @@ mod tests {
                 let wo = format!("{} · {}", f.prompt, fall.name);
                 // Die Anweisung lässt sich wie im Programm füllen.
                 let a = anweisung(&f.prompt, fall).unwrap_or_else(|e| panic!("{wo}: {e}"));
-                assert!(!a.system.contains("{{") && !a.system.contains("[[wenn"), "{wo}");
+                assert!(
+                    !a.system.contains("{{") && !a.system.contains("[[wenn"),
+                    "{wo}"
+                );
                 // Gültig: die saubere Beispielantwort.
                 let b = bewerten(prompt, f, fall, &fall.beispielantwort.to_string());
                 assert!(b.alles_gut(), "{wo}: {:?}", b.hinweise);
@@ -686,7 +703,10 @@ mod tests {
                 // Abgeschnitten (Antwort zu lang): nicht lesbar.
                 let roh = fall.beispielantwort.to_string();
                 let halb: String = roh.chars().take(roh.chars().count() / 2).collect();
-                assert!(!bewerten(prompt, f, fall, &format!("<think>…</think>{halb}")).alles_gut(), "{wo}");
+                assert!(
+                    !bewerten(prompt, f, fall, &format!("<think>…</think>{halb}")).alles_gut(),
+                    "{wo}"
+                );
             }
         }
     }
@@ -719,7 +739,11 @@ mod tests {
                 };
                 let b = bewerten(prompt, f, fall, &falsch.to_string());
                 assert!(b.lesbar, "{} · {}", f.prompt, fall.name);
-                assert!(!b.zahlen, "{} · {}: erfundene Zahl nicht bemerkt", f.prompt, fall.name);
+                assert!(
+                    !b.zahlen,
+                    "{} · {}: erfundene Zahl nicht bemerkt",
+                    f.prompt, fall.name
+                );
                 assert!(
                     b.hinweise.iter().any(|h| h.contains("987.654,32")),
                     "{:?}",
@@ -728,23 +752,43 @@ mod tests {
                 geprueft += 1;
             }
         }
-        assert!(geprueft >= prompts::alle().len() - 2, "nur {geprueft} Fälle geprüft");
+        assert!(
+            geprueft >= prompts::alle().len() - 2,
+            "nur {geprueft} Fälle geprüft"
+        );
     }
 
     #[test]
     fn schema_pflichtfelder_arten_und_unsicher() {
-        let f = alle_faelle().into_iter().find(|f| f.prompt == "dokumentart").unwrap();
+        let f = alle_faelle()
+            .into_iter()
+            .find(|f| f.prompt == "dokumentart")
+            .unwrap();
         let prompt = prompts::laden("dokumentart");
         let fall = &f.faelle[0];
         // Pflichtfeld fehlt.
         let b = bewerten(prompt, &f, fall, r#"{"sicherheit": 80}"#);
         assert!(b.lesbar && !b.schema);
-        assert!(b.hinweise.iter().any(|h| h.contains("„art“")), "{:?}", b.hinweise);
+        assert!(
+            b.hinweise.iter().any(|h| h.contains("„art“")),
+            "{:?}",
+            b.hinweise
+        );
         // Falsche Art: Liste statt Text.
-        let b = bewerten(prompt, &f, fall, r#"{"art": ["rechnung"], "sicherheit": 80}"#);
+        let b = bewerten(
+            prompt,
+            &f,
+            fall,
+            r#"{"art": ["rechnung"], "sicherheit": 80}"#,
+        );
         assert!(!b.schema);
         // Zahl als Text und zusätzliche Felder sind in Ordnung.
-        let b = bewerten(prompt, &f, fall, r#"{"art": "rechnung", "sicherheit": "80", "notiz": "x"}"#);
+        let b = bewerten(
+            prompt,
+            &f,
+            fall,
+            r#"{"art": "rechnung", "sicherheit": "80", "notiz": "x"}"#,
+        );
         assert!(b.schema, "{:?}", b.hinweise);
         // „unsicher“: Pflichtfelder dürfen fehlen; das Schema gilt als erfüllt.
         let b = bewerten(prompt, &f, fall, r#"{"unsicher": true}"#);
@@ -754,13 +798,28 @@ mod tests {
 
     #[test]
     fn iso_daten_gelten_wie_deutsche() {
-        assert_eq!(iso_als_deutsch("am 2026-11-12 und 2027-01"), "am 12.11.2026 und 2027-01");
+        assert_eq!(
+            iso_als_deutsch("am 2026-11-12 und 2027-01"),
+            "am 12.11.2026 und 2027-01"
+        );
         assert_eq!(iso_als_deutsch("12026-11-123"), "12026-11-123");
-        assert!(gleich(&serde_json::json!("129,90"), Some(&serde_json::json!("129,90 €"))));
-        assert!(gleich(&serde_json::json!("~Hausrat"), Some(&serde_json::json!("Hausratversicherung"))));
-        assert!(!gleich(&serde_json::json!("2026-11-12"), Some(&serde_json::json!("2026-11-13"))));
+        assert!(gleich(
+            &serde_json::json!("129,90"),
+            Some(&serde_json::json!("129,90 €"))
+        ));
+        assert!(gleich(
+            &serde_json::json!("~Hausrat"),
+            Some(&serde_json::json!("Hausratversicherung"))
+        ));
+        assert!(!gleich(
+            &serde_json::json!("2026-11-12"),
+            Some(&serde_json::json!("2026-11-13"))
+        ));
         assert!(gleich(&serde_json::json!(null), None));
-        assert!(gleich(&serde_json::json!(90), Some(&serde_json::json!("90"))));
+        assert!(gleich(
+            &serde_json::json!(90),
+            Some(&serde_json::json!("90"))
+        ));
     }
 
     /// Antwortet auf jeden Fall mit seiner Beispielantwort – ohne Netz.
@@ -794,9 +853,13 @@ mod tests {
     fn lauf_zaehlt_je_prompt_und_schreibt_eine_tabelle() {
         let anbieter = Musterschueler(std::cell::Cell::new(0));
         let mut meldungen = Vec::new();
-        let b = laufen(&ziel("http://127.0.0.1:1/v1"), None, 2, &anbieter, &mut |z| {
-            meldungen.push(z.to_string())
-        })
+        let b = laufen(
+            &ziel("http://127.0.0.1:1/v1"),
+            None,
+            2,
+            &anbieter,
+            &mut |z| meldungen.push(z.to_string()),
+        )
         .unwrap();
         assert!(b.lokal);
         assert_eq!(b.zeilen.len(), prompts::alle().len());
@@ -804,16 +867,35 @@ mod tests {
         assert_eq!(b.einzeln.len(), faelle * 2);
         assert_eq!(meldungen.len(), faelle * 2);
         for z in &b.zeilen {
-            assert_eq!((z.lesbar, z.schema, z.zahlen), (z.auftraege, z.auftraege, z.auftraege), "{}", z.prompt);
+            assert_eq!(
+                (z.lesbar, z.schema, z.zahlen),
+                (z.auftraege, z.auftraege, z.auftraege),
+                "{}",
+                z.prompt
+            );
             assert_eq!(z.felder_getroffen, z.felder_erwartet, "{}", z.prompt);
         }
         let t = tabelle(&b);
         assert!(t.lines().next().unwrap().starts_with("Prompt"));
         assert!(t.contains("erklaeren v") && t.lines().last().unwrap().starts_with("Summe"));
         // Nur ein Prompt; ein unbekannter Name nennt die vorhandenen.
-        let b = laufen(&ziel("http://127.0.0.1:1/v1"), Some("erklaeren"), 1, &anbieter, &mut |_| {}).unwrap();
+        let b = laufen(
+            &ziel("http://127.0.0.1:1/v1"),
+            Some("erklaeren"),
+            1,
+            &anbieter,
+            &mut |_| {},
+        )
+        .unwrap();
         assert_eq!(b.zeilen.len(), 1);
-        let f = laufen(&ziel("http://127.0.0.1:1/v1"), Some("gibtsnicht"), 1, &anbieter, &mut |_| {}).unwrap_err();
+        let f = laufen(
+            &ziel("http://127.0.0.1:1/v1"),
+            Some("gibtsnicht"),
+            1,
+            &anbieter,
+            &mut |_| {},
+        )
+        .unwrap_err();
         assert!(f.contains("erklaeren") && f.contains("gibtsnicht"));
         // Der Bericht als JSON enthält weder Antworten noch einen Schlüssel.
         let json = serde_json::to_string(&b).unwrap();
@@ -823,10 +905,20 @@ mod tests {
     #[test]
     fn eingebauter_testserver_spricht_die_chat_schnittstelle() {
         let adresse = testserver().unwrap();
-        let b = laufen(&ziel(&adresse), Some("dokumentart"), 2, &HttpAnbieter, &mut |_| {}).unwrap();
+        let b = laufen(
+            &ziel(&adresse),
+            Some("dokumentart"),
+            2,
+            &HttpAnbieter,
+            &mut |_| {},
+        )
+        .unwrap();
         let z = &b.zeilen[0];
         assert!(z.auftraege >= 2);
-        assert_eq!((z.lesbar, z.schema, z.zahlen), (z.auftraege, z.auftraege, z.auftraege));
+        assert_eq!(
+            (z.lesbar, z.schema, z.zahlen),
+            (z.auftraege, z.auftraege, z.auftraege)
+        );
         assert!(b.einzeln.iter().all(|e| e.fehler.is_none()));
         // Eine Anfrage, die zu keinem Fall gehört, ist ein Fehler der Verbindung – kein Befund.
         let fremd = HttpAnbieter.fragen(&Anfrage {

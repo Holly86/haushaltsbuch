@@ -56,11 +56,11 @@ struct Regeln {
 
 fn regeln(h: &Haushalt) -> Ergebnis<Regeln> {
     Ok(Regeln {
-        mindestens: zahl_einstellung(h, EINSTELLUNG_MINDESTENS, 0, 100_000_00)?,
+        mindestens: zahl_einstellung(h, EINSTELLUNG_MINDESTENS, 0, 10_000_000)?,
         ausreisser_prozent: zahl_einstellung(h, EINSTELLUNG_AUSREISSER, 101, 1000)?,
         trend_monate: zahl_einstellung(h, EINSTELLUNG_TREND, 2, 11)? as i32,
         fristen_tage: zahl_einstellung(h, EINSTELLUNG_FRISTEN, 1, 365)?,
-        puffer: zahl_einstellung(h, EINSTELLUNG_PUFFER, 0, 1_000_000_00)?,
+        puffer: zahl_einstellung(h, EINSTELLUNG_PUFFER, 0, 100_000_000)?,
     })
 }
 
@@ -176,10 +176,7 @@ fn verlauf_abfrage(k: &Kategorie, zeitraum: &str) -> Abfrage {
 }
 
 fn verlauf_frage(k: &Kategorie) -> String {
-    format!(
-        "Wie haben sich die Ausgaben für {} entwickelt?",
-        k.name
-    )
+    format!("Wie haben sich die Ausgaben für {} entwickelt?", k.name)
 }
 
 // ── Ausreißer im Monat ──────────────────────────────────────────────────────
@@ -204,7 +201,8 @@ fn ausreisser_monat(b: &Bereiche, heute: Tag, r: &Regeln) -> Vec<Fund> {
         // davor verschiebt ihn nicht.
         let ueblich = median(&frueher);
         let mehr = ist - ueblich;
-        if ueblich <= 0 || mehr < r.mindestens.max(1) || ist * 100 < ueblich * r.ausreisser_prozent {
+        if ueblich <= 0 || mehr < r.mindestens.max(1) || ist * 100 < ueblich * r.ausreisser_prozent
+        {
             continue;
         }
         let spanne = format!(
@@ -228,7 +226,11 @@ fn ausreisser_monat(b: &Bereiche, heute: Tag, r: &Regeln) -> Vec<Fund> {
                 ),
                 worum: format!("{} im {}", k.name, letzter.titel()),
                 kennzahl: FundKennzahl {
-                    schluessel: format!("analyse:ausreisser.monat:{}:{}", kennung(k), letzter.text()),
+                    schluessel: format!(
+                        "analyse:ausreisser.monat:{}:{}",
+                        kennung(k),
+                        letzter.text()
+                    ),
                     titel: "Mehr als üblich".into(),
                     betrag: betrag(Cent::new(mehr)),
                     rechenweg: vec![
@@ -250,7 +252,10 @@ fn ausreisser_monat(b: &Bereiche, heute: Tag, r: &Regeln) -> Vec<Fund> {
                 sprung: Sprung::auswertung(verlauf_abfrage(k, "letzte_12_monate")),
                 gewicht: 55 + (mehr / 2500).min(20),
                 ton: "info".into(),
-                thema: Some(thema(verlauf_frage(k), verlauf_abfrage(k, "letzte_12_monate"))),
+                thema: Some(thema(
+                    verlauf_frage(k),
+                    verlauf_abfrage(k, "letzte_12_monate"),
+                )),
             },
         ));
     }
@@ -268,7 +273,10 @@ fn spitze(mut funde: Vec<(i64, Fund)>) -> Vec<Fund> {
 fn trends(b: &Bereiche, heute: Tag, r: &Regeln) -> Vec<Fund> {
     let letzter = Monat::von(heute).plus(-1);
     // n Monate in Folge höher (oder niedriger) als der Monat davor: n + 1 Monate, alle vollständig.
-    let monate: Vec<Monat> = (0..=r.trend_monate).rev().map(|n| letzter.plus(-n)).collect();
+    let monate: Vec<Monat> = (0..=r.trend_monate)
+        .rev()
+        .map(|n| letzter.plus(-n))
+        .collect();
     if !monate.iter().all(|m| b.voll(*m)) {
         return Vec::new();
     }
@@ -294,10 +302,13 @@ fn trends(b: &Bereiche, heute: Tag, r: &Regeln) -> Vec<Fund> {
             format!("{} im {}", k.name, letzter.titel()),
             neuester,
         )];
-        rechenweg.push(zeile(format!("{} im {}", k.name, monate[0].titel()), -erster));
+        rechenweg.push(zeile(
+            format!("{} im {}", k.name, monate[0].titel()),
+            -erster,
+        ));
         for (m, w) in monate.iter().zip(&werte).skip(1).take(werte.len() - 2) {
             rechenweg.push(Zeile {
-                text: format!("dazwischen: {}", m.titel()),
+                text: format!("Zum Vergleich: {}", m.titel()),
                 betrag: wert(*w, euro(*w)),
             });
         }
@@ -582,18 +593,24 @@ fn fristen(h: &Haushalt, heute: Tag, r: &Regeln) -> Ergebnis<Vec<Fund>> {
                 .titel
                 .replace(" bis heute", &format!(" bis {tag_text}"))
                 .replace(" spätestens heute", &format!(" spätestens am {tag_text}"));
-            let satz = if titel == t.titel {
-                format!("{titel} am {tag_text}")
-            } else {
-                titel.clone()
+            // Der Titel nennt die Sache; der Text die Zeit (und den Tag, wenn der Titel ihn nicht hat).
+            let zeit = {
+                let mut z = tage_text(tage);
+                if let Some(erstes) = z.get(..1) {
+                    z = format!("{}{}", erstes.to_uppercase(), &z[1..]);
+                }
+                if titel == t.titel && tage > 0 {
+                    format!("Am {tag_text} – {}", tage_text(tage))
+                } else {
+                    z
+                }
             };
             Fund {
                 schluessel: format!("frist:{}:{}", t.kennung, datum::iso(t.tag)),
                 art: Art::Frist.kennung().into(),
                 titel: titel.clone(),
                 text: format!(
-                    "{satz} – {}.{}",
-                    tage_text(tage),
+                    "{zeit}.{}",
                     if t.beschreibung.is_empty() {
                         String::new()
                     } else {
@@ -674,8 +691,8 @@ fn energie_prognose(h: &Haushalt, heute: Tag, r: &Regeln) -> Ergebnis<Vec<Fund>>
         let rest = (hr.verbrauch_gesamt - hr.verbrauch_bisher).max(0) as i128;
         let gesamt = hr.verbrauch_gesamt.max(1) as i128;
         let teiler = gesamt * 100;
-        let spanne =
-            ((hr.kosten.als_cent() as i128 * rest * prozent as i128 * 2 + teiler) / (2 * teiler)) as i64;
+        let spanne = ((hr.kosten.als_cent() as i128 * rest * prozent as i128 * 2 + teiler)
+            / (2 * teiler)) as i64;
         let (von, bis) = ((nachzahlung - spanne).max(0), nachzahlung + spanne);
         let name = if z.name.trim().is_empty() {
             energie::art_klartext(&z.art).to_string()
@@ -952,6 +969,10 @@ pub fn alle(h: &Haushalt, heute: Tag) -> Ergebnis<Vec<Fund>> {
     funde.extend(trends(&b, heute, &r));
     funde.extend(preise(h, heute, &r)?);
     funde.extend(bereich_jahr(h, &b, heute, &r)?);
-    funde.sort_by(|a, b| b.gewicht.cmp(&a.gewicht).then(a.schluessel.cmp(&b.schluessel)));
+    funde.sort_by(|a, b| {
+        b.gewicht
+            .cmp(&a.gewicht)
+            .then(a.schluessel.cmp(&b.schluessel))
+    });
     Ok(funde)
 }

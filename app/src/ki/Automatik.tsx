@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { aufrufen } from '../api';
 import type { KiTeil } from '../seiten/Ki';
 import { springen } from '../springen';
+import { EinstellungAmOrt } from '../einstellungen/EinstellungAmOrt';
 import { Abschnitt } from '../teile/Abschnitt';
 import { Hilfe } from '../teile/Hilfe';
 import type { KiAktion } from '../vertrag/ki';
@@ -169,6 +170,67 @@ export function Automatik({ ziel, ...teil }: Eigenschaften) {
 
       {/* Schritt 8 · E: Die KI arbeitet nach dem Einlesen selbstständig. */}
       <NachEinlesen {...teil} offen={ziel === 'nach-einlesen'} />
+
+      {/* Schritt 10 · I: Analyse im Hintergrund – Kachel „Aufgefallen“ auf dem Start. */}
+      <Abschnitt
+        titel="Aufgefallen"
+        merken="ki.analyse"
+        status={<span className={`pille pille--${ansicht.analyse.aktiv ? 'info' : 'neutral'}`}>{ansicht.analyse.aktiv ? 'an' : 'aus'}</span>}
+        kurz={ansicht.analyse.kurz}
+        merkmale={{ 'aria-label': 'Aufgefallen', 'data-ki-analyse': '' }}
+      >
+        <div className="karte__inhalt">
+          <p className="klein">
+            Das Programm sieht die Zahlen einmal am Tag und nach jedem Einlesen selbst durch und zeigt Auffälliges auf dem Start.{' '}
+            <Hilfe titel="Was die Analyse im Hintergrund tut">
+              Gesucht wird nach festen Regeln: ungewöhnlich große Buchungen, Bereiche, die im letzten Monat deutlich über dem
+              Üblichen lagen, Trends über mehrere Monate, Preiserhöhungen, nahende Fristen und Prognosen (Nachzahlung bei der
+              Energie, Bereich bis Jahresende, tiefster Kontostand). Gerechnet wird immer vom Programm – jede Zahl hat einen
+              Rechenweg. Eine angebundene KI ordnet die Funde nur, formuliert sie und schlägt Folgefragen vor; nennt sie eine
+              Zahl, die nicht zum Fund gehört, gilt der feste Text. „Nicht interessant“ auf dem Start lässt Funde derselben
+              Art künftig weiter unten stehen. Ab wann etwas auffällt, lässt sich unten einstellen.
+            </Hilfe>
+          </p>
+        </div>
+        <div className="ki-abschnitt">
+          <fieldset className="ki-optionen" disabled={gesperrt}>
+            <legend>Analyse im Hintergrund</legend>
+            <label className="ki-option">
+              <input
+                type="checkbox"
+                checked={ansicht.analyse.aktiv}
+                onChange={(e) => setzen('ki.analyse', e.target.checked ? 'an' : 'aus')}
+                data-ki-analyse-aktiv
+              />
+              <span>
+                <strong>Auffälliges suchen</strong> – einmal am Tag und nach dem Einlesen, ohne dass das Programm dabei stockt.
+              </span>
+            </label>
+            <label className="ki-option">
+              <input
+                type="checkbox"
+                checked={ansicht.analyse.bei_kosten}
+                disabled={!ansicht.analyse.aktiv}
+                onChange={(e) => setzen('ki.analyse_bei_kosten', e.target.checked ? 'ja' : 'nein')}
+                data-ki-analyse-kosten
+              />
+              <span>
+                <strong>Auch mit einem Anbieter, der Geld kostet, formulieren lassen</strong> –{' '}
+                {ansicht.analyse.kostenlos
+                  ? 'das eingerichtete Modell kostet nichts und formuliert von selbst.'
+                  : 'sonst stehen feste Texte da. Die Kosten stehen im Protokoll und zählen zum Monatsbudget.'}
+              </span>
+            </label>
+          </fieldset>
+        </div>
+        <div className="ki-abschnitt" data-ki-analyse-schwellen>
+          <EinstellungAmOrt ort="ki" schluessel="ki.analyse_mindestens_cent" name="Unterschiede erst ab" />
+          <EinstellungAmOrt ort="ki" schluessel="ki.analyse_ausreisser_prozent" name="Ausreißer im Monat ab" />
+          <EinstellungAmOrt ort="ki" schluessel="ki.analyse_trend_monate" name="Trend ab" />
+          <EinstellungAmOrt ort="ki" schluessel="ki.analyse_fristen_tage" name="Fristen im Voraus" />
+          <EinstellungAmOrt ort="ki" schluessel="ki.analyse_puffer_cent" name="Puffer auf dem Girokonto" />
+        </div>
+      </Abschnitt>
 
       <Abschnitt
         titel="Bevor etwas an die KI geht"

@@ -35,8 +35,7 @@ pub const THEMEN_HOECHSTENS: usize = 4;
 pub const THEMEN_MINDESTENS: usize = 2;
 
 pub const HINWEIS_KI: &str = "Von der KI geordnet und formuliert; jede Zahl gegengeprüft.";
-pub const HINWEIS_UNSICHER: &str =
-    "Feste Texte – die KI war sich bei diesen Funden nicht sicher.";
+pub const HINWEIS_UNSICHER: &str = "Feste Texte – die KI war sich bei diesen Funden nicht sicher.";
 pub const HINWEIS_UNBRAUCHBAR: &str = "Feste Texte – die Antwort der KI war nicht verwertbar.";
 
 /// Feste Folgefragen ohne KI: die der Funde (wichtigster zuerst), aufgefüllt mit zwei allgemeinen.
@@ -112,11 +111,17 @@ pub fn vorrat(h: &Haushalt) -> Ergebnis<String> {
             .map(|k| format!("{} ({})", k.kennung(), k.text()))
             .collect::<Vec<_>>()
             .join(", "),
-        [Gruppe::Monat, Gruppe::Kategorie, Gruppe::Unterkategorie, Gruppe::Gegenpartei, Gruppe::Woche]
-            .iter()
-            .map(|g| format!("{} ({})", g.kennung(), g.text()))
-            .collect::<Vec<_>>()
-            .join(", "),
+        [
+            Gruppe::Monat,
+            Gruppe::Kategorie,
+            Gruppe::Unterkategorie,
+            Gruppe::Gegenpartei,
+            Gruppe::Woche
+        ]
+        .iter()
+        .map(|g| format!("{} ({})", g.kennung(), g.text()))
+        .collect::<Vec<_>>()
+        .join(", "),
         abfrage::ZEITRAEUME
             .iter()
             .map(|(k, _)| *k)
@@ -359,7 +364,9 @@ pub fn themen_pruefen(
             || frage.chars().count() > FRAGE_HOECHSTENS
             || !erklaeren::zahlen(&frage).is_empty()
         {
-            verworfen.push("Ein Thema verworfen: Die Frage fehlt, ist zu lang oder nennt Zahlen.".into());
+            verworfen.push(
+                "Ein Thema verworfen: Die Frage fehlt, ist zu lang oder nennt Zahlen.".into(),
+            );
             continue;
         }
         match auswerten::abfrage_aus_json(h, heute, e, zurueck)? {
@@ -378,7 +385,12 @@ pub fn themen_pruefen(
     Ok((themen, verworfen))
 }
 
-fn lauf_setzen(h: &Haushalt, quelle: &str, hinweis: &str, themen: Option<&[Thema]>) -> Ergebnis<()> {
+fn lauf_setzen(
+    h: &Haushalt,
+    quelle: &str,
+    hinweis: &str,
+    themen: Option<&[Thema]>,
+) -> Ergebnis<()> {
     h.conn.execute(
         "UPDATE analyse_lauf SET quelle = ?1, hinweis = ?2 WHERE id = 1",
         params![quelle, hinweis],

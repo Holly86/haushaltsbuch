@@ -24,3 +24,6 @@ app/playwright-report/
 .idea/
 *.log
 app/*.tsbuildinfo
+
+# Ergebnis von `hhb ki-pruefen` (Schritt 10 · I)
+ki-pruefung*.json

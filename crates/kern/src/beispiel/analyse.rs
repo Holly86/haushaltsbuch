@@ -104,7 +104,10 @@ pub fn szenario(h: &Haushalt) -> Ergebnis<Tag> {
     }
     crate::kategorien::nach_dem_buchen(h, &neue)?;
     // Höherer Verbrauch: Bei diesem Tempo reichen die Abschläge nicht ganz.
-    if let Some(strom) = energie::zaehler_liste(h)?.into_iter().find(|z| z.art == "strom") {
+    if let Some(strom) = energie::zaehler_liste(h)?
+        .into_iter()
+        .find(|z| z.art == "strom")
+    {
         energie::ablesung_erfassen(h, strom.id, "30.11.2026", SZENARIO_STAND)?;
     }
     schritt.commit()?;

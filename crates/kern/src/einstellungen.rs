@@ -916,7 +916,7 @@ pub const DEFINITIONEN: &[Definition] = &[
         hinweis: "Ein Bereich fällt auf, wenn der letzte Monat mindestens so viel Prozent des Üblichen erreicht (mittlerer Wert der bis zu sechs Monate davor). 150 heißt: die Hälfte mehr als üblich.",
         standard: "150",
         geheim: false,
-        art: Art::Prozent,
+        art: Art::Zahl("% des Üblichen"),
     },
     Definition {
         schluessel: "ki.analyse_trend_monate",

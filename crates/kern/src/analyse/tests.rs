@@ -30,10 +30,19 @@ fn szenario() -> (tempfile::TempDir, Haushalt) {
     (ordner, h)
 }
 
-fn buchen(h: &Haushalt, konto: &str, tag: Tag, cent: i64, gegenpartei: &str, kategorie: &str) -> i64 {
+fn buchen(
+    h: &Haushalt,
+    konto: &str,
+    tag: Tag,
+    cent: i64,
+    gegenpartei: &str,
+    kategorie: &str,
+) -> i64 {
     let konto_id: i64 = h
         .conn
-        .query_row("SELECT id FROM konto WHERE name = ?1", [konto], |r| r.get(0))
+        .query_row("SELECT id FROM konto WHERE name = ?1", [konto], |r| {
+            r.get(0)
+        })
         .unwrap();
     let id = buchungen::umsatz_erfassen(
         h,
@@ -61,7 +70,12 @@ fn fund<'a>(funde: &'a [Fund], anfang: &str) -> &'a Fund {
     funde
         .iter()
         .find(|f| f.schluessel.starts_with(anfang))
-        .unwrap_or_else(|| panic!("kein Fund {anfang}: {:?}", funde.iter().map(|f| &f.schluessel).collect::<Vec<_>>()))
+        .unwrap_or_else(|| {
+            panic!(
+                "kein Fund {anfang}: {:?}",
+                funde.iter().map(|f| &f.schluessel).collect::<Vec<_>>()
+            )
+        })
 }
 
 fn zahl<'a>(f: &'a Fund, name: &str) -> &'a str {
@@ -88,15 +102,33 @@ fn durchschnitt_und_median_runden_kaufmaennisch() {
 #[test]
 fn tiefster_stand_schaut_bis_zum_monatsende_oder_zum_naechsten() {
     // Noch genau sieben Tage bis zum Monatsende: der laufende Monat reicht.
-    assert_eq!(suchen::stand_bis(date!(2026 - 11 - 23)), date!(2026 - 11 - 30));
+    assert_eq!(
+        suchen::stand_bis(date!(2026 - 11 - 23)),
+        date!(2026 - 11 - 30)
+    );
     // Weniger als sieben Tage: das Ende des Folgemonats.
-    assert_eq!(suchen::stand_bis(date!(2026 - 11 - 24)), date!(2026 - 12 - 31));
+    assert_eq!(
+        suchen::stand_bis(date!(2026 - 11 - 24)),
+        date!(2026 - 12 - 31)
+    );
     // Am Monatsletzten und über den Jahreswechsel.
-    assert_eq!(suchen::stand_bis(date!(2026 - 11 - 30)), date!(2026 - 12 - 31));
-    assert_eq!(suchen::stand_bis(date!(2026 - 12 - 31)), date!(2027 - 01 - 31));
-    assert_eq!(suchen::stand_bis(date!(2026 - 12 - 01)), date!(2026 - 12 - 31));
+    assert_eq!(
+        suchen::stand_bis(date!(2026 - 11 - 30)),
+        date!(2026 - 12 - 31)
+    );
+    assert_eq!(
+        suchen::stand_bis(date!(2026 - 12 - 31)),
+        date!(2027 - 01 - 31)
+    );
+    assert_eq!(
+        suchen::stand_bis(date!(2026 - 12 - 01)),
+        date!(2026 - 12 - 31)
+    );
     // Februar im Schaltjahr.
-    assert_eq!(suchen::stand_bis(date!(2028 - 02 - 10)), date!(2028 - 02 - 29));
+    assert_eq!(
+        suchen::stand_bis(date!(2028 - 02 - 10)),
+        date!(2028 - 02 - 29)
+    );
 }
 
 // ── Suchen ──────────────────────────────────────────────────────────────────
@@ -110,7 +142,10 @@ fn beispielhaushalt_meldet_nichts_was_schon_in_zu_erledigen_steht() {
     let f = &funde[0];
     assert_eq!(f.schluessel, "frist:besitz-widerruf-k4:2026-12-08");
     assert_eq!(f.titel, "Rückgabe möglich bis 08.12.2026: Kopfhörer Funk");
-    assert!(f.text.contains("noch 8 Tage"), "{}", f.text);
+    assert_eq!(
+        f.text,
+        "Noch 8 Tage. Rückgabe (online, 14 Tage). Gekauft am 08.11.2026 bei Onlineshop."
+    );
     assert_eq!(f.kennzahl.betrag.text, "8 Tage");
     assert_eq!(f.kennzahl.schluessel, format!("analyse:{}", f.schluessel));
     assert_eq!(zahl(f, "Frist"), "08.12.2026");
@@ -119,13 +154,25 @@ fn beispielhaushalt_meldet_nichts_was_schon_in_zu_erledigen_steht() {
     assert_eq!(f.sprung.seite, "besitz");
     // Nicht doppelt: Diese Punkte stehen schon in „Zu erledigen“ …
     let offen = crate::aufgaben::offene(&h).unwrap();
-    for art in ["vertraege.frist", "besitz.frist", "waechter.preis", "plan.engpass"] {
-        assert!(offen.iter().any(|a| a.art == art), "{art} fehlt im Beispiel");
+    for art in [
+        "vertraege.frist",
+        "besitz.frist",
+        "waechter.preis",
+        "plan.engpass",
+    ] {
+        assert!(
+            offen.iter().any(|a| a.art == art),
+            "{art} fehlt im Beispiel"
+        );
     }
     // … und der Strom läuft auf eine Erstattung hinaus (kein Fund).
     assert!(!funde.iter().any(|f| f.art.starts_with("prognose")));
     // Das Beispiel beginnt erst im Oktober: kein Monat zum Vergleichen, also weder Ausreißer noch Trend.
-    assert!(!funde.iter().any(|f| f.art == "trend" || f.art.starts_with("ausreisser")));
+    assert!(
+        !funde
+            .iter()
+            .any(|f| f.art == "trend" || f.art.starts_with("ausreisser"))
+    );
 }
 
 #[test]
@@ -139,7 +186,10 @@ fn szenario_findet_trend_ausreisser_und_nachzahlung() {
     assert_eq!(t.schluessel, "trend:mobilitaet:auf:2026-10");
     assert_eq!(t.titel, "Mobilität: 3 Monate in Folge gestiegen");
     let monat = |m: u8| -> i64 {
-        let m = Monat { jahr: 2026, monat: m };
+        let m = Monat {
+            jahr: 2026,
+            monat: m,
+        };
         -summen::je_kategorie(&h, &Filter::zeitraum(m.erster(), m.letzter()))
             .unwrap()
             .into_iter()
@@ -170,27 +220,44 @@ fn szenario_findet_trend_ausreisser_und_nachzahlung() {
     let ueblich = -m.kennzahl.rechenweg[1].betrag.cent;
     assert_eq!(m.kennzahl.betrag.cent, ist - ueblich);
     assert!(ist * 100 >= ueblich * 150 && ist - ueblich >= 5000);
-    assert!(m.kennzahl.rechenweg[1].text.contains("6 Monaten"), "{}", m.kennzahl.rechenweg[1].text);
+    assert!(
+        m.kennzahl.rechenweg[1].text.contains("6 Monaten"),
+        "{}",
+        m.kennzahl.rechenweg[1].text
+    );
     assert_eq!(zahl(m, "Oktober 2026"), Cent::new(ist).anzeigen());
 
     // Ungewöhnliche Buchung: der Staubsauger im November.
     let b = fund(&funde, "ausreisser.buchung:");
-    assert!(b.text.contains("399,00 €") && b.text.contains("Elektronikmarkt Beispiel"), "{}", b.text);
+    assert!(
+        b.text.contains("399,00 €") && b.text.contains("Elektronikmarkt Beispiel"),
+        "{}",
+        b.text
+    );
     assert_eq!(zahl(b, "am"), "14.11.2026");
     assert_eq!(
         b.kennzahl.betrag.cent,
         b.kennzahl.rechenweg[0].betrag.cent + b.kennzahl.rechenweg[1].betrag.cent
     );
-    assert_eq!((b.sprung.seite.as_str(), b.sprung.reiter.as_deref()), ("geld", Some("buchungen")));
+    assert_eq!(
+        (b.sprung.seite.as_str(), b.sprung.reiter.as_deref()),
+        ("geld", Some("buchungen"))
+    );
     assert!(b.sprung.id.is_some());
 
     // Prognose Energie: Nachzahlung mit Spanne; nicht „deutlich“, also kein Punkt in „Zu erledigen“.
     let e = fund(&funde, "prognose.energie:");
     assert!(e.schluessel.ends_with(":2026-12-31"));
     let nach = e.kennzahl.betrag.cent;
-    assert_eq!(nach, e.kennzahl.rechenweg[0].betrag.cent + e.kennzahl.rechenweg[1].betrag.cent);
+    assert_eq!(
+        nach,
+        e.kennzahl.rechenweg[0].betrag.cent + e.kennzahl.rechenweg[1].betrag.cent
+    );
     let spanne = e.kennzahl.rechenweg[2].betrag.cent;
-    assert!(spanne > 0 && spanne < nach, "Spanne {spanne}, Nachzahlung {nach}");
+    assert!(
+        spanne > 0 && spanne < nach,
+        "Spanne {spanne}, Nachzahlung {nach}"
+    );
     assert_eq!(zahl(e, "mindestens"), Cent::new(nach - spanne).anzeigen());
     assert_eq!(zahl(e, "höchstens"), Cent::new(nach + spanne).anzeigen());
     assert!(nach >= 5000, "{nach}");
@@ -205,7 +272,13 @@ fn szenario_findet_trend_ausreisser_und_nachzahlung() {
     // Wichtigstes zuerst; jeder Schlüssel einmal; jede Kennzahl heißt wie ihr Fund.
     assert!(funde.windows(2).all(|w| w[0].gewicht >= w[1].gewicht));
     for f in &funde {
-        assert_eq!(funde.iter().filter(|x| x.schluessel == f.schluessel).count(), 1);
+        assert_eq!(
+            funde
+                .iter()
+                .filter(|x| x.schluessel == f.schluessel)
+                .count(),
+            1
+        );
         assert_eq!(f.kennzahl.schluessel, format!("analyse:{}", f.schluessel));
         assert!(Art::lesen(&f.art).is_some());
         assert!((0..=100).contains(&f.gewicht));
@@ -219,13 +292,21 @@ fn monatswechsel_der_letzte_abgeschlossene_monat_zaehlt() {
     let (_o, h) = szenario();
     // Am 30.11. ist der Oktober der letzte abgeschlossene Monat …
     let funde = suchen::alle(&h, date!(2026 - 11 - 30)).unwrap();
-    assert!(funde.iter().any(|f| f.schluessel == "ausreisser.monat:haushalt:2026-10"));
+    assert!(
+        funde
+            .iter()
+            .any(|f| f.schluessel == "ausreisser.monat:haushalt:2026-10")
+    );
     assert!(!funde.iter().any(|f| f.schluessel.ends_with(":2026-11")));
     // … am 01.12. der November (mit dem Staubsauger).
     let funde = suchen::alle(&h, date!(2026 - 12 - 01)).unwrap();
     let november = fund(&funde, "ausreisser.monat:haushalt:");
     assert_eq!(november.schluessel, "ausreisser.monat:haushalt:2026-11");
-    assert!(!funde.iter().any(|f| f.schluessel == "ausreisser.monat:haushalt:2026-10"));
+    assert!(
+        !funde
+            .iter()
+            .any(|f| f.schluessel == "ausreisser.monat:haushalt:2026-10")
+    );
 }
 
 #[test]
@@ -234,7 +315,11 @@ fn ohne_die_zusaetzlichen_buchungen_gibt_es_keinen_trend() {
     let (_o, h) = haushalt();
     beispiel::vorjahr::ergaenzen(&h).unwrap();
     let funde = suchen::alle(&h, HEUTE).unwrap();
-    assert!(!funde.iter().any(|f| f.schluessel.starts_with("trend:mobilitaet")));
+    assert!(
+        !funde
+            .iter()
+            .any(|f| f.schluessel.starts_with("trend:mobilitaet"))
+    );
     assert!(!funde.iter().any(|f| f.art == "ausreisser.buchung"));
     // Mit einer längeren Folge als Regel fällt auch im Szenario der Trend weg, wenn sie nicht hält.
     let (_o, h) = szenario();
@@ -248,29 +333,95 @@ fn wiederkehrende_und_kleine_buchungen_sind_keine_ausreisser() {
     let (_o, h) = haushalt();
     beispiel::vorjahr::ergaenzen(&h).unwrap();
     // Groß, aber dieselbe Gegenpartei bekam denselben Betrag schon einmal: keine Einzelausgabe.
-    buchen(&h, "Gemeinschaftskonto", date!(2026 - 11 - 10), -45_000, "Musikschule Beispiel", "Freizeit");
-    buchen(&h, "Gemeinschaftskonto", date!(2026 - 05 - 10), -45_000, "Musikschule Beispiel", "Freizeit");
+    buchen(
+        &h,
+        "Gemeinschaftskonto",
+        date!(2026 - 11 - 10),
+        -45_000,
+        "Musikschule Beispiel",
+        "Freizeit",
+    );
+    buchen(
+        &h,
+        "Gemeinschaftskonto",
+        date!(2026 - 05 - 10),
+        -45_000,
+        "Musikschule Beispiel",
+        "Freizeit",
+    );
     // Etwas größer als üblich, aber weit unter dem Dreifachen.
-    buchen(&h, "Gemeinschaftskonto", date!(2026 - 11 - 12), -9_000, "Baumarkt Beispiel", "Haushalt");
+    buchen(
+        &h,
+        "Gemeinschaftskonto",
+        date!(2026 - 11 - 12),
+        -9_000,
+        "Baumarkt Beispiel",
+        "Haushalt",
+    );
     // Eine Umbuchung zählt nie.
-    buchen(&h, "Gemeinschaftskonto", date!(2026 - 11 - 13), -200_000, "Tagesgeld", "Umbuchung");
+    buchen(
+        &h,
+        "Gemeinschaftskonto",
+        date!(2026 - 11 - 13),
+        -200_000,
+        "Tagesgeld",
+        "Umbuchung",
+    );
     let funde = suchen::alle(&h, HEUTE).unwrap();
-    assert!(!funde.iter().any(|f| f.art == "ausreisser.buchung"), "{:?}", arten(&funde));
+    assert!(
+        !funde.iter().any(|f| f.art == "ausreisser.buchung"),
+        "{:?}",
+        arten(&funde)
+    );
     // Einmalig und groß: ein Fund – und von zwei großen an dieselbe Gegenpartei nur der größere.
-    let klein = buchen(&h, "Gemeinschaftskonto", date!(2026 - 11 - 20), -60_000, "Möbelhaus Beispiel", "Haushalt");
-    let gross = buchen(&h, "Gemeinschaftskonto", date!(2026 - 11 - 21), -70_000, "Möbelhaus Beispiel", "Haushalt");
+    let klein = buchen(
+        &h,
+        "Gemeinschaftskonto",
+        date!(2026 - 11 - 20),
+        -60_000,
+        "Möbelhaus Beispiel",
+        "Haushalt",
+    );
+    let gross = buchen(
+        &h,
+        "Gemeinschaftskonto",
+        date!(2026 - 11 - 21),
+        -70_000,
+        "Möbelhaus Beispiel",
+        "Haushalt",
+    );
     let funde = suchen::alle(&h, HEUTE).unwrap();
-    let b: Vec<&Fund> = funde.iter().filter(|f| f.art == "ausreisser.buchung").collect();
+    let b: Vec<&Fund> = funde
+        .iter()
+        .filter(|f| f.art == "ausreisser.buchung")
+        .collect();
     assert_eq!(b.len(), 1);
     assert_eq!(b[0].schluessel, format!("ausreisser.buchung:u{gross}"));
     assert_ne!(b[0].schluessel, format!("ausreisser.buchung:u{klein}"));
     // Stichtag: Der 30. Tag vor heute zählt noch (01.11.), der Tag davor nicht mehr.
     let (_o, h) = haushalt();
     beispiel::vorjahr::ergaenzen(&h).unwrap();
-    let innen = buchen(&h, "Gemeinschaftskonto", date!(2026 - 11 - 01), -80_000, "Zahnarzt Beispiel", "Haushalt");
-    buchen(&h, "Gemeinschaftskonto", date!(2026 - 10 - 31), -81_000, "Tischlerei Beispiel", "Haushalt");
+    let innen = buchen(
+        &h,
+        "Gemeinschaftskonto",
+        date!(2026 - 11 - 01),
+        -80_000,
+        "Zahnarzt Beispiel",
+        "Haushalt",
+    );
+    buchen(
+        &h,
+        "Gemeinschaftskonto",
+        date!(2026 - 10 - 31),
+        -81_000,
+        "Tischlerei Beispiel",
+        "Haushalt",
+    );
     let funde = suchen::alle(&h, HEUTE).unwrap();
-    let b: Vec<&Fund> = funde.iter().filter(|f| f.art == "ausreisser.buchung").collect();
+    let b: Vec<&Fund> = funde
+        .iter()
+        .filter(|f| f.art == "ausreisser.buchung")
+        .collect();
     assert_eq!(b.len(), 1);
     assert_eq!(b[0].schluessel, format!("ausreisser.buchung:u{innen}"));
 }
@@ -279,7 +430,12 @@ fn wiederkehrende_und_kleine_buchungen_sind_keine_ausreisser() {
 fn bereich_bis_jahresende_nur_mit_vollstaendigem_vorjahr() {
     // Szenario: Die Daten beginnen am 30.09.2025 – das Vorjahr wäre unvollständig.
     let (_o, h) = szenario();
-    assert!(!suchen::alle(&h, HEUTE).unwrap().iter().any(|f| f.art == "prognose.bereich"));
+    assert!(
+        !suchen::alle(&h, HEUTE)
+            .unwrap()
+            .iter()
+            .any(|f| f.art == "prognose.bereich")
+    );
     // Szenario „Dezember“ (Daten ab 31.12.2024): Vergleich mit 2025.
     let (_o, h) = haushalt();
     let heute = beispiel::berichte::dezember(&h).unwrap();
@@ -287,9 +443,15 @@ fn bereich_bis_jahresende_nur_mit_vollstaendigem_vorjahr() {
     let f = fund(&funde, "prognose.bereich:");
     assert!(f.schluessel.ends_with(":2026"));
     // Rechenweg: bisher + Rest = voraussichtlich; die Spanne liegt darum.
-    let (bisher, rest) = (f.kennzahl.rechenweg[0].betrag.cent, f.kennzahl.rechenweg[1].betrag.cent);
+    let (bisher, rest) = (
+        f.kennzahl.rechenweg[0].betrag.cent,
+        f.kennzahl.rechenweg[1].betrag.cent,
+    );
     assert_eq!(f.kennzahl.betrag.cent, bisher + rest);
-    assert!(f.kennzahl.rechenweg[1].text.starts_with("Noch 1 Monate") || f.kennzahl.rechenweg[1].text.starts_with("Noch 1 Monat"));
+    assert!(
+        f.kennzahl.rechenweg[1].text.starts_with("Noch 1 Monate")
+            || f.kennzahl.rechenweg[1].text.starts_with("Noch 1 Monat")
+    );
     let vorjahr = f.kennzahl.rechenweg[3].betrag.cent;
     assert!(f.kennzahl.betrag.cent * 100 >= vorjahr * suchen::BEREICH_PROZENT);
     assert!(f.sprung.abfrage.as_ref().unwrap().vorjahr);
@@ -340,9 +502,20 @@ fn faellig_einmal_am_tag_und_nach_dem_einlesen() {
     // Am nächsten Tag wieder – auch über den Monatswechsel.
     assert!(faellig(&h, date!(2026 - 12 - 01)).unwrap());
     let morgen = ansicht(&h, date!(2026 - 12 - 01)).unwrap();
-    assert!(morgen.zeile.starts_with("Zuletzt analysiert am 30.11.2026"), "{}", morgen.zeile);
+    assert!(
+        morgen.zeile.starts_with("Zuletzt analysiert am 30.11.2026"),
+        "{}",
+        morgen.zeile
+    );
     // Nach dem Einlesen (neue Buchung) am selben Tag.
-    buchen(&h, "Gemeinschaftskonto", HEUTE, -1_000, "Bäckerei Beispiel", "Lebensmittel");
+    buchen(
+        &h,
+        "Gemeinschaftskonto",
+        HEUTE,
+        -1_000,
+        "Bäckerei Beispiel",
+        "Lebensmittel",
+    );
     assert!(faellig(&h, HEUTE).unwrap());
     lauf(&Direkt(&h), &Still, HEUTE, false).unwrap();
     assert!(!faellig(&h, HEUTE).unwrap());
@@ -364,7 +537,10 @@ fn status_spaeter_nicht_interessant_und_rueckgaengig() {
         probe("trend:c", Art::Trend, 30),
     ];
     speichern(&h, HEUTE, &funde).unwrap();
-    assert_eq!(schluessel(&h, HEUTE), vec!["frist:a", "trend:a", "trend:b", "trend:c"]);
+    assert_eq!(
+        schluessel(&h, HEUTE),
+        vec!["frist:a", "trend:a", "trend:b", "trend:c"]
+    );
 
     // Später: bis heute + 7 Tage ausgeblendet; am Stichtag steht der Fund wieder da.
     let satz = rueckmelden(&h, HEUTE, "frist:a", "spaeter").unwrap();
@@ -379,7 +555,14 @@ fn status_spaeter_nicht_interessant_und_rueckgaengig() {
     // Gesehen bleibt sichtbar, mit Status.
     rueckmelden(&h, HEUTE, "trend:a", "gesehen").unwrap();
     let a = ansicht(&h, HEUTE).unwrap();
-    assert_eq!(a.funde.iter().find(|f| f.schluessel == "trend:a").unwrap().status, "gesehen");
+    assert_eq!(
+        a.funde
+            .iter()
+            .find(|f| f.schluessel == "trend:a")
+            .unwrap()
+            .status,
+        "gesehen"
+    );
     assert_eq!(a.funde[0].status, "neu");
 
     // Nicht interessant: weg – und beim nächsten Lauf sinkt das Gewicht der Art um 15.
@@ -398,7 +581,15 @@ fn status_spaeter_nicht_interessant_und_rueckgaengig() {
     for s in ["trend:a", "trend:c"] {
         rueckmelden(&h, HEUTE, s, "nicht_interessant").unwrap();
     }
-    speichern(&h, HEUTE, &[probe("trend:d", Art::Trend, 80), probe("trend:e", Art::Trend, 80)]).unwrap();
+    speichern(
+        &h,
+        HEUTE,
+        &[
+            probe("trend:d", Art::Trend, 80),
+            probe("trend:e", Art::Trend, 80),
+        ],
+    )
+    .unwrap();
     rueckmelden(&h, HEUTE, "trend:d", "nicht_interessant").unwrap();
     assert_eq!(abzug(&h, HEUTE, "trend").unwrap(), 45);
     assert_eq!(abzug(&h, HEUTE + Duration::days(180), "trend").unwrap(), 45);
@@ -417,14 +608,37 @@ fn status_spaeter_nicht_interessant_und_rueckgaengig() {
 #[test]
 fn was_nicht_mehr_auffaellt_verschwindet_und_behaelt_seinen_status() {
     let (_o, h) = haushalt();
-    speichern(&h, HEUTE, &[probe("trend:a", Art::Trend, 50), probe("frist:a", Art::Frist, 60)]).unwrap();
+    speichern(
+        &h,
+        HEUTE,
+        &[
+            probe("trend:a", Art::Trend, 50),
+            probe("frist:a", Art::Frist, 60),
+        ],
+    )
+    .unwrap();
     rueckmelden(&h, HEUTE, "trend:a", "gesehen").unwrap();
     speichern(&h, HEUTE, &[probe("frist:a", Art::Frist, 60)]).unwrap();
     assert_eq!(schluessel(&h, HEUTE), vec!["frist:a"]);
     // Taucht er wieder auf, ist er noch „gesehen“.
-    speichern(&h, HEUTE, &[probe("trend:a", Art::Trend, 50), probe("frist:a", Art::Frist, 60)]).unwrap();
+    speichern(
+        &h,
+        HEUTE,
+        &[
+            probe("trend:a", Art::Trend, 50),
+            probe("frist:a", Art::Frist, 60),
+        ],
+    )
+    .unwrap();
     let a = ansicht(&h, HEUTE).unwrap();
-    assert_eq!(a.funde.iter().find(|f| f.schluessel == "trend:a").unwrap().status, "gesehen");
+    assert_eq!(
+        a.funde
+            .iter()
+            .find(|f| f.schluessel == "trend:a")
+            .unwrap()
+            .status,
+        "gesehen"
+    );
 }
 
 // ── Die KI ordnet und formuliert ────────────────────────────────────────────
@@ -456,7 +670,9 @@ impl Attrappe {
 
 impl Anbieter for Attrappe {
     fn fragen(&self, a: &Anfrage) -> Result<Rohantwort, String> {
-        self.gefragt.borrow_mut().push((a.system.clone(), a.text.clone()));
+        self.gefragt
+            .borrow_mut()
+            .push((a.system.clone(), a.text.clone()));
         let inhalt = self
             .antworten
             .borrow_mut()
@@ -500,7 +716,10 @@ fn zeilen() -> Vec<String> {
 }
 
 fn gelesen(roh: &str) -> Geprueft {
-    ordnen::pruefen(&antwort::json_finden(roh).expect("JSON in der Antwort"), &zeilen())
+    ordnen::pruefen(
+        &antwort::json_finden(roh).expect("JSON in der Antwort"),
+        &zeilen(),
+    )
 }
 
 const GUT: &str = r#"{"reihenfolge": ["f3", "f2", "f1"],
@@ -519,7 +738,10 @@ fn pruefen_gueltige_antwort() {
     assert_eq!(g.texte[0].titel, "Freizeit teurer als üblich");
     // Hauptfund der Zusammenfassung ist, wer in der Reihenfolge zuerst kommt (f3).
     assert_eq!(g.gruppen.len(), 1);
-    assert_eq!((g.gruppen[0].haupt, g.gruppen[0].weitere.clone()), (2, vec![1]));
+    assert_eq!(
+        (g.gruppen[0].haupt, g.gruppen[0].weitere.clone()),
+        (2, vec![1])
+    );
     assert!(g.verworfen.is_empty(), "{:?}", g.verworfen);
     assert_eq!(g.themen_roh.len(), 1);
 }
@@ -528,14 +750,18 @@ fn pruefen_gueltige_antwort() {
 fn pruefen_unordentliche_antwort_mit_denktext_und_zaun() {
     let roh = format!(
         "<think>\nDie Frist f3 ist am dringendsten {{weil nur 7 Tage}}. Ich rechne nichts.\n</think>\nGern, hier ist die Übersicht:\n```json\n{}\n```\nIch hoffe, das hilft!",
-        GUT.replace("\"f3\", \"f2\", \"f1\"", "\"F3\", 2, \"f1\", \"f9\", \"f3\"")
+        GUT.replace(
+            "\"f3\", \"f2\", \"f1\"",
+            "\"F3\", 2, \"f1\", \"f9\", \"f3\""
+        )
     );
     let g = gelesen(&roh);
     // Großbuchstabe, bloße Nummer, unbekannte und doppelte Kennung: gelesen bzw. überlesen.
     assert_eq!(g.reihenfolge, vec![2, 1, 0]);
     assert_eq!(g.texte.len(), 2);
     // Fehlt die Reihenfolge ganz, bleibt die bisherige – die Texte gelten trotzdem.
-    let g = gelesen(r#"Hier: {"texte": [{"fund": "f2", "titel": "Frist", "text": "Noch 14 Tage."}],}"#);
+    let g =
+        gelesen(r#"Hier: {"texte": [{"fund": "f2", "titel": "Frist", "text": "Noch 14 Tage."}],}"#);
     assert!(!g.geordnet && g.brauchbar());
     assert_eq!(g.reihenfolge, vec![0, 1, 2]);
     assert_eq!(g.texte.len(), 1);
@@ -544,28 +770,44 @@ fn pruefen_unordentliche_antwort_mit_denktext_und_zaun() {
 #[test]
 fn pruefen_erfundene_zahl_verwirft_nur_diesen_text() {
     // 170 + 240 = 410 stimmt – aber „70 %“ steht nirgends: selbst gerechnet.
-    let roh = GUT.replace("Üblich sind 240,00 €.", "Das sind rund 70 % mehr als üblich.");
+    let roh = GUT.replace(
+        "Üblich sind 240,00 €.",
+        "Das sind rund 70 % mehr als üblich.",
+    );
     let g = gelesen(&roh);
     assert_eq!(g.texte.len(), 1);
     assert_eq!(g.texte[0].fund, 1);
     assert_eq!(g.verworfen.len(), 1);
-    assert!(g.verworfen[0].contains("f1") && g.verworfen[0].contains("„70“"), "{:?}", g.verworfen);
+    assert!(
+        g.verworfen[0].contains("f1") && g.verworfen[0].contains("„70“"),
+        "{:?}",
+        g.verworfen
+    );
     assert!(g.brauchbar());
     // Eine Zahl aus einem anderen Fund gilt nicht: 19.03.2027 gehört zu f2, nicht zu f1.
-    let roh = GUT.replace("Üblich sind 240,00 €.", "Am 19.03.2027 endet außerdem eine Frist.");
+    let roh = GUT.replace(
+        "Üblich sind 240,00 €.",
+        "Am 19.03.2027 endet außerdem eine Frist.",
+    );
     assert_eq!(gelesen(&roh).texte.len(), 1);
     // Dieselbe Zahl in anderer Schreibweise ist dieselbe Zahl.
     let roh = GUT.replace("bei 410,00 €", "bei 410 €");
     assert_eq!(gelesen(&roh).texte.len(), 2);
     // Zusammenfassung mit fremder Zahl oder nur einem Fund: verworfen.
-    let roh = GUT.replace("die Kündigungsfrist am 19.03.2027", "die Kündigungsfrist am 20.03.2027");
+    let roh = GUT.replace(
+        "die Kündigungsfrist am 19.03.2027",
+        "die Kündigungsfrist am 20.03.2027",
+    );
     let g = gelesen(&roh);
     assert!(g.gruppen.is_empty() && g.verworfen.len() == 1);
     let roh = GUT.replace("\"funde\": [\"f2\", \"f3\"]", "\"funde\": [\"f2\"]");
     assert!(gelesen(&roh).gruppen.is_empty());
     // Zu lang, leer.
     let lang = "x".repeat(ordnen::TEXT_HOECHSTENS + 1);
-    let roh = GUT.replace("Der Mobilfunkvertrag lässt sich noch bis zum 19.03.2027 kündigen, das sind noch 14 Tage.", &lang);
+    let roh = GUT.replace(
+        "Der Mobilfunkvertrag lässt sich noch bis zum 19.03.2027 kündigen, das sind noch 14 Tage.",
+        &lang,
+    );
     assert_eq!(gelesen(&roh).texte.len(), 1);
 }
 
@@ -590,7 +832,11 @@ fn lauf_mit_lokalem_modell_ordnet_formuliert_und_prueft() {
     let nr = |anfang: &str| {
         format!(
             "f{}",
-            funde.iter().position(|f| f.schluessel.starts_with(anfang)).unwrap() + 1
+            funde
+                .iter()
+                .position(|f| f.schluessel.starts_with(anfang))
+                .unwrap()
+                + 1
         )
     };
     let (frist, energie, buchung, monat, trend) = (
@@ -632,12 +878,21 @@ fn lauf_mit_lokalem_modell_ordnet_formuliert_und_prueft() {
     let (system, text) = attrappe.gefragt.borrow()[0].clone();
     assert!(system.contains("# Rolle") && system.contains("\"reihenfolge\""));
     assert!(text.contains("HEUTE: 30.11.2026"));
-    assert!(text.contains(&format!("{trend} | Trend | Mobilität seit Juli 2026 | ")), "{text}");
+    assert!(
+        text.contains(&format!("{trend} | Trend | Mobilität seit Juli 2026 | ")),
+        "{text}"
+    );
     assert!(text.contains("KATEGORIEN:") && text.contains("mobilitaet = Mobilität"));
     // Keine IBAN des Haushalts im Text (geschwärzt wie jeder Auftrag).
     let ibans: Vec<String> = {
-        let mut stmt = h.conn.prepare("SELECT iban FROM konto WHERE iban <> ''").unwrap();
-        stmt.query_map([], |r| r.get(0)).unwrap().collect::<Result<_, _>>().unwrap()
+        let mut stmt = h
+            .conn
+            .prepare("SELECT iban FROM konto WHERE iban <> ''")
+            .unwrap();
+        stmt.query_map([], |r| r.get(0))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap()
     };
     assert!(!ibans.is_empty() && ibans.iter().all(|i| !text.contains(i.as_str())));
 
@@ -648,13 +903,24 @@ fn lauf_mit_lokalem_modell_ordnet_formuliert_und_prueft() {
     assert!(schluessel[1].starts_with("frist:"));
     assert!(schluessel[2].starts_with("trend:mobilitaet"));
     assert!(schluessel[3].starts_with("ausreisser.monat:haushalt"));
-    assert!(!schluessel.iter().any(|s| s.starts_with("ausreisser.buchung")));
+    assert!(
+        !schluessel
+            .iter()
+            .any(|s| s.starts_with("ausreisser.buchung"))
+    );
     let haupt = &a.funde[3];
     assert_eq!(haupt.titel, "Haushalt: zwei größere Anschaffungen");
     assert!(haupt.von_ki);
     assert_eq!(haupt.zusammen.len(), 1);
-    assert!(haupt.zusammen[0].schluessel.starts_with("ausreisser.buchung:"));
-    assert_eq!(haupt.zusammen[0].kennzahl.schluessel, format!("analyse:{}", haupt.zusammen[0].schluessel));
+    assert!(
+        haupt.zusammen[0]
+            .schluessel
+            .starts_with("ausreisser.buchung:")
+    );
+    assert_eq!(
+        haupt.zusammen[0].kennzahl.schluessel,
+        format!("analyse:{}", haupt.zusammen[0].schluessel)
+    );
 
     // Geprüfter Text der KI; der mit „40 %“ (selbst gerechnet) ist verworfen – dort der feste Text.
     assert_eq!(a.funde[0].titel, "Strom: Nachzahlung zeichnet sich ab");
@@ -667,14 +933,29 @@ fn lauf_mit_lokalem_modell_ordnet_formuliert_und_prueft() {
 
     // Themen: zwei gültige; „Wetter“ (keine Kennzahl) und die Frage mit Zahl fallen weg.
     let fragen: Vec<&str> = a.themen.iter().map(|t| t.frage.as_str()).collect();
-    assert_eq!(fragen, vec!["Wie haben sich die Tankkosten entwickelt?", "Wofür geben wir am meisten aus?"]);
-    assert_eq!(a.themen[0].abfrage.kategorien, vec!["mobilitaet.tanken".to_string()]);
+    assert_eq!(
+        fragen,
+        vec![
+            "Wie haben sich die Tankkosten entwickelt?",
+            "Wofür geben wir am meisten aus?"
+        ]
+    );
+    assert_eq!(
+        a.themen[0].abfrage.kategorien,
+        vec!["mobilitaet.tanken".to_string()]
+    );
     for t in &a.themen {
         assert!(crate::auswertung::rechnen::rechnen(&h, HEUTE, &t.abfrage).is_ok());
     }
     assert!(a.hinweis.starts_with(ordnen::HINWEIS_KI), "{}", a.hinweis);
     assert!(a.hinweis.contains("verworfen"), "{}", a.hinweis);
-    assert_eq!(a.zeile, format!("Zuletzt analysiert heute · lokales Modell · {} Funde", funde.len()));
+    assert_eq!(
+        a.zeile,
+        format!(
+            "Zuletzt analysiert heute · lokales Modell · {} Funde",
+            funde.len()
+        )
+    );
 
     // Protokoll: Aktion, Prompt mit Version, keine Kosten beim lokalen Modell.
     let (aktion, prompt, status, kosten, hinweis): (String, String, String, i64, String) = h
@@ -685,9 +966,15 @@ fn lauf_mit_lokalem_modell_ordnet_formuliert_und_prueft() {
             |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
         )
         .unwrap();
-    assert_eq!((aktion.as_str(), status.as_str(), kosten), (KI_AKTION, "ok", 0));
+    assert_eq!(
+        (aktion.as_str(), status.as_str(), kosten),
+        (KI_AKTION, "ok", 0)
+    );
     assert_eq!(prompt, crate::ki::prompts::laden("analyse").kennung());
-    assert!(hinweis.contains("Funde geordnet: 1 formuliert, 1 zusammengefasst, 2 Themen"), "{hinweis}");
+    assert!(
+        hinweis.contains("Funde geordnet: 1 formuliert, 1 zusammengefasst, 2 Themen"),
+        "{hinweis}"
+    );
 
     // Kein zweiter Auftrag am selben Tag ohne neue Daten …
     let b = mit_anbieter(attrappe.clone(), || lauf(&Direkt(&h), &Still, HEUTE, false)).unwrap();
@@ -716,9 +1003,17 @@ fn text_der_ki_gilt_nur_solange_die_zahlen_stimmen() {
     let b = mit_anbieter(kaputt.clone(), || lauf(&Direkt(&h), &Still, morgen, false)).unwrap();
     assert_eq!(kaputt.anzahl(), 1);
     assert!(!b.funde[0].von_ki);
-    assert!(b.funde[0].text.contains("noch 7 Tage"), "{}", b.funde[0].text);
+    assert!(
+        b.funde[0].text.starts_with("Noch 7 Tage."),
+        "{}",
+        b.funde[0].text
+    );
     assert_eq!(b.quelle, "baustein");
-    assert!(b.hinweis.starts_with("Feste Texte – Keine Verbindung"), "{}", b.hinweis);
+    assert!(
+        b.hinweis.starts_with("Feste Texte – Keine Verbindung"),
+        "{}",
+        b.hinweis
+    );
     assert!(b.zeile.contains("ohne KI"));
 }
 
@@ -731,8 +1026,18 @@ fn ohne_ki_feste_texte_nach_gewicht() {
     assert_eq!(a.quelle, "baustein");
     assert_eq!(a.hinweis, "");
     assert!(a.funde.iter().all(|f| !f.von_ki && f.zusammen.is_empty()));
-    let erwartet: Vec<String> = suchen::alle(&h, HEUTE).unwrap().into_iter().map(|f| f.schluessel).collect();
-    assert_eq!(a.funde.iter().map(|f| f.schluessel.clone()).collect::<Vec<_>>(), erwartet);
+    let erwartet: Vec<String> = suchen::alle(&h, HEUTE)
+        .unwrap()
+        .into_iter()
+        .map(|f| f.schluessel)
+        .collect();
+    assert_eq!(
+        a.funde
+            .iter()
+            .map(|f| f.schluessel.clone())
+            .collect::<Vec<_>>(),
+        erwartet
+    );
     assert_eq!(a.sichtbar, SICHTBAR.min(a.funde.len()));
     // Feste Folgefragen: die der Funde, dann allgemeine – jede ist eine gültige Auswertung.
     assert!((2..=3).contains(&a.themen.len()));
@@ -749,9 +1054,15 @@ fn anbieter_mit_kosten_nur_wenn_eingeschaltet() {
     let (_o, h) = haushalt();
     ki_anbieter(&h);
     assert!(!ki_erlaubt(&h).unwrap());
-    let attrappe = Attrappe::neu(&[Ok(r#"{"reihenfolge": ["f1"], "texte": [{"fund": "f1", "titel": "Rückgabe endet bald", "text": "Noch 8 Tage."}]}"#)]);
+    let attrappe = Attrappe::neu(&[Ok(
+        r#"{"reihenfolge": ["f1"], "texte": [{"fund": "f1", "titel": "Rückgabe endet bald", "text": "Noch 8 Tage."}]}"#,
+    )]);
     let a = mit_anbieter(attrappe.clone(), || lauf(&Direkt(&h), &Still, HEUTE, false)).unwrap();
-    assert_eq!(attrappe.anzahl(), 0, "ohne Erlaubnis kein kostenpflichtiger Auftrag");
+    assert_eq!(
+        attrappe.anzahl(),
+        0,
+        "ohne Erlaubnis kein kostenpflichtiger Auftrag"
+    );
     assert_eq!(a.quelle, "baustein");
     // Eingeschaltet: Die KI wird gefragt, die Kosten stehen im Protokoll.
     kimod::einstellung_setzen(&h, EINSTELLUNG_BEI_KOSTEN, "ja").unwrap();
@@ -780,7 +1091,10 @@ fn unsichere_und_unbrauchbare_antworten_lassen_feste_texte() {
     for (antwort, hinweis) in [
         (r#"{"unsicher": true}"#, ordnen::HINWEIS_UNSICHER),
         (r#"{"hallo": "Welt"}"#, ordnen::HINWEIS_UNBRAUCHBAR),
-        ("Leider kein JSON.", "Feste Texte – Die Antwort der KI war nicht verwertbar"),
+        (
+            "Leider kein JSON.",
+            "Feste Texte – Die Antwort der KI war nicht verwertbar",
+        ),
     ] {
         let (_o, h) = haushalt();
         ki_lokal(&h);
@@ -793,7 +1107,11 @@ fn unsichere_und_unbrauchbare_antworten_lassen_feste_texte() {
         assert_eq!(a.themen.len(), 2);
         let status: String = h
             .conn
-            .query_row("SELECT status FROM ki_auftrag ORDER BY id DESC LIMIT 1", [], |r| r.get(0))
+            .query_row(
+                "SELECT status FROM ki_auftrag ORDER BY id DESC LIMIT 1",
+                [],
+                |r| r.get(0),
+            )
             .unwrap();
         assert_eq!(status, "fehler", "{antwort}");
     }
@@ -818,7 +1136,10 @@ fn abbrechen_laesst_die_funde_mit_festen_texten_stehen() {
     let (_o, h) = haushalt();
     ki_lokal(&h);
     let attrappe = Attrappe::neu(&[Ok(r#"{"reihenfolge": ["f1"]}"#)]);
-    let a = mit_anbieter(attrappe.clone(), || lauf(&Direkt(&h), &Abbruch(Cell::new(false)), HEUTE, false)).unwrap();
+    let a = mit_anbieter(attrappe.clone(), || {
+        lauf(&Direkt(&h), &Abbruch(Cell::new(false)), HEUTE, false)
+    })
+    .unwrap();
     assert_eq!(attrappe.anzahl(), 0);
     assert_eq!(a.funde.len(), 1);
     assert_eq!(a.quelle, "baustein");
@@ -843,11 +1164,17 @@ fn feste_themen_ohne_passenden_fund_sind_die_beiden_allgemeinen() {
 
 #[test]
 fn eingabe_an_die_ki_ist_eine_zeile_je_fund() {
-    let funde = vec![probe("trend:a", Art::Trend, 50), probe("frist:a", Art::Frist, 60)];
+    let funde = vec![
+        probe("trend:a", Art::Trend, 50),
+        probe("frist:a", Art::Frist, 60),
+    ];
     let text = ordnen::eingabe(HEUTE, &funde, "KENNZAHLEN: ausgaben");
     assert!(text.starts_with("HEUTE: 30.11.2026\nFUNDE:\nf1 | Trend | Worum trend:a | mehr: 120,00 €\nf2 | Frist | Worum frist:a | mehr: 120,00 €\n\nVORRAT:\nKENNZAHLEN: ausgaben"), "{text}");
     assert_eq!(
         ordnen::gesendete_zeilen(&text, 2),
-        vec!["Trend | Worum trend:a | mehr: 120,00 €", "Frist | Worum frist:a | mehr: 120,00 €"]
+        vec![
+            "Trend | Worum trend:a | mehr: 120,00 €",
+            "Frist | Worum frist:a | mehr: 120,00 €"
+        ]
     );
 }

@@ -234,7 +234,12 @@ pub(crate) fn wert(zahl: i64, text: impl Into<String>) -> BetragAnzeige {
 
 // ── Einstellungen ───────────────────────────────────────────────────────────
 
-pub(crate) fn zahl_einstellung(h: &Haushalt, schluessel: &str, von: i64, bis: i64) -> Ergebnis<i64> {
+pub(crate) fn zahl_einstellung(
+    h: &Haushalt,
+    schluessel: &str,
+    von: i64,
+    bis: i64,
+) -> Ergebnis<i64> {
     let standard = einstellungen::definition(schluessel)?
         .standard
         .parse::<i64>()
@@ -398,7 +403,13 @@ pub(crate) fn sichtbare(h: &Haushalt, heute: Tag) -> Ergebnis<Vec<Gespeichert>> 
            AND (status IN ('neu', 'gesehen') OR (status = 'spaeter' AND spaeter_bis <= ?2))
          ORDER BY ki_platz IS NULL, ki_platz, gewicht DESC, schluessel",
     )?;
-    type Roh = (String, String, Option<String>, Option<String>, Option<String>);
+    type Roh = (
+        String,
+        String,
+        Option<String>,
+        Option<String>,
+        Option<String>,
+    );
     let zeilen: Vec<Roh> = stmt
         .query_map(params![MINDEST_GEWICHT, datum::iso(heute)], |r| {
             Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?))
@@ -497,13 +508,26 @@ fn zeile_aus(g: &Gespeichert, zusammen: Vec<Nebenfund>) -> FundZeile {
             .map(Art::titel)
             .unwrap_or("Fund")
             .to_string(),
-        titel: g.ki_titel.clone().filter(|_| von_ki).unwrap_or_else(|| g.fund.titel.clone()),
-        text: g.ki_text.clone().filter(|_| von_ki).unwrap_or_else(|| g.fund.text.clone()),
+        titel: g
+            .ki_titel
+            .clone()
+            .filter(|_| von_ki)
+            .unwrap_or_else(|| g.fund.titel.clone()),
+        text: g
+            .ki_text
+            .clone()
+            .filter(|_| von_ki)
+            .unwrap_or_else(|| g.fund.text.clone()),
         von_ki,
         kennzahl: g.fund.kennzahl.clone(),
         sprung: g.fund.sprung.clone(),
         ton: g.fund.ton.clone(),
-        status: if g.status == "gesehen" { "gesehen" } else { "neu" }.into(),
+        status: if g.status == "gesehen" {
+            "gesehen"
+        } else {
+            "neu"
+        }
+        .into(),
         zusammen,
     }
 }
@@ -512,7 +536,11 @@ fn zeile_aus(g: &Gespeichert, zusammen: Vec<Nebenfund>) -> FundZeile {
 pub fn ansicht(h: &Haushalt, heute: Tag) -> Ergebnis<AufgefallenAnsicht> {
     let aktiv = aktiv(h)?;
     let lauf = letzter_lauf(h)?;
-    let alle = if aktiv { sichtbare(h, heute)? } else { Vec::new() };
+    let alle = if aktiv {
+        sichtbare(h, heute)?
+    } else {
+        Vec::new()
+    };
     // Zusammengefasste Funde stehen unter ihrem Hauptfund – wenn der auch sichtbar ist.
     let ist_neben = |g: &Gespeichert| {
         g.ki_gruppe
@@ -651,7 +679,8 @@ pub fn lauf(
     heute: Tag,
     erzwingen: bool,
 ) -> Ergebnis<AufgefallenAnsicht> {
-    let noetig = z.mit(|h| Ok(aktiv(h)? && !h.ist_nur_lesend() && (erzwingen || faellig(h, heute)?)))?;
+    let noetig =
+        z.mit(|h| Ok(aktiv(h)? && !h.ist_nur_lesend() && (erzwingen || faellig(h, heute)?)))?;
     if !noetig {
         return z.mit(|h| ansicht(h, heute));
     }

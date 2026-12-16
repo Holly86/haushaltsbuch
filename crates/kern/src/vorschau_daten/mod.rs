@@ -42,6 +42,7 @@ mod vergleich; // V: Vergleich, Kalender-Datei, Bons vom Handy
 
 mod konten; // C: Stand abgleichen, lokale KI
 
+mod analyse; // I: Aufgefallen
 mod berichte; // R
 
 /// Alle Einträge zusammen. Ein Schlüssel darf nur einmal vorkommen.
@@ -72,10 +73,9 @@ pub fn alle(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>> {
         jahresabschluss::eintraege(h, heute)?, // Schritt 8 · J
         assistent::eintraege(h, heute)?,       // Schritt 8 · A
         vergleich::eintraege(h, heute)?,       // Schritt 10 · V
-
         konten::eintraege(h, heute)?,          // Schritt 10 · C
-
         berichte::eintraege(h, heute)?,        // Schritt 10 · R
+        analyse::eintraege(h, heute)?,         // Schritt 10 · I
     ] {
         for (schluessel, wert) in teil {
             assert!(
