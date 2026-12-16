@@ -6,7 +6,7 @@
 // fehlt für 4 Konten“) – Rangfolge und Bündelung legt der Kern fest (`erfassen::zu_erledigen`).
 // Ein Bündel zeigt aufgeklappt seine Aufgaben und, wo es eine gemeinsame Seite gibt, einen Sprung.
 // Sofort sichtbar sind die wichtigsten Punkte (Anzahl aus dem Kern), der Rest hinter „Alle n zeigen“.
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { aufrufen, fehlertext } from '../api';
 import { datenGeaendert, useAnsicht } from '../ansicht';
 import { Antworten } from '../aufgaben/Antworten';
@@ -26,6 +26,15 @@ export function ZuErledigen() {
   const [offen, setOffen] = useState<Set<string> | null>(null);
   const titel = useRef<HTMLHeadingElement>(null);
   const liste = useRef<HTMLUListElement>(null);
+  // Nach einer Antwort: Stelle, deren Zeile den Fokus bekommt, sobald die neue Liste gezeichnet ist.
+  const [fokusStelle, setFokusStelle] = useState<number | null>(null);
+  useEffect(() => {
+    if (fokusStelle === null) return;
+    const zeilen = liste.current?.querySelectorAll<HTMLElement>(':scope > [data-punkt]');
+    const naechste = zeilen?.[Math.min(fokusStelle, (zeilen?.length ?? 1) - 1)];
+    (naechste?.querySelector<HTMLElement>('button') ?? titel.current)?.focus();
+    setFokusStelle(null);
+  }, [fokusStelle, daten]);
 
   const erste = daten?.punkte[0]?.kennung;
   const offenMenge = offen ?? new Set(erste === undefined ? [] : [erste]);
@@ -60,11 +69,8 @@ export function ZuErledigen() {
         setOffen(menge);
         datenGeaendert();
         // Fokus auf die Zeile, die jetzt an dieser Stelle steht – sonst auf die Überschrift.
-        requestAnimationFrame(() => {
-          const zeilen = liste.current?.querySelectorAll<HTMLElement>(':scope > [data-punkt]');
-          const naechste = zeilen?.[Math.min(position, (zeilen?.length ?? 1) - 1)];
-          (naechste?.querySelector<HTMLElement>('button') ?? titel.current)?.focus();
-        });
+        // Erst nach dem Zeichnen der neuen Liste (siehe Effekt unten), sonst träfe er eine Zeile, die gleich verschwindet.
+        setFokusStelle(position);
       })
       .catch((grund: unknown) => setMeldung({ art: 'fehler', text: fehlertext(grund) }))
       .finally(() => setBeschaeftigt(null));
