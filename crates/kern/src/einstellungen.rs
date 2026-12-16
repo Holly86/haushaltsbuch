@@ -380,7 +380,7 @@ pub const DEFINITIONEN: &[Definition] = &[
     Definition {
         schluessel: "ki.zeitlimit_sekunden",
         titel: "KI: höchstens warten",
-        hinweis: "Sekunden, nach denen ein Auftrag abgebrochen wird (5 bis 1800). Ein lokales Modell auf der eigenen Grafikkarte braucht oft mehrere Minuten.",
+        hinweis: "Sekunden, nach denen ein Auftrag abgebrochen wird (5 bis 1800). Auf ein lokales Modell (auf diesem PC oder im eigenen Netz) wartet das Programm mindestens 300 Sekunden – es braucht oft mehrere Minuten.",
         standard: "60",
         geheim: false,
         art: Art::Zahl("Sekunden"),
@@ -851,6 +851,23 @@ pub const DEFINITIONEN: &[Definition] = &[
         geheim: false,
         art: Art::Wahl(crate::vergleich::GROESSEN),
     },
+    // ── Schritt 10 · C: Stand mit der Banking-App abgleichen, lokale KI ──
+    Definition {
+        schluessel: "konten.abgleich_erinnern_tage",
+        titel: "An den Abgleich mit der Banking-App erinnern nach",
+        hinweis: "Für Konten, deren Stand zuletzt mit der Banking-App abgeglichen wurde (statt durch einen Kontoauszug belegt): So viele Tage nach dem letzten Abgleich erinnert „Zu erledigen“ an den nächsten. 0 = nicht erinnern.",
+        standard: "30",
+        geheim: false,
+        art: Art::Zahl("Tage"),
+    },
+    Definition {
+        schluessel: "ki.stapel_gruppen_lokal",
+        titel: "KI: Gegenparteien je Auftrag (lokales Modell)",
+        hinweis: "Gilt, wenn die KI ein lokales Modell ist (auf diesem PC oder im eigenen Netz): So viele Gegenparteien gehen beim Kategorisieren höchstens in einen Auftrag. Größere Aufträge sind schneller fertig und kosten bei einem lokalen Modell nichts; antwortet das Modell unvollständig, hilft eine kleinere Zahl.",
+        standard: "40",
+        geheim: false,
+        art: Art::Zahl("Gegenparteien"),
+    },
 ];
 
 pub fn definition(schluessel: &str) -> Ergebnis<&'static Definition> {
@@ -871,6 +888,17 @@ pub fn lesen(h: &Haushalt, schluessel: &str) -> Ergebnis<String> {
         Some(r) => r.get(0)?,
         None => d.standard.to_string(),
     })
+}
+
+/// Hat der Haushalt diese Einstellung selbst gesetzt (auch auf den Wert des Standards)? `false`:
+/// Es gilt der Standard. Damit lässt sich ein Standard später ändern oder vom Umfeld abhängig
+/// machen (z. B. lokales KI-Modell), ohne eine bewusste Wahl zu überschreiben.
+pub fn gesetzt(h: &Haushalt, schluessel: &str) -> Ergebnis<bool> {
+    definition(schluessel)?;
+    let mut stmt = h
+        .conn
+        .prepare_cached("SELECT 1 FROM einstellung WHERE schluessel = ?1")?;
+    Ok(stmt.exists(params![schluessel])?)
 }
 
 /// Wert in gespeicherter Form setzen (Beträge in ganzen Cent, Zahlen als Ziffern, Wahl als Kennung).

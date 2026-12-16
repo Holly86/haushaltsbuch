@@ -238,6 +238,9 @@ import type { VergleichBefehle } from './vertrag/vergleich';
 import type { KalenderBefehle } from './vertrag/kalender';
 import type { HandyBonsBefehle } from './vertrag/handy_bons';
 
+// Schritt 10 · C
+import type { KontenBefehle } from './vertrag/konten';
+
 /** Alle Befehle mit Argumenten und Rückgabe. */
 export interface Befehle
   extends
@@ -268,4 +271,5 @@ export interface Befehle
     AssistentBefehle,
     VergleichBefehle,
     KalenderBefehle,
-    HandyBonsBefehle {}
+    HandyBonsBefehle,
+    KontenBefehle {}

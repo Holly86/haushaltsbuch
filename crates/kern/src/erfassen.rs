@@ -21,8 +21,8 @@ pub use buchen::{
 pub use iban::iban_pruefen;
 pub use konten::{
     KontenVerwaltung, KontoEingabe, KontoEintrag, Speicherergebnis, Wahl, ZugangWahl,
-    konten_verwaltung, konto_aufloesen, konto_loeschen, konto_speichern, konto_verschieben,
-    konto_wieder_oeffnen, nummer_anzeige,
+    konten_verwaltung, konto_anlegen_mit_stand, konto_aufloesen, konto_loeschen, konto_speichern,
+    konto_verschieben, konto_wieder_oeffnen, nummer_anzeige,
 };
 pub use zu_erledigen::{
     ART_AUSZUG_FEHLT, ART_IBAN_FEHLT, AufgabeAnzeige, SOFORT_SICHTBAR, Sprung, ZuErledigenAnsicht,

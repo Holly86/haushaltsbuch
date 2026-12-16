@@ -95,6 +95,7 @@ pub fn aufgaben_aktualisieren(h: &Haushalt, heute: Tag) -> Ergebnis<()> {
     crate::betrieb::aufgaben_aktualisieren(h, heute)?; // ruft auch die Übergabe
     crate::betrieb::ki_uebernehmen(h)?; // KI-Vorschläge (Forderung, Betriebsausgabe) übernehmen
     crate::auszug::anfangsstand::aktualisieren(h)?; // R2: Anfangsstand aus dem Kontoauszug
+    crate::konten::abgleich::aufgaben_aktualisieren(h, heute)?; // Schritt 10 · C: Stand abgleichen
 
     crate::vorschlaege::aktualisieren(h)?; // Schritt 6 · R3: Vertrag, Planposten, Besitz aus Buchungen
     crate::kategorien::erstattungen::aufgaben_aktualisieren(h)?; // Schritt 9 · G: Erstattungen
@@ -137,8 +138,17 @@ fn auszug_fehlt(h: &Haushalt, heute: Tag) -> Ergebnis<HashSet<String>> {
         .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))?
         .collect::<Result<_, _>>()?;
     let mut schluessel = HashSet::new();
-    for (id, name, anfang, nachweis) in konten {
-        let nachweis = nachweis.as_deref().and_then(datum::lesen);
+    for (id, name, anfang, _nur_auszug) in konten {
+        // Schritt 10 · C: Auch ein passender Abgleich mit der Banking-App ist ein Nachweis. Wer
+        // ein Konto nur so belegt oder nur Exporte einliest (nie ein Kontoauszug), wird an den
+        // Abgleich erinnert (`konten::abgleich`), nicht an einen Kontoauszug.
+        let juengster = crate::konten::abgleich::nachweis(h, id)?;
+        if (juengster.is_some() && crate::konten::abgleich::auszug_bis(h, id)?.is_none())
+            || crate::konten::abgleich::nur_exporte(h, id)?
+        {
+            continue;
+        }
+        let nachweis = juengster.map(|n| n.bis);
         let Some(bezug) = nachweis.or_else(|| datum::lesen(&anfang)) else {
             continue;
         };
@@ -275,6 +285,11 @@ fn etikett(a: &Aufgabe) -> (&'static str, &'static str) {
         ART_IBAN_FEHLT => ("IBAN fehlt", "neutral"),
         "auszug.saldenprobe" => ("Saldenprobe", "neutral"),
         "auszug.anfangsstand" => ("Anfangsstand", "info"),
+        // Schritt 10 · C: Stand mit der Banking-App abgleichen
+        crate::konten::abgleich::ART_ABGLEICHEN | crate::konten::abgleich::ART_ERINNERN => {
+            ("Stand abgleichen", "info")
+        }
+        crate::konten::abgleich::ART_ABWEICHUNG => ("Stand weicht ab", "neutral"),
         "plan.engpass" | "prognose.engpass" => ("Engpass", "neutral"),
         "kategorien.regelvorschlag" => ("Regelvorschlag", "neutral"),
         "kategorien.ohne_kategorie" => ("Ohne Kategorie", "neutral"),

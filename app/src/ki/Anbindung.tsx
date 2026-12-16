@@ -111,7 +111,11 @@ export function Anbindung(teil: KiTeil) {
           // Schritt 7: Preis 0 (lokales Modell) – keine Kosten, kein Budget.
           <>
             <strong data-ki-kostenlos>keine Kosten</strong>
-            <span className="angabe__notiz">Preis 0 – ein lokales Modell kostet nichts; das Budget gilt nicht.</span>
+            <span className="angabe__notiz">
+              {a.lokal
+                ? 'Ein lokales Modell kostet nichts; das Budget gilt nicht.'
+                : 'Preis 0 – es entstehen keine Kosten; das Budget gilt nicht.'}
+            </span>
           </>
         ) : (
           <>

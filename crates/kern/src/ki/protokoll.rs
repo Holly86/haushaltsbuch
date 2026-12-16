@@ -46,11 +46,14 @@ impl Anbindung {
     }
 
     /// Schritt 7: Ein Dienst auf diesem PC oder im eigenen Netz (z. B. Ollama, LM Studio).
+    /// Schritt 10 · C: bestimmt über die Erkennung `anbindung::ist_lokal` (Rechner der Adresse).
     pub fn lokal(&self) -> bool {
-        self.adresse.starts_with("http://")
+        super::anbindung::ist_lokal(&self.adresse)
     }
 
-    /// Schritt 7: Beide Preise 0 (lokales Modell): keine Kosten, kein Budget, keine Kostenangaben.
+    /// Schritt 7: Beide Preise 0: keine Kosten, kein Budget, keine Kostenangaben.
+    /// Schritt 10 · C: Bei einem lokalen Modell sind die Preise 0, solange niemand selbst welche
+    /// eingetragen hat (siehe [`anbindung`]) – es gilt als „ohne Kosten“.
     pub fn kostenlos(&self) -> bool {
         self.preis_ein == 0 && self.preis_aus == 0
     }
@@ -71,16 +74,46 @@ fn zahl(h: &Haushalt, schluessel: &str) -> Ergebnis<i64> {
         }))
 }
 
+/// So lange wartet das Programm auf ein lokales Modell mindestens – auch wenn eine kürzere
+/// Wartezeit eingestellt ist: Ein Modell auf der eigenen Grafikkarte braucht für einen Stapel oft
+/// mehrere Minuten, und Warten kostet dort nichts.
+pub const ZEITLIMIT_LOKAL_SEKUNDEN: u64 = 300;
+
+/// Die Anbindung, wie sie gilt.
+///
+/// Schritt 10 · C: Für ein **lokales Modell** (Adresse auf diesem PC oder im eigenen Netz) gilt:
+/// - Preise 0 (keine Kosten, kein Budget), solange der Haushalt nicht selbst Preise eingetragen
+///   hat. Wer für ein lokales Modell Preise einträgt (z. B. weil im Heimnetz nur ein Vermittler
+///   zu einem bezahlten Anbieter steht), bekommt Kosten und Budget wie bisher.
+/// - Wartezeit mindestens [`ZEITLIMIT_LOKAL_SEKUNDEN`]; eine längere eingestellte gilt.
 pub fn anbindung(h: &Haushalt) -> Ergebnis<Anbindung> {
+    let adresse = einstellungen::lesen(h, "ki.adresse")?.trim().to_string();
+    let lokal = super::anbindung::ist_lokal(&adresse);
+    let eigene_preise = einstellungen::gesetzt(h, "ki.preis_eingabe_cent_je_million")?
+        || einstellungen::gesetzt(h, "ki.preis_ausgabe_cent_je_million")?;
+    let (preis_ein, preis_aus) = if lokal && !eigene_preise {
+        (0, 0)
+    } else {
+        (
+            zahl(h, "ki.preis_eingabe_cent_je_million")?,
+            zahl(h, "ki.preis_ausgabe_cent_je_million")?,
+        )
+    };
+    let eingestellt = zahl(h, "ki.zeitlimit_sekunden")?.clamp(5, 1800) as u64;
+    let zeitlimit_sekunden = if lokal {
+        eingestellt.max(ZEITLIMIT_LOKAL_SEKUNDEN)
+    } else {
+        eingestellt
+    };
     Ok(Anbindung {
         aktiv: einstellungen::lesen(h, "ki.aktiv")? == "ja",
-        adresse: einstellungen::lesen(h, "ki.adresse")?.trim().to_string(),
+        adresse,
         modell: einstellungen::lesen(h, "ki.modell")?.trim().to_string(),
         schluessel: einstellungen::lesen(h, "ki.schluessel")?.trim().to_string(),
-        zeitlimit_sekunden: zahl(h, "ki.zeitlimit_sekunden")?.clamp(5, 1800) as u64,
+        zeitlimit_sekunden,
         budget: Cent::new(zahl(h, "ki.monatsbudget_cent")?),
-        preis_ein: zahl(h, "ki.preis_eingabe_cent_je_million")?,
-        preis_aus: zahl(h, "ki.preis_ausgabe_cent_je_million")?,
+        preis_ein,
+        preis_aus,
     })
 }
 

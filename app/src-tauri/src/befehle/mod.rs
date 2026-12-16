@@ -58,6 +58,9 @@ pub mod handy_bons; // Bons vom Handy
 pub mod kalender; // Kalender-Datei (ICS)
 pub mod vergleich; // Vergleich mit Durchschnittshaushalten
 
+// Schritt 10 (docs/PLAN-SCHRITT-10.md)
+pub mod konten; // C
+
 /// So sieht ein Fehler für die Oberfläche aus. `text` ist immer verständlich formuliert.
 #[derive(Serialize)]
 pub struct Fehlermeldung {

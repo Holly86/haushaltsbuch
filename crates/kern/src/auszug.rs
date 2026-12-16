@@ -762,6 +762,9 @@ pub fn buchen(
         )?;
         nachweis_bis = Some(auszug.bis);
     }
+    // Schritt 10 · C: Ist der Anfangsstand aus einem Abgleich mit der Banking-App zurückgerechnet
+    // (und kein Kontoauszug da), zieht er nach, wenn ältere Umsätze dazugekommen sind.
+    crate::konten::abgleich::nach_dem_einlesen(h, konto_id)?;
 
     // R2: Passt der Anfangsstand des Kontos nicht zum Anfangssaldo des Auszugs, nachfragen.
     if saldenprobe == Saldenprobe::Stimmt
@@ -837,6 +840,14 @@ pub fn buchen(
                 false,
             )?;
         }
+    }
+    // Schritt 10 · C: Ein Kontoauszug ist der stärkere Nachweis. Widerspricht ihm ein Abgleich
+    // mit der Banking-App, gilt der Kontoauszug – und das wird gesagt.
+    if let Some(bis) = nachweis_bis
+        && let Some(satz) = crate::konten::abgleich::widerspruch_zum_auszug(h, konto_id, bis)?
+    {
+        text.push(' ');
+        text.push_str(&satz);
     }
     h.protokollieren(Quelle::Automatik, "einlesen", &text)?;
     punkt.commit()?;

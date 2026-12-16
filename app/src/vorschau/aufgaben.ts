@@ -54,6 +54,15 @@ export async function aufgabeHinzufuegen(a: AufgabeAnzeige): Promise<void> {
   zaehlen(s.aufgaben);
 }
 
+/**
+ * Schritt 10 · C: „Zu erledigen“ durch einen im Kern vorbereiteten Stand ersetzen (nach einem
+ * nachgespielten Abgleich: Aufgaben kommen dazu oder erledigen sich von selbst).
+ */
+export async function aufgabenErsetzen(a: ZuErledigenAnsicht): Promise<void> {
+  const s = await holen();
+  s.aufgaben = structuredClone(a);
+}
+
 /** Spielt die Kopfzeile nach, die der Kern nach einer Antwort liefern würde. */
 function zaehlen(a: ZuErledigenAnsicht): ZuErledigenAnsicht {
   const n = a.aufgaben.length;

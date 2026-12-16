@@ -98,6 +98,11 @@ export function KontoFormular({
   const [rueckfrage, setRueckfrage] = useState<string | null>(null);
   const [beschaeftigt, setBeschaeftigt] = useState(false);
   const fehlerFeld = useRef<HTMLDivElement>(null);
+  // Schritt 10 · C: Ein neues Konto beginnt am einfachsten mit dem Stand von heute laut Bank
+  // (zugleich erster Abgleich); der Anfangssaldo zu einem früheren Tag bleibt als zweiter Weg.
+  const [beginn, setBeginn] = useState<'heute' | 'frueher'>('heute');
+  const [standHeute, setStandHeute] = useState('');
+  const mitStandHeute = id === null && beginn === 'heute';
 
   // Ein Fehler steht unter den Feldern; liegt er außerhalb des Bildes, wird er hergeholt.
   useEffect(() => {
@@ -123,7 +128,11 @@ export function KontoFormular({
     if (beschaeftigt) return;
     setBeschaeftigt(true);
     setFehler(null);
-    aufrufen('konto_speichern', { id, konto: werte, bestaetigt })
+    // Ohne Stand (noch unbekannt) beginnt das Konto wie bisher heute mit 0,00 €; der Abgleich folgt später.
+    const auftrag = mitStandHeute && standHeute.trim() !== ''
+      ? aufrufen('konto_anlegen_mit_stand', { konto: werte, stand: standHeute })
+      : aufrufen('konto_speichern', { id, konto: werte, bestaetigt });
+    auftrag
       .then((ergebnis) => {
         if (ergebnis.rueckfrage) {
           setRueckfrage(ergebnis.rueckfrage);
@@ -254,31 +263,94 @@ export function KontoFormular({
           {zugang?.erklaerung}
         </span>
       </label>
-      <div className="formular__reihe">
-        <label className="feld" htmlFor={`${k}-anfangsdatum`}>
-          Anfangsdatum
-          <DatumFeld id={`${k}-anfangsdatum`} wert={werte.anfangsdatum} onWert={(w) => setze('anfangsdatum', w)} />
-        </label>
-        <label className="feld" htmlFor={`${k}-anfangssaldo`}>
-          Anfangssaldo
+      {id === null && (
+        <fieldset className="umschalter" data-konto-beginn={beginn}>
+          <legend>Womit beginnt das Konto?</legend>
+          <div className="umschalter__flaeche">
+            <label className="umschalter__wahl">
+              <input
+                type="radio"
+                name={`${k}-beginn`}
+                checked={beginn === 'heute'}
+                onChange={() => setBeginn('heute')}
+              />
+              <span>Stand heute laut Bank</span>
+            </label>
+            <label className="umschalter__wahl">
+              <input
+                type="radio"
+                name={`${k}-beginn`}
+                checked={beginn === 'frueher'}
+                onChange={() => setBeginn('frueher')}
+              />
+              <span>Anfangsstand an einem früheren Tag</span>
+            </label>
+          </div>
+        </fieldset>
+      )}
+      {mitStandHeute ? (
+        <label className="feld" htmlFor={`${k}-stand-heute`}>
+          <span>
+            Kontostand heute{' '}
+            <Hilfe titel="Kontostand heute">
+              Der Stand, den Banking-App oder Online-Banking gerade zeigen. Er gilt als erster Nachweis. Lesen Sie
+              danach ältere Umsätze ein, rechnet das Programm den Anfangsstand so zurück, dass der Stand von heute
+              stimmt.
+            </Hilfe>
+          </span>
           <span className="betragsfeld">
             <input
-              id={`${k}-anfangssaldo`}
+              id={`${k}-stand-heute`}
               className="eingabe"
               inputMode="decimal"
               autoComplete="off"
-              value={werte.anfangssaldo}
-              onChange={(e) => setze('anfangssaldo', e.target.value)}
+              placeholder="z. B. 1.250,00"
+              aria-describedby={`${k}-stand-heute-hilfe`}
+              value={standHeute}
+              onChange={(e) => setStandHeute(e.target.value)}
+              data-feld="stand-heute"
             />
             <span className="betragsfeld__einheit" aria-hidden="true">
               €
             </span>
           </span>
         </label>
-      </div>
-      <span className="feld__hilfe">
-        Anfangssaldo = Kontostand am Ende des Anfangsdatums laut Bank. Alle späteren Stände bauen darauf auf.
-      </span>
+      ) : (
+        <>
+        <div className="formular__reihe">
+          <label className="feld" htmlFor={`${k}-anfangsdatum`}>
+            Anfangsdatum
+            <DatumFeld id={`${k}-anfangsdatum`} wert={werte.anfangsdatum} onWert={(w) => setze('anfangsdatum', w)} />
+          </label>
+          <label className="feld" htmlFor={`${k}-anfangssaldo`}>
+            Anfangssaldo
+            <span className="betragsfeld">
+              <input
+                id={`${k}-anfangssaldo`}
+                className="eingabe"
+                inputMode="decimal"
+                autoComplete="off"
+                value={werte.anfangssaldo}
+                onChange={(e) => setze('anfangssaldo', e.target.value)}
+              />
+              <span className="betragsfeld__einheit" aria-hidden="true">
+                €
+              </span>
+            </span>
+          </label>
+        </div>
+        <span className="feld__hilfe">
+          Anfangssaldo = Kontostand am Ende des Anfangsdatums laut Bank. Alle späteren Stände bauen darauf auf.
+        </span>
+        </>
+      )}
+      {mitStandHeute && (
+        // Außerhalb der Beschriftung, damit der Name des Feldes kurz bleibt.
+        <span id={`${k}-stand-heute-hilfe`} className="feld__hilfe">
+          Wie in der App oder im Online-Zugang abgelesen. Noch unbekannt? Leer lassen – dann beginnt das Konto mit
+          0,00 €, und der Stand wird später im Konto abgeglichen.
+        </span>
+      )}
       <div className="feld konto-bild" data-konto-bild>
         <span className="konto-bild__titel">
           Bild{' '}

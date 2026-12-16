@@ -183,8 +183,18 @@ export function ZeitraumKategorisieren({ ansicht, gesperrt, aendern }: KiTeil) {
           </div>
         )}
 
-        {/* Einstellungen dieses Laufs, an ihrem Ort änderbar (ki.stapel_gruppen, ki.neue_kategorien). */}
-        <EinstellungAmOrt ort="ki" schluessel="ki.stapel_gruppen" name="Gegenparteien je Auftrag" />
+        {/* Einstellungen dieses Laufs, an ihrem Ort änderbar (ki.stapel_gruppen, ki.neue_kategorien).
+            Schritt 10 · C: Für ein lokales Modell gilt eine eigene, größere Zahl (ki.stapel_gruppen_lokal);
+            welche gilt, sagt der Kern. */}
+        {ansicht.stapel_einstellung === 'ki.stapel_gruppen_lokal' ? (
+          <EinstellungAmOrt
+            ort="ki"
+            schluessel="ki.stapel_gruppen_lokal"
+            name="Gegenparteien je Auftrag (lokales Modell)"
+          />
+        ) : (
+          <EinstellungAmOrt ort="ki" schluessel="ki.stapel_gruppen" name="Gegenparteien je Auftrag" />
+        )}
         <EinstellungAmOrt ort="ki" schluessel="ki.neue_kategorien" name="KI darf Kategorien anlegen" />
       </div>
     </section>

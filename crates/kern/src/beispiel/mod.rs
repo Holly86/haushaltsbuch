@@ -974,6 +974,18 @@ fn fuellen(h: &Haushalt) -> Ergebnis<()> {
         let stand = crate::rechnen::kontostand(h, ids[konto], bis)?;
         buchungen::nachweis_erfassen(h, ids[konto], bis, Cent::new(stand.betrag.cent), "beispiel")?;
     }
+    // Schritt 10 · C: Lena gleicht ihr Girokonto zusätzlich mit der Banking-App ab. Der Abgleich
+    // vom 20.10. passt; der vom 28.11. nennt 12,00 € weniger als gerechnet (Achtung im Konto und
+    // in „Zu erledigen“). Die Kontoauszüge bleiben der stärkere Nachweis.
+    for (tag, abweichung) in [(date!(2026 - 10 - 20), 0), (date!(2026 - 11 - 28), -1_200)] {
+        let stand = crate::rechnen::kontostand(h, ids[LENA], tag)?;
+        crate::konten::abgleich::festhalten(
+            h,
+            ids[LENA],
+            tag,
+            Cent::new(stand.betrag.cent + abweichung),
+        )?;
+    }
     // Erfundene IBANs mit absichtlich falscher Prüfziffer „00“ (Geheimnis-Prüfung, keine echten Konten).
     let ibans: [(usize, &str); 4] = [
         (GEM, "DE00 2505 0180 0000 1111 01"),

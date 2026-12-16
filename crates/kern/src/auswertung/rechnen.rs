@@ -379,7 +379,7 @@ impl Kontext {
                     (SELECT MAX(bis) FROM nachweis n WHERE n.konto_id = k.id)
              FROM konto k ORDER BY k.sortierung, k.id",
         )?;
-        let konten = stmt
+        let mut konten: Vec<KontoInfo> = stmt
             .query_map([], |r| {
                 let zugang: String = r.get(4)?;
                 let anfang: String = r.get(6)?;
@@ -396,6 +396,11 @@ impl Kontext {
                 })
             })?
             .collect::<Result<_, _>>()?;
+        // Schritt 10 · C: Nachweis ist der jüngste Kontoauszug oder passende Abgleich mit der
+        // Banking-App – dieselbe Regel wie in Kopfleiste und Konten.
+        for k in &mut konten {
+            k.nachweis_bis = crate::konten::abgleich::nachweis_bis(h, k.id)?;
+        }
         let mut stmt = h.conn.prepare("SELECT id, name FROM person ORDER BY id")?;
         let personen = stmt
             .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?

@@ -143,6 +143,8 @@ pub const ORTE: &[(&str, Ort)] = &[
     ("aufgaben.", Ort::Berechnung(Gruppe::Eingang)),
     // Schritt 10 · V: Haushaltsgröße für den Vergleich mit Durchschnittshaushalten
     ("vergleich.", Ort::Berechnung(Gruppe::PlanUndVorschau)),
+
+    ("konten.", Ort::Berechnung(Gruppe::Eingang)), // Schritt 10 · C
 ];
 
 /// Der passende Eintrag aus [`ORTE`] (längster Präfix), falls es einen gibt.

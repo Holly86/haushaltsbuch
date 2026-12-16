@@ -288,6 +288,12 @@ pub fn starten() {
             befehle::ki::ki_rueckfrage_verwerfen,
             befehle::ki::ki_neue_kategorie_zuruecknehmen,
             // ── T4 Fremdwährung, Suche ──
+            // Schritt 10 · C: Stand mit der Banking-App abgleichen
+            befehle::konten::konten_abgleich_ansicht,
+            befehle::konten::konto_abgleichen,
+            befehle::konten::konto_abgleich_anpassen,
+            befehle::konten::konto_abgleich_loeschen,
+            befehle::konten::konto_anlegen_mit_stand,
             befehle::kurse::kurse_ansicht,
             befehle::kurse::kurs_eintragen,
             befehle::kurse::kurs_loeschen,

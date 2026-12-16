@@ -1,0 +1,113 @@
+/* Schritt 10 · C · Abschnitt „Stand abgleichen“ im Dialog eines Kontos (Geld › Konten).
+   Nur Variablen aus stil/farben-und-masse.css; allgemeine Bausteine kommen aus oberflaeche.css. */
+
+.abgleich {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 6px;
+  padding-bottom: 14px;
+  border-top: 1px solid var(--rand-innen);
+}
+
+/* Titel und Rechenweg bringen ihren Seitenabstand mit; alles andere bekommt ihn hier. */
+.abgleich > :not(.abschnitt-titel):not(.rechenweg) {
+  margin-left: 18px;
+  margin-right: 18px;
+}
+
+.abgleich__belegt {
+  margin-top: 0;
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+}
+
+.abgleich__belegt span {
+  font-size: 13px;
+  color: var(--text-leise);
+}
+
+.abgleich__formular {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 10px 12px;
+  align-items: end;
+}
+
+.abgleich__abweichung {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Im Achtung-Kasten steht der Rechenweg bündig, ohne eigenen Seitenabstand. */
+.abgleich__abweichung .rechenweg {
+  margin: 0;
+  padding: 0;
+}
+
+.abgleich__kandidaten {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.abgleich__knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.abgleich__liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.abgleich__zeile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: center;
+  padding: 8px 0;
+  border-top: 1px solid var(--rand-innen);
+}
+
+.abgleich__zeile:first-child {
+  border-top: 0;
+}
+
+.abgleich__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.abgleich__kopf {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.abgleich__unter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+@media (max-width: 620px) {
+  .abgleich__formular {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

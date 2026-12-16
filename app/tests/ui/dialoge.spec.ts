@@ -27,6 +27,8 @@ test.describe('Bildvergleich Dialoge', () => {
     await page.locator('[data-konto-neu]').click();
     const dialog = page.locator('[data-seitenpanel]');
     await dialog.getByRole('textbox', { name: 'Name' }).fill('Notgroschen');
+    // Schritt 10 · C: Das Anfangsdatum (mit Kalender) steht beim zweiten Weg.
+    await dialog.getByRole('radio', { name: 'Anfangsstand an einem früheren Tag' }).check();
     await dialog.getByRole('button', { name: 'Kalender öffnen' }).click();
     await expect(page.getByRole('dialog', { name: 'Kalender November 2026' })).toBeVisible();
     await page.mouse.move(700, 5);
@@ -43,6 +45,8 @@ test('+ Neu › Konto: Datum tippen, markieren und außerhalb loslassen, Kalende
   const dialog = page.getByRole('dialog', { name: 'Neu: Konto' });
   await dialog.getByRole('textbox', { name: 'Name' }).fill('Notgroschen');
 
+  // Schritt 10 · C: Ein neues Konto beginnt mit „Stand heute laut Bank“; das Anfangsdatum steht beim zweiten Weg.
+  await dialog.getByRole('radio', { name: 'Anfangsstand an einem früheren Tag' }).check();
   // Datum markieren und die Maus außerhalb des Fensters loslassen: Das Fenster bleibt offen.
   const datum = dialog.getByRole('textbox', { name: 'Anfangsdatum' });
   await expect(datum).toHaveValue('30.11.2026');
@@ -122,6 +126,8 @@ test('Konten und Banken: Konto anlegen mit Kalender → Meldung, Dialog zu, Kont
 
   await dialog.getByRole('textbox', { name: 'Name' }).fill('Haushaltskasse');
   await dialog.getByLabel('Zugang').selectOption('von_hand');
+  // Schritt 10 · C: Das Anfangsdatum steht beim zweiten Weg („Anfangsstand an einem früheren Tag“).
+  await dialog.getByRole('radio', { name: 'Anfangsstand an einem früheren Tag' }).check();
   const datum = dialog.getByRole('textbox', { name: 'Anfangsdatum' });
   await markierenUndAussenLoslassen(page, datum);
   await expect(dialog).toBeVisible();

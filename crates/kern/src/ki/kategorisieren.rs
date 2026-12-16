@@ -518,13 +518,38 @@ pub struct Schaetzung {
 /// Grobe Ausgabe je Gegenpartei: `{"nr": 12, "kategorie": "k34", "sicherheit": 90},`
 const AUSGABE_JE_GRUPPE: usize = 50;
 
+/// Standard für lokale Modelle (Einstellung `ki.stapel_gruppen_lokal`): größere Stapel, weil
+/// kein Auftrag etwas kostet und weniger Aufträge schneller fertig sind.
+pub const STAPEL_LOKAL: usize = 40;
+
+/// Welche Einstellung die Stapelgröße bestimmt. Schritt 10 · C: Für ein lokales Modell gilt
+/// `ki.stapel_gruppen_lokal` – außer der Haushalt hat nur die allgemeine Einstellung
+/// `ki.stapel_gruppen` selbst geändert; dann bleibt es bei seiner Wahl.
+pub fn stapel_einstellung(h: &Haushalt) -> Ergebnis<&'static str> {
+    let lokal = protokoll::anbindung(h)?.lokal()
+        && (einstellungen::gesetzt(h, "ki.stapel_gruppen_lokal")?
+            || !einstellungen::gesetzt(h, "ki.stapel_gruppen")?);
+    Ok(if lokal {
+        "ki.stapel_gruppen_lokal"
+    } else {
+        "ki.stapel_gruppen"
+    })
+}
+
+/// So viele Gegenparteien gehen in einen Auftrag.
 fn stapelgroesse(h: &Haushalt) -> Ergebnis<usize> {
-    Ok(einstellungen::lesen(h, "ki.stapel_gruppen")?
+    let schluessel = stapel_einstellung(h)?;
+    let standard = if schluessel == "ki.stapel_gruppen" {
+        STAPEL
+    } else {
+        STAPEL_LOKAL
+    };
+    Ok(einstellungen::lesen(h, schluessel)?
         .trim()
         .parse::<usize>()
         .ok()
         .filter(|n| *n > 0)
-        .unwrap_or(STAPEL)
+        .unwrap_or(standard)
         .min(200))
 }
 

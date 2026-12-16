@@ -149,22 +149,43 @@ pub fn im_eigenen_netz(rechner: &str) -> bool {
             .any(|e| r.ends_with(e)))
 }
 
+/// Rechnername aus dem Teil der Adresse hinter `http://` bzw. `https://` – oder `None`, wenn
+/// Zugangsdaten in der Adresse stehen (`name@rechner`), denn dann ist der Rechner nicht sicher
+/// zu erkennen.
+fn rechner(rest: &str) -> Option<&str> {
+    let rechner_und_port = rest.split(['/', '?', '#']).next().unwrap_or("");
+    if rechner_und_port.contains('@') {
+        return None;
+    }
+    Some(if rechner_und_port.starts_with('[') {
+        rechner_und_port
+            .split_inclusive(']')
+            .next()
+            .unwrap_or(rechner_und_port)
+    } else {
+        rechner_und_port.split(':').next().unwrap_or("")
+    })
+}
+
+/// Schritt 10 · C: Zeigt die Adresse auf ein **lokales Modell** – einen Dienst auf diesem PC oder
+/// im eigenen Netz ([`im_eigenen_netz`]: localhost, 127.0.0.0/8, ::1, private Netze, `*.local` …)?
+/// Gleich, ob mit `http://` oder `https://`. Ein lokales Modell gilt als „ohne Kosten“.
+pub fn ist_lokal(adresse: &str) -> bool {
+    let a = adresse.trim();
+    a.strip_prefix("http://")
+        .or_else(|| a.strip_prefix("https://"))
+        .and_then(rechner)
+        .is_some_and(im_eigenen_netz)
+}
+
 /// Prüft die Basis-Adresse: verschlüsselt (https) oder ein Dienst auf diesem PC bzw. im eigenen
 /// Netz (http, z. B. ein lokales Modell auf der eigenen Grafikkarte).
 pub fn adresse_pruefen(adresse: &str) -> Result<String, String> {
     let a = adresse.trim().trim_end_matches('/');
-    let lokal = a.strip_prefix("http://").is_some_and(|rest| {
-        let rechner_und_port = rest.split(['/', '?', '#']).next().unwrap_or("");
-        let rechner = if rechner_und_port.starts_with('[') {
-            rechner_und_port
-                .split_inclusive(']')
-                .next()
-                .unwrap_or(rechner_und_port)
-        } else {
-            rechner_und_port.split(':').next().unwrap_or("")
-        };
-        !rechner_und_port.contains('@') && im_eigenen_netz(rechner)
-    });
+    let lokal = a
+        .strip_prefix("http://")
+        .and_then(rechner)
+        .is_some_and(im_eigenen_netz);
     if a.starts_with("https://") && a.len() > "https://".len() || lokal {
         Ok(a.to_string())
     } else {

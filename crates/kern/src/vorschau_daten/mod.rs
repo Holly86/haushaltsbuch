@@ -40,6 +40,8 @@ mod nach_einlesen; // E // A
 // Schritt 10
 mod vergleich; // V: Vergleich, Kalender-Datei, Bons vom Handy
 
+mod konten; // C: Stand abgleichen, lokale KI
+
 /// Alle Einträge zusammen. Ein Schlüssel darf nur einmal vorkommen.
 pub fn alle(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>> {
     let mut alle = Map::new();
@@ -68,6 +70,8 @@ pub fn alle(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>> {
         jahresabschluss::eintraege(h, heute)?, // Schritt 8 · J
         assistent::eintraege(h, heute)?,       // Schritt 8 · A
         vergleich::eintraege(h, heute)?,       // Schritt 10 · V
+
+        konten::eintraege(h, heute)?,          // Schritt 10 · C
     ] {
         for (schluessel, wert) in teil {
             assert!(

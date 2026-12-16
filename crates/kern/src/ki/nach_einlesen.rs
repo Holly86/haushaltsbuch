@@ -5,7 +5,8 @@
 //! Zuordnungen und das eingebaute Händlerwissen – ohne KI. Danach merkt sich der Kern die neuen
 //! Buchungen ([`vormerken`]). Das Programmfenster fragt nach jedem Einlesen [`pruefen`]:
 //!
-//! - **automatisch** (Standard bei einem kostenlosen, meist lokalen Modell): Es startet eine Arbeit im
+//! - **automatisch** (Standard bei einem kostenlosen Modell – jedes lokale Modell gilt so, solange
+//!   niemand selbst Preise eingetragen hat, siehe `protokoll::anbindung`): Es startet eine Arbeit im
 //!   Hintergrund ([`ausfuehren`]) – Kategorien für die neuen Buchungen ohne Kategorie (nur diese),
 //!   Vertragsvorschläge aus diesen Buchungen einordnen, Planposten- und Gegenstand-Vorschläge
 //!   ergänzen (damit das Formular beim Öffnen nicht auf die KI wartet). Rückfragen der KI kommen in

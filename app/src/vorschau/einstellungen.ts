@@ -26,6 +26,8 @@ async function ortStand(ort: string, schluessel: string, aendern = false) {
     // (vorschau_daten/ki.rs), damit Schätzung und Einstellung dieselbe Zahl nennen.
     const lauf = daten['ki_lauf'] as { stapel_am_ort?: EinstellungAmOrt } | undefined;
     if (lauf?.stapel_am_ort) amOrt['ki|ki.stapel_gruppen'] = structuredClone(lauf.stapel_am_ort);
+    // Schritt 10 · C: `&szenario=ki_lokal` – die Einstellungen, wie sie bei einem lokalen Modell stehen.
+    Object.assign(amOrt, structuredClone((daten['ki_lokal_am_ort'] ?? {}) as Record<string, EinstellungAmOrt>));
   }
   const e = amOrt[`${ort}|${schluessel}`];
   if (!e) throw fehler('ungueltig', 'Diese Einstellung wird an einem anderen Ort eingestellt.');
@@ -37,6 +39,7 @@ async function ortStand(ort: string, schluessel: string, aendern = false) {
 const GRENZEN: Record<string, [number, number, string]> = {
   'ki.zeitlimit_sekunden': [5, 1800, 'Wartezeit in Sekunden: bitte eine ganze Zahl von 5 bis 1800 eingeben.'],
   'ki.stapel_gruppen': [1, 200, 'Gegenparteien je Auftrag: bitte eine ganze Zahl von 1 bis 200 eingeben.'],
+  'ki.stapel_gruppen_lokal': [1, 200, 'Gegenparteien je Auftrag: bitte eine ganze Zahl von 1 bis 200 eingeben.'],
 };
 
 async function stand(aendern = false) {
