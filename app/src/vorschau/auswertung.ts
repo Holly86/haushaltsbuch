@@ -17,6 +17,7 @@ import type {
 } from '../vertrag/auswertung';
 import type { StartAnsicht } from '../vertrag';
 import { fehler, vorschauOffen, type TeilAntworten } from '../vorschau';
+import { berichteTitel } from './berichte'; // Schritt 10 · R
 import { herunterladen, type CsvDatei } from './buchungen';
 
 interface AuswertungDaten {
@@ -99,6 +100,8 @@ export const antworten: TeilAntworten<AuswertungBefehle> = {
   async auswertung_seite() {
     const { a } = await daten();
     const seite = structuredClone(a.seite);
+    // Schritt 10 · R: Titel der Berichte passend zum Szenario (z. B. „Monatsbericht November 2026“).
+    seite.ansichten = berichteTitel((await vorschauOffen()).daten, seite.ansichten);
     if (new URLSearchParams(window.location.search).get('ki') === '1') {
       seite.ki_bereit = true;
       seite.ki_hinweis = a.ki_hinweis_an;
@@ -202,8 +205,8 @@ export const antworten: TeilAntworten<AuswertungBefehle> = {
 
   async start_anordnung_zuruecksetzen() {
     const { start } = await daten(true);
-    const reihenfolge = ['auf_allen_konten', 'frei_bis_eingang', 'monat_uebrig', 'fristen', 'zu_erledigen', 'konten'];
-    const bereich: Record<string, StartKachel['bereich']> = { zu_erledigen: 'haupt', konten: 'seite' };
+    const reihenfolge = ['auf_allen_konten', 'frei_bis_eingang', 'monat_uebrig', 'fristen', 'zu_erledigen', 'konten', 'monatsbericht', 'budgets_im_blick'];
+    const bereich: Record<string, StartKachel['bereich']> = { zu_erledigen: 'haupt', konten: 'seite', monatsbericht: 'seite', budgets_im_blick: 'seite' };
     start.kacheln = [...start.kacheln]
       .map((k) => ({ ...k, sichtbar: true, bereich: bereich[k.kennung] ?? (k.kennung.startsWith('auswertung:') ? 'haupt' : 'oben') }))
       .sort((x, y) => {

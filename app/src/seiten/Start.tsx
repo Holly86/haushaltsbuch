@@ -6,6 +6,7 @@
 import { useCallback, useState, type ReactNode } from 'react';
 import '../aufgaben/aufgaben.css';
 import '../auswertung/auswertung.css';
+import { BudgetsKachelAnsicht, MonatsberichtKachelAnsicht } from '../auswertung/BerichtKacheln';
 import { AuswertungKachel } from '../auswertung/Kachel';
 import { StartAnpassen } from '../auswertung/StartAnpassen';
 import { Bankzeichen } from '../teile/Bankzeichen';
@@ -36,7 +37,7 @@ export function Start({ ansicht, onKonto }: Eigenschaften) {
         // Fokus zurück auf den Wert, der den Rechenweg geöffnet hat.
         requestAnimationFrame(() => {
           document
-            .querySelector<HTMLElement>(`.start__kennzahlen [data-kennzahl="${CSS.escape(bisher)}"]`)
+            .querySelector<HTMLElement>(`.start__kennzahlen [data-kennzahl="${CSS.escape(bisher)}"], .bk [data-kennzahl="${CSS.escape(bisher)}"]`)
             ?.closest<HTMLElement>('button')
             ?.focus();
         });
@@ -99,6 +100,15 @@ export function Start({ ansicht, onKonto }: Eigenschaften) {
   const block = (k: StartKachel): ReactNode => {
     if (k.kennung === 'zu_erledigen') return <ZuErledigen key={k.kennung} />;
     if (k.kennung.startsWith('auswertung:')) return <AuswertungKachel key={k.kennung} kachel={k} />;
+    // Schritt 10 · R: Monatsbericht und Budgets im Blick (Daten aus `ansicht.berichte`).
+    if (k.kennung === 'monatsbericht') {
+      const m = ansicht.berichte?.monatsbericht;
+      return m ? <MonatsberichtKachelAnsicht key={k.kennung} kachel={m} kennzahlen={ansicht.kennzahlen} onRechenweg={(z) => setOffen(z.schluessel)} /> : null;
+    }
+    if (k.kennung === 'budgets_im_blick') {
+      const b = ansicht.berichte?.budgets;
+      return b ? <BudgetsKachelAnsicht key={k.kennung} kachel={b} onRechenweg={(z) => setOffen(z.schluessel)} /> : null;
+    }
     if (k.kennung !== 'konten') return null;
     return (
       <section key={k.kennung} className="karte start__konten" aria-labelledby="start-konten-titel">

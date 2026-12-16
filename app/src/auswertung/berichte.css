@@ -1,0 +1,343 @@
+/* Schritt 10 · R: Berichte (Jahresrückblick, Monatsbericht), Start-Kacheln „Monatsbericht“ und
+   „Budgets im Blick“, Hochrechnung im Monatsblatt. Farben und Maße aus farben-und-masse.css. */
+
+.bericht {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.bericht .hinweis {
+  margin: 10px 0 0;
+}
+
+/* ---------- Begleittext ---------- */
+
+.bericht__text {
+  margin: 12px 0 14px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--rand-feld);
+  border-radius: 0 var(--radius-knopf) var(--radius-knopf) 0;
+  background: var(--flaeche-leise);
+}
+
+.bericht__text[data-bericht-text='ki'] {
+  border-left-color: var(--info);
+}
+
+.bericht__text-inhalt {
+  margin: 0;
+  max-width: 78ch;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.bericht__text-fuss {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+
+/* ---------- Zahlen, Tabellen, Listen ---------- */
+
+.bericht__zahl {
+  padding: 2px 4px;
+  margin: -2px -4px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.bericht__zahl:hover {
+  background: var(--flaeche-zeile-drueber);
+}
+
+.bericht__tabelle {
+  width: 100%;
+}
+
+.bericht__veraenderung {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.bericht__satz {
+  margin: 0 0 10px;
+  font-size: 13px;
+}
+
+.bericht__zwischen {
+  margin: 14px 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-leise);
+  text-transform: none;
+}
+
+.bericht__zwischen:first-child {
+  margin-top: 0;
+}
+
+.bericht__leer {
+  margin: 0;
+  font-size: 13px;
+}
+
+.bericht__liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bericht__zeile {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rand-innen);
+}
+
+.bericht__zeile:last-child {
+  border-bottom: 0;
+}
+
+.bericht__zeile-text {
+  min-width: 0;
+}
+
+.bericht__zeile-titel {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.bericht__zeile-unter {
+  display: block;
+  font-size: 12px;
+  color: var(--text-leise);
+  overflow-wrap: anywhere;
+}
+
+.bericht__zeile-betrag {
+  flex: none;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.bericht__paare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 4px 24px;
+  margin: 12px 0 0;
+}
+
+.bericht__paar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rand-innen);
+  font-size: 13px;
+}
+
+.bericht__paar dt {
+  color: var(--text-mittel);
+}
+
+.bericht__paar dd {
+  margin: 0;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.bericht__paar-unter {
+  display: block;
+  font-size: 12px;
+  color: var(--text-leise);
+}
+
+.bericht__sprung {
+  display: flex;
+  justify-content: flex-end;
+  margin: 12px 0 0;
+}
+
+.bericht__hinweise {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  color: var(--text-mittel);
+}
+
+/* ---------- Start-Kacheln ---------- */
+
+.bk {
+  padding: 14px 16px;
+  min-width: 0;
+}
+
+.bk__kopf {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.bk__titel {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.bk__unter {
+  margin: 2px 0 8px;
+  font-size: 12px;
+  color: var(--text-leise);
+}
+
+.bk__summe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin: 6px 0;
+}
+
+.bk__summe-titel {
+  font-size: 12px;
+  color: var(--text-leise);
+}
+
+.bk__wert {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bk__punkte {
+  margin: 6px 0 0;
+  padding-left: 16px;
+  font-size: 13px;
+  color: var(--text-mittel);
+}
+
+.bk__punkte li {
+  margin: 2px 0;
+}
+
+.bk__budgets {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bk__budget {
+  padding: 8px 0;
+  border-top: 1px solid var(--rand-innen);
+}
+
+.bk__budget-kopf {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.bk__budget-name {
+  font-weight: 500;
+  min-width: 0;
+}
+
+.bk__budget-zahlen {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.bk__budget-zahlen .leise {
+  font-weight: 400;
+}
+
+/* Hochrechnung als eine Zeile: Text aus dem Kern, die Zahl öffnet den Rechenweg. */
+.hochrechnung {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-leise);
+  /* In Tabellenzellen ohne Umbruch (Monatsblatt) darf dieser Satz umbrechen. */
+  white-space: normal;
+}
+
+.hochrechnung--ueber {
+  color: var(--achtung);
+}
+
+.hochrechnung__knopf {
+  padding: 1px 3px;
+  margin: -1px -3px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hochrechnung__knopf:hover {
+  background: var(--flaeche-zeile-drueber);
+}
+
+/* Im Monatsblatt steht die Hochrechnung unter dem Namen des Budgets. */
+.blatt__name .hochrechnung {
+  font-weight: 400;
+}
+
+/* ---------- Abstände im Bericht ---------- */
+
+/* Vier Kennzahlen nebeneinander, solange Platz ist. */
+.bericht .aw-kennzahlen {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+
+/* Der Abschnitt hat innen keinen Rand (Tabellen reichen bis an die Karte) – Text bekommt ihn hier. */
+.bericht .abschnitt__inhalt > :not(.schiebekasten) {
+  margin-left: 18px;
+  margin-right: 18px;
+}
+
+.bericht .abschnitt__inhalt > :last-child:not(.schiebekasten) {
+  margin-bottom: 14px;
+}
+
+.bericht .abschnitt__inhalt > .bericht__zwischen:first-child,
+.bericht .abschnitt__inhalt > .bericht__satz:first-child,
+.bericht .abschnitt__inhalt > .bericht__paare:first-child,
+.bericht .abschnitt__inhalt > .bericht__leer:first-child,
+.bericht .abschnitt__inhalt > .bericht__hinweise:first-child {
+  margin-top: 12px;
+}

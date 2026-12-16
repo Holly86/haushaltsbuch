@@ -40,6 +40,7 @@ import { antworten as speicherortAntworten, ortAusAdresse } from './vorschau/spe
 
 import { antworten as vorschlaegeAntworten } from './vorschau/vorschlaege';
 import { antworten as auswertungAntworten } from './vorschau/auswertung';
+import { antworten as berichteAntworten } from './vorschau/berichte'; // Schritt 10 · R
 import { antworten as updateAntworten } from './vorschau/update';
 import { antworten as jahresabschlussAntworten } from './vorschau/jahresabschluss';
 import { antworten as assistentAntworten, kiErgaenzung as assistentKi } from './vorschau/assistent';
@@ -54,7 +55,7 @@ import type {
   Zustand,
 } from './vertrag';
 
-interface VorschauDaten {
+export interface VorschauDaten {
   start: StartAnsicht;
   konten: KontenAnsicht;
   sicherung: SicherungsAnsicht;
@@ -330,6 +331,7 @@ const antworten = {
 
   ...vorschlaegeAntworten,
   ...auswertungAntworten,
+  ...berichteAntworten,
   ...updateAntworten,
   ...jahresabschlussAntworten,
   // Schritt 8 · A (nach den KI-Antworten: „Abbrechen“ wirkt auch auf das Warten des Assistenten)

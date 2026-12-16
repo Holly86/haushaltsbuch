@@ -44,6 +44,8 @@ export interface Blattzeile {
   schluessel: string;
   /** Der Tag wechselt zwischen zwei Posten („Ab Dezember 2026 am 28. („…“)“). */
   hinweis?: string;
+  /** Schritt 10 · R: Hochrechnung bis Monatsende – nur Budgets im laufenden Monat. */
+  hochrechnung?: import('./berichte').Hochrechnung;
 }
 
 export interface Blattgruppe {

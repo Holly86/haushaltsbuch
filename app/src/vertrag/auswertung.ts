@@ -142,6 +142,8 @@ export interface FertigeAnsicht {
   titel: string;
   beschreibung: string;
   abfrage: Abfrage;
+  /** Schritt 10 · R: Der Eintrag ist ein Bericht (Jahresrückblick, Monatsbericht) statt eines Diagramms. */
+  bericht?: 'jahr' | 'monat';
 }
 
 export interface GespeicherteAuswertung {
@@ -189,7 +191,7 @@ export interface FrageAntwort {
 
 /** Eine Kachel der Startseite (Schritt 7 · A, Start modular). */
 export interface StartKachel {
-  /** „auf_allen_konten“, „frei_bis_eingang“, „monat_uebrig“, „fristen“, „zu_erledigen“, „konten“, „auswertung:<id>“ */
+  /** „auf_allen_konten“, „frei_bis_eingang“, „monat_uebrig“, „fristen“, „zu_erledigen“, „konten“, „monatsbericht“, „budgets_im_blick“, „auswertung:<id>“ */
   kennung: string;
   titel: string;
   bereich: 'oben' | 'haupt' | 'seite';

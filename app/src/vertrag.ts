@@ -71,6 +71,8 @@ export interface StartAnsicht {
   vorlaeufig: VorlaeufigZeile[];
   /** Schritt 7 · A: Anordnung der Startseite (auch ausgeblendete Kacheln), mit gespeicherten Auswertungen. */
   kacheln: StartKachel[];
+  /** Schritt 10 · R: Daten der Kacheln „Monatsbericht“ und „Budgets im Blick“. */
+  berichte: StartBerichte;
 }
 
 /** Offener Punkt aus „Zu erledigen“ mit Frist (Liste hinter der Kachel). */
@@ -233,6 +235,8 @@ import type { UpdateBefehle } from './vertrag/update';
 import type { JahresabschlussBefehle } from './vertrag/jahresabschluss';
 // Schritt 8 · A
 import type { AssistentBefehle } from './vertrag/assistent';
+// Schritt 10 · R
+import type { BerichteBefehle, StartBerichte } from './vertrag/berichte';
 
 /** Alle Befehle mit Argumenten und Rückgabe. */
 export interface Befehle
@@ -261,4 +265,5 @@ export interface Befehle
     AuswertungBefehle,
     UpdateBefehle,
     JahresabschlussBefehle,
-    AssistentBefehle {}
+    AssistentBefehle,
+    BerichteBefehle {}
