@@ -13,6 +13,10 @@ pub struct UnterZeile {
     pub name: String,
     pub aktiv: bool,
     pub buchungen_text: String,
+    /// Schritt 10 · V: gewählter Bereich für den Vergleich („“ = Standard).
+    pub vergleich: String,
+    /// „Standard: Wohnen und Energie“ – erste Zeile der Auswahl.
+    pub vergleich_standard: String,
 }
 
 #[derive(Clone, Debug, Serialize, PartialEq, Eq)]
@@ -26,6 +30,12 @@ pub struct HauptZeile {
     pub ausblendbar: bool,
     pub buchungen_text: String,
     pub unter: Vec<UnterZeile>,
+    /// Schritt 10 · V: gewählter Bereich für den Vergleich („“ = Standard).
+    pub vergleich: String,
+    /// „Standard: Wohnen und Energie“ – erste Zeile der Auswahl.
+    pub vergleich_standard: String,
+    /// Nur Ausgaben werden verglichen; bei Einnahmen und „zählt nicht mit“ gibt es das Feld nicht.
+    pub vergleich_moeglich: bool,
 }
 
 #[derive(Clone, Debug, Serialize, PartialEq, Eq)]
@@ -48,6 +58,8 @@ pub struct KategorienAnsicht {
     pub regeln: Vec<RegelZeile>,
     pub regel_arten: Vec<Auswahlpunkt>,
     pub kategorie_auswahl: Vec<Auswahlpunkt>,
+    /// Schritt 10 · V: Auswahl für „Bereich für den Vergleich“ (ohne die Zeile „Standard“).
+    pub vergleich_bereiche: Vec<Auswahlpunkt>,
     pub einstellungen: Vec<EinstellungAnzeige>,
     pub erklaerung: String,
 }
@@ -76,6 +88,13 @@ fn anzahl_je_kategorie(h: &Haushalt) -> Ergebnis<HashMap<i64, i64>> {
 pub fn ansicht(h: &Haushalt) -> Ergebnis<KategorienAnsicht> {
     let alle = super::alle(h)?;
     let anzahl = anzahl_je_kategorie(h)?;
+    let vergleich = crate::vergleich::Zuordnungen::lesen(h)?;
+    let gewaehlt = |id: i64| {
+        vergleich
+            .gewaehlt(id)
+            .map(|z| z.kennung().to_string())
+            .unwrap_or_default()
+    };
     let mut kategorien: Vec<HauptZeile> = Vec::new();
     for k in &alle {
         // Bei Hauptkategorien zählen die Buchungen der Unterkategorien mit.
@@ -99,6 +118,9 @@ pub fn ansicht(h: &Haushalt) -> Ergebnis<KategorienAnsicht> {
                 ausblendbar: k.kennung.as_deref() != Some(super::UMBUCHUNG),
                 buchungen_text: buchungen_text(n),
                 unter: Vec::new(),
+                vergleich: gewaehlt(k.id),
+                vergleich_standard: vergleich.standard_text(k.id),
+                vergleich_moeglich: k.richtung == "ausgabe",
             }),
             Some(e) => {
                 if let Some(haupt) = kategorien.iter_mut().find(|x| x.id == e) {
@@ -107,6 +129,8 @@ pub fn ansicht(h: &Haushalt) -> Ergebnis<KategorienAnsicht> {
                         name: k.name.clone(),
                         aktiv: k.aktiv,
                         buchungen_text: buchungen_text(n),
+                        vergleich: gewaehlt(k.id),
+                        vergleich_standard: vergleich.standard_text(k.id),
                     });
                 }
             }
@@ -156,6 +180,7 @@ pub fn ansicht(h: &Haushalt) -> Ergebnis<KategorienAnsicht> {
             })
             .collect(),
         kategorie_auswahl: kategorie_auswahl(h, None)?,
+        vergleich_bereiche: crate::vergleich::auswahl(),
         einstellungen: einstellungen::uebersicht(h)?
             .into_iter()
             .filter(|e| eigene.contains(&e.schluessel.as_str()))

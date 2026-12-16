@@ -11,3 +11,9 @@ pub(super) fn ergaenzen(h: &Haushalt) -> Ergebnis<()> {
     einstellungen::setzen(h, "steuermappe.erinnern_ab_monat", "2")?;
     Ok(())
 }
+
+/// Schritt 10 · V: Tom, Lena und ein Kind – drei Personen für den Vergleich mit
+/// Durchschnittshaushalten. Als Personen mit eigenen Konten sind nur Tom und Lena eingetragen.
+pub(super) fn vergleich(h: &Haushalt) -> Ergebnis<()> {
+    einstellungen::setzen(h, crate::vergleich::EINSTELLUNG_GROESSE, "3")
+}

@@ -20,6 +20,9 @@
 //! eingestellten Zeit erscheint eine Aufgabe.
 
 mod blick;
+// Schritt 10 · V: Cloud-Ordner erkennen und den Bon-Ordner einrichten („Bons vom Handy“).
+// Die einzige Stelle, die einen Ordner anlegt – auf Klick, genau einen leeren Unterordner.
+pub mod cloud;
 
 use crate::aufgaben::{self, Antwort, Aufgabe, NeueAufgabe};
 use crate::datei::Quelle;

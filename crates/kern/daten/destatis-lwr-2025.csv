@@ -1,0 +1,17 @@
+# Quelle: Statistisches Bundesamt (Destatis), Laufende Wirtschaftsrechnungen (LWR) 2025,
+# Tabelle „Konsumausgaben privater Haushalte nach Haushaltsgröße“, Durchschnitt je Haushalt und Monat in EUR,
+# Stand 10.12.2026. https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Einkommen-Konsum-Lebensbedingungen/Konsumausgaben-Lebenshaltungskosten/Tabellen/privater-konsum-haushaltsgroesse-lwr.html
+bereich;insgesamt;1;2;3;4;5+
+Private Konsumausgaben insgesamt;3318;2097;3771;4546;5065;5419
+Nahrungsmittel, Getränke, Tabakwaren u. Ä.;467;274;522;679;748;884
+Bekleidung und Schuhe;115;61;123;171;223;239
+Wohnen, Energie, Wohnungsinstandhaltung;1200;874;1321;1502;1678;1804
+Innenausstattung, Haushaltsgeräte und -gegenstände;142;76;181;204;190;258
+Gesundheit;111;80;149;126;115;94
+Verkehr;447;235;508;670;784;863
+Information und Kommunikation;144;103;153;202;205;206
+Freizeit, Sport und Kultur;321;188;380;449;506;490
+Bildungsdienstleistungen;23;9;13;51;75;64
+Gastronomie- und Beherbergungsdienstleistungen;231;125;289;324;364;344
+Versicherungs- und Finanzdienstleistungen;5;4;6;5;6;6
+Andere Waren und Dienstleistungen;112;69;128;163;171;167
