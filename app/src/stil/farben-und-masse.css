@@ -48,6 +48,8 @@
   --flaeche-gewaehlt: light-dark(#e6dfd3, #2e2b35);
   --flaeche-zeile-drueber: light-dark(#f3eee6, #232128);
   --flaeche-tabellenkopf: transparent;
+  /* Grund exportierter Bilder: immer weiß – für Druck und Weitergabe, auch wenn das Programm dunkel ist. */
+  --flaeche-bild: #ffffff;
 
   /* Tinte: Text und gefüllte Knöpfe der zweiten Stufe; --auf-tinte ist die Schrift darauf. */
   --text: light-dark(#17161b, #efeae2);
