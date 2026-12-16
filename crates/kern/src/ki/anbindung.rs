@@ -338,6 +338,40 @@ pub(crate) fn rohantwort_lesen(text: &str) -> Result<Rohantwort, String> {
 mod tests {
     use super::*;
 
+    /// Schritt 10 · I: Temperatur und Antwortlänge des Prompts gehen nur mit, wenn sie gesetzt sind.
+    #[test]
+    fn koerper_mit_temperatur_und_antwortlaenge() {
+        let mut a = Anfrage {
+            adresse: "http://localhost:11434/v1".into(),
+            modell: "testmodell".into(),
+            schluessel: String::new(),
+            system: "Anweisung".into(),
+            text: "Inhalt".into(),
+            zeitlimit_sekunden: 60,
+            temperatur: Some(20),
+            antwort_token: Some(400),
+        };
+        let k = koerper(&a, true, true);
+        assert_eq!(k["model"], "testmodell");
+        assert_eq!(k["messages"][0]["content"], "Anweisung");
+        assert_eq!(k["messages"][1]["content"], "Inhalt");
+        assert_eq!(k["response_format"]["type"], "json_object");
+        assert_eq!(k["temperature"].to_string(), "0.2");
+        assert_eq!(k["max_tokens"], 400);
+        // Ohne Zusätze (letzter Versuch nach einer Ablehnung): nur Modell und Nachrichten.
+        let k = koerper(&a, false, false);
+        assert!(k.get("response_format").is_none());
+        assert!(k.get("temperature").is_none() && k.get("max_tokens").is_none());
+        // Nichts gesetzt (z. B. lokales Modell ohne Antwortlänge): nichts mitschicken.
+        a.temperatur = Some(0);
+        a.antwort_token = None;
+        let k = koerper(&a, true, true);
+        assert_eq!(k["temperature"].to_string(), "0.0");
+        assert!(k.get("max_tokens").is_none());
+        a.temperatur = Some(105);
+        assert_eq!(koerper(&a, true, true)["temperature"].to_string(), "1.05");
+    }
+
     #[test]
     fn adresse_nur_verschluesselt_oder_lokal() {
         assert_eq!(

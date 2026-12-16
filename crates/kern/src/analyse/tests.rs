@@ -647,6 +647,8 @@ fn was_nicht_mehr_auffaellt_verschwindet_und_behaelt_seinen_status() {
 struct Attrappe {
     antworten: RefCell<Vec<Result<String, String>>>,
     gefragt: RefCell<Vec<(String, String)>>,
+    /// Temperatur und Antwortlänge der Anfragen.
+    vorgaben: RefCell<Vec<(Option<u16>, Option<u32>)>>,
 }
 
 impl Attrappe {
@@ -660,6 +662,7 @@ impl Attrappe {
                     .collect(),
             ),
             gefragt: RefCell::new(Vec::new()),
+            vorgaben: RefCell::new(Vec::new()),
         })
     }
 
@@ -673,6 +676,9 @@ impl Anbieter for Attrappe {
         self.gefragt
             .borrow_mut()
             .push((a.system.clone(), a.text.clone()));
+        self.vorgaben
+            .borrow_mut()
+            .push((a.temperatur, a.antwort_token));
         let inhalt = self
             .antworten
             .borrow_mut()
@@ -874,6 +880,10 @@ fn lauf_mit_lokalem_modell_ordnet_formuliert_und_prueft() {
     let a = mit_anbieter(attrappe.clone(), || lauf(&Direkt(&h), &Still, HEUTE, false)).unwrap();
     assert_eq!(attrappe.anzahl(), 1);
 
+    // Lokales Modell: Temperatur des Prompts, aber keine Antwortlänge (Denk-Modelle zählen ihr
+    // Nachdenken mit).
+    let p = crate::ki::prompts::laden("analyse");
+    assert_eq!(attrappe.vorgaben.borrow()[0], (p.temperatur, None));
     // Gesendet: Prompt „analyse“, je Fund eine Zeile mit seinen Zahlen, der Vorrat – geschwärzt.
     let (system, text) = attrappe.gefragt.borrow()[0].clone();
     assert!(system.contains("# Rolle") && system.contains("\"reihenfolge\""));
@@ -984,6 +994,33 @@ fn lauf_mit_lokalem_modell_ordnet_formuliert_und_prueft() {
     let c = mit_anbieter(attrappe.clone(), || lauf(&Direkt(&h), &Still, HEUTE, true)).unwrap();
     assert_eq!(attrappe.anzahl(), 1);
     assert_eq!(c.funde, a.funde);
+
+    // Fällt die KI beim nächsten Lauf aus, gilt der Text der Zusammenfassung nicht mehr (er spricht
+    // von zwei Funden); beide stehen wieder einzeln mit festem Text da. Andere Texte bleiben.
+    kimod::einstellung_setzen(&h, "ki.aktiv", "nein").unwrap();
+    let d = lauf(&Direkt(&h), &Still, HEUTE, true).unwrap();
+    let haushalt = d
+        .funde
+        .iter()
+        .find(|f| f.schluessel.starts_with("ausreisser.monat:haushalt"))
+        .unwrap();
+    assert!(!haushalt.von_ki && haushalt.zusammen.is_empty());
+    assert_eq!(haushalt.titel, "Haushalt: im Oktober mehr als üblich");
+    assert!(
+        d.funde
+            .iter()
+            .any(|f| f.schluessel.starts_with("ausreisser.buchung"))
+    );
+    let strom = d
+        .funde
+        .iter()
+        .find(|f| f.schluessel.starts_with("prognose.energie"))
+        .unwrap();
+    assert!(
+        strom.von_ki,
+        "ein geprüfter Text bleibt, solange die Zahlen dieselben sind"
+    );
+    assert_eq!(d.quelle, "baustein");
 }
 
 #[test]
@@ -1071,6 +1108,13 @@ fn anbieter_mit_kosten_nur_wenn_eingeschaltet() {
     assert_eq!(attrappe.anzahl(), 1);
     assert_eq!(a.quelle, "ki");
     assert_eq!(a.funde[0].titel, "Rückgabe endet bald");
+    // Anbieter mit Preis: Die Antwortlänge des Prompts begrenzt die Kosten.
+    let p = crate::ki::prompts::laden("analyse");
+    assert_eq!(
+        attrappe.vorgaben.borrow()[0],
+        (p.temperatur, p.antwort_token)
+    );
+    assert!(p.antwort_token.is_some());
     assert!(a.zeile.contains("KI-Anbieter"), "{}", a.zeile);
     let kosten: i64 = h
         .conn

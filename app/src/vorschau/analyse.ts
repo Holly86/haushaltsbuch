@@ -63,6 +63,17 @@ export const antworten: TeilAntworten<AnalyseBefehle> = {
     const { daten } = await vorschauOffen();
     const d = aus(daten);
     if (stand) return structuredClone(stand);
+    // Andere Szenarien spielen einen anderen Tag oder Haushalt: Die Funde des Beispielhaushalts
+    // passten dort nicht – ehrlich leer statt falscher Zahlen.
+    const szenario = new URLSearchParams(window.location.search).get('szenario');
+    if (szenario && szenario !== 'aufgefallen') {
+      stand = {
+        ...structuredClone(d.vorher),
+        lauf_faellig: false,
+        leer: 'Vorschau: Für dieses Szenario liegen keine Funde vor (siehe „&szenario=aufgefallen“).',
+      };
+      return structuredClone(stand);
+    }
     // Mit nachgespielter KI beginnt die Vorschau vor dem Lauf – die Kachel stößt ihn an.
     if (d.mit_ki && wahl() !== 'ohne') return structuredClone(d.vorher);
     stand = structuredClone(d.ohne_ki);

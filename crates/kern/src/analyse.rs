@@ -361,7 +361,13 @@ pub fn speichern(h: &Haushalt, heute: Tag, funde: &[Fund]) -> Ergebnis<()> {
             params![f.schluessel, f.zahlenzeile()],
         )?;
     }
-    // Reihenfolge und Gruppen der KI gelten nur für den Lauf, in dem sie entstanden.
+    // Reihenfolge und Gruppen der KI gelten nur für den Lauf, in dem sie entstanden. Der Text
+    // einer Zusammenfassung spricht von mehreren Funden – ohne die Gruppe gilt er nicht mehr.
+    h.conn.execute(
+        "UPDATE analyse_fund SET ki_titel = NULL, ki_text = NULL, ki_zahlen = NULL
+         WHERE schluessel IN (SELECT ki_gruppe FROM analyse_fund WHERE ki_gruppe IS NOT NULL)",
+        [],
+    )?;
     h.conn.execute(
         "UPDATE analyse_fund SET ki_platz = NULL, ki_gruppe = NULL",
         [],
