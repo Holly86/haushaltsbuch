@@ -170,7 +170,7 @@ export function Abgleich({ konto, ansicht, onGeaendert }: Eigenschaften) {
               onWert={(w) => setEingabe({ ...eingabe, datum: w })}
             />
           </label>
-          <button type="submit" className="knopf knopf--haupt" disabled={gesperrt}>
+          <button type="submit" className="knopf knopf--dunkel" disabled={gesperrt}>
             Stand abgleichen
           </button>
         </form>

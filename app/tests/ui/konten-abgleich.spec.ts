@@ -202,6 +202,7 @@ test.describe('Szenario: Konten nur mit Exporten', () => {
       'Keine Umsätze vom 01.11.2026 bis 16.11.2026 (16 Tage) – fehlt hier ein Export?',
     );
     await expect(frage).toContainText('setzt den Anfangsstand von 3.665,00 € auf 3.685,00 €');
+    await frage.getByRole('button', { name: 'Eingabe ändern' }).scrollIntoViewIfNeeded();
     await page.mouse.move(400, 895);
     await expect(dialog).toHaveScreenshot('konto-abgleich-frage.png');
 
@@ -230,6 +231,7 @@ test.describe('Szenario: Konten nur mit Exporten', () => {
     await abgleichen(page, '4.520,00');
     await dialog.locator('[data-abgleich-abweichung="frage"]').waitFor();
     await ohneUeberlauf(page, 'Abgleich bei 900 px');
+    await dialog.getByRole('button', { name: 'Eingabe ändern' }).scrollIntoViewIfNeeded();
     await page.mouse.move(400, 895);
     await expect(dialog).toHaveScreenshot('konto-abgleich-frage-dunkel-900px.png');
   });
