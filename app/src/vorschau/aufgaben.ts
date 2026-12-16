@@ -63,14 +63,58 @@ export async function aufgabenErsetzen(a: ZuErledigenAnsicht): Promise<void> {
   s.aufgaben = structuredClone(a);
 }
 
-/** Spielt die Kopfzeile nach, die der Kern nach einer Antwort liefern würde. */
+/**
+ * Spielt die Kopfzeile nach, die der Kern nach einer Antwort liefern würde. Schritt 10 · A: Die
+ * Punkte (Bündel) des Kerns bleiben; erledigte Aufgaben fallen heraus, leere Punkte verschwinden,
+ * neue Aufgaben stehen einzeln am Ende. Neu gebündelt wird hier nicht – das kann nur der Kern.
+ */
 function zaehlen(a: ZuErledigenAnsicht): ZuErledigenAnsicht {
-  const n = a.aufgaben.length;
+  const da = new Set(a.aufgaben.map((x) => x.id));
+  const inPunkt = new Set<number>();
+  a.punkte = (a.punkte ?? [])
+    .map((p) => ({ ...p, aufgaben: p.aufgaben.filter((id) => da.has(id)) }))
+    .filter((p) => p.aufgaben.length > 0);
+  a.punkte.forEach((p) => p.aufgaben.forEach((id) => inPunkt.add(id)));
+  for (const x of a.aufgaben) {
+    if (inPunkt.has(x.id)) continue;
+    a.punkte.push({
+      kennung: `a:${x.id}`,
+      buendel: false,
+      etikett: x.etikett,
+      ton: x.ton,
+      titel: x.titel,
+      faellig: x.faellig,
+      ueberfaellig: x.ueberfaellig,
+      aufgaben: [x.id],
+      sprung: null,
+    });
+  }
+  const n = a.punkte.length;
   a.anzahl = n;
+  a.einzeln = a.aufgaben.length;
   a.wichtige = a.aufgaben.filter((x) => x.wichtig).length;
   a.titel = n === 0 ? 'Zu erledigen' : n === 1 ? '1 Entscheidung' : `${n} Entscheidungen`;
   a.alle_zeigen = n > a.sofort_sichtbar ? `Alle ${n} zeigen` : null;
   return structuredClone(a);
+}
+
+/** Schritt 10 · A: Aufgaben ausgeblendeter Module fehlen in der Liste (Ids aus dem Kern). */
+let verborgen = new Set<number>();
+export function aufgabenVerbergen(ids: number[]): void {
+  verborgen = new Set(ids);
+}
+
+/** Läuft vor der ersten Antwort (die Einstellungen der Vorschau lesen `&module=…` aus der Adresse). */
+let vorher: (() => Promise<unknown>) | null = null;
+export function vorAufgaben(f: () => Promise<unknown>): void {
+  vorher = f;
+}
+
+function sichtbar(a: ZuErledigenAnsicht): ZuErledigenAnsicht {
+  if (verborgen.size === 0) return structuredClone(a);
+  const kopie = structuredClone(a);
+  kopie.aufgaben = kopie.aufgaben.filter((x) => !verborgen.has(x.id));
+  return zaehlen(kopie);
 }
 
 function reihenfolge(k: KontenVerwaltung): KontenVerwaltung {
@@ -139,7 +183,8 @@ function kontoFinden(s: Speicher, id: number): KontoEintrag {
 
 export const antworten: TeilAntworten<AufgabenBefehle> = {
   async zu_erledigen_ansicht() {
-    return structuredClone((await holen()).aufgaben);
+    await vorher?.();
+    return sichtbar((await holen()).aufgaben);
   },
 
   async aufgabe_beantworten({ id, antwort }) {
@@ -152,7 +197,8 @@ export const antworten: TeilAntworten<AufgabenBefehle> = {
     s.aufgaben.aufgaben = s.aufgaben.aufgaben.filter((a) => a.id !== id);
     // Schritt 8 · E: „Jetzt einordnen“ startet den (aufgezeichneten) Lauf nach dem Einlesen.
     if (aufgabe.art === 'ki.nach_einlesen' && antwort === 'starten') void nachEinlesenStarten();
-    return zaehlen(s.aufgaben);
+    zaehlen(s.aufgaben);
+    return sichtbar(s.aufgaben);
   },
 
   async neu_ansicht() {

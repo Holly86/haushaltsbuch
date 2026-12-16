@@ -31,6 +31,24 @@ pub struct KontoZeile {
     pub zustand: String,
     /// R2: Bei „vorläufig“ und „Nachweis fehlt“ ein Satz, warum – und was hilft. Sonst leer.
     pub erklaerung: Option<String>,
+    /// Schritt 10 · A: derselbe Grund in einem kurzen Satz – die Kurzinfo am Zeichen „vorläufig“.
+    /// Die ausführliche `erklaerung` steht im Dialog des Kontos und hinter der Kopfleiste.
+    pub kurzinfo: Option<String>,
+}
+
+/// Schritt 10 · A: Was die Oberfläche auf jeder Seite braucht, um Hinweise und Module richtig zu
+/// zeigen: welche Hinweise ausgeblendet sind und welche Module fehlen.
+#[derive(Clone, Debug, Serialize)]
+pub struct OberflaecheAnsicht {
+    pub hinweise: crate::hinweise::HinweiseStand,
+    pub module: crate::module::ModulStand,
+}
+
+pub fn oberflaeche(h: &Haushalt) -> Ergebnis<OberflaecheAnsicht> {
+    Ok(OberflaecheAnsicht {
+        hinweise: crate::hinweise::stand(h)?,
+        module: crate::module::stand(h)?,
+    })
 }
 
 /// R2: Ein vorläufiges Konto für die kurze Liste hinter „1 Konto vorläufig“ in der Kopfleiste.
@@ -127,6 +145,7 @@ pub fn konten(h: &Haushalt, heute: Tag) -> Ergebnis<KontenAnsicht> {
             ))
         })?
         .collect::<Result<_, _>>()?;
+    let frist = rechnen::vorlaeufig_ab_tagen(h)?;
     let mut konten = Vec::new();
     for (id, name, bank, art, zugang, _nur_auszug, anfang, iban, kartennummer) in roh {
         // Konten in Fremdwährung zeigen ihre Währung statt „€“ (`rechnen::kontostand` formatiert).
@@ -142,7 +161,7 @@ pub fn konten(h: &Haushalt, heute: Tag) -> Ergebnis<KontenAnsicht> {
         let (aktualitaet, zustand) = match (zugang.as_str(), nachweis) {
             ("von_hand", _) => ("von Hand geführt".to_string(), "neutral"),
             // Eine Regel für Kopfleiste, Konten und Auswertungen (`rechnen::vorlaeufig`).
-            (_, Some(n)) if rechnen::vorlaeufig(Some(n.bis), heute) => (
+            (_, Some(n)) if rechnen::vorlaeufig(Some(n.bis), heute, frist) => (
                 format!(
                     "vorläufig · {} bis {}",
                     wort(&n),
@@ -165,9 +184,31 @@ pub fn konten(h: &Haushalt, heute: Tag) -> Ergebnis<KontenAnsicht> {
             (_, None) => ("Nachweis fehlt".to_string(), "achtung"),
         };
         let erklaerung = (zustand == "achtung").then(|| {
-            vorlaeufig_erklaerung(&zugang, nachweis, datum::lesen(&anfang), heute, weicht_ab)
+            vorlaeufig_erklaerung(
+                &zugang,
+                nachweis,
+                datum::lesen(&anfang),
+                heute,
+                weicht_ab,
+                frist,
+            )
+        });
+        let kurzinfo = (zustand == "achtung").then(|| match nachweis {
+            Some(n) if rechnen::vorlaeufig(Some(n.bis), heute, frist) => {
+                let tage = (heute - n.bis).whole_days();
+                format!(
+                    "Seit {tage} Tagen ohne Nachweis – belegt bis {}. Ab {frist} Tagen gilt der Stand als vorläufig.",
+                    datum::anzeigen(n.bis)
+                )
+            }
+            Some(_) => {
+                "Der letzte Abgleich mit der Banking-App passt nicht zum gerechneten Stand."
+                    .to_string()
+            }
+            None => "Noch kein Kontoauszug und kein Abgleich als Nachweis.".to_string(),
         });
         konten.push(KontoZeile {
+            kurzinfo,
             id,
             name,
             bank,
@@ -282,6 +323,7 @@ fn vorlaeufig_erklaerung(
     anfang: Option<Tag>,
     heute: Tag,
     weicht_ab: bool,
+    frist: i64,
 ) -> String {
     let umsaetze = match zugang {
         "import" => {
@@ -298,7 +340,9 @@ fn vorlaeufig_erklaerung(
         String::new()
     };
     match nachweis {
-        Some(n) if weicht_ab && !rechnen::vorlaeufig(Some(n.bis), heute) => ABWEICHUNG.to_string(),
+        Some(n) if weicht_ab && !rechnen::vorlaeufig(Some(n.bis), heute, frist) => {
+            ABWEICHUNG.to_string()
+        }
         Some(n) => {
             let tage = (heute - n.bis).whole_days();
             let belegt = match n.art {
@@ -436,6 +480,74 @@ mod tests {
         assert_eq!(zeile.zustand, "gut");
         assert_eq!(zeile.erklaerung, None);
         assert!(start_vorlaeufig_leer(&h, frisch));
+    }
+
+    /// Schritt 10 · A: Die Frist ist eine Einstellung (`konten.vorlaeufig_nach_tagen`, Standard 20).
+    /// Konten, Kopfleiste und Auswertungen folgen ihr gemeinsam; der Stichtag zählt mit.
+    #[test]
+    fn frist_fuer_vorlaeufig_ist_einstellbar() {
+        let tmp = tempfile::tempdir().unwrap();
+        let h = Haushalt::anlegen(&tmp.path().join("t.hhb"), "erfunden-123", "Test").unwrap();
+        let k = konto(&h, Zugang::Auszug);
+        // Nachweis bis 31.10. (Monatsende), heute 20.11.: genau 20 Tage.
+        buchungen::nachweis_erfassen(&h, k, date!(2026 - 10 - 31), Cent::new(90_000), "test")
+            .unwrap();
+        let heute = date!(2026 - 11 - 20);
+        assert_eq!(rechnen::vorlaeufig_ab_tagen(&h).unwrap(), 20);
+        assert_eq!(konten(&h, heute).unwrap().konten[0].zustand, "gut");
+        assert_eq!(konten(&h, heute).unwrap().konten[0].kurzinfo, None);
+        // Ein Tag später (21 Tage) ist es vorläufig.
+        let morgen = date!(2026 - 11 - 21);
+        let zeile = konten(&h, morgen).unwrap().konten.remove(0);
+        assert_eq!(zeile.zustand, "achtung");
+        assert_eq!(
+            zeile.kurzinfo.as_deref(),
+            Some(
+                "Seit 21 Tagen ohne Nachweis – belegt bis 31.10.2026. Ab 20 Tagen gilt der Stand als vorläufig."
+            )
+        );
+
+        // Strenger: 14 Tage – dann ist schon der 20.11. vorläufig; 14.11. (genau 14 Tage) noch nicht.
+        crate::einstellungen::setzen(&h, rechnen::EINSTELLUNG_VORLAEUFIG, "14").unwrap();
+        assert_eq!(rechnen::vorlaeufig_ab_tagen(&h).unwrap(), 14);
+        assert_eq!(konten(&h, heute).unwrap().konten[0].zustand, "achtung");
+        assert_eq!(start(&h, heute).unwrap().datenstand, "1 Konto vorläufig");
+        assert_eq!(
+            konten(&h, date!(2026 - 11 - 14)).unwrap().konten[0].zustand,
+            "gut"
+        );
+        assert_eq!(
+            konten(&h, date!(2026 - 11 - 15)).unwrap().konten[0].zustand,
+            "achtung"
+        );
+
+        // Großzügiger: 45 Tage – über den Jahreswechsel: 15.12. (45 Tage) gut, 16.12. vorläufig.
+        crate::einstellungen::setzen(&h, rechnen::EINSTELLUNG_VORLAEUFIG, "45").unwrap();
+        assert_eq!(
+            konten(&h, date!(2026 - 12 - 15)).unwrap().konten[0].zustand,
+            "gut"
+        );
+        assert_eq!(
+            konten(&h, date!(2026 - 12 - 16)).unwrap().konten[0].zustand,
+            "achtung"
+        );
+        // Die Auswertungen nennen dieselbe Frist im Satz.
+        let abfrage = crate::auswertung::Abfrage::neu(
+            crate::auswertung::Kennzahl::Ausgaben,
+            crate::auswertung::Gruppe::Kategorie,
+        );
+        let e = crate::auswertung::rechnen(&h, date!(2027 - 01 - 20), &abfrage).unwrap();
+        assert!(e.vorlaeufig);
+        assert!(
+            e.hinweise[0].text.contains("für mehr als 45 Tage"),
+            "{}",
+            e.hinweise[0].text
+        );
+
+        // Unsinnige Werte: zurück zum Standard.
+        crate::einstellungen::zuruecksetzen(&h, rechnen::EINSTELLUNG_VORLAEUFIG).unwrap();
+        assert_eq!(rechnen::vorlaeufig_ab_tagen(&h).unwrap(), 20);
+        assert!(rechnen::vorlaeufig(None, heute, 20));
     }
 
     fn start_vorlaeufig_leer(h: &Haushalt, heute: Tag) -> bool {

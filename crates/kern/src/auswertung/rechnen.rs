@@ -100,7 +100,19 @@ pub struct Hinweis {
     /// Sprung-Knopf zum nächsten Schritt (z. B. „Zuordnen →“).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sprung: Option<HinweisSprung>,
+    /// Schritt 10 · A: Schlüssel aus `hinweise::VERZEICHNIS`. Mit Schlüssel ist es ein Hinweis, den
+    /// „Verstanden“ dauerhaft ausblendet; ohne Schlüssel bleibt er stehen (Achtung, nächster Schritt).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub kennung: Option<String>,
 }
+
+/// Schritt 10 · A: Schlüssel, die dieses Modul an seine Hinweise schreibt.
+pub const HINWEIS_SCHLUESSEL: [&str; 4] = [
+    "auswertung.zeitraum_laeuft",
+    "auswertung.noch_nicht_belegt",
+    "auswertung.beginn",
+    "auswertung.hinweis",
+];
 
 /// Sprung nach Geld › Buchungen mit Filter (Monat und Kategorie).
 #[derive(Clone, Debug, Serialize, PartialEq, Eq)]
@@ -358,6 +370,8 @@ pub(crate) struct Kontext {
     pub personen: Vec<(i64, String)>,
     /// Schritt 8 · S: Schlagwörter (Id → Name) und ihre Zuordnung zu Buchungen.
     pub schlagwoerter: crate::schlagwoerter::Karte,
+    /// Schritt 10 · A: Frist für „vorläufig“ (`rechnen::vorlaeufig_ab_tagen`).
+    pub vorlaeufig_ab_tagen: i64,
 }
 
 #[derive(Clone, Debug)]
@@ -410,6 +424,7 @@ impl Kontext {
             konten,
             personen,
             schlagwoerter: crate::schlagwoerter::Karte::laden(h)?,
+            vorlaeufig_ab_tagen: rechenstelle::vorlaeufig_ab_tagen(h)?,
         })
     }
 
@@ -931,7 +946,7 @@ fn mit_nachweis_pflicht<'a>(
 /// Kopfleiste und Konten (`rechnen::vorlaeufig`).
 fn ohne_nachweis<'a>(ctx: &'a Kontext, konten: &'a [i64], ende: Tag) -> Vec<&'a KontoInfo> {
     mit_nachweis_pflicht(ctx, konten, ende)
-        .filter(|k| rechenstelle::vorlaeufig(k.nachweis_bis, ende))
+        .filter(|k| rechenstelle::vorlaeufig(k.nachweis_bis, ende, ctx.vorlaeufig_ab_tagen))
         .collect()
 }
 
@@ -939,7 +954,7 @@ fn ohne_nachweis<'a>(ctx: &'a Kontext, konten: &'a [i64], ende: Tag) -> Vec<&'a 
 /// Tage sind „noch nicht belegt“ (schwächerer Fall, nur ein Hinweis).
 fn noch_nicht_belegt<'a>(ctx: &'a Kontext, konten: &'a [i64], ende: Tag) -> Vec<&'a KontoInfo> {
     mit_nachweis_pflicht(ctx, konten, ende)
-        .filter(|k| !rechenstelle::vorlaeufig(k.nachweis_bis, ende))
+        .filter(|k| !rechenstelle::vorlaeufig(k.nachweis_bis, ende, ctx.vorlaeufig_ab_tagen))
         .filter(|k| k.nachweis_bis.is_some_and(|n| n < ende))
         .collect()
 }
@@ -1277,6 +1292,7 @@ pub(crate) fn berechnen(
         .angepasst
         .iter()
         .map(|t| Hinweis {
+            kennung: None,
             text: t.clone(),
             ton: "info".into(),
             sprung: None,
@@ -1307,7 +1323,7 @@ pub(crate) fn berechnen(
         let text = format!(
             "Vorläufig: Für {} fehlen Kontoauszüge für mehr als {} Tage bis {}.",
             aufzaehlung(&liste),
-            rechenstelle::VORLAEUFIG_AB_TAGEN,
+            ctx.vorlaeufig_ab_tagen,
             datum::anzeigen(ende)
         );
         // Derselbe Satz steht auch unter dem exportierten Bild.
@@ -1315,6 +1331,7 @@ pub(crate) fn berechnen(
         hinweise.insert(
             0,
             Hinweis {
+                kennung: None,
                 text,
                 ton: "achtung".into(),
                 sprung: None,
@@ -1345,6 +1362,7 @@ pub(crate) fn berechnen(
             })
             .collect();
         hinweise.push(Hinweis {
+            kennung: Some("auswertung.noch_nicht_belegt".into()),
             text: format!(
                 "Noch nicht durch Kontoauszüge belegt (bis {}): {}",
                 datum::anzeigen(ende),
@@ -1356,6 +1374,7 @@ pub(crate) fn berechnen(
     }
     if g.spanne.bis > heute && g.spanne.von <= heute {
         hinweise.push(Hinweis {
+            kennung: Some("auswertung.zeitraum_laeuft".into()),
             text: format!(
                 "Der Zeitraum läuft noch bis {}. Enthalten sind die Buchungen bis heute und vorgemerkte.",
                 datum::anzeigen(g.spanne.bis)
@@ -1369,6 +1388,7 @@ pub(crate) fn berechnen(
         && g.abfrage.gruppe.ist_zeit()
     {
         hinweise.push(Hinweis {
+            kennung: Some("auswertung.beginn".into()),
             text: format!(
                 "Die Konten beginnen mit dem Anfangssaldo vom {}; Abschnitte davor sind ausgelassen.",
                 datum::anzeigen(b)
@@ -1458,12 +1478,14 @@ fn buchungswerte(
         eintraege = neu;
         if ctx.schlagwoerter.ist_leer() {
             hinweise.push(Hinweis {
+                kennung: None,
                 text: "Noch trägt keine Buchung ein Schlagwort. Vergeben lassen sie sich unter Geld › Buchungen – im Buchungsdialog oder für mehrere Buchungen auf einmal („Auswählen“).".into(),
                 ton: "info".into(),
                 sprung: None,
             });
         } else if mehrfach {
             hinweise.push(Hinweis {
+                kennung: Some("auswertung.hinweis".into()),
                 text: "Eine Buchung mit mehreren Schlagwörtern zählt bei jedem – zusammen ergeben die Werte darum mehr als die Summe.".into(),
                 ton: "info".into(),
                 sprung: None,
@@ -1473,6 +1495,7 @@ fn buchungswerte(
             let summe: Cent = ohne.iter().map(|e| e.betrag).sum();
             let n: HashSet<i64> = ohne.iter().map(|e| e.umsatz_id).collect();
             hinweise.push(Hinweis {
+                kennung: None,
                 text: format!(
                     "{} ohne Schlagwort ({}) sind im Vergleich nicht dabei; die Summe oben gilt für alle.",
                     anzahl_text(n.len()),
@@ -1934,6 +1957,7 @@ fn buchungswerte(
             monate.dedup();
             let neuester = *monate.last().expect("nicht leer");
             hinweise.push(Hinweis {
+                kennung: None,
                 text: format!(
                     "{} ohne Kategorie ({}){}.",
                     anzahl_text(
@@ -2166,6 +2190,7 @@ fn vorjahr_anhaengen(
             })
             .unwrap_or_default();
         hinweise.push(Hinweis {
+            kennung: None,
             text: format!(
                 "Für das Vorjahr ({}) gibt es noch keine Daten{ab}. Die Vorjahreswerte bleiben leer.",
                 spanne.text
@@ -2177,6 +2202,7 @@ fn vorjahr_anhaengen(
     if !nicht_gezeigt.is_empty() {
         let summe: Cent = nicht_gezeigt.iter().map(|e| e.betrag).sum();
         hinweise.push(Hinweis {
+            kennung: None,
             text: format!(
                 "Im Vorjahr außerdem {} ({}) in Gruppen, die es im Zeitraum nicht gibt – sie stehen nur in der Vorjahressumme.",
                 anzahl_text(nicht_gezeigt.iter().map(|e| e.umsatz_id).collect::<HashSet<_>>().len()),
@@ -2384,6 +2410,7 @@ fn kontostand(
     let ohne_kurs = ohne_kurs.into_inner();
     if !ohne_kurs.is_empty() {
         hinweise.push(Hinweis {
+            kennung: None,
             text: format!("Ohne Kurs nicht umgerechnet: {}.", ohne_kurs.join(", ")),
             ton: "info".into(),
             sprung: None,

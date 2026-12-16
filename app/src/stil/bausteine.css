@@ -616,3 +616,243 @@
 .kopf h1[tabindex='-1']:focus {
   outline: none;
 }
+
+/* ---------- Hinweise (Schritt 10 · A): Achtung / Hinweis einzeilig ----------
+   Nur Variablen – ein späteres Umfärben trifft allein diese fünf. */
+
+.hw {
+  --hw-farbe: var(--text-mittel);
+  --hw-flaeche: var(--flaeche-leise);
+  --hw-rand: var(--rand);
+  --hw-radius: var(--radius-knopf);
+  --hw-zeichen: var(--text-leise);
+  border: 1px solid var(--hw-rand);
+  border-radius: var(--hw-radius);
+  background: var(--hw-flaeche);
+  color: var(--hw-farbe);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.hw--achtung {
+  --hw-farbe: var(--achtung);
+  --hw-flaeche: var(--achtung-flaeche);
+  --hw-rand: color-mix(in srgb, var(--achtung) 30%, transparent);
+  --hw-zeichen: var(--achtung);
+}
+
+.hw__zeile {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 10px;
+}
+
+.hw__zeichen {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  color: var(--hw-zeichen);
+  font: 700 11px/14px var(--schrift);
+  text-align: center;
+  align-self: center;
+}
+
+.hw__text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Hinweis: eine Zeile. Ist er länger, kürzt die Zeile – „Mehr“ oder der Tooltip zeigt alles. */
+.hw--hinweis:not(.hw--auf) .hw__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.hw__knoepfe {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: center;
+}
+
+.hw__knopf {
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  background: none;
+  color: inherit;
+  font: 500 12px var(--schrift);
+  padding: 2px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.hw__knopf:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.hw__mehr {
+  padding: 0 10px 10px 34px;
+  font-size: 13px;
+}
+
+.hw__mehr > :first-child {
+  margin-top: 0;
+}
+
+.hw__mehr > :last-child {
+  margin-bottom: 0;
+}
+
+.hw-stapel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hw-stapel__mehr {
+  align-self: flex-start;
+  border: 1px solid var(--rand);
+  background: none;
+  color: var(--text-leise);
+  font: 500 12px var(--schrift);
+  padding: 2px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* ---------- Zeichen „vorläufig“ mit Kurzinfo (Schritt 10 · A) ---------- */
+
+.vl {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.vl__zeichen--knopf {
+  border: 0;
+  font-family: var(--schrift);
+  cursor: pointer;
+}
+
+.vl__zeichen--knopf::after {
+  content: ' ▾';
+  font-size: 9px;
+  opacity: 0.7;
+}
+
+.vl__fenster {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + 6px);
+  left: 0;
+  width: min(320px, 80vw);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--flaeche-karte);
+  border: 1px solid var(--rand);
+  border-top: 2px solid var(--achtung);
+  border-radius: var(--radius-knopf);
+  box-shadow: var(--schatten-panel);
+  color: var(--text-mittel);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+  white-space: normal;
+}
+
+.vl__fenster--rechts {
+  left: auto;
+  right: 0;
+}
+
+.vl__aktion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ---------- „…“-Menü für Nebenaktionen (Schritt 10 · A) ---------- */
+
+.mm {
+  position: relative;
+  display: inline-flex;
+}
+
+.mm__liste {
+  position: absolute;
+  z-index: 45;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 220px;
+  max-width: min(340px, 86vw);
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  background: var(--flaeche-karte);
+  border: 1px solid var(--rand);
+  border-radius: 10px;
+  box-shadow: var(--schatten-panel);
+}
+
+.mm__liste--rechts {
+  left: auto;
+  right: 0;
+}
+
+.mm__punkt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: 500 13px var(--schrift);
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.mm__punkt:hover:not(:disabled),
+.mm__punkt:focus-visible {
+  background: var(--flaeche-gewaehlt);
+}
+
+.mm__punkt:disabled {
+  color: var(--text-leise);
+  cursor: default;
+}
+
+.mm__hinweis {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-leise);
+}
+
+.mm__inhalt {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px;
+  font-size: 13px;
+  color: var(--text-mittel);
+}
+
+.mm__inhalt label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-leise);
+}

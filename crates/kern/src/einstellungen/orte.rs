@@ -142,11 +142,42 @@ pub const ORTE: &[(&str, Ort)] = &[
     ("betrieb.", Ort::Berechnung(Gruppe::SteuernUndBetriebe)),
     ("import.", Ort::Berechnung(Gruppe::Eingang)),
     ("aufgaben.", Ort::Berechnung(Gruppe::Eingang)),
-    // Schritt 10 · V: Haushaltsgröße für den Vergleich mit Durchschnittshaushalten
-    ("vergleich.", Ort::Berechnung(Gruppe::PlanUndVorschau)),
-
+    // Schritt 10 · V: Haushaltsgröße für den Vergleich mit Durchschnittshaushalten.
+    // Schritt 10 · A: steht bei den Personen unter System › Haushalt.
+    ("vergleich.", Ort::Haushalt),
+    ("hinweise.", Ort::Haushalt), // Schritt 10 · A
     ("konten.", Ort::Berechnung(Gruppe::Eingang)), // Schritt 10 · C
 ];
+
+/// Schritt 10 · A: Die üblichen Einstellungen je Gruppe – sie stehen zuerst. Alle anderen stehen
+/// darunter hinter „Weitere Einstellungen“. Eine geänderte Einstellung zählt immer als üblich
+/// (siehe `seite::berechnung`), damit eine eigene Wahl nie versteckt ist.
+pub const UEBLICH: &[&str] = &[
+    "rechnen.mindestreserve_cent",
+    "rechnen.gehaelter_prozent",
+    "plan.untergrenze_je_konto_cent",
+    "plan.notwendige_budgets",
+    "plan.notfall_ziel_monate",
+    "budgets.hochrechnung_schwelle_prozent",
+    "abschluss.beleg_ab_cent",
+    "abschluss.erinnern_nach_tagen",
+    "vertraege.frist_vorlauf_tage",
+    "vorschlaege.vertrag",
+    "besitz.frist_vorlauf_tage",
+    "besitz.widerruf_vorlauf_tage",
+    "besitz.gegenstand_ab_cent",
+    "energie.abweichung_prozent",
+    "steuermappe.abgabe_monate",
+    "betrieb.ruecklage_prozent",
+    "betrieb.steuer_vorlauf_tage",
+    "aufgaben.auszug_fehlt_nach_tagen",
+    "konten.vorlaeufig_nach_tagen",
+    "konten.abgleich_erinnern_tage",
+];
+
+pub fn ueblich(schluessel: &str) -> bool {
+    UEBLICH.contains(&schluessel)
+}
 
 /// Der passende Eintrag aus [`ORTE`] (längster Präfix), falls es einen gibt.
 pub fn eintrag(schluessel: &str) -> Option<(&'static str, Ort)> {
@@ -256,6 +287,29 @@ mod tests {
                 .count();
             assert_eq!(gleich_lang, 1, "{} passt zu mehreren Orten", d.schluessel);
             assert_ne!(ort, Ort::Berechnung(Gruppe::Weitere));
+        }
+    }
+
+    /// Schritt 10 · A: Jede „übliche“ Einstellung gibt es, steht unter Berechnung, und jede Gruppe
+    /// dort hat mindestens eine übliche (sonst stünde nur „Weitere Einstellungen“ da).
+    #[test]
+    fn uebliche_einstellungen_gibt_es_und_jede_gruppe_hat_eine() {
+        for s in UEBLICH {
+            assert!(
+                DEFINITIONEN.iter().any(|d| d.schluessel == *s),
+                "„{s}“ ist keine Einstellung"
+            );
+            assert!(matches!(ort(s), Ort::Berechnung(_)), "{s}");
+        }
+        for g in Gruppe::ALLE {
+            let in_gruppe: Vec<&str> = DEFINITIONEN
+                .iter()
+                .filter(|d| ort(d.schluessel) == Ort::Berechnung(g))
+                .map(|d| d.schluessel)
+                .collect();
+            if !in_gruppe.is_empty() {
+                assert!(in_gruppe.iter().any(|s| ueblich(s)), "{g:?}");
+            }
         }
     }
 

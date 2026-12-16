@@ -23,5 +23,5 @@ pub mod stichworte;
 pub use abfrage::{Abfrage, Darstellung, Gruppe, Kennzahl};
 pub use ansichten::{AuswertungSeite, FertigeAnsicht, seite};
 pub use buchungen::{AuswertungBuchungen, buchungen};
-pub use rechnen::{AuswertungErgebnis, rechnen};
+pub use rechnen::{AuswertungErgebnis, HINWEIS_SCHLUESSEL, rechnen};
 pub use stichworte::{Erkannt, erkennen};

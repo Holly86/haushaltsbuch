@@ -10,8 +10,10 @@ import type {
   EinstellungenBefehle,
   EinstellungZeile,
   HaushaltAnsicht,
+  OberflaecheAnsicht,
 } from '../vertrag/einstellungen';
 import { fehler, vorschauOffen, type TeilAntworten } from '../vorschau';
+import { aufgabenVerbergen, vorAufgaben } from './aufgaben';
 
 let berechnung: BerechnungAnsicht | null = null;
 let haushalt: HaushaltAnsicht | null = null;
@@ -48,11 +50,71 @@ async function stand(aendern = false) {
   haushalt ??= structuredClone(daten['einstellungen_haushalt'] as HaushaltAnsicht);
   berechnung.nur_lesen = zustand.nur_lesen;
   haushalt.nur_lesen = zustand.nur_lesen;
+  // Schritt 10 · A: `&hinweise=immer|nie` stellt den Modus der Erklärungen für die Vorschau ein.
+  if (!modusGelesen) {
+    modusGelesen = true;
+    const wunsch = new URLSearchParams(window.location.search).get('hinweise');
+    if (wunsch === 'immer' || wunsch === 'nie') {
+      haushalt.hinweise.modus = wunsch;
+      const z = haushalt.erklaerungen;
+      z.eingabe.wert = wunsch;
+      z.wert_text = z.eingabe.wahl.find((p) => p.wert === wunsch)?.text ?? wunsch;
+      z.geaendert = true;
+    }
+    // `&module=energie,steuern`: diese Module sind in der Vorschau ausgeblendet.
+    const aus = (new URLSearchParams(window.location.search).get('module') ?? '').split(',').filter((k) => k !== '');
+    modulAufgaben = (daten['module_vorschau'] ?? {}) as Record<string, ModulVorschau>;
+    for (const k of aus) modulSchalten(haushalt, k, false);
+  }
   return { b: berechnung, hh: haushalt, zustand };
+}
+
+// ── Schritt 10 · A: Hinweise und Module (nachgespielt; die Listen je Modul kommen aus dem Kern) ──
+
+/** Was ein Modul ausblendet (aus `kern::module`) und welche Aufgaben des Beispielhaushalts dazu gehören. */
+interface ModulVorschau {
+  unterseiten: string[];
+  neu: string[];
+  abschnitte: string[];
+  aufgaben: number[];
+}
+
+let modusGelesen = false;
+let modulAufgaben: Record<string, ModulVorschau> = {};
+
+function modulSchalten(hh: HaushaltAnsicht, kennung: string, an: boolean): string {
+  const m = hh.module;
+  const zeile = m.zeilen.find((z) => z.kennung === kennung);
+  if (!zeile) throw fehler('ungueltig', 'Dieses Modul gibt es nicht.');
+  if (zeile.an === an) return `„${zeile.titel}“ ist schon ${an ? 'eingeblendet' : 'ausgeblendet'}.`;
+  zeile.an = an;
+  zeile.zustand = an ? 'eingeblendet' : 'ausgeblendet seit 30.11.2026';
+  m.aus = m.zeilen.filter((z) => !z.an).map((z) => z.kennung);
+  const von = (feld: 'unterseiten' | 'neu' | 'abschnitte') => m.aus.flatMap((k) => modulAufgaben[k]?.[feld] ?? []);
+  m.unterseiten_aus = von('unterseiten');
+  m.neu_aus = von('neu');
+  m.abschnitte_aus = von('abschnitte');
+  m.kurz = m.aus.length === 0 ? 'Alle Module eingeblendet' : m.aus.length === 1 ? '1 Modul ausgeblendet' : `${m.aus.length} Module ausgeblendet`;
+  aufgabenVerbergen(m.aus.flatMap((k) => modulAufgaben[k]?.aufgaben ?? []));
+  return an
+    ? `„${zeile.titel}“ ist wieder eingeblendet – mit allen Daten und offenen Punkten.`
+    : `„${zeile.titel}“ ist ausgeblendet. Die Daten bleiben erhalten.`;
+}
+
+function hinweiseZaehlen(hh: HaushaltAnsicht): void {
+  const n = hh.hinweise.ausgeblendet.length;
+  hh.hinweise.verstanden = hh.hinweise.ausgeblendet.map((a) => a.schluessel);
+  hh.hinweise.ausgeblendet_text = n === 0 ? 'Kein Hinweis ausgeblendet' : n === 1 ? '1 Hinweis ausgeblendet' : `${n} Hinweise ausgeblendet`;
+}
+
+function oberflaeche(hh: HaushaltAnsicht): OberflaecheAnsicht {
+  return structuredClone({ hinweise: hh.hinweise, module: hh.module });
 }
 
 function zeileSuchen(b: BerechnungAnsicht, hh: HaushaltAnsicht, schluessel: string): EinstellungZeile {
   if (hh.bundesland.schluessel === schluessel) return hh.bundesland;
+  if (hh.haushaltsgroesse.schluessel === schluessel) return hh.haushaltsgroesse;
+  if (hh.erklaerungen.schluessel === schluessel) return hh.erklaerungen;
   for (const g of b.gruppen) {
     const z = g.eintraege.find((e) => e.schluessel === schluessel);
     if (z) return z;
@@ -180,6 +242,7 @@ export const antworten: TeilAntworten<EinstellungenBefehle> = {
     const { b, hh } = await stand(true);
     const text = eingeben(zeileSuchen(b, hh, schluessel), eingabe);
     gruppenZaehlen(b);
+    hh.hinweise.modus = hh.erklaerungen.eingabe.wert as typeof hh.hinweise.modus;
     return text;
   },
 
@@ -187,6 +250,7 @@ export const antworten: TeilAntworten<EinstellungenBefehle> = {
     const { b, hh } = await stand(true);
     const text = standard(zeileSuchen(b, hh, schluessel));
     gruppenZaehlen(b);
+    hh.hinweise.modus = hh.erklaerungen.eingabe.wert as typeof hh.hinweise.modus;
     return text;
   },
 
@@ -256,4 +320,50 @@ export const antworten: TeilAntworten<EinstellungenBefehle> = {
     hh.personen = hh.personen.filter((x) => x.id !== id);
     return `${p.name} wurde entfernt.`;
   },
+
+  // ── Schritt 10 · A ──
+  async oberflaeche_ansicht() {
+    const { hh } = await stand();
+    return oberflaeche(hh);
+  },
+
+  async hinweis_verstanden({ kennung }) {
+    const { hh, daten } = await standMitDaten(true);
+    const verzeichnis = (daten['hinweise_verzeichnis'] ?? {}) as Record<string, string>;
+    const text = verzeichnis[kennung];
+    if (text === undefined) throw fehler('ungueltig', 'Diesen Hinweis gibt es nicht (mehr). Er lässt sich nicht ausblenden.');
+    if (!hh.hinweise.ausgeblendet.some((a) => a.schluessel === kennung)) {
+      hh.hinweise.ausgeblendet.push({ schluessel: kennung, text, seit: 'ausgeblendet am 30.11.2026' });
+    }
+    hinweiseZaehlen(hh);
+    return oberflaeche(hh);
+  },
+
+  async hinweis_wieder_zeigen({ kennung }) {
+    const { hh } = await stand(true);
+    const vorher = hh.hinweise.ausgeblendet.length;
+    hh.hinweise.ausgeblendet = hh.hinweise.ausgeblendet.filter((a) => a.schluessel !== kennung);
+    hinweiseZaehlen(hh);
+    return vorher === hh.hinweise.ausgeblendet.length ? 'Dieser Hinweis war nicht ausgeblendet.' : 'Der Hinweis wird wieder gezeigt.';
+  },
+
+  async hinweise_zuruecksetzen() {
+    const { hh } = await stand(true);
+    const n = hh.hinweise.ausgeblendet.length;
+    hh.hinweise.ausgeblendet = [];
+    hinweiseZaehlen(hh);
+    return n === 0 ? 'Es war kein Hinweis ausgeblendet.' : n === 1 ? '1 Hinweis wird wieder gezeigt.' : `${n} Hinweise werden wieder gezeigt.`;
+  },
+
+  async modul_setzen({ kennung, an }) {
+    const { hh } = await stand(true);
+    return modulSchalten(hh, kennung, an);
+  },
 };
+
+vorAufgaben(() => stand());
+
+async function standMitDaten(aendern = false) {
+  const { daten } = await vorschauOffen(aendern);
+  return { ...(await stand(aendern)), daten };
+}

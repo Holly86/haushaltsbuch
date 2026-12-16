@@ -48,6 +48,8 @@ pub struct EinstellungZeile {
     pub geaendert: bool,
     pub geheim: bool,
     pub eingabe: Eingabe,
+    /// Schritt 10 · A: steht zuerst (üblich oder geändert); sonst hinter „Weitere Einstellungen“.
+    pub ueblich: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -56,6 +58,10 @@ pub struct EinstellungsGruppe {
     pub titel: String,
     /// „3 von 5 geändert“ oder leer.
     pub geaendert_text: String,
+    /// Schritt 10 · A: „Weitere Einstellungen (6)“ – Beschriftung des aufklappbaren Rests; leer,
+    /// wenn alle Einstellungen der Gruppe üblich sind.
+    pub weitere_text: String,
+    /// Übliche zuerst, dann die weiteren (jeweils in der Reihenfolge der Definitionen).
     pub eintraege: Vec<EinstellungZeile>,
 }
 
@@ -140,13 +146,15 @@ pub fn zeile(h: &Haushalt, d: &Definition) -> Ergebnis<EinstellungZeile> {
             wert::anzeigen(d, d.standard),
         )
     };
+    let geaendert = gesetzt.is_some_and(|w| !gleich(d, &w, d.standard));
     Ok(EinstellungZeile {
         schluessel: d.schluessel.into(),
         titel: d.titel.into(),
         hinweis: wert::hinweis(d),
         wert_text,
         standard_text,
-        geaendert: gesetzt.is_some_and(|w| !gleich(d, &w, d.standard)),
+        geaendert,
+        ueblich: geaendert || orte::ueblich(d.schluessel),
         geheim: d.geheim,
         eingabe: Eingabe {
             art,
@@ -179,6 +187,9 @@ pub fn berechnung(h: &Haushalt) -> Ergebnis<BerechnungAnsicht> {
         if eintraege.is_empty() {
             continue;
         }
+        // Übliche zuerst; die Reihenfolge innerhalb bleibt (stabile Sortierung).
+        eintraege.sort_by_key(|e: &EinstellungZeile| !e.ueblich);
+        let weitere = eintraege.iter().filter(|e| !e.ueblich).count();
         let geaendert = eintraege.iter().filter(|e| e.geaendert).count();
         gruppen.push(EinstellungsGruppe {
             kennung: g.kennung().into(),
@@ -187,6 +198,11 @@ pub fn berechnung(h: &Haushalt) -> Ergebnis<BerechnungAnsicht> {
                 String::new()
             } else {
                 format!("{geaendert} von {} geändert", eintraege.len())
+            },
+            weitere_text: if weitere == 0 {
+                String::new()
+            } else {
+                format!("Weitere Einstellungen ({weitere})")
             },
             eintraege,
         });

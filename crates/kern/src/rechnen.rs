@@ -3,6 +3,7 @@
 
 use crate::datei::Haushalt;
 use crate::datum::{self, Tag};
+use crate::einstellungen;
 use crate::fehler::Ergebnis;
 use crate::geld::{BetragAnzeige, Cent};
 use crate::kurse::{self, Kurs};
@@ -281,18 +282,34 @@ pub fn auf_allen_konten(h: &Haushalt, stichtag: Tag) -> Ergebnis<Kennzahl> {
 
 // ── Nachweis: wann ein Stand „vorläufig“ ist (eine Regel für Kopfleiste, Konten, Auswertungen) ──
 
+/// Einstellung: ab so vielen Tagen ohne Nachweis gilt ein Konto als „vorläufig“ (Standard 20).
+pub const EINSTELLUNG_VORLAEUFIG: &str = "konten.vorlaeufig_nach_tagen";
+
 /// Ab so vielen Tagen ohne Nachweis (Kontoauszug oder passender Abgleich mit der Banking-App,
-/// siehe `konten::abgleich::nachweis`) gilt ein Konto als „vorläufig“.
-pub const VORLAEUFIG_AB_TAGEN: i64 = 20;
+/// siehe `konten::abgleich::nachweis`) gilt ein Konto als „vorläufig“ – der Wert der Einstellung
+/// [`EINSTELLUNG_VORLAEUFIG`]. Unlesbares oder weniger als 1 ergibt den Standard.
+pub fn vorlaeufig_ab_tagen(h: &Haushalt) -> Ergebnis<i64> {
+    let standard = einstellungen::definition(EINSTELLUNG_VORLAEUFIG)?
+        .standard
+        .parse::<i64>()
+        .unwrap_or(20);
+    Ok(einstellungen::lesen(h, EINSTELLUNG_VORLAEUFIG)?
+        .trim()
+        .parse::<i64>()
+        .ok()
+        .filter(|t| *t >= 1)
+        .unwrap_or(standard))
+}
 
 /// Ist der Stand eines Kontos am `stichtag` vorläufig? Ja, wenn es keinen Nachweis gibt oder der
-/// letzte mehr als [`VORLAEUFIG_AB_TAGEN`] Tage vor dem Stichtag endet. Dieselbe Regel gilt für die
-/// Pille in der Kopfleiste, die Konten und jeden Wert der Auswertungen (Stichtag = Ende des
-/// Abschnitts, höchstens heute). Wenige fehlende Tage sind „noch nicht belegt“, aber nicht vorläufig.
-pub fn vorlaeufig(nachweis_bis: Option<Tag>, stichtag: Tag) -> bool {
+/// letzte mehr als `ab_tagen` Tage ([`vorlaeufig_ab_tagen`]) vor dem Stichtag endet. Dieselbe Regel
+/// gilt für die Pille in der Kopfleiste, die Konten und jeden Wert der Auswertungen (Stichtag =
+/// Ende des Abschnitts, höchstens heute). Wenige fehlende Tage sind „noch nicht belegt“, aber
+/// nicht vorläufig; genau `ab_tagen` Tage sind noch in Ordnung.
+pub fn vorlaeufig(nachweis_bis: Option<Tag>, stichtag: Tag, ab_tagen: i64) -> bool {
     match nachweis_bis {
         None => true,
-        Some(n) => (stichtag - n).whole_days() > VORLAEUFIG_AB_TAGEN,
+        Some(n) => (stichtag - n).whole_days() > ab_tagen,
     }
 }
 

@@ -5,6 +5,7 @@
 // Vertrag, Planposten und Kauf öffnen die vorhandenen Formulare ihrer
 // Bereiche (als eigener Dialog an Stelle der Auswahl); Zählerstand springt zu Besitz › Energie, wo
 // die Ablesung beim Zähler eingetragen wird.
+import { useOberflaeche } from './Oberflaeche';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useAnsicht } from '../ansicht';
 import { useLaden } from '../buchungen/laden';
@@ -39,6 +40,7 @@ export function neuOeffnen(wahl: string | null = null): void {
 export function NeuDialog({ onSchliessen, start = null }: Eigenschaften) {
   const inhalt = useRef<HTMLDivElement>(null);
   const neu = useAnsicht('neu_ansicht');
+  const oberflaeche = useOberflaeche();
   const verwaltung = useAnsicht('konten_verwaltung');
   const [wahl, setWahl] = useState<string | null>(start);
   const kaufForm = useId();
@@ -112,7 +114,8 @@ export function NeuDialog({ onSchliessen, start = null }: Eigenschaften) {
         {neu.daten && wahl === null && (
           <>
             <div className="neu-auswahl" role="group" aria-label="Was anlegen?">
-              {neu.daten.eintraege.map((e, i) => (
+              {/* Schritt 10 · A: Einträge ausgeblendeter Module fehlen. */}
+              {neu.daten.eintraege.filter((e) => !oberflaeche.neuAus(e.kennung)).map((e, i) => (
                 <button
                   key={e.kennung}
                   type="button"

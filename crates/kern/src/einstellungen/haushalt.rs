@@ -29,6 +29,15 @@ pub struct HaushaltAnsicht {
     pub name: String,
     pub personen: Vec<PersonZeile>,
     pub bundesland: EinstellungZeile,
+    /// Schritt 10 · A: Personen im Haushalt für den Vergleich mit Durchschnittshaushalten
+    /// (`vergleich.haushaltsgroesse`) – steht bei den Personen.
+    pub haushaltsgroesse: EinstellungZeile,
+    /// Schritt 10 · A: „Erklärungen und Hinweise zeigen“ (`hinweise.erklaerungen`).
+    pub erklaerungen: EinstellungZeile,
+    /// Schritt 10 · A: was mit „Verstanden“ ausgeblendet ist.
+    pub hinweise: crate::hinweise::HinweiseStand,
+    /// Schritt 10 · A: Module ein- und ausblenden.
+    pub module: crate::module::ModulStand,
     pub nur_lesen: bool,
 }
 
@@ -187,6 +196,10 @@ pub fn ansicht(h: &Haushalt) -> Ergebnis<HaushaltAnsicht> {
         name: h.name()?,
         personen: zeilen,
         bundesland: seite::zeile(h, super::definition("kalender.bundesland")?)?,
+        haushaltsgroesse: seite::zeile(h, super::definition("vergleich.haushaltsgroesse")?)?,
+        erklaerungen: seite::zeile(h, super::definition(crate::hinweise::EINSTELLUNG)?)?,
+        hinweise: crate::hinweise::stand(h)?,
+        module: crate::module::stand(h)?,
         nur_lesen: h.ist_nur_lesend(),
     })
 }

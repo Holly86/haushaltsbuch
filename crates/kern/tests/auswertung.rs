@@ -1239,9 +1239,9 @@ fn vorlaeufig_eine_regel_fuer_konten_und_auswertungen() {
     );
     assert_eq!(belegt.ton, "info");
     // Stichtag inklusive: 20 Tage sind noch nicht vorläufig, 21 Tage schon.
-    assert!(!rechnen::vorlaeufig(Some(date!(2026 - 11 - 10)), HEUTE));
-    assert!(rechnen::vorlaeufig(Some(date!(2026 - 11 - 09)), HEUTE));
-    assert!(rechnen::vorlaeufig(None, HEUTE));
+    assert!(!rechnen::vorlaeufig(Some(date!(2026 - 11 - 10)), HEUTE, 20));
+    assert!(rechnen::vorlaeufig(Some(date!(2026 - 11 - 09)), HEUTE, 20));
+    assert!(rechnen::vorlaeufig(None, HEUTE, 20));
     // Über den Monatswechsel: Auszug bis 31.10. – Oktober belegt, November (30 Tage) vorläufig;
     // Konten und Kopfleiste sagen dasselbe.
     let p = haushalt();

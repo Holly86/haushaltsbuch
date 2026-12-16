@@ -69,6 +69,10 @@ pub mod vorschlaege; // R3 // Schritt 7: lange Arbeiten in Schritten, mit Fortsc
 pub mod kalender_export; // Fristen und Termine als Kalender-Datei (ICS)
 pub mod vergleich; // Vergleich mit Durchschnittshaushalten (Destatis)
 
+// Schritt 10 · A (Aufräumen)
+pub mod hinweise; // Hinweise: Stufen, „Verstanden“ je Haushalt
+pub mod module; // Module ein- und ausblenden
+
 pub use datei::Haushalt;
 pub use fehler::{Ergebnis, Fehler};
 pub use geld::Cent;
