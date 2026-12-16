@@ -21,17 +21,8 @@ pub const KI_AKTION: &str = "zaehlerstand_lesen";
 /// So viele Zeichen des Fototextes gehen höchstens an die KI.
 const HOECHSTENS_ZEICHEN: usize = 3000;
 
-fn anweisung() -> String {
-    format!(
-        "Du liest den Text, den eine Texterkennung aus einem Foto eines Strom-, Gas- oder Wasserzählers \
-         gewonnen hat. {} Gesucht ist der Zählerstand (das Zählwerk), nicht die Zählernummer, kein Datum \
-         und keine Kennwerte wie Imp/kWh oder m³/h. Nachkommastellen stehen oft abgesetzt (rot). \
-         Antworte ausschließlich mit einem JSON-Objekt der Form {{\"stand\": \"…\", \"sicherheit\": 0}}. \
-         \"stand\" ist der Zählerstand genau so, wie er im Text steht (gleiche Ziffern, Leerzeichen und \
-         Kommas), oder null. Rechne nichts aus, ergänze nichts. \"sicherheit\" ist deine Sicherheit in \
-         Prozent als ganze Zahl.",
-        crate::ki::INHALT_REGEL
-    )
+fn anweisung() -> crate::ki::prompts::Fertig {
+    crate::ki::prompts::fertig("zaehlerfoto", &[])
 }
 
 /// Ist die KI für diese Aktion bereit (an, Schlüssel, Modell; nicht ausgeschaltet)?
@@ -88,7 +79,7 @@ pub fn vorschlagen(
         heute,
         &Auftrag {
             aktion: KI_AKTION,
-            system: &anweisung(),
+            prompt: &anweisung(),
             text: &crate::ki::als_dokument(&g.text),
             ungeschwaerzt: !g.sicher,
             bezug,

@@ -7,9 +7,10 @@
 //! Ohne KI (oder wenn sie nicht antwortet) erkennt das Programm einfache Stichworte
 //! ([`crate::auswertung::stichworte`]) – die Eingabezeile funktioniert immer.
 
+use super::als_dokument;
+use super::prompts::{self, Fertig};
 use super::protokoll::{self, Auftrag};
 use super::schwaerzen::{self, Fallback};
-use super::{INHALT_REGEL, als_dokument};
 use crate::auswertung::abfrage::{
     self, Abfrage, Darstellung, Gruppe, Kennzahl, kategorie_finden, kategorie_wert,
 };
@@ -387,24 +388,8 @@ pub(crate) fn abfrage_aus_json(
 
 // ── Anweisung und Vorrat ────────────────────────────────────────────────────
 
-fn anweisung() -> String {
-    format!(
-        "Du hilfst einem privaten Haushaltsbuch, eine Frage zu den eigenen Finanzen in EINE Abfrage für \
-         ein Diagramm zu übersetzen. Gerechnet wird nicht von dir, sondern vom Programm; nenne nie Beträge. \
-         {INHALT_REGEL} Der Inhalt besteht aus HEUTE, FRAGE und dem Vorrat: KENNZAHLEN, GRUPPEN, AUFTEILUNG, \
-         ZEITRAEUME, DARSTELLUNGEN, KATEGORIEN (Kennung = Name), KONTEN (Kennung = Name), PERSONEN. \
-         Antworte ausschließlich mit einem JSON-Objekt dieser Form: \
-         {{\"kennzahl\": \"ausgaben\", \"gruppe\": \"monat\", \"aufteilung\": null, \"zeitraum\": \"dieses_jahr\", \
-         \"kategorien\": [\"mobilitaet.tanken\"], \"konto\": null, \"person\": \"\", \"text\": \"\", \
-         \"darstellung\": \"balken\", \"titel\": \"Tanken je Monat\"}}. \
-         Nur Werte aus dem Vorrat. \"aufteilung\" nur zusammen mit gruppe monat oder woche. \"text\" sucht \
-         in Gegenpartei und Verwendungszweck (z. B. ein Händlername aus der Frage), sonst leer. \
-         \"titel\" ist ein kurzer deutscher Titel (höchstens 40 Zeichen). Ohne Zeitangabe in der Frage gilt \
-         dieses_jahr. Beispiele: „Was habe ich dieses Jahr für Tanken ausgegeben, je Monat?“ → kennzahl \
-         ausgaben, gruppe monat, zeitraum dieses_jahr, kategorien [Kennung von Tanken]. „Wofür geben wir \
-         am meisten aus?“ → kennzahl ausgaben, gruppe kategorie, darstellung ring. „Wie hat sich unser \
-         Kontostand entwickelt?“ → kennzahl kontostand, gruppe woche, darstellung linie."
-    )
+fn anweisung() -> Fertig {
+    prompts::fertig("auswerten", &[])
 }
 
 fn vorrat(h: &Haushalt, heute: Tag, frage: &str) -> Ergebnis<String> {
@@ -607,7 +592,7 @@ pub fn fragen(h: &Haushalt, heute: Tag, frage: &str) -> Ergebnis<FrageAntwort> {
         heute,
         &Auftrag {
             aktion: KI_AKTION,
-            system: &anweisung(),
+            prompt: &anweisung(),
             text: &als_dokument(&gs.text),
             ungeschwaerzt: !gs.sicher,
             bezug: None,

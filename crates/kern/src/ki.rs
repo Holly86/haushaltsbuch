@@ -21,6 +21,7 @@ pub mod kategorisieren;
 pub mod kontoauszug;
 pub mod nach_einlesen; // Schritt 8 · E: die KI arbeitet nach dem Einlesen selbstständig
 pub mod nebenkosten;
+pub mod prompts; // Schritt 10 · I: alle Anweisungen an die KI als versionierte Dateien
 pub mod protokoll;
 pub mod rueckfragen; // Schritt 7 · K: Rückfragen der KI zu Gegenparteien
 pub mod rueckgaengig;
@@ -513,7 +514,7 @@ pub fn verbindung_testen(h: &Haushalt, heute: Tag) -> Ergebnis<Testergebnis> {
         heute,
         &protokoll::Auftrag {
             aktion: "verbindungstest",
-            system: "Antworte ausschließlich mit dem JSON-Objekt {\"bereit\": true}.",
+            prompt: &prompts::fertig("verbindungstest", &[]),
             text: "Verbindungstest des Haushaltsbuchs.",
             ungeschwaerzt: false,
             bezug: None,
@@ -691,6 +692,9 @@ pub struct ProtokollZeile {
     /// `gut`, `achtung`, `info` oder `neutral`.
     pub ton: &'static str,
     pub status: String,
+    /// Schritt 10 · I: Name und Version des Prompts („erklaeren v2“); leer bei älteren Zeilen
+    /// und bei Aufträgen, die nicht gesendet wurden.
+    pub prompt: String,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -743,7 +747,7 @@ fn tausender(n: i64) -> String {
 
 fn protokoll_zeilen(h: &Haushalt) -> Ergebnis<Vec<ProtokollZeile>> {
     let mut stmt = h.conn.prepare(
-        "SELECT id, tag, aktion, zeichen_ein, zeichen_aus, kosten_millicent, status, hinweis, ungeschwaerzt
+        "SELECT id, tag, aktion, zeichen_ein, zeichen_aus, kosten_millicent, status, hinweis, ungeschwaerzt, prompt
          FROM ki_auftrag ORDER BY id DESC LIMIT 100",
     )?;
     let zeilen = stmt
@@ -758,13 +762,14 @@ fn protokoll_zeilen(h: &Haushalt) -> Ergebnis<Vec<ProtokollZeile>> {
                 r.get::<_, String>(6)?,
                 r.get::<_, String>(7)?,
                 r.get::<_, bool>(8)?,
+                r.get::<_, String>(9)?,
             ))
         })?
         .collect::<Result<Vec<_>, _>>()?;
     Ok(zeilen
         .into_iter()
         .map(
-            |(id, tag, aktion, ein, aus, kosten, status, hinweis, ungeschwaerzt)| {
+            |(id, tag, aktion, ein, aus, kosten, status, hinweis, ungeschwaerzt, prompt)| {
                 let (wort, ton) = match status.as_str() {
                     "ok" if ungeschwaerzt => ("Erledigt", "achtung"),
                     "ok" => ("Erledigt", "gut"),
@@ -789,6 +794,7 @@ fn protokoll_zeilen(h: &Haushalt) -> Ergebnis<Vec<ProtokollZeile>> {
                     },
                     ton,
                     status: wort.into(),
+                    prompt,
                 }
             },
         )

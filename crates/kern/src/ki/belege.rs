@@ -8,8 +8,9 @@ use super::aktionen::{
     entscheiden_und_festhalten, genannt, ja_nein, kennung, kurztext, name_im_text, vermerken,
     vorschlag, vorschlag_speichern, vorschlag_status,
 };
+use super::prompts::{self, Fertig};
 use super::schwellen::{self, BARGELD, GARANTIESCHEIN, KAUF_ANLEGEN, ZAHLUNG_VERKNUEPFEN};
-use super::{INHALT_REGEL, sicherheit_lesen};
+use super::sicherheit_lesen;
 use crate::aufgaben::{self, Aufgabe, Bezug, NeueAufgabe};
 use crate::besitz::{self, NeuerKauf, lesen as beleg_lesen};
 use crate::datei::Quelle;
@@ -57,19 +58,8 @@ fn dokument_art(h: &Haushalt, dokument_id: i64) -> Ergebnis<Option<String>> {
 
 // ───────────────────────── Kauf und Fristen anlegen ─────────────────────────
 
-fn anweisung_kauf() -> String {
-    format!(
-        "Du hilfst einem privaten Haushaltsbuch, aus einem Kassenbon oder einer Rechnung einen gekauften \
-         Gegenstand zu erfassen (für Garantie- und Rückgabefristen). {INHALT_REGEL} \
-         Antworte ausschließlich mit einem JSON-Objekt dieser Form: \
-         {{\"ist_kauf\": true, \"gegenstand\": \"…\", \"haendler\": \"…\", \"datum\": \"JJJJ-MM-TT\", \
-         \"betrag\": \"…\", \"sicherheit\": 0}}. \
-         \"ist_kauf\" ist false bei Dienstleistungen, Abos und Verbrauchsgütern. \
-         \"gegenstand\" ist eine kurze Bezeichnung des wichtigsten Gegenstands, \"haendler\" der Name \
-         des Verkäufers so, wie er im Text steht. \"betrag\" ist der Gesamtbetrag genau so, wie er im \
-         Text steht, \"datum\" das Kaufdatum. Unbekanntes ist null. \"sicherheit\" ist deine Sicherheit \
-         in Prozent als ganze Zahl. Rechne nichts aus und erfinde nichts."
-    )
+fn anweisung_kauf() -> Fertig {
+    prompts::fertig("beleg_kauf", &[])
 }
 
 /// Liest die Antwort und prüft sie gegen den Text. Gibt (Vorschlag als JSON, Sicherheit) zurück.
@@ -321,15 +311,8 @@ fn rueckfrage_ergaenzen(h: &Haushalt, a: &Aufgabe, satz: &str) -> Ergebnis<()> {
 
 // ───────────────────────── Garantieschein zuordnen ─────────────────────────
 
-fn anweisung_garantie() -> String {
-    format!(
-        "Du hilfst einem privaten Haushaltsbuch, einen Garantieschein dem richtigen gekauften Gegenstand \
-         zuzuordnen. {INHALT_REGEL} Der Inhalt besteht aus GARANTIESCHEIN (Text) und GEGENSTÄNDE \
-         (Kennung = Name · Händler · Kaufdatum · Seriennummer). \
-         Antworte ausschließlich mit einem JSON-Objekt dieser Form: {{\"kauf\": \"k12\", \"sicherheit\": 0}}. \
-         \"kauf\" ist genau eine Kennung aus GEGENSTÄNDE oder null, wenn keiner passt. \
-         \"sicherheit\" ist deine Sicherheit in Prozent als ganze Zahl. Erfinde nichts."
-    )
+fn anweisung_garantie() -> Fertig {
+    prompts::fertig("beleg_garantie", &[])
 }
 
 /// Garantieschein zuordnen: springt ein, wenn Besitz nachfragt (`besitz:garantie:<dokument>`).
@@ -525,16 +508,8 @@ pub fn garantie_zuordnen(h: &Haushalt, heute: Tag, dokument_id: i64) -> Ergebnis
 
 // ───────────────────────── Zahlung mit Beleg verknüpfen ─────────────────────────
 
-fn anweisung_zahlung() -> String {
-    format!(
-        "Du hilfst einem privaten Haushaltsbuch, zu einem Kauf die passende Zahlung zu finden. {INHALT_REGEL} \
-         Der Inhalt besteht aus KAUF (Gegenstand | Händler | Kaufdatum | Preis) und BUCHUNGEN \
-         (Kennung | Tag | Betrag | Gegenseite | Verwendungszweck). Betrag und Zeitraum passen bei allen \
-         Buchungen schon; es geht darum, ob die Gegenseite der Händler sein kann (z. B. Zahlungsdienst, \
-         andere Schreibweise). Antworte ausschließlich mit einem JSON-Objekt dieser Form: \
-         {{\"umsatz\": \"u17\", \"sicherheit\": 0}}. \"umsatz\" ist genau eine Kennung aus BUCHUNGEN oder \
-         null. \"sicherheit\" ist deine Sicherheit in Prozent als ganze Zahl."
-    )
+fn anweisung_zahlung() -> Fertig {
+    prompts::fertig("beleg_zahlung", &[])
 }
 
 fn zeile_kuerzen(text: &str) -> String {
@@ -707,16 +682,8 @@ pub fn zahlung_vorschlagen(h: &Haushalt, heute: Tag, kauf_id: i64) -> Ergebnis<O
 
 // ───────────────────────── Bargeld-Ausgabe erfassen ─────────────────────────
 
-fn anweisung_bargeld(kategorien: &str) -> String {
-    format!(
-        "Du hilfst einem privaten Haushaltsbuch, einen bar bezahlten Kassenbon als Ausgabe zu erfassen. \
-         {INHALT_REGEL} Der Inhalt besteht aus KASSENBON (Text) und KATEGORIEN (Kennung = Name). \
-         Antworte ausschließlich mit einem JSON-Objekt dieser Form: \
-         {{\"bar\": true, \"betrag\": \"…\", \"datum\": \"JJJJ-MM-TT\", \"haendler\": \"…\", \
-         \"kategorie\": \"k12\", \"sicherheit\": 0}}. \"bar\" ist true nur, wenn der Bon Barzahlung zeigt. \
-         \"betrag\" ist der bezahlte Gesamtbetrag genau so, wie er im Text steht. \"kategorie\" ist eine \
-         Kennung aus KATEGORIEN oder null. Unbekanntes ist null. Rechne nichts aus.\n\nKATEGORIEN:\n{kategorien}"
-    )
+fn anweisung_bargeld(kategorien: &str) -> Fertig {
+    prompts::fertig("beleg_bargeld", &[("kategorien", kategorien)])
 }
 
 /// Wörter, an denen ein Bon nach Barzahlung aussieht. Ohne sie geht nichts an die KI.

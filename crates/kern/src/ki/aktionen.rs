@@ -7,6 +7,7 @@
 //! Die KI rechnet keine Beträge: Jeder Betrag kommt aus dem Text und wird dort wiedergefunden.
 
 use super::dokumentart::{betraege_im_text, betrag_aus_antwort, datum_im_text};
+use super::prompts::Fertig;
 use super::protokoll::{self, Auftrag, Ergebnisdaten};
 use super::schwaerzen::{self, Fallback};
 use super::schwellen::{self, Entscheidung, Festhalten, Modus};
@@ -40,7 +41,7 @@ pub(crate) fn senden(
     h: &Haushalt,
     heute: Tag,
     aktion: &str,
-    anweisung: &str,
+    anweisung: &Fertig,
     text: &str,
     bezug: Option<(&str, i64)>,
 ) -> Ergebnis<Gesendet> {
@@ -52,7 +53,7 @@ pub(crate) fn senden_mit_grenze(
     h: &Haushalt,
     heute: Tag,
     aktion: &str,
-    anweisung: &str,
+    anweisung: &Fertig,
     text: &str,
     bezug: Option<(&str, i64)>,
     hoechstens: usize,
@@ -78,7 +79,7 @@ pub(crate) fn senden_mit_grenze(
             heute,
             &Auftrag {
                 aktion,
-                system: anweisung,
+                prompt: anweisung,
                 text: &super::als_dokument(&g.text),
                 ungeschwaerzt: !g.sicher,
                 bezug,

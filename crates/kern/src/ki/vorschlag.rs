@@ -12,9 +12,10 @@
 //! Ergebnis steht je Gegenpartei in `vorschlag_einordnung`; angelegt wird dadurch nichts. Beim
 //! Öffnen eines Vertragsvorschlags wird die KI nicht mehr gefragt (der Dialog wartet nie).
 
+use super::prompts::{self, Fertig};
 use super::protokoll::{self, Auftrag, Grund, Vorbereitung};
 use super::schwaerzen::{self, Fallback};
-use super::{INHALT_REGEL, als_dokument, antwort, sicherheit_lesen};
+use super::{als_dokument, antwort, sicherheit_lesen};
 use crate::datum::Tag;
 use crate::hintergrund::{Fortschritt, Stand, Zugriff};
 use crate::vertraege::Art as VertragArt;
@@ -32,23 +33,8 @@ pub const KI_AKTION: &str = "vorschlag";
 /// Unter dieser Sicherheit übernimmt das Programm nichts aus der Antwort.
 const MINDEST_SICHERHEIT: u8 = 50;
 
-fn anweisung() -> String {
-    format!(
-        "Du hilfst einem privaten Haushaltsbuch, aus Kontobuchungen Verträge, Planposten und \
-         gekaufte Gegenstände zu erkennen. {INHALT_REGEL} \
-         Der Inhalt nennt Gegenseite, Verwendungszweck, Kategorie, Richtung und Wiederkehr einer \
-         Zahlung und was gefragt ist. Antworte ausschließlich mit einem JSON-Objekt dieser Form: \
-         {{\"art\": \"vertrag\", \"vertragsart\": \"versicherung\", \"anbieter\": \"…\", \
-         \"name\": \"…\", \"gegenstand\": null, \"sicherheit\": 90}}. \
-         \"art\" ist \"vertrag\", \"planposten\", \"gegenstand\" oder \"keins\". \
-         \"vertragsart\" ist \"kredit\", \"ratenkauf\", \"versicherung\", \"abo\", \"sonstiges\" oder null. \
-         \"anbieter\" ist der Name des Anbieters, wie er in der Gegenseite steht (ohne Zusätze wie \
-         Zahlungsdienst), oder null. \"name\" ist eine kurze Bezeichnung auf Deutsch, z. B. \
-         \"Hausratversicherung\" oder \"Mobilfunkvertrag\", ohne Zahlen, oder null. \
-         \"gegenstand\" ist der gekaufte Gegenstand, nur wenn er im Text steht, sonst null. \
-         \"sicherheit\" ist deine Sicherheit in Prozent als ganze Zahl von 0 bis 100. \
-         Nenne keine Beträge und keine Daten und rechne nichts aus."
-    )
+fn anweisung() -> Fertig {
+    prompts::fertig("vorschlag_ergaenzen", &[])
 }
 
 fn inhalt(f: &Fund, ziel: FundArt) -> String {
@@ -219,7 +205,7 @@ pub fn ergaenzen(
         heute,
         &Auftrag {
             aktion: KI_AKTION,
-            system: &anweisung(),
+            prompt: &anweisung(),
             text: &als_dokument(&g.text),
             ungeschwaerzt: !g.sicher,
             bezug,
@@ -268,31 +254,8 @@ pub const EINORDNEN_TITEL: &str = "Vorschläge einordnen";
 /// Vorschläge je Auftrag (klein, damit auch lokale Modelle mit kleinem Kontext vollständig antworten).
 pub const STAPEL: usize = 6;
 
-fn einordnen_anweisung() -> String {
-    format!(
-        "Du hilfst einem privaten Haushaltsbuch, Vorschläge aus Kontobuchungen einzuordnen: Steckt \
-         hinter den wiederkehrenden Zahlungen an eine Gegenseite ein Vertrag? {INHALT_REGEL} \
-         Jede Zeile beginnt mit einer Nummer und nennt Gegenseite, Verwendungszweck, Kategorie, \
-         Wiederkehr, ob es eine Lastschrift ist und ob der Betrag gleich bleibt. \
-         Antworte ausschließlich mit einem JSON-Objekt dieser Form: \
-         {{\"ergebnisse\": [{{\"nr\": 1, \"vertrag\": true, \"gruppe\": \"wohnen\", \
-         \"vertragsart\": \"sonstiges\", \"anbieter\": \"Hausverwaltung Muster\", \"name\": \"Mietvertrag\", \
-         \"hinweis\": \"Mietverträge sind meist unbefristet; Kündigung durch Mieter mit drei Monaten Frist.\", \
-         \"grund\": null, \"sicherheit\": 90}}]}}. Lass keine Nummer aus. \
-         \"vertrag\" ist false bei Einkäufen in Geschäften, Tankstellen oder Restaurants, bei \
-         Zahlungsdiensten (PayPal, Klarna) mit wechselnden Beträgen, Abrechnungen von Kreditkarten, \
-         Bargeld und Überweisungen zwischen eigenen Konten; dann nenne in \"grund\" kurz, was es ist. \
-         \"gruppe\" ist \"wohnen\" (Miete, Hausverwaltung, Strom, Gas, Wasser), \"versicherungen\", \
-         \"kredite\" (Darlehen, Finanzierung, Leasing), \"abos\" (Streaming, Telefon, Internet, \
-         Zeitung, Verein, Fitness, Rundfunkbeitrag) oder \"sonstiges\". \
-         \"vertragsart\" ist \"kredit\", \"ratenkauf\", \"versicherung\", \"abo\", \"sonstiges\" oder null. \
-         \"anbieter\" ist der Name des Anbieters, wie er in der Gegenseite oder im Verwendungszweck steht \
-         (ohne Zahlungsdienst), oder null. \"name\" ist eine kurze Bezeichnung auf Deutsch ohne Zahlen, \
-         z. B. \"Hausratversicherung\" oder \"Mobilfunkvertrag\". \"hinweis\" ist ein kurzer \
-         allgemeiner Satz, was bei dieser Art Vertrag zu Laufzeit oder Kündigung üblich ist, oder null – \
-         ohne Beträge. \"sicherheit\" ist deine Sicherheit in Prozent (0 bis 100). \
-         Nenne keine Beträge und rechne nichts aus."
-    )
+fn einordnen_anweisung() -> Fertig {
+    prompts::fertig("vorschlag_einordnen", &[])
 }
 
 /// Eine Zeile für die KI (ohne Beträge und Daten).
@@ -512,7 +475,7 @@ fn auftrag(
     let system = einordnen_anweisung();
     let a = Auftrag {
         aktion: EINORDNEN_AKTION,
-        system: &system,
+        prompt: &system,
         text,
         ungeschwaerzt,
         bezug: None,

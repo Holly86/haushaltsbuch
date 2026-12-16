@@ -611,30 +611,13 @@ pub fn ki_bereit(h: &Haushalt) -> Ergebnis<bool> {
     Ok(!h.ist_nur_lesend() && protokoll::anbindung(h)?.bereit())
 }
 
-fn anweisung(art: MarktArt) -> String {
-    let felder = match art {
-        MarktArt::Kredit => {
-            "{\"anbieter\": null, \"bezeichnung\": null, \"zins_effektiv\": null, \"zins_nominal\": null, \
-             \"laufzeit_von_monate\": null, \"laufzeit_bis_monate\": null, \"betrag_von\": null, \
-             \"betrag_bis\": null, \"gueltig_bis\": null}. \
-             Zinsen sind Prozent im Jahr, genau so geschrieben wie im Text (z. B. \"3,89\"). \
-             Laufzeiten nur, wenn sie im Text in Monaten stehen."
-        }
-        MarktArt::Tarif => {
-            "{\"anbieter\": null, \"bezeichnung\": null, \"beitrag\": null, \"rhythmus\": null, \
-             \"leistung\": null, \"selbstbehalt\": null, \"ausschluesse\": null, \
-             \"kuendigungsfrist\": null, \"gueltig_bis\": null}. \
-             \"rhythmus\" ist \"monatlich\", \"vierteljaehrlich\", \"halbjaehrlich\" oder \"jaehrlich\" – \
-             der Zeitraum, für den der genannte Beitrag gilt. \"leistung\", \"ausschluesse\" und \
-             \"kuendigungsfrist\" sind kurze Stichworte aus dem Text."
-        }
-    };
-    format!(
-        "Du hilfst einem privaten Haushaltsbuch, ein Angebot oder eine Zinsangabe aus einem Text in \
-         ein Formular zu übertragen. {} Antworte ausschließlich mit einem JSON-Objekt dieser Form: {felder} \
-         Beträge und Zinsen als Text genau so, wie sie im Text stehen; \"gueltig_bis\" als JJJJ-MM-TT. \
-         Was nicht ausdrücklich im Text steht, bleibt null. Rechne nichts um und erfinde nichts.",
-        crate::ki::INHALT_REGEL
+fn anweisung(art: MarktArt) -> crate::ki::prompts::Fertig {
+    crate::ki::prompts::fertig(
+        match art {
+            MarktArt::Kredit => "markt_kredit",
+            MarktArt::Tarif => "markt_tarif",
+        },
+        &[],
     )
 }
 
@@ -710,7 +693,7 @@ pub fn aus_text_lesen(
         heute,
         &Auftrag {
             aktion: KI_AKTION,
-            system: &anweisung(art),
+            prompt: &anweisung(art),
             text: &crate::ki::als_dokument(&g.text),
             ungeschwaerzt: !g.sicher,
             bezug: None,

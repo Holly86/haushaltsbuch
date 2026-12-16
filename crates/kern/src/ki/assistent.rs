@@ -27,10 +27,11 @@
 mod frage;
 mod stichworte;
 
+use super::als_dokument;
 use super::antwort;
+use super::prompts::{self, Fertig};
 use super::protokoll::{self, Auftrag};
 use super::schwaerzen::{self, Fallback};
-use super::{INHALT_REGEL, als_dokument};
 use crate::ansicht;
 use crate::auswertung::abfrage::{self, kategorie_finden};
 use crate::auswertung::{self, AuswertungBuchungen, AuswertungErgebnis};
@@ -1912,22 +1913,8 @@ fn pruefen(
 
 // ── Anweisung und Vorrat für die KI ─────────────────────────────────────────
 
-fn anweisung() -> String {
-    format!(
-        "Du bist der Assistent eines privaten Haushaltsbuchs. Du übersetzt eine Frage oder Bitte in GENAU EINE \
-         Aktion aus einem festen Vorrat. Du führst nichts aus, rechnest nichts und nennst nie eigene Beträge oder \
-         Daten: Beträge wählst du nur aus BETRAEGE (b1, b2 …), Tage nur aus TAGE (d1 …). {INHALT_REGEL} \
-         Der Inhalt besteht aus HEUTE, FRAGE, BETRAEGE, TAGE und dem Vorrat: AKTIONEN, ORTE, KATEGORIEN, KONTEN, \
-         PERSONEN, VERTRAEGE. Antworte ausschließlich mit einem JSON-Objekt, z. B. \
-         {{\"aktion\": \"vertrag\", \"name\": \"Handy\", \"art\": \"abo\", \"betrag\": \"b1\", \"rhythmus\": \"monatlich\", \
-         \"erste_zahlung\": \"d1\", \"konto\": \"k1\"}}. Felder, die die Frage nicht hergibt, lässt du weg. \
-         Zahlungen, Überweisungen, Kündigungen, Löschen oder Steuer abgeben: aktion \"ablehnen\". \
-         Beispiele: „Zeig mir die Tankkosten“ → {{\"aktion\": \"auswertung\", \"kennzahl\": \"ausgaben\", \"gruppe\": \
-         \"monat\", \"kategorien\": [Kennung von Tanken]}}. „Wann ist die Kfz-Versicherung fällig?“ → \
-         {{\"aktion\": \"faelligkeit\", \"vertrag\": \"v…\"}}. „Ordne alle Lidl-Buchungen Lebensmittel zu“ → \
-         {{\"aktion\": \"regel\", \"muster\": \"Lidl\", \"kategorie\": Kennung von Lebensmittel}}. „Wo stelle ich die \
-         Sicherung ein?“ → {{\"aktion\": \"seite\", \"ziel\": \"system.sicherung\"}}."
-    )
+fn anweisung() -> Fertig {
+    prompts::fertig("assistent", &[])
 }
 
 const AKTIONEN: &str = "\
@@ -2195,7 +2182,7 @@ pub fn fragen(h: &Haushalt, heute: Tag, frage: &str) -> Ergebnis<AssistentAntwor
         heute,
         &Auftrag {
             aktion: KI_AKTION,
-            system: &anweisung(),
+            prompt: &anweisung(),
             text: &als_dokument(&gs.text),
             ungeschwaerzt: !gs.sicher,
             bezug: None,
