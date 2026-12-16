@@ -18,7 +18,8 @@
 //!   vergangene Tage).
 //! - **Keine Hochrechnung** vor dem eingestellten Tag (`budgets.hochrechnung_ab_tag`, Standard 5),
 //!   ohne bisherige Ausgaben, für einen Monat, der nicht der laufende ist, und wenn das Budget in
-//!   diesem Monat entfällt. Am letzten Tag des Monats ist die Hochrechnung der bisherige Stand.
+//!   diesem Monat entfällt. Am letzten Tag des Monats ist die Hochrechnung der bisherige Stand –
+//!   gezeigt wird sie dann nicht mehr, weil der Stand schon in der Zeile steht.
 //! - **Große Einzelausgabe:** Eine einzelne Ausgabe, die mindestens [`AUSREISSER_BUDGET_PROZENT`] %
 //!   des Budgets ausmacht **und** mindestens das [`AUSREISSER_FAKTOR`]-Fache einer üblichen Ausgabe
 //!   dieses Budgets ist (Median aller Einzelausgaben im laufenden Monat und in den
@@ -358,7 +359,7 @@ fn bewegungen(h: &Haushalt, p: &Planposten, monat: Monat) -> Ergebnis<Vec<Bewegu
 }
 
 /// Hochrechnung für ein Budget im laufenden Monat. `None`: kein Budget, anderer Monat, entfällt,
-/// zu früh im Monat oder noch nichts ausgegeben.
+/// zu früh im Monat, noch nichts ausgegeben oder letzter Tag des Monats (dann gilt der Stand).
 pub fn fuer_posten(h: &Haushalt, p: &Planposten, heute: Tag) -> Ergebnis<Option<Hochrechnung>> {
     if p.art != Art::Budget {
         return Ok(None);
@@ -385,6 +386,8 @@ pub fn fuer_posten(h: &Haushalt, p: &Planposten, heute: Tag) -> Ergebnis<Option<
         ab_tag,
         schwelle_prozent,
     })
+    // Am letzten Tag gibt es nichts mehr hochzurechnen: Der Stand steht schon in der Zeile.
+    .filter(|r| r.verfahren != Verfahren::Monatsende)
     .map(|r| anzeige(p, t.betrag, &r, heute)))
 }
 

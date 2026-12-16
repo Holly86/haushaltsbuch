@@ -500,16 +500,25 @@ fn start_kacheln_und_budget_im_dezember() {
 #[test]
 fn beispielhaushalt_am_monatsende_und_monatsanfang() {
     let (_o, h) = haushalt();
-    // 30.11.: letzter Tag – die „Hochrechnung“ ist der Stand, ohne Vergleichsmonate.
+    // 30.11.: letzter Tag – nichts mehr hochzurechnen, die Kachel zeigt den Stand je Budget.
     let ansicht = crate::ansicht::start(&h, beispiel::HEUTE).unwrap();
     let budgets = ansicht.berichte.budgets.as_ref().unwrap();
     assert_eq!(budgets.untertitel, "November 2026 · Stand am Monatsende");
-    for z in &budgets.zeilen {
-        if let Some(hr) = &z.hochrechnung {
-            assert_eq!(hr.verfahren, hochrechnung::Verfahren::Monatsende);
-            assert_eq!(hr.kennzahl.betrag.cent, z.ist.cent);
-        }
-    }
+    assert_eq!(budgets.zeilen.len(), 3);
+    assert!(budgets.zeilen.iter().all(|z| z.hochrechnung.is_none()));
+    assert!(budgets.zeilen.iter().all(|z| !z.stand.is_empty()));
+    // Am Tag davor wird noch hochgerechnet.
+    let vortag = crate::ansicht::start(&h, date!(2026 - 11 - 29)).unwrap();
+    assert!(
+        vortag
+            .berichte
+            .budgets
+            .as_ref()
+            .unwrap()
+            .zeilen
+            .iter()
+            .any(|z| z.hochrechnung.is_some())
+    );
     assert_eq!(
         ansicht.berichte.monatsbericht.as_ref().unwrap().titel,
         "Monatsbericht Oktober 2026"
