@@ -1009,6 +1009,7 @@ fn fuellen(h: &Haushalt) -> Ergebnis<()> {
     paperless::ergaenzen(h)?; // S4
     nebenkosten::ergaenzen(h)?; // S5
     einstellungen::ergaenzen(h)?; // T1
+    einstellungen::vergleich(h)?; // Schritt 10 · V
     kurse::ergaenzen(h)?; // T4
     notfall::ergaenzen(h)?; // T5
     schlagwoerter::ergaenzen(h)?; // Schritt 8 · S

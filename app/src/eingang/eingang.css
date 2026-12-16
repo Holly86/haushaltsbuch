@@ -257,3 +257,109 @@
   flex-wrap: wrap;
   gap: 6px;
 }
+
+/* ---------- Schritt 10 · V · Dialog „Bons vom Handy“ ---------- */
+
+.hb {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 20px 20px;
+}
+
+.hb p {
+  margin: 0;
+}
+
+.hb__einleitung {
+  font-size: 14px;
+}
+
+.hb__leer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.hb__wahl {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hb__wahl legend,
+.hb__schritte h3 {
+  padding: 0;
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.hb__ordner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--rand);
+  border-radius: var(--radius-knopf);
+  background: var(--flaeche-karte);
+  cursor: pointer;
+}
+
+.hb__ordner--gewaehlt {
+  border-color: var(--knopf-dunkel);
+  background: var(--flaeche-gewaehlt);
+}
+
+.hb__ordner input {
+  margin-top: 3px;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  accent-color: var(--knopf-dunkel);
+}
+
+.hb__ordner-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.hb__dienst {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.hb__pfad {
+  font: 12px var(--schrift-fest);
+  color: var(--text-mittel);
+  overflow-wrap: anywhere;
+}
+
+.hb__achtung {
+  font-size: 13px;
+  color: var(--achtung);
+}
+
+.hb__schritte ol {
+  margin: 0;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.hb__format {
+  font-size: 13px;
+  color: var(--text-leise);
+}

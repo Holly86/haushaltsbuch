@@ -842,6 +842,15 @@ pub const DEFINITIONEN: &[Definition] = &[
         geheim: false,
         art: Art::Zahl("Tage"),
     },
+    // ── Schritt 10 · V: Vergleich mit Durchschnittshaushalten ──
+    Definition {
+        schluessel: "vergleich.haushaltsgroesse",
+        titel: "Personen im Haushalt (für den Vergleich)",
+        hinweis: "Mit Haushalten dieser Größe vergleicht Überblick › Auswertungen › „Vergleich mit Durchschnitt“ die eigenen Ausgaben. Bitte alle mitzählen, die im Haushalt leben – auch Kinder. Ohne Angabe fragt die Ansicht nach und vergleicht nichts.",
+        standard: "0",
+        geheim: false,
+        art: Art::Wahl(crate::vergleich::GROESSEN),
+    },
 ];
 
 pub fn definition(schluessel: &str) -> Ergebnis<&'static Definition> {

@@ -157,6 +157,7 @@ export function KategorienUndRegeln() {
               kategorie={kategorie}
               onSchliessen={schliessen}
               onGeaendert={geaendert}
+              bereiche={daten.vergleich_bereiche}
             />
           )}
           {(panel?.art === 'neue_regel' || regel) && (

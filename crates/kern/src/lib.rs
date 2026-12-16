@@ -63,6 +63,10 @@ pub mod jahresabschluss; // Schritt 8 · J: Steuer-Jahresabschluss
 pub mod schlagwoerter; // Schritt 8 · S: Schlagwörter an Buchungen und Teilen
 pub mod vorschlaege; // R3 // Schritt 7: lange Arbeiten in Schritten, mit Fortschritt
 
+// Schritt 10 · V (docs/PLAN-SCHRITT-10.md)
+pub mod kalender_export; // Fristen und Termine als Kalender-Datei (ICS)
+pub mod vergleich; // Vergleich mit Durchschnittshaushalten (Destatis)
+
 pub use datei::Haushalt;
 pub use fehler::{Ergebnis, Fehler};
 pub use geld::Cent;

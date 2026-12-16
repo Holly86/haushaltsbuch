@@ -1,13 +1,16 @@
 import { useState, type FormEvent } from 'react';
 import { aufrufen, fehlertext } from '../api';
+import { Hilfe } from '../teile/Hilfe';
 import { Seitenpanel } from '../teile/Seitenpanel';
-import type { Aenderung, HauptZeile, KategorienAnsicht } from '../vertrag/buchungen';
+import type { Aenderung, Auswahlpunkt, HauptZeile, KategorienAnsicht } from '../vertrag/buchungen';
 
 interface Eigenschaften {
   /** null = neue Hauptkategorie anlegen. */
   kategorie: HauptZeile | null;
   onSchliessen: () => void;
   onGeaendert: (antwort: Aenderung<KategorienAnsicht>, schliessen?: boolean) => void;
+  /** Schritt 10 · V: Auswahl für „Bereich für den Vergleich“. Fehlt sie, gibt es das Feld nicht. */
+  bereiche?: Auswahlpunkt[];
 }
 
 type Richtung = 'einnahme' | 'ausgabe' | 'neutral';
@@ -17,7 +20,7 @@ type Richtung = 'einnahme' | 'ausgabe' | 'neutral';
  * Schritt 6 (R1): „Name speichern“, „Anlegen“ und „Kategorie ausblenden“ schließen den Dialog mit Meldung.
  * Änderungen an Unterkategorien lassen ihn offen (man ordnet oft mehrere nacheinander); gemeldet wird jede.
  */
-export function KategoriePanel({ kategorie, onSchliessen, onGeaendert }: Eigenschaften) {
+export function KategoriePanel({ kategorie, onSchliessen, onGeaendert, bereiche = [] }: Eigenschaften) {
   const [name, setName] = useState(kategorie?.name ?? '');
   const [richtung, setRichtung] = useState<Richtung>('ausgabe');
   const [neueUnter, setNeueUnter] = useState('');
@@ -138,6 +141,42 @@ export function KategoriePanel({ kategorie, onSchliessen, onGeaendert }: Eigensc
               </button>
             </form>
           </div>
+          {kategorie.vergleich_moeglich && bereiche.length > 0 && (
+            <>
+              {/* Schritt 10 · V: Zuordnung für Überblick › Auswertungen › „Vergleich mit Durchschnitt“. */}
+              <h3 className="abschnitt-titel">
+                Bereich für den Vergleich{' '}
+                <Hilfe titel="Bereich für den Vergleich">
+                  Unter Überblick › Auswertungen vergleicht „Vergleich mit Durchschnitt“ die eigenen Ausgaben mit Haushalten gleicher Größe. Hier
+                  steht, in welchem Bereich der Statistik diese Kategorie zählt. „nicht vergleichen“ ist für alles, was kein Konsum ist: Sparen,
+                  Tilgung, Steuern, Versicherungsbeiträge. Unterkategorien gelten wie die Kategorie, solange sie nichts Eigenes haben.
+                </Hilfe>
+              </h3>
+              <div className="bu-formular" data-vergleich-bereiche>
+                {[{ id: kategorie.id, name: kategorie.name, vergleich: kategorie.vergleich, vergleich_standard: kategorie.vergleich_standard }, ...kategorie.unter].map(
+                  (z) => (
+                    <label className="bu-filter__feld" key={z.id}>
+                      {z.id === kategorie.id ? `${z.name} (ohne Unterkategorie)` : z.name}
+                      <select
+                        className="auswahl"
+                        value={z.vergleich}
+                        disabled={beschaeftigt}
+                        data-vergleich-bereich={z.id}
+                        onChange={(e) => void ausfuehren(() => aufrufen('kategorie_vergleich_setzen', { id: z.id, bereich: e.target.value }))}
+                      >
+                        <option value="">{z.vergleich_standard}</option>
+                        {bereiche.map((b) => (
+                          <option key={b.wert} value={b.wert}>
+                            {b.text}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  ),
+                )}
+              </div>
+            </>
+          )}
           {kategorie.ausblendbar && (
             <div className="knopfreihe">
               <button

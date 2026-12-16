@@ -2,6 +2,56 @@
 
 Getroffene Festlegungen mit Grund. Neue Einträge oben.
 
+## Schritt 10 · V · Vergleich, Kalender-Datei, Bons vom Handy (16.12.2026)
+
+**Vergleich mit Durchschnittshaushalten** (`kern::vergleich`, Überblick › Auswertungen › „Vergleich mit Durchschnitt …“, öffnet als Dialog)
+
+- **Vergleichswerte:** `crates/kern/daten/destatis-lwr-2025.csv` – Statistisches Bundesamt (Destatis), Laufende Wirtschaftsrechnungen 2025, Konsumausgaben je Haushalt und Monat nach Haushaltsgröße, Stand 10.12.2026. Die Datei liegt unverändert im Programm (`include_str!`), ganze Euro werden beim Einlesen zu Cent. Kein Netzabruf. Lizenz: Datenlizenz Deutschland – Namensnennung – Version 2.0; Quelle und Lizenz stehen sichtbar unter dem Vergleich. Die zwölf Bereiche ergeben je Spalte die Gesamtzeile bis auf Rundung (Test).
+- **Haushaltsgröße** ist eine eigene Angabe (`vergleich.haushaltsgroesse`, 1 bis 4, „5 oder mehr“ = Spalte „5+“; Standard „noch nicht angegeben“). Im Programm sind nur Personen mit eigenen Konten eingetragen, Kinder nicht – aus ihnen lässt sich die Größe nicht ableiten. Fehlt die Angabe, fragt der Dialog („Wie viele Personen leben im Haushalt?“, mit dem Hinweis, wie viele Personen eingetragen sind) und vergleicht nichts. Ändern: im Dialog selbst; die Einstellung steht außerdem unter System › Berechnung › Plan und Vorschau (der Ort kann beim Aufräumen wandern).
+- **Eigene Ausgaben:** dieselbe Auswahl wie alle Summen (`kategorien::summen::auswaehlen`): netto je Kategorie, verbundene Gutschriften senken die Kategorie ihres Kaufs, Umbuchungen zählen nie. Zeitraum: die letzten zwölf **abgeschlossenen** Monate vor heute; der laufende Monat zählt nie, auch nicht an seinem letzten Tag. Gibt es Buchungen erst seit kürzerer Zeit, zählen die Monate ab dem Monat der ersten Buchung („Durchschnitt aus 7 Monaten“, mit sichtbarem „Vorläufig: …“); unter drei Monaten gibt es keinen Vergleich. Bekannte Grenze: Der erste Monat zählt ganz, auch wenn die erste Buchung erst an seinem Ende liegt. Geteilt wird kaufmännisch auf den Cent.
+- **Zuordnung** (`schema/v40.sql`: `kategorie.vergleich_bereich`, leer = Standard): Jede Kategorie zählt in genau einem Bereich, „nur in der Gesamtsumme“ (Konsum, dessen Bereich unbekannt ist) oder „nicht vergleichen“. Reihenfolge: eigene Wahl → Wahl an der Hauptkategorie → Standard der eigenen Kennung → Standard der Hauptkategorie; Einnahmen und „zählt nicht mit“ nie; sonst „noch nicht zugeordnet“. Eigene Kategorien ohne Zuordnung und Ausgaben ohne Kategorie fehlen im Vergleich und stehen als sichtbarer Hinweis mit Betrag da (keine stille Annahme). Ändern: System › Kategorien und Regeln › Kategorie › „Bereich für den Vergleich“ (je Kategorie und Unterkategorie eine Auswahl).
+- **Standard für die mitgelieferten Kategorien** (Unterkategorien ohne eigene Zeile gelten wie die Hauptkategorie):
+
+  | Kategorie | Bereich der Statistik |
+  |---|---|
+  | Wohnen (Miete, Nebenkosten, Reparatur), Energie | Wohnen, Energie, Wohnungsinstandhaltung |
+  | Wohnen › Einrichtung, Haushalt, Haushalt › Haushaltswaren | Innenausstattung, Haushaltsgeräte und -gegenstände |
+  | Lebensmittel | Nahrungsmittel, Getränke, Tabakwaren u. Ä. |
+  | Haushalt › Drogerie, Kinder, Persönliches, Persönliches › Friseur, Sonstiges, Sonstiges › Geschenke | Andere Waren und Dienstleistungen |
+  | Mobilität (Tanken, Werkstatt, Bus und Bahn) | Verkehr |
+  | Abos, Abos › Telefon, Abos › Streaming | Information und Kommunikation |
+  | Abos › Zeitung, Abos › Mitgliedschaften, Kinder › Spielzeug, Freizeit (Ausflüge, Sport, Bücher, Urlaub) | Freizeit, Sport und Kultur |
+  | Freizeit › Restaurant | Gastronomie- und Beherbergungsdienstleistungen |
+  | Kinder › Kita und Schule | Bildungsdienstleistungen |
+  | Kinder › Kinderkleidung, Persönliches › Kleidung | Bekleidung und Schuhe |
+  | Gesundheit | Gesundheit |
+  | Sonstiges › Gebühren | Versicherungs- und Finanzdienstleistungen |
+  | Bargeld | nur in der Gesamtsumme (wofür es ausgegeben wurde, ist unbekannt) |
+  | Versicherungen, Kredite und Raten, Sonstiges › Spenden, Umbuchung, alle Einnahmen | nicht vergleichen |
+
+  Versicherungsbeiträge sind in der Statistik kein Konsum (dort zählt nur ein kleines Dienstleistungsentgelt, 5 € im Monat); wer sie doch vergleichen will, ordnet sie zu. Urlaub zählt ganz unter Freizeit (Pauschalreisen), Kita unter Bildung – beides lässt sich ändern.
+- **Anzeige:** je Bereich eigener Wert, Durchschnitt, Unterschied in Euro (mit Vorzeichen) und in ganzen Prozent des Durchschnitts, zwei Balken (Länge in Cent aus dem Kern). Kennzahlen `vergleich:eigen:<bereich>`, `vergleich:durchschnitt:<bereich>:<größe>`, `vergleich:unterschied:<bereich>:<größe>`, jede mit Rechenweg. Ein Bereich ohne zugeordnete Kategorie bleibt leer („– keine Kategorie zugeordnet“), nicht 0. Keine Farbe für „gut“ oder „schlecht“ und kein Ratschlag; hinter „?“: Durchschnitt aller Haushalte dieser Größe, unterstellte Miete bei Eigentümern, Jahr der Statistik.
+- **Beispielhaushalt:** Haushaltsgröße 3 (Tom, Lena, ein Kind). Er beginnt erst im Oktober 2026 – das ist ein abgeschlossener Monat, also ehrlich „noch kein Vergleich“. Die Vorschau zeigt den Vergleich deshalb aus der Kopie mit dem erfundenen Jahr davor (`beispiel::vorjahr`, wie `&szenario=vorjahr`); `&vergleich=kurz` zeigt den Beispielhaushalt, wie er ist, `&vergleich=frage` die Rückfrage.
+- **Befehle heißen `durchschnitt_ansicht` und `durchschnitt_groesse_setzen`**, weil es `vergleich_ansicht` schon gibt (Verträge › Vergleichen); dazu `kategorie_vergleich_setzen`.
+
+**Kalender-Datei** (`kern::kalender_export`, Start › Kachel „Offene Fristen“ › „Als Kalender-Datei …“)
+
+- **Ort:** Fristen stehen gesammelt nur in der Liste hinter der Start-Kachel „Offene Fristen“; dort ist der Knopf. Die Kachel öffnet die Liste jetzt auch, wenn gerade keine Frist offen ist (sonst wäre der Export dann nicht erreichbar).
+- **Fünf Arten**, jede aus der Stelle, die den Termin auch sonst bestimmt: Kündigungs- und andere Vertragsfristen (`vertraege::fristen`, auch Zinsbindung, 0-%-Phase und Fristen von Hand), Vertragsenden (gekündigt zum …, feste Laufzeit ohne Verlängerung, letzte Rate bei Kredit und Ratenkauf), große Zahlungen (feste geplante Ausgaben, die nur alle 3, 6 oder 12 Monate fällig sind – dieselbe Abgrenzung wie Plan › Rücklagen), Steuertermine (Abgabefrist der Steuererklärung laut Einstellung, solange nicht „abgegeben“; noch nicht bezahlte Steuern der Betriebe), Besitz (Rückgabe, Gewährleistung, Herstellergarantie; nicht für Zurückgegebenes, Rückgabe nicht für „behalten“; die Beweislastumkehr ist kein eigener Termin).
+- **Datei nach RFC 5545:** CRLF, Faltung nach 75 Oktetten (nie mitten im Zeichen), `\`, `;`, `,` und Zeilenumbrüche maskiert, ganztägig (`DTSTART;VALUE=DATE`, `DTEND` = Folgetag), `DTSTAMP` in UTC, `METHOD:PUBLISH`. **UID** = Art + Nummer des Eintrags im Haushalt (bei Zahlungen dazu der Monat) + `@haushaltsbuch.invalid` – kein Name, kein Betrag; ein neuer Export hat dieselben Kennungen, der Kalender ersetzt die Termine. Bekannte Grenze: Zwei verschiedene Haushalte im selben Kalender können dieselbe Kennung haben.
+- **Erinnerung** (`VALARM`, Anzeige): Auswahl keine / am Tag selbst / 1, 3, 7 (Standard), 14, 30 Tage vorher, immer um 9 Uhr (ein ganztägiger Termin beginnt um Mitternacht; „7 Tage vorher um 9“ = `-P6DT15H`).
+- **Beträge:** Standard mit Beträgen (bei Zahlungen und Steuern am Titel), sichtbarer Hinweis, dass Kalender oft geteilt sind; „ohne Beträge“ nimmt jeden Geldbetrag heraus. IBANs stehen nie in der Datei, Kontonamen schon („vom Konto „Girokonto““).
+- **Zeitraum:** Standard heute bis heute in einem Jahr, höchstens zehn Jahre; beide Tage zählen mit. Ohne Termine wird keine Datei geschrieben. Gespeichert wird über denselben Speichern-Dialog wie der CSV-Export (`speichern_mit_dialog`); das Programm trägt nichts in einen Kalender ein.
+
+**Bons vom Handy** (`kern::ordner::cloud`, Eingang › Quellen › „Bons vom Handy …“)
+
+- **Erkennung** nur an bekannten Stellen: `%OneDriveConsumer%`, `%OneDriveCommercial%`, `%OneDrive%`, `%USERPROFILE%\Google Drive`, `%USERPROFILE%\Dropbox`, `%USERPROFILE%\iCloudDrive`, dazu Google Drive für Desktop als Laufwerk (`G:` bis `J:`, nur die Ordner „Meine Ablage“ und „My Drive“ – wenige Buchstaben, damit ein getrenntes Netzlaufwerk nicht warten lässt). Derselbe Ordner erscheint einmal. Dienstliches OneDrive bekommt einen sichtbaren Hinweis. Es wird nichts durchsucht; gefragt wird nur, ob es den Ordner gibt – und nie unter der Sperre des Haushalts.
+- **Angelegt wird nur auf Klick** und nur genau der Unterordner „Haushaltsbuch-Bons“ in einem der gefundenen Ordner (der Befehl nimmt eine Kennung, keinen Pfad). Das ist die einzige Stelle, an der das Programm in einem Cloud-Ordner etwas anlegt; danach gilt wie bisher „nur lesen“. Der Ordner wird der beobachtete Ordner (bestehende Einstellungen `ordner.pfad`, `ordner.aktiv`); die Bon-Erkennung des Eingangs bleibt, wie sie ist. Das Programm beobachtet weiter **einen** Ordner: Wird schon ein anderer beobachtet, steht das vor dem Einrichten sichtbar da.
+- **Ohne Windows und im Beispielhaushalt** gelten feste, erfundene Ordner (`cloud::Beispiel`: OneDrive, Dropbox, Google Drive unter `C:\Users\Lena` bzw. `G:`); dort wird nie etwas angelegt.
+- **Hinweis zum Format:** Übernommen werden JPG, PNG und PDF. iPhones speichern Fotos ab Werk als HEIC; der Dialog nennt die Einstellung „Maximale Kompatibilität“. HEIC selbst zu lesen bleibt offen.
+
+**Eingriffe außerhalb von V (nur ergänzt):** `seiten/Auswertungen.tsx` (ein Knopf in „Fertige Ansichten“, der Dialog), `seiten/Start.tsx` (Knopf in der Fristen-Liste; die Liste öffnet auch leer), `buchungen/KategoriePanel.tsx` und `seiten/KategorienUndRegeln.tsx` (Feld „Bereich für den Vergleich“, neue optionale Eigenschaft `bereiche`), `kategorien/verwaltung.rs` und `vertrag/buchungen.ts` (Felder der Zeilen), `einstellungen.rs` + `einstellungen/orte.rs` (eine Einstellung), `datei.rs` + `schema/v40.sql`, `beispiel/einstellungen.rs`, `vorschau_daten/mod.rs`, `lib.rs`, Tauri-`lib.rs` und `befehle/mod.rs` (acht Befehle), `vertrag.ts`, `vorschau.ts`.
+
 ## Schritt 9 · Review 5 · Erstattungen, Kredite, Zinsen (07.12.2026)
 
 - **Volle Erstattung eines aufgeteilten Kaufs** (`schema/v39.sql`, Stand 39): Bisher zählte eine Gutschrift immer ganz in einem Teil; war sie größer als jeder Teil (alles zurückgeschickt), ließ sie sich gar nicht verbinden, und die Automatik brach beim Einlesen mit einem Fehler ab. Jetzt liefert die Sicht `erstattung_wirkung` einen Betrag je Zeile: Teil gewählt → ganz in diesem Teil; kein Teil gewählt und die Gutschrift passt in den größten Teil → dort (wie bisher); größer als der größte Teil → **anteilig auf alle Teile** im Verhältnis ihrer Beträge (größter zuerst, centgenau über die laufende Summe, die Anteile ergeben genau die Gutschrift). Ohne Wahl nimmt `verbinden` den größten Teil, in den die Gutschrift neben früheren noch passt (fest vermerkt). Bekannte Grenze: Kommt nach einer Teilgutschrift in einen Teil noch eine anteilig verteilte, kann dieser Teil rechnerisch über 100 % erstattet sein – der Kauf insgesamt nie (das prüft `verbinden` weiter).

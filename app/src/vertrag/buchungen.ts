@@ -264,6 +264,10 @@ export interface UnterZeile {
   name: string;
   aktiv: boolean;
   buchungen_text: string;
+  /** Schritt 10 · V: gewählter Bereich für den Vergleich („“ = Standard). */
+  vergleich: string;
+  /** „Standard: Wohnen und Energie“ – erste Zeile der Auswahl. */
+  vergleich_standard: string;
 }
 
 export interface HauptZeile {
@@ -275,6 +279,11 @@ export interface HauptZeile {
   ausblendbar: boolean;
   buchungen_text: string;
   unter: UnterZeile[];
+  /** Schritt 10 · V: gewählter Bereich für den Vergleich („“ = Standard). */
+  vergleich: string;
+  vergleich_standard: string;
+  /** Nur Ausgaben werden verglichen. */
+  vergleich_moeglich: boolean;
 }
 
 export interface RegelZeile {
@@ -295,6 +304,8 @@ export interface KategorienAnsicht {
   regeln: RegelZeile[];
   regel_arten: Auswahlpunkt[];
   kategorie_auswahl: Auswahlpunkt[];
+  /** Schritt 10 · V: Auswahl für „Bereich für den Vergleich“ (ohne die Zeile „Standard“). */
+  vergleich_bereiche: Auswahlpunkt[];
   einstellungen: EinstellungAnzeige[];
   erklaerung: string;
 }

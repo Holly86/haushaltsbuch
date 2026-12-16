@@ -1,0 +1,122 @@
+/* Schritt 10 · V · Dialog „Als Kalender-Datei speichern“. */
+
+.kx,
+.kx-rand {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 20px 20px;
+}
+
+.kx p,
+.kx-rand p {
+  margin: 0;
+}
+
+.kx-arten {
+  border: 1px solid var(--rand);
+  border-radius: var(--radius-karte);
+  margin: 0;
+  padding: 6px 14px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kx-arten legend {
+  padding: 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.kx-art {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.kx-art input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--knopf-dunkel);
+}
+
+.kx-art__titel {
+  flex: 1;
+  min-width: 0;
+}
+
+.kx-art__anzahl {
+  font-size: 13px;
+  color: var(--text-leise);
+  white-space: nowrap;
+}
+
+.kx-reihe {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.kx-auswahl {
+  height: 40px;
+  width: 100%;
+}
+
+.kx .kx-hinweis {
+  margin: -8px 0 0;
+  font-size: 13px;
+  color: var(--text-leise);
+}
+
+.kx-vorschau {
+  border-top: 1px solid var(--rand-innen);
+  padding-top: 10px;
+}
+
+.kx-vorschau__titel {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.kx-termine {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 210px;
+  overflow-y: auto;
+  border: 1px solid var(--rand);
+  border-radius: var(--radius-knopf);
+}
+
+.kx-termine li {
+  display: flex;
+  gap: 12px;
+  padding: 6px 10px;
+  font-size: 13px;
+  border-top: 1px solid var(--rand-innen);
+}
+
+.kx-termine li:first-child {
+  border-top: 0;
+}
+
+.kx-termine__tag {
+  flex: none;
+  color: var(--text-leise);
+}
+
+.kx-termine__titel {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  .kx-reihe {
+    grid-template-columns: 1fr;
+  }
+}
