@@ -57,6 +57,8 @@ pub struct StartAnsicht {
     /// Schritt 7 · A: Anordnung der Startseite (Kacheln oben, breite und schmale Spalte, auch
     /// ausgeblendete), mit gespeicherten Auswertungen.
     pub kacheln: Vec<crate::auswertung::start::StartKachel>,
+    /// Schritt 10 · R: Daten der Kacheln „Monatsbericht“ und „Budgets im Blick“.
+    pub berichte: crate::berichte::StartBerichte,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -213,7 +215,20 @@ pub fn start(h: &Haushalt, heute: Tag) -> Ergebnis<StartAnsicht> {
         kennzahlen.push(ueberschuss);
     }
     oben.push(("fristen".into(), "Offene Fristen".into(), None));
-    let mut kacheln = crate::auswertung::start::anordnung(h, &oben)?;
+    // Schritt 10 · R: Kacheln „Monatsbericht“ und „Budgets im Blick“ – nur wenn es sie gibt.
+    let berichte = crate::berichte::start(h, heute, &mut kennzahlen)?;
+    let mut weitere: Vec<(&str, &str, &str)> = Vec::new();
+    if berichte.monatsbericht.is_some() {
+        weitere.push((
+            crate::berichte::KACHEL_MONATSBERICHT,
+            "Monatsbericht",
+            "seite",
+        ));
+    }
+    if berichte.budgets.is_some() {
+        weitere.push((crate::berichte::KACHEL_BUDGETS, "Budgets im Blick", "seite"));
+    }
+    let mut kacheln = crate::auswertung::start::anordnung_mit(h, &oben, &weitere)?;
     if let Some((schluessel, titel)) = zweit
         && let Some(k) = kacheln.iter_mut().find(|k| k.kennung == "monat_uebrig")
     {
@@ -222,6 +237,7 @@ pub fn start(h: &Haushalt, heute: Tag) -> Ergebnis<StartAnsicht> {
     }
     Ok(StartAnsicht {
         kacheln,
+        berichte,
         haushalt: h.name()?,
         datum: format!("{}, {}", wochentag(heute), datum::anzeigen(heute)),
         datenstand,

@@ -28,7 +28,7 @@ const KK_SEPTEMBER_2025: i64 = 30_000;
 const KK_SEPTEMBER_2026: i64 = 40_218;
 
 /// Alltagsausgaben schwanken von Monat zu Monat (88 bis 112 % des Oktobers 2026).
-const SCHWANKEND: &[&str] = &[
+pub(super) const SCHWANKEND: &[&str] = &[
     "Lebensmittel",
     "Freizeit",
     "Haushalt",
@@ -162,7 +162,7 @@ const EINMALIG: &[(usize, &str, i64, &str, &str, &str)] = &[
 
 /// Der Oktober 2026 ohne die Umsätze, die das Szenario selbst bildet (Ausgleich der Kreditkarte)
 /// oder weglässt (Sparen aufs Tagesgeld und Lenas Sparrate gab es im erfundenen Jahr noch nicht).
-fn muster() -> Vec<(usize, u8, i64, &'static str, &'static str, &'static str)> {
+pub(super) fn muster() -> Vec<(usize, u8, i64, &'static str, &'static str, &'static str)> {
     UMSAETZE
         .iter()
         .filter(|(_, tag, ..)| tag.starts_with("2026-10-"))

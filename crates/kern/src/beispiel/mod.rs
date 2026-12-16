@@ -29,6 +29,7 @@ const BAR: usize = 5;
 
 mod abschluss;
 mod aufgaben;
+pub mod berichte; // Schritt 10 · R (Szenario „Dezember“ nur für die Vorschau)
 mod besitz;
 mod eingang;
 mod erstattungen; // Schritt 9 · G
@@ -1014,6 +1015,7 @@ fn fuellen(h: &Haushalt) -> Ergebnis<()> {
     schlagwoerter::ergaenzen(h)?; // Schritt 8 · S
     jahresabschluss::ergaenzen(h)?; // Schritt 8 · J
     erstattungen::ergaenzen(h)?; // Schritt 9 · G
+    berichte::ergaenzen(h)?; // Schritt 10 · R: vor den Aufgaben (Oktober-Bericht schon gelesen)
     aufgaben::ergaenzen(h)?;
     Ok(())
 }

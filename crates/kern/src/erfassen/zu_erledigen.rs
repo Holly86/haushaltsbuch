@@ -98,6 +98,7 @@ pub fn aufgaben_aktualisieren(h: &Haushalt, heute: Tag) -> Ergebnis<()> {
 
     crate::vorschlaege::aktualisieren(h)?; // Schritt 6 · R3: Vertrag, Planposten, Besitz aus Buchungen
     crate::kategorien::erstattungen::aufgaben_aktualisieren(h)?; // Schritt 9 · G: Erstattungen
+    crate::berichte::aufgaben_aktualisieren(h, heute)?; // Schritt 10 · R: Monatsbericht lesen
     Ok(())
 }
 
@@ -309,6 +310,7 @@ fn etikett(a: &Aufgabe) -> (&'static str, &'static str) {
         crate::vorschlaege::ART_BESITZ => ("Gegenstand?", "info"),
         crate::vorschlaege::ART_UMBUCHUNG => ("Umbuchung?", "info"), // Schritt 7 · U
         crate::kategorien::erstattungen::ART_VORSCHLAG => ("Erstattung?", "info"), // Schritt 9 · G
+        crate::berichte::monat::ART_AUFGABE => ("Bericht", "info"),  // Schritt 10 · R
 
         // Schritt 7 · K: Rückfragen der KI beim Kategorisieren (Dialog unter KI und Automatik)
         crate::ki::rueckfragen::ART => ("KI fragt", "info"),
@@ -365,6 +367,13 @@ fn sprung(a: &Aufgabe) -> Option<Sprung> {
             },
             "einstellungen",
             Some("konten-und-banken"),
+            Some(b.id),
+        )),
+        // Schritt 10 · R: `id` ist der Monat als Zahl (202611).
+        (crate::berichte::monat::ART_AUFGABE, Some(b)) => Some(ziel(
+            "Bericht lesen",
+            "auswertungen",
+            Some("monatsbericht"),
             Some(b.id),
         )),
         (_, Some(b)) => match b.art.as_str() {
