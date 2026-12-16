@@ -205,8 +205,8 @@ export const antworten: TeilAntworten<AuswertungBefehle> = {
 
   async start_anordnung_zuruecksetzen() {
     const { start } = await daten(true);
-    const reihenfolge = ['auf_allen_konten', 'frei_bis_eingang', 'monat_uebrig', 'fristen', 'zu_erledigen', 'konten', 'monatsbericht', 'budgets_im_blick'];
-    const bereich: Record<string, StartKachel['bereich']> = { zu_erledigen: 'haupt', konten: 'seite', monatsbericht: 'seite', budgets_im_blick: 'seite' };
+    const reihenfolge = ['auf_allen_konten', 'frei_bis_eingang', 'monat_uebrig', 'fristen', 'zu_erledigen', 'konten', 'monatsbericht', 'budgets_im_blick', 'aufgefallen'];
+    const bereich: Record<string, StartKachel['bereich']> = { zu_erledigen: 'haupt', konten: 'seite', monatsbericht: 'seite', budgets_im_blick: 'seite', aufgefallen: 'haupt' };
     start.kacheln = [...start.kacheln]
       .map((k) => ({ ...k, sichtbar: true, bereich: bereich[k.kennung] ?? (k.kennung.startsWith('auswertung:') ? 'haupt' : 'oben') }))
       .sort((x, y) => {

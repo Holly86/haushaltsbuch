@@ -20,6 +20,10 @@ pub struct Anfrage {
     /// Der (geschwärzte) Inhalt.
     pub text: String,
     pub zeitlimit_sekunden: u64,
+    /// Temperatur in Hundertsteln (20 = 0,2) laut Prompt; `None` = Vorgabe des Modells.
+    pub temperatur: Option<u16>,
+    /// Höchstlänge der Antwort in Token laut Prompt; `None` = keine Grenze mitschicken.
+    pub antwort_token: Option<u32>,
 }
 
 /// Die Antwort des Anbieters, noch ungeprüft.
@@ -207,9 +211,16 @@ impl Anbieter for HttpAnbieter {
             .into();
         // Erst mit der Bitte um JSON; manche lokalen Server (z. B. LM Studio) kennen diese Angabe
         // nicht und lehnen ab – dann noch einmal ohne.
-        let mut ergebnis = senden(&agent, &adresse, a, true, lokal);
+        // Schritt 10 · I: Manche Modelle lehnen auch Temperatur oder Antwortlänge ab – dann ein
+        // letzter Versuch ganz ohne Zusätze.
+        let mut ergebnis = senden(&agent, &adresse, a, true, true, lokal);
         if matches!(ergebnis, Err(Abgelehnt::Status(400 | 422))) {
-            ergebnis = senden(&agent, &adresse, a, false, lokal);
+            ergebnis = senden(&agent, &adresse, a, false, true, lokal);
+        }
+        if matches!(ergebnis, Err(Abgelehnt::Status(400 | 422)))
+            && (a.temperatur.is_some() || a.antwort_token.is_some())
+        {
+            ergebnis = senden(&agent, &adresse, a, false, false, lokal);
         }
         match ergebnis {
             Ok(text) => rohantwort_lesen(&text),
@@ -217,6 +228,32 @@ impl Anbieter for HttpAnbieter {
             Err(Abgelehnt::Text(text)) => Err(text),
         }
     }
+}
+
+/// Der Körper der Anfrage. `mit_vorgaben`: Temperatur und Antwortlänge des Prompts mitschicken.
+pub(crate) fn koerper(a: &Anfrage, mit_json_format: bool, mit_vorgaben: bool) -> Value {
+    let mut koerper = json!({
+        "model": a.modell,
+        "messages": [
+            { "role": "system", "content": a.system },
+            { "role": "user", "content": a.text },
+        ],
+        "stream": false,
+    });
+    if mit_json_format {
+        koerper["response_format"] = json!({ "type": "json_object" });
+    }
+    if mit_vorgaben {
+        if let Some(t) = a.temperatur {
+            // Hundertstel als Dezimalzahl mit zwei Stellen (keine Rechnung mit Geld).
+            koerper["temperature"] =
+                serde_json::from_str(&format!("{}.{:02}", t / 100, t % 100)).unwrap_or(Value::Null);
+        }
+        if let Some(n) = a.antwort_token {
+            koerper["max_tokens"] = json!(n);
+        }
+    }
+    koerper
 }
 
 enum Abgelehnt {
@@ -229,19 +266,10 @@ fn senden(
     adresse: &str,
     a: &Anfrage,
     mit_json_format: bool,
+    mit_vorgaben: bool,
     lokal: bool,
 ) -> Result<String, Abgelehnt> {
-    let mut koerper = json!({
-        "model": a.modell,
-        "messages": [
-            { "role": "system", "content": a.system },
-            { "role": "user", "content": a.text },
-        ],
-        "stream": false,
-    });
-    if mit_json_format {
-        koerper["response_format"] = json!({ "type": "json_object" });
-    }
+    let koerper = koerper(a, mit_json_format, mit_vorgaben);
     let mut anfrage = agent
         .post(format!("{adresse}/chat/completions"))
         .header("Content-Type", "application/json");
@@ -309,6 +337,40 @@ pub(crate) fn rohantwort_lesen(text: &str) -> Result<Rohantwort, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Schritt 10 · I: Temperatur und Antwortlänge des Prompts gehen nur mit, wenn sie gesetzt sind.
+    #[test]
+    fn koerper_mit_temperatur_und_antwortlaenge() {
+        let mut a = Anfrage {
+            adresse: "http://localhost:11434/v1".into(),
+            modell: "testmodell".into(),
+            schluessel: String::new(),
+            system: "Anweisung".into(),
+            text: "Inhalt".into(),
+            zeitlimit_sekunden: 60,
+            temperatur: Some(20),
+            antwort_token: Some(400),
+        };
+        let k = koerper(&a, true, true);
+        assert_eq!(k["model"], "testmodell");
+        assert_eq!(k["messages"][0]["content"], "Anweisung");
+        assert_eq!(k["messages"][1]["content"], "Inhalt");
+        assert_eq!(k["response_format"]["type"], "json_object");
+        assert_eq!(k["temperature"].to_string(), "0.2");
+        assert_eq!(k["max_tokens"], 400);
+        // Ohne Zusätze (letzter Versuch nach einer Ablehnung): nur Modell und Nachrichten.
+        let k = koerper(&a, false, false);
+        assert!(k.get("response_format").is_none());
+        assert!(k.get("temperature").is_none() && k.get("max_tokens").is_none());
+        // Nichts gesetzt (z. B. lokales Modell ohne Antwortlänge): nichts mitschicken.
+        a.temperatur = Some(0);
+        a.antwort_token = None;
+        let k = koerper(&a, true, true);
+        assert_eq!(k["temperature"].to_string(), "0.0");
+        assert!(k.get("max_tokens").is_none());
+        a.temperatur = Some(105);
+        assert_eq!(koerper(&a, true, true)["temperature"].to_string(), "1.05");
+    }
 
     #[test]
     fn adresse_nur_verschluesselt_oder_lokal() {

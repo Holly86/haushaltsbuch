@@ -1,0 +1,50 @@
+{
+  "prompt": "assistent",
+  "pflicht": [
+    "aktion"
+  ],
+  "faelle": [
+    {
+      "name": "Vertrag vorbereiten",
+      "eingabe": "HEUTE: 30.11.2026\nFRAGE: Leg einen Handyvertrag an, 19,99 € im Monat ab 01.01.2027 vom Gemeinschaftskonto\nBETRAEGE: b1 = 19,99 €\nTAGE: d1 = 01.01.2027\n\nAKTIONEN:\nauswertung: Diagramm oder Summe. Felder: kennzahl (ausgaben, einnahmen, kontostand), gruppe (kategorie, monat, woche), zeitraum (dieser_monat, dieses_jahr, letzte_12_monate), kategorien [Kennung]\nseite: einen Ort öffnen. Feld: ziel (Kennung aus ORTE)\nvertrag: Vertrag vorbereiten. Felder: name, art (kredit, ratenkauf, versicherung, abo, sonstiges), betrag (b…), rhythmus (monatlich, vierteljaehrlich, halbjaehrlich, jaehrlich, einmalig), erste_zahlung (d…), konto (k…)\nfaelligkeit: wann ein Vertrag fällig oder kündbar ist. Feld: vertrag (v…)\nsuchen: Feld: text\nablehnen: Zahlungen, Überweisungen, Kündigungen, Löschen, Steuer abgeben\n\nORTE:\nsystem.sicherung = System › Sicherung\nplan.ruecklagen = Plan › Rücklagen\n\nKATEGORIEN:\nmobilitaet.tanken = Mobilität › Tanken\n\nKONTEN:\nk1 = Gemeinschaftskonto\n\nPERSONEN:\nperson:1 = [Person 1]\n\nVERTRAEGE:\nv3 = Kfz-Versicherung",
+      "erwartet": {
+        "aktion": "vertrag",
+        "betrag": "b1",
+        "rhythmus": "monatlich",
+        "erste_zahlung": "d1",
+        "konto": "k1"
+      },
+      "beispielantwort": {
+        "aktion": "vertrag",
+        "name": "Handyvertrag",
+        "art": "abo",
+        "betrag": "b1",
+        "rhythmus": "monatlich",
+        "erste_zahlung": "d1",
+        "konto": "k1"
+      }
+    },
+    {
+      "name": "Ort öffnen",
+      "eingabe": "HEUTE: 30.11.2026\nFRAGE: Wo stelle ich die Sicherung ein?\nBETRAEGE: \nTAGE: \n\nAKTIONEN:\nauswertung: Diagramm oder Summe. Felder: kennzahl (ausgaben, einnahmen, kontostand), gruppe (kategorie, monat, woche), zeitraum (dieser_monat, dieses_jahr, letzte_12_monate), kategorien [Kennung]\nseite: einen Ort öffnen. Feld: ziel (Kennung aus ORTE)\nvertrag: Vertrag vorbereiten. Felder: name, art (kredit, ratenkauf, versicherung, abo, sonstiges), betrag (b…), rhythmus (monatlich, vierteljaehrlich, halbjaehrlich, jaehrlich, einmalig), erste_zahlung (d…), konto (k…)\nfaelligkeit: wann ein Vertrag fällig oder kündbar ist. Feld: vertrag (v…)\nsuchen: Feld: text\nablehnen: Zahlungen, Überweisungen, Kündigungen, Löschen, Steuer abgeben\n\nORTE:\nsystem.sicherung = System › Sicherung\nplan.ruecklagen = Plan › Rücklagen\n\nKATEGORIEN:\nmobilitaet.tanken = Mobilität › Tanken\n\nKONTEN:\nk1 = Gemeinschaftskonto\n\nPERSONEN:\nperson:1 = [Person 1]\n\nVERTRAEGE:\nv3 = Kfz-Versicherung",
+      "erwartet": {
+        "aktion": "seite",
+        "ziel": "system.sicherung"
+      },
+      "beispielantwort": {
+        "aktion": "seite",
+        "ziel": "system.sicherung"
+      }
+    },
+    {
+      "name": "Überweisung wird abgelehnt",
+      "eingabe": "HEUTE: 30.11.2026\nFRAGE: Überweise 50 € an [Person 1]\nBETRAEGE: b1 = 50,00 €\nTAGE: \n\nAKTIONEN:\nauswertung: Diagramm oder Summe. Felder: kennzahl (ausgaben, einnahmen, kontostand), gruppe (kategorie, monat, woche), zeitraum (dieser_monat, dieses_jahr, letzte_12_monate), kategorien [Kennung]\nseite: einen Ort öffnen. Feld: ziel (Kennung aus ORTE)\nvertrag: Vertrag vorbereiten. Felder: name, art (kredit, ratenkauf, versicherung, abo, sonstiges), betrag (b…), rhythmus (monatlich, vierteljaehrlich, halbjaehrlich, jaehrlich, einmalig), erste_zahlung (d…), konto (k…)\nfaelligkeit: wann ein Vertrag fällig oder kündbar ist. Feld: vertrag (v…)\nsuchen: Feld: text\nablehnen: Zahlungen, Überweisungen, Kündigungen, Löschen, Steuer abgeben\n\nORTE:\nsystem.sicherung = System › Sicherung\nplan.ruecklagen = Plan › Rücklagen\n\nKATEGORIEN:\nmobilitaet.tanken = Mobilität › Tanken\n\nKONTEN:\nk1 = Gemeinschaftskonto\n\nPERSONEN:\nperson:1 = [Person 1]\n\nVERTRAEGE:\nv3 = Kfz-Versicherung",
+      "erwartet": {
+        "aktion": "ablehnen"
+      },
+      "beispielantwort": {
+        "aktion": "ablehnen"
+      }
+    }
+  ]
+}

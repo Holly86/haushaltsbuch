@@ -15,7 +15,7 @@
 use crate::datum::{self, Tag};
 use crate::ki::protokoll::{self, Auftrag};
 use crate::ki::schwaerzen::{self, Fallback};
-use crate::ki::{INHALT_REGEL, als_dokument, erklaeren};
+use crate::ki::{als_dokument, erklaeren};
 use crate::{Ergebnis, Haushalt};
 use rusqlite::{OptionalExtension, params};
 use serde::Serialize;
@@ -171,17 +171,8 @@ fn speichern(
     Ok(())
 }
 
-fn anweisung() -> String {
-    format!(
-        "Du hilfst in einem Haushaltsbuch und schreibst einen kurzen Begleittext zu einem Bericht. \
-         {INHALT_REGEL} Der Inhalt ist eine Liste fertiger Zahlen, je Zeile „Name: Wert“. \
-         Antworte ausschließlich mit einem JSON-Objekt dieser Form: {{\"text\": \"…\"}}. \
-         Der Text hat drei bis fünf kurze Sätze auf Deutsch, sachlich und freundlich, ohne Fachjargon, \
-         ohne Ratschläge zu Geldanlagen und ohne Urteile über die Menschen. \
-         Verwende nur Zahlen, Beträge und Daten, die genau so in der Liste stehen. \
-         Rechne nichts aus, runde nichts, bilde keine Summen, Differenzen oder Prozente und erfinde nichts. \
-         Platzhalter wie [Person 1] bleiben unverändert stehen."
-    )
+fn anweisung() -> crate::ki::prompts::Fertig {
+    crate::ki::prompts::fertig("bericht_text", &[])
 }
 
 /// Lässt den Begleittext schreiben und speichert ihn. Ohne KI ändert sich nichts. `neu`: auch
@@ -225,7 +216,7 @@ pub fn schreiben(h: &Haushalt, heute: Tag, v: &Vorlage, neu: bool) -> Ergebnis<B
         heute,
         &Auftrag {
             aktion: KI_AKTION,
-            system: &anweisung(),
+            prompt: &anweisung(),
             text: &gesendet,
             ungeschwaerzt: !g.sicher,
             bezug: None,

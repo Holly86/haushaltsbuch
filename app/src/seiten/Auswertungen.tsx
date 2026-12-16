@@ -14,7 +14,7 @@ import { Frage } from '../auswertung/Frage';
 import type { WertZiel } from '../auswertung/gemeinsam';
 import { WertDialog } from '../auswertung/WertDialog';
 import { VergleichDialog } from '../auswertung/Vergleich'; // Schritt 10 · V
-import { idAusAdresse, springen, springenMitFilter } from '../springen';
+import { idAusAdresse, springen, springenMitFilter, sprungFilter, sprungFilterErledigt } from '../springen';
 import { Dialog } from '../teile/Dialog';
 import { Hilfe } from '../teile/Hilfe';
 import { Hinweis, Hinweise } from '../teile/Hinweis';
@@ -64,6 +64,13 @@ export function Auswertungen() {
 }
 
 function anfang(seite: AuswertungSeite): { auswahl: string; abfrage: Abfrage } {
+  // Schritt 10 · I: Sprung mit fertiger Abfrage (Start › „Aufgefallen“: Ansehen und Themen).
+  const mitgebracht = sprungFilter('abfrage', 'abfrage');
+  if (mitgebracht) {
+    const abfrage = JSON.parse(mitgebracht) as Abfrage;
+    kopfAus(abfrage);
+    return { auswahl: 'frage', abfrage };
+  }
   const id = idAusAdresse();
   const gespeichert = id !== null ? seite.gespeichert.find((g) => g.id === id) : undefined;
   if (gespeichert) {
@@ -133,6 +140,8 @@ function Inhalt({ seite }: { seite: AuswertungSeite }) {
   useEffect(() => {
     gemerkt = stand;
   }, [stand]);
+  // Schritt 10 · I: Die mitgebrachte Abfrage eines Sprungs gilt einmal.
+  useEffect(() => sprungFilterErledigt(), []);
 
   // Rechnen lassen, sobald sich die Abfrage ändert (außer das Ergebnis passt schon).
   const abfrageText = JSON.stringify(abfrage);

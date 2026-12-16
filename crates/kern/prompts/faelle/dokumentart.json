@@ -1,0 +1,39 @@
+{
+  "prompt": "dokumentart",
+  "pflicht": [
+    "art",
+    "sicherheit"
+  ],
+  "faelle": [
+    {
+      "name": "Rechnung mit Betrag und Datum",
+      "eingabe": "Tischlerei Beispiel GmbH\nRechnung Nr. 2026-118\nRechnungsdatum 12.11.2026\nReparatur Küchenschrank\nNetto 109,16 EUR\nUSt 19 % 20,74 EUR\nGesamtbetrag 129,90 EUR\nZahlbar bis 26.11.2026 an [IBAN 1]",
+      "erwartet": {
+        "art": "rechnung",
+        "betrag": "129,90",
+        "datum": "2026-11-12"
+      },
+      "beispielantwort": {
+        "art": "rechnung",
+        "sicherheit": 95,
+        "betrag": "129,90",
+        "datum": "2026-11-12"
+      }
+    },
+    {
+      "name": "Kassenbon",
+      "eingabe": "Bäckerei Beispiel\nBrot 3,40\nKuchen 4,40\nSumme 7,80\nBAR 10,00\nRückgeld 2,20\n03.11.2026 08:12\nVielen Dank für Ihren Einkauf",
+      "erwartet": {
+        "art": "kassenbon",
+        "betrag": "7,80",
+        "datum": "2026-11-03"
+      },
+      "beispielantwort": {
+        "art": "kassenbon",
+        "sicherheit": 90,
+        "betrag": "7,80",
+        "datum": "2026-11-03"
+      }
+    }
+  ]
+}

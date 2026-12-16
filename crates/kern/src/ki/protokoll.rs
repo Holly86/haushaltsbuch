@@ -262,8 +262,9 @@ pub(crate) fn budget_melden(h: &Haushalt, heute: Tag) -> Ergebnis<()> {
 /// Ein Auftrag an die KI.
 pub(crate) struct Auftrag<'a> {
     pub aktion: &'a str,
-    /// Feste Anweisung des Programms (ohne Daten des Haushalts).
-    pub system: &'a str,
+    /// Feste Anweisung des Programms (ohne Daten des Haushalts) aus der Prompt-Bibliothek
+    /// ([`super::prompts`]); Name und Version stehen im Protokoll.
+    pub prompt: &'a super::prompts::Fertig,
     /// Der Inhalt, bereits geschwärzt.
     pub text: &'a str,
     /// Das Schwärzen gelang nicht sicher; gesendet wird nur wegen der Einstellung.
@@ -313,6 +314,8 @@ fn hash(aktion: &str, modell: &str, system: &str, text: &str) -> String {
 
 struct Zeile<'a> {
     aktion: &'a str,
+    /// „erklaeren v2“ – Name und Version des Prompts (leer: nichts gesendet).
+    prompt: &'a str,
     hash: &'a str,
     modell: &'a str,
     zeichen_ein: usize,
@@ -330,8 +333,8 @@ struct Zeile<'a> {
 fn eintragen(h: &Haushalt, heute: Tag, z: &Zeile) -> Ergebnis<i64> {
     h.conn.execute(
         "INSERT INTO ki_auftrag(zeit, tag, aktion, inhalt_hash, modell, zeichen_ein, zeichen_aus,
-            token_ein, token_aus, kosten_millicent, status, hinweis, ergebnis, ungeschwaerzt, bezug_art, bezug_id)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16)",
+            token_ein, token_aus, kosten_millicent, status, hinweis, ergebnis, ungeschwaerzt, bezug_art, bezug_id, prompt)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17)",
         params![
             zeit_schreiben(OffsetDateTime::now_utc()),
             datum::iso(heute),
@@ -349,6 +352,7 @@ fn eintragen(h: &Haushalt, heute: Tag, z: &Zeile) -> Ergebnis<i64> {
             z.ungeschwaerzt,
             z.bezug.map(|b| b.0),
             z.bezug.map(|b| b.1),
+            z.prompt,
         ],
     )?;
     Ok(h.conn.last_insert_rowid())
@@ -376,6 +380,7 @@ pub(crate) fn nicht_gesendet(
             heute,
             &Zeile {
                 aktion,
+                prompt: "",
                 hash: &hash,
                 modell: "",
                 zeichen_ein: 0,
@@ -405,13 +410,15 @@ pub(crate) enum Vorbereitung {
     /// Schon entschieden: wiederverwendet, KI aus, Budget erreicht, früher unbrauchbar.
     Fertig(Ausgang),
     /// An die KI senden – ohne den Haushalt in der Hand ([`Senden::fragen`]), danach [`abschliessen`].
-    Senden(Senden),
+    Senden(Box<Senden>),
 }
 
 /// Ein vorbereiteter Auftrag: alles, was zum Senden und zum späteren Eintragen nötig ist.
 pub(crate) struct Senden {
     anfrage: Anfrage,
     aktion: String,
+    /// Name und Version des Prompts fürs Protokoll.
+    prompt: String,
     hash: String,
     zeichen_ein: usize,
     ungeschwaerzt: bool,
@@ -519,6 +526,7 @@ pub(crate) fn abgebrochen_vermerken(h: &Haushalt, heute: Tag, s: &Senden) -> Erg
         heute,
         &Zeile {
             aktion: &s.aktion,
+            prompt: &s.prompt,
             hash: &s.hash,
             modell: &s.anfrage.modell,
             zeichen_ein: s.zeichen_ein,
@@ -550,7 +558,12 @@ pub(crate) fn vorbereiten(
     if !a.bereit() || h.ist_nur_lesend() {
         return Ok(Vorbereitung::Fertig(Err(Grund::Aus)));
     }
-    let hash = hash(auftrag.aktion, &a.modell, auftrag.system, auftrag.text);
+    let hash = hash(
+        auftrag.aktion,
+        &a.modell,
+        &auftrag.prompt.system,
+        auftrag.text,
+    );
     if !auftrag.nie_wiederverwenden {
         let frueher: Option<(i64, String, Option<String>, i64)> = h
             .conn
@@ -582,7 +595,7 @@ pub(crate) fn vorbereiten(
             _ => {}
         }
     }
-    let zeichen_ein = auftrag.system.chars().count() + auftrag.text.chars().count();
+    let zeichen_ein = auftrag.prompt.system.chars().count() + auftrag.text.chars().count();
     if !a.kostenlos() {
         let verbrauch = verbrauch_millicent(h, heute)?;
         let geschaetzt =
@@ -601,23 +614,28 @@ pub(crate) fn vorbereiten(
             return Ok(Vorbereitung::Fertig(Err(Grund::BudgetErreicht)));
         }
     }
-    Ok(Vorbereitung::Senden(Senden {
+    Ok(Vorbereitung::Senden(Box::new(Senden {
         anfrage: Anfrage {
             adresse: a.adresse.clone(),
             modell: a.modell.clone(),
             schluessel: a.schluessel.clone(),
-            system: auftrag.system.to_string(),
+            system: auftrag.prompt.system.clone(),
             text: auftrag.text.to_string(),
             zeitlimit_sekunden: a.zeitlimit_sekunden,
+            temperatur: auftrag.prompt.temperatur,
+            // Die Antwortlänge begrenzt bei Anbietern mit Preis die Kosten. Lokale Modelle
+            // zählen ihr Nachdenken oft mit – eine Grenze schnitte dort die Antwort ab.
+            antwort_token: auftrag.prompt.antwort_token.filter(|_| !a.kostenlos()),
         },
         aktion: auftrag.aktion.to_string(),
+        prompt: auftrag.prompt.kennung(),
         hash,
         zeichen_ein,
         ungeschwaerzt: auftrag.ungeschwaerzt,
         bezug: auftrag.bezug.map(|(art, id)| (art.to_string(), id)),
         preis_ein: a.preis_ein,
         preis_aus: a.preis_aus,
-    }))
+    })))
 }
 
 /// Trägt die Antwort ein (kurz, mit dem Haushalt): Kosten, Protokoll, geprüftes JSON.
@@ -630,6 +648,7 @@ pub(crate) fn abschliessen(
     let bezug = s.bezug.as_ref().map(|(art, id)| (art.as_str(), *id));
     let zeile = |status: &'static str| Zeile {
         aktion: &s.aktion,
+        prompt: &s.prompt,
         hash: &s.hash,
         modell: &s.anfrage.modell,
         zeichen_ein: s.zeichen_ein,
@@ -671,7 +690,7 @@ pub(crate) fn abschliessen(
         .token_aus
         .unwrap_or_else(|| token_schaetzen(zeichen_aus));
     let kosten = kosten_millicent(token_ein, token_aus, s.preis_ein, s.preis_aus);
-    let Some(json) = json_objekt(&roh.inhalt) else {
+    let Some(json) = json_objekt(&roh.inhalt).map(super::antwort::unsicher_anwenden) else {
         let text = "Die Antwort der KI war nicht verwertbar (kein gültiges JSON).";
         eintragen(
             h,
@@ -726,7 +745,12 @@ pub(crate) fn ausfuehren(h: &Haushalt, heute: Tag, auftrag: &Auftrag) -> Ergebni
     if im_vorabruf {
         let a = anbindung(h)?;
         if a.bereit() && !h.ist_nur_lesend() {
-            let kennung = hash(auftrag.aktion, &a.modell, auftrag.system, auftrag.text);
+            let kennung = hash(
+                auftrag.aktion,
+                &a.modell,
+                &auftrag.prompt.system,
+                auftrag.text,
+            );
             let schon = SAMMLUNG.with(|x| {
                 x.borrow()
                     .as_ref()
@@ -746,7 +770,7 @@ pub(crate) fn ausfuehren(h: &Haushalt, heute: Tag, auftrag: &Auftrag) -> Ergebni
                 return satz.clone();
             }
             if !sammlung.offen.iter().any(|o| o.hash == s.hash) {
-                sammlung.offen.push(s);
+                sammlung.offen.push(*s);
             }
             VORGEMERKT.to_string()
         })))),

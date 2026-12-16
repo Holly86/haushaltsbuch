@@ -118,9 +118,10 @@ pub fn anordnung(h: &Haushalt, oben: &[Oben]) -> Ergebnis<Vec<StartKachel>> {
 
 /// Schritt 10 · R: weitere feste Kacheln der Spalten, die es nur gibt, wenn der Kern sie gerade
 /// liefert (Kennung, Titel, Bereich) – in dieser Reihenfolge hinter „Konten“.
-pub const WEITERE_KACHELN: [&str; 2] = [
+pub const WEITERE_KACHELN: [&str; 3] = [
     crate::berichte::KACHEL_MONATSBERICHT,
     crate::berichte::KACHEL_BUDGETS,
+    crate::analyse::KACHEL, // Schritt 10 · I
 ];
 
 /// Wie [`anordnung`], dazu die Kacheln aus `weitere` (Kennung, Titel, Bereich).

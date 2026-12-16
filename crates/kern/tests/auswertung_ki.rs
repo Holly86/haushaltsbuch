@@ -101,7 +101,7 @@ fn ki_liefert_nur_die_abfrage_mit_namen_statt_kennungen() {
     assert_ne!(e.summe.unwrap().betrag.cent, 12345);
     // Was gesendet wurde: Vorrat und Frage, geschwärzt; keine Beträge.
     let (anweisung, text) = attrappe.gefragt.borrow()[0].clone();
-    assert!(anweisung.contains("nenne nie Beträge"));
+    assert!(anweisung.contains("du nennst nie Beträge"));
     assert!(text.contains("HEUTE: 2026-11-30"));
     assert!(text.contains("mobilitaet.tanken = Mobilität › Tanken"));
     assert!(text.contains("KONTEN:"));

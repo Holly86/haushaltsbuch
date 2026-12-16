@@ -1,0 +1,55 @@
+{
+  "prompt": "betrieb_ausgabe",
+  "pflicht": [
+    "betriebsausgabe"
+  ],
+  "faelle": [
+    {
+      "name": "Objektiv für das Fotostudio",
+      "werte": {
+        "betriebe": "b1 = Fotostudio Beispiel (Fotografie)"
+      },
+      "eingabe": "Fotofachhandel Beispiel\nRechnung an Fotostudio Beispiel\nObjektiv 50 mm\nNetto 100,00\nUSt 19 % 19,00\nBrutto 119,00\nRechnungsdatum 12.11.2026",
+      "erwartet": {
+        "betriebsausgabe": true,
+        "betrieb": "b1",
+        "datum": "2026-11-12",
+        "brutto": "119,00",
+        "netto": "100,00",
+        "umsatzsteuer": "19,00"
+      },
+      "beispielantwort": {
+        "betriebsausgabe": true,
+        "betrieb": "b1",
+        "aussteller": "Fotofachhandel Beispiel",
+        "datum": "2026-11-12",
+        "brutto": "119,00",
+        "netto": "100,00",
+        "umsatzsteuer": "19,00",
+        "sicherheit": 85
+      }
+    },
+    {
+      "name": "Privater Einkauf",
+      "werte": {
+        "betriebe": "b1 = Fotostudio Beispiel (Fotografie)"
+      },
+      "eingabe": "Supermarkt Beispiel\nBrot 2,49\nMilch 1,19\nSumme 3,68\n03.11.2026",
+      "erwartet": {
+        "betriebsausgabe": false,
+        "betrieb": null,
+        "netto": null
+      },
+      "beispielantwort": {
+        "betriebsausgabe": false,
+        "betrieb": null,
+        "aussteller": "Supermarkt Beispiel",
+        "datum": "2026-11-03",
+        "brutto": "3,68",
+        "netto": null,
+        "umsatzsteuer": null,
+        "sicherheit": 85
+      }
+    }
+  ]
+}

@@ -10,6 +10,7 @@ import { BudgetsKachelAnsicht, MonatsberichtKachelAnsicht } from '../auswertung/
 import { AuswertungKachel } from '../auswertung/Kachel';
 import { StartAnpassen } from '../auswertung/StartAnpassen';
 import { KalenderExport } from '../kalender/KalenderExport'; // Schritt 10 · V
+import { Aufgefallen } from '../ki/Aufgefallen'; // Schritt 10 · I
 import { Bankzeichen } from '../teile/Bankzeichen';
 import { Kennzahl } from '../teile/Kennzahl';
 import { Rechenweg } from '../teile/Rechenweg';
@@ -112,6 +113,8 @@ export function Start({ ansicht, onKonto }: Eigenschaften) {
       const b = ansicht.berichte?.budgets;
       return b ? <BudgetsKachelAnsicht key={k.kennung} kachel={b} onRechenweg={(z) => setOffen(z.schluessel)} /> : null;
     }
+    // Schritt 10 · I: Funde der Analyse im Hintergrund (die Kachel lädt sich selbst).
+    if (k.kennung === 'aufgefallen') return <Aufgefallen key={k.kennung} />;
     if (k.kennung !== 'konten') return null;
     return (
       <section key={k.kennung} className="karte start__konten" aria-labelledby="start-konten-titel">

@@ -9,11 +9,12 @@
 //! Das Ergebnis ist immer nur ein Vorschlag – als Szenario übernimmt es der Mensch.
 
 use super::aktionen::kurztext;
+use super::als_dokument;
 use super::dokumentart::{betraege_im_text, betrag_aus_antwort};
+use super::prompts::{self, Fertig};
 use super::protokoll::{self, Auftrag};
 use super::schwaerzen::{self, Fallback};
 use super::schwellen::SZENARIO;
-use super::{INHALT_REGEL, als_dokument};
 use crate::datum::{self, Tag};
 use crate::geld::Cent;
 use crate::plan::kalender::Monat;
@@ -55,26 +56,8 @@ fn nichts(text: &str, ton: &'static str) -> SzenarioVorschlag {
     }
 }
 
-fn anweisung() -> String {
-    format!(
-        "Du hilfst einem privaten Haushaltsbuch, eine Frage „Was wäre, wenn …?“ in Änderungen am Finanzplan \
-         zu übersetzen. Gerechnet wird nicht von dir, sondern vom Programm. {INHALT_REGEL} \
-         Der Inhalt besteht aus HEUTE, FRAGE, POSTEN (Kennung = Name (Betrag, Rhythmus)), KONTEN \
-         (Kennung = Name) und MONATE (JJJJ-MM). Antworte ausschließlich mit einem JSON-Objekt dieser Form: \
-         {{\"name\": \"kurzer Name\", \"aenderungen\": [ … ], \"sicherheit\": 0}}. Erlaubte Änderungen: \
-         {{\"art\": \"verschieben\", \"posten\": \"p1\", \"tage\": 5}} (Termin später, negativ = früher); \
-         {{\"art\": \"ausblenden\", \"posten\": \"p1\", \"monat\": \"JJJJ-MM\", \"nur_monat\": false}}; \
-         {{\"art\": \"betrag\", \"posten\": \"p1\", \"monat\": \"JJJJ-MM\", \"neu\": \"…\"}} oder statt \"neu\" \
-         \"mehr\": \"…\" bzw. \"weniger\": \"…\"; \
-         {{\"art\": \"sparrate\", \"konto\": \"k1\", \"ziel\": \"k2\" oder null, \"monat\": \"JJJJ-MM\", \"betrag\": \"…\"}}; \
-         {{\"art\": \"einmalig\", \"konto\": \"k1\", \"datum\": \"JJJJ-MM-TT\", \"betrag\": \"…\", \"name\": \"…\", \
-         \"einnahme\": false}}; \
-         {{\"art\": \"neu\", \"konto\": \"k1\", \"monat\": \"JJJJ-MM\", \"betrag\": \"…\", \"name\": \"…\", \
-         \"rhythmus\": \"monatlich\" oder \"vierteljaehrlich\", \"halbjaehrlich\", \"jaehrlich\", \"einnahme\": false}} \
-         (ein neuer regelmäßiger Posten). Beträge nur genau so, wie sie in der FRAGE stehen; rechne nichts aus. \
-         Nur Kennungen aus den Listen. Passt nichts, ist \"aenderungen\" leer. \
-         \"sicherheit\" ist deine Sicherheit in Prozent als ganze Zahl."
-    )
+fn anweisung() -> Fertig {
+    prompts::fertig("szenario", &[])
 }
 
 /// Ein Betrag aus der Antwort, nur wenn er wörtlich in der Frage steht.
@@ -293,7 +276,7 @@ pub fn vorschlagen(h: &Haushalt, heute: Tag, frage: &str) -> Ergebnis<SzenarioVo
         heute,
         &Auftrag {
             aktion: SZENARIO,
-            system: &anweisung(),
+            prompt: &anweisung(),
             text: &als_dokument(&gs.text),
             ungeschwaerzt: !gs.sicher,
             bezug: None,

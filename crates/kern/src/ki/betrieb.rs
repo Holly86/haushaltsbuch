@@ -13,8 +13,9 @@ use super::aktionen::{
     entscheiden_und_festhalten, genannt, ja_nein, kennung, kurztext, name_im_text, vermerken,
     vorschlaege, vorschlag, vorschlag_speichern, vorschlag_status,
 };
+use super::prompts::{self, Fertig};
 use super::schwellen::{self, BETRIEBSAUSGABE, FORDERUNG};
-use super::{INHALT_REGEL, sicherheit_lesen};
+use super::sicherheit_lesen;
 use crate::aufgaben::{self, Aufgabe, Bezug, NeueAufgabe};
 use crate::datum::{self, Tag};
 use crate::geld::Cent;
@@ -205,18 +206,8 @@ fn ausgabe_aus(v: &Vorschlag, betriebe: &[BetriebKurz]) -> BetriebsausgabeEinsch
     }
 }
 
-fn anweisung_ausgabe(betriebe: &[BetriebKurz]) -> String {
-    format!(
-        "Du hilfst einem privaten Haushaltsbuch einzuschätzen, ob ein Beleg eine Betriebsausgabe eines der \
-         eigenen Betriebe ist (für die Einnahmen-Überschuss-Rechnung). {INHALT_REGEL} \
-         Antworte ausschließlich mit einem JSON-Objekt dieser Form: \
-         {{\"betriebsausgabe\": true, \"betrieb\": \"b1\", \"aussteller\": \"…\", \"datum\": \"JJJJ-MM-TT\", \
-         \"brutto\": \"…\", \"netto\": \"…\", \"umsatzsteuer\": \"…\", \"sicherheit\": 0}}. \
-         \"betrieb\" ist eine Kennung aus BETRIEBE oder null. Beträge genau so, wie sie im Text stehen, \
-         sonst null – rechne nichts aus. \"sicherheit\" ist deine Sicherheit in Prozent als ganze Zahl.\n\n\
-         BETRIEBE:\n{}",
-        betriebe_text(betriebe)
-    )
+fn anweisung_ausgabe(betriebe: &[BetriebKurz]) -> Fertig {
+    prompts::fertig("betrieb_ausgabe", &[("betriebe", &betriebe_text(betriebe))])
 }
 
 /// Schätzt einen Beleg als Betriebsausgabe ein. `betriebe`: die Betriebe des Haushalts (S2 übergibt
@@ -433,18 +424,10 @@ fn forderung_aus(v: &Vorschlag, betriebe: &[BetriebKurz]) -> ForderungEinschaetz
     }
 }
 
-fn anweisung_forderung(betriebe: &[BetriebKurz]) -> String {
-    format!(
-        "Du hilfst einem privaten Haushaltsbuch, eine eigene Rechnung an einen Kunden als offene Forderung \
-         eines der eigenen Betriebe zu erfassen. {INHALT_REGEL} \
-         Antworte ausschließlich mit einem JSON-Objekt dieser Form: \
-         {{\"ausgangsrechnung\": true, \"betrieb\": \"b1\", \"kunde\": \"…\", \"rechnungsnummer\": \"…\", \
-         \"rechnungsdatum\": \"JJJJ-MM-TT\", \"faellig\": \"JJJJ-MM-TT\", \"brutto\": \"…\", \"netto\": \"…\", \
-         \"umsatzsteuer\": \"…\", \"sicherheit\": 0}}. \"ausgangsrechnung\" ist true nur, wenn einer der \
-         BETRIEBE die Rechnung ausgestellt hat. \"faellig\" nur, wenn ein Datum im Text steht – nicht \
-         ausrechnen. Beträge genau so, wie sie im Text stehen, sonst null. \"sicherheit\" ist deine \
-         Sicherheit in Prozent als ganze Zahl.\n\nBETRIEBE:\n{}",
-        betriebe_text(betriebe)
+fn anweisung_forderung(betriebe: &[BetriebKurz]) -> Fertig {
+    prompts::fertig(
+        "betrieb_forderung",
+        &[("betriebe", &betriebe_text(betriebe))],
     )
 }
 

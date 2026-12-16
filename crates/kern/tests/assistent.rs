@@ -298,7 +298,7 @@ fn ki_unordentliche_antwort_vertrag_mit_gewaehltem_betrag() {
     assert_eq!(a.ton, "info");
     // Gesendet: Frage, Vorrat und die Beträge der Frage – keine Beträge des Haushalts, Namen geschwärzt.
     let (anweisung, text) = attrappe.gefragt.borrow()[0].clone();
-    assert!(anweisung.contains("nennst nie eigene Beträge"));
+    assert!(anweisung.contains("Schreibe nie selbst einen Betrag"));
     assert!(text.contains("BETRAEGE: b1 = 19,99 €"));
     assert!(text.contains("TAGE: d1 = 01.01.2027"));
     assert!(text.contains("plan.ruecklagen = Plan › Rücklagen"));

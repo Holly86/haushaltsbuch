@@ -86,6 +86,38 @@ cd app && npm run test:ui               # Oberfläche: Abläufe, „gleiche Zahl
 
 Bildvergleich bewusst aktualisieren: `npx playwright test --update-snapshots`, danach die neuen Bilder ansehen und mit einchecken.
 
+## Prompts prüfen mit dem lokalen Modell
+
+Alle Anweisungen an die KI liegen als Dateien unter `crates/kern/prompts/<name>.md` (Kopf mit Name, Version, Zweck, Ausgabeschema, Temperatur und Antwortlänge; darunter Rolle, Aufgabe, Eingabe, Ausgabe, Regeln, Beispiele). Zu jedem Prompt gibt es erfundene Fälle in `crates/kern/prompts/faelle/<name>.json`: Eingabe, erwartete Felder und eine Beispielantwort. **In diese Dateien gehören nur erfundene Daten.**
+
+Der Prüfstand schickt die Fälle an ein Modell und zählt je Antwort: *lesbar* (JSON gefunden, auch hinter Denk-Text oder im Codeblock), *Schema* (Pflichtfelder da, Arten passen), *Zahlen* (jede Zahl der Antwort steht in der Eingabe), *Felder* (erwartete Felder getroffen) und die Dauer.
+
+```powershell
+# Anbindung nur über Umgebungsvariablen – nie im Code, nie in einer Datei des Repositorys.
+$env:HHB_KI_ADRESSE = "http://localhost:11434/v1"   # Ollama; LM Studio: http://localhost:1234/v1
+$env:HHB_KI_MODELL  = "deepseek-r1:14b"
+# $env:HHB_KI_SCHLUESSEL = "…"                      # nur bei einem Anbieter im Internet
+# $env:HHB_KI_ZEITLIMIT  = "600"                    # Sekunden je Auftrag (Standard 300)
+
+cargo run -p kern --bin hhb -- ki-pruefen                                  # alle Prompts, je Fall einmal
+cargo run -p kern --bin hhb -- ki-pruefen --prompt kategorisieren --wiederholen 5
+cargo run -p kern --bin hhb -- ki-pruefen --ausgabe pruefung-deepseek.json  # Einzelheiten als JSON
+cargo run -p kern --bin hhb -- ki-pruefen --attrappe                       # ohne Modell: eingebauter Test-Server
+```
+
+Die Ausgabe ist eine Tabelle je Prompt und die Datei `ki-pruefung.json` (im Arbeitsordner; nicht einchecken) mit jedem einzelnen Auftrag und seinen Beanstandungen – ohne die Antworten selbst und ohne Schlüssel.
+
+```text
+Prompt                 Aufträge  lesbar  Schema  Zahlen    Felder   Dauer Ø
+kategorisieren v2            10   10/10   10/10   10/10     38/40   6210 ms
+erklaeren v2                 10   10/10   10/10    9/10     10/10   3870 ms
+Summe                        20   20/20   20/20   19/20     48/50
+```
+
+So liest man das: *lesbar* unter 100 % heißt meist „Antwort abgeschnitten“ oder „nur nachgedacht“ (Wartezeit oder Kontextlänge des Modells erhöhen). *Schema* oder *Felder* niedrig: Der Prompt ist für dieses Modell nicht eindeutig genug – Regel schärfen oder ein Beispiel ergänzen, **Version im Kopf erhöhen**, Zeile in `docs/ENTSCHEIDUNGEN.md` ergänzen und erneut laufen lassen (`--wiederholen 5` zeigt, wie stabil es ist). *Zahlen* unter 100 %: Das Modell rechnet oder erfindet – das Programm verwirft solche Antworten ohnehin, aber eine schärfere Regel spart Aufträge. Ein neuer Prompt braucht einen Eintrag in `ki/prompts.rs` und `ki/pruefstand.rs` und mindestens einen Fall; die Tests (`cargo test -p kern --lib ki::pr`) prüfen jede Beispielantwort sauber, unordentlich, ungültig und mit einer erfundenen Zahl.
+
+Wie das Programm selbst schickt der Prüfstand einem lokalen Modell die Temperatur des Prompts, aber keine Antwortlänge (Denk-Modelle zählen ihr Nachdenken mit); einem Anbieter im Internet beides.
+
 ## Daten beim Entwickeln
 
 - Standard-Speicherort: `Dokumente\Haushaltsbuch\haushalt.hhb`. Zum Ausprobieren eine andere Datei: Umgebungsvariable `HHB_DATEI` setzen.

@@ -1,0 +1,28 @@
+{
+  "prompt": "erklaeren",
+  "pflicht": [
+    "erklaerung"
+  ],
+  "faelle": [
+    {
+      "name": "Frei bis zum nächsten Eingang",
+      "eingabe": "TITEL: Frei bis zum nächsten Eingang\nZEILEN:\nKontostand heute | 1.840,00 €\nMiete am 01.12.2026 | −950,00 €\nStrom-Abschlag am 03.12.2026 | −96,00 €\nERGEBNIS: Frei | 794,00 €",
+      "erwartet": {
+        "erklaerung": "~794,00"
+      },
+      "beispielantwort": {
+        "erklaerung": "Ausgangspunkt ist der Kontostand von heute, 1.840,00 €. Davon gehen die Miete am 01.12.2026 mit 950,00 € und der Strom-Abschlag am 03.12.2026 mit 96,00 € ab. Es bleiben 794,00 € frei."
+      }
+    },
+    {
+      "name": "Platzhalter bleibt stehen",
+      "eingabe": "TITEL: Stand Girokonto [Person 1]\nZEILEN:\nAnfangsstand am 30.09.2026 | 488,95 €\nUmsätze bis 30.11.2026 | 123,45 €\nERGEBNIS: Stand | 612,40 €",
+      "erwartet": {
+        "erklaerung": "~[Person 1]"
+      },
+      "beispielantwort": {
+        "erklaerung": "Das Girokonto von [Person 1] begann am 30.09.2026 mit 488,95 €. Bis zum 30.11.2026 kamen Umsätze von zusammen 123,45 € dazu. Daraus ergibt sich der Stand von 612,40 €."
+      }
+    }
+  ]
+}

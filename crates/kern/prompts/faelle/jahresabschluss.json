@@ -1,0 +1,39 @@
+{
+  "prompt": "jahresabschluss",
+  "pflicht": [
+    "vorschlaege"
+  ],
+  "faelle": [
+    {
+      "name": "Depot ohne Steuerbescheinigung",
+      "eingabe": "QUELLEN\n1 | Vertrag: Streaming-Abo\n2 | Einnahme: Gehalt [Person 1]\n3 | Konto: Depot bei Bank Beispiel\n\nERWARTET\nLohnsteuerbescheinigung [Person 1]",
+      "erwartet": {
+        "vorschlaege": [
+          {
+            "nr": 3,
+            "bescheinigung": "~steuerbescheinigung"
+          }
+        ]
+      },
+      "beispielantwort": {
+        "vorschlaege": [
+          {
+            "nr": 3,
+            "bescheinigung": "Jahressteuerbescheinigung der Bank",
+            "grund": "Nachweis der Kapitalerträge und der einbehaltenen Steuer."
+          }
+        ]
+      }
+    },
+    {
+      "name": "Nichts fehlt",
+      "eingabe": "QUELLEN\n1 | Vertrag: Streaming-Abo\n\nERWARTET\n(nichts)",
+      "erwartet": {
+        "vorschlaege": []
+      },
+      "beispielantwort": {
+        "vorschlaege": []
+      }
+    }
+  ]
+}

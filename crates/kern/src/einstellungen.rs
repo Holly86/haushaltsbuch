@@ -906,6 +906,63 @@ pub const DEFINITIONEN: &[Definition] = &[
             ("nie", "nie"),
         ]),
     },
+    // ── Schritt 10 · I: Analyse im Hintergrund („Aufgefallen“ auf dem Start) ──
+    Definition {
+        schluessel: "ki.analyse",
+        titel: "Analyse im Hintergrund",
+        hinweis: "Das Programm sieht die Zahlen einmal am Tag und nach jedem Einlesen selbst durch und zeigt Auffälliges auf dem Start („Aufgefallen“): Ausreißer, Trends, Preiserhöhungen, nahende Fristen, Prognosen. Gerechnet wird immer vom Programm, auch ohne KI.",
+        standard: "an",
+        geheim: false,
+        art: Art::Wahl(&[("an", "an"), ("aus", "aus")]),
+    },
+    Definition {
+        schluessel: "ki.analyse_bei_kosten",
+        titel: "Aufgefallenes von einem Anbieter mit Kosten formulieren lassen",
+        hinweis: "Ein lokales Modell ordnet und formuliert die Funde von selbst. Mit einem Anbieter, der Geld kostet, geschieht das nur, wenn es hier eingeschaltet ist; die Kosten stehen im Protokoll. Sonst stehen feste Texte da.",
+        standard: "nein",
+        geheim: false,
+        art: Art::JaNein,
+    },
+    Definition {
+        schluessel: "ki.analyse_mindestens_cent",
+        titel: "Aufgefallen: Unterschiede erst ab",
+        hinweis: "Kleinere Unterschiede (Ausreißer, Trends, Nachzahlungen) meldet die Analyse nicht.",
+        standard: "5000",
+        geheim: false,
+        art: Art::Betrag,
+    },
+    Definition {
+        schluessel: "ki.analyse_ausreisser_prozent",
+        titel: "Aufgefallen: Ausreißer im Monat ab",
+        hinweis: "Ein Bereich fällt auf, wenn der letzte Monat mindestens so viel Prozent des Üblichen erreicht (mittlerer Wert der bis zu sechs Monate davor). 150 heißt: die Hälfte mehr als üblich.",
+        standard: "150",
+        geheim: false,
+        art: Art::Zahl("% des Üblichen"),
+    },
+    Definition {
+        schluessel: "ki.analyse_trend_monate",
+        titel: "Aufgefallen: Trend ab",
+        hinweis: "So viele Monate in Folge müssen die Ausgaben eines Bereichs steigen oder sinken, damit es als Trend gilt.",
+        standard: "3",
+        geheim: false,
+        art: Art::Zahl("Monaten in Folge"),
+    },
+    Definition {
+        schluessel: "ki.analyse_fristen_tage",
+        titel: "Aufgefallen: Fristen im Voraus",
+        hinweis: "So viele Tage vorher weist die Analyse auf Kündigungsfristen, Vertragsenden, Steuertermine und Fristen bei Gegenständen hin.",
+        standard: "30",
+        geheim: false,
+        art: Art::Zahl("Tage"),
+    },
+    Definition {
+        schluessel: "ki.analyse_puffer_cent",
+        titel: "Aufgefallen: Puffer auf dem Girokonto",
+        hinweis: "Fällt ein Girokonto laut Vorschau bis zum Monatsende unter diesen Betrag, weist die Analyse darauf hin.",
+        standard: "50000",
+        geheim: false,
+        art: Art::Betrag,
+    },
 ];
 
 pub fn definition(schluessel: &str) -> Ergebnis<&'static Definition> {

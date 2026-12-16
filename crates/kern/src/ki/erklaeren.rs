@@ -5,10 +5,11 @@
 //! Wie jeder Auftrag: schwärzen, Budget, Protokoll, Kosten. Derselbe Rechenweg wird nur einmal
 //! bezahlt (das Protokoll merkt sich das geprüfte Ergebnis je Inhalt).
 
+use super::als_dokument;
+use super::prompts::{self, Fertig};
 use super::protokoll::{self, Auftrag, Grund};
 use super::schwaerzen::{self, Fallback};
 use super::schwellen::ERKLAEREN;
-use super::{INHALT_REGEL, als_dokument};
 use crate::datum::Tag;
 use crate::{Ergebnis, Haushalt};
 use serde::{Deserialize, Serialize};
@@ -52,16 +53,8 @@ pub struct Erklaerung {
     pub hinweis: String,
 }
 
-fn anweisung() -> String {
-    format!(
-        "Du erklärst einem Menschen ohne Fachwissen, wie eine Zahl in seinem Haushaltsbuch zustande kommt. \
-         {INHALT_REGEL} Der Inhalt ist ein Rechenweg: TITEL, ZEILEN (Text | Betrag) und ERGEBNIS. \
-         Antworte ausschließlich mit einem JSON-Objekt dieser Form: {{\"erklaerung\": \"…\"}}. \
-         Die Erklärung hat zwei bis vier kurze Sätze auf Deutsch, ohne Fachjargon. \
-         Verwende nur Zahlen, Beträge und Daten, die genau so im Inhalt stehen. \
-         Rechne nichts aus, runde nichts, bilde keine Summen oder Differenzen und erfinde nichts. \
-         Platzhalter wie [Person 1] übernimmst du unverändert."
-    )
+fn anweisung() -> Fertig {
+    prompts::fertig("erklaeren", &[])
 }
 
 /// Der Text, der (geschwärzt) an die KI geht.
@@ -171,7 +164,7 @@ pub fn erklaeren(h: &Haushalt, heute: Tag, e: &ErklaerEingabe) -> Ergebnis<Erkla
         heute,
         &Auftrag {
             aktion: ERKLAEREN,
-            system: &anweisung(),
+            prompt: &anweisung(),
             text: &gesendet,
             ungeschwaerzt: !g.sicher,
             bezug: None,

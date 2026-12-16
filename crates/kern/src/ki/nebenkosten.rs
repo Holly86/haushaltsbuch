@@ -5,8 +5,9 @@
 
 use super::aktionen::{self, entscheiden_und_festhalten, mehrzahl, vermerken};
 use super::dokumentart::betraege_im_text;
+use super::prompts::{self, Fertig};
 use super::schwellen::NEBENKOSTEN;
-use super::{INHALT_REGEL, sicherheit_lesen};
+use super::sicherheit_lesen;
 use crate::datum::Tag;
 use crate::nebenkosten::{self, arten};
 use crate::{Ergebnis, Haushalt};
@@ -17,21 +18,13 @@ use std::collections::HashSet;
 /// Abzug, wenn der Anteil eines Postens nicht im Dokument steht (von Hand geändert?).
 const ABZUG_TEXT: u8 = 30;
 
-fn anweisung() -> String {
+pub(crate) fn anweisung() -> Fertig {
     let liste = arten::ARTEN
         .iter()
         .map(|a| format!("{} = {}", a.kennung, a.titel))
         .collect::<Vec<_>>()
         .join("\n");
-    format!(
-        "Du hilfst einem privaten Haushaltsbuch, Posten einer Nebenkostenabrechnung (Betriebskosten einer \
-         Mietwohnung) einer Kostenart zuzuordnen. {INHALT_REGEL} Der Inhalt ist eine Liste POSTEN \
-         (Nummer | Bezeichnung). Antworte ausschließlich mit einem JSON-Objekt dieser Form: \
-         {{\"zuordnungen\": [{{\"nr\": 1, \"art\": \"verwaltung\", \"sicherheit\": 90}}]}}. \
-         \"art\" ist genau eine Kennung aus dieser Liste oder null:\n{liste}\n\
-         \"sicherheit\" ist deine Sicherheit in Prozent als ganze Zahl. Bewerte nicht, ob etwas \
-         umlagefähig ist, und rechne nichts."
-    )
+    prompts::fertig("nebenkosten", &[("arten", &liste)])
 }
 
 /// Ordnet die unbekannten Posten einer Abrechnung zu. Mehrfach aufrufbar: Posten mit Art bleiben.

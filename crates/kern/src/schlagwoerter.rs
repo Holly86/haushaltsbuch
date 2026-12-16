@@ -518,13 +518,8 @@ pub struct KiVorschlag {
     pub ton: String,
 }
 
-fn anweisung() -> String {
-    "Du hilfst einem privaten Haushaltsbuch. Zu einer Buchung schlägst du höchstens drei kurze \
-     Schlagwörter vor, mit denen ein Mensch zusammengehörige Ausgaben markiert (z. B. ein Urlaub, \
-     ein Fest, ein Umbau). Nimm bevorzugt eines der VORHANDENEN Schlagwörter, wenn es passt. Schlage \
-     nichts vor, wenn nichts Besonderes erkennbar ist – Kategorien wie „Lebensmittel“ sind keine \
-     Schlagwörter. Antworte nur mit JSON: {\"schlagwoerter\": [\"…\"]}"
-        .into()
+fn anweisung() -> crate::ki::prompts::Fertig {
+    crate::ki::prompts::fertig("schlagwoerter", &[])
 }
 
 fn auftrag_text(h: &Haushalt, umsatz_id: i64) -> Ergebnis<String> {
@@ -649,7 +644,7 @@ pub fn ki_vorschlagen(h: &Haushalt, heute: Tag, umsatz_id: i64) -> Ergebnis<KiVo
         heute,
         &Auftrag {
             aktion: KI_AKTION,
-            system: &anweisung(),
+            prompt: &anweisung(),
             text: &gs.text,
             ungeschwaerzt: !gs.sicher,
             bezug: Some(("umsatz", umsatz_id)),

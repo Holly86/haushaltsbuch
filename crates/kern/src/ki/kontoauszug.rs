@@ -15,8 +15,9 @@
 
 use super::aktionen::{self, entscheiden_und_festhalten, vorschlag, vorschlag_speichern};
 use super::dokumentart::{betraege_im_text, betrag_aus_antwort, datum_im_text};
+use super::prompts::{self, Fertig};
 use super::schwellen::KONTOAUSZUG;
-use super::{INHALT_REGEL, schwaerzen, sicherheit_lesen};
+use super::{schwaerzen, sicherheit_lesen};
 use crate::aufgaben::{self, Antwort, Bezug, NeueAufgabe};
 use crate::auszug::{Auszug, AuszugUmsatz, KontoHinweis};
 use crate::datum::{self, Tag};
@@ -42,19 +43,8 @@ pub struct AuszugKi {
     pub satz: Option<String>,
 }
 
-fn anweisung() -> String {
-    format!(
-        "Du liest einen Kontoauszug einer Bank für ein privates Haushaltsbuch. {INHALT_REGEL} \
-         Antworte ausschließlich mit einem JSON-Objekt dieser Form: \
-         {{\"iban\": \"…\", \"von\": \"JJJJ-MM-TT\", \"bis\": \"JJJJ-MM-TT\", \"anfangssaldo\": \"…\", \
-         \"endsaldo\": \"…\", \"umsaetze\": [{{\"datum\": \"JJJJ-MM-TT\", \"betrag\": \"…\", \
-         \"gegenseite\": \"…\", \"zweck\": \"…\"}}], \"sicherheit\": 0}}. \
-         \"iban\" ist die IBAN des Kontos aus dem Kopf (Platzhalter wie [IBAN 1] unverändert), sonst null. \
-         Beträge genau so, wie sie im Text stehen; Abbuchungen und Lastschriften mit Minus davor. \
-         Salden sind der alte und der neue Kontostand laut Auszug (negativ mit Minus). \
-         Jeder Umsatz genau einmal, in der Reihenfolge des Auszugs. Rechne nichts aus, ergänze nichts. \
-         \"sicherheit\" ist deine Sicherheit in Prozent als ganze Zahl."
-    )
+fn anweisung() -> Fertig {
+    prompts::fertig("kontoauszug", &[])
 }
 
 /// Betrag mit Vorzeichen aus der Antwort – nur, wenn der Betrag (ohne Vorzeichen) im Text steht.

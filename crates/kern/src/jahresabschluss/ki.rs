@@ -11,9 +11,9 @@
 
 use super::{Erwartet, erwartete};
 use crate::datum::Tag;
+use crate::ki::als_dokument;
 use crate::ki::protokoll::{self, Auftrag, Grund};
 use crate::ki::schwaerzen::{self, Fallback};
-use crate::ki::{INHALT_REGEL, als_dokument};
 use crate::steuermappe::{self, pruefen::versicherer_gleich};
 use crate::suche::normalisieren;
 use crate::{Ergebnis, Haushalt};
@@ -188,17 +188,13 @@ fn herkuenfte(h: &Haushalt, jahr: i32) -> Ergebnis<Vec<Herkunft>> {
     Ok(liste)
 }
 
-fn anweisung(jahr: i32) -> String {
-    format!(
-        "Du hilfst einem privaten Haushaltsbuch beim Steuer-Jahresabschluss {jahr}. {INHALT_REGEL} \
-         Der Inhalt hat zwei Teile: QUELLEN (nummerierte Verträge, Einnahmen, Konten und Betriebe des Haushalts) \
-         und ERWARTET (Bescheinigungen, die schon in der Liste stehen). Nenne Bescheinigungen oder Jahresbelege, \
-         die zu einer Quelle gehören und für die Einkommensteuererklärung {jahr} gebraucht werden könnten, \
-         aber unter ERWARTET fehlen. Antworte ausschließlich mit einem JSON-Objekt dieser Form: \
-         {{\"vorschlaege\": [{{\"nr\": 3, \"bescheinigung\": \"…\", \"grund\": \"…\"}}]}}. \
-         \"nr\" ist die Nummer der Quelle, \"bescheinigung\" ein kurzer Name (höchstens acht Wörter), \
-         \"grund\" ein kurzer Satz, wofür sie gebraucht wird. Nenne keine Beträge und rechne nichts. \
-         Höchstens {HOECHSTENS} Vorschläge; wenn nichts fehlt, eine leere Liste."
+pub(crate) fn anweisung(jahr: i32) -> crate::ki::prompts::Fertig {
+    crate::ki::prompts::fertig(
+        "jahresabschluss",
+        &[
+            ("jahr", &jahr.to_string()),
+            ("hoechstens", &HOECHSTENS.to_string()),
+        ],
     )
 }
 
@@ -293,7 +289,7 @@ pub fn vorschlagen(h: &Haushalt, heute: Tag, jahr: i32) -> Ergebnis<KiErgebnis> 
         heute,
         &Auftrag {
             aktion: KI_AKTION,
-            system: &anweisung(jahr),
+            prompt: &anweisung(jahr),
             text: &als_dokument(&g.text),
             ungeschwaerzt: !g.sicher,
             bezug: None,

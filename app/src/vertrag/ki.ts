@@ -87,6 +87,8 @@ export interface KiProtokollZeile {
   ergebnis: string;
   ton: 'gut' | 'achtung' | 'info' | 'neutral';
   status: string;
+  /** Schritt 10 · I: Name und Version des Prompts („erklaeren v2“); leer bei älteren Zeilen. */
+  prompt: string;
 }
 
 export interface KiAnsicht {
@@ -118,6 +120,8 @@ export interface KiAnsicht {
   neue_kategorien: KiNeueKategorie[];
   /** Schritt 8 · E: Was nach dem Einlesen geschieht und der letzte Lauf. */
   nach_einlesen: KiNachEinlesen;
+  /** Schritt 10 · I: Analyse im Hintergrund („Aufgefallen“ auf dem Start). */
+  analyse: { aktiv: boolean; bei_kosten: boolean; kostenlos: boolean; kurz: string };
   /** Schritt 10 · C: Welche Einstellung „Gegenparteien je Auftrag“ gerade gilt (lokales Modell: eigene). */
   stapel_einstellung: 'ki.stapel_gruppen' | 'ki.stapel_gruppen_lokal';
 }

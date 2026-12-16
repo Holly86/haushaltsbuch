@@ -21,7 +21,9 @@ pub mod kategorisieren;
 pub mod kontoauszug;
 pub mod nach_einlesen; // Schritt 8 · E: die KI arbeitet nach dem Einlesen selbstständig
 pub mod nebenkosten;
+pub mod prompts; // Schritt 10 · I: alle Anweisungen an die KI als versionierte Dateien
 pub mod protokoll;
+pub mod pruefstand; // Schritt 10 · I: Prompts mit erfundenen Fällen prüfen (hhb ki-pruefen)
 pub mod rueckfragen; // Schritt 7 · K: Rückfragen der KI zu Gegenparteien
 pub mod rueckgaengig;
 pub mod schwaerzen;
@@ -436,6 +438,18 @@ fn einstellung_schreiben(h: &Haushalt, schluessel: &str, wert: &str) -> Ergebnis
             ganze_zahl(wert, 1, 200, "Gegenparteien je Auftrag")?
         }
         "ki.neue_kategorien" if wert == "ja" || wert == "nein" => wert.to_string(),
+        // Schritt 10 · I: Analyse im Hintergrund
+        crate::analyse::EINSTELLUNG_AKTIV if wert == "an" || wert == "aus" => wert.to_string(),
+        crate::analyse::EINSTELLUNG_BEI_KOSTEN if wert == "ja" || wert == "nein" => {
+            wert.to_string()
+        }
+        crate::analyse::EINSTELLUNG_MINDESTENS => {
+            ganze_zahl(wert, 0, 10_000_000, "Betrag in Cent")?
+        }
+        crate::analyse::EINSTELLUNG_AUSREISSER => ganze_zahl(wert, 101, 1000, "Prozent")?,
+        crate::analyse::EINSTELLUNG_TREND => ganze_zahl(wert, 2, 11, "Monate in Folge")?,
+        crate::analyse::EINSTELLUNG_FRISTEN => ganze_zahl(wert, 1, 365, "Tage im Voraus")?,
+        crate::analyse::EINSTELLUNG_PUFFER => ganze_zahl(wert, 0, 100_000_000, "Betrag in Cent")?,
         // Schritt 8 · E
         nach_einlesen::EINSTELLUNG => nach_einlesen::wert_pruefen(wert)?,
         // Voreinstellung für den Anbieter: setzt mehrere Einstellungen auf einmal.
@@ -513,7 +527,7 @@ pub fn verbindung_testen(h: &Haushalt, heute: Tag) -> Ergebnis<Testergebnis> {
         heute,
         &protokoll::Auftrag {
             aktion: "verbindungstest",
-            system: "Antworte ausschließlich mit dem JSON-Objekt {\"bereit\": true}.",
+            prompt: &prompts::fertig("verbindungstest", &[]),
             text: "Verbindungstest des Haushaltsbuchs.",
             ungeschwaerzt: false,
             bezug: None,
@@ -691,6 +705,9 @@ pub struct ProtokollZeile {
     /// `gut`, `achtung`, `info` oder `neutral`.
     pub ton: &'static str,
     pub status: String,
+    /// Schritt 10 · I: Name und Version des Prompts („erklaeren v2“); leer bei älteren Zeilen
+    /// und bei Aufträgen, die nicht gesendet wurden.
+    pub prompt: String,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -727,6 +744,21 @@ pub struct KiAnsicht {
     /// Schritt 10 · C: Welche Einstellung „Gegenparteien je Auftrag“ gerade gilt
     /// (`ki.stapel_gruppen` oder – bei einem lokalen Modell – `ki.stapel_gruppen_lokal`).
     pub stapel_einstellung: String,
+    /// Schritt 10 · I: Analyse im Hintergrund („Aufgefallen“ auf dem Start).
+    pub analyse: AnalyseEinstellung,
+}
+
+/// Schritt 10 · I: Was für die Analyse im Hintergrund eingestellt ist.
+#[derive(Clone, Debug, Serialize)]
+pub struct AnalyseEinstellung {
+    /// `ki.analyse` = an.
+    pub aktiv: bool,
+    /// `ki.analyse_bei_kosten` = ja.
+    pub bei_kosten: bool,
+    /// Das angebundene Modell kostet nichts (dann formuliert die KI von selbst).
+    pub kostenlos: bool,
+    /// Kurzzeile für den zugeklappten Abschnitt.
+    pub kurz: String,
 }
 
 fn tausender(n: i64) -> String {
@@ -743,7 +775,7 @@ fn tausender(n: i64) -> String {
 
 fn protokoll_zeilen(h: &Haushalt) -> Ergebnis<Vec<ProtokollZeile>> {
     let mut stmt = h.conn.prepare(
-        "SELECT id, tag, aktion, zeichen_ein, zeichen_aus, kosten_millicent, status, hinweis, ungeschwaerzt
+        "SELECT id, tag, aktion, zeichen_ein, zeichen_aus, kosten_millicent, status, hinweis, ungeschwaerzt, prompt
          FROM ki_auftrag ORDER BY id DESC LIMIT 100",
     )?;
     let zeilen = stmt
@@ -758,13 +790,14 @@ fn protokoll_zeilen(h: &Haushalt) -> Ergebnis<Vec<ProtokollZeile>> {
                 r.get::<_, String>(6)?,
                 r.get::<_, String>(7)?,
                 r.get::<_, bool>(8)?,
+                r.get::<_, String>(9)?,
             ))
         })?
         .collect::<Result<Vec<_>, _>>()?;
     Ok(zeilen
         .into_iter()
         .map(
-            |(id, tag, aktion, ein, aus, kosten, status, hinweis, ungeschwaerzt)| {
+            |(id, tag, aktion, ein, aus, kosten, status, hinweis, ungeschwaerzt, prompt)| {
                 let (wort, ton) = match status.as_str() {
                     "ok" if ungeschwaerzt => ("Erledigt", "achtung"),
                     "ok" => ("Erledigt", "gut"),
@@ -789,6 +822,7 @@ fn protokoll_zeilen(h: &Haushalt) -> Ergebnis<Vec<ProtokollZeile>> {
                     },
                     ton,
                     status: wort.into(),
+                    prompt,
                 }
             },
         )
@@ -978,6 +1012,27 @@ pub fn ansicht(h: &Haushalt, heute: Tag) -> Ergebnis<KiAnsicht> {
         neue_kategorien: kategorisieren::neue_kategorien(h)?,
         nach_einlesen: nach_einlesen::ansicht(h)?,
         stapel_einstellung: kategorisieren::stapel_einstellung(h)?.into(),
+        analyse: {
+            let aktiv = crate::analyse::aktiv(h)?;
+            let bei_kosten =
+                einstellungen::lesen(h, crate::analyse::EINSTELLUNG_BEI_KOSTEN)?.trim() == "ja";
+            AnalyseEinstellung {
+                aktiv,
+                bei_kosten,
+                kostenlos: a.kostenlos(),
+                kurz: match (aktiv, a.bereit(), a.kostenlos() || bei_kosten) {
+                    (false, _, _) => "Aus – auf dem Start wird nichts gesucht",
+                    (true, true, true) => {
+                        "Das Programm sucht selbst; die KI ordnet und formuliert die Funde"
+                    }
+                    (true, true, false) => {
+                        "Das Programm sucht selbst; feste Texte, weil der Anbieter Geld kostet"
+                    }
+                    (true, false, _) => "Das Programm sucht selbst; feste Texte ohne KI",
+                }
+                .into(),
+            }
+        },
     })
 }
 

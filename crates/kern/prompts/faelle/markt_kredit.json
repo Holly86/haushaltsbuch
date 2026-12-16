@@ -1,0 +1,31 @@
+{
+  "prompt": "markt_kredit",
+  "pflicht": [
+    "zins_effektiv"
+  ],
+  "faelle": [
+    {
+      "name": "Ratenkredit mit Spanne",
+      "eingabe": "Bank Beispiel – Ratenkredit ab 3,89 % eff. Jahreszins, Laufzeit 12 bis 84 Monate, 1.000 bis 50.000 Euro. Angebot gültig bis 31.01.2027.",
+      "erwartet": {
+        "anbieter": "Bank Beispiel",
+        "zins_effektiv": "3,89",
+        "laufzeit_von_monate": "12",
+        "laufzeit_bis_monate": "84",
+        "gueltig_bis": "2027-01-31",
+        "zins_nominal": null
+      },
+      "beispielantwort": {
+        "anbieter": "Bank Beispiel",
+        "bezeichnung": "Ratenkredit",
+        "zins_effektiv": "3,89",
+        "zins_nominal": null,
+        "laufzeit_von_monate": "12",
+        "laufzeit_bis_monate": "84",
+        "betrag_von": "1.000",
+        "betrag_bis": "50.000",
+        "gueltig_bis": "2027-01-31"
+      }
+    }
+  ]
+}

@@ -207,6 +207,43 @@ pub fn sicherheit(wert: &Value) -> Option<u8> {
         .then(|| prozent.round() as u8)
 }
 
+// ── Schritt 10 · I: der Ausweg „unsicher“ ───────────────────────────────────
+
+/// Sagt die Antwort ausdrücklich, dass das Modell unsicher ist (`"unsicher": true`, auch als
+/// Text „ja“/„true“)? Jeder Prompt der Bibliothek bietet diesen Ausweg an, damit ein Modell
+/// nicht raten muss.
+pub fn unsicher(wert: &Value) -> bool {
+    match wert.get("unsicher") {
+        Some(Value::Bool(b)) => *b,
+        Some(Value::String(s)) => matches!(s.trim().to_lowercase().as_str(), "true" | "ja"),
+        _ => false,
+    }
+}
+
+/// „unsicher“ heißt für jede Stelle, die eine Sicherheit liest: Sicherheit 0. Gilt für das Objekt
+/// selbst und für Objekte in seinen Listen (z. B. die Einträge von `ergebnisse`).
+pub fn unsicher_anwenden(mut wert: Value) -> Value {
+    fn anwenden(wert: &mut Value, tiefe: u8) {
+        if unsicher(wert)
+            && let Some(objekt) = wert.as_object_mut()
+        {
+            objekt.insert("sicherheit".into(), Value::from(0));
+        }
+        if tiefe == 0 {
+            return;
+        }
+        if let Some(objekt) = wert.as_object_mut() {
+            for liste in objekt.values_mut().filter(|w| w.is_array()) {
+                for eintrag in liste.as_array_mut().into_iter().flatten() {
+                    anwenden(eintrag, tiefe - 1);
+                }
+            }
+        }
+    }
+    anwenden(&mut wert, 1);
+    wert
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -266,5 +303,27 @@ mod tests {
         assert_eq!(sicherheit(&json!(1)), Some(1));
         assert_eq!(sicherheit(&json!(101)), None);
         assert_eq!(sicherheit(&json!("hoch")), None);
+    }
+
+    #[test]
+    fn unsicher_setzt_die_sicherheit_auf_null() {
+        use serde_json::json;
+        assert!(unsicher(&json!({"unsicher": true})));
+        assert!(unsicher(&json!({"unsicher": "ja"})));
+        assert!(!unsicher(&json!({"unsicher": false})));
+        assert!(!unsicher(&json!({"art": "rechnung"})));
+        assert_eq!(
+            unsicher_anwenden(json!({"art": "rechnung", "sicherheit": 90, "unsicher": true}))["sicherheit"],
+            0
+        );
+        let v = unsicher_anwenden(json!({"ergebnisse": [
+            {"nr": 1, "kategorie": "k1", "sicherheit": 80},
+            {"nr": 2, "kategorie": "k2", "sicherheit": 80, "unsicher": true}
+        ]}));
+        assert_eq!(v["ergebnisse"][0]["sicherheit"], 80);
+        assert_eq!(v["ergebnisse"][1]["sicherheit"], 0);
+        // Ohne das Feld bleibt alles, wie es ist.
+        let gleich = json!({"art": "rechnung", "sicherheit": 90});
+        assert_eq!(unsicher_anwenden(gleich.clone()), gleich);
     }
 }

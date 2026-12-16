@@ -19,6 +19,8 @@
 //   &szenario=spaet  Engpass nach den 90 Tagen (Geld › Vorschau: Karte „Später“, Diagramm)
 //   &szenario=abgleich  Schritt 10 · C: zwei Konten nur mit Exporten (kein Kontoauszug) – Stand abgleichen
 //   &szenario=ki_lokal  Schritt 10 · C: KI und Automatik mit einem lokalen Modell (ohne Kosten)
+//   &szenario=aufgefallen  Schritt 10 · I: Start-Kachel „Aufgefallen“ mit mehreren Funden und KI-Text
+//                          (&aufgefallen=laeuft: im Lauf, &aufgefallen=ohne: ohne KI)
 
 import { antworten as aufgabenAntworten } from './vorschau/aufgaben';
 import { antworten as buchungenAntworten } from './vorschau/buchungen';
@@ -43,6 +45,7 @@ import { antworten as speicherortAntworten, ortAusAdresse } from './vorschau/spe
 import { antworten as vorschlaegeAntworten } from './vorschau/vorschlaege';
 import { antworten as auswertungAntworten } from './vorschau/auswertung';
 import { antworten as berichteAntworten } from './vorschau/berichte'; // Schritt 10 · R
+import { antworten as analyseAntworten } from './vorschau/analyse'; // Schritt 10 · I
 import { antworten as updateAntworten } from './vorschau/update';
 import { antworten as jahresabschlussAntworten } from './vorschau/jahresabschluss';
 import { antworten as assistentAntworten, kiErgaenzung as assistentKi } from './vorschau/assistent';
@@ -337,6 +340,7 @@ const antworten = {
   ...vorschlaegeAntworten,
   ...auswertungAntworten,
   ...berichteAntworten,
+  ...analyseAntworten,
   ...updateAntworten,
   ...jahresabschlussAntworten,
   // Schritt 8 · A (nach den KI-Antworten: „Abbrechen“ wirkt auch auf das Warten des Assistenten)

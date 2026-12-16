@@ -1,0 +1,30 @@
+{
+  "prompt": "beleg_garantie",
+  "pflicht": [
+    "kauf"
+  ],
+  "faelle": [
+    {
+      "name": "Seriennummer passt",
+      "eingabe": "GARANTIESCHEIN:\nHerstellergarantie 3 Jahre\nStaubsauger Modell S 5\nSeriennummer S5-A1B2\n\nGEGENSTÄNDE:\nk3 = Staubsauger · Elektronikmarkt Beispiel · 14.11.2026 · S5-A1B2\nk4 = Kopfhörer Funk · Onlineshop · 08.11.2026 · ",
+      "erwartet": {
+        "kauf": "k3"
+      },
+      "beispielantwort": {
+        "kauf": "k3",
+        "sicherheit": 95
+      }
+    },
+    {
+      "name": "Nichts passt",
+      "eingabe": "GARANTIESCHEIN:\nGarantiekarte Kaffeemaschine\n\nGEGENSTÄNDE:\nk3 = Staubsauger · Elektronikmarkt Beispiel · 14.11.2026 · S5-A1B2",
+      "erwartet": {
+        "kauf": null
+      },
+      "beispielantwort": {
+        "kauf": null,
+        "sicherheit": 90
+      }
+    }
+  ]
+}

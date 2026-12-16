@@ -1,0 +1,77 @@
+{
+  "prompt": "kategorisieren",
+  "pflicht": [
+    "ergebnisse"
+  ],
+  "faelle": [
+    {
+      "name": "Tankstelle, Supermarkt, Kindergeld",
+      "werte": {
+        "neue_erlaubt": "ja"
+      },
+      "eingabe": "KATEGORIEN:\nk5 = Kindergeld (Einnahme)\nk7 = Lebensmittel (Ausgabe)\nk21 = Mobilität › Tanken (Ausgabe)\nk33 = Haushalt › Drogerie (Ausgabe)\nk48 = Sonstiges › Geschenke (Ausgabe)\n\nGEGENPARTEIEN:\n1 | Ausgabe | 4 | 61,20 € | TANKSTELLE BEISPIEL 4711 · Kartenzahlung\n2 | Ausgabe | 9 | 54,10 € | SUPERMARKT BEISPIEL SAGT DANKE · girocard\n3 | Einnahme | 2 | 250,00 € | Familienkasse · Kindergeld",
+      "erwartet": {
+        "ergebnisse": [
+          {
+            "nr": 1,
+            "kategorie": "k21"
+          },
+          {
+            "nr": 2,
+            "kategorie": "k7"
+          },
+          {
+            "nr": 3,
+            "kategorie": "k5"
+          }
+        ]
+      },
+      "beispielantwort": {
+        "ergebnisse": [
+          {
+            "nr": 1,
+            "kategorie": "k21",
+            "sicherheit": 95
+          },
+          {
+            "nr": 2,
+            "kategorie": "k7",
+            "sicherheit": 95
+          },
+          {
+            "nr": 3,
+            "kategorie": "k5",
+            "sicherheit": 95
+          }
+        ]
+      }
+    },
+    {
+      "name": "Personenname: Rückfrage statt raten",
+      "werte": {
+        "neue_erlaubt": ""
+      },
+      "eingabe": "KATEGORIEN:\nk5 = Kindergeld (Einnahme)\nk7 = Lebensmittel (Ausgabe)\nk21 = Mobilität › Tanken (Ausgabe)\nk33 = Haushalt › Drogerie (Ausgabe)\nk48 = Sonstiges › Geschenke (Ausgabe)\n\nGEGENPARTEIEN:\n1 | Ausgabe | 1 | 40,00 € | Max Beispielmann · Danke",
+      "erwartet": {
+        "ergebnisse": [
+          {
+            "nr": 1,
+            "kategorie": null
+          }
+        ]
+      },
+      "beispielantwort": {
+        "ergebnisse": [
+          {
+            "nr": 1,
+            "frage": "Wofür zahlen Sie an „Max Beispielmann“?",
+            "antworten": [
+              "k33",
+              "k48"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

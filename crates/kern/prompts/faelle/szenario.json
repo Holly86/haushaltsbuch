@@ -1,0 +1,72 @@
+{
+  "prompt": "szenario",
+  "pflicht": [
+    "aenderungen"
+  ],
+  "faelle": [
+    {
+      "name": "Versicherung später zahlen",
+      "eingabe": "HEUTE: 30.11.2026\nFRAGE: Was, wenn wir die Kfz-Versicherung 30 Tage später zahlen?\nPOSTEN:\np1 = Miete (950,00 €, monatlich)\np4 = Kfz-Versicherung (480,00 €, jährlich)\np7 = Sparrate Tagesgeld (200,00 €, monatlich)\nKONTEN:\nk1 = Gemeinschaftskonto\nk3 = Tagesgeld\nMONATE: 2026-12, 2027-01, 2027-02, 2027-03",
+      "erwartet": {
+        "aenderungen": [
+          {
+            "art": "verschieben",
+            "posten": "p4",
+            "tage": 30
+          }
+        ]
+      },
+      "beispielantwort": {
+        "name": "Kfz-Versicherung später",
+        "aenderungen": [
+          {
+            "art": "verschieben",
+            "posten": "p4",
+            "tage": 30
+          }
+        ],
+        "sicherheit": 85
+      }
+    },
+    {
+      "name": "Mehr sparen ab Januar",
+      "eingabe": "HEUTE: 30.11.2026\nFRAGE: Was, wenn wir ab Januar 2027 jeden Monat 100 € aufs Tagesgeld sparen?\nPOSTEN:\np1 = Miete (950,00 €, monatlich)\np4 = Kfz-Versicherung (480,00 €, jährlich)\np7 = Sparrate Tagesgeld (200,00 €, monatlich)\nKONTEN:\nk1 = Gemeinschaftskonto\nk3 = Tagesgeld\nMONATE: 2026-12, 2027-01, 2027-02, 2027-03",
+      "erwartet": {
+        "aenderungen": [
+          {
+            "art": "sparrate",
+            "konto": "k1",
+            "ziel": "k3",
+            "monat": "2027-01",
+            "betrag": "100"
+          }
+        ]
+      },
+      "beispielantwort": {
+        "name": "100 € mehr sparen",
+        "aenderungen": [
+          {
+            "art": "sparrate",
+            "konto": "k1",
+            "ziel": "k3",
+            "monat": "2027-01",
+            "betrag": "100"
+          }
+        ],
+        "sicherheit": 80
+      }
+    },
+    {
+      "name": "Unklare Frage: nichts ändern",
+      "eingabe": "HEUTE: 30.11.2026\nFRAGE: Wird schon alles gut gehen?\nPOSTEN:\np1 = Miete (950,00 €, monatlich)\np4 = Kfz-Versicherung (480,00 €, jährlich)\np7 = Sparrate Tagesgeld (200,00 €, monatlich)\nKONTEN:\nk1 = Gemeinschaftskonto\nk3 = Tagesgeld\nMONATE: 2026-12, 2027-01, 2027-02, 2027-03",
+      "erwartet": {
+        "aenderungen": []
+      },
+      "beispielantwort": {
+        "name": "Unklar",
+        "aenderungen": [],
+        "sicherheit": 10
+      }
+    }
+  ]
+}

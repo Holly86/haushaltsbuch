@@ -1,0 +1,30 @@
+{
+  "prompt": "zaehlerfoto",
+  "pflicht": [
+    "stand"
+  ],
+  "faelle": [
+    {
+      "name": "Stand neben Zählernummer und Kennwert",
+      "eingabe": "Stadtwerke Beispiel\nNr. 1ESY 0012 3456\n043920,6 kWh\n500 Imp/kWh\n2019",
+      "erwartet": {
+        "stand": "043920,6"
+      },
+      "beispielantwort": {
+        "stand": "043920,6",
+        "sicherheit": 90
+      }
+    },
+    {
+      "name": "Kein Stand erkennbar",
+      "eingabe": "Nr. 1ESY 0012 3456\nm³\nQ3 4,0",
+      "erwartet": {
+        "stand": null
+      },
+      "beispielantwort": {
+        "stand": null,
+        "sicherheit": 80
+      }
+    }
+  ]
+}

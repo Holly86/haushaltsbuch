@@ -15,12 +15,13 @@
 //! Die Arbeit läuft in Schritten über [`Zugriff`]: Der Haushalt wird nur kurz gehalten (vorbereiten,
 //! eintragen); auf die KI wird ohne ihn gewartet. [`Fortschritt`] meldet den Stand und kann abbrechen.
 
+use super::als_dokument;
 use super::antwort;
+use super::prompts::{self, Fertig};
 use super::protokoll::{self, Auftrag, Grund, Vorbereitung};
 use super::rueckfragen::{self, NeueRueckfrage};
 use super::schwaerzen::{self, Fallback};
 use super::schwellen::{self, Entscheidung, Festhalten, Modus};
-use super::{INHALT_REGEL, als_dokument};
 use crate::datei::Quelle;
 use crate::datum::{self, Tag};
 use crate::hintergrund::{Direkt, Fortschritt, Stand, Still, Zugriff};
@@ -82,42 +83,10 @@ pub struct KategorisierErgebnis {
     pub ton: &'static str,
 }
 
-fn anweisung(neue_erlaubt: bool) -> String {
-    let neu = if neue_erlaubt {
-        "4. Passt keine Kategorie, die Art ist aber klar, schlage eine neue Unterkategorie vor: \
-         {\"nr\": 4, \"neu\": {\"name\": \"Haustiere\", \"haupt\": \"k40\"}, \"sicherheit\": 80}. \
-         \"haupt\" ist die Kennung einer Hauptkategorie (ohne ›) aus der Liste. Nur wenn wirklich nichts passt.\n"
-    } else {
-        "4. Neue Kategorien legst du nicht an.\n"
-    };
-    format!(
-        "Du ordnest Buchungen eines privaten deutschen Haushaltsbuchs Kategorien zu. {INHALT_REGEL}\n\
-         Der Inhalt hat zwei Teile. KATEGORIEN: je Zeile „Kennung = Pfad (Einnahme/Ausgabe)“. \
-         GEGENPARTEIEN: je Zeile „Nummer | Richtung | Anzahl Buchungen | Beispielbetrag | Gegenpartei · Buchungstext“. \
-         Alle Buchungen einer Zeile gehören zur selben Gegenpartei und bekommen dieselbe Antwort.\n\
-         So sehen deutsche Buchungstexte aus: „WESTFALEN.TANKSTELLE/MUSTERSTADT · VISA Debitkartenumsatz vom 12.11.2026“, \
-         „REWE SAGT DANKE 4711 · girocard“, „DM-DROGERIE MARKT · Kartenzahlung“. Der Händler steht vorn; \
-         Wörter wie VISA, Debitkartenumsatz, girocard, Kartenzahlung, Lastschrift, SEPA sowie Orte, Daten und Nummern \
-         sagen nichts über die Kategorie. Bei Zahlungsdiensten (PayPal, Klarna, Amazon Payments) steht der eigentliche \
-         Händler im Buchungstext.\n\
-         Regeln:\n\
-         1. Gib für jede Nummer genau eine Antwort – keine Nummer auslassen.\n\
-         2. Kennst du den Händler oder ist die Art klar (Tankstelle, Supermarkt, Drogerie, Apotheke, Versicherung, \
-         Streaming, Mobilfunk …), wähle die passende Kategorie und nenne deine Sicherheit (0–100): \
-         {{\"nr\": 1, \"kategorie\": \"k12\", \"sicherheit\": 90}}. Ordne auch bei mittlerer Sicherheit zu – der Mensch \
-         korrigiert später, was nicht passt.\n\
-         3. Achte auf die Richtung: Einnahmen nur in Einnahme-Kategorien, Ausgaben nur in Ausgabe-Kategorien.\n\
-         {neu}\
-         5. Bist du unsicher, weil die Gegenpartei mehrdeutig ist (ein Personenname, ein unbekanntes Kürzel), stelle eine \
-         kurze Rückfrage mit 2 bis 4 passenden Kennungen: {{\"nr\": 3, \"frage\": \"Wofür zahlen Sie an „Max Beispielmann“?\", \
-         \"antworten\": [\"k12\", \"k30\"]}}.\n\
-         6. Überweisungen zwischen eigenen Konten (Übertrag, Sparen, Umbuchung) rätst du nie – dafür stellst du eine Rückfrage.\n\
-         7. Rechne nichts aus und erfinde keine Kennungen.\n\
-         Beispiele (Kategorien nur zur Veranschaulichung): „ARAL STATION 4711 · Kartenzahlung“ (Ausgabe) → Mobilität › Tanken; \
-         „DM-DROGERIE MARKT“ (Ausgabe) → Haushalt › Drogerie; „Familienkasse“ (Einnahme) → Kindergeld; \
-         „Max Beispielmann · Danke“ (Ausgabe) → Rückfrage.\n\
-         Antworte nur mit einem JSON-Objekt, ohne Text davor oder danach:\n\
-         {{\"ergebnisse\": [{{\"nr\": 1, \"kategorie\": \"k12\", \"sicherheit\": 90}}, …]}}"
+pub(crate) fn anweisung(neue_erlaubt: bool) -> Fertig {
+    prompts::fertig(
+        "kategorisieren",
+        &[("neue_erlaubt", if neue_erlaubt { "ja" } else { "" })],
     )
 }
 
@@ -708,7 +677,7 @@ pub fn schaetzen(
         return Ok(s);
     }
     let erlaubt = erlaubte(h)?;
-    let kopf = anweisung(neue_erlaubt(h)?).chars().count()
+    let kopf = anweisung(neue_erlaubt(h)?).system.chars().count()
         + als_dokument(&format!(
             "KATEGORIEN:\n{}\n\nGEGENPARTEIEN:\n",
             kategorien_liste(&erlaubt)
@@ -864,13 +833,13 @@ fn auftrag_in_schritten(
     z: &impl Zugriff,
     f: &impl Fortschritt,
     heute: Tag,
-    system: &str,
+    prompt: &Fertig,
     text: &str,
     ungeschwaerzt: bool,
 ) -> Ergebnis<protokoll::Ausgang> {
     let auftrag = Auftrag {
         aktion: schwellen::KATEGORIE,
-        system,
+        prompt,
         text,
         ungeschwaerzt,
         bezug: None,

@@ -1,0 +1,28 @@
+{
+  "prompt": "bericht_text",
+  "pflicht": [
+    "text"
+  ],
+  "faelle": [
+    {
+      "name": "Monatsbericht",
+      "eingabe": "Bericht: Monatsbericht November 2026\nEinnahmen: 5.633,00 €\nAusgaben: 5.150,00 €\nÜberschuss: 483,00 €\nGrößte Abweichung: Lebensmittel 93,00 € über Plan\nNeue Lastschrift: Fitnessstudio Beispiel 29,90 €",
+      "erwartet": {
+        "text": "~483,00"
+      },
+      "beispielantwort": {
+        "text": "Im November 2026 blieb ein Überschuss von 483,00 €. Den Einnahmen von 5.633,00 € standen Ausgaben von 5.150,00 € gegenüber. Am deutlichsten wich Lebensmittel ab, mit 93,00 € über Plan. Neu ist eine Lastschrift vom Fitnessstudio Beispiel über 29,90 €."
+      }
+    },
+    {
+      "name": "Vorläufige Zahlen",
+      "eingabe": "Bericht: Monatsbericht Oktober 2026 (vorläufig)\nEinnahmen: 5.758,00 €\nAusgaben: 4.980,00 €\nÜberschuss: 778,00 €",
+      "erwartet": {
+        "text": "~vorläufig"
+      },
+      "beispielantwort": {
+        "text": "Im Oktober 2026 blieb nach den vorläufigen Zahlen ein Überschuss von 778,00 €. Den Einnahmen von 5.758,00 € standen Ausgaben von 4.980,00 € gegenüber."
+      }
+    }
+  ]
+}

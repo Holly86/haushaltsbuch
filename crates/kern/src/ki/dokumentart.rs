@@ -4,10 +4,11 @@
 //! Gegenprüfung gegen harte Fakten (steht der genannte Betrag, das genannte Datum wirklich im
 //! Text?) → nach der Schwelle entscheiden. Nur was sicher genug ist, läuft von selbst.
 
+use super::prompts::{self, Fertig};
 use super::protokoll::{self, Auftrag};
 use super::schwaerzen::{self, Fallback};
 use super::schwellen::{self, Entscheidung, Festhalten};
-use super::{INHALT_REGEL, als_dokument, sicherheit_lesen, texterkennung};
+use super::{als_dokument, sicherheit_lesen, texterkennung};
 use crate::datum::{self, Tag};
 use crate::eingang::DOKUMENTARTEN;
 use crate::{Ergebnis, Haushalt};
@@ -22,22 +23,13 @@ const ABZUG_BETRAG: u8 = 30;
 /// Abzug, wenn das genannte Datum nicht im Text steht oder unglaubwürdig ist.
 const ABZUG_DATUM: u8 = 20;
 
-fn anweisung() -> String {
+pub(crate) fn anweisung() -> Fertig {
     let arten = DOKUMENTARTEN
         .iter()
         .map(|(kennung, text)| format!("\"{kennung}\" ({text})"))
         .collect::<Vec<_>>()
         .join(", ");
-    format!(
-        "Du hilfst einem privaten Haushaltsbuch, ein Dokument einzuordnen. {INHALT_REGEL} \
-         Antworte ausschließlich mit einem JSON-Objekt dieser Form: \
-         {{\"art\": \"…\", \"sicherheit\": 0, \"betrag\": null, \"datum\": null}}. \
-         Erlaubte Werte für \"art\": {arten}. \
-         \"sicherheit\" ist deine Sicherheit in Prozent als ganze Zahl von 0 bis 100. \
-         \"betrag\" ist der Gesamtbetrag genau so, wie er im Text steht (sonst null), \
-         \"datum\" das Datum des Dokuments als JJJJ-MM-TT (sonst null). \
-         Rechne nichts aus und erfinde nichts."
-    )
+    prompts::fertig("dokumentart", &[("arten", &arten)])
 }
 
 /// Ein Betrag aus Text als Cent: „1.234,56“, „1234.56“, „899“, „899,00 €“. Ohne Kommazahlen.
@@ -248,7 +240,7 @@ pub(crate) fn einschaetzen(h: &Haushalt, dokument_id: i64) -> Ergebnis<Option<St
         heute,
         &Auftrag {
             aktion: schwellen::DOKUMENTART,
-            system: &anweisung(),
+            prompt: &anweisung(),
             text: &als_dokument(&g.text),
             ungeschwaerzt: !g.sicher,
             bezug,

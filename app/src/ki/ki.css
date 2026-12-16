@@ -275,3 +275,11 @@
   flex: 1 1 320px;
   margin: 0;
 }
+
+/* Schritt 10 · I: Name und Version des Prompts unter der Aktion im Protokoll. */
+.ki-protokoll__prompt {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-leise);
+}

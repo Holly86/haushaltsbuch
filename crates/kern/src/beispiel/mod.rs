@@ -28,6 +28,7 @@ const KK: usize = 4;
 const BAR: usize = 5;
 
 mod abschluss;
+pub mod analyse; // Schritt 10 · I (Szenario „Aufgefallen“ nur für die Vorschau)
 mod aufgaben;
 pub mod berichte; // Schritt 10 · R (Szenario „Dezember“ nur für die Vorschau)
 mod besitz;
@@ -1029,6 +1030,7 @@ fn fuellen(h: &Haushalt) -> Ergebnis<()> {
     jahresabschluss::ergaenzen(h)?; // Schritt 8 · J
     erstattungen::ergaenzen(h)?; // Schritt 9 · G
     berichte::ergaenzen(h)?; // Schritt 10 · R: vor den Aufgaben (Oktober-Bericht schon gelesen)
+    analyse::ergaenzen(h)?; // Schritt 10 · I: Prompt-Namen im KI-Protokoll
     aufgaben::ergaenzen(h)?;
     Ok(())
 }
