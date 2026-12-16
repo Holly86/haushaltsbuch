@@ -8,6 +8,7 @@ import { aufrufen, fehlertext, imProgramm } from '../api';
 import { melden } from '../teile/Meldungen';
 import type { Kennzahl } from '../vertrag';
 import type { SzenarienAnsicht, SzenarioAntwort, SzenarioEingabe } from '../vertrag/plan';
+import { Hinweis } from '../teile/Hinweis';
 
 interface Eigenschaften {
   ansicht: SzenarienAnsicht;
@@ -99,9 +100,11 @@ export function SzenarioFrage({ ansicht, onAnpassen, onWeg }: Eigenschaften) {
             {laeuft ? (bereit ? 'Die KI überlegt …' : 'Erkennt …') : 'Durchrechnen'}
           </button>
         </div>
-        <p className="leise szenario-frage__hinweis" data-ki-hinweis>
-          {ansicht.frage.hinweis} Geändert wird dabei nichts.
-        </p>
+        <div className="szenario-frage__hinweis">
+          <Hinweis kennung="plan.szenario_ohne_ki" merkmale={{ 'data-ki-hinweis': '' }}>
+            {ansicht.frage.hinweis} Geändert wird dabei nichts.
+          </Hinweis>
+        </div>
         <div className="szenario-frage__beispiele" aria-label="Beispielfragen">
           {ansicht.frage.beispiele.map((b) => (
             <button

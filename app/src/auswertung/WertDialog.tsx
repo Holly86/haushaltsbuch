@@ -8,6 +8,7 @@ import { Kennzahl } from '../teile/Kennzahl';
 import { Rechenweg } from '../teile/Rechenweg';
 import type { Abfrage, AuswertungBuchungen } from '../vertrag/auswertung';
 import type { WertZiel } from './gemeinsam';
+import { Hinweis } from '../teile/Hinweis';
 
 interface Eigenschaften {
   abfrage: Abfrage;
@@ -58,7 +59,7 @@ export function WertDialog({ abfrage, ziel, buchungenMoeglich, onSchliessen }: E
           />
         </div>
         {ziel.wert.vorlaeufig && (
-          <p className="hinweis hinweis--achtung">Vorläufig: Für diesen Zeitraum fehlt noch ein Kontoauszug; der Wert kann sich ändern.</p>
+          <p data-hinweis-stufe="achtung" className="hw hw--achtung hw--kasten">Vorläufig: Für diesen Zeitraum fehlt noch ein Kontoauszug; der Wert kann sich ändern.</p>
         )}
         {rechenweg && (
           <section aria-label="Rechenweg" className="aw-wert__rechenweg">
@@ -78,7 +79,7 @@ export function WertDialog({ abfrage, ziel, buchungenMoeglich, onSchliessen }: E
             {daten && (
               <>
                 <p className="karte__hinweis">Zeile anklicken öffnet die Buchung in Geld › Buchungen.</p>
-                {daten.hinweis && <p className="hinweis hinweis--info">{daten.hinweis}</p>}
+                {daten.hinweis && <Hinweis>{daten.hinweis}</Hinweis>}
                 <div className="schiebekasten">
                   <table className="aw-tabelle aw-buchungen">
                     <thead>

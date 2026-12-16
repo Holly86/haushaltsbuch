@@ -139,7 +139,7 @@ function Inhalt({ a, gesperrt, meldung, fehler, aendern, onMeldung }: InhaltEige
       <Angabe name="Adresse" knopf={knopf('adresse', 'Ändern', 'Adresse von Paperless')}>
         <strong data-paperless-adresse>{a.adresse || 'noch keine Adresse'}</strong>
         {a.hinweis_adresse && (
-          <div className="hinweis hinweis--achtung sy-oben" role="status" data-paperless-unverschluesselt>
+          <div data-hinweis-stufe="achtung" className="hw hw--achtung hw--kasten sy-oben" role="status" data-paperless-unverschluesselt>
             {a.hinweis_adresse}
           </div>
         )}

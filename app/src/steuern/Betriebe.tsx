@@ -23,6 +23,7 @@ import { FussSpeichern } from '../besitz/Fuss';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { Kennzahl } from '../vertrag';
 import type { BetriebSicht, BetriebeAnsicht, BuchungZeile, PostenEingabe, RechnungZeile } from '../vertrag/betrieb';
+import { Vorlaeufig } from '../teile/Vorlaeufig';
 
 /** Hat dieser Teil schon Inhalt? Erst auf true setzen, wenn er fertig ist. */
 export const VERFUEGBAR = true;
@@ -138,7 +139,9 @@ function Inhalt({ daten, b, onBetrieb, onJahr }: { daten: BetriebeAnsicht; b: Be
   return (
     <>
       <ImKopf>
-        <label htmlFor={betriebId}>
+        {/* Schritt 10 · A: Bei nur einem Betrieb gibt es nichts zu wählen – dann steht nur sein Name da. */}
+        {daten.betriebe.length === 1 && <span className="v5-kopftext" data-betrieb-name>{b.name}</span>}
+        <label htmlFor={betriebId} hidden={daten.betriebe.length === 1}>
           <span className="v5-kopftext">Betrieb</span>
           <select
             id={betriebId}
@@ -184,10 +187,11 @@ function Inhalt({ daten, b, onBetrieb, onJahr }: { daten: BetriebeAnsicht; b: Be
           </div>
         )}
       </div>
+      {/* Schritt 10 · A: „vorläufig“ als Zeichen mit Kurzinfo statt Kasten. */}
       {b.hinweise.length > 0 && (
-        <div className="hinweis hinweis--info" data-vorlaeufig>
-          <strong>Vorläufig:</strong> {b.hinweise.join(' ')}
-        </div>
+        <p className="bt-vorlaeufig">
+          <Vorlaeufig kurzinfo={b.hinweise.join(' ')} merkmale={{ 'data-betrieb-vorlaeufig': '' }} />
+        </p>
       )}
 
       <section className="kennzahlen bt-kennzahlen" aria-label="Kennzahlen des Betriebs">

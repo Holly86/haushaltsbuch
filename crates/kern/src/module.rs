@@ -91,8 +91,8 @@ pub const MODULE: &[Modul] = &[
     },
     Modul {
         kennung: "notfall",
-        titel: "Notfallmappe",
-        text: "Übersicht für Angehörige: Konten, Verträge und wo was liegt.",
+        titel: "Ansichtsfassung für den Notfall",
+        text: "Nur lesbare Fassung des Haushalts für Angehörige (unter Daten und Sicherung).",
         unterseiten: &[],
         aufgaben: &["notfall."],
         neu: &[],

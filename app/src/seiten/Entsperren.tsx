@@ -121,7 +121,7 @@ export function Entsperren({ zustand, onZustand, schliessgrund = null }: Eigensc
         </div>
 
         {schliessgrund && (
-          <div className="hinweis hinweis--achtung" role="status">
+          <div data-hinweis-stufe="achtung" className="hw hw--achtung hw--kasten" role="status">
             {schliessgrund}
           </div>
         )}
@@ -175,7 +175,7 @@ export function Entsperren({ zustand, onZustand, schliessgrund = null }: Eigensc
                 onChange={(e) => setWiederholung(e.target.value)}
               />
             </label>
-            <div className="hinweis hinweis--achtung" id="passphrase-hinweis">
+            <div data-hinweis-stufe="achtung" className="hw hw--achtung hw--kasten" id="passphrase-hinweis">
               <div className="hinweis__titel">Mindestens 8 Zeichen – und gut merken</div>
               <div>
                 Die Passphrase lässt sich nicht wiederherstellen. Ohne sie kann niemand die Daten öffnen, auch
@@ -204,7 +204,7 @@ export function Entsperren({ zustand, onZustand, schliessgrund = null }: Eigensc
         ) : (
           <form onSubmit={beimAbsenden} noValidate>
             {sperre && (
-              <div className="hinweis hinweis--achtung" role="status">
+              <div data-hinweis-stufe="achtung" className="hw hw--achtung hw--kasten" role="status">
                 <div className="hinweis__titel">
                   {sperre.vermutlich_veraltet
                     ? 'Die Datei wurde woanders vermutlich nicht richtig geschlossen'

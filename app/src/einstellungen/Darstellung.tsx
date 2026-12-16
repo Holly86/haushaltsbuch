@@ -100,7 +100,7 @@ export function Darstellung() {
       </fieldset>
 
       {nichtGemerkt && (
-        <div className="hinweis hinweis--achtung" role="alert">
+        <div data-hinweis-stufe="achtung" className="hw hw--achtung hw--kasten" role="alert">
           Die Wahl gilt jetzt, ließ sich auf diesem PC aber nicht merken. Beim nächsten Start gilt wieder der Standard.
         </div>
       )}

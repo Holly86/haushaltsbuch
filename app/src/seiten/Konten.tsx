@@ -8,6 +8,8 @@ import { Umrechnung } from '../kurse/Umrechnung';
 import '../kurse/kurse.css';
 import { Bankzeichen } from '../teile/Bankzeichen';
 import { Hilfe } from '../teile/Hilfe';
+import { Hinweis } from '../teile/Hinweis';
+import { Vorlaeufig } from '../teile/Vorlaeufig';
 import { neuOeffnen } from '../teile/NeuDialog';
 import { Rechenweg } from '../teile/Rechenweg';
 import { Seitenpanel } from '../teile/Seitenpanel';
@@ -127,7 +129,12 @@ export function Konten({ gewaehlt, onWahl }: Eigenschaften) {
                   <Gegenwert konto={fremd(zeile.id)} />
                 </span>
                 <span>
-                  <span className={`pille pille--${zeile.zustand}`}>{zeile.aktualitaet}</span>
+                  {/* Schritt 10 · A: Zeichen mit Kurzinfo; die ganze Begründung steht im Dialog des Kontos. */}
+                  {zeile.kurzinfo ? (
+                    <Vorlaeufig text={zeile.aktualitaet} kurzinfo={zeile.kurzinfo} ton={zeile.zustand} inZeile merkmale={{ 'data-vorlaeufig-grund': String(zeile.id) }} />
+                  ) : (
+                    <span className={`pille pille--${zeile.zustand}`}>{zeile.aktualitaet}</span>
+                  )}
                 </span>
               </button>
             ))}
@@ -141,14 +148,6 @@ export function Konten({ gewaehlt, onWahl }: Eigenschaften) {
                 {daten.summe.untertitel ?? ''}
               </span>
             </div>
-            {/* R2: Warum „vorläufig“ – der Satz aus dem Kern, sichtbar unter der Tabelle. */}
-            {sortiert
-              .filter((z) => z.erklaerung)
-              .map((z) => (
-                <p key={z.id} className="tabelle__fuss" data-vorlaeufig-grund={z.id}>
-                  <strong>{z.name}:</strong> {z.erklaerung}
-                </p>
-              ))}
           </div>
         </section>
       )}
@@ -181,13 +180,10 @@ export function Konten({ gewaehlt, onWahl }: Eigenschaften) {
             </span>
           </div>
           {konto.erklaerung && (
-            <div
-              className="hinweis hinweis--achtung"
-              role="status"
-              data-vorlaeufig-grund={konto.id}
-              style={{ margin: '0 18px 12px' }}
-            >
-              {konto.erklaerung}
+            <div className="konto-dialog__achtung">
+              <Hinweis stufe="achtung" merkmale={{ 'data-vorlaeufig-grund': String(konto.id) }}>
+                {konto.erklaerung}
+              </Hinweis>
             </div>
           )}
           <h3 className="abschnitt-titel">Wie gerechnet?</h3>

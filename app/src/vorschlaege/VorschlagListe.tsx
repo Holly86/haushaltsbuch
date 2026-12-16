@@ -231,7 +231,7 @@ function Zeile({ eintrag: e, gewaehlt, gesperrt, onWahl, onAntwort }: ZeileEigen
           {u.von_ki && <span className="pille pille--info">von der KI eingeordnet</span>}
         </div>
         {u.aenderung && (
-          <p className="vs-hinweis vs-hinweis--achtung" data-vorschlag-aenderung>
+          <p data-hinweis-stufe="achtung" className="hw hw--achtung hw--kasten vs-hinweis--achtung" data-vorschlag-aenderung>
             <span aria-hidden="true">▲</span> {u.aenderung}
           </p>
         )}

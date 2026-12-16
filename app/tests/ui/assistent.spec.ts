@@ -62,7 +62,7 @@ test('ohne KI: „Tanken“ wird mit Enter auf „Fragen“ eine Auswertung mit 
   await expect(karte.locator('h3')).toHaveText('Ausgaben für Tanken je Monat');
   await expect(karte.locator('.as-verstanden')).toContainText('Kategorie: Mobilität › Tanken');
   // Vorläufig bleibt sichtbar; die Summe ist eine Kennzahl mit Rechenweg.
-  await expect(karte.locator('.hinweis--achtung')).toContainText('Vorläufig');
+  await expect(karte.locator('.hw--achtung')).toContainText('Vorläufig');
   const summe = karte.locator('.kennzahl__wert--knopf');
   await expect(summe).toContainText('−379,57 €');
   await summe.click();

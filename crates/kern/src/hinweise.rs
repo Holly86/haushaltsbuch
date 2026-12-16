@@ -76,29 +76,14 @@ pub const VERZEICHNIS: &[Eintrag] = &[
         "Das Jahr läuft noch",
     ),
     e(
-        "vergleich.statistik",
-        "Überblick › Auswertungen › Vergleich mit Durchschnitt",
-        "Woher die Vergleichswerte stammen",
-    ),
-    e(
         "kalender.geteilt",
         "Start › Offene Fristen › Als Kalender-Datei",
         "Kalender sind oft geteilt",
     ),
     e(
-        "eingang.heic",
-        "Eingang › Bons vom Handy",
-        "Fotoformat des iPhones",
-    ),
-    e(
         "plan.szenario_ohne_ki",
         "Plan › Was wäre wenn",
-        "Fragen ohne KI",
-    ),
-    e(
-        "betrieb.jahr_laeuft",
-        "Steuern › Betriebe",
-        "Das Jahr läuft noch – Zwischenstand",
+        "Wie Fragen verstanden werden",
     ),
     e(
         "jahresabschluss.jahr_laeuft",
@@ -109,27 +94,6 @@ pub const VERZEICHNIS: &[Eintrag] = &[
         "jahresabschluss.keine_steuer",
         "Steuern › Jahresabschluss",
         "Hier wird keine Steuer berechnet",
-    ),
-    e(
-        "ki.nach_einlesen_wartet",
-        "System › KI und Automatik",
-        "Die KI wartet auf eine Antwort zum Einlesen",
-    ),
-    e(
-        "ki.aus",
-        "System › KI und Automatik",
-        "Die KI ist aus – was das heißt",
-    ),
-    e(
-        "sicherung.alte_datei",
-        "System › Daten und Sicherung",
-        "Die alte Datei am früheren Speicherort",
-    ),
-    e("hilfe.leer", "Hilfe", "Noch keine Einträge"),
-    e(
-        "konten.umrechnung",
-        "Geld › Konten",
-        "Konten in fremder Währung",
     ),
 ];
 
@@ -303,13 +267,13 @@ mod tests {
         assert!(!sichtbar(&s, "auswertung.zeitraum_laeuft"));
         assert!(sichtbar(&s, "auswertung.beginn"));
 
-        verstanden(&h, "ki.aus", heute).unwrap();
+        verstanden(&h, "bericht.laeuft", heute).unwrap();
         assert_eq!(
             stand(&h).unwrap().ausgeblendet_text,
             "2 Hinweise ausgeblendet"
         );
         assert_eq!(
-            wieder_zeigen(&h, "ki.aus").unwrap(),
+            wieder_zeigen(&h, "bericht.laeuft").unwrap(),
             "Der Hinweis wird wieder gezeigt."
         );
         assert_eq!(zuruecksetzen(&h).unwrap(), "1 Hinweis wird wieder gezeigt.");
@@ -331,15 +295,15 @@ mod tests {
     #[test]
     fn modus_immer_und_nie() {
         let (_tmp, h) = haushalt();
-        verstanden(&h, "ki.aus", date!(2026 - 11 - 30)).unwrap();
+        verstanden(&h, "bericht.laeuft", date!(2026 - 11 - 30)).unwrap();
         einstellungen::setzen(&h, EINSTELLUNG, "immer").unwrap();
         let s = stand(&h).unwrap();
         // „immer“ zeigt auch, was schon verstanden war; gemerkt bleibt es trotzdem.
-        assert!(sichtbar(&s, "ki.aus"));
+        assert!(sichtbar(&s, "bericht.laeuft"));
         assert_eq!(s.verstanden.len(), 1);
         einstellungen::setzen(&h, EINSTELLUNG, "nie").unwrap();
         let s = stand(&h).unwrap();
-        assert!(!sichtbar(&s, "ki.aus"));
+        assert!(!sichtbar(&s, "bericht.laeuft"));
         assert!(!sichtbar(&s, "auswertung.beginn"));
         einstellungen::zuruecksetzen(&h, EINSTELLUNG).unwrap();
         assert_eq!(modus(&h).unwrap(), "neue");
@@ -352,7 +316,7 @@ mod tests {
         drop(Haushalt::anlegen(&pfad, "erfunden-123", "Test").unwrap());
         let h = Haushalt::oeffnen(&pfad, "erfunden-123", true).unwrap();
         assert!(matches!(
-            verstanden(&h, "ki.aus", date!(2026 - 11 - 30)),
+            verstanden(&h, "bericht.laeuft", date!(2026 - 11 - 30)),
             Err(Fehler::NurLesen)
         ));
         assert_eq!(stand(&h).unwrap().modus, "neue");
@@ -395,7 +359,15 @@ mod tests {
                                 "{}: Hinweis „{schluessel}“ fehlt in hinweise::VERZEICHNIS",
                                 pfad.display()
                             );
-                            verwendet.insert(schluessel.to_string());
+                        }
+                    }
+                    // Verwendet ist ein Schlüssel auch, wenn er in einer Bedingung steht
+                    // (`kennung={bereit ? 'a.b' : 'a.c'}`).
+                    for x in VERZEICHNIS {
+                        if text.contains(&format!("'{}'", x.schluessel))
+                            || text.contains(&format!("\"{}\"", x.schluessel))
+                        {
+                            verwendet.insert(x.schluessel.to_string());
                         }
                     }
                 }

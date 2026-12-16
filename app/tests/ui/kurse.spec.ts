@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { gruppeOeffnen, kennzahlen, oeffne, oeffneSeite, unterseite } from './hilfen';
+import { gruppeOeffnen, kennzahlen, oeffne, oeffneSeite, unterseite} from './hilfen';
 
 // T4 · Fremdwährung, Suche (der Abruf bei der Bank ist seit Schritt 6 ausgebaut).
 // Daten: Beispielhaushalt aus dem Kern (vorschau-daten.json).

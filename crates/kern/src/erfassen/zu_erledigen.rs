@@ -708,6 +708,10 @@ fn buendel_text(art: &str, n: usize) -> (String, Option<Sprung>) {
             format!("{n} überfällige Forderungen"),
             ziel("Zu den Betrieben", "steuern", Some("betriebe")),
         ),
+        "eingang.dokumentart" => (
+            format!("{n} Dokumente: Was ist das?"),
+            ziel("Zum Eingang", "eingang", None),
+        ),
         "kategorien.regelvorschlag" => (
             format!("{n} Vorschläge für Regeln"),
             ziel(

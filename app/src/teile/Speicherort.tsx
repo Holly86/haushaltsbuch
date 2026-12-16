@@ -6,12 +6,13 @@ import type { Zustand } from '../vertrag';
 import { Dialog } from './Dialog';
 import { Pfad } from './Pfad';
 import './speicherort.css';
+import { Hinweis } from './Hinweis';
 
 /** Warnung zum Ort (OneDrive, gemerkter Ort nicht erreichbar). Bleibt sichtbar, nie hinter „?“. */
 export function OrtHinweis({ zustand }: { zustand: Zustand }) {
   if (!zustand.ort_hinweis) return null;
   return (
-    <div className="hinweis hinweis--achtung" role="status" data-ort-hinweis>
+    <div data-hinweis-stufe="achtung" className="hw hw--achtung hw--kasten" role="status" data-ort-hinweis>
       {zustand.ort_hinweis}
     </div>
   );
@@ -51,14 +52,17 @@ export function AlteDateiFrage({ zustand, onErledigt }: FrageEigenschaften) {
 
   return (
     <>
-      <div className="hinweis hinweis--info sy-alte-datei" role="status" data-alte-datei>
-        <span>
-          Die alte Haushaltsdatei liegt noch unter <Pfad pfad={alt} />.
-        </span>
-        <button type="button" className="knopf knopf--klein" onClick={() => setOffen(true)}>
-          Entscheiden …
-        </button>
-      </div>
+      <Hinweis
+        rolle="status"
+        merkmale={{ 'data-alte-datei': '' }}
+        aktion={
+          <button type="button" className="knopf knopf--klein" onClick={() => setOffen(true)}>
+            Entscheiden …
+          </button>
+        }
+      >
+        Die alte Haushaltsdatei liegt noch unter <Pfad pfad={alt} />.
+      </Hinweis>
       {offen && (
         <Dialog
           titel="Alte Haushaltsdatei entfernen?"

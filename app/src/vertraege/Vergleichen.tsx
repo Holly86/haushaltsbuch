@@ -361,7 +361,7 @@ function Durchschnitt({
         </div>
       )}
       {bb.warnungen.map((w) => (
-        <div key={w} className="hinweis hinweis--achtung vt-meldung" role="note" data-bundesbank-warnung>
+        <div key={w} data-hinweis-stufe="achtung" className="hw hw--achtung hw--kasten vt-meldung" role="note" data-bundesbank-warnung>
           {w}
         </div>
       ))}

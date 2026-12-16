@@ -66,3 +66,33 @@ export async function gruppeOeffnen(page: Page, kennung: string): Promise<void> 
   const knopf = page.locator(`[data-gruppe="${kennung}"]`);
   if ((await knopf.getAttribute('aria-expanded')) !== 'true') await knopf.click();
 }
+
+// ── Schritt 10 · A ──
+
+/** Auswertungen: „Speichern als ▾“ öffnen und einen Punkt wählen (csv, png, svg). */
+export async function exportWaehlen(page: Page, art: 'csv' | 'png' | 'svg'): Promise<void> {
+  await page.locator('[data-export-menue]').click();
+  await page.locator(`[data-export="${art}"]`).click();
+}
+
+/** Auswertungen: alle Hinweise zeigen („n weitere Hinweise“ aufklappen) und den Bereich liefern. */
+export async function awHinweise(page: Page): Promise<Locator> {
+  const bereich = page.locator('[data-aw-hinweise]');
+  await bereich.locator('.hw').first().waitFor();
+  const weitere = bereich.locator('[data-hinweise-weitere][aria-expanded="false"]');
+  if ((await weitere.count()) > 0) await weitere.click();
+  return bereich;
+}
+
+/** Geld › Buchungen: Auswahl „Person“ im Filter-Menü der Kopfleiste (öffnet das Menü, falls zu). */
+export async function kopfPerson(page: Page): Promise<Locator> {
+  const menue = page.getByRole('dialog', { name: 'Filter: Person' });
+  if ((await menue.count()) === 0) await page.locator('#kopf-kontext [data-kopf-filter]').click();
+  return menue.getByLabel('Person');
+}
+
+/** Zeichen „vorläufig“ anklicken und das Fensterchen mit der Kurzinfo liefern. */
+export async function vorlaeufigInfo(zeichen: Locator): Promise<Locator> {
+  await zeichen.locator('button').click();
+  return zeichen.getByRole('dialog', { name: 'Warum vorläufig?' });
+}

@@ -157568,7 +157568,7 @@
         }
       ],
       "ki_bereit": false,
-      "ki_hinweis": "Die KI ist aus – erkannt werden einfache Stichworte wie Kategorie, Zeitraum und „je Monat“. Einschalten unter System › Anbindungen.",
+      "ki_hinweis": "Die KI ist aus – erkannt werden einfache Stichworte wie Kategorie, Zeitraum und „je Monat“.",
       "konten": [
         {
           "text": "Alle Konten",
@@ -211435,8 +211435,8 @@
         {
           "an": true,
           "kennung": "notfall",
-          "text": "Übersicht für Angehörige: Konten, Verträge und wo was liegt.",
-          "titel": "Notfallmappe",
+          "text": "Nur lesbare Fassung des Haushalts für Angehörige (unter Daten und Sicherung).",
+          "titel": "Ansichtsfassung für den Notfall",
           "zustand": "eingeblendet"
         }
       ]
@@ -212103,18 +212103,10 @@
     "auswertung.ohne_ki": "Überblick › Auswertungen: Fragen ohne KI",
     "auswertung.zeitraum_laeuft": "Überblick › Auswertungen: Der gewählte Zeitraum läuft noch",
     "bericht.laeuft": "Überblick › Auswertungen › Jahresrückblick: Das Jahr läuft noch",
-    "betrieb.jahr_laeuft": "Steuern › Betriebe: Das Jahr läuft noch – Zwischenstand",
-    "eingang.heic": "Eingang › Bons vom Handy: Fotoformat des iPhones",
-    "hilfe.leer": "Hilfe: Noch keine Einträge",
     "jahresabschluss.jahr_laeuft": "Steuern › Jahresabschluss: Das Jahr läuft noch",
     "jahresabschluss.keine_steuer": "Steuern › Jahresabschluss: Hier wird keine Steuer berechnet",
     "kalender.geteilt": "Start › Offene Fristen › Als Kalender-Datei: Kalender sind oft geteilt",
-    "ki.aus": "System › KI und Automatik: Die KI ist aus – was das heißt",
-    "ki.nach_einlesen_wartet": "System › KI und Automatik: Die KI wartet auf eine Antwort zum Einlesen",
-    "konten.umrechnung": "Geld › Konten: Konten in fremder Währung",
-    "plan.szenario_ohne_ki": "Plan › Was wäre wenn: Fragen ohne KI",
-    "sicherung.alte_datei": "System › Daten und Sicherung: Die alte Datei am früheren Speicherort",
-    "vergleich.statistik": "Überblick › Auswertungen › Vergleich mit Durchschnitt: Woher die Vergleichswerte stammen"
+    "plan.szenario_ohne_ki": "Plan › Was wäre wenn: Wie Fragen verstanden werden"
   },
   "import_ergebnis": {
     "berichte": [],
@@ -462908,7 +462900,7 @@
           }
         ],
         "ki_bereit": false,
-        "ki_hinweis": "Die KI ist aus – erkannt werden einfache Stichworte wie Kategorie, Zeitraum und „je Monat“. Einschalten unter System › Anbindungen.",
+        "ki_hinweis": "Die KI ist aus – erkannt werden einfache Stichworte wie Kategorie, Zeitraum und „je Monat“.",
         "konten": [
           {
             "text": "Alle Konten",

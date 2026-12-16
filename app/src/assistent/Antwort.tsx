@@ -122,7 +122,7 @@ export function Antwortkarte({ zustand, onSchliessen }: { zustand: AssistentZust
           {QUELLE[antwort.quelle] ?? antwort.quelle}
         </span>
       </header>
-      <p className={antwort.ton === 'achtung' ? 'hinweis hinweis--achtung' : 'as-karte__text'}>{antwort.text}</p>
+      <p className={antwort.ton === 'achtung' ? 'hw hw--achtung hw--kasten' : 'as-karte__text'}>{antwort.text}</p>
 
       {antwort.verworfen.length > 0 && (
         <ul className="hinweis hinweis--info as-verworfen" aria-label="Nicht übernommen" data-assistent-verworfen>
@@ -161,7 +161,7 @@ export function Antwortkarte({ zustand, onSchliessen }: { zustand: AssistentZust
           {a.ergebnis.hinweise
             .filter((h) => h.ton === 'achtung')
             .map((h) => (
-              <p key={h.text} className="hinweis hinweis--achtung as-hinweis-achtung">
+              <p key={h.text} data-hinweis-stufe="achtung" className="hw hw--achtung hw--kasten as-hinweis-achtung">
                 {h.text}
               </p>
             ))}

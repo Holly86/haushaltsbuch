@@ -1,7 +1,7 @@
 // Schritt 10 · A: „…“-Menü für Nebenaktionen (Exportieren, Zurücksetzen …). Statt einer Reihe
 // kleiner – oft gesperrter – Knöpfe steht ein Knopf; die Aktionen stehen im Menü. Eine gesperrte
 // Aktion nennt im Menü ihren Grund. Auch als „Filter“-Menü der Kopfleiste verwendbar (`inhalt`).
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
 export interface MenuePunkt {
   kennung: string;
@@ -29,6 +29,8 @@ interface Eigenschaften {
 
 export function MehrMenue({ titel, knopf, punkte, inhalt, rechts = true, klasse = 'knopf knopf--klein', merkmale }: Eigenschaften) {
   const [offen, setOffen] = useState(false);
+  // Feste Lage am Knopf: So schneidet kein Behälter mit „overflow“ (Kopfleiste, Tabellen) das Menü ab.
+  const [lage, setLage] = useState<CSSProperties>({});
   const huelle = useRef<HTMLSpanElement>(null);
   const ausloeser = useRef<HTMLButtonElement>(null);
 
@@ -52,9 +54,14 @@ export function MehrMenue({ titel, knopf, punkte, inhalt, rechts = true, klasse 
     const beiKlick = (ereignis: MouseEvent) => {
       if (!huelle.current?.contains(ereignis.target as Node)) setOffen(false);
     };
+    const zu = () => setOffen(false);
+    window.addEventListener('resize', zu);
+    window.addEventListener('scroll', zu, { passive: true });
     document.addEventListener('keydown', beiTaste, true);
     document.addEventListener('mousedown', beiKlick);
     return () => {
+      window.removeEventListener('resize', zu);
+      window.removeEventListener('scroll', zu);
       document.removeEventListener('keydown', beiTaste, true);
       document.removeEventListener('mousedown', beiKlick);
     };
@@ -70,13 +77,23 @@ export function MehrMenue({ titel, knopf, punkte, inhalt, rechts = true, klasse 
         aria-expanded={offen}
         aria-label={knopf === undefined ? titel : undefined}
         title={titel}
-        onClick={() => setOffen((o) => !o)}
+        onClick={() => {
+          const r = ausloeser.current?.getBoundingClientRect();
+          if (r) {
+            setLage(
+              rechts
+                ? { position: 'fixed', top: r.bottom + 6, right: Math.max(8, window.innerWidth - r.right), left: 'auto' }
+                : { position: 'fixed', top: r.bottom + 6, left: Math.max(8, Math.min(r.left, window.innerWidth - 240)), right: 'auto' },
+            );
+          }
+          setOffen((o) => !o);
+        }}
         {...merkmale}
       >
         {knopf ?? <span aria-hidden="true">…</span>}
       </button>
       {offen && (
-        <span className={`mm__liste${rechts ? ' mm__liste--rechts' : ''}`} role={punkte ? 'menu' : 'dialog'} aria-label={titel}>
+        <span className={`mm__liste${rechts ? ' mm__liste--rechts' : ''}`} style={lage} role={punkte ? 'menu' : 'dialog'} aria-label={titel}>
           {punkte?.map((p) => (
             <button
               key={p.kennung}

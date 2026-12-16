@@ -16,6 +16,7 @@ import type { NkDetails, NkPostenZeile, NkWahl } from '../vertrag/nebenkosten';
 import type { Schreiben } from '../vertrag/schreiben';
 import { AbrechnungFormular } from './AbrechnungFormular';
 import { melden } from '../teile/Meldungen';
+import { Hinweis } from '../teile/Hinweis';
 
 type Modus = 'ansehen' | 'aendern' | 'widerspruch';
 
@@ -130,7 +131,7 @@ function Ansehen({ d }: { d: NkDetails }) {
       </div>
       {d.fehlt && (
         <div className="nk-abstand">
-          <div className="hinweis hinweis--info">{d.fehlt}</div>
+          <Hinweis>{d.fehlt}</Hinweis>
         </div>
       )}
 

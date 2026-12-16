@@ -145,7 +145,7 @@ pub const ORTE: &[(&str, Ort)] = &[
     // Schritt 10 · V: Haushaltsgröße für den Vergleich mit Durchschnittshaushalten.
     // Schritt 10 · A: steht bei den Personen unter System › Haushalt.
     ("vergleich.", Ort::Haushalt),
-    ("hinweise.", Ort::Haushalt), // Schritt 10 · A
+    ("hinweise.", Ort::Haushalt),                  // Schritt 10 · A
     ("konten.", Ort::Berechnung(Gruppe::Eingang)), // Schritt 10 · C
 ];
 

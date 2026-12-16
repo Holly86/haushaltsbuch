@@ -284,7 +284,7 @@ pub fn seite(h: &Haushalt, heute: Tag) -> Ergebnis<AuswertungSeite> {
         ki_hinweis: if ki_bereit {
             "Die KI übersetzt die Frage nur in Filter; gerechnet wird im Programm.".into()
         } else {
-            "Die KI ist aus – erkannt werden einfache Stichworte wie Kategorie, Zeitraum und „je Monat“. Einschalten unter System › Anbindungen.".into()
+            "Die KI ist aus – erkannt werden einfache Stichworte wie Kategorie, Zeitraum und „je Monat“.".into()
         },
         beispiele: vec![
             "Tanken 2026 je Monat".into(),

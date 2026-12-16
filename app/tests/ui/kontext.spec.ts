@@ -1,6 +1,6 @@
 // Gemeinsamer Kontext in der Kopfleiste und die neuen Start-Kacheln. Nur Beispielhaushalt.
 import { expect, test } from '@playwright/test';
-import { gruppeOeffnen, oeffneSeite, unterseite } from './hilfen';
+import { gruppeOeffnen, oeffneSeite, unterseite, kopfPerson } from './hilfen';
 
 test('Start: vier Kacheln – „Übrig laut Plan“ ist die Zahl aus dem Monatsblatt, Fristen öffnen eine Liste', async ({
   page,
@@ -39,7 +39,8 @@ test('Kontext: Monat aus Buchungen gilt im Monatsabschluss, Person aus Buchungen
   await expect(zeitraum.locator('option:checked')).toHaveText('November 2026');
   await kopf.getByRole('button', { name: 'Monat zurück' }).click();
   await expect(zeitraum.locator('option:checked')).toHaveText('Oktober 2026');
-  await kopf.getByLabel('Person').selectOption({ label: 'Lena' });
+  await (await kopfPerson(page)).selectOption({ label: 'Lena' });
+  await page.keyboard.press('Escape');
 
   await unterseite(page, 'Monatsabschluss').click();
   await expect(page.locator('#kopf-kontext [data-monat-titel]')).toHaveText('Oktober 2026');

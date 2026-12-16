@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { kennzahlen, oeffne } from './hilfen';
+import { kennzahlen, oeffne, awHinweise, exportWaehlen } from './hilfen';
 
 // Schritt 8 · S · Auswertungen ausbauen: Schlagwörter (Buchungsdialog, Mehrfachauswahl, Filter),
 // „Nicht im Plan“ als Liste, Vorjahresvergleich und Export. Daten: Beispielhaushalt aus dem Kern
@@ -150,7 +150,7 @@ test('Export: Buchungsliste und Auswertung als CSV (deutsch, centgenau aus dem K
   await expect(page.locator('.meldung').last()).toContainText('als Download im Browser gespeichert');
 
   await auswertungen(page, 'einnahmen_ausgaben');
-  const tabelle = await herunterladen(page, () => page.locator('[data-export="csv"]').click());
+  const tabelle = await herunterladen(page, () => exportWaehlen(page, 'csv'));
   expect(tabelle.name).toMatch(/^Einnahmen und Ausgaben je Monat 2026\.csv$/);
   const t = tabelle.inhalt.toString('utf8');
   expect(t).toContain('Monat;Einnahmen (Euro);Ausgaben (Euro);vorläufig');
@@ -161,10 +161,10 @@ test('Export: Buchungsliste und Auswertung als CSV (deutsch, centgenau aus dem K
 
 test('Export: Diagramm als Bild (PNG und SVG) mit Datenstand und „vorläufig“, Balken auch, Tabelle mit sichtbarem Grund', async ({ page }) => {
   await auswertungen(page, 'einnahmen_ausgaben');
-  const png = await herunterladen(page, () => page.locator('[data-export="png"]').click());
+  const png = await herunterladen(page, () => exportWaehlen(page, 'png'));
   expect(png.name).toBe('Einnahmen und Ausgaben je Monat 2026.png');
   expect(png.inhalt.subarray(1, 4).toString('latin1')).toBe('PNG');
-  const svg = await herunterladen(page, () => page.locator('[data-export="svg"]').click());
+  const svg = await herunterladen(page, () => exportWaehlen(page, 'svg'));
   const s = svg.inhalt.toString('utf8');
   expect(s).toContain('<svg');
   expect(s).toContain('Einnahmen und Ausgaben je Monat');
@@ -175,21 +175,23 @@ test('Export: Diagramm als Bild (PNG und SVG) mit Datenstand und „vorläufig�
   expect(s).toContain('Vorläufig: Für Girokonto Lena');
   await page.locator('.aw-umschalter__knopf', { hasText: 'Linie' }).click();
   await expect(page.locator(DIAGRAMM)).toHaveAttribute('data-darstellung', 'linie');
-  const linie = (await herunterladen(page, () => page.locator('[data-export="svg"]').click())).inhalt.toString('utf8');
+  const linie = (await herunterladen(page, () => exportWaehlen(page, 'svg'))).inhalt.toString('utf8');
   expect(linie).toContain('Hohler Punkt = vorläufig');
   await page.locator('.aw-umschalter__knopf', { hasText: 'Tabelle' }).click();
+  await page.locator('[data-export-menue]').click();
   await expect(page.locator('[data-export="png"]')).toBeDisabled();
-  await expect(page.locator('[data-export-grund]')).toBeVisible();
-  await expect(page.locator('[data-export-grund]')).toContainText('als CSV');
+  await expect(page.locator('[data-export="png"]')).toContainText('als CSV');
 });
 
 test('Export: Bild immer hell, Balken als Bild, Schraffur erklärt', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await auswertungen(page, 'schlagwoerter');
   await expect(page.locator(DIAGRAMM)).toHaveAttribute('data-darstellung', 'balken');
+  await page.locator('[data-export-menue]').click();
   await expect(page.locator('[data-export="svg"]')).toBeEnabled();
-  await expect(page.locator('[data-export-grund]')).toHaveCount(0);
-  const s = (await herunterladen(page, () => page.locator('[data-export="svg"]').click())).inhalt.toString('utf8');
+  await expect(page.locator('[data-export="svg"]')).not.toContainText('als CSV');
+  await page.keyboard.press('Escape');
+  const s = (await herunterladen(page, () => exportWaehlen(page, 'svg'))).inhalt.toString('utf8');
   // Heller Grund (weiß) statt der dunklen Kartenfläche, obwohl das Programm dunkel ist.
   expect(s).toMatch(/<rect width="100%" height="100%" fill="rgb\(255, 255, 255\)"/);
   // Jede Zeile der Liste steht im Bild, mit Betrag aus dem Kern.
@@ -199,7 +201,7 @@ test('Export: Bild immer hell, Balken als Bild, Schraffur erklärt', async ({ pa
   expect(s).toContain('Schraffiert = vorläufig');
   expect(s).toContain('url(#bild-schraffur)');
   expect(s).toContain('Datenstand 30.11.2026');
-  const png = await herunterladen(page, () => page.locator('[data-export="png"]').click());
+  const png = await herunterladen(page, () => exportWaehlen(page, 'png'));
   expect(png.inhalt.subarray(1, 4).toString('latin1')).toBe('PNG');
 });
 
@@ -211,7 +213,7 @@ test('Auswertungen: nach Schlagwort, im Vergleich, „+ Schlagwort“ und „mit
     await expect(diagramm.locator('.aw-liste__name', { hasText: name })).toBeVisible();
   }
   await auswertungen(page, 'schlagwoerter_vergleich');
-  await expect(page.locator('.aw-hinweise')).toContainText('ohne Schlagwort');
+  await expect(await awHinweise(page)).toContainText('ohne Schlagwort');
   await expect(page.locator('.aw-legende')).toContainText('Weihnachten 2026');
 
   await auswertungen(page, 'ausgaben_kategorie');
@@ -225,7 +227,7 @@ test('Auswertungen: nach Schlagwort, im Vergleich, „+ Schlagwort“ und „mit
   await page.locator('[data-vorjahr]').click();
   await expect(page.locator('[data-vorjahr]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('[data-vorjahr]')).toContainText('mit Vorjahr (2025)');
-  await expect(page.locator('.aw-hinweise')).toContainText('Für das Vorjahr (2025) gibt es noch keine Daten');
+  await expect(await awHinweise(page)).toContainText('Für das Vorjahr (2025) gibt es noch keine Daten');
   await expect(page.locator('[data-vorjahr-erklaerung]')).toContainText('Differenz = Zeitraum minus Vorjahr');
   await expect(page.locator('.aw-umschalter__knopf', { hasText: 'Ring' })).toHaveCount(0);
 });

@@ -144,7 +144,7 @@ export function Ziele() {
 
       {/* Warnungen zum Verlauf stehen außerhalb des zuklappbaren Abschnitts: immer sichtbar. */}
       {daten.verlauf_warnungen.map((w) => (
-        <div key={w} className="hinweis hinweis--achtung ziele-warnung" role="note" data-verlauf-warnung>
+        <div key={w} data-hinweis-stufe="achtung" className="hw hw--achtung hw--kasten ziele-warnung" role="note" data-verlauf-warnung>
           {w}
         </div>
       ))}

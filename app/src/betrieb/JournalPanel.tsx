@@ -32,7 +32,7 @@ export function JournalPanel({ zeile, auswahl, nurLesen, onSchliessen }: Eigensc
         <span className="zahl fett">{zeile.betrag.text}</span>
       </div>
       {zeile.pruefen && (
-        <div className="hinweis hinweis--achtung bt-hinweis" data-pruefall>
+        <div data-hinweis-stufe="achtung" className="hw hw--achtung hw--kasten bt-hinweis" data-pruefall>
           <p>{zeile.pruefen.text}</p>
           {!nurLesen && (
             <div className="reihe">

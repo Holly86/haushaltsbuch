@@ -1,4 +1,5 @@
 import { KopfKontext, MonatWahl } from '../plan/MonatImKopf';
+import { MehrMenue } from '../teile/MehrMenue';
 import type { BuchungenAnsicht, BuchungsAnfrage } from '../vertrag/buchungen';
 
 interface KopfEigenschaften {
@@ -28,19 +29,34 @@ export function BuchungenKopf({ ansicht, anfrage, onFilter }: KopfEigenschaften)
           ))}
         </select>
       </MonatWahl>
-      <select
-        className="auswahl bu-person"
-        aria-label="Person"
-        title="Person"
-        value={anfrage.person}
-        onChange={(e) => onFilter({ person: e.target.value })}
-      >
-        {ansicht.personen.map((p) => (
-          <option key={p.wert} value={p.wert}>
-            {p.wert === '' ? `Person: ${p.text}` : p.text}
-          </option>
-        ))}
-      </select>
+      {/* Schritt 10 · A: Person wird selten gewechselt – sie steht im „Filter“-Menü der Kopfleiste.
+          Gibt es nichts zu wählen (nur „Alle“ und höchstens eine Person), fehlt das Menü ganz. */}
+      {ansicht.personen.length > 2 && (
+        <MehrMenue
+          titel="Filter: Person"
+          rechts={false}
+          klasse={`knopf kopf-filter${anfrage.person !== '' ? ' kopf-filter--aktiv' : ''}`}
+          merkmale={{ 'data-kopf-filter': '' }}
+          knopf={
+            <>
+              {anfrage.person !== '' ? (ansicht.personen.find((p) => p.wert === anfrage.person)?.text ?? 'Person') : 'Person'}{' '}
+              <span aria-hidden="true">▾</span>
+            </>
+          }
+          inhalt={
+            <label>
+              Person
+              <select className="auswahl bu-person" value={anfrage.person} onChange={(e) => onFilter({ person: e.target.value })}>
+                {ansicht.personen.map((p) => (
+                  <option key={p.wert} value={p.wert}>
+                    {p.text}
+                  </option>
+                ))}
+              </select>
+            </label>
+          }
+        />
+      )}
     </KopfKontext>
   );
 }

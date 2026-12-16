@@ -52,7 +52,7 @@ function EngpassVorschlag({ engpass, onWeg }: { engpass: EngpassAnzeige; onWeg: 
         {engpass.termin && <span className="leise"> · {engpass.termin}</span>}
       </div>
       {engpass.reserve_warnung && (
-        <div className="hinweis hinweis--achtung" role="note">
+        <div data-hinweis-stufe="achtung" className="hw hw--achtung hw--kasten" role="note">
           {engpass.reserve_warnung}
         </div>
       )}

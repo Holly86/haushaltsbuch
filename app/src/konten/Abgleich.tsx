@@ -234,7 +234,7 @@ function Abweichung({
 }) {
   return (
     <div
-      className="hinweis hinweis--achtung abgleich__abweichung"
+      data-hinweis-stufe="achtung" className="hw hw--achtung hw--kasten abgleich__abweichung"
       role={frage ? 'alert' : 'status'}
       data-abgleich-abweichung={frage ? 'frage' : 'gespeichert'}
     >

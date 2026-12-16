@@ -63,7 +63,7 @@ export function Uebersicht({ u }: { u: VorschlagUebersicht }) {
         ))}
       </dl>
       {u.aenderung && (
-        <p className="vs-hinweis vs-hinweis--achtung" role="note" data-vorschlag-aenderung>
+        <p data-hinweis-stufe="achtung" className="hw hw--achtung hw--kasten vs-hinweis--achtung" role="note" data-vorschlag-aenderung>
           <span aria-hidden="true">▲</span> {u.aenderung}
         </p>
       )}

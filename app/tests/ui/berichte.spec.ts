@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { kennzahlen, oeffne } from './hilfen';
+import { kennzahlen, oeffne, vorlaeufigInfo } from './hilfen';
 
 // Schritt 10 · R · Berichte und Hochrechnung (docs/PLAN-SCHRITT-10.md). Daten: Beispielhaushalt aus
 // dem Kern (vorschau-daten.json › berichte). `&szenario=dezember` spielt den 16.12.2026:
@@ -43,7 +43,8 @@ test('Jahresrückblick: fertige Ansicht mit Zahlen, Rechenweg, festem Text und e
   const seite = page.locator('[data-bericht="jahr"]');
   await expect(seite.getByRole('heading', { level: 2, name: 'Jahresrückblick 2026' })).toBeVisible();
   // Ehrlich: vorläufig und „läuft noch“ stehen sichtbar da, nicht hinter „?“ oder zugeklappt.
-  await expect(seite.locator('[data-bericht-vorlaeufig]')).toContainText('Vorläufig: Für Girokonto Lena');
+  await expect(await vorlaeufigInfo(seite.locator('[data-bericht-vorlaeufig]'))).toContainText('Vorläufig: Für Girokonto Lena');
+  await page.keyboard.press('Escape');
   await expect(seite.locator('[data-bericht-laeuft]')).toContainText('Das Jahr läuft noch');
   // Vier Kennzahlen aus dem Kern, jede mit Namen und „vorläufig“.
   const karten = seite.locator('.kennzahl');
@@ -141,7 +142,8 @@ test('Monatsbericht: Plan und Ist wie im Monatsblatt, Abweichungen, Auffälliges
   await bericht(page, 'monatsbericht');
   const seite = page.locator('[data-bericht="monat"]');
   await expect(seite.getByRole('heading', { level: 2, name: 'Monatsbericht November 2026' })).toBeVisible();
-  await expect(seite.locator('[data-bericht-vorlaeufig]')).toContainText('Vorläufig: Für Girokonto Lena');
+  await expect(await vorlaeufigInfo(seite.locator('[data-bericht-vorlaeufig]'))).toContainText('Vorläufig: Für Girokonto Lena');
+  await page.keyboard.press('Escape');
   const karten = seite.locator('.kennzahl');
   await expect(karten).toHaveText([/Überschuss/, /Übrig laut Plan/, /Nicht im Plan/]);
   await expect(seite.locator('[data-kennzahl="ueberschuss:2026-11-01:2026-11-30"]')).toHaveText('476,96 €');
