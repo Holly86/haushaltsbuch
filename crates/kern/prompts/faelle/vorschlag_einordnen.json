@@ -1,0 +1,51 @@
+{
+  "prompt": "vorschlag_einordnen",
+  "pflicht": [
+    "ergebnisse"
+  ],
+  "faelle": [
+    {
+      "name": "Miete und Supermarkt",
+      "eingabe": "1 | Hausverwaltung Muster | Miete Wohnung | Wohnen | monatlich | Dauerauftrag | Betrag gleich\n2 | Supermarkt Beispiel | Kartenzahlung | Lebensmittel | wöchentlich | keine Lastschrift | Betrag wechselt",
+      "erwartet": {
+        "ergebnisse": [
+          {
+            "nr": 1,
+            "vertrag": true,
+            "gruppe": "wohnen"
+          },
+          {
+            "nr": 2,
+            "vertrag": false
+          }
+        ]
+      },
+      "beispielantwort": {
+        "ergebnisse": [
+          {
+            "nr": 1,
+            "vertrag": true,
+            "gruppe": "wohnen",
+            "vertragsart": "sonstiges",
+            "anbieter": "Hausverwaltung Muster",
+            "name": "Mietvertrag",
+            "hinweis": "Mietverträge sind meist unbefristet; Kündigung durch Mieter mit drei Monaten Frist.",
+            "grund": null,
+            "sicherheit": 90
+          },
+          {
+            "nr": 2,
+            "vertrag": false,
+            "gruppe": "sonstiges",
+            "vertragsart": null,
+            "anbieter": null,
+            "name": null,
+            "hinweis": null,
+            "grund": "Einkäufe im Supermarkt",
+            "sicherheit": 95
+          }
+        ]
+      }
+    }
+  ]
+}

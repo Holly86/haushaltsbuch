@@ -1,0 +1,30 @@
+{
+  "prompt": "markt_tarif",
+  "pflicht": [
+    "beitrag"
+  ],
+  "faelle": [
+    {
+      "name": "Hausratversicherung",
+      "eingabe": "Versicherung Beispiel – Hausrat Komfort für 8,50 € im Monat, Selbstbehalt 150 €, inkl. Fahrraddiebstahl, kündbar mit 1 Monat Frist zum Vertragsende.",
+      "erwartet": {
+        "anbieter": "Versicherung Beispiel",
+        "beitrag": "8,50",
+        "rhythmus": "monatlich",
+        "selbstbehalt": "150",
+        "gueltig_bis": null
+      },
+      "beispielantwort": {
+        "anbieter": "Versicherung Beispiel",
+        "bezeichnung": "Hausrat Komfort",
+        "beitrag": "8,50",
+        "rhythmus": "monatlich",
+        "leistung": "Fahrraddiebstahl",
+        "selbstbehalt": "150",
+        "ausschluesse": null,
+        "kuendigungsfrist": "1 Monat zum Vertragsende",
+        "gueltig_bis": null
+      }
+    }
+  ]
+}

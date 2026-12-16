@@ -1,0 +1,47 @@
+{
+  "prompt": "nebenkosten",
+  "pflicht": [
+    "zuordnungen"
+  ],
+  "faelle": [
+    {
+      "name": "Klare und unklare Posten",
+      "eingabe": "POSTEN:\n1 | Kosten der Hausverwaltung\n2 | Müllabfuhr\n3 | Div. Umlagen lt. Anlage",
+      "erwartet": {
+        "zuordnungen": [
+          {
+            "nr": 1,
+            "art": "verwaltung"
+          },
+          {
+            "nr": 2,
+            "art": "muell"
+          },
+          {
+            "nr": 3,
+            "art": null
+          }
+        ]
+      },
+      "beispielantwort": {
+        "zuordnungen": [
+          {
+            "nr": 1,
+            "art": "verwaltung",
+            "sicherheit": 95
+          },
+          {
+            "nr": 2,
+            "art": "muell",
+            "sicherheit": 95
+          },
+          {
+            "nr": 3,
+            "art": null,
+            "sicherheit": 20
+          }
+        ]
+      }
+    }
+  ]
+}

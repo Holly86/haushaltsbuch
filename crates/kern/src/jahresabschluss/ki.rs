@@ -188,7 +188,7 @@ fn herkuenfte(h: &Haushalt, jahr: i32) -> Ergebnis<Vec<Herkunft>> {
     Ok(liste)
 }
 
-fn anweisung(jahr: i32) -> crate::ki::prompts::Fertig {
+pub(crate) fn anweisung(jahr: i32) -> crate::ki::prompts::Fertig {
     crate::ki::prompts::fertig(
         "jahresabschluss",
         &[

@@ -1,0 +1,42 @@
+{
+  "prompt": "beleg_kauf",
+  "pflicht": [
+    "ist_kauf"
+  ],
+  "faelle": [
+    {
+      "name": "Gerät mit Garantie",
+      "eingabe": "Elektronikmarkt Beispiel\nStaubsauger Modell S 5\n1 x 399,00\nGesamt 399,00 EUR\ngirocard\n14.11.2026 16:40",
+      "erwartet": {
+        "ist_kauf": true,
+        "gegenstand": "~Staubsauger",
+        "haendler": "Elektronikmarkt Beispiel",
+        "datum": "2026-11-14",
+        "betrag": "399,00"
+      },
+      "beispielantwort": {
+        "ist_kauf": true,
+        "gegenstand": "Staubsauger",
+        "haendler": "Elektronikmarkt Beispiel",
+        "datum": "2026-11-14",
+        "betrag": "399,00",
+        "sicherheit": 90
+      }
+    },
+    {
+      "name": "Lebensmittel sind kein Kauf",
+      "eingabe": "Supermarkt Beispiel\nBrot 2,49\nMilch 1,19\nSumme 3,68\nBAR\n03.11.2026",
+      "erwartet": {
+        "ist_kauf": false
+      },
+      "beispielantwort": {
+        "ist_kauf": false,
+        "gegenstand": null,
+        "haendler": "Supermarkt Beispiel",
+        "datum": "2026-11-03",
+        "betrag": "3,68",
+        "sicherheit": 90
+      }
+    }
+  ]
+}

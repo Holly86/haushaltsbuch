@@ -1,0 +1,64 @@
+{
+  "prompt": "auswerten",
+  "pflicht": [
+    "kennzahl"
+  ],
+  "faelle": [
+    {
+      "name": "Tanken je Monat",
+      "eingabe": "HEUTE: 30.11.2026\nFRAGE: Was habe ich dieses Jahr für Tanken ausgegeben, je Monat?\n\nKENNZAHLEN: ausgaben (Ausgaben), einnahmen (Einnahmen), einnahmen_ausgaben (Einnahmen und Ausgaben), ueberschuss (Überschuss), kontostand (Kontostand), barabhebungen (Barabhebungen)\nGRUPPEN: kategorie (nach Kategorie), unterkategorie (nach Unterkategorie), monat (je Monat), woche (je Woche), gegenpartei (nach Gegenpartei), konto (nach Konto), person (nach Person), gesamt (insgesamt)\nAUFTEILUNG: kategorie, konto, person\nZEITRAEUME: dieser_monat, letzter_monat, letzte_3_monate, letzte_6_monate, letzte_12_monate, dieses_jahr, letztes_jahr\nDARSTELLUNGEN: balken, linie, ring, tabelle\nKATEGORIEN:\nlebensmittel = Lebensmittel\nmobilitaet = Mobilität\nmobilitaet.tanken = Mobilität › Tanken\nfreizeit = Freizeit\nKONTEN:\nk1 = Gemeinschaftskonto\nk3 = Tagesgeld\nPERSONEN:\nperson:1 = [Person 1]\ngemeinsam = gemeinsame Konten",
+      "erwartet": {
+        "kennzahl": "ausgaben",
+        "gruppe": "monat",
+        "zeitraum": "dieses_jahr",
+        "kategorien": [
+          "mobilitaet.tanken"
+        ]
+      },
+      "beispielantwort": {
+        "kennzahl": "ausgaben",
+        "gruppe": "monat",
+        "aufteilung": null,
+        "zeitraum": "dieses_jahr",
+        "kategorien": [
+          "mobilitaet.tanken"
+        ],
+        "konto": null,
+        "person": "",
+        "text": "",
+        "darstellung": "balken",
+        "titel": "Tanken je Monat"
+      }
+    },
+    {
+      "name": "Kontostand im Verlauf",
+      "eingabe": "HEUTE: 30.11.2026\nFRAGE: Wie hat sich unser Kontostand in den letzten 3 Monaten entwickelt?\n\nKENNZAHLEN: ausgaben (Ausgaben), einnahmen (Einnahmen), einnahmen_ausgaben (Einnahmen und Ausgaben), ueberschuss (Überschuss), kontostand (Kontostand), barabhebungen (Barabhebungen)\nGRUPPEN: kategorie (nach Kategorie), unterkategorie (nach Unterkategorie), monat (je Monat), woche (je Woche), gegenpartei (nach Gegenpartei), konto (nach Konto), person (nach Person), gesamt (insgesamt)\nAUFTEILUNG: kategorie, konto, person\nZEITRAEUME: dieser_monat, letzter_monat, letzte_3_monate, letzte_6_monate, letzte_12_monate, dieses_jahr, letztes_jahr\nDARSTELLUNGEN: balken, linie, ring, tabelle\nKATEGORIEN:\nlebensmittel = Lebensmittel\nmobilitaet = Mobilität\nmobilitaet.tanken = Mobilität › Tanken\nfreizeit = Freizeit\nKONTEN:\nk1 = Gemeinschaftskonto\nk3 = Tagesgeld\nPERSONEN:\nperson:1 = [Person 1]\ngemeinsam = gemeinsame Konten",
+      "erwartet": {
+        "kennzahl": "kontostand",
+        "zeitraum": "letzte_3_monate"
+      },
+      "beispielantwort": {
+        "kennzahl": "kontostand",
+        "gruppe": "woche",
+        "aufteilung": null,
+        "zeitraum": "letzte_3_monate",
+        "kategorien": [],
+        "konto": null,
+        "person": "",
+        "text": "",
+        "darstellung": "linie",
+        "titel": "Kontostand"
+      }
+    },
+    {
+      "name": "Keine Finanzfrage: unsicher",
+      "eingabe": "HEUTE: 30.11.2026\nFRAGE: Wie wird das Wetter morgen?\n\nKENNZAHLEN: ausgaben (Ausgaben), einnahmen (Einnahmen), einnahmen_ausgaben (Einnahmen und Ausgaben), ueberschuss (Überschuss), kontostand (Kontostand), barabhebungen (Barabhebungen)\nGRUPPEN: kategorie (nach Kategorie), unterkategorie (nach Unterkategorie), monat (je Monat), woche (je Woche), gegenpartei (nach Gegenpartei), konto (nach Konto), person (nach Person), gesamt (insgesamt)\nAUFTEILUNG: kategorie, konto, person\nZEITRAEUME: dieser_monat, letzter_monat, letzte_3_monate, letzte_6_monate, letzte_12_monate, dieses_jahr, letztes_jahr\nDARSTELLUNGEN: balken, linie, ring, tabelle\nKATEGORIEN:\nlebensmittel = Lebensmittel\nmobilitaet = Mobilität\nmobilitaet.tanken = Mobilität › Tanken\nfreizeit = Freizeit\nKONTEN:\nk1 = Gemeinschaftskonto\nk3 = Tagesgeld\nPERSONEN:\nperson:1 = [Person 1]\ngemeinsam = gemeinsame Konten",
+      "erwartet": {
+        "unsicher": true
+      },
+      "beispielantwort": {
+        "unsicher": true
+      }
+    }
+  ]
+}

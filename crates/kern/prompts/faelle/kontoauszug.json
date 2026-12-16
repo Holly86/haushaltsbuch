@@ -1,0 +1,51 @@
+{
+  "prompt": "kontoauszug",
+  "pflicht": [
+    "umsaetze"
+  ],
+  "faelle": [
+    {
+      "name": "Auszug mit zwei Umsätzen",
+      "eingabe": "Bank Beispiel – Kontoauszug 11/2026\nIBAN [IBAN 1]\nZeitraum 01.11.2026 bis 30.11.2026\nAlter Kontostand 1.200,00+\n03.11.2026 Stadtwerke Beispiel Abschlag Strom 96,00-\n27.11.2026 Arbeitgeber Beispiel GmbH Gehalt 11/2026 2.520,00+\nNeuer Kontostand 3.624,00+",
+      "erwartet": {
+        "iban": "[IBAN 1]",
+        "von": "2026-11-01",
+        "bis": "2026-11-30",
+        "anfangssaldo": "1.200,00",
+        "endsaldo": "3.624,00",
+        "umsaetze": [
+          {
+            "datum": "2026-11-03",
+            "betrag": "-96,00"
+          },
+          {
+            "datum": "2026-11-27",
+            "betrag": "2.520,00"
+          }
+        ]
+      },
+      "beispielantwort": {
+        "iban": "[IBAN 1]",
+        "von": "2026-11-01",
+        "bis": "2026-11-30",
+        "anfangssaldo": "1.200,00",
+        "endsaldo": "3.624,00",
+        "umsaetze": [
+          {
+            "datum": "2026-11-03",
+            "betrag": "-96,00",
+            "gegenseite": "Stadtwerke Beispiel",
+            "zweck": "Abschlag Strom"
+          },
+          {
+            "datum": "2026-11-27",
+            "betrag": "2.520,00",
+            "gegenseite": "Arbeitgeber Beispiel GmbH",
+            "zweck": "Gehalt 11/2026"
+          }
+        ],
+        "sicherheit": 90
+      }
+    }
+  ]
+}

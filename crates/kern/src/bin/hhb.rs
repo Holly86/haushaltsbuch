@@ -3,6 +3,12 @@
 //! `hhb vorschau-json <datei>` schreibt die Ansichten des Beispielhaushalts als JSON.
 //! Die Browser-Vorschau und die Bildvergleichs-Tests der Oberfläche lesen diese Datei,
 //! damit auch dort jede Zahl aus dem Rechenkern kommt.
+//!
+//! `hhb ki-pruefen [--prompt NAME] [--wiederholen N] [--ausgabe DATEI] [--attrappe]` schickt die
+//! erfundenen Fälle der Prompt-Bibliothek an ein Modell und zählt, was brauchbar zurückkommt
+//! (`kern::ki::pruefstand`, Anleitung in docs/ENTWICKLUNG.md). Die Anbindung steht in
+//! Umgebungsvariablen – nie im Code: `HHB_KI_ADRESSE`, `HHB_KI_MODELL`, wahlweise
+//! `HHB_KI_SCHLUESSEL` und `HHB_KI_ZEITLIMIT` (Sekunden).
 
 use kern::{ansicht, beispiel};
 use serde_json::json;
@@ -22,8 +28,18 @@ fn main() -> ExitCode {
                 ExitCode::FAILURE
             }
         },
+        Some("ki-pruefen") => match ki_pruefen(&args[2..]) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("Fehler: {e}");
+                ExitCode::FAILURE
+            }
+        },
         _ => {
             eprintln!("Aufruf: hhb vorschau-json <ausgabedatei.json>");
+            eprintln!(
+                "        hhb ki-pruefen [--prompt NAME] [--wiederholen N] [--ausgabe DATEI] [--attrappe]"
+            );
             ExitCode::FAILURE
         }
     }
@@ -59,5 +75,90 @@ fn vorschau_json(ziel: &str) -> kern::Ergebnis<()> {
     drop(h);
     let _ = std::fs::remove_dir_all(&ordner);
     std::fs::write(ziel, serde_json::to_string_pretty(&daten)?)?;
+    Ok(())
+}
+
+/// Prompts mit erfundenen Fällen gegen ein Modell prüfen (siehe Kopf dieser Datei).
+fn ki_pruefen(args: &[String]) -> Result<(), String> {
+    use kern::ki::anbindung::{HttpAnbieter, adresse_pruefen};
+    use kern::ki::pruefstand::{self, Ziel};
+
+    let mut prompt: Option<String> = None;
+    let mut wiederholen = 1usize;
+    let mut ausgabe = "ki-pruefung.json".to_string();
+    let mut attrappe = false;
+    let mut i = 0;
+    while i < args.len() {
+        let wert = |i: usize| {
+            args.get(i + 1)
+                .cloned()
+                .ok_or_else(|| format!("Nach {} fehlt der Wert.", args[i]))
+        };
+        match args[i].as_str() {
+            "--prompt" => {
+                prompt = Some(wert(i)?);
+                i += 1;
+            }
+            "--wiederholen" => {
+                wiederholen = wert(i)?
+                    .parse()
+                    .ok()
+                    .filter(|n| (1..=50).contains(n))
+                    .ok_or("--wiederholen braucht eine Zahl von 1 bis 50.")?;
+                i += 1;
+            }
+            "--ausgabe" => {
+                ausgabe = wert(i)?;
+                i += 1;
+            }
+            "--attrappe" => attrappe = true,
+            anders => return Err(format!("Unbekannte Angabe: {anders}")),
+        }
+        i += 1;
+    }
+    let umgebung = |name: &str| {
+        std::env::var(name)
+            .ok()
+            .map(|w| w.trim().to_string())
+            .filter(|w| !w.is_empty())
+    };
+    let ziel = if attrappe {
+        // Eingebauter Test-Server: antwortet mit den Beispielantworten der Fälle (ohne Modell).
+        Ziel {
+            adresse: pruefstand::testserver().map_err(|e| e.to_string())?,
+            modell: "eingebaute Attrappe".into(),
+            schluessel: String::new(),
+            zeitlimit_sekunden: 20,
+        }
+    } else {
+        let adresse = umgebung("HHB_KI_ADRESSE").ok_or(
+            "HHB_KI_ADRESSE fehlt (z. B. http://localhost:11434/v1). Ohne Modell: --attrappe.",
+        )?;
+        Ziel {
+            adresse: adresse_pruefen(&adresse)?,
+            modell: umgebung("HHB_KI_MODELL").ok_or("HHB_KI_MODELL fehlt (Name des Modells).")?,
+            schluessel: umgebung("HHB_KI_SCHLUESSEL").unwrap_or_default(),
+            zeitlimit_sekunden: umgebung("HHB_KI_ZEITLIMIT")
+                .and_then(|w| w.parse().ok())
+                .filter(|s| (5..=1800).contains(s))
+                .unwrap_or(300),
+        }
+    };
+    println!(
+        "Prüfe {} mit dem Modell „{}“, je Fall {wiederholen}-mal …",
+        prompt.as_deref().unwrap_or("alle Prompts"),
+        ziel.modell
+    );
+    let bericht = pruefstand::laufen(
+        &ziel,
+        prompt.as_deref(),
+        wiederholen,
+        &HttpAnbieter,
+        &mut |zeile| println!("  {zeile}"),
+    )?;
+    println!("\n{}", pruefstand::tabelle(&bericht));
+    let json = serde_json::to_string_pretty(&bericht).map_err(|e| e.to_string())?;
+    std::fs::write(&ausgabe, json).map_err(|e| format!("{ausgabe}: {e}"))?;
+    println!("\nEinzelheiten: {ausgabe}");
     Ok(())
 }

@@ -1,0 +1,122 @@
+{
+  "prompt": "analyse",
+  "pflicht": [
+    "reihenfolge",
+    "texte"
+  ],
+  "faelle": [
+    {
+      "name": "Frist, Nachzahlung, Trend und zwei Funde zum Haushalt",
+      "eingabe": "HEUTE: 30.11.2026\nFUNDE:\nf1 | Frist | Rückgabe möglich bis 08.12.2026: Kopfhörer Funk | Frist: 08.12.2026; Tage bis dahin: 8\nf2 | Prognose Energie | Strom Wohnung, Abrechnung zum 31.12.2026 | Abrechnung am: 31.12.2026; voraussichtliche Nachzahlung: 90,00 €; mindestens: 80,00 €; höchstens: 100,00 €\nf3 | Ausreißer im Monat | Haushalt im Oktober 2026 | Oktober 2026: 700,00 €; üblich: 290,00 €; mehr als üblich: 410,00 €\nf4 | Ungewöhnliche Buchung | Buchung an „Elektronikmarkt Beispiel“ (Haushalt) | Buchung: 399,00 €; am: 14.11.2026; üblich je Buchung: 40,00 €; mehr als üblich: 359,00 €\nf5 | Trend | Mobilität seit Juli 2026 | Juli 2026: 161,00 €; August 2026: 169,00 €; September 2026: 177,00 €; Oktober 2026: 225,00 €; Monate in Folge: 3; Anstieg: 64,00 €\n\nVORRAT:\nKENNZAHLEN: ausgaben (Ausgaben), einnahmen (Einnahmen), einnahmen_ausgaben (Einnahmen und Ausgaben), ueberschuss (Überschuss), kontostand (Kontostand), barabhebungen (Barabhebungen)\nGRUPPEN: monat (je Monat), kategorie (nach Kategorie), unterkategorie (nach Unterkategorie), gegenpartei (nach Gegenpartei), woche (je Woche)\nZEITRAEUME: dieser_monat, letzter_monat, letzte_3_monate, letzte_6_monate, letzte_12_monate, dieses_jahr, letztes_jahr\nKATEGORIEN:\nhaushalt = Haushalt\nmobilitaet = Mobilität\nenergie = Energie\nfreizeit = Freizeit",
+      "erwartet": {
+        "reihenfolge": [
+          "f1",
+          "f2",
+          "f3",
+          "f4",
+          "f5"
+        ],
+        "themen": [
+          {
+            "kennzahl": "ausgaben"
+          }
+        ]
+      },
+      "beispielantwort": {
+        "reihenfolge": [
+          "f1",
+          "f2",
+          "f3",
+          "f4",
+          "f5"
+        ],
+        "texte": [
+          {
+            "fund": "f1",
+            "titel": "Kopfhörer: Rückgabe endet bald",
+            "text": "Die Kopfhörer lassen sich noch bis zum 08.12.2026 zurückgeben, das sind noch 8 Tage."
+          },
+          {
+            "fund": "f2",
+            "titel": "Strom: Nachzahlung zeichnet sich ab",
+            "text": "Zur Abrechnung am 31.12.2026 ist mit einer Nachzahlung von etwa 90,00 € zu rechnen, voraussichtlich zwischen 80,00 € und 100,00 €."
+          },
+          {
+            "fund": "f5",
+            "titel": "Mobilität steigt seit dem Sommer",
+            "text": "Die Ausgaben für Mobilität sind 3 Monate in Folge gestiegen, von 161,00 € im Juli 2026 auf 225,00 € im Oktober 2026."
+          }
+        ],
+        "zusammen": [
+          {
+            "funde": [
+              "f3",
+              "f4"
+            ],
+            "titel": "Haushalt: zwei größere Anschaffungen",
+            "text": "Im Oktober 2026 lag der Bereich Haushalt mit 700,00 € deutlich über den üblichen 290,00 €, und am 14.11.2026 kam eine Buchung über 399,00 € dazu."
+          }
+        ],
+        "themen": [
+          {
+            "frage": "Wie haben sich die Ausgaben für Haushalt entwickelt?",
+            "kennzahl": "ausgaben",
+            "gruppe": "monat",
+            "zeitraum": "letzte_12_monate",
+            "kategorien": [
+              "haushalt"
+            ]
+          },
+          {
+            "frage": "Was kostet uns die Mobilität je Monat?",
+            "kennzahl": "ausgaben",
+            "gruppe": "monat",
+            "zeitraum": "letzte_6_monate",
+            "kategorien": [
+              "mobilitaet"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Ein einzelner Fund",
+      "eingabe": "HEUTE: 30.11.2026\nFUNDE:\nf1 | Frist | Rückgabe möglich bis 08.12.2026: Kopfhörer Funk | Frist: 08.12.2026; Tage bis dahin: 8\n\nVORRAT:\nKENNZAHLEN: ausgaben (Ausgaben), einnahmen (Einnahmen), einnahmen_ausgaben (Einnahmen und Ausgaben), ueberschuss (Überschuss), kontostand (Kontostand), barabhebungen (Barabhebungen)\nGRUPPEN: monat (je Monat), kategorie (nach Kategorie), unterkategorie (nach Unterkategorie), gegenpartei (nach Gegenpartei), woche (je Woche)\nZEITRAEUME: dieser_monat, letzter_monat, letzte_3_monate, letzte_6_monate, letzte_12_monate, dieses_jahr, letztes_jahr\nKATEGORIEN:\nhaushalt = Haushalt\nmobilitaet = Mobilität\nenergie = Energie\nfreizeit = Freizeit",
+      "erwartet": {
+        "reihenfolge": [
+          "f1"
+        ],
+        "zusammen": []
+      },
+      "beispielantwort": {
+        "reihenfolge": [
+          "f1"
+        ],
+        "texte": [
+          {
+            "fund": "f1",
+            "titel": "Kopfhörer: Rückgabe endet bald",
+            "text": "Die Rückgabe ist noch bis zum 08.12.2026 möglich."
+          }
+        ],
+        "zusammen": [],
+        "themen": [
+          {
+            "frage": "Wofür geben wir am meisten aus?",
+            "kennzahl": "ausgaben",
+            "gruppe": "kategorie",
+            "zeitraum": "dieses_jahr",
+            "kategorien": []
+          },
+          {
+            "frage": "Wie haben sich Einnahmen und Ausgaben entwickelt?",
+            "kennzahl": "einnahmen_ausgaben",
+            "gruppe": "monat",
+            "zeitraum": "letzte_12_monate",
+            "kategorien": []
+          }
+        ]
+      }
+    }
+  ]
+}

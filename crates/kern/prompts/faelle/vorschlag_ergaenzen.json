@@ -1,0 +1,41 @@
+{
+  "prompt": "vorschlag_ergaenzen",
+  "pflicht": [
+    "art"
+  ],
+  "faelle": [
+    {
+      "name": "Versicherung",
+      "eingabe": "Gegenseite: Versicherung Beispiel AG\nVerwendungszweck: Hausrat Beitrag\nKategorie: Versicherungen\nRichtung: Ausgabe\nWiederkehr: monatlich\nGefragt: Steckt ein Vertrag dahinter?",
+      "erwartet": {
+        "art": "vertrag",
+        "vertragsart": "versicherung",
+        "name": "~Hausrat"
+      },
+      "beispielantwort": {
+        "art": "vertrag",
+        "vertragsart": "versicherung",
+        "anbieter": "Versicherung Beispiel AG",
+        "name": "Hausratversicherung",
+        "gegenstand": null,
+        "sicherheit": 90
+      }
+    },
+    {
+      "name": "Taschengeld ist ein Planposten",
+      "eingabe": "Gegenseite: [Person 2]\nVerwendungszweck: Taschengeld\nKategorie: Kinder\nRichtung: Ausgabe\nWiederkehr: monatlich\nGefragt: Steckt ein Vertrag dahinter?",
+      "erwartet": {
+        "art": "planposten",
+        "vertragsart": null
+      },
+      "beispielantwort": {
+        "art": "planposten",
+        "vertragsart": null,
+        "anbieter": null,
+        "name": "Taschengeld",
+        "gegenstand": null,
+        "sicherheit": 75
+      }
+    }
+  ]
+}

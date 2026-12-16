@@ -1,0 +1,47 @@
+{
+  "prompt": "beleg_bargeld",
+  "pflicht": [
+    "bar"
+  ],
+  "faelle": [
+    {
+      "name": "Bar bezahlt beim Bäcker",
+      "werte": {
+        "kategorien": "k7 = Lebensmittel\nk12 = Lebensmittel › Bäckerei\nk33 = Haushalt › Drogerie"
+      },
+      "eingabe": "KASSENBON:\nBäckerei Beispiel\nBrot 3,40\nKuchen 4,40\nSumme 7,80\nBAR 10,00\nRückgeld 2,20\n03.11.2026 08:12",
+      "erwartet": {
+        "bar": true,
+        "betrag": "7,80",
+        "datum": "2026-11-03",
+        "kategorie": "k12"
+      },
+      "beispielantwort": {
+        "bar": true,
+        "betrag": "7,80",
+        "datum": "2026-11-03",
+        "haendler": "Bäckerei Beispiel",
+        "kategorie": "k12",
+        "sicherheit": 90
+      }
+    },
+    {
+      "name": "Mit Karte bezahlt",
+      "werte": {
+        "kategorien": "k7 = Lebensmittel\nk12 = Lebensmittel › Bäckerei\nk33 = Haushalt › Drogerie"
+      },
+      "eingabe": "KASSENBON:\nDrogerie Beispiel\nSumme 54,10\ngirocard\n05.11.2026",
+      "erwartet": {
+        "bar": false
+      },
+      "beispielantwort": {
+        "bar": false,
+        "betrag": "54,10",
+        "datum": "2026-11-05",
+        "haendler": "Drogerie Beispiel",
+        "kategorie": "k33",
+        "sicherheit": 90
+      }
+    }
+  ]
+}

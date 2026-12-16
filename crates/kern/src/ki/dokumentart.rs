@@ -23,7 +23,7 @@ const ABZUG_BETRAG: u8 = 30;
 /// Abzug, wenn das genannte Datum nicht im Text steht oder unglaubwürdig ist.
 const ABZUG_DATUM: u8 = 20;
 
-fn anweisung() -> Fertig {
+pub(crate) fn anweisung() -> Fertig {
     let arten = DOKUMENTARTEN
         .iter()
         .map(|(kennung, text)| format!("\"{kennung}\" ({text})"))

@@ -18,7 +18,7 @@ use std::collections::HashSet;
 /// Abzug, wenn der Anteil eines Postens nicht im Dokument steht (von Hand geändert?).
 const ABZUG_TEXT: u8 = 30;
 
-fn anweisung() -> Fertig {
+pub(crate) fn anweisung() -> Fertig {
     let liste = arten::ARTEN
         .iter()
         .map(|a| format!("{} = {}", a.kennung, a.titel))

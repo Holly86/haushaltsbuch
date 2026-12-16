@@ -1,0 +1,33 @@
+{
+  "prompt": "schlagwoerter",
+  "pflicht": [
+    "schlagwoerter"
+  ],
+  "faelle": [
+    {
+      "name": "Vorhandenes Schlagwort passt",
+      "eingabe": "BUCHUNG\nDatum: 15.08.2026\nGegenpartei: Hotel Strandblick Beispiel\nVerwendungszweck: Übernachtung\nKategorie: Freizeit › Urlaub\nRichtung: Ausgabe\n\nVORHANDENE SCHLAGWÖRTER\nUrlaub Ostsee 2026\nUmbau Bad",
+      "erwartet": {
+        "schlagwoerter": [
+          "Urlaub Ostsee 2026"
+        ]
+      },
+      "beispielantwort": {
+        "schlagwoerter": [
+          "Urlaub Ostsee 2026"
+        ]
+      }
+    },
+    {
+      "name": "Alltag: nichts vorschlagen",
+      "eingabe": "BUCHUNG\nDatum: 03.11.2026\nGegenpartei: Supermarkt Beispiel\nVerwendungszweck: Kartenzahlung\nKategorie: Lebensmittel\nRichtung: Ausgabe\n\nVORHANDENE SCHLAGWÖRTER\nUrlaub Ostsee 2026",
+      "erwartet": {
+        "schlagwoerter": []
+      },
+      "beispielantwort": {
+        "schlagwoerter": [],
+        "unsicher": true
+      }
+    }
+  ]
+}

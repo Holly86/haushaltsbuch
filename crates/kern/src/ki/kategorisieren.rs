@@ -83,7 +83,7 @@ pub struct KategorisierErgebnis {
     pub ton: &'static str,
 }
 
-fn anweisung(neue_erlaubt: bool) -> Fertig {
+pub(crate) fn anweisung(neue_erlaubt: bool) -> Fertig {
     prompts::fertig(
         "kategorisieren",
         &[("neue_erlaubt", if neue_erlaubt { "ja" } else { "" })],

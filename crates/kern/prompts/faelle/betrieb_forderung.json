@@ -1,0 +1,57 @@
+{
+  "prompt": "betrieb_forderung",
+  "pflicht": [
+    "ausgangsrechnung"
+  ],
+  "faelle": [
+    {
+      "name": "Eigene Rechnung an eine Kundin",
+      "werte": {
+        "betriebe": "b1 = Fotostudio Beispiel (Fotografie)"
+      },
+      "eingabe": "Fotostudio Beispiel\nRechnung 2026-014\nan Kundin Beispiel\nRechnungsdatum 10.11.2026\nFamilienfotos\nNetto 500,00\nUSt 19 % 95,00\nGesamt 595,00\nZahlbar bis 24.11.2026",
+      "erwartet": {
+        "ausgangsrechnung": true,
+        "betrieb": "b1",
+        "rechnungsnummer": "2026-014",
+        "rechnungsdatum": "2026-11-10",
+        "faellig": "2026-11-24",
+        "brutto": "595,00"
+      },
+      "beispielantwort": {
+        "ausgangsrechnung": true,
+        "betrieb": "b1",
+        "kunde": "Kundin Beispiel",
+        "rechnungsnummer": "2026-014",
+        "rechnungsdatum": "2026-11-10",
+        "faellig": "2026-11-24",
+        "brutto": "595,00",
+        "netto": "500,00",
+        "umsatzsteuer": "95,00",
+        "sicherheit": 90
+      }
+    },
+    {
+      "name": "Rechnung an den Betrieb (kein Ausgang)",
+      "werte": {
+        "betriebe": "b1 = Fotostudio Beispiel (Fotografie)"
+      },
+      "eingabe": "Druckerei Beispiel\nRechnung 7781\nan Fotostudio Beispiel\nFlyer\nGesamt 83,30\nRechnungsdatum 05.11.2026",
+      "erwartet": {
+        "ausgangsrechnung": false
+      },
+      "beispielantwort": {
+        "ausgangsrechnung": false,
+        "betrieb": null,
+        "kunde": null,
+        "rechnungsnummer": null,
+        "rechnungsdatum": null,
+        "faellig": null,
+        "brutto": null,
+        "netto": null,
+        "umsatzsteuer": null,
+        "sicherheit": 85
+      }
+    }
+  ]
+}

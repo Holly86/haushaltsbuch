@@ -1,0 +1,18 @@
+{
+  "prompt": "verbindungstest",
+  "pflicht": [
+    "bereit"
+  ],
+  "faelle": [
+    {
+      "name": "Verbindung steht",
+      "eingabe": "Verbindungstest des Haushaltsbuchs.",
+      "erwartet": {
+        "bereit": true
+      },
+      "beispielantwort": {
+        "bereit": true
+      }
+    }
+  ]
+}

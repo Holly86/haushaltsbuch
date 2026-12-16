@@ -1,0 +1,30 @@
+{
+  "prompt": "beleg_zahlung",
+  "pflicht": [
+    "umsatz"
+  ],
+  "faelle": [
+    {
+      "name": "Zahlungsdienst mit Händler im Zweck",
+      "eingabe": "KAUF: Kopfhörer Funk | Technikversand Beispiel | 08.11.2026 | 89,00 €\n\nBUCHUNGEN:\nu5 | 09.11.2026 | −89,00 € | PayPal | Technikversand Beispiel Bestellung 4711\nu8 | 10.11.2026 | −89,00 € | Zahnarztpraxis Beispiel | Rechnung",
+      "erwartet": {
+        "umsatz": "u5"
+      },
+      "beispielantwort": {
+        "umsatz": "u5",
+        "sicherheit": 90
+      }
+    },
+    {
+      "name": "Keine Buchung passt",
+      "eingabe": "KAUF: Kopfhörer Funk | Technikversand Beispiel | 08.11.2026 | 89,00 €\n\nBUCHUNGEN:\nu8 | 10.11.2026 | −89,00 € | Zahnarztpraxis Beispiel | Rechnung",
+      "erwartet": {
+        "umsatz": null
+      },
+      "beispielantwort": {
+        "umsatz": null,
+        "sicherheit": 85
+      }
+    }
+  ]
+}

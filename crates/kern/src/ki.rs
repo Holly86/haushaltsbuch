@@ -23,6 +23,7 @@ pub mod nach_einlesen; // Schritt 8 · E: die KI arbeitet nach dem Einlesen selb
 pub mod nebenkosten;
 pub mod prompts; // Schritt 10 · I: alle Anweisungen an die KI als versionierte Dateien
 pub mod protokoll;
+pub mod pruefstand; // Schritt 10 · I: Prompts mit erfundenen Fällen prüfen (hhb ki-pruefen)
 pub mod rueckfragen; // Schritt 7 · K: Rückfragen der KI zu Gegenparteien
 pub mod rueckgaengig;
 pub mod schwaerzen;
