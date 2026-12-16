@@ -112,6 +112,7 @@ pub const ORTE: &[(&str, Ort)] = &[
     // Einstellungen › Berechnung
     ("rechnen.", Ort::Berechnung(Gruppe::PlanUndVorschau)),
     ("plan.", Ort::Berechnung(Gruppe::PlanUndVorschau)),
+    ("budgets.", Ort::Berechnung(Gruppe::PlanUndVorschau)), // Schritt 10 · R
     ("kurse.", Ort::Berechnung(Gruppe::PlanUndVorschau)),
     ("abschluss.", Ort::Berechnung(Gruppe::Monatsabschluss)),
     ("vertraege.", Ort::Berechnung(Gruppe::VertraegeUndWaechter)),

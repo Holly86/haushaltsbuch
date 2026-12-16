@@ -842,6 +842,23 @@ pub const DEFINITIONEN: &[Definition] = &[
         geheim: false,
         art: Art::Zahl("Tage"),
     },
+    // ── Schritt 10 · R: Budget-Hochrechnung und Berichte ──
+    Definition {
+        schluessel: "budgets.hochrechnung_schwelle_prozent",
+        titel: "Budget-Hochrechnung: Hinweis ab",
+        hinweis: "Im laufenden Monat rechnet das Programm je Budget hoch, wo die Ausgaben am Monatsende stehen („Bei diesem Tempo …“). Ein Hinweis erscheint erst, wenn die Hochrechnung das Budget um mehr als so viel Prozent überschreitet. 0 heißt: bei jeder Überschreitung.",
+        standard: "10",
+        geheim: false,
+        art: Art::Prozent,
+    },
+    Definition {
+        schluessel: "budgets.hochrechnung_ab_tag",
+        titel: "Budget-Hochrechnung: frühestens ab dem",
+        hinweis: "Tag des Monats, ab dem hochgerechnet wird (1 bis 28). In den ersten Tagen sagt ein einzelner Einkauf noch nichts über den ganzen Monat.",
+        standard: "5",
+        geheim: false,
+        art: Art::Zahl("Tag des Monats"),
+    },
 ];
 
 pub fn definition(schluessel: &str) -> Ergebnis<&'static Definition> {
