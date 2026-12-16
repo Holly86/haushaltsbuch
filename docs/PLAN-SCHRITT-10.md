@@ -24,3 +24,13 @@ Stand 16.12.2026. Grundlage: Rückmeldung aus dem Alltag mit Version 0.9.0 (Impo
 | R | neu `crates/kern/src/berichte.rs` bzw. `berichte/*`, `plan/hochrechnung.rs`, `plan/abgleich.rs` (nur Hochrechnung anhängen), `auswertung/*` (nur neue Ansicht anhängen), `app/src/auswertung/*` (eigene neue Dateien, Liste der fertigen Ansichten nur anhängen), `app/src/plan/*` (Monatsblatt: Hochrechnung), Start-Kacheln (nur anhängen), Befehle `befehle/berichte.rs` |
 | V | neu `crates/kern/src/vergleich.rs` + Daten `crates/kern/daten/destatis-lwr-2025.csv`, neu `crates/kern/src/kalender_export.rs`, `ordner.rs` (nur Cloud-Erkennung), `kategorien/*` (nur Feld „Bereich für den Vergleich“), `app/src/auswertung/` (eigene neue Dateien), `app/src/eingang/*` (Einrichtungshilfe), Befehle `befehle/vergleich.rs`, `befehle/kalender.rs` |
 | alle | `einstellungen.rs` (nur anhängen), `datei.rs` + eigene `schema/v40.sql` mit `SCHEMA_STAND = 40` (beim Zusammenführen wird umnummeriert), `lib.rs`/Tauri-`lib.rs`/`App.tsx` nur einhängen, `beispiel/*` nur ergänzen, `docs/ENTSCHEIDUNGEN.md` eigener Abschnitt „## Schritt 10 · <Paket> …“ |
+
+## Entscheidungen zum Neuentwurf (16.12.2026)
+
+Grundlage für Welle 3 ist **Entwurf 2** auf der Design-Fläche (Rot als Marke, warme Tinte und Off-White, Bernstein nur für Achtung, Bricolage Grotesque / Instrument Sans / JetBrains Mono, kantige Knöpfe mit hartem Schatten nur bei Knöpfen, Gliederung über Typografie und Raster, Drill-downs, Befehlsleiste mit Vorschau, „Aufgefallen“ auf dem Start). Abweichend davon und ergänzend:
+
+- **Navigation:** Die **Seitenleiste bleibt** (in der neuen Formensprache, nicht dunkel-klassisch); Befehlsleiste (Strg K, „/“) zusätzlich.
+- **Rot:** Marke, Hauptknopf und „hier geht es weiter“. In Diagrammen kein Rot für „teurer“; Bernstein ist die einzige Warnfarbe.
+- **Budget im Diagramm ziehen:** zeigt nur die Wirkung; gespeichert wird mit „Übernehmen“, dazu „Zurücksetzen“.
+- **Große Zahlen:** kein Hochzählen; die fertige Zahl aus dem Kern blendet sanft ein.
+- Übernommen ohne Gegenrede: schwarz gefüllte Knöpfe als zweite Stufe; Buchungen und Stände mit Cent, Budgets und Schätzungen in ganzen Euro, Schätzungen mit „etwa“; Kleinschrift mindestens 12 px; Schriften werden mitgeliefert (OFL).
