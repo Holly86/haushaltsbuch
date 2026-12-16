@@ -353,6 +353,10 @@ pub fn starten() {
             befehle::berichte::bericht_monat_gelesen,
             befehle::berichte::bericht_text_schreiben,
             befehle::berichte::bericht_csv_speichern,
+            // Schritt 10 · I: Analyse im Hintergrund
+            befehle::analyse::analyse_ansicht,
+            befehle::analyse::analyse_laufen,
+            befehle::analyse::analyse_rueckmelden,
             // Schritt 8 · A
             befehle::assistent::assistent_stand,
             befehle::assistent::assistent_fragen,

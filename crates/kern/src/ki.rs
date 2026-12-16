@@ -437,6 +437,11 @@ fn einstellung_schreiben(h: &Haushalt, schluessel: &str, wert: &str) -> Ergebnis
             ganze_zahl(wert, 1, 200, "Gegenparteien je Auftrag")?
         }
         "ki.neue_kategorien" if wert == "ja" || wert == "nein" => wert.to_string(),
+        // Schritt 10 · I: Analyse im Hintergrund
+        crate::analyse::EINSTELLUNG_AKTIV if wert == "an" || wert == "aus" => wert.to_string(),
+        crate::analyse::EINSTELLUNG_BEI_KOSTEN if wert == "ja" || wert == "nein" => {
+            wert.to_string()
+        }
         // Schritt 8 · E
         nach_einlesen::EINSTELLUNG => nach_einlesen::wert_pruefen(wert)?,
         // Voreinstellung für den Anbieter: setzt mehrere Einstellungen auf einmal.

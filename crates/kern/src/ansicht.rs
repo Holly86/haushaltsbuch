@@ -252,6 +252,8 @@ pub fn start(h: &Haushalt, heute: Tag) -> Ergebnis<StartAnsicht> {
     if berichte.budgets.is_some() {
         weitere.push((crate::berichte::KACHEL_BUDGETS, "Budgets im Blick", "seite"));
     }
+    // Schritt 10 · I: „Aufgefallen“ (die Kachel lädt ihre Funde selbst: `analyse_ansicht`).
+    weitere.push((crate::analyse::KACHEL, "Aufgefallen", "haupt"));
     let mut kacheln = crate::auswertung::start::anordnung_mit(h, &oben, &weitere)?;
     if let Some((schluessel, titel)) = zweit
         && let Some(k) = kacheln.iter_mut().find(|k| k.kennung == "monat_uebrig")

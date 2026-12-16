@@ -1,0 +1,186 @@
+/* Schritt 10 · I: Start-Kachel „Aufgefallen“ (Karte und Kopf: `.karte`, `.bk`, `.bk__kopf`). */
+
+.af__laeuft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--text-leise);
+}
+
+.af__leer,
+.af__fehler {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--text-leise);
+}
+
+.af__fehler {
+  color: var(--fehler);
+}
+
+.af__liste {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.af__fund {
+  padding: 10px 0 10px 12px;
+  border-left: 3px solid var(--rand);
+  border-bottom: 1px solid var(--rand);
+  min-width: 0;
+}
+
+.af__fund:last-child {
+  border-bottom: 0;
+}
+
+.af__fund--achtung {
+  border-left-color: var(--fehler);
+}
+
+.af__fund-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.af__titel {
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.af__text {
+  margin: 4px 0 6px;
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.af__fuss {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.af__wert {
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.af__wert .zahl {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.af__wert:hover .zahl,
+.af__wert:focus-visible .zahl {
+  text-decoration: underline;
+}
+
+.af__wert-titel {
+  color: var(--text-leise);
+}
+
+.af__aktionen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+
+/* Zweite Reihe der Aktionen: unauffällig, aber als Knopf erkennbar (kein Textlink). */
+.af__leise {
+  min-height: 28px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-knopf);
+  background: none;
+  color: var(--text-leise);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.af__leise:hover,
+.af__leise:focus-visible {
+  border-color: var(--rand-feld);
+  color: var(--text);
+}
+
+.af__neben {
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.af__neben li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 4px 0;
+  border-top: 1px dashed var(--rand);
+  font-size: 13px;
+}
+
+.af__neben-titel {
+  flex: 1 1 180px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.af__mehr {
+  margin-top: 8px;
+}
+
+.af__themen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.af__themen-titel {
+  font-size: 12px;
+  color: var(--text-leise);
+}
+
+.af__chip {
+  min-height: 30px;
+  max-width: 100%;
+  padding: 4px 12px;
+  border: 1px solid var(--rand-feld);
+  border-radius: 999px;
+  background: var(--flaeche-feld);
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.af__chip:hover,
+.af__chip:focus-visible {
+  border-color: var(--text-leise);
+}
+
+.af__zeile {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--text-leise);
+}

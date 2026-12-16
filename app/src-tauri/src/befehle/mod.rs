@@ -62,6 +62,7 @@ pub mod vergleich; // Vergleich mit Durchschnittshaushalten
 pub mod konten; // C
 
 // Schritt 10 (docs/PLAN-SCHRITT-10.md)
+pub mod analyse; // I
 pub mod berichte; // R
 
 /// So sieht ein Fehler für die Oberfläche aus. `text` ist immer verständlich formuliert.

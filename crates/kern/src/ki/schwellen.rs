@@ -134,6 +134,7 @@ pub fn titel(kennung: &str) -> String {
         ERKLAEREN => "Rechenweg erklären".into(),
         SZENARIO => "Szenario vorschlagen".into(),
         crate::berichte::text::KI_AKTION => "Begleittext eines Berichts schreiben".into(), // Schritt 10 · R
+        crate::analyse::KI_AKTION => "Aufgefallenes ordnen und formulieren".into(), // Schritt 10 · I
         crate::jahresabschluss::ki::KI_AKTION => "Fehlende Bescheinigungen vorschlagen".into(), // Schritt 8 · J
         super::vorschlag::KI_AKTION => "Vorschlag aus Buchungen ergänzen".into(),
         super::vorschlag::EINORDNEN_AKTION => "Vorschläge aus Buchungen einordnen".into(),

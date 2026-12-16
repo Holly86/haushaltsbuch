@@ -246,6 +246,9 @@ import type { KontenBefehle } from './vertrag/konten';
 // Schritt 10 · R
 import type { BerichteBefehle, StartBerichte } from './vertrag/berichte';
 
+// Schritt 10 · I
+import type { AnalyseBefehle } from './vertrag/analyse';
+
 /** Alle Befehle mit Argumenten und Rückgabe. */
 export interface Befehle
   extends
@@ -278,4 +281,5 @@ export interface Befehle
     KalenderBefehle,
     HandyBonsBefehle,
     KontenBefehle,
-    BerichteBefehle {}
+    BerichteBefehle,
+    AnalyseBefehle {}

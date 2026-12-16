@@ -57,6 +57,7 @@ pub mod ordner; // U3
 // Schritt 6 (docs/PLAN-SCHRITT-6.md)
 pub mod speicherort; // R2
 
+pub mod analyse; // Schritt 10 · I: Analyse im Hintergrund („Aufgefallen“)
 pub mod auswertung; // Schritt 7 · A: Auswertungen und Dashboard
 pub mod berichte; // Schritt 10 · R: Jahresrückblick, Monatsbericht
 pub mod hintergrund;

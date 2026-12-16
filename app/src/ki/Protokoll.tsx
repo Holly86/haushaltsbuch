@@ -34,7 +34,14 @@ export function Protokoll({ ansicht, offen = false }: { ansicht: KiAnsicht; offe
               {ansicht.protokoll.map((z) => (
                 <tr key={z.id}>
                   <td className="zahl">{z.tag}</td>
-                  <td className="ki-tabelle__name">{z.aktion}</td>
+                  <td className="ki-tabelle__name">
+                    {z.aktion}
+                    {z.prompt && (
+                      <span className="ki-protokoll__prompt" title="Name und Version der Anweisung an die KI" data-prompt>
+                        {z.prompt}
+                      </span>
+                    )}
+                  </td>
                   <td className="rechts zahl">{z.groesse}</td>
                   <td className="rechts zahl">{z.kosten}</td>
                   <td>{z.ergebnis}</td>

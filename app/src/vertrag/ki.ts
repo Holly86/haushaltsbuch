@@ -87,6 +87,8 @@ export interface KiProtokollZeile {
   ergebnis: string;
   ton: 'gut' | 'achtung' | 'info' | 'neutral';
   status: string;
+  /** Schritt 10 · I: Name und Version des Prompts („erklaeren v2“); leer bei älteren Zeilen. */
+  prompt: string;
 }
 
 export interface KiAnsicht {
