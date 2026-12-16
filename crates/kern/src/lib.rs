@@ -58,6 +58,7 @@ pub mod ordner; // U3
 pub mod speicherort; // R2
 
 pub mod auswertung; // Schritt 7 · A: Auswertungen und Dashboard
+pub mod berichte; // Schritt 10 · R: Jahresrückblick, Monatsbericht
 pub mod hintergrund;
 pub mod jahresabschluss; // Schritt 8 · J: Steuer-Jahresabschluss
 pub mod konten; // Schritt 10 · C: Stand mit der Banking-App abgleichen

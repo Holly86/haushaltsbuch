@@ -42,6 +42,8 @@ mod vergleich; // V: Vergleich, Kalender-Datei, Bons vom Handy
 
 mod konten; // C: Stand abgleichen, lokale KI
 
+mod berichte; // R
+
 /// Alle Einträge zusammen. Ein Schlüssel darf nur einmal vorkommen.
 pub fn alle(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>> {
     let mut alle = Map::new();
@@ -72,6 +74,8 @@ pub fn alle(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>> {
         vergleich::eintraege(h, heute)?,       // Schritt 10 · V
 
         konten::eintraege(h, heute)?,          // Schritt 10 · C
+
+        berichte::eintraege(h, heute)?,        // Schritt 10 · R
     ] {
         for (schluessel, wert) in teil {
             assert!(

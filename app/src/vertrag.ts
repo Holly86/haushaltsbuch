@@ -71,6 +71,8 @@ export interface StartAnsicht {
   vorlaeufig: VorlaeufigZeile[];
   /** Schritt 7 · A: Anordnung der Startseite (auch ausgeblendete Kacheln), mit gespeicherten Auswertungen. */
   kacheln: StartKachel[];
+  /** Schritt 10 · R: Daten der Kacheln „Monatsbericht“ und „Budgets im Blick“. */
+  berichte: StartBerichte;
 }
 
 /** Offener Punkt aus „Zu erledigen“ mit Frist (Liste hinter der Kachel). */
@@ -241,6 +243,9 @@ import type { HandyBonsBefehle } from './vertrag/handy_bons';
 // Schritt 10 · C
 import type { KontenBefehle } from './vertrag/konten';
 
+// Schritt 10 · R
+import type { BerichteBefehle, StartBerichte } from './vertrag/berichte';
+
 /** Alle Befehle mit Argumenten und Rückgabe. */
 export interface Befehle
   extends
@@ -272,4 +277,5 @@ export interface Befehle
     VergleichBefehle,
     KalenderBefehle,
     HandyBonsBefehle,
-    KontenBefehle {}
+    KontenBefehle,
+    BerichteBefehle {}

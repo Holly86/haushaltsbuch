@@ -16,6 +16,10 @@ pub struct FertigeAnsicht {
     pub beschreibung: String,
     /// Ohne Zeitraum, Konto und Person – die kommen aus der Kopfleiste.
     pub abfrage: Abfrage,
+    /// Schritt 10 · R: Der Eintrag ist ein Bericht („jahr“ oder „monat“, `crate::berichte`) –
+    /// die Oberfläche zeigt dann den Bericht statt eines Diagramms; `abfrage` zählt nicht.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bericht: Option<String>,
 }
 
 #[derive(Clone, Debug, Serialize, PartialEq)]
@@ -81,6 +85,7 @@ fn ansicht(
         titel: titel.into(),
         beschreibung: beschreibung.into(),
         abfrage,
+        bericht: None,
     }
 }
 
@@ -236,8 +241,19 @@ pub fn seite(h: &Haushalt, heute: Tag) -> Ergebnis<AuswertungSeite> {
     }
     let kategorien = kategorie_auswahl(&kategorien::alle(h)?, None);
     let ki_bereit = crate::ki::erklaeren::bereit(h)?;
+    // Schritt 10 · R: Berichte stehen am Ende der fertigen Ansichten.
+    let mut ansichten = fertige(h)?;
+    for (kennung, titel, beschreibung, art) in crate::berichte::ansichten(h, heute)? {
+        ansichten.push(FertigeAnsicht {
+            kennung,
+            titel,
+            beschreibung,
+            abfrage: Abfrage::neu(Kennzahl::Ueberschuss, Gruppe::Monat),
+            bericht: Some(art),
+        });
+    }
     Ok(AuswertungSeite {
-        ansichten: fertige(h)?,
+        ansichten,
         gespeichert: start::gespeicherte(h)?,
         zeitraeume: zeitraeume(h, heute)?,
         standard_zeitraum: abfrage::STANDARD_ZEITRAUM.into(),

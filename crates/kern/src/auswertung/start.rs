@@ -113,6 +113,22 @@ pub fn gespeicherte(h: &Haushalt) -> Ergebnis<Vec<Gespeichert>> {
 /// Anordnung der Startseite: feste Kacheln oben (`oben`, nur die der Kern gerade liefert), dazu
 /// „Zu erledigen“, „Konten“ und die gespeicherten Auswertungen – sichtbare wie ausgeblendete.
 pub fn anordnung(h: &Haushalt, oben: &[Oben]) -> Ergebnis<Vec<StartKachel>> {
+    anordnung_mit(h, oben, &[])
+}
+
+/// Schritt 10 · R: weitere feste Kacheln der Spalten, die es nur gibt, wenn der Kern sie gerade
+/// liefert (Kennung, Titel, Bereich) – in dieser Reihenfolge hinter „Konten“.
+pub const WEITERE_KACHELN: [&str; 2] = [
+    crate::berichte::KACHEL_MONATSBERICHT,
+    crate::berichte::KACHEL_BUDGETS,
+];
+
+/// Wie [`anordnung`], dazu die Kacheln aus `weitere` (Kennung, Titel, Bereich).
+pub fn anordnung_mit(
+    h: &Haushalt,
+    oben: &[Oben],
+    weitere: &[(&str, &str, &str)],
+) -> Ergebnis<Vec<StartKachel>> {
     let g = gemerkt(h)?;
     let mut alle: Vec<(i64, StartKachel)> = Vec::new();
     let mut nr = 0i64;
@@ -169,6 +185,16 @@ pub fn anordnung(h: &Haushalt, oben: &[Oben]) -> Ergebnis<Vec<StartKachel>> {
         None,
         &mut alle,
     );
+    for (kennung, titel, bereich) in weitere {
+        dazu(
+            kennung.to_string(),
+            titel.to_string(),
+            bereich,
+            None,
+            None,
+            &mut alle,
+        );
+    }
     for (id, titel, abfrage) in lesen(h)? {
         let kennung = format!("auswertung:{id}");
         // Neue Auswertungen stehen hinten (ihre Reihenfolge kommt beim Speichern dazu).
@@ -192,6 +218,7 @@ pub fn anordnung_speichern(h: &Haushalt, kacheln: &[KachelEingabe]) -> Ergebnis<
         let bekannt = fest_oben.contains(&k.kennung.as_str())
             || k.kennung == "zu_erledigen"
             || k.kennung == "konten"
+            || WEITERE_KACHELN.contains(&k.kennung.as_str())
             || k.kennung
                 .strip_prefix("auswertung:")
                 .and_then(|i| i.parse::<i64>().ok())

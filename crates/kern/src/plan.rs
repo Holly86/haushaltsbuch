@@ -6,6 +6,7 @@
 
 pub mod abgleich;
 pub mod blatt;
+pub mod hochrechnung; // Schritt 10 · R
 pub mod kalender;
 pub mod leisten;
 pub mod ruecklagen;

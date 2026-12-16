@@ -6,6 +6,7 @@ import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import '../auswertung/auswertung.css';
 import { aufrufen, fehlertext } from '../api';
 import { datenGeaendert, useAnsicht } from '../ansicht';
+import { JahresrueckblickAnsicht, MonatsberichtAnsicht } from '../auswertung/Bericht';
 import { alsPng, alsSvg } from '../auswertung/Bild';
 import { Diagramm } from '../auswertung/Diagramm';
 import { Filter } from '../auswertung/Filter';
@@ -66,6 +67,9 @@ function anfang(seite: AuswertungSeite): { auswahl: string; abfrage: Abfrage } {
     kopfAus(gespeichert.abfrage);
     return { auswahl: `gespeichert:${gespeichert.id}`, abfrage: gespeichert.abfrage };
   }
+  // Schritt 10 · R: Sprung zu einem Bericht (`?reiter=monatsbericht&id=202611`, `?reiter=jahresrueckblick`).
+  const bericht = seite.ansichten.find((x) => x.bericht && x.kennung === new URLSearchParams(window.location.search).get('reiter'));
+  if (bericht) return { auswahl: bericht.kennung, abfrage: gemerkt?.abfrage ?? mitKopf({ ...bericht.abfrage, zeitraum: seite.standard_zeitraum }) };
   if (gemerkt) return gemerkt;
   const erste = seite.ansichten[0];
   if (!erste) throw new Error('keine Ansichten');
@@ -156,6 +160,11 @@ function Inhalt({ seite }: { seite: AuswertungSeite }) {
     const a = seite.ansichten.find((x) => x.kennung === kennung);
     if (!a) return;
     setAntwort(null);
+    // Schritt 10 · R: Ein Bericht hat keine Abfrage – nur die Auswahl wechselt.
+    if (a.bericht) {
+      setStand((s) => ({ ...s, auswahl: kennung }));
+      return;
+    }
     aendern(mitKopf({ ...a.abfrage, zeitraum: kopfZeitraum ?? seite.standard_zeitraum }), kennung);
   };
 
@@ -192,12 +201,15 @@ function Inhalt({ seite }: { seite: AuswertungSeite }) {
     return liste;
   }, [seite.zeitraeume, abfrage.zeitraum, ergebnis]);
 
+  // Schritt 10 · R: Ist ein Bericht gewählt, steht er anstelle von Frage und Diagramm.
+  const bericht = seite.ansichten.find((x) => x.kennung === auswahl)?.bericht ?? null;
+
   const titelVorschlag =
     antwort?.titel || seite.gespeichert.find((g) => `gespeichert:${g.id}` === auswahl)?.titel || ergebnis?.titel || '';
 
   return (
     <div className="aw">
-      <KopfKontext>
+      {!bericht && <KopfKontext>
         <label htmlFor={`${ids}-z`}>
           <span className="aw-kopftext">Zeitraum</span>
           <select
@@ -258,7 +270,7 @@ function Inhalt({ seite }: { seite: AuswertungSeite }) {
             </select>
           </label>
         )}
-      </KopfKontext>
+      </KopfKontext>}
 
       <nav className="aw-nav" aria-label="Auswertungen">
         <h2 className="aw-nav__titel">Fertige Ansichten</h2>
@@ -317,7 +329,9 @@ function Inhalt({ seite }: { seite: AuswertungSeite }) {
         )}
       </nav>
 
-      <div className="aw-haupt">
+      {bericht === 'jahr' && <JahresrueckblickAnsicht />}
+      {bericht === 'monat' && <MonatsberichtAnsicht sprungId={new URLSearchParams(window.location.search).get('reiter') === 'monatsbericht' ? idAusAdresse() : null} />}
+      {!bericht && <div className="aw-haupt">
         <section className="karte aw-fragekarte" aria-label="Frage">
           <Frage seite={seite} onAntwort={beantwortet} />
           {antwort && (
@@ -496,7 +510,7 @@ function Inhalt({ seite }: { seite: AuswertungSeite }) {
             </>
           )}
         </section>
-      </div>
+      </div>}
 
       {wert && ergebnis && (
         <WertDialog abfrage={ergebnis.abfrage} ziel={wert} buchungenMoeglich={ergebnis.buchungen_moeglich} onSchliessen={() => setWert(null)} />

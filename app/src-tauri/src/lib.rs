@@ -348,6 +348,11 @@ pub fn starten() {
             befehle::auswertung::auswertung_loeschen,
             befehle::auswertung::start_anordnung_speichern,
             befehle::auswertung::start_anordnung_zuruecksetzen,
+            befehle::berichte::bericht_jahr,
+            befehle::berichte::bericht_monat,
+            befehle::berichte::bericht_monat_gelesen,
+            befehle::berichte::bericht_text_schreiben,
+            befehle::berichte::bericht_csv_speichern,
             // Schritt 8 · A
             befehle::assistent::assistent_stand,
             befehle::assistent::assistent_fragen,

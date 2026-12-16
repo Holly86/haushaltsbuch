@@ -12,6 +12,7 @@ import { KopfKontext, MonatWahl } from './MonatImKopf';
 import { useGeladen } from './laden';
 import { PostenPanel } from './PostenPanel';
 import { RechenwegPanel } from './RechenwegPanel';
+import { HochrechnungZeile } from '../auswertung/BerichtKacheln';
 import { Rechenweg } from '../teile/Rechenweg';
 import { springen, springenMitFilter } from '../springen';
 
@@ -173,6 +174,10 @@ export function Monatsblatt() {
             <span className="blatt__hinweis" data-tageswechsel>
               {zeile.hinweis}
             </span>
+          )}
+          {/* Schritt 10 · R: Hochrechnung bis Monatsende (nur Budgets im laufenden Monat). */}
+          {zeile.hochrechnung && (
+            <HochrechnungZeile hochrechnung={zeile.hochrechnung} onRechenweg={(kennzahl) => setPanel({ art: 'rechenweg', id: null, kennzahl })} />
           )}
           {/* Schmal: das Konto unter dem Namen statt in einer eigenen Spalte. */}
           <span className="blatt__konto-schmal">{zeile.konto}</span>

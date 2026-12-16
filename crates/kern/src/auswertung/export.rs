@@ -41,7 +41,7 @@ pub fn dateiname(titel: &str, endung: &str) -> String {
 
 /// CSV-Text mit BOM. Eine leere Zeile bleibt wirklich leer: Der CSV-Schreiber machte daraus `""`,
 /// das Tabellenprogramme als Zelle mit leerem Text zeigen.
-fn als_text(zeilen: &[Vec<String>]) -> Ergebnis<String> {
+pub(crate) fn als_text(zeilen: &[Vec<String>]) -> Ergebnis<String> {
     let mut aus = String::from('\u{feff}');
     for z in zeilen {
         if z.iter().all(String::is_empty) {

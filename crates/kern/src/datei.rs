@@ -9,7 +9,7 @@ use time::OffsetDateTime;
 pub const MINDESTLAENGE_PASSPHRASE: usize = 8;
 
 /// Aktueller Stand des Datenbankaufbaus. Jede Änderung bekommt eine neue Migration.
-pub const SCHEMA_STAND: i64 = 41;
+pub const SCHEMA_STAND: i64 = 42;
 
 /// Migrationen in Reihenfolge; Eintrag `i` hebt die Datei von Stand `i` auf `i + 1`.
 const MIGRATIONEN: &[&str] = &[
@@ -61,6 +61,7 @@ const MIGRATIONEN: &[&str] = &[
     include_str!("schema/v39.sql"), // Schritt 9 · Review 5: Erstattung aufgeteilter Käufe anteilig
     include_str!("schema/v40.sql"), // Schritt 10 · V: Bereich einer Kategorie für den Vergleich
     include_str!("schema/v41.sql"), // Schritt 10 · C: Kontostand mit der Banking-App abgleichen
+    include_str!("schema/v42.sql"), // Schritt 10 · R: Berichte
 ];
 
 /// Woher eine Änderung kommt. Steht im Protokoll und entscheidet später,

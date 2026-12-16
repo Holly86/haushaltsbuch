@@ -272,3 +272,10 @@ export const antworten: TeilAntworten<AufgabenBefehle> = {
     return reihenfolge(s.konten);
   },
 };
+
+/** Schritt 10 · R: Aufgaben einer Art nachgespielt entfernen (Monatsbericht gelesen). */
+export async function aufgabenEntfernen(art: string): Promise<void> {
+  const s = await holen();
+  s.aufgaben.aufgaben = s.aufgaben.aufgaben.filter((x) => x.art !== art);
+  zaehlen(s.aufgaben);
+}

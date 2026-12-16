@@ -59,6 +59,10 @@ pub struct Blattzeile {
     /// verschieden wirken. Sonst `None`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub hinweis: Option<String>,
+    /// Schritt 10 · R: Hochrechnung bis Monatsende – nur Budgets im laufenden Monat, frühestens
+    /// ab dem eingestellten Tag (`plan::hochrechnung`). Sonst `None`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hochrechnung: Option<super::hochrechnung::Hochrechnung>,
 }
 
 /// Gleiche Zahlung, anderer Posten: gleiche Konten, Richtung und Art (z. B. Haushaltsgeld, das ab
@@ -384,6 +388,11 @@ pub fn monatsblatt(h: &Haushalt, monat: Monat, heute: Tag) -> Ergebnis<Monatsbla
             buchungen: w.ist.anzahl,
             schluessel: zeilen_schluessel(monat, p.id),
             hinweis,
+            hochrechnung: if p.art == Art::Budget && monat == Monat::von(heute) {
+                super::hochrechnung::fuer_posten(h, p, heute)?
+            } else {
+                None
+            },
         };
         inhalt[gruppe].push((t.datum, zeile, t.betrag, w.ist.ist));
     }
