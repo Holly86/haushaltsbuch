@@ -53,6 +53,11 @@ pub mod auswertung; // A
 pub mod assistent;
 pub mod jahresabschluss; // J // A
 
+// Schritt 10 (docs/PLAN-SCHRITT-10.md) · V
+pub mod handy_bons; // Bons vom Handy
+pub mod kalender; // Kalender-Datei (ICS)
+pub mod vergleich; // Vergleich mit Durchschnittshaushalten
+
 /// So sieht ein Fehler für die Oberfläche aus. `text` ist immer verständlich formuliert.
 #[derive(Serialize)]
 pub struct Fehlermeldung {

@@ -12,6 +12,7 @@ import { Filter } from '../auswertung/Filter';
 import { Frage } from '../auswertung/Frage';
 import type { WertZiel } from '../auswertung/gemeinsam';
 import { WertDialog } from '../auswertung/WertDialog';
+import { VergleichDialog } from '../auswertung/Vergleich'; // Schritt 10 · V
 import { idAusAdresse, springen, springenMitFilter } from '../springen';
 import { Dialog } from '../teile/Dialog';
 import { Hilfe } from '../teile/Hilfe';
@@ -88,6 +89,8 @@ function Inhalt({ seite }: { seite: AuswertungSeite }) {
   const [aufStart, setAufStart] = useState(false);
   const [loeschen, setLoeschen] = useState<GespeicherteAuswertung | null>(null);
   const [exportiert, setExportiert] = useState(false);
+  // Schritt 10 · V: „Vergleich mit Durchschnitt“ ist eine eigene Ansicht im Dialog.
+  const [vergleich, setVergleich] = useState(false);
 
   // Schritt 8 · S: Export. Die Tabelle schreibt der Kern; das Bild ist das gezeichnete Diagramm.
   const exportieren = (art: 'csv' | 'svg' | 'png') => {
@@ -274,6 +277,19 @@ function Inhalt({ seite }: { seite: AuswertungSeite }) {
               </button>
             </li>
           ))}
+          {/* Schritt 10 · V: eigene Ansicht (kein Diagramm aus einer Abfrage) – öffnet im Dialog. */}
+          <li>
+            <button
+              type="button"
+              className="aw-nav__knopf"
+              aria-haspopup="dialog"
+              title="Eigene Konsumausgaben je Monat gegen Haushalte gleicher Größe (Statistisches Bundesamt)."
+              data-ansicht="vergleich"
+              onClick={() => setVergleich(true)}
+            >
+              Vergleich mit Durchschnitt …
+            </button>
+          </li>
         </ul>
         {seite.gespeichert.length > 0 && (
           <>
@@ -492,6 +508,7 @@ function Inhalt({ seite }: { seite: AuswertungSeite }) {
       )}
       {aufStart && ergebnis && <AufDenStart abfrage={ergebnis.abfrage} vorschlag={titelVorschlag} onSchliessen={() => setAufStart(false)} />}
       {loeschen && <Loeschen auswertung={loeschen} onSchliessen={() => setLoeschen(null)} />}
+      {vergleich && <VergleichDialog onSchliessen={() => setVergleich(false)} />}
     </div>
   );
 }

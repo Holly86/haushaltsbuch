@@ -8,6 +8,7 @@ import '../aufgaben/aufgaben.css';
 import '../auswertung/auswertung.css';
 import { AuswertungKachel } from '../auswertung/Kachel';
 import { StartAnpassen } from '../auswertung/StartAnpassen';
+import { KalenderExport } from '../kalender/KalenderExport'; // Schritt 10 · V
 import { Bankzeichen } from '../teile/Bankzeichen';
 import { Kennzahl } from '../teile/Kennzahl';
 import { Rechenweg } from '../teile/Rechenweg';
@@ -25,6 +26,8 @@ interface Eigenschaften {
 export function Start({ ansicht, onKonto }: Eigenschaften) {
   const [offen, setOffen] = useState<string | null>(null);
   const [anpassen, setAnpassen] = useState(false);
+  // Schritt 10 · V: Fristen und Termine als Kalender-Datei (Knopf in der Liste „Offene Fristen“).
+  const [kalender, setKalender] = useState(false);
   const fristen = ansicht.fristen;
   const kacheln = ansicht.kacheln;
   const sichtbar = (bereich: StartKachel['bereich']) => kacheln.filter((k) => k.bereich === bereich && k.sichtbar);
@@ -56,7 +59,7 @@ export function Start({ ansicht, onKonto }: Eigenschaften) {
           untertitel={fristen.untertitel}
           hilfe={fristen.hinweis}
           ton={fristen.achtung ? 'achtung' : undefined}
-          onRechenweg={fristen.zeilen.length > 0 ? () => setOffen(fristen.schluessel) : undefined}
+          onRechenweg={() => setOffen(fristen.schluessel)}
         />
       );
     }
@@ -156,18 +159,45 @@ export function Start({ ansicht, onKonto }: Eigenschaften) {
 
       {anpassen && <StartAnpassen kacheln={kacheln} onSchliessen={() => setAnpassen(false)} />}
 
-      {offen === fristen.schluessel && (
-        <Seitenpanel titel={fristen.titel} untertitel="Offene Punkte mit Frist, früheste zuerst" breite="schmal" onSchliessen={schliessen}>
-          <ul className="start__fristen" data-fristen-liste>
-            {fristen.zeilen.map((z) => (
-              <li key={z.aufgabe_id} className="start__frist">
-                <span>{z.titel}</span>
-                <span className={`pille ${z.achtung ? 'pille--achtung' : 'pille--neutral'}`}>{z.frist}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="start__fristen-hinweis">Antworten gibt es unten in „Was braucht Aufmerksamkeit?“.</p>
+      {offen === fristen.schluessel && !kalender && (
+        <Seitenpanel
+          titel={fristen.titel}
+          untertitel="Offene Punkte mit Frist, früheste zuerst"
+          breite="schmal"
+          onSchliessen={schliessen}
+          fuss={
+            // Schritt 10 · V: alle Fristen und Termine (auch spätere) als Datei für den eigenen Kalender.
+            <button type="button" className="knopf" onClick={() => setKalender(true)} data-kalender-knopf>
+              Als Kalender-Datei …
+            </button>
+          }
+        >
+          {fristen.zeilen.length === 0 ? (
+            <p className="start__fristen-hinweis" data-fristen-leer>
+              Zurzeit ist keine Frist offen. Spätere Fristen und Termine lassen sich als Kalender-Datei speichern.
+            </p>
+          ) : (
+            <>
+              <ul className="start__fristen" data-fristen-liste>
+                {fristen.zeilen.map((z) => (
+                  <li key={z.aufgabe_id} className="start__frist">
+                    <span>{z.titel}</span>
+                    <span className={`pille ${z.achtung ? 'pille--achtung' : 'pille--neutral'}`}>{z.frist}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="start__fristen-hinweis">Antworten gibt es unten in „Was braucht Aufmerksamkeit?“.</p>
+            </>
+          )}
         </Seitenpanel>
+      )}
+      {kalender && (
+        <KalenderExport
+          onSchliessen={() => {
+            setKalender(false);
+            schliessen();
+          }}
+        />
       )}
 
       {gewaehlt && (

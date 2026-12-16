@@ -1,0 +1,262 @@
+/* Schritt 10 · V · Vergleich mit Durchschnittshaushalten (Dialog unter Überblick › Auswertungen). */
+
+.vg,
+.vg-rand {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 20px 20px;
+}
+
+.vg p,
+.vg-rand p {
+  margin: 0;
+}
+
+.vg-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 20px;
+}
+
+.vg-kopf__wahl {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.vg-kopf__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-leise);
+}
+
+.vg-frage {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--rand);
+  border-radius: var(--radius-karte);
+  background: var(--flaeche-leise);
+}
+
+.vg-frage__titel {
+  margin: 0;
+  font-size: 16px;
+}
+
+.vg-frage p {
+  margin: 0;
+}
+
+.vg-hinweise {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vg-legende {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-leise);
+}
+
+.vg-legende__punkt {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.vg-legende__punkt + .vg-legende__punkt,
+.vg-legende__punkt:not(:first-child) {
+  margin-left: 12px;
+}
+
+.vg-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--rand);
+  border-radius: var(--radius-karte);
+  overflow: hidden;
+}
+
+.vg-zeile {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.1fr) minmax(120px, 1fr) minmax(330px, 1.6fr);
+  align-items: center;
+  gap: 4px 16px;
+  padding: 7px 14px;
+  border-top: 1px solid var(--rand-innen);
+  min-height: 44px;
+}
+
+.vg-zeile:first-child {
+  border-top: 0;
+}
+
+.vg-zeile--gesamt {
+  background: var(--flaeche-tabellenkopf);
+  grid-template-columns: minmax(180px, 2.1fr) minmax(330px, 1.6fr);
+  font-weight: 600;
+}
+
+.vg-zeile__name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.vg-zeile__titel {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.vg-zeile__balken {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.vg-balken {
+  display: block;
+  height: 8px;
+  min-width: 2px;
+  border-radius: 3px;
+}
+
+.vg-balken--eigen {
+  background: var(--aw-farbe-0, light-dark(#257de0, #338ced));
+}
+
+.vg-balken--schnitt {
+  background: var(--aw-farbe-8, light-dark(#a7abb3, #6b717c));
+}
+
+.vg-zeile__zahlen {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.25fr;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.vg-zelle {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 2px 6px;
+  text-align: right;
+  min-width: 0;
+}
+
+/* Spaltenköpfe stehen nur in der ersten Zeile sichtbar; in den übrigen liest sie der Vorleser. */
+.vg-zelle__kopf {
+  flex-basis: 100%;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-leise);
+}
+
+.vg-zeile:not(.vg-zeile--gesamt) .vg-zelle__kopf {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.vg-wert {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-bottom: 1px dotted var(--text-leise);
+  padding: 0;
+  min-height: 24px;
+  cursor: pointer;
+}
+
+.vg-wert:hover {
+  border-bottom-style: solid;
+}
+
+.vg-wert:focus-visible {
+  outline: 2px solid var(--fokus);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.vg-prozent {
+  font-size: 12px;
+  color: var(--text-leise);
+  min-width: 48px;
+}
+
+.vg-leer {
+  font-size: 12px;
+  color: var(--text-leise);
+}
+
+.vg-fuss {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-leise);
+}
+
+.vg-erklaerung {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.vg-erklaerung:last-child {
+  margin-bottom: 0;
+}
+
+.vg-quelle {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-leise);
+}
+
+@media (max-width: 1000px) {
+  .vg-zeile,
+  .vg-zeile--gesamt {
+    grid-template-columns: 1fr;
+  }
+
+  .vg-zeile:not(.vg-zeile--gesamt) .vg-zelle__kopf {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+
+  .vg-zeile__zahlen {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  .vg-zelle {
+    justify-content: flex-start;
+    text-align: left;
+  }
+}

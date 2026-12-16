@@ -233,6 +233,10 @@ import type { UpdateBefehle } from './vertrag/update';
 import type { JahresabschlussBefehle } from './vertrag/jahresabschluss';
 // Schritt 8 · A
 import type { AssistentBefehle } from './vertrag/assistent';
+// Schritt 10 · V
+import type { VergleichBefehle } from './vertrag/vergleich';
+import type { KalenderBefehle } from './vertrag/kalender';
+import type { HandyBonsBefehle } from './vertrag/handy_bons';
 
 /** Alle Befehle mit Argumenten und Rückgabe. */
 export interface Befehle
@@ -261,4 +265,7 @@ export interface Befehle
     AuswertungBefehle,
     UpdateBefehle,
     JahresabschlussBefehle,
-    AssistentBefehle {}
+    AssistentBefehle,
+    VergleichBefehle,
+    KalenderBefehle,
+    HandyBonsBefehle {}

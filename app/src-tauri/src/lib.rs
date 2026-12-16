@@ -322,6 +322,15 @@ pub fn starten() {
             befehle::vorschlaege::vorschlag_angenommen,
             befehle::vorschlaege::vorschlag_zur_buchung,
             befehle::vorschlaege::vorschlag_umbuchung_planen,
+            // Schritt 10 · V Vergleich, Kalender-Datei, Bons vom Handy
+            befehle::vergleich::durchschnitt_ansicht,
+            befehle::vergleich::durchschnitt_groesse_setzen,
+            befehle::vergleich::kategorie_vergleich_setzen,
+            befehle::kalender::kalender_ansicht,
+            befehle::kalender::kalender_vorschau,
+            befehle::kalender::kalender_speichern,
+            befehle::handy_bons::handy_bons_ansicht,
+            befehle::handy_bons::handy_bons_einrichten,
             // Schritt 7 · A Auswertungen und Dashboard
             befehle::auswertung::auswertung_seite,
             befehle::auswertung::auswertung_rechnen,
