@@ -1085,3 +1085,12 @@
   font-size: 12px;
   color: var(--text-leise);
 }
+
+/* Schritt 10 · A: Abstände der neuen Hinweise */
+.aw-frage [data-ki-hinweis] {
+  margin-top: 8px;
+}
+
+[data-aw-hinweise] {
+  margin-top: 10px;
+}

@@ -10,6 +10,7 @@ import { Dialog } from '../teile/Dialog';
 import { Hilfe } from '../teile/Hilfe';
 import { melden } from '../teile/Meldungen';
 import type { HandyBonsAnsicht } from '../vertrag/handy_bons';
+import { Hinweis } from '../teile/Hinweis';
 
 function Inhalt({ a, onSchliessen }: { a: HandyBonsAnsicht; onSchliessen: () => void }) {
   const id = useId();
@@ -60,16 +61,20 @@ function Inhalt({ a, onSchliessen }: { a: HandyBonsAnsicht; onSchliessen: () => 
         </p>
 
         {a.leer && (
-          <div className="hinweis hinweis--info hb__leer" data-handy-leer>
-            <span>{a.leer}</span>
-            <button type="button" className="knopf knopf--klein" onClick={() => springen({ seite: 'ki', reiter: 'ordner', id: null })}>
-              Zu den Ordner-Einstellungen →
-            </button>
-          </div>
+          <Hinweis
+            merkmale={{ 'data-handy-leer': '' }}
+            aktion={
+              <button type="button" className="knopf knopf--klein" onClick={() => springen({ seite: 'ki', reiter: 'ordner', id: null })}>
+                Zu den Ordner-Einstellungen →
+              </button>
+            }
+          >
+            {a.leer}
+          </Hinweis>
         )}
 
         {a.anderer_ordner && (
-          <p className="hinweis hinweis--achtung" data-handy-anderer>
+          <p data-hinweis-stufe="achtung" className="hw hw--achtung hw--kasten" data-handy-anderer>
             {a.anderer_ordner}
           </p>
         )}

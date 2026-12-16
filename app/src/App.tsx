@@ -30,6 +30,7 @@ import { Auswertungen } from './seiten/Auswertungen';
 import { Ablage } from './teile/Ablage';
 import { Hinweisfenster } from './teile/Hinweisfenster';
 import { NEU_EREIGNIS, NeuDialog } from './teile/NeuDialog';
+import { OberflaecheBereit, useOberflaeche } from './teile/Oberflaeche';
 import { Seitenleiste } from './teile/Seitenleiste';
 import type { Zustand } from './vertrag';
 
@@ -131,7 +132,12 @@ export function App() {
     );
   }
 
-  return <Programm zustand={zustand} onSperren={sperren} onZustandNeu={zustandHolen} />;
+  return (
+    // Schritt 10 · A: ausgeblendete Hinweise und Module für alle Seiten.
+    <OberflaecheBereit>
+      <Programm zustand={zustand} onSperren={sperren} onZustandNeu={zustandHolen} />
+    </OberflaecheBereit>
+  );
 }
 
 interface ProgrammEigenschaften {
@@ -298,6 +304,10 @@ function Programm({ zustand, onSperren, onZustandNeu }: ProgrammEigenschaften) {
   const gruppe = gruppeVon(seite, teil);
   const ueberschrift = unter?.titel ?? titelVon(seite);
   const gruppenname = gruppe && !gruppe.immerOffen ? gruppe.titel : null;
+  // Schritt 10 · A: Gehört die Seite zu einem ausgeblendeten Modul (Sprung, altes Lesezeichen),
+  // steht statt der Seite, wo sie sich wieder einblenden lässt.
+  const oberflaeche = useOberflaeche();
+  const ausgeblendet = unter !== null && oberflaeche.unterseiteAus(unter);
 
   return (
     <div className={`rahmen${leisteOffen && !schmal ? '' : ' rahmen--ohne-leiste'}`}>
@@ -338,17 +348,33 @@ function Programm({ zustand, onSperren, onZustandNeu }: ProgrammEigenschaften) {
           {/* Schritt 7 · B: Laden und Fehler für jede Seite gleich (Lädt …, Erneut laden). */}
           <SeitenBereich schluessel={`${seite}|${teil ?? ''}|${k}`} onErneut={erneutLaden}>
             {/* Start: Ohne Daten bleibt der Bereich leer – „Lädt …“ bzw. der Fehler kommen vom Seitenbereich. */}
-            {seite === 'start' && start.daten && <Start key={k} ansicht={start.daten} onKonto={zuKonto} />}
-            {seite === 'eingang' && <Eingang key={k} />}
-            {seite === 'auswertungen' && <Auswertungen key={k} />}
-            {seite === 'geld' && <Geld key={k} gewaehltesKonto={gewaehltesKonto} onKontoWahl={setGewaehltesKonto} />}
-            {seite === 'plan' && <Plan key={k} />}
-            {seite === 'vertraege' && <Vertraege key={k} />}
-            {seite === 'besitz' && <Besitz key={k} />}
-            {seite === 'steuern' && <Steuern key={k} />}
-            {seite === 'ki' && <Ki key={k} />}
-            {seite === 'einstellungen' && <Einstellungen key={k} onGeaendert={onZustandNeu} />}
-            {seite === 'hilfe' && <Hilfe key={k} />}
+            {ausgeblendet && (
+              <section className="karte modul-aus" data-modul-ausgeblendet>
+                <p className="karte__leer">
+                  „{ueberschrift}“ ist ausgeblendet. Die Daten sind noch da.
+                </p>
+                <div className="modul-aus__knoepfe">
+                  <button
+                    type="button"
+                    className="knopf"
+                    onClick={() => springen({ seite: 'einstellungen', reiter: 'haushalt', id: null, abschnitt: 'module' })}
+                  >
+                    Module einblenden →
+                  </button>
+                </div>
+              </section>
+            )}
+            {!ausgeblendet && seite === 'start' && start.daten && <Start key={k} ansicht={start.daten} onKonto={zuKonto} />}
+            {!ausgeblendet && seite === 'eingang' && <Eingang key={k} />}
+            {!ausgeblendet && seite === 'auswertungen' && <Auswertungen key={k} />}
+            {!ausgeblendet && seite === 'geld' && <Geld key={k} gewaehltesKonto={gewaehltesKonto} onKontoWahl={setGewaehltesKonto} />}
+            {!ausgeblendet && seite === 'plan' && <Plan key={k} />}
+            {!ausgeblendet && seite === 'vertraege' && <Vertraege key={k} />}
+            {!ausgeblendet && seite === 'besitz' && <Besitz key={k} />}
+            {!ausgeblendet && seite === 'steuern' && <Steuern key={k} />}
+            {!ausgeblendet && seite === 'ki' && <Ki key={k} />}
+            {!ausgeblendet && seite === 'einstellungen' && <Einstellungen key={k} onGeaendert={onZustandNeu} />}
+            {!ausgeblendet && seite === 'hilfe' && <Hilfe key={k} />}
           </SeitenBereich>
         </main>
       </Ablage>

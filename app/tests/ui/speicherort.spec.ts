@@ -135,12 +135,15 @@ test.describe('vorläufig', () => {
     await expect(kontoDialog.locator('[data-vorlaeufig-grund]')).toContainText(GRUND_LENA);
   });
 
-  test('Konten: Grund steht sichtbar unter der Tabelle', async ({ page }) => {
+  test('Konten: Zeichen mit Kurzinfo in der Zeile, der ganze Grund im Dialog des Kontos', async ({ page }) => {
     await oeffneSeite(page, 'konten');
-    await expect(page.locator('[data-vorlaeufig-grund="3"]')).toContainText('Girokonto Lena:');
-    await expect(page.locator('[data-vorlaeufig-grund="3"]')).toContainText(GRUND_LENA);
-    // Belegte Konten haben keinen Satz.
+    // Schritt 10 · A: kein Absatz mehr unter der Tabelle – das Zeichen nennt den Grund kurz.
+    await expect(page.locator('[data-vorlaeufig-grund="3"]')).toContainText('vorläufig · Nachweis bis 31.10.');
+    await expect(page.locator('[data-vorlaeufig-grund="3"]')).toContainText('Seit 30 Tagen ohne Nachweis – belegt bis 31.10.2026.');
+    // Belegte Konten haben kein Zeichen.
     await expect(page.locator('[data-vorlaeufig-grund="1"]')).toHaveCount(0);
+    await page.locator('[data-konto-zeile="3"]').click();
+    await expect(page.locator('[data-seitenpanel] [data-vorlaeufig-grund="3"]')).toContainText(GRUND_LENA);
   });
 
   test('Bild: Liste dunkel und schmal', async ({ page }) => {

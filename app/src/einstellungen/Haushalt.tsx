@@ -1,12 +1,16 @@
 // T1 · Einstellungen › Haushalt: Name des Haushalts, Personen (anlegen, umbenennen, entfernen nur
 // ohne Bezüge) und Bundesland für die Feiertage. Alle Texte und Prüfungen kommen aus dem Kern.
+// Schritt 10 · A: dazu die Haushaltsgröße (für den Vergleich mit Durchschnittshaushalten), die
+// Module zum Ein- und Ausblenden und „Hinweise und Erklärungen“ (Modus, Ausgeblendetes wieder zeigen).
 import { useCallback, useEffect, useState } from 'react';
 import { aufrufen, fehlertext } from '../api';
 import { datenGeaendert, useAnsicht } from '../ansicht';
 import '../aufgaben/aufgaben.css';
 import { Rueckfrage } from '../aufgaben/Rueckfrage';
+import { Abschnitt } from '../teile/Abschnitt';
+import { Hilfe } from '../teile/Hilfe';
 import { Seitenpanel } from '../teile/Seitenpanel';
-import type { PersonZeile } from '../vertrag/einstellungen';
+import type { EinstellungZeile, PersonZeile } from '../vertrag/einstellungen';
 import './einstellungen.css';
 
 type Meldung = { art: 'gut' | 'fehler'; text: string } | null;
@@ -41,6 +45,8 @@ export function Haushalt({ onGeaendert }: Eigenschaften) {
   const [nameMeldung, setNameMeldung] = useState<Meldung>(null);
   const [landMeldung, setLandMeldung] = useState<Meldung>(null);
   const [personMeldung, setPersonMeldung] = useState<Meldung>(null);
+  const [modulMeldung, setModulMeldung] = useState<Meldung>(null);
+  const [hinweisMeldung, setHinweisMeldung] = useState<Meldung>(null);
   const [beschaeftigt, setBeschaeftigt] = useState(false);
 
   const nurLesen = daten?.nur_lesen ?? false;
@@ -132,7 +138,10 @@ export function Haushalt({ onGeaendert }: Eigenschaften) {
             <section className="karte" aria-labelledby="es-personen">
               <div className="karte__kopf">
                 <h2 id="es-personen" className="karte__titel">
-                  Personen
+                  Personen{' '}
+                  <Hilfe titel="Personen">
+                    Personen besitzen Konten, Betriebe und Steuermappen. Konten ohne Person gehören allen gemeinsam.
+                  </Hilfe>
                 </h2>
                 <button
                   type="button"
@@ -174,15 +183,29 @@ export function Haushalt({ onGeaendert }: Eigenschaften) {
                   <MeldungZeigen meldung={personMeldung} />
                 </div>
               )}
-              <p className="tabelle__fuss es-fuss">
-                Personen besitzen Konten, Betriebe und Steuermappen. Konten ohne Person gehören allen gemeinsam.
-              </p>
+              {/* Schritt 10 · A: Haushaltsgröße – auch Kinder zählen, deshalb eine eigene Angabe. */}
+              <div className="karte__inhalt es-panel es-wahl">
+                <WahlFeld
+                  id="es-haushaltsgroesse"
+                  zeile={daten.haushaltsgroesse}
+                  gesperrt={nurLesen || beschaeftigt}
+                  onWahl={(wert) =>
+                    ausfuehren(
+                      () => aufrufen('einstellung_eingeben', { schluessel: daten.haushaltsgroesse.schluessel, eingabe: wert }),
+                      setPersonMeldung,
+                    )
+                  }
+                />
+              </div>
             </section>
 
             <section className="karte" aria-labelledby="es-bundesland">
               <div className="karte__kopf">
                 <h2 id="es-bundesland" className="karte__titel">
-                  Bundesland
+                  Bundesland{' '}
+                  <Hilfe titel={daten.bundesland.titel}>
+                    {daten.bundesland.hinweis} Standard: {daten.bundesland.standard_text}.
+                  </Hilfe>
                 </h2>
                 {daten.bundesland.geaendert && <span className="pille pille--info">geändert</span>}
               </div>
@@ -212,12 +235,116 @@ export function Haushalt({ onGeaendert }: Eigenschaften) {
                     ))}
                   </select>
                 </label>
-                <p className="klein leise">
-                  {daten.bundesland.hinweis} Standard: {daten.bundesland.standard_text}.
-                </p>
                 <MeldungZeigen meldung={landMeldung} />
               </div>
             </section>
+
+            {/* Schritt 10 · A: Module ein- und ausblenden. Liste, Texte und Wirkung kommen aus dem Kern. */}
+            <Abschnitt
+              titel="Module"
+              merken="haushalt.module"
+              sprungKennung="module"
+              offen
+              status={<span className={`pille ${daten.module.aus.length > 0 ? 'pille--info' : 'pille--neutral'}`}>{daten.module.kurz}</span>}
+              merkmale={{ 'data-module': '', 'aria-label': 'Module' }}
+            >
+              <p className="karte__inhalt karte__hinweis es-modul-hinweis">
+                Ausgeblendetes verschwindet aus Menü, „+ Neu“ und „Zu erledigen“.{' '}
+                <Hilfe titel="Module ausblenden">
+                  Nicht jeder Haushalt braucht alles. Ein ausgeblendetes Modul fehlt in der Seitenleiste, im Dialog „+ Neu“ und in
+                  „Zu erledigen“ (auch im Zähler und bei „Offene Fristen“). Die Daten bleiben erhalten; nach dem Einblenden ist alles
+                  wieder da, auch die offenen Punkte.
+                </Hilfe>
+              </p>
+              <ul className="es-module">
+                {daten.module.zeilen.map((m) => (
+                  <li key={m.kennung} className="es-modul" data-modul={m.kennung}>
+                    <label className="es-modul__zeile">
+                      <input
+                        type="checkbox"
+                        role="switch"
+                        className="es-modul__schalter"
+                        checked={m.an}
+                        disabled={nurLesen || beschaeftigt}
+                        onChange={(ereignis) =>
+                          ausfuehren(() => aufrufen('modul_setzen', { kennung: m.kennung, an: ereignis.target.checked }), setModulMeldung)
+                        }
+                      />
+                      <span className="es-modul__text">
+                        <span className="es-zeile__titel">{m.titel}</span>
+                        <span className="es-zeile__unter">{m.text}</span>
+                      </span>
+                      <span className={`pille ${m.an ? 'pille--neutral' : 'pille--info'}`}>{m.zustand}</span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+              {modulMeldung && (
+                <div className="karte__inhalt es-ohne-oben">
+                  <MeldungZeigen meldung={modulMeldung} />
+                </div>
+              )}
+            </Abschnitt>
+
+            {/* Schritt 10 · A: Hinweise – Modus für alle Seiten und was mit „Verstanden“ ausgeblendet ist. */}
+            <Abschnitt
+              titel="Hinweise und Erklärungen"
+              merken="haushalt.hinweise"
+              sprungKennung="hinweise"
+              status={<span className="pille pille--neutral">{daten.hinweise.ausgeblendet_text}</span>}
+              kurz={daten.erklaerungen.wert_text}
+              merkmale={{ 'data-hinweise-einstellung': '', 'aria-label': 'Hinweise und Erklärungen' }}
+            >
+              <div className="karte__inhalt es-panel es-wahl">
+                <WahlFeld
+                  id="es-erklaerungen"
+                  zeile={daten.erklaerungen}
+                  gesperrt={nurLesen || beschaeftigt}
+                  onWahl={(wert) =>
+                    ausfuehren(
+                      () => aufrufen('einstellung_eingeben', { schluessel: daten.erklaerungen.schluessel, eingabe: wert }),
+                      setHinweisMeldung,
+                    )
+                  }
+                />
+              </div>
+              {daten.hinweise.ausgeblendet.length > 0 && (
+                <ul className="es-liste es-ausgeblendet" aria-label="Ausgeblendete Hinweise">
+                  {daten.hinweise.ausgeblendet.map((a) => (
+                    <li key={a.schluessel} className="es-zeile es-zeile--fest" data-ausgeblendet={a.schluessel}>
+                      <span>
+                        <span className="es-zeile__titel">{a.text}</span>
+                        <span className="es-zeile__unter">{a.seit}</span>
+                      </span>
+                      <button
+                        type="button"
+                        className="knopf knopf--klein"
+                        disabled={nurLesen || beschaeftigt}
+                        onClick={() => ausfuehren(() => aufrufen('hinweis_wieder_zeigen', { kennung: a.schluessel }), setHinweisMeldung)}
+                      >
+                        Wieder zeigen
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div className="karte__inhalt formular__knoepfe formular__knoepfe--links">
+                <button
+                  type="button"
+                  className="knopf"
+                  disabled={nurLesen || beschaeftigt || daten.hinweise.ausgeblendet.length === 0}
+                  onClick={() => ausfuehren(() => aufrufen('hinweise_zuruecksetzen'), setHinweisMeldung)}
+                  data-hinweise-zuruecksetzen
+                >
+                  Ausgeblendete Hinweise wieder zeigen
+                </button>
+              </div>
+              {hinweisMeldung && (
+                <div className="karte__inhalt es-ohne-oben">
+                  <MeldungZeigen meldung={hinweisMeldung} />
+                </div>
+              )}
+            </Abschnitt>
             {nurLesen && <p className="klein leise">{NUR_ANSEHEN}</p>}
           </div>
 
@@ -234,6 +361,28 @@ export function Haushalt({ onGeaendert }: Eigenschaften) {
         </div>
       )}
     </>
+  );
+}
+
+/** Schritt 10 · A: Eine Einstellung mit fester Auswahl als Feld; die Erklärung steht hinter „?“. */
+function WahlFeld({ id, zeile, gesperrt, onWahl }: { id: string; zeile: EinstellungZeile; gesperrt: boolean; onWahl: (wert: string) => void }) {
+  return (
+    <div className="feld">
+      <span className="es-wahl__titel">
+        <label htmlFor={id}>{zeile.titel}</label>{' '}
+        <Hilfe titel={zeile.titel}>
+          {zeile.hinweis} Standard: {zeile.standard_text}.
+        </Hilfe>
+        {zeile.geaendert && <span className="pille pille--info">geändert</span>}
+      </span>
+      <select id={id} className="eingabe" value={zeile.eingabe.wert} disabled={gesperrt} data-einstellung={zeile.schluessel} onChange={(e) => onWahl(e.target.value)}>
+        {zeile.eingabe.wahl.map((p) => (
+          <option key={p.wert} value={p.wert}>
+            {p.text}
+          </option>
+        ))}
+      </select>
+    </div>
   );
 }
 

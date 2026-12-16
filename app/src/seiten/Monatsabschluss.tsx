@@ -129,7 +129,7 @@ export function Monatsabschluss() {
         )}
       </div>
       {a.aelter_offen && (
-        <div className="hinweis hinweis--achtung abschluss-aelter" role="status" data-aelter-offen>
+        <div data-hinweis-stufe="achtung" className="hw hw--achtung hw--kasten abschluss-aelter" role="status" data-aelter-offen>
           <span>{a.aelter_offen.text}</span>
           <button type="button" className="knopf" onClick={() => wechseln(a.aelter_offen?.monat ?? null)}>
             {a.aelter_offen.knopf}

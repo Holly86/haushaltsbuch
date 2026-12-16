@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { aufrufen, fehlertext } from '../api';
 import type { Schreiben } from '../vertrag/schreiben';
+import { Hinweis } from './Hinweis';
 
 export function SchreibenEntwurf({ schreiben }: { schreiben: Schreiben }) {
   const [meldung, setMeldung] = useState<string | null>(null);
@@ -30,7 +31,7 @@ export function SchreibenEntwurf({ schreiben }: { schreiben: Schreiben }) {
 
   return (
     <section className="schreiben" aria-label={`Entwurf: ${schreiben.titel}`} data-schreiben>
-      <p className="hinweis hinweis--info">{schreiben.hinweis}</p>
+      <Hinweis>{schreiben.hinweis}</Hinweis>
       <label className="feld">
         <span className="feld__titel">Entwurf</span>
         <textarea

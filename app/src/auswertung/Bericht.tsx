@@ -21,6 +21,8 @@ import { alsPng, alsSvg } from './Bild';
 import { Diagramm } from './Diagramm';
 import type { WertZiel } from './gemeinsam';
 import { WertDialog } from './WertDialog';
+import { Hinweis } from '../teile/Hinweis';
+import { Vorlaeufig } from '../teile/Vorlaeufig';
 
 const DATEN_GEAENDERT = 'hhb-daten-geaendert';
 
@@ -246,15 +248,16 @@ export function JahresrueckblickAnsicht() {
                 Bild (PNG)
               </button>
             </Kopf>
+            {/* Schritt 10 · A: „vorläufig“ als Zeichen mit Kurzinfo; „Das Jahr läuft noch“ als ausblendbarer Hinweis. */}
             {r.vorlaeufig && (
-              <p className="hinweis hinweis--achtung" data-bericht-vorlaeufig>
-                {r.vorlaeufig}
+              <p className="be-vorlaeufig">
+                <Vorlaeufig kurzinfo={r.vorlaeufig} merkmale={{ 'data-bericht-vorlaeufig': '' }} />
               </p>
             )}
             {r.laeuft && (
-              <p className="hinweis hinweis--info" data-bericht-laeuft>
+              <Hinweis kennung="bericht.laeuft" merkmale={{ 'data-bericht-laeuft': '' }}>
                 {r.laeuft}
-              </p>
+              </Hinweis>
             )}
             {r.leer ? (
               <p className="karte__leer" data-bericht-leer>
@@ -513,8 +516,8 @@ export function MonatsberichtAnsicht({ sprungId }: { sprungId: number | null }) 
               </button>
             </Kopf>
             {b.vorlaeufig && (
-              <p className="hinweis hinweis--achtung" data-bericht-vorlaeufig>
-                {b.vorlaeufig}
+              <p className="be-vorlaeufig">
+                <Vorlaeufig kurzinfo={b.vorlaeufig} merkmale={{ 'data-bericht-vorlaeufig': '' }} />
               </p>
             )}
             {b.leer ? (

@@ -20,6 +20,7 @@ import { Rechenweg } from '../teile/Rechenweg';
 import { Seitenpanel } from '../teile/Seitenpanel';
 import type { Kennzahl } from '../vertrag';
 import type { BuchungenAnsicht, BuchungsAnfrage } from '../vertrag/buchungen';
+import { Hinweis } from '../teile/Hinweis';
 
 /** Hat dieser Teil schon Inhalt? Erst auf true setzen, wenn er fertig ist. */
 export const VERFUEGBAR = true;
@@ -178,7 +179,7 @@ export function Buchungen() {
               </div>
               <div className="bu-nicht-im-plan__text">
                 <p>{daten.nicht_im_plan.text}</p>
-                {daten.nicht_im_plan.hinweis && <p className="hinweis hinweis--info">{daten.nicht_im_plan.hinweis}</p>}
+                {daten.nicht_im_plan.hinweis && <Hinweis>{daten.nicht_im_plan.hinweis}</Hinweis>}
                 <div className="reihe">
                   <button type="button" className="knopf knopf--klein" onClick={() => springen({ seite: 'plan', reiter: 'monatsblatt', id: null })}>
                     Zum Monatsblatt →

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { gruppeOeffnen, kennzahlen, oeffne, unterseite } from './hilfen';
+import { gruppeOeffnen, kennzahlen, oeffne, unterseite, kopfPerson } from './hilfen';
 
 // AP3 · Geld › Buchungen und Einstellungen › Kategorien und Regeln.
 
@@ -84,8 +84,8 @@ test('Buchungen: weitere Filter hinter „Filter ▾“, Person in der Kopfleist
   await expect(konten.filter({ hasNotText: /^Bargeld$/ })).toHaveCount(0);
   await filter.getByRole('button', { name: 'Filter zurücksetzen' }).click();
   await expect(page.locator('.bu-fuss')).toContainText('55 von 100 Buchungen');
-  // Person steht oben in der Kopfleiste.
-  const person = page.locator('#kopf-kontext').getByLabel('Person');
+  // Person steht oben in der Kopfleiste, im Filter-Menü (Schritt 10 · A).
+  const person = await kopfPerson(page);
   await person.selectOption('person:1');
   await expect(person).toHaveValue('person:1');
 });

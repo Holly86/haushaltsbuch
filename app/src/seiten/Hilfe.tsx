@@ -192,6 +192,24 @@ const THEMEN: Thema[] = [
         antwort:
           'Nein. Warnungen, „vorläufig“ und Fehler bleiben immer sichtbar – auch in der Kurzzeile eines zugeklappten Abschnitts.',
       },
+      {
+        frage: 'Wo steht, warum genau eine Zahl vorläufig ist?',
+        antwort:
+          'Am Zeichen „vorläufig“ selbst: Ein Klick (oder der Mauszeiger darauf) zeigt den Grund in einem Satz. Die ganze Begründung mit Abhilfe steht im Dialog des Kontos und hinter „1 Konto vorläufig“ oben. Ab wie vielen Tagen ohne Nachweis ein Kontostand als vorläufig gilt, lässt sich einstellen (System › Berechnung › Eingang und Kontoauszüge).',
+        ziel: { text: 'Zur Berechnung →', sprung: { seite: 'einstellungen', reiter: 'berechnung', id: null } },
+      },
+      {
+        frage: 'Kann ich Hinweise ausblenden?',
+        antwort:
+          'Ja. Hinweise sind die einzeiligen Erläuterungen auf den Seiten. „Verstanden“ blendet einen Hinweis für diesen Haushalt dauerhaft aus; unter System › Haushalt › „Hinweise und Erklärungen“ lassen sich alle wieder zeigen oder ganz abschalten. Warnungen („Achtung“) lassen sich nie ausblenden; Erklärungen stehen hinter dem „?“.',
+        ziel: { text: 'Zum Haushalt →', sprung: { seite: 'einstellungen', reiter: 'haushalt', id: null } },
+      },
+      {
+        frage: 'Ich brauche einen Bereich nicht – kann er verschwinden?',
+        antwort:
+          'Ja. Unter System › Haushalt › „Module“ lassen sich Bereiche wie Betrieb, Energie, Nebenkosten oder Steuern ausblenden. Sie fehlen dann im Menü, in „+ Neu“ und in „Zu erledigen“. Die Daten bleiben erhalten; nach dem Einblenden ist alles wieder da.',
+        ziel: { text: 'Zum Haushalt →', sprung: { seite: 'einstellungen', reiter: 'haushalt', id: null } },
+      },
     ],
   },
   {

@@ -11,6 +11,11 @@ interface Eigenschaften {
   offen?: boolean;
   /** Kurzer Zustand neben dem Titel, meist eine Pille. */
   status?: ReactNode;
+  /**
+   * Schritt 10 · A: Den Status nur zeigen, solange der Abschnitt zu ist – wenn der offene
+   * Abschnitt dieselben Angaben selbst zeigt (sonst stünden z. B. Zähler doppelt da).
+   */
+  statusNurZu?: boolean;
   /** Rechts in der Kopfzeile, meist eine Kennzahl (fertiger Text aus dem Kern). */
   rechts?: ReactNode;
   /** Ein Satz unter dem Titel, nur sichtbar, wenn zu. */
@@ -45,6 +50,7 @@ export function Abschnitt({
   merken,
   offen = false,
   status,
+  statusNurZu = false,
   rechts,
   kurz,
   aktionen,
@@ -89,7 +95,7 @@ export function Abschnitt({
             ▸
           </span>
           <span className="abschnitt__titel">{titel}</span>
-          {status && <span className="abschnitt__status">{status}</span>}
+          {status && !(statusNurZu && auf) && <span className="abschnitt__status">{status}</span>}
           {!auf && kurz && <span className="abschnitt__kurz">{kurz}</span>}
           {rechts && <span className="abschnitt__rechts">{rechts}</span>}
         </button>

@@ -15,6 +15,7 @@ import { FotoAblesen, FotoBeleg } from './EnergieFoto';
 import { FussSpeichern } from './Fuss';
 import { DatumFeld } from '../teile/DatumFeld';
 import { melden } from '../teile/Meldungen';
+import { Hinweis } from '../teile/Hinweis';
 
 type Panel =
   | { art: 'zaehler'; eingabe: ZaehlerEingabe }
@@ -287,7 +288,7 @@ function Zaehler({
               </ul>
             </>
           ) : (
-            <div className="hinweis hinweis--info">{z.hinweis}</div>
+            <Hinweis>{z.hinweis}</Hinweis>
           )}
         </div>
         <div className="bz-zaehler__teil">

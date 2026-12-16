@@ -170,3 +170,8 @@
   justify-content: space-between;
   margin-bottom: 12px;
 }
+
+/* Schritt 10 · A: Begründung „vorläufig“ im Dialog des Kontos */
+.konto-dialog__achtung {
+  margin: 0 18px 12px;
+}

@@ -4,6 +4,7 @@ import { useAnsicht } from '../ansicht';
 import { Pfad } from '../teile/Pfad';
 import { Ansichtsfassung } from '../notfall/Ansichtsfassung';
 import { Programmversion } from '../notfall/Programmversion';
+import { useOberflaeche } from '../teile/Oberflaeche';
 import { EinstellungAmOrt } from '../einstellungen/EinstellungAmOrt';
 import '../einstellungen/einstellungen.css';
 import { Abschnitt } from '../teile/Abschnitt';
@@ -31,6 +32,7 @@ export function Sicherung({ onGeaendert }: Eigenschaften) {
   const { daten, fehler, setzen } = useAnsicht('sicherung_ansicht');
   // T5: Ansichtsfassung, Programmversion und Neuigkeiten
   const notfall = useAnsicht('notfall_ansicht');
+  const oberflaeche = useOberflaeche();
   // R2: Ort der Haushaltsdatei (Hinweis OneDrive, alte Datei nach einem Umzug).
   const ort = useAnsicht('zustand');
   const [meldung, setMeldung] = useState<Meldung | null>(null);
@@ -315,7 +317,8 @@ export function Sicherung({ onGeaendert }: Eigenschaften) {
             )}
           </Abschnitt>
 
-          {notfall.daten && <Ansichtsfassung ansicht={notfall.daten} onNeu={notfall.setzen} />}
+          {/* Schritt 10 · A: fehlt, wenn das Modul „Ansichtsfassung für den Notfall“ ausgeblendet ist. */}
+          {notfall.daten && !oberflaeche.abschnittAus('notfall') && <Ansichtsfassung ansicht={notfall.daten} onNeu={notfall.setzen} />}
           {/* Schritt 8 · R: Version, Suche nach Updates, Neuigkeiten der neuen Version */}
           <Updates />
           {notfall.daten && <Programmversion version={notfall.daten.version} />}

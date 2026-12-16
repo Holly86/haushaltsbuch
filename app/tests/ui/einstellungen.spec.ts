@@ -88,7 +88,7 @@ test('Berechnung: Gruppen, Klartext und „geändert“; Einstellungen anderer B
   page,
 }) => {
   await oeffneReiter(page, 'berechnung');
-  await expect(page.locator('[data-es-gruppe] .abschnitt__titel')).toHaveText([
+  await expect(page.locator('[data-es-gruppe] > .abschnitt__kopf .abschnitt__titel')).toHaveText([
     'Plan und Vorschau',
     'Monatsabschluss',
     'Verträge und Wächter',
@@ -268,7 +268,7 @@ test('Haushalt: Name, Personen (entfernen nur ohne Bezüge), Bundesland als Wahl
   await expect(page.locator('[data-person="2"]')).toContainText('1 Konto · 1 Betrieb');
 
   // Bundesland: 16 Länder im Klartext.
-  const land = page.getByLabel('Feiertage für Bankarbeitstage');
+  const land = page.getByRole('combobox', { name: 'Feiertage für Bankarbeitstage' });
   await expect(land.locator('option')).toHaveCount(16);
   await expect(land.locator('option:checked')).toHaveText('Niedersachsen');
   await land.selectOption({ label: 'Bayern' });
@@ -381,6 +381,7 @@ test('große Schrift und schmales Fenster: kein seitliches Überlaufen', async (
 
 test('nur zum Ansehen: Eingaben gesperrt', async ({ page }) => {
   await oeffne(page, 'zustand=offen&nurlesen=1&seite=einstellungen&reiter=berechnung');
+  await page.locator('[data-es-weitere="plan"]').getByRole('button', { name: /Weitere Einstellungen/ }).click();
   await zeile(page, 'plan.knapp_unter_cent').click();
   const panel = page.locator('[data-seitenpanel]');
   await expect(panel.getByLabel('Anschaffung gilt als knapp unter')).toBeDisabled();

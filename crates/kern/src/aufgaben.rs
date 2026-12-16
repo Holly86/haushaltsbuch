@@ -328,8 +328,11 @@ pub struct FristenKachel {
 }
 
 pub fn fristen_kachel(h: &Haushalt, heute: Tag) -> Ergebnis<FristenKachel> {
+    // Schritt 10 · A: Aufgaben ausgeblendeter Module zählen nicht (`module`).
+    let aus = crate::module::aus(h)?;
     let mut mit_frist: Vec<(Tag, Aufgabe)> = offene(h)?
         .into_iter()
+        .filter(|a| crate::module::aufgabe_sichtbar(&aus, &a.art))
         .filter_map(|a| a.faellig.map(|f| (f, a)))
         .collect();
     mit_frist.sort_by_key(|(tag, a)| (*tag, a.id));

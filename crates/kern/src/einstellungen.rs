@@ -885,6 +885,27 @@ pub const DEFINITIONEN: &[Definition] = &[
         geheim: false,
         art: Art::Zahl("Tag des Monats"),
     },
+    // ── Schritt 10 · A: Aufräumen ──
+    Definition {
+        schluessel: "konten.vorlaeufig_nach_tagen",
+        titel: "Kontostand gilt als vorläufig nach",
+        hinweis: "So viele Tage darf der letzte Nachweis eines Kontos (Kontoauszug oder Abgleich mit der Banking-App) zurückliegen. Danach steht „vorläufig“ am Stand, in der Kopfleiste und an den Zahlen der Auswertungen.",
+        standard: "20",
+        geheim: false,
+        art: Art::Zahl("Tage"),
+    },
+    Definition {
+        schluessel: "hinweise.erklaerungen",
+        titel: "Erklärungen und Hinweise zeigen",
+        hinweis: "Hinweise sind die einzeiligen Erläuterungen auf den Seiten. „Nur neue“ zeigt sie, bis „Verstanden“ gewählt wurde. Warnungen („Achtung“, „vorläufig“) bleiben immer sichtbar; Erklärungen hinter „?“ auch.",
+        standard: "neue",
+        geheim: false,
+        art: Art::Wahl(&[
+            ("immer", "immer"),
+            ("neue", "nur neue (bis „Verstanden“)"),
+            ("nie", "nie"),
+        ]),
+    },
 ];
 
 pub fn definition(schluessel: &str) -> Ergebnis<&'static Definition> {

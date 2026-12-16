@@ -317,6 +317,12 @@ pub fn starten() {
             befehle::einstellungsseite::einstellung_am_ort,
             befehle::einstellungsseite::einstellung_am_ort_eingeben,
             befehle::einstellungsseite::einstellung_am_ort_standard,
+            // Schritt 10 · A: Hinweise und Module
+            befehle::einstellungsseite::oberflaeche_ansicht,
+            befehle::einstellungsseite::hinweis_verstanden,
+            befehle::einstellungsseite::hinweis_wieder_zeigen,
+            befehle::einstellungsseite::hinweise_zuruecksetzen,
+            befehle::einstellungsseite::modul_setzen,
             // ── R2 Speicherort ──
             befehle::speicherort::speicherort_ordner_waehlen,
             befehle::speicherort::speicherort_aendern,

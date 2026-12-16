@@ -350,7 +350,7 @@ fn abnahmefall_4_ein_klick_antwort_erledigt_die_rueckfrage_genau_einmal() {
 }
 
 #[test]
-fn ansicht_sortiert_zeigt_faelligkeit_und_kuerzt_nach_sechs() {
+fn ansicht_sortiert_zeigt_faelligkeit_und_buendelt_gleichartige() {
     let (_t, h) = haushalt();
     assert_eq!(zu_erledigen(&h, HEUTE).unwrap().titel, "Zu erledigen");
     for i in 0..7 {
@@ -374,10 +374,16 @@ fn ansicht_sortiert_zeigt_faelligkeit_und_kuerzt_nach_sechs() {
         .unwrap();
     }
     let v = zu_erledigen(&h, HEUTE).unwrap();
-    assert_eq!(v.titel, "7 Entscheidungen");
-    assert_eq!((v.anzahl, v.wichtige), (7, 1));
-    assert_eq!(v.alle_zeigen.as_deref(), Some("Alle 7 zeigen"));
-    assert_eq!(v.sofort_sichtbar, 6);
+    // Schritt 10 · A: Die wichtige und die mit naher Frist stehen einzeln, die fünf übrigen
+    // gleichartigen als ein Bündel – drei Punkte, sieben Aufgaben.
+    assert_eq!(v.titel, "3 Entscheidungen");
+    assert_eq!((v.anzahl, v.einzeln, v.wichtige), (3, 7, 1));
+    assert_eq!(v.alle_zeigen, None);
+    assert_eq!(v.sofort_sichtbar, 5);
+    assert_eq!(v.punkte.len(), 3);
+    assert!(!v.punkte[0].buendel && !v.punkte[1].buendel && v.punkte[2].buendel);
+    assert_eq!(v.punkte[2].titel, "5 Dokumente: Was ist das?");
+    assert_eq!(v.punkte[2].aufgaben.len(), 5);
     assert_eq!(v.aufgaben[0].titel, "Frage 5");
     assert_eq!(v.aufgaben[0].ton, "wichtig");
     assert_eq!(v.aufgaben[1].titel, "Frage 3");

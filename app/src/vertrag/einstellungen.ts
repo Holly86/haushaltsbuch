@@ -29,6 +29,8 @@ export interface EinstellungZeile {
   geaendert: boolean;
   geheim: boolean;
   eingabe: EinstellungEingabe;
+  /** Schritt 10 · A: steht zuerst (üblich oder geändert); sonst hinter „Weitere Einstellungen“. */
+  ueblich: boolean;
 }
 
 export interface EinstellungsGruppe {
@@ -36,6 +38,9 @@ export interface EinstellungsGruppe {
   titel: string;
   /** „1 von 4 geändert“ oder leer. */
   geaendert_text: string;
+  /** Schritt 10 · A: „Weitere Einstellungen (6)“ oder leer. */
+  weitere_text: string;
+  /** Übliche zuerst. */
   eintraege: EinstellungZeile[];
 }
 
@@ -66,7 +71,61 @@ export interface HaushaltAnsicht {
   name: string;
   personen: PersonZeile[];
   bundesland: EinstellungZeile;
+  /** Schritt 10 · A: Personen im Haushalt für den Vergleich mit Durchschnittshaushalten. */
+  haushaltsgroesse: EinstellungZeile;
+  /** Schritt 10 · A: „Erklärungen und Hinweise zeigen“. */
+  erklaerungen: EinstellungZeile;
+  hinweise: HinweiseStand;
+  module: ModulStand;
   nur_lesen: boolean;
+}
+
+// ── Schritt 10 · A: Hinweise und Module ──
+
+export interface HinweisAusgeblendet {
+  schluessel: string;
+  /** „Überblick › Auswertungen: Der gewählte Zeitraum läuft noch“ */
+  text: string;
+  /** „ausgeblendet am 30.11.2026“ */
+  seit: string;
+}
+
+export interface HinweiseStand {
+  /** Einstellung „Erklärungen und Hinweise zeigen“. */
+  modus: 'immer' | 'neue' | 'nie';
+  /** Schlüssel, die mit „Verstanden“ ausgeblendet wurden. */
+  verstanden: string[];
+  ausgeblendet: HinweisAusgeblendet[];
+  /** „3 Hinweise ausgeblendet“ */
+  ausgeblendet_text: string;
+}
+
+export interface ModulZeile {
+  kennung: string;
+  titel: string;
+  text: string;
+  an: boolean;
+  /** „eingeblendet“ oder „ausgeblendet seit 30.11.2026“ */
+  zustand: string;
+}
+
+export interface ModulStand {
+  zeilen: ModulZeile[];
+  aus: string[];
+  /** Unterseiten als „seite/teil“ (Teil klein mit Bindestrichen), die in der Seitenleiste fehlen. */
+  unterseiten_aus: string[];
+  /** Einträge von „+ Neu“, die fehlen. */
+  neu_aus: string[];
+  /** Abschnitte auf bleibenden Seiten, die fehlen (z. B. „notfall“). */
+  abschnitte_aus: string[];
+  /** „Alle Module eingeblendet“ oder „2 Module ausgeblendet“ */
+  kurz: string;
+}
+
+/** Was jede Seite braucht, um Hinweise und Module richtig zu zeigen. */
+export interface OberflaecheAnsicht {
+  hinweise: HinweiseStand;
+  module: ModulStand;
 }
 
 /** U4: Eine Einstellung an ihrem eigenen Ort (Sicherung, KI, Nebenkosten …). */
@@ -106,4 +165,13 @@ export interface EinstellungenBefehle {
   haushalt_person_umbenennen: { args: { id: number; name: string }; antwort: string };
   /** Nur ohne Bezüge; sonst Fehler mit dem Satz, warum nicht. */
   haushalt_person_entfernen: { args: { id: number }; antwort: string };
+  // Schritt 10 · A
+  oberflaeche_ansicht: { args: undefined; antwort: OberflaecheAnsicht };
+  /** „Verstanden“: blendet den Hinweis in diesem Haushalt dauerhaft aus. */
+  hinweis_verstanden: { args: { kennung: string }; antwort: OberflaecheAnsicht };
+  /** Antwort: Meldungstext. */
+  hinweis_wieder_zeigen: { args: { kennung: string }; antwort: string };
+  hinweise_zuruecksetzen: { args: undefined; antwort: string };
+  /** Modul ein- oder ausblenden; die Daten bleiben. Antwort: Meldungstext. */
+  modul_setzen: { args: { kennung: string; an: boolean }; antwort: string };
 }

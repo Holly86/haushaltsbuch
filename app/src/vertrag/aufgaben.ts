@@ -38,10 +38,32 @@ export interface AufgabeAnzeige {
   sprung: Sprung | null;
 }
 
+/** Schritt 10 · A: Eine Zeile der Liste – eine einzelne Aufgabe oder ein Bündel gleichartiger. */
+export interface Punkt {
+  /** „a:12“ (Aufgabe 12) oder „b:erfassen.auszug_fehlt“ (Bündel). */
+  kennung: string;
+  buendel: boolean;
+  etikett: string;
+  ton: 'wichtig' | 'info' | 'neutral';
+  /** Titel der Aufgabe bzw. „Kontoauszug fehlt für 4 Konten“. */
+  titel: string;
+  faellig: string | null;
+  ueberfaellig: boolean;
+  /** Die Aufgaben des Punkts, in Rangfolge. */
+  aufgaben: number[];
+  /** Nur bei Bündeln: Sprung zur Seite, auf der sich alle zusammen abarbeiten lassen. */
+  sprung: Sprung | null;
+}
+
 export interface ZuErledigenAnsicht {
   /** „9 Entscheidungen“ oder „Zu erledigen“ */
   titel: string;
+  /** Anzahl der Punkte (Bündel zählen einmal) – auch der Zähler in der Seitenleiste. */
   anzahl: number;
+  /** Anzahl der einzelnen Aufgaben dahinter. */
+  einzeln: number;
+  /** Die Liste in Rangfolge (Regel im Kern: `erfassen::zu_erledigen::Rang`). */
+  punkte: Punkt[];
   wichtige: number;
   sofort_sichtbar: number;
   /** „Alle 9 zeigen“ oder null */

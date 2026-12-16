@@ -2,6 +2,69 @@
 
 Getroffene Festlegungen mit Grund. Neue Einträge oben.
 
+## Schritt 10 · A · Aufräumen (16.12.2026)
+
+Inhalt, Struktur und Verhalten – Farben und Schriften bleiben (der optische Neuentwurf folgt). Neue Bausteine nehmen ihre Farben nur aus Variablen.
+
+**Hinweise in drei Stufen** (`teile/Hinweis.tsx`, `kern::hinweise`, Tabelle `hinweis_verstanden`, `schema/v43.sql`)
+
+- **Achtung** bleibt immer sichtbar und lässt sich nie ausblenden (Warnung, Abweichung, „nicht erreichbar“). **Hinweis** ist eine Zeile (höchstens zwei, dann gekürzt) mit „Mehr“ für Einzelheiten und „Verstanden“. **Erklärung** steht nur hinter „?“ (`teile/Hilfe.tsx`).
+- „Verstanden“ merkt der **Haushalt**, nicht der PC: Wer dieselbe Datei öffnet, sieht denselben Stand. Ausblendbar ist nur, was einen Schlüssel im Verzeichnis `hinweise::VERZEICHNIS` hat (Ort und Thema im Klartext für die Liste unter System › Haushalt). Ein Kern-Test liest die Oberfläche und schlägt fehl, wenn ein Schlüssel fehlt oder ein Eintrag nirgends verwendet wird.
+- **Ohne Schlüssel bleibt ein Hinweis stehen:** wenn er vom Datenstand abhängt und einen nächsten Schritt anbietet („1 Buchung ohne Kategorie – Zuordnen →“), ein Zustand ist („Die alte Datei liegt noch …“) oder die Antwort auf eine Aktion.
+- **Einstellung „Erklärungen und Hinweise zeigen“** (`hinweise.erklaerungen`, System › Haushalt): *immer* (auch schon Verstandenes steht wieder da, „Verstanden“ wird nicht angeboten), *nur neue* (Standard), *nie* (ausblendbare Hinweise erscheinen gar nicht). Achtung und „?“ sind davon nie betroffen. „Ausgeblendete Hinweise wieder zeigen“ setzt alle zurück; einzelne lassen sich in der Liste darüber wieder einblenden.
+- **Mehrere Hinweise an einer Stelle** (`<Hinweise>`): Achtung steht ganz da, von den übrigen der erste, der Rest hinter „n weitere Hinweise“.
+- **Kein Hinweis** in diesem Sinn sind Fehlermeldungen (`hinweis--fehler`, rot, `role="alert"`), Rückmeldungen nach einer Aktion („Gespeichert …“, `role="status"`) und die kurze Feldhilfe direkt unter einem Eingabefeld in Dialogen – sie gehört zum Feld und bleibt dort.
+- Bestehende Achtung-Kästen tragen dieselben Klassen wie der Baustein (`hw hw--achtung`, `data-hinweis-stufe="achtung"`); wo der Text nur aus dem Kern kommt und keine Knöpfe braucht, ohne die Komponente.
+
+**„vorläufig“ als Zeichen** (`teile/Vorlaeufig.tsx`)
+
+- Statt eines Kastens auf jeder Seite steht „vorläufig“ als kleines Zeichen an der Zahl oder Zeile; ein Klick zeigt die **Kurzinfo** (ein Satz). In einer anklickbaren Zeile (Kontenliste) ist die Kurzinfo Tooltip und Vorlesetext, weil die Zeile selbst den Dialog öffnet. Die vollständige Begründung mit Abhilfe steht im Dialog des Kontos (als Achtung) und hinter dem Chip „n Konten vorläufig“ in der Kopfleiste (bleibt, eine Zeile).
+- Kern: `KontoZeile.kurzinfo` („Seit 30 Tagen ohne Nachweis – belegt bis 31.10.2026. Ab 20 Tagen gilt der Stand als vorläufig.“). In den Auswertungen ist der bisherige Satz „Vorläufig: Für … fehlen Kontoauszüge …“ die Kurzinfo am Zeichen der Summe; in Berichten und bei Betrieben ebenso.
+- **Frist als Einstellung:** `konten.vorlaeufig_nach_tagen` (Standard 20, System › Berechnung › Eingang und Kontoauszüge). `rechnen::vorlaeufig(nachweis_bis, stichtag, ab_tagen)` bleibt die eine Regel für Konten, Kopfleiste, Auswertungen und Berichte; genau die Frist ist noch in Ordnung, ein Tag mehr ist vorläufig. Unlesbares oder weniger als 1 gilt als Standard.
+
+**Module ein- und ausblenden** (`kern::module`, Tabelle `modul_aus`, System › Haushalt › „Module“)
+
+- Sieben Module: Verträge-Wächter, Gegenstände und Belege, Energie, Nebenkosten, Steuern (Steuermappe, Übergabe an WISO, Jahresabschluss), Betrieb und EÜR, Ansichtsfassung für den Notfall. Standard: alles an – gespeichert wird nur „aus“, bestehende Haushalte bleiben unverändert.
+- Ausgeblendet fehlen: die Unterseiten in der Seitenleiste (eine Gruppe ohne Unterseiten verschwindet ganz), die Einträge in „+ Neu“, die Aufgaben in „Zu erledigen“ samt Zähler und „Offene Fristen“, und mit den Seiten deren Hinweise. **Die Daten bleiben**, und im Hintergrund wird weiter gepflegt (Aufgaben entstehen und erledigen sich wie bisher) – nach dem Einblenden ist alles wieder da (Kern-Test mit dem Beispielhaushalt).
+- Welche Unterseiten, Aufgabenarten und „+ Neu“-Einträge zu einem Modul gehören, steht nur im Kern (`module::MODULE`); die Oberfläche liest `oberflaeche_ansicht` und filtert nicht nach eigenen Regeln. Führt ein Sprung oder ein altes Lesezeichen auf eine ausgeblendete Seite, steht dort „… ist ausgeblendet. Die Daten sind noch da.“ mit Sprung zu den Modulen.
+- **Bewusst nicht ausgeblendet:** Suche und Assistent finden weiter Einträge des Moduls; Auswertungen, Kalender-Datei und Einstellungen unter System › Berechnung bleiben vollständig. Start-Kacheln gehören zu keinem der Module (die Kachel „Offene Fristen“ zählt die Fristen ausgeblendeter Module nicht). Die Ansichtsfassung hat keine eigene Unterseite; ihr Abschnitt unter Daten und Sicherung verschwindet.
+
+**„Zu erledigen“: Rangfolge und Bündelung** (`erfassen::zu_erledigen`)
+
+- **Rangfolge** (`Rang`): 1 Achtung (als wichtig gemeldet oder Frist vorbei) · 2 Frist nah (heute bis in 7 Tagen) · 3 Geld (Engpass, Stand weicht ab, Wächter, überfällige Forderung, fällige Steuer, Einwand, Saldenprobe, frei werdende Rate) · 4 Frist später · 5 Entscheidung (Rückfragen, Vorschläge) · 6 Routine (Nachweis oder IBAN fehlt, abgleichen, Abschluss, Bericht, ohne Kategorie, „nicht erreichbar“, Jahreserinnerungen). Im Rang: frühere Frist, dann die ältere Aufgabe.
+- **Bündelung** (`buendeln`): Ab drei gleichartigen Aufgaben ohne Eile (Rang 3 bis 6) steht ein Punkt („Kontoauszug fehlt für 5 Konten“) an der Stelle der ersten. Achtung und nahe Fristen werden nie gebündelt. Aufgeklappt zeigt das Bündel seine Aufgaben einzeln (jede mit ihren Antworten) und – wo es eine gemeinsame Seite gibt – einen Sprung dorthin. „Abgleichen“ und „wieder abgleichen“ sowie Beleg-/Fristarten von Gegenständen fallen je zusammen; Rückfragen „Was ist das?“ zu Dokumenten heißen „n Dokumente: Was ist das?“; unbekannte Arten „n Punkte: <Etikett>“.
+- Der Start zeigt die **fünf** wichtigsten Punkte (vorher sechs Aufgaben) und „Alle n zeigen“. `anzahl` – auch der Zähler in der Seitenleiste – zählt Punkte, `einzeln` die Aufgaben dahinter. „Buchungen ohne Kategorie“ war schon ein Sammelpunkt mit Sprung in die gefilterte Liste und bleibt so.
+- Der Beispielhaushalt hat von keiner Art drei Aufgaben; die Vorschau zeigt Bündel mit `&szenario=viele` (vier erfundene Konten ohne IBAN und Kontoauszug, nur für die Vorschau angelegt und zurückgerollt).
+
+**Einstellungen**
+
+- System › Berechnung: je Gruppe zuerst die üblichen (`einstellungen::orte::UEBLICH`, 20 Stück), der Rest hinter „Weitere Einstellungen (n)“. Eine geänderte Einstellung zählt immer als üblich – eine eigene Wahl ist nie versteckt. Die Kurzzeile einer zugeklappten Gruppe nennt die üblichen.
+- **Haushaltsgröße** (`vergleich.haushaltsgroesse`) steht jetzt bei den Personen unter System › Haushalt (Ort `Haushalt`), zusammen mit „Erklärungen und Hinweise zeigen“.
+
+**Kopfleiste**
+
+- Ein Filter, bei dem es nichts zu wählen gibt, steht nicht als Auswahl da (ein einziger Betrieb: nur sein Name; eine einzige Person in der Steuermappe: nichts).
+- Selten gewechselte Filter stehen in einem Menü: In Geld › Buchungen ist „Person“ ein Knopf „Person ▾“ (hervorgehoben und mit dem Namen beschriftet, wenn gefiltert wird). Zeitraum, Jahr und Betrieb bleiben direkt wählbar. Der Chip „n Konten vorläufig“ bleibt.
+
+**Textprüfung je Seite (vorher → nachher)**
+
+| Seite | vorher | nachher |
+|---|---|---|
+| Geld › Konten | unter der Tabelle je vorläufigem Konto ein Absatz (derselbe Text wie im Dialog) | Zeichen in der Zeile mit Kurzinfo; Begründung nur im Dialog |
+| Überblick › Auswertungen | Satz zur KI unter der Frage und noch einmal im Antwort-Kasten; Kasten „Vorläufig: …“, drei blaue Kästen, Reihe aus drei Export-Knöpfen (teils gesperrt) mit Erklärzeile; Tabelle mit „Gesamt“ und „Summe“ | ein Hinweis zur KI (ausblendbar, nicht neben der Antwort); „vorläufig“ am Wert; ein Hinweis + „n weitere Hinweise“; Menü „Speichern als ▾“ (gesperrte Punkte nennen den Grund); bei nur einer Zeile keine Summenzeile |
+| Jahresrückblick, Monatsbericht | Kasten „Vorläufig: …“, Kasten „Das Jahr läuft noch“ | Zeichen mit Kurzinfo; ausblendbarer Hinweis |
+| Vergleich mit Durchschnitt | Hinweise als gestapelte Kästen | Achtung ganz, sonst einer + „n weitere“ |
+| Plan › Was wäre wenn | grauer Erklärsatz unter der Frage | ausblendbarer Hinweis |
+| Steuern › Betriebe | blauer Kasten „Vorläufig: Das Jahr läuft noch …“ | Zeichen „vorläufig“ mit Kurzinfo |
+| Steuern › Jahresabschluss | blauer Kasten und ein Absatz darunter | zwei ausblendbare Hinweise in einer Zeile, Erklärung hinter „?“ |
+| System › KI und Automatik | „Bevor etwas an die KI geht“: Zähler im Titel und darunter noch einmal | Zähler im Titel nur, solange der Abschnitt zu ist (`Abschnitt.statusNurZu`) |
+| System › Haushalt | Erklärsätze unter Personen und Bundesland | hinter „?“; neu: Haushaltsgröße, Module, Hinweise |
+| System › Berechnung | bis zu 20 Einstellungen je Gruppe | übliche zuerst, „Weitere Einstellungen (n)“ |
+| Start | sechs Aufgaben, „sortiert nach Dringlichkeit“ | fünf Punkte, „das Wichtigste zuerst“, Bündel |
+| übrige Seiten | höchstens eine Zeile „Zeile anklicken öffnet …“ (mit „?“) | unverändert |
+
+**Eingriffe in fremde oder gemeinsame Dateien (rein ergänzend):** `teile/Abschnitt.tsx` (`statusNurZu`), `ki/Automatik.tsx` (eine Zeile: `statusNurZu` am Abschnitt „Bevor etwas an die KI geht“), `auswertung/rechnen.rs` (`Hinweis.kennung`, Frist aus der Einstellung), `auswertung/ansichten.rs` (kürzerer Satz „Die KI ist aus …“), `aufgaben.rs` (`fristen_kachel` ohne ausgeblendete Module).
+
 ## Schritt 10 · V · Vergleich, Kalender-Datei, Bons vom Handy (16.12.2026)
 
 **Vergleich mit Durchschnittshaushalten** (`kern::vergleich`, Überblick › Auswertungen › „Vergleich mit Durchschnitt …“, öffnet als Dialog)
@@ -54,7 +117,7 @@ Getroffene Festlegungen mit Grund. Neue Einträge oben.
 
 ## Schritt 10 · C Kontostand abgleichen und lokale KI (16.12.2026)
 
-- **Abgleich = Nachweis eigener Art** (`konten::abgleich`, Tabelle `konto_abgleich`, `schema/v41.sql`): „Am Tag X stand das Konto laut Banking-App auf Y“ – Stand am **Ende des Tages**, Umsätze dieses Tages zählen mit. Je Konto und Tag höchstens einer; derselbe Tag noch einmal ersetzt ihn. Ein Abgleich zählt als Nachweis, solange er zum gerechneten Stand passt; das wird bei jeder Anzeige neu geprüft (nichts Gespeichertes kann veralten). Die eine Regel für „belegt bis“ ist `abgleich::nachweis`: der jüngste Kontoauszug oder passende Abgleich, bei gleichem Tag der Kontoauszug. Kopfleiste, Konten, Auswertungen und „Kontoauszug fehlt“ nehmen sie; „vorläufig“ bleibt `rechnen::vorlaeufig` (mehr als 20 Tage – weiter ein fester Wert, keine Einstellung). In der Liste heißt es „Nachweis bis …“ (Kontoauszug) bzw. „abgeglichen bis …“ (Banking-App).
+- **Abgleich = Nachweis eigener Art** (`konten::abgleich`, Tabelle `konto_abgleich`, `schema/v41.sql`): „Am Tag X stand das Konto laut Banking-App auf Y“ – Stand am **Ende des Tages**, Umsätze dieses Tages zählen mit. Je Konto und Tag höchstens einer; derselbe Tag noch einmal ersetzt ihn. Ein Abgleich zählt als Nachweis, solange er zum gerechneten Stand passt; das wird bei jeder Anzeige neu geprüft (nichts Gespeichertes kann veralten). Die eine Regel für „belegt bis“ ist `abgleich::nachweis`: der jüngste Kontoauszug oder passende Abgleich, bei gleichem Tag der Kontoauszug. Kopfleiste, Konten, Auswertungen und „Kontoauszug fehlt“ nehmen sie; „vorläufig“ bleibt `rechnen::vorlaeufig` (mehr als 20 Tage; seit Schritt 10 · A die Einstellung `konten.vorlaeufig_nach_tagen`). In der Liste heißt es „Nachweis bis …“ (Kontoauszug) bzw. „abgeglichen bis …“ (Banking-App).
 - **Der Monatsabschluss bleibt beim Kontoauszug:** `abschluss::stand` vergleicht weiter nur mit Kontoauszügen (und dem gezählten Bargeld). Ein Monat ohne Kontoauszug wird wie bisher „ohne Nachweis“ abgeschlossen. Ob ein Abgleich dort genügen soll, ist offen.
 - **Anfangsstand zurückrechnen – der „Anker“:** Ohne Kontoauszug ist der Anfangsstand nicht belegt. Der erste Abgleich eines Kontos mit Anfangsstand 0,00 € rechnet ihn zurück (Stand laut Banking-App − alle Umsätze bis zu diesem Tag; Rechenweg `anfangsstand:<konto>`), und das Anfangsdatum rückt auf den Tag vor dem ersten Umsatz. Dieser Abgleich bleibt der Anker: Kommen später ältere Umsätze dazu (Einlesen, „Zu erledigen“ aktualisieren), zieht `abgleich::nachziehen` den Anfangsstand nach – der Stand am Tag des Abgleichs bleibt, wie die Bank ihn nannte. Fehler vor dem Anker fallen damit nicht auf; davor gibt es aber ohnehin nichts, womit man vergleichen könnte. Ein von Hand eingetragener Anfangsstand (≠ 0) wird nie still überschrieben: Passt der erste Abgleich nicht, wird gefragt. Wer den Anfangssaldo im Kontoformular ändert, löst den Anker.
 - **Abweichung:** Erst zeigen, dann speichern. „Stand abgleichen“ prüft; passt der Stand nicht, steht die Differenz (Stand laut Banking-App − gerechnet) als Achtung da mit Zeitraum seit dem letzten passenden Nachweis und Hinweisen: doppelte Umsätze (gleicher Tag, Betrag, Gegenpartei), vorgemerkte Umsätze (viele Banken zählen sie erst nach der Buchung), Strecken ab 10 Tagen ohne Umsatz (höchstens drei, längste zuerst). Dann „Später prüfen“ (gespeichert, Aufgabe „Stand von … weicht ab“, wichtig), „Eingabe ändern“ oder – nur ohne Kontoauszug – „Anfangsstand anpassen“: Dieser Abgleich wird der neue Anker; andere Abgleiche, die danach nicht mehr passen, gelten als „überholt“ (sichtbar, kein Nachweis, keine Achtung). Erledigt sich die Differenz (fehlender Umsatz nachgetragen, doppelter entfernt), verschwinden Achtung und Aufgabe von selbst.

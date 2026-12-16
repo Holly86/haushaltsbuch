@@ -173,6 +173,7 @@ export function Automatik({ ziel, ...teil }: Eigenschaften) {
       <Abschnitt
         titel="Bevor etwas an die KI geht"
         merken="ki.schwaerzen"
+        statusNurZu
         status={
           fehlend.length > 0 &&
           fehlend.map((g) => (

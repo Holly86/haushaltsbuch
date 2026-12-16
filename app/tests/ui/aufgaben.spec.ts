@@ -66,7 +66,7 @@ async function vieleAufgaben(page: Page) {
       titel: '8 Entscheidungen',
       anzahl: 8,
       wichtige: 1,
-      sofort_sichtbar: 6,
+      sofort_sichtbar: 5,
       alle_zeigen: 'Alle 8 zeigen',
       leer: 'Noch nichts zu entscheiden.',
       aufgaben: [
@@ -99,6 +99,19 @@ async function vieleAufgaben(page: Page) {
         ...[14, 15, 16, 17, 18].map((id) => aufgabe(id, {})),
       ],
     };
+    // Schritt 10 · A: jede Aufgabe ein eigener Punkt (kein Bündel), fünf sofort sichtbar.
+    daten.zu_erledigen.einzeln = daten.zu_erledigen.aufgaben.length;
+    daten.zu_erledigen.punkte = daten.zu_erledigen.aufgaben.map((a: { id: number; etikett: string; ton: string; titel: string; faellig: string | null; ueberfaellig: boolean }) => ({
+      kennung: `a:${a.id}`,
+      buendel: false,
+      etikett: a.etikett,
+      ton: a.ton,
+      titel: a.titel,
+      faellig: a.faellig,
+      ueberfaellig: a.ueberfaellig,
+      aufgaben: [a.id],
+      sprung: null,
+    }));
     await route.fulfill({ response: antwort, json: daten });
   });
 }
@@ -178,11 +191,11 @@ test('Zu erledigen: Sprung-Knopf „→“ meldet Seite, Reiter und Eintrag', as
   ]);
 });
 
-test('Zu erledigen: wichtig rot, Fälligkeit, höchstens sechs, dann „Alle n zeigen“', async ({ page }) => {
+test('Zu erledigen: wichtig rot, Fälligkeit, höchstens fünf, dann „Alle n zeigen“', async ({ page }) => {
   await vieleAufgaben(page);
   await oeffneSeite(page, 'start');
   const karte = page.locator('[data-zu-erledigen]');
-  await expect(karte.locator('[data-aufgabe]')).toHaveCount(6);
+  await expect(karte.locator('[data-aufgabe]')).toHaveCount(5);
   await expect(karte.getByRole('heading', { level: 2 })).toHaveText('Was braucht Aufmerksamkeit? (8)');
   // Kompakt: anfangs ist nur die erste Aufgabe aufgeklappt.
   await expect(karte.locator('.aufgabe__zeile[aria-expanded="true"]')).toHaveCount(1);
@@ -198,7 +211,7 @@ test('Zu erledigen: wichtig rot, Fälligkeit, höchstens sechs, dann „Alle n z
   await karte.getByRole('button', { name: 'Alle 8 zeigen' }).click();
   await expect(karte.locator('[data-aufgabe]')).toHaveCount(8);
   await karte.getByRole('button', { name: 'Weniger zeigen' }).click();
-  await expect(karte.locator('[data-aufgabe]')).toHaveCount(6);
+  await expect(karte.locator('[data-aufgabe]')).toHaveCount(5);
 
   // Ohne Antwortknöpfe: „Erledigt“.
   const ohne = karte.locator('[data-aufgabe="13"]');

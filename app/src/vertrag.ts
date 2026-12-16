@@ -45,6 +45,8 @@ export interface KontoZeile {
   zustand: 'gut' | 'achtung' | 'neutral';
   /** R2: Bei „vorläufig“ und „Nachweis fehlt“: warum, und was hilft. Sonst null. */
   erklaerung: string | null;
+  /** Schritt 10 · A: derselbe Grund in einem kurzen Satz – Kurzinfo am Zeichen „vorläufig“. */
+  kurzinfo: string | null;
 }
 
 /** R2: Ein vorläufiges Konto für die kurze Liste hinter „1 Konto vorläufig“ (Kopfleiste). */

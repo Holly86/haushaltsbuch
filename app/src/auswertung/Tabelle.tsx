@@ -125,7 +125,8 @@ export function Tabelle({ ergebnis, onWert, offen, onUmschalten, onRechenweg }: 
             );
           })}
         </tbody>
-        {(ergebnis.summe || ergebnis.weitere.length > 0) && ergebnis.abfrage.kennzahl !== 'kontostand' && (
+        {/* Schritt 10 · A: Bei nur einer Zeile (z. B. „Gesamt“) wäre die Summe dieselbe Zahl noch einmal. */}
+        {(ergebnis.summe || ergebnis.weitere.length > 0) && ergebnis.abfrage.kennzahl !== 'kontostand' && spalten.length > 1 && (
           <tfoot>
             <tr>
               <th scope="row">Summe</th>

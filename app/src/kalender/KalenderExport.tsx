@@ -11,6 +11,7 @@ import { Hilfe } from '../teile/Hilfe';
 import { melden } from '../teile/Meldungen';
 import type { KalenderAnsicht, KalenderVorschau, KalenderWunsch } from '../vertrag/kalender';
 import './kalender.css';
+import { Hinweis } from '../teile/Hinweis';
 
 function Formular({ ansicht, onSchliessen }: { ansicht: KalenderAnsicht; onSchliessen: () => void }) {
   const id = useId();
@@ -123,7 +124,7 @@ function Formular({ ansicht, onSchliessen }: { ansicht: KalenderAnsicht; onSchli
           <input type="checkbox" checked={wunsch.ohne_betraege} onChange={(e) => setWunsch((w) => ({ ...w, ohne_betraege: e.target.checked }))} data-kalender-ohne-betraege />
           <span className="kx-art__titel">ohne Beträge</span>
         </label>
-        <p className="kx-hinweis">{ansicht.hinweis_betraege}</p>
+        <Hinweis kennung="kalender.geteilt">{ansicht.hinweis_betraege}</Hinweis>
 
         {fehler && (
           <p className="hinweis hinweis--fehler" role="alert">

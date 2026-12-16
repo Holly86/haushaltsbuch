@@ -51,7 +51,7 @@ test('Buchungen: scheitert der Wechsel des Monats, bleiben Monat und Person in d
   await expect(fehler.getByRole('button', { name: 'Erneut laden' })).toBeVisible();
   // Kontext bleibt stehen.
   await expect(zeitraum).toBeVisible();
-  await expect(kopf.getByRole('combobox', { name: 'Person' })).toBeVisible();
+  await expect(kopf.locator('[data-kopf-filter]')).toBeVisible();
   await expect(page).toHaveScreenshot('buchungen-ladefehler.png');
   await erneutLaden(page);
   await expect(page.locator('[data-buchung-zeile]').first()).toBeVisible();

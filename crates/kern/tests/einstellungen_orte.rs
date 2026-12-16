@@ -67,6 +67,21 @@ const WEGE: &[Weg] = &[
         "einstellung_eingeben",
         Some("Bayern"),
     ),
+    // Schritt 10 · A: Haushaltsgröße und „Erklärungen und Hinweise zeigen“ stehen unter Haushalt.
+    (
+        "vergleich.haushaltsgroesse",
+        "einstellung_eingeben",
+        "einstellungen/Haushalt.tsx",
+        "einstellung_eingeben",
+        Some("4"),
+    ),
+    (
+        "hinweise.erklaerungen",
+        "einstellung_eingeben",
+        "einstellungen/Haushalt.tsx",
+        "einstellung_eingeben",
+        Some("nie"),
+    ),
     // Einstellungen › Kategorien und Regeln
     (
         "kategorien.regelvorschlag_ab",

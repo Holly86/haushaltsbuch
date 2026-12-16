@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { kennzahlen, oeffne, oeffneSeite } from './hilfen';
+import { kennzahlen, oeffne, oeffneSeite, awHinweise, vorlaeufigInfo } from './hilfen';
 
 // Schritt 7 · A · Auswertungen und Dashboard (docs/PLAN-SCHRITT-7.md). Daten: Beispielhaushalt aus
 // dem Kern (vorschau-daten.json › auswertung). Die Vorschau rechnet nichts; sie zeigt die fertigen
@@ -37,9 +37,12 @@ test('Seite: fertige Ansichten links, Ring mit Summe, Hinweise sichtbar', async 
   }
   await expect(page.locator(DIAGRAMM)).toHaveAttribute('data-darstellung', 'ring');
   await expect(page.locator('.aw-ring__summe')).toHaveText(/^−[\d.]+,\d\d €$/);
-  // Ehrlich: vorläufig und ohne Kategorie stehen sichtbar da, nicht hinter „?“.
-  await expect(page.locator('.aw-hinweise .hinweis--achtung')).toContainText('Vorläufig');
-  await expect(page.locator('.aw-hinweise')).toContainText('ohne Kategorie');
+  // Ehrlich: „vorläufig“ steht als Zeichen an der Summe (Kurzinfo = der Satz aus dem Kern), „ohne
+  // Kategorie“ als Hinweis – beides sichtbar, nicht hinter „?“.
+  await expect(page.locator('.kennzahl [data-vorlaeufig]').first()).toHaveText(/vorläufig/);
+  await expect(await vorlaeufigInfo(page.locator('.kennzahl .vl').first())).toContainText('Vorläufig');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-aw-hinweise]')).toContainText('ohne Kategorie');
   // Kopfleiste: Zeitraum (und im breiten Fenster Konto und Person).
   await expect(page.locator('[data-kopf-zeitraum]')).toHaveValue('dieses_jahr');
   // Die Frage ist immer da, auch ohne KI – mit Hinweis.
@@ -326,18 +329,19 @@ test('eine Wahrheit: Überschuss gleich in Monatsblatt, Auswertungen und Start; 
 test('„vorläufig“ mit einer Regel: nur Girokonto Lena – in Kopfleiste, Konten und Auswertungen', async ({ page }) => {
   await auswertungen(page);
   await expect(page.locator('.datenstand')).toContainText('1 Konto vorläufig');
-  const achtung = page.locator('.aw-hinweise .hinweis--achtung');
-  await expect(achtung).toHaveCount(1);
+  await expect(page.locator('.kennzahl .vl')).toHaveCount(1);
+  const achtung = await vorlaeufigInfo(page.locator('.kennzahl .vl'));
   await expect(achtung).toContainText('Girokonto Lena');
   await expect(achtung).not.toContainText('Tagesgeld');
+  await page.keyboard.press('Escape');
   // Der schwächere Fall steht als Hinweis da, zusammengefasst.
-  await expect(page.locator('.aw-hinweise .hinweis--info').filter({ hasText: 'Noch nicht durch Kontoauszüge belegt' })).toBeVisible();
+  await expect((await awHinweise(page)).locator('.hw--hinweis').filter({ hasText: 'Noch nicht durch Kontoauszüge belegt' })).toBeVisible();
 });
 
 test('„ohne Kategorie“: „Zuordnen →“ springt in die Buchungen mit Filter', async ({ page }) => {
   await auswertungen(page);
   await zeitraum(page, 'dieser_monat');
-  const hinweis = page.locator('.aw-hinweise li').filter({ hasText: 'ohne Kategorie' });
+  const hinweis = page.locator('[data-aw-hinweise] .hw').filter({ hasText: 'ohne Kategorie' });
   await expect(hinweis).not.toContainText('Geld › Buchungen');
   await hinweis.getByRole('button', { name: 'Zuordnen →' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Buchungen' })).toBeVisible();

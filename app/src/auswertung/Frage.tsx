@@ -2,14 +2,18 @@
 // eine Abfrage, ohne KI erkennt der Kern Stichworte. Das Ergebnis erscheint mit änderbaren Filtern.
 import { useId, useState } from 'react';
 import { aufrufen, fehlertext } from '../api';
+import { springen } from '../springen';
+import { Hinweis } from '../teile/Hinweis';
 import type { AuswertungSeite, FrageAntwort } from '../vertrag/auswertung';
 
 interface Eigenschaften {
   seite: AuswertungSeite;
   onAntwort: (antwort: FrageAntwort, frage: string) => void;
+  /** Schritt 10 · A: den Satz zur KI zeigen (nicht, solange eine Antwort dasteht). Standard: ja. */
+  mitHinweis?: boolean;
 }
 
-export function Frage({ seite, onAntwort }: Eigenschaften) {
+export function Frage({ seite, onAntwort, mitHinweis = true }: Eigenschaften) {
   const id = useId();
   const [frage, setFrage] = useState('');
   const [laeuft, setLaeuft] = useState(false);
@@ -49,9 +53,22 @@ export function Frage({ seite, onAntwort }: Eigenschaften) {
           {laeuft ? (seite.ki_bereit ? 'Die KI denkt …' : 'Sucht …') : 'Fragen'}
         </button>
       </div>
-      <p className={`aw-frage__hinweis${seite.ki_bereit ? '' : ' aw-frage__hinweis--aus'}`} data-ki-hinweis>
-        {seite.ki_hinweis}
-      </p>
+      {/* Schritt 10 · A: ein Hinweis, ausblendbar; steht nicht zusätzlich zur Antwort da. */}
+      {mitHinweis && (
+        <Hinweis
+          kennung={seite.ki_bereit ? 'auswertung.ki_frage' : 'auswertung.ohne_ki'}
+          merkmale={{ 'data-ki-hinweis': '' }}
+          aktion={
+            seite.ki_bereit ? undefined : (
+              <button type="button" className="knopf knopf--klein" onClick={() => springen({ seite: 'ki', reiter: 'anbindungen', id: null })}>
+                KI einrichten →
+              </button>
+            )
+          }
+        >
+          {seite.ki_hinweis}
+        </Hinweis>
+      )}
       <div className="aw-frage__beispiele" aria-label="Beispielfragen">
         {seite.beispiele.map((b) => (
           <button

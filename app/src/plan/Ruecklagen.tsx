@@ -76,7 +76,7 @@ export function Ruecklagen() {
       {daten.konten
         .filter((konto) => !konto.gedeckt)
         .map((konto) => (
-          <div key={konto.konto_id} className="hinweis hinweis--achtung" role="status">
+          <div key={konto.konto_id} data-hinweis-stufe="achtung" className="hw hw--achtung hw--kasten" role="status">
             <span className="hinweis__titel">Achtung: </span>
             {konto.hinweis}
           </div>

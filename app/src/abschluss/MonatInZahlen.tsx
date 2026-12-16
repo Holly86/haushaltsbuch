@@ -26,7 +26,7 @@ export function MonatInZahlen({ zahlen, onRechenweg }: Eigenschaften) {
           untertitel={zahlen.sparquote.erklaerung}
         />
       </div>
-      {zahlen.hinweis && <div className="hinweis hinweis--achtung">{zahlen.hinweis}</div>}
+      {zahlen.hinweis && <div data-hinweis-stufe="achtung" className="hw hw--achtung hw--kasten">{zahlen.hinweis}</div>}
     </section>
   );
 }

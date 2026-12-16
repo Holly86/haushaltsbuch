@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { kennzahlen, oeffneSeite } from './hilfen';
+import { kennzahlen, oeffneSeite, vorlaeufigInfo } from './hilfen';
 
 // S2 · Steuern › Betriebe und Übergabe an WISO.
 // Daten: Beispielhaushalt aus dem Kern (vorschau-daten.json): Grafikdesign (Lena) und Fotografie (Tom).
@@ -83,7 +83,8 @@ test('Betriebe: Kennzahlen mit Rechenweg, gleiche Zahl = gleicher Wert', async (
   await oeffneBetriebe(page);
   // Grafikdesign 2026: Regelbesteuerung ab 01.07., Zahlen wie im Kern gerechnet.
   await expect(page.getByText('Regelbesteuerung (mit Umsatzsteuer) ab 01.07.2026, davor Kleinunternehmer')).toBeVisible();
-  await expect(page.locator('[data-vorlaeufig]')).toContainText('Das Jahr läuft noch bis 31.12.2026');
+  await expect(await vorlaeufigInfo(page.locator('[data-betrieb-vorlaeufig]'))).toContainText('Das Jahr läuft noch bis 31.12.2026');
+  await page.keyboard.press('Escape');
   const karten = page.locator('.kennzahl');
   await expect(karten).toHaveCount(5);
   await expect(karten.nth(0)).toContainText('200,00 €');

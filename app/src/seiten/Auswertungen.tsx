@@ -17,6 +17,9 @@ import { VergleichDialog } from '../auswertung/Vergleich'; // Schritt 10 · V
 import { idAusAdresse, springen, springenMitFilter } from '../springen';
 import { Dialog } from '../teile/Dialog';
 import { Hilfe } from '../teile/Hilfe';
+import { Hinweis, Hinweise } from '../teile/Hinweis';
+import { MehrMenue } from '../teile/MehrMenue';
+import { Vorlaeufig } from '../teile/Vorlaeufig';
 import { kontextLesen, kontextSetzen } from '../teile/ImKopf';
 import { KopfKontext } from '../plan/MonatImKopf';
 import { Kennzahl } from '../teile/Kennzahl';
@@ -123,6 +126,9 @@ function Inhalt({ seite }: { seite: AuswertungSeite }) {
   };
   // Als Bild gibt es jede Darstellung außer der Tabelle (die gibt es als CSV).
   const alsBildMoeglich = ergebnis !== null && !ergebnis.leer && ergebnis.darstellung !== 'tabelle';
+  // Schritt 10 · A: Der Satz „Vorläufig: …“ ist die Kurzinfo am Zeichen „vorläufig“, kein Kasten mehr.
+  const vorlaeufigText = ergebnis?.bild.vorlaeufig ?? null;
+  const hinweise = (ergebnis?.hinweise ?? []).filter((h) => h.text !== vorlaeufigText);
 
   useEffect(() => {
     gemerkt = stand;
@@ -333,17 +339,26 @@ function Inhalt({ seite }: { seite: AuswertungSeite }) {
       {bericht === 'monat' && <MonatsberichtAnsicht sprungId={new URLSearchParams(window.location.search).get('reiter') === 'monatsbericht' ? idAusAdresse() : null} />}
       {!bericht && <div className="aw-haupt">
         <section className="karte aw-fragekarte" aria-label="Frage">
-          <Frage seite={seite} onAntwort={beantwortet} />
+          <Frage seite={seite} onAntwort={beantwortet} mitHinweis={!antwort} />
+          {/* Schritt 10 · A: Die Antwort steht als eine Zeile da (Achtung bleibt Achtung); was verworfen wurde, hinter „Mehr“. */}
           {antwort && (
-            <div className={`hinweis hinweis--${antwort.ton === 'achtung' ? 'achtung' : antwort.ton === 'gut' ? 'gut' : 'info'} aw-antwort`} data-antwort>
-              <p>{antwort.text}</p>
-              {antwort.verworfen.length > 0 && (
-                <ul className="aw-antwort__verworfen">
-                  {antwort.verworfen.map((v) => (
-                    <li key={v}>{v}</li>
-                  ))}
-                </ul>
-              )}
+            <div className="aw-antwort">
+              <Hinweis
+                stufe={antwort.ton === 'achtung' ? 'achtung' : 'hinweis'}
+                rolle="status"
+                merkmale={{ 'data-antwort': '' }}
+                mehr={
+                  antwort.verworfen.length > 0 ? (
+                    <ul className="aw-antwort__verworfen">
+                      {antwort.verworfen.map((v) => (
+                        <li key={v}>{v}</li>
+                      ))}
+                    </ul>
+                  ) : undefined
+                }
+              >
+                {antwort.text}
+              </Hinweis>
             </div>
           )}
         </section>
@@ -362,7 +377,16 @@ function Inhalt({ seite }: { seite: AuswertungSeite }) {
                   <h2 id={`${ids}-titel`} className="karte__titel">
                     {ergebnis.titel}
                   </h2>
-                  <p className="aw-karte__unter">{ergebnis.untertitel}</p>
+                  <p className="aw-karte__unter">
+                    {ergebnis.untertitel}
+                    {/* Ohne Summen-Kachel (z. B. Kontostand im Verlauf) steht das Zeichen hier. */}
+                    {ergebnis.vorlaeufig && !(ergebnis.summe || ergebnis.weitere.length > 0) && (
+                      <>
+                        {' '}
+                        <Vorlaeufig kurzinfo={vorlaeufigText ?? undefined} />
+                      </>
+                    )}
+                  </p>
                 </div>
                 <div className="aw-karte__aktionen">
                   <div className="aw-umschalter" role="group" aria-label="Darstellung">
@@ -381,34 +405,35 @@ function Inhalt({ seite }: { seite: AuswertungSeite }) {
                   <button type="button" className="knopf knopf--dunkel" onClick={() => setAufStart(true)}>
                     Auf den Start legen
                   </button>
-                  <div className="aw-export" role="group" aria-label="Speichern als">
-                    <button type="button" className="knopf knopf--klein" disabled={exportiert} data-export="csv" onClick={() => exportieren('csv')}>
-                      Tabelle (CSV)
-                    </button>
-                    <button
-                      type="button"
-                      className="knopf knopf--klein"
-                      disabled={exportiert || !alsBildMoeglich}
-                      data-export="png"
-                      onClick={() => exportieren('png')}
-                    >
-                      Bild (PNG)
-                    </button>
-                    <button
-                      type="button"
-                      className="knopf knopf--klein"
-                      disabled={exportiert || !alsBildMoeglich}
-                      data-export="svg"
-                      onClick={() => exportieren('svg')}
-                    >
-                      Bild (SVG)
-                    </button>
-                    {!alsBildMoeglich && !ergebnis.leer && (
-                      <span className="aw-export__grund" data-export-grund>
-                        {OHNE_BILD}
-                      </span>
-                    )}
-                  </div>
+                  {/* Schritt 10 · A: Nebenaktionen in einem Menü statt einer Reihe (teils gesperrter) Knöpfe. */}
+                  <MehrMenue
+                    titel="Speichern als"
+                    knopf={
+                      <>
+                        Speichern als <span aria-hidden="true">▾</span>
+                      </>
+                    }
+                    merkmale={{ 'data-export-menue': '' }}
+                    punkte={[
+                      { kennung: 'csv', text: 'Tabelle (CSV)', gesperrt: exportiert, onWahl: () => exportieren('csv'), merkmale: { 'data-export': 'csv' } },
+                      {
+                        kennung: 'png',
+                        text: 'Bild (PNG)',
+                        gesperrt: exportiert || !alsBildMoeglich,
+                        hinweis: !alsBildMoeglich && !ergebnis.leer ? OHNE_BILD : undefined,
+                        onWahl: () => exportieren('png'),
+                        merkmale: { 'data-export': 'png' },
+                      },
+                      {
+                        kennung: 'svg',
+                        text: 'Bild (SVG)',
+                        gesperrt: exportiert || !alsBildMoeglich,
+                        hinweis: !alsBildMoeglich && !ergebnis.leer ? OHNE_BILD : undefined,
+                        onWahl: () => exportieren('svg'),
+                        merkmale: { 'data-export': 'svg' },
+                      },
+                    ]}
+                  />
                 </div>
               </div>
               <Filter
@@ -424,28 +449,36 @@ function Inhalt({ seite }: { seite: AuswertungSeite }) {
                   aendern({ ...abfrage, person: p });
                 }}
               />
-              {ergebnis.hinweise.length > 0 && (
-                <ul className="aw-hinweise">
-                  {ergebnis.hinweise.map((h) => (
-                    <li key={h.text} className={`hinweis hinweis--${h.ton === 'achtung' ? 'achtung' : 'info'}${h.sprung ? ' aw-hinweis--sprung' : ''}`}>
-                      <span>{h.text}</span>
-                      {h.sprung && (
-                        <button
-                          type="button"
-                          className="knopf knopf--klein"
-                          data-hinweis-sprung
-                          onClick={() => {
-                            const s = h.sprung!;
-                            kontextSetzen('zeitraum', s.monat);
-                            springenMitFilter({ seite: 'geld', reiter: 'buchungen', id: null }, { monat: s.monat, kategorie: s.kategorie });
-                          }}
-                        >
-                          {h.sprung.text}
-                        </button>
-                      )}
-                    </li>
+              {/* Schritt 10 · A: „Vorläufig“ steht als Zeichen an der Zahl (Kurzinfo = der Satz aus dem Kern);
+                  Achtung bleibt stehen, die übrigen Hinweise stehen in einer Zeile mit „n weitere“. */}
+              {hinweise.length > 0 && (
+                <Hinweise merkmale={{ 'data-aw-hinweise': '' }}>
+                  {hinweise.map((h) => (
+                    <Hinweis
+                      key={h.text}
+                      stufe={h.ton === 'achtung' ? 'achtung' : 'hinweis'}
+                      kennung={h.kennung}
+                      aktion={
+                        h.sprung && (
+                          <button
+                            type="button"
+                            className="knopf knopf--klein"
+                            data-hinweis-sprung
+                            onClick={() => {
+                              const s = h.sprung!;
+                              kontextSetzen('zeitraum', s.monat);
+                              springenMitFilter({ seite: 'geld', reiter: 'buchungen', id: null }, { monat: s.monat, kategorie: s.kategorie });
+                            }}
+                          >
+                            {h.sprung.text}
+                          </button>
+                        )
+                      }
+                    >
+                      {h.text}
+                    </Hinweis>
                   ))}
-                </ul>
+                </Hinweise>
               )}
               {(ergebnis.summe || ergebnis.weitere.length > 0) && (
                 <div className="kennzahlen aw-kennzahlen">
@@ -459,7 +492,7 @@ function Inhalt({ seite }: { seite: AuswertungSeite }) {
                       titel={k.titel}
                       wert={k.betrag}
                       schluessel={k.schluessel}
-                      marke={k.untertitel?.startsWith('vorläufig') ? <span className="pille pille--achtung">vorläufig</span> : undefined}
+                      marke={k.untertitel?.startsWith('vorläufig') ? <Vorlaeufig kurzinfo={vorlaeufigText ?? undefined} rechts /> : undefined}
                       untertitel={k.untertitel && !k.untertitel.startsWith('vorläufig') ? k.untertitel : undefined}
                       onRechenweg={() => setRechenweg(k)}
                     />
@@ -476,7 +509,7 @@ function Inhalt({ seite }: { seite: AuswertungSeite }) {
                         titel={k.titel}
                         wert={k.betrag}
                         schluessel={k.schluessel}
-                        marke={k.untertitel?.startsWith('vorläufig') ? <span className="pille pille--achtung">vorläufig</span> : undefined}
+                        marke={k.untertitel?.startsWith('vorläufig') ? <Vorlaeufig kurzinfo={vorlaeufigText ?? undefined} rechts /> : undefined}
                         onRechenweg={() => setRechenweg(k)}
                       />
                     ))}

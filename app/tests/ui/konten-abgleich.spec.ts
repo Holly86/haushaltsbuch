@@ -242,8 +242,10 @@ test.describe('Szenario: Konten nur mit Exporten', () => {
     await expect(page.locator('[data-konto-zeile]', { hasText: 'Tagesgeld' })).toContainText(
       'vorläufig · abgeglichen bis 31.10.',
     );
-    await expect(page.locator('[data-vorlaeufig-grund]').filter({ hasText: 'Girokonto Tom' })).toContainText(
-      '„Stand abgleichen“',
+    // Schritt 10 · A: Kurzinfo am Zeichen; die Abhilfe („Stand abgleichen“) steht im Dialog des Kontos.
+    await expect(page.locator('[data-konto-zeile]', { hasText: 'Girokonto Tom' }).locator('[data-vorlaeufig]')).toHaveAttribute(
+      'title',
+      'Noch kein Kontoauszug und kein Abgleich als Nachweis.',
     );
     await page.mouse.move(400, 895);
     await expect(page).toHaveScreenshot('konten-abgleich-liste.png', { fullPage: true });

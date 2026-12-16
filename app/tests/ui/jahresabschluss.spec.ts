@@ -110,6 +110,7 @@ test("Jahresabschluss: Unterseite unter Steuern, Jahr in der Kopfleiste, Fortsch
   await expect(page.locator("[data-laufend]")).toContainText(
     "Das Jahr 2026 läuft noch",
   );
+  await page.locator("[data-hinweise-weitere]").click();
   await expect(page.locator("[data-keine-steuer]")).toContainText(
     "Hier wird keine Steuer berechnet",
   );

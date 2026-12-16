@@ -29,6 +29,24 @@ export function Berechnung() {
     });
   }, []);
 
+  const zeileKnopf = (e: EinstellungZeile) => (
+    <button
+      key={e.schluessel}
+      type="button"
+      className="es-zeile"
+      data-einstellung={e.schluessel}
+      aria-expanded={e.schluessel === gewaehlt}
+      aria-haspopup="dialog"
+      onClick={() => setGewaehlt(e.schluessel)}
+    >
+      <span className="es-zeile__titel">{e.titel}</span>
+      <span className="es-zeile__wert">
+        {e.geaendert && <span className="pille pille--info">geändert</span>}
+        <span className="es-zeile__text">{e.wert_text}</span>
+      </span>
+    </button>
+  );
+
   return (
     <>
       {fehler && (
@@ -45,28 +63,16 @@ export function Berechnung() {
               merken={`berechnung.${g.kennung}`}
               offen={i === 0}
               status={g.geaendert_text && <span className="pille pille--info">{g.geaendert_text}</span>}
-              kurz={kurzzeile(g.eintraege.map((e) => e.titel))}
+              kurz={kurzzeile(g.eintraege.filter((e) => e.ueblich).map((e) => e.titel))}
               merkmale={{ 'data-es-gruppe': g.kennung, 'aria-label': g.titel }}
             >
-              <div className="es-liste">
-                {g.eintraege.map((e) => (
-                  <button
-                    key={e.schluessel}
-                    type="button"
-                    className="es-zeile"
-                    data-einstellung={e.schluessel}
-                    aria-expanded={e.schluessel === gewaehlt}
-                    aria-haspopup="dialog"
-                    onClick={() => setGewaehlt(e.schluessel)}
-                  >
-                    <span className="es-zeile__titel">{e.titel}</span>
-                    <span className="es-zeile__wert">
-                      {e.geaendert && <span className="pille pille--info">geändert</span>}
-                      <span className="es-zeile__text">{e.wert_text}</span>
-                    </span>
-                  </button>
-                ))}
-              </div>
+              {/* Schritt 10 · A: die üblichen zuerst, der Rest hinter „Weitere Einstellungen (n)“. */}
+              <div className="es-liste">{g.eintraege.filter((e) => e.ueblich).map(zeileKnopf)}</div>
+              {g.weitere_text && (
+                <Abschnitt titel={g.weitere_text} merken={`berechnung.${g.kennung}.weitere`} flach merkmale={{ 'data-es-weitere': g.kennung }}>
+                  <div className="es-liste">{g.eintraege.filter((e) => !e.ueblich).map(zeileKnopf)}</div>
+                </Abschnitt>
+              )}
             </Abschnitt>
           ))}
 

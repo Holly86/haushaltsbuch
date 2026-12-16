@@ -87,7 +87,8 @@ export function Steuermappe() {
   return (
     <>
       <ImKopf>
-        <label htmlFor={personId}>
+        {/* Schritt 10 · A: Bei nur einer Person gibt es nichts zu wählen. */}
+        <label htmlFor={personId} hidden={daten.personen.length === 1}>
           <span className="v5-kopftext">Person</span>
           <select
             id={personId}

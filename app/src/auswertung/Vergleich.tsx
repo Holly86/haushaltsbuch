@@ -12,6 +12,7 @@ import { Rechenweg } from '../teile/Rechenweg';
 import type { Kennzahl } from '../vertrag';
 import type { DurchschnittAnsicht, VergleichZeile } from '../vertrag/vergleich';
 import './vergleich.css';
+import { Hinweis, Hinweise } from '../teile/Hinweis';
 
 /** Breite eines Balkens in Prozent der größten Länge (nur Auftragen, kein Betrag). */
 function breite(hoehe: number, max: number): string {
@@ -134,19 +135,19 @@ function Inhalt({ a, onAnsicht }: { a: DurchschnittAnsicht; onAnsicht: (a: Durch
       )}
 
       {a.leer && (
-        <p className="hinweis hinweis--info" data-vergleich-leer>
-          {a.leer}
-        </p>
+        <Hinweis merkmale={{ 'data-vergleich-leer': '' }}>{a.leer}</Hinweis>
       )}
 
       {a.hinweise.length > 0 && (
-        <ul className="vg-hinweise">
-          {a.hinweise.map((h) => (
-            <li key={h.text} className={`hinweis hinweis--${h.ton === 'achtung' ? 'achtung' : 'info'}`}>
-              {h.text}
-            </li>
-          ))}
-        </ul>
+        <div className="vg-hinweise">
+          <Hinweise>
+            {a.hinweise.map((h) => (
+              <Hinweis key={h.text} stufe={h.ton === 'achtung' ? 'achtung' : 'hinweis'}>
+                {h.text}
+              </Hinweis>
+            ))}
+          </Hinweise>
+        </div>
       )}
 
       {a.gesamt && (

@@ -137,3 +137,63 @@ pub async fn einstellung_am_ort_standard(
         &schluessel,
     )?)
 }
+
+// ── Schritt 10 · A: Hinweise ausblenden, Module ein- und ausblenden ──────────────────────────
+
+/// Was jede Seite braucht: ausgeblendete Hinweise, Modus der Erklärungen, ausgeblendete Module.
+#[tauri::command]
+pub async fn oberflaeche_ansicht(
+    programm: State<'_, Programm>,
+) -> Antwort<kern::ansicht::OberflaecheAnsicht> {
+    let stand = programm.stand();
+    Ok(kern::ansicht::oberflaeche(&stand.offen()?.haushalt)?)
+}
+
+/// „Verstanden“ an einem Hinweis: blendet ihn in diesem Haushalt dauerhaft aus.
+#[tauri::command]
+pub async fn hinweis_verstanden(
+    programm: State<'_, Programm>,
+    kennung: String,
+) -> Antwort<kern::ansicht::OberflaecheAnsicht> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    kern::hinweise::verstanden(&offen.haushalt, &kennung, offen.heute())?;
+    Ok(kern::ansicht::oberflaeche(&offen.haushalt)?)
+}
+
+/// Einen ausgeblendeten Hinweis wieder zeigen. Antwort: Meldungstext.
+#[tauri::command]
+pub async fn hinweis_wieder_zeigen(
+    programm: State<'_, Programm>,
+    kennung: String,
+) -> Antwort<String> {
+    let stand = programm.stand();
+    Ok(kern::hinweise::wieder_zeigen(
+        &stand.offen()?.haushalt,
+        &kennung,
+    )?)
+}
+
+/// „Ausgeblendete Hinweise wieder zeigen“ (alle). Antwort: Meldungstext.
+#[tauri::command]
+pub async fn hinweise_zuruecksetzen(programm: State<'_, Programm>) -> Antwort<String> {
+    let stand = programm.stand();
+    Ok(kern::hinweise::zuruecksetzen(&stand.offen()?.haushalt)?)
+}
+
+/// Modul ein- oder ausblenden; die Daten bleiben. Antwort: Meldungstext.
+#[tauri::command]
+pub async fn modul_setzen(
+    programm: State<'_, Programm>,
+    kennung: String,
+    an: bool,
+) -> Antwort<String> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(kern::module::setzen(
+        &offen.haushalt,
+        &kennung,
+        an,
+        offen.heute(),
+    )?)
+}

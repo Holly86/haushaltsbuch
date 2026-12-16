@@ -9,6 +9,7 @@ import { useAnsicht } from '../ansicht';
 import '../aufgaben/aufgaben.css';
 import { HILFE, HILFE_SYMBOL, MENUE, teilKennung, type Menuegruppe, type Seite, type Unterseite } from '../bereiche';
 import type { Zustand } from '../vertrag';
+import { useOberflaeche } from './Oberflaeche';
 import { Symbol } from './Symbol';
 
 interface Eigenschaften {
@@ -84,6 +85,11 @@ export function Seitenleiste({ zustand, seite, teil, onUnterseite, ueberlagert, 
   // Zähler offener Aufgaben bei „Start“; rot nur, wenn wichtige dabei sind.
   const aufgaben = useAnsicht('zu_erledigen_ansicht').daten;
   const offen = aufgaben?.anzahl ?? 0;
+  // Schritt 10 · A: Unterseiten ausgeblendeter Module fehlen; eine Gruppe ohne Unterseiten auch.
+  const oberflaeche = useOberflaeche();
+  const menue = MENUE.map((g) => ({ ...g, unterseiten: g.unterseiten.filter((x) => !oberflaeche.unterseiteAus(x)) })).filter(
+    (g) => g.unterseiten.length > 0,
+  );
 
   const [eineGruppe, setEineGruppe] = useState(nurEineGruppeLesen);
   const [auf, setAuf] = useState<Record<string, boolean>>(() =>
@@ -198,7 +204,7 @@ export function Seitenleiste({ zustand, seite, teil, onUnterseite, ueberlagert, 
     <>
       {ueberlagert && <div className="leiste-schleier" aria-hidden="true" onClick={onSchliessen} />}
       <nav className={`leiste${ueberlagert ? ' leiste--ueberlagert' : ''}`} aria-label="Bereiche">
-        {MENUE.map(gruppe)}
+        {menue.map(gruppe)}
         <div className="leiste__luft" />
         <div className="leiste__liste">{unterKnopf(HILFE, HILFE_SYMBOL)}</div>
         <div className="leiste__fuss">

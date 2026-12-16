@@ -85,6 +85,8 @@ export interface Hinweis {
   ton: 'achtung' | 'info';
   /** Sprung-Knopf zum nächsten Schritt. */
   sprung?: HinweisSprung;
+  /** Schritt 10 · A: Schlüssel zum Ausblenden mit „Verstanden“; fehlt er, bleibt der Hinweis stehen. */
+  kennung?: string;
 }
 
 export interface Chip {

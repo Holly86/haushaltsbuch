@@ -29,5 +29,37 @@ pub(super) fn eintraege(h: &Haushalt, _heute: Tag) -> Ergebnis<Map<String, Value
         );
     }
     m.insert("einstellungen_am_ort".into(), Value::Object(am_ort));
+    // Schritt 10 · A: Verzeichnis der Hinweise (Schlüssel → Klartext) und je Modul, was es
+    // ausblendet – samt den Aufgaben des Beispielhaushalts, die dazu gehören. Die Vorschau
+    // spielt Ein- und Ausblenden damit nach, ohne eigene Regeln.
+    let verzeichnis: Map<String, Value> = crate::hinweise::VERZEICHNIS
+        .iter()
+        .map(|x| {
+            (
+                x.schluessel.to_string(),
+                Value::String(format!("{}: {}", x.ort, x.thema)),
+            )
+        })
+        .collect();
+    m.insert("hinweise_verzeichnis".into(), Value::Object(verzeichnis));
+    let offene = crate::aufgaben::offene(h)?;
+    let mut module = Map::new();
+    for modul in crate::module::MODULE {
+        let ids: Vec<i64> = offene
+            .iter()
+            .filter(|a| crate::module::von_aufgabe(&a.art) == Some(modul.kennung))
+            .map(|a| a.id)
+            .collect();
+        module.insert(
+            modul.kennung.into(),
+            serde_json::json!({
+                "unterseiten": modul.unterseiten,
+                "neu": modul.neu,
+                "abschnitte": modul.abschnitte,
+                "aufgaben": ids,
+            }),
+        );
+    }
+    m.insert("module_vorschau".into(), Value::Object(module));
     Ok(m)
 }

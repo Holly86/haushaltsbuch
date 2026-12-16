@@ -125,7 +125,7 @@
 }
 
 /* Aufgeklappt darf der Titel umbrechen. */
-.aufgabe--offen .aufgabe__titel {
+.aufgabe--offen > .aufgabe__zeile .aufgabe__titel {
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -147,7 +147,7 @@
   transition: transform 0.12s ease;
 }
 
-.aufgabe--offen .aufgabe__pfeil {
+.aufgabe--offen > .aufgabe__zeile .aufgabe__pfeil {
   transform: rotate(90deg);
 }
 
@@ -737,4 +737,42 @@
   padding: 12px 20px 16px;
   font-size: 13px;
   color: var(--text-leise);
+}
+
+/* ---------- Schritt 10 · A: Bündel gleichartiger Aufgaben ---------- */
+
+.aufgabe__mehr--buendel {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.aufgabe__mehr--buendel > .aufgabe__knoepfe {
+  padding: 0 16px 8px 140px;
+}
+
+.aufgaben--im-buendel {
+  border-top: 1px solid var(--rand-innen);
+  background: var(--flaeche-leise);
+}
+
+.aufgabe--im-buendel .aufgabe__titel {
+  font-weight: 500;
+}
+
+.aufgabe__einzug {
+  display: block;
+}
+
+.modul-aus {
+  padding: 16px;
+}
+
+.modul-aus__knoepfe {
+  padding: 0 16px 8px;
+}
+
+@container (max-width: 560px) {
+  .aufgabe__mehr--buendel > .aufgabe__knoepfe {
+    padding-left: 16px;
+  }
 }

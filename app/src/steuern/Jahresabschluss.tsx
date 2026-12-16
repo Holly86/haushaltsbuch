@@ -31,6 +31,7 @@ import type {
 } from "../vertrag/jahresabschluss";
 import type { FallEingabe } from "../vertrag/steuermappe";
 import "./jahresabschluss.css";
+import { Hinweis, Hinweise } from "../teile/Hinweis";
 
 /** Hat dieser Teil schon Inhalt? */
 export const VERFUEGBAR = true;
@@ -605,13 +606,19 @@ export function Jahresabschluss() {
         />
       </div>
 
-      {daten.laufend && (
-        <p className="hinweis hinweis--info ja-hinweis" data-laufend>
-          {daten.laufend}
-        </p>
-      )}
-      <p className="klein leise ja-keine-steuer" data-keine-steuer>
-        {daten.keine_steuer}{" "}
+      {/* Schritt 10 · A: zwei Hinweise in einer Zeile („1 weiterer Hinweis“), beide ausblendbar. */}
+      <Hinweise>
+        {daten.laufend && (
+          <Hinweis kennung="jahresabschluss.jahr_laeuft" merkmale={{ "data-laufend": "" }}>
+            {daten.laufend}
+          </Hinweis>
+        )}
+        <Hinweis kennung="jahresabschluss.keine_steuer" merkmale={{ "data-keine-steuer": "" }}>
+          {daten.keine_steuer}
+        </Hinweis>
+      </Hinweise>
+      <p className="klein leise ja-keine-steuer">
+        So arbeitet die Liste{" "}
         <Hilfe titel="Jahresabschluss">
           Jeder Punkt liest seinen Stand aus Steuermappe, Betrieben, Verträgen,
           Plan und Konten. Was das Programm nicht sehen kann (eine Bescheinigung
