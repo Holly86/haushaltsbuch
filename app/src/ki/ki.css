@@ -11,16 +11,16 @@
 
 .ki-kopf__text {
   flex: 1 1 320px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   color: var(--text-leise);
 }
 
 .ki-kopf__kosten {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
   background: var(--flaeche-karte);
   border: 1px solid var(--rand);
-  border-radius: 16px;
+  border-radius: var(--radius-knopf);
   padding: 6px 12px;
 }
 
@@ -34,14 +34,14 @@
   flex-wrap: wrap;
   gap: 2px;
   padding: 3px;
-  border-radius: 10px;
+  border-radius: var(--radius-knopf);
   background: var(--neutral-flaeche);
 }
 
 .ki-wahl__knopf {
-  font: 500 13px var(--schrift);
+  font: 500 var(--gr-neben) var(--schrift);
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-knopf);
   padding: 5px 12px;
   background: none;
   color: var(--text-leise);
@@ -63,11 +63,11 @@
   width: 100%;
   min-width: 560px;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 .ki-tabelle th {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   font-weight: 400;
   color: var(--text-leise);
   text-align: left;
@@ -95,7 +95,7 @@
 
 .ki-tabelle__notiz {
   display: block;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   font-weight: 400;
   color: var(--text-leise);
 }
@@ -130,7 +130,7 @@
 .ki-optionen legend {
   padding: 0;
   margin-bottom: 10px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   font-weight: 600;
 }
 
@@ -138,7 +138,7 @@
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   line-height: 1.45;
   cursor: pointer;
 }
@@ -188,19 +188,19 @@
   height: auto;
   min-height: 96px;
   padding: 8px 10px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   line-height: 1.5;
   resize: vertical;
 }
 
 .ki-probe {
   font-family: var(--schrift-fest);
-  font-size: 12px;
+  font-size: var(--gr-klein);
   line-height: 1.6;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   background: var(--flaeche-leise);
-  border-radius: 8px;
+  border-radius: var(--radius-knopf);
   padding: 10px 12px;
   margin: 0;
 }
@@ -241,7 +241,7 @@
 .ki-teil__titel {
   margin: 0;
   padding: 14px 18px 0;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   font-weight: 600;
 }
 
@@ -279,7 +279,7 @@
 /* Schritt 10 · I: Name und Version des Prompts unter der Aktion im Protokoll. */
 .ki-protokoll__prompt {
   display: block;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   font-weight: 400;
   color: var(--text-leise);
 }

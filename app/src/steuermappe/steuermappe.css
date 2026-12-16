@@ -22,7 +22,7 @@
 }
 
 .sm-schalter__name {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
   margin-right: 4px;
 }
@@ -37,7 +37,7 @@
 
 .sm-hinweis {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   color: var(--text-mittel);
 }
 
@@ -46,7 +46,7 @@
 }
 
 .sm-zaehler__unter {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
@@ -64,7 +64,7 @@
   background: none;
   color: inherit;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   text-align: left;
 }
 
@@ -101,7 +101,7 @@ button.sm-zeile:focus-visible {
 }
 
 .sm-zeile__unter {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
   overflow-wrap: anywhere;
 }
@@ -137,7 +137,7 @@ button.sm-zeile:focus-visible {
   align-items: flex-start;
   padding: 10px 18px;
   border-bottom: 1px solid var(--rand-innen);
-  font-size: 13px;
+  font-size: var(--gr-neben);
   line-height: 1.5;
 }
 
@@ -161,7 +161,7 @@ button.sm-zeile:focus-visible {
 
 .sm-karte-fuss {
   padding: 10px 18px 14px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
   margin: 0;
 }
@@ -171,7 +171,7 @@ button.sm-zeile:focus-visible {
 .sm-angaben {
   padding: 14px 18px;
   border-bottom: 1px solid var(--rand-innen);
-  font-size: 13px;
+  font-size: var(--gr-neben);
   line-height: 1.6;
 }
 
@@ -182,14 +182,14 @@ button.sm-zeile:focus-visible {
 .sm-titel {
   margin: 0;
   padding: 14px 18px 6px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   font-weight: 600;
 }
 
 .sm-klein {
   margin: 0;
   padding: 6px 18px 10px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   line-height: 1.5;
   color: var(--text-leise);
 }
@@ -199,7 +199,7 @@ button.sm-zeile:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 .sm-block__zeile {
@@ -207,7 +207,7 @@ button.sm-zeile:focus-visible {
   gap: 8px;
   align-items: center;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: var(--gr-klein);
 }
 
 .sm-block__zeile > span {
@@ -225,7 +225,7 @@ button.sm-zeile:focus-visible {
 .sm-waehlen .feld {
   flex: 1 1 200px;
   min-width: 0;
-  font-size: 12px;
+  font-size: var(--gr-klein);
 }
 
 .sm-waehlen .auswahl {
@@ -244,7 +244,7 @@ button.sm-zeile:focus-visible {
   display: flex;
   gap: 8px;
   align-items: center;
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 .sm-formular {
@@ -271,7 +271,7 @@ button.sm-zeile:focus-visible {
 }
 
 .sm-hilfe {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   font-weight: 400;
   color: var(--text-leise);
 }

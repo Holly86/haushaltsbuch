@@ -23,7 +23,7 @@
   display: block;
   width: 100%;
   height: 8px;
-  border-radius: 4px;
+  border-radius: var(--radius-klein);
   background: var(--flaeche-feld);
   box-shadow: inset 0 0 0 1px var(--rand);
   overflow: hidden;
@@ -36,13 +36,13 @@
 }
 
 .ja-achtung {
-  color: var(--rot);
+  color: var(--achtung);
   font-weight: 600;
 }
 
 .ja-frist-hinweis {
   color: var(--text-leise);
-  font-size: 12px;
+  font-size: var(--gr-klein);
 }
 
 .ja-hinweis,
@@ -122,7 +122,7 @@
 .ja-punkt__text,
 .ja-punkt__zahl {
   margin: 2px 0 0;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   color: var(--text-mittel);
   overflow-wrap: anywhere;
 }
@@ -155,8 +155,8 @@
 .ja-ki {
   flex: none;
   padding: 0 5px;
-  border-radius: 4px;
-  font-size: 11px;
+  border-radius: var(--radius-klein);
+  font-size: var(--gr-klein);
   font-weight: 600;
   line-height: 17px;
   color: var(--info);
@@ -181,7 +181,7 @@
 .ja-schluss p {
   flex: 1 1 380px;
   margin: 0;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   color: var(--text-mittel);
 }
 

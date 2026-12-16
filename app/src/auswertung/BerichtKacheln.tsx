@@ -57,7 +57,7 @@ export function MonatsberichtKachelAnsicht({ kachel, kennzahlen, onRechenweg }: 
         </h2>
         <button
           type="button"
-          className="knopf knopf--klein"
+          className="knopf knopf--klein knopf--text knopf--weiter"
           data-monatsbericht-oeffnen
           onClick={() => springen({ seite: 'auswertungen', reiter: 'monatsbericht', id: kachel.sprung_id })}
         >
@@ -101,7 +101,7 @@ export function BudgetsKachelAnsicht({ kachel, onRechenweg }: BudgetsEigenschaft
         </h2>
         <button
           type="button"
-          className="knopf knopf--klein"
+          className="knopf knopf--klein knopf--text knopf--weiter"
           onClick={() => {
             kontextSetzen('zeitraum', kachel.monat);
             springen({ seite: 'plan', reiter: 'monatsblatt', id: null });

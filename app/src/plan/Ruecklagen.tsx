@@ -283,7 +283,7 @@ export function Ruecklagen() {
                         z.topf_id !== null && (
                           <button
                             type="button"
-                            className="knopf knopf--klein"
+                            className="knopf knopf--klein knopf--text knopf--weiter"
                             onClick={() => setPanel({ art: 'topf', id: z.topf_id })}
                           >
                             Rücklage →

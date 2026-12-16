@@ -10,7 +10,7 @@
 
 .topf-art {
   display: block;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   font-weight: 400;
   color: var(--text-leise);
 }
@@ -23,7 +23,7 @@
   margin-left: auto;
   width: 96px;
   max-width: 100%;
-  border-radius: 2px;
+  border-radius: var(--radius-klein);
   background: var(--neutral-flaeche);
   overflow: hidden;
 }
@@ -38,13 +38,13 @@
   width: 100%;
   height: 6px;
   margin: 2px 0;
-  border-radius: 3px;
+  border-radius: var(--radius-klein);
 }
 
 .topf-von-hand {
   width: 110px;
   height: 36px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 /* ---------- Leisten wir uns das? ---------- */
@@ -65,7 +65,7 @@
 .leisten-formular .eingabe {
   width: 100%;
   height: 36px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 .leisten-formular__knopf {
@@ -73,7 +73,7 @@
 }
 
 .leisten-titel {
-  font-size: 13px;
+  font-size: var(--gr-neben);
   font-weight: 600;
   color: var(--text-leise);
   padding: 0 2px;
@@ -96,7 +96,7 @@
 }
 
 .leisten-variante__text h3 {
-  font-size: 15px;
+  font-size: var(--gr-basis);
   font-weight: 600;
   display: flex;
   flex-wrap: wrap;
@@ -105,7 +105,7 @@
 }
 
 .leisten-variante__text p {
-  font-size: 13px;
+  font-size: var(--gr-neben);
   line-height: 1.5;
   color: var(--text-mittel);
 }
@@ -139,7 +139,7 @@
 
 /* Rot nur für „Achtung“: Diese Variante ist nicht tragbar. */
 .leisten-ampel--nein {
-  background: var(--rot);
+  background: var(--punkt-achtung);
 }
 
 /* ---------- Szenarien ---------- */
@@ -155,7 +155,7 @@
   background: none;
   color: inherit;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   line-height: 1.5;
   text-align: left;
   cursor: pointer;
@@ -166,7 +166,7 @@
 }
 
 .szenario-zeile strong {
-  font-size: 14px;
+  font-size: var(--gr-text);
 }
 
 .szenario-zeile ul {
@@ -187,7 +187,7 @@
   gap: 4px;
   padding: 12px 18px;
   border-top: 1px solid var(--rand-innen);
-  font-size: 13px;
+  font-size: var(--gr-neben);
   line-height: 1.5;
 }
 
@@ -200,7 +200,7 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 4px 12px;
-  font-size: 14px;
+  font-size: var(--gr-text);
 }
 
 .ziel-zeile__achtung {
@@ -226,7 +226,7 @@
   display: block;
   height: 100%;
   min-width: 0;
-  border-radius: 2px;
+  border-radius: var(--radius-klein);
 }
 
 .verlauf-farbe--guthaben {
@@ -241,7 +241,7 @@
 .legende i.verlauf-farbe--schulden {
   height: 6px;
   border: 0;
-  border-radius: 2px;
+  border-radius: var(--radius-klein);
 }
 
 .legende i.verlauf-farbe--guthaben {
@@ -259,7 +259,7 @@
 
 /* Plan › Ziele: ruhige Kachel ohne Rücklage für Notfälle (Schritt 6, R4) */
 .ziele-leer__satz {
-  font-size: 14px;
+  font-size: var(--gr-text);
   color: var(--text-mittel);
   line-height: 1.45;
 }
@@ -282,7 +282,7 @@
 }
 
 .szenario-frage__titel {
-  font-size: 16px;
+  font-size: var(--gr-betont);
   font-weight: 600;
 }
 
@@ -299,7 +299,7 @@
 
 .szenario-frage__hinweis {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--gr-klein);
 }
 
 .szenario-frage__beispiele {
@@ -318,7 +318,7 @@
 .szenario-frage__liste {
   margin: 0;
   padding-left: 18px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   line-height: 1.5;
 }
 
@@ -330,7 +330,7 @@
 .verlauf-marke {
   display: block;
   margin-top: 2px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   font-weight: 400;
   line-height: 1.35;
   color: var(--text-mittel);
@@ -339,7 +339,7 @@
 
 .verlauf-trenner td {
   padding-top: 10px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   color: var(--text-mittel);
   white-space: normal;
 }

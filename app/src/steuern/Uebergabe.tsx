@@ -454,10 +454,10 @@ export function Uebergabe() {
                 <div className="karte karte__leer ub-leer">
                   <p>{daten.leer}</p>
                   <div className="reihe">
-                    <button type="button" className="knopf knopf--klein" onClick={() => springen({ seite: 'steuern', reiter: 'steuermappe', id: null })}>
+                    <button type="button" className="knopf knopf--klein knopf--text knopf--weiter" onClick={() => springen({ seite: 'steuern', reiter: 'steuermappe', id: null })}>
                       Steuermappe →
                     </button>
-                    <button type="button" className="knopf knopf--klein" onClick={() => springen({ seite: 'steuern', reiter: 'betriebe', id: null })}>
+                    <button type="button" className="knopf knopf--klein knopf--text knopf--weiter" onClick={() => springen({ seite: 'steuern', reiter: 'betriebe', id: null })}>
                       Betriebe →
                     </button>
                   </div>

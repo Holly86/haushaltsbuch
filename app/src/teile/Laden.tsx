@@ -51,7 +51,24 @@ export function Ladebalken() {
   );
 }
 
-/** Kreisel und „Lädt …“ (auch für Dialoge und Abschnitte, die selbst warten). */
+/**
+ * Schritt 10 · B: Schimmer – Platzhalter in Form des Inhalts, solange ein Abschnitt lädt
+ * (`zeilen` Zeilen unterschiedlicher Breite; `zahl` = Platz einer großen Zahl).
+ */
+export function Schimmer({ zeilen = 3, zahl = false, text = 'Lädt …' }: { zeilen?: number; zahl?: boolean; text?: string }) {
+  const breiten = ['92%', '78%', '85%', '64%', '88%', '71%'];
+  return (
+    <div className="schimmer-stapel" role="status" aria-live="polite" data-schimmer>
+      <span className="nur-vorlesen">{text}</span>
+      {zahl && <span className="schimmer schimmer--zahl" aria-hidden="true" />}
+      {Array.from({ length: zeilen }, (_, i) => (
+        <span key={i} className="schimmer" style={{ width: breiten[i % breiten.length] }} aria-hidden="true" />
+      ))}
+    </div>
+  );
+}
+
+/** Zeichen und „Lädt …“ (auch für Dialoge und Abschnitte, die selbst warten). */
 export function Laedt({ text = 'Lädt …', lang = false, onErneut }: { text?: string; lang?: boolean; onErneut?: () => void }) {
   return (
     <div className="seite-laedt" role="status" aria-live="polite" data-laden-seite>

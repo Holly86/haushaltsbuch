@@ -25,13 +25,13 @@
   display: flex;
   gap: 8px;
   align-items: flex-start;
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 .ki-szenario__liste {
   margin: 4px 0 0;
   padding-left: 18px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 .ki-schritte__grund {

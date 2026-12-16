@@ -63,7 +63,7 @@ export function AbrechnungPanel({ id, onSchliessen }: { id: number; onSchliessen
       {daten.dokument_id !== null && (
         <button
           type="button"
-          className="knopf"
+          className="knopf knopf--text knopf--weiter"
           onClick={() =>
             void aktion.ausfuehren(() => aufrufen('eingang_original_oeffnen', { dokumentId: daten.dokument_id ?? 0 }), false)
           }

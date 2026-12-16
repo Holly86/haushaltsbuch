@@ -43,7 +43,7 @@ export function AuswertungKachel({ kachel }: { kachel: StartKachel }) {
     <section className="karte aw-kachel" aria-label={kachel.titel} data-start-auswertung={id}>
       <div className="aw-kachel__kopf">
         <h2 className="aw-kachel__titel">{kachel.titel}</h2>
-        <button type="button" className="knopf knopf--klein" onClick={() => springen({ seite: 'auswertungen', reiter: null, id })}>
+        <button type="button" className="knopf knopf--klein knopf--text knopf--weiter" onClick={() => springen({ seite: 'auswertungen', reiter: null, id })}>
           Öffnen →
         </button>
       </div>

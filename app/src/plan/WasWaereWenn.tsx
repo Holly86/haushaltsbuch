@@ -92,7 +92,7 @@ export function WasWaereWenn() {
             <div className="karte__inhalt">
               <button
                 type="button"
-                className="knopf"
+                className="knopf knopf--text knopf--weiter"
                 onClick={() => springen({ seite: 'geld', reiter: 'vorschau', id: null })}
               >
                 Zur echten Vorschau →

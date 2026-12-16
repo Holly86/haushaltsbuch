@@ -5,14 +5,14 @@
   align-items: center;
   gap: 8px;
   margin: 8px 0 0;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   color: var(--text-leise);
 }
 
 .af__leer,
 .af__fehler {
   margin: 8px 0 0;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   color: var(--text-leise);
 }
 
@@ -49,14 +49,14 @@
 }
 
 .af__titel {
-  font-size: 14px;
+  font-size: var(--gr-text);
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 
 .af__text {
   margin: 4px 0 6px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
@@ -75,13 +75,13 @@
   background: none;
   color: inherit;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   text-align: left;
   cursor: pointer;
 }
 
 .af__wert .zahl {
-  font-size: 15px;
+  font-size: var(--gr-basis);
   font-weight: 700;
   border-bottom: 1px dashed transparent;
 }
@@ -112,7 +112,7 @@
   background: none;
   color: var(--text-leise);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   cursor: pointer;
 }
 
@@ -135,7 +135,7 @@
   gap: 4px 10px;
   padding: 4px 0;
   border-top: 1px dashed var(--rand);
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 .af__neben-titel {
@@ -157,7 +157,7 @@
 }
 
 .af__themen-titel {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
@@ -166,11 +166,11 @@
   max-width: 100%;
   padding: 4px 12px;
   border: 1px solid var(--rand-feld);
-  border-radius: 999px;
+  border-radius: var(--radius-knopf);
   background: var(--flaeche-feld);
   color: inherit;
   font: inherit;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   text-align: left;
   cursor: pointer;
   overflow-wrap: anywhere;
@@ -183,6 +183,6 @@
 
 .af__zeile {
   margin: 12px 0 0;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }

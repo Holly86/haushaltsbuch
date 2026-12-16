@@ -1,4 +1,5 @@
-// Kennzahl-Kachel (Vorlage KITTEN): Beschriftung klein mit „?“, Wert groß, Untertitel.
+// Kennzahl: Beschriftung als Etikett mit „?“, Wert groß in der Titelschrift, Untertitel. Kein Kasten.
+// Die Zahl blendet sanft ein (stil/bewegung.css) – sie zählt nie hoch.
 // Der Wert selbst ist anklickbar und öffnet den Rechenweg – der eigene Knopf „Wie gerechnet?“ entfällt.
 // Alle Texte kommen fertig aus dem Kern; hier wird nichts gerechnet oder formatiert.
 import type { ReactNode } from 'react';
@@ -18,11 +19,13 @@ interface Eigenschaften {
   onRechenweg?: () => void;
   /** Pille oder Hinweis rechts oben (z. B. „vorläufig“). */
   marke?: ReactNode;
-  /** Wert in Rot (Achtung) oder Grün. */
+  /** Wert in Bernstein (Achtung); „gut“ trägt keine eigene Farbe. */
   ton?: 'achtung' | 'gut';
+  /** Schritt 10 · B: die eine, sehr große Zahl einer Seite (Start: „Auf allen Konten“). */
+  gross?: boolean;
 }
 
-export function Kennzahl({ titel, wert, schluessel, untertitel, hilfe, onRechenweg, marke, ton }: Eigenschaften) {
+export function Kennzahl({ titel, wert, schluessel, untertitel, hilfe, onRechenweg, marke, ton, gross }: Eigenschaften) {
   const text = typeof wert === 'string' ? wert : wert.text;
   const zahl = (
     <span className="zahl" data-kennzahl={schluessel}>
@@ -30,7 +33,7 @@ export function Kennzahl({ titel, wert, schluessel, untertitel, hilfe, onRechenw
     </span>
   );
   return (
-    <div className={`karte kennzahl${ton ? ` kennzahl--${ton}` : ''}`}>
+    <div className={`kennzahl${ton ? ` kennzahl--${ton}` : ''}${gross ? ' kennzahl--gross' : ''}`}>
       <span className="kennzahl__kopf">
         <span className="kennzahl__titel">{titel}</span>
         {hilfe && <Hilfe titel={titel}>{hilfe}</Hilfe>}

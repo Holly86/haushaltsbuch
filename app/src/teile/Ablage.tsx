@@ -103,7 +103,7 @@ export function Ablage({ children }: { children: ReactNode }) {
             <strong>Im Eingang</strong>
             <button
               type="button"
-              className="knopf knopf--klein"
+              className="knopf knopf--klein knopf--text knopf--weiter"
               onClick={() => {
                 meldungenSchliessen();
                 springen({ seite: 'eingang', reiter: null, id: null });

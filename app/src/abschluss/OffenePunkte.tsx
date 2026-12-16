@@ -65,7 +65,7 @@ export function OffenePunkte({ gruppen, aendern, onKeinBeleg }: Eigenschaften) {
                   {p.sprung && (
                     <button
                       type="button"
-                      className="knopf knopf--klein"
+                      className="knopf knopf--klein knopf--text knopf--weiter"
                       aria-label={`${p.sprung.text}: ${p.text}`}
                       title={p.sprung.text}
                       onClick={() => p.sprung && springen({ seite: p.sprung.seite, reiter: p.sprung.reiter, id: p.sprung.id })}

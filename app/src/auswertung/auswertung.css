@@ -1,24 +1,25 @@
 /* Schritt 7 · A: Auswertungen und Kacheln auf dem Start.
-   Farben der Diagramme: sieben Töne in fester Reihenfolge (geprüft auf Farbsehschwäche, hell und
-   dunkel je eigene Stufe), grau für „Übrige“ und „ohne Kategorie“. Rot bleibt „Achtung“ vorbehalten. */
+   Farben der Diagramme: Reihenfarben aus der Gestaltungs-Grundlage (--dg-reihe-*, die erste ist
+   Tinte), grau für „Übrige“ und „ohne Kategorie“. Rot wertet nie („teurer“); es zeigt nur. */
 
 :root {
-  --aw-farbe-0: light-dark(#257de0, #338ced);
-  --aw-farbe-1: light-dark(#f47230, #e76624);
-  --aw-farbe-2: light-dark(#00b894, #00a888);
-  --aw-farbe-3: light-dark(#f2a600, #d28e05);
-  --aw-farbe-4: light-dark(#ee7fac, #e24d8b);
-  --aw-farbe-5: light-dark(#008a17, #0aac23);
-  --aw-farbe-6: light-dark(#6a4ce2, #9887ef);
-  --aw-farbe-7: light-dark(#257de0, #338ced);
-  --aw-farbe-8: light-dark(#a7abb3, #6b717c);
-  --aw-einnahme: light-dark(#008a17, #0aac23);
-  --aw-ausgabe: light-dark(#257de0, #338ced);
-  --aw-neutral: light-dark(#6a4ce2, #9887ef);
-  /* Schritt 8 · S: Vorjahr – gedeckter als das Jahr selbst. */
-  --aw-vorjahr: light-dark(#9aa1ad, #7f8794);
-  --aw-vorjahr-einnahme: light-dark(#8cc79a, #2f6b3c);
-  --aw-vorjahr-ausgabe: light-dark(#9fb9e6, #3a5687);
+  --aw-farbe-0: var(--dg-reihe-0);
+  --aw-farbe-1: var(--dg-reihe-1);
+  --aw-farbe-2: var(--dg-reihe-2);
+  --aw-farbe-3: var(--dg-reihe-3);
+  --aw-farbe-4: var(--dg-reihe-4);
+  --aw-farbe-5: var(--dg-reihe-5);
+  --aw-farbe-6: var(--dg-reihe-6);
+  --aw-farbe-7: var(--dg-reihe-7);
+  --aw-farbe-8: var(--dg-reihe-rest);
+  /* Einnahmen in Tinte, Ausgaben in der zweiten Reihenfarbe – keine Wertung über die Farbe. */
+  --aw-einnahme: var(--dg-reihe-0);
+  --aw-ausgabe: var(--dg-reihe-1);
+  --aw-neutral: var(--dg-reihe-2);
+  /* Vorjahr: gedeckter als das Jahr selbst. */
+  --aw-vorjahr: var(--dg-reihe-rest);
+  --aw-vorjahr-einnahme: light-dark(#a9a39a, #5f5a63);
+  --aw-vorjahr-ausgabe: light-dark(#9cc3c7, #2f5458);
 }
 
 /* ---------- Seite ---------- */
@@ -31,7 +32,7 @@
 }
 
 .aw-kopftext {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
   margin-right: 6px;
 }
@@ -62,7 +63,7 @@
 
 .aw-nav__titel {
   margin: 6px 8px 6px;
-  font-size: 11px;
+  font-size: var(--gr-klein);
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -82,10 +83,10 @@
   width: 100%;
   padding: 7px 10px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-knopf);
   background: none;
   color: var(--text-mittel);
-  font: 500 13px var(--schrift);
+  font: 500 var(--gr-neben) var(--schrift);
   text-align: left;
   cursor: pointer;
 }
@@ -107,7 +108,7 @@
 }
 
 .aw-nav__marke {
-  font-size: 11px;
+  font-size: var(--gr-klein);
   font-weight: 400;
   color: var(--text-leise);
 }
@@ -118,11 +119,11 @@
   border: 0;
   background: none;
   color: var(--text-leise);
-  font-size: 16px;
+  font-size: var(--gr-betont);
   line-height: 1;
   width: 26px;
   height: 26px;
-  border-radius: 6px;
+  border-radius: var(--radius-knopf);
   cursor: pointer;
 }
 
@@ -148,7 +149,7 @@
 .aw-frage__titel {
   display: block;
   font-weight: 600;
-  font-size: 15px;
+  font-size: var(--gr-basis);
   margin-bottom: 8px;
 }
 
@@ -164,7 +165,7 @@
 
 .aw-frage__hinweis {
   margin: 8px 0 0;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
@@ -194,7 +195,7 @@
 .aw-antwort__verworfen {
   margin: 6px 0 0;
   padding-left: 18px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
 }
 
 /* ---------- Karte mit Diagramm ---------- */
@@ -214,7 +215,7 @@
 
 .aw-karte__unter {
   margin: 2px 0 0;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
@@ -236,16 +237,16 @@
   display: inline-flex;
   gap: 2px;
   padding: 3px;
-  border-radius: 9px;
+  border-radius: var(--radius-knopf);
   background: var(--flaeche-leise);
   border: 1px solid var(--rand);
 }
 
 .aw-umschalter__knopf {
-  font: 500 12px var(--schrift);
+  font: 500 var(--gr-klein) var(--schrift);
   background: none;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-knopf);
   padding: 5px 10px;
   color: var(--text-leise);
   cursor: pointer;
@@ -254,8 +255,8 @@
 .aw-umschalter__knopf[aria-pressed='true'] {
   font-weight: 600;
   color: var(--text);
-  background: var(--flaeche-karte);
-  box-shadow: 0 1px 2px light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.4));
+  background: var(--tinte);
+  color: var(--auf-tinte);
 }
 
 .aw-filter {
@@ -272,9 +273,9 @@
   min-height: 30px;
   padding: 0 4px 0 10px;
   border: 1px solid var(--rand-feld);
-  border-radius: 999px;
+  border-radius: var(--radius-knopf);
   background: var(--flaeche-feld);
-  font-size: 12px;
+  font-size: var(--gr-klein);
 }
 
 .aw-chip--fest {
@@ -291,7 +292,7 @@
   background-color: transparent;
   min-height: 26px;
   padding: 2px 22px 2px 2px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   font-weight: 600;
   max-width: 220px;
 }
@@ -307,13 +308,13 @@
 
 .aw-hinweise .hinweis {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 .aw-hinweise .hinweis--info {
   padding-top: 6px;
   padding-bottom: 6px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
 }
 
 .aw-kennzahlen {
@@ -342,7 +343,7 @@
 
 .aw-werte summary {
   cursor: pointer;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   font-weight: 600;
   color: var(--text-mittel);
   padding: 4px 0;
@@ -372,7 +373,7 @@
 
 .aw-achsentext {
   fill: var(--text-leise);
-  font: 11px var(--schrift);
+  font: var(--gr-klein) var(--schrift);
   font-variant-numeric: tabular-nums;
 }
 
@@ -420,14 +421,13 @@
   position: absolute;
   transform: translate(-50%, calc(-100% - 10px));
   pointer-events: none;
-  background: var(--dialog-kopf);
-  color: #fff;
-  border-radius: 8px;
+  background: var(--tinte);
+  color: var(--auf-tinte);
+  font-family: var(--schrift-fest);
   padding: 6px 10px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   line-height: 1.45;
   white-space: nowrap;
-  box-shadow: var(--schatten-panel);
   z-index: 2;
 }
 
@@ -442,7 +442,7 @@
   gap: 4px 16px;
   margin: 0 0 8px;
   padding: 0;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-mittel);
 }
 
@@ -488,11 +488,11 @@
 }
 
 .aw-ring--kompakt .aw-ring__summe {
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 .aw-ring__titel {
-  font-size: 11px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
@@ -524,7 +524,7 @@
   background: none;
   color: var(--text-leise);
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--gr-klein);
 }
 
 .aw-liste__auf--leer {
@@ -542,7 +542,7 @@
   border: 0;
   background: none;
   color: inherit;
-  font: 13px var(--schrift);
+  font: var(--gr-neben) var(--schrift);
   text-align: left;
   cursor: pointer;
 }
@@ -555,7 +555,7 @@
   flex: none;
   width: 10px;
   height: 10px;
-  border-radius: 3px;
+  border-radius: var(--radius-klein);
 }
 
 .aw-liste__farbe--unter {
@@ -582,7 +582,7 @@
   width: 64px;
   text-align: right;
   color: var(--text-leise);
-  font-size: 12px;
+  font-size: var(--gr-klein);
 }
 
 .aw-liste__betrag {
@@ -596,7 +596,7 @@
 }
 
 .aw-liste__pille {
-  font-size: 10px;
+  font-size: var(--gr-klein);
   padding: 1px 6px;
 }
 
@@ -610,7 +610,7 @@
 .aw-liste__unter .aw-liste__wert {
   width: 100%;
   border-bottom: 1px solid var(--rand-innen);
-  font-size: 12px;
+  font-size: var(--gr-klein);
 }
 
 /* Balken in der Liste (ohne Zeitachse) */
@@ -629,7 +629,7 @@
   position: absolute;
   top: 0;
   height: 12px;
-  border-radius: 3px;
+  border-radius: var(--radius-klein);
 }
 
 .aw-liste__balken--vorlaeufig {
@@ -654,7 +654,7 @@
 .aw-tabelle {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 .aw-tabelle th,
@@ -668,7 +668,7 @@
 .aw-tabelle thead th {
   height: 34px;
   background: var(--flaeche-tabellenkopf);
-  font-size: 12px;
+  font-size: var(--gr-klein);
   font-weight: 600;
   color: var(--text-mittel);
 }
@@ -695,7 +695,7 @@
   font: inherit;
   cursor: pointer;
   padding: 4px 6px;
-  border-radius: 6px;
+  border-radius: var(--radius-knopf);
   display: inline-flex;
   gap: 6px;
   align-items: center;
@@ -723,7 +723,7 @@
 
 .aw-buchungen__zweck {
   display: block;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
   max-width: 320px;
   overflow: hidden;
@@ -766,7 +766,7 @@
 
 .aw-kachel__titel {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--gr-text);
   font-weight: 600;
 }
 
@@ -778,12 +778,12 @@
 }
 
 .aw-kachel__summe .zahl {
-  font-size: 18px;
+  font-size: var(--gr-titel-3);
   font-weight: 700;
 }
 
 .aw-kachel__unter {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
@@ -802,7 +802,7 @@
 
 .sa-gruppe h3 {
   margin: 0 0 6px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   font-weight: 600;
   color: var(--text-mittel);
 }
@@ -812,7 +812,7 @@
   margin: 0;
   padding: 0;
   border: 1px solid var(--rand);
-  border-radius: 8px;
+  border-radius: var(--radius-knopf);
 }
 
 .sa-zeile {
@@ -833,12 +833,12 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 .sa-zeile .auswahl {
   min-height: 30px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
 }
 
 /* ---------- Schmales Fenster ---------- */
@@ -901,7 +901,7 @@
 .start__seite {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 28px;
 }
 
 /* ---------- Start ---------- */
@@ -926,7 +926,7 @@
 
 .kennzahl__zweit .zahl {
   color: var(--text);
-  font-size: 14px;
+  font-size: var(--gr-text);
   font-weight: 600;
   border-bottom: 1px dashed transparent;
 }
@@ -991,11 +991,11 @@
   min-height: 24px;
   padding: 2px 4px;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-klein);
   background: none;
   color: var(--text);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   text-align: left;
   cursor: pointer;
 }
@@ -1007,7 +1007,7 @@
 .aw-kleinlegende__farbe {
   width: 10px;
   height: 10px;
-  border-radius: 2px;
+  border-radius: var(--radius-klein);
 }
 
 .aw-kleinlegende__name {
@@ -1040,7 +1040,7 @@
   padding: 0 10px;
   color: var(--text);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   cursor: pointer;
 }
 
@@ -1055,7 +1055,7 @@
 }
 
 .aw-chip--schalter:focus-visible {
-  outline: 2px solid var(--fokus, #257de0);
+  outline: 2px solid var(--fokus);
   outline-offset: 2px;
 }
 
@@ -1070,7 +1070,7 @@
 }
 
 .aw-liste__differenz {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
   white-space: nowrap;
 }
@@ -1082,7 +1082,7 @@
 /* Sichtbarer Grund, wenn es kein Bild gibt (statt eines Tooltips). */
 .aw-export__grund {
   flex-basis: 100%;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 

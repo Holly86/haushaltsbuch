@@ -397,7 +397,7 @@ export function JahresrueckblickAnsicht() {
                 <h3 className="bericht__zwischen">Beendet</h3>
                 <Liste zeilen={r.vertraege_beendet} leer="Kein Vertrag ist in diesem Jahr zu Ende gegangen." />
                 <p className="bericht__sprung">
-                  <button type="button" className="knopf knopf--klein" onClick={() => springen({ seite: 'vertraege', reiter: null, id: null })}>
+                  <button type="button" className="knopf knopf--klein knopf--text knopf--weiter" onClick={() => springen({ seite: 'vertraege', reiter: null, id: null })}>
                     Zu den Verträgen →
                   </button>
                 </p>
@@ -561,7 +561,7 @@ export function MonatsberichtAnsicht({ sprungId }: { sprungId: number | null }) 
                 )
               }
               aktionen={
-                <button type="button" className="knopf knopf--klein" onClick={zumBlatt}>
+                <button type="button" className="knopf knopf--klein knopf--text knopf--weiter" onClick={zumBlatt}>
                   Zum Monatsblatt →
                 </button>
               }
@@ -649,7 +649,7 @@ export function MonatsberichtAnsicht({ sprungId }: { sprungId: number | null }) 
               <Liste zeilen={b.teurer} leer="Kein Vertrag ist in diesem Monat teurer geworden." />
               {auffaellig > 0 && (
                 <p className="bericht__sprung">
-                  <button type="button" className="knopf knopf--klein" onClick={() => springen({ seite: 'vertraege', reiter: 'wächter', id: null })}>
+                  <button type="button" className="knopf knopf--klein knopf--text knopf--weiter" onClick={() => springen({ seite: 'vertraege', reiter: 'wächter', id: null })}>
                     Zum Wächter →
                   </button>
                 </p>

@@ -29,7 +29,7 @@
 .bericht__text-inhalt {
   margin: 0;
   max-width: 78ch;
-  font-size: 14px;
+  font-size: var(--gr-text);
   line-height: 1.5;
 }
 
@@ -40,7 +40,7 @@
   justify-content: space-between;
   gap: 6px 12px;
   margin: 8px 0 0;
-  font-size: 12px;
+  font-size: var(--gr-klein);
 }
 
 /* ---------- Zahlen, Tabellen, Listen ---------- */
@@ -49,7 +49,7 @@
   padding: 2px 4px;
   margin: -2px -4px;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-klein);
   background: none;
   color: inherit;
   font: inherit;
@@ -75,12 +75,12 @@
 
 .bericht__satz {
   margin: 0 0 10px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 .bericht__zwischen {
   margin: 14px 0 4px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   font-weight: 600;
   color: var(--text-leise);
   text-transform: none;
@@ -92,7 +92,7 @@
 
 .bericht__leer {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 .bericht__liste {
@@ -121,20 +121,20 @@
 
 .bericht__zeile-titel {
   display: block;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   font-weight: 500;
 }
 
 .bericht__zeile-unter {
   display: block;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
   overflow-wrap: anywhere;
 }
 
 .bericht__zeile-betrag {
   flex: none;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -153,7 +153,7 @@
   gap: 12px;
   padding: 6px 0;
   border-bottom: 1px solid var(--rand-innen);
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 .bericht__paar dt {
@@ -168,7 +168,7 @@
 
 .bericht__paar-unter {
   display: block;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
@@ -181,7 +181,7 @@
 .bericht__hinweise {
   margin: 0;
   padding-left: 18px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   color: var(--text-mittel);
 }
 
@@ -201,13 +201,15 @@
 
 .bk__titel {
   margin: 0;
-  font-size: 14px;
-  font-weight: 600;
+  font-family: var(--schrift-titel);
+  font-size: var(--gr-titel-3);
+  font-weight: 700;
+  letter-spacing: var(--titel-weite);
 }
 
 .bk__unter {
   margin: 2px 0 8px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
@@ -220,7 +222,7 @@
 }
 
 .bk__summe-titel {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
@@ -229,16 +231,17 @@
   border: 0;
   background: none;
   color: inherit;
-  font: inherit;
-  font-size: 18px;
+  font-family: var(--schrift-titel);
+  font-size: var(--gr-titel-2);
   font-weight: 700;
+  letter-spacing: var(--titel-weite);
   cursor: pointer;
 }
 
 .bk__punkte {
   margin: 6px 0 0;
   padding-left: 16px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   color: var(--text-mittel);
 }
 
@@ -262,16 +265,19 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 8px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 .bk__budget-name {
-  font-weight: 500;
+  font-weight: 600;
+  font-size: var(--gr-text);
   min-width: 0;
 }
 
 .bk__budget-zahlen {
   white-space: nowrap;
+  font-family: var(--schrift-fest);
+  font-size: var(--gr-neben);
   font-variant-numeric: tabular-nums;
 }
 
@@ -286,7 +292,7 @@
   align-items: center;
   gap: 2px 8px;
   margin-top: 2px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
   /* In Tabellenzellen ohne Umbruch (Monatsblatt) darf dieser Satz umbrechen. */
   white-space: normal;
@@ -300,7 +306,7 @@
   padding: 1px 3px;
   margin: -1px -3px;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-klein);
   background: none;
   color: inherit;
   font: inherit;

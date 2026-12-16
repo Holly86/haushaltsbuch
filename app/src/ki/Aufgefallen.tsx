@@ -155,7 +155,7 @@ export function Aufgefallen() {
                     <li key={n.schluessel} data-fund-neben={n.schluessel}>
                       <span className="af__neben-titel">{n.titel}</span>
                       <Wert kennzahl={n.kennzahl} onRechenweg={setRechenweg} />
-                      <button type="button" className="knopf knopf--klein" aria-label={`${n.titel} ansehen`} onClick={() => ansehen(n.sprung)}>
+                      <button type="button" className="knopf knopf--klein knopf--text knopf--weiter" aria-label={`${n.titel} ansehen`} onClick={() => ansehen(n.sprung)}>
                         Ansehen →
                       </button>
                     </li>
@@ -167,7 +167,7 @@ export function Aufgefallen() {
                 <span className="af__aktionen">
                   <button
                     type="button"
-                    className="knopf knopf--klein"
+                    className="knopf knopf--klein knopf--text knopf--weiter"
                     aria-label={`${f.titel} ansehen`}
                     data-fund-ansehen
                     onClick={() => {

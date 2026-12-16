@@ -356,7 +356,7 @@ function Programm({ zustand, onSperren, onZustandNeu }: ProgrammEigenschaften) {
                 <div className="modul-aus__knoepfe">
                   <button
                     type="button"
-                    className="knopf"
+                    className="knopf knopf--text knopf--weiter"
                     onClick={() => springen({ seite: 'einstellungen', reiter: 'haushalt', id: null, abschnitt: 'module' })}
                   >
                     Module einblenden →

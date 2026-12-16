@@ -1,0 +1,202 @@
+/* Bewegung (Schritt 10 · B): ruhig, 150–400 ms, läuft aus. Dauer und Kurve stehen in
+   farben-und-masse.css. Wer in Windows „weniger Bewegung“ gewählt hat, bekommt keine.
+   Große Zahlen zählen nie hoch – die fertige Zahl aus dem Kern blendet nur sanft ein. */
+
+@keyframes erscheinen {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes einblenden {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes dialog-auf {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+
+@keyframes herabfallen {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes aufklappen {
+  from {
+    height: 0;
+    opacity: 0;
+    overflow: clip;
+  }
+
+  99% {
+    overflow: clip;
+  }
+}
+
+@keyframes schimmer-lauf {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    /* erlaubt den weichen Übergang von Höhe 0 auf die natürliche Höhe (aufklappen) */
+    interpolate-size: allow-keywords;
+  }
+
+  .knopf,
+  .hmenue__zeichen,
+  .datev-knopf {
+    transition:
+      transform 120ms var(--kurve),
+      box-shadow 120ms var(--kurve),
+      background-color var(--dauer-kurz) var(--kurve),
+      background-size var(--dauer) var(--kurve),
+      color var(--dauer-kurz) var(--kurve);
+  }
+
+  .leiste__knopf,
+  .kontozeile,
+  .tabellenzeile,
+  .reiter__knopf,
+  .hmenue__punkt,
+  .mm__punkt,
+  .hw__knopf,
+  .kennzahl__wert--knopf,
+  .dialog__zu {
+    transition:
+      background-color var(--dauer-kurz) var(--kurve),
+      background-size var(--dauer) var(--kurve),
+      border-color var(--dauer-kurz) var(--kurve),
+      color var(--dauer-kurz) var(--kurve),
+      padding var(--dauer-kurz) var(--kurve);
+  }
+
+  .leiste__pfeil,
+  .abschnitt__pfeil {
+    transition: transform var(--dauer) var(--kurve);
+  }
+
+  /* Erstes Laden einer Seite: Abschnitte und Kacheln erscheinen gestaffelt. */
+  .inhalt > *,
+  .start__haupt > *,
+  .start__seite > *,
+  .kennzahlen > * {
+    animation: erscheinen var(--dauer-lang) var(--kurve) backwards;
+  }
+
+  .inhalt > :nth-child(2),
+  .start__haupt > :nth-child(2),
+  .start__seite > :nth-child(1),
+  .kennzahlen > :nth-child(2) {
+    animation-delay: var(--staffel);
+  }
+
+  .inhalt > :nth-child(3),
+  .start__haupt > :nth-child(3),
+  .start__seite > :nth-child(2),
+  .kennzahlen > :nth-child(3) {
+    animation-delay: calc(var(--staffel) * 2);
+  }
+
+  .inhalt > :nth-child(4),
+  .start__haupt > :nth-child(4),
+  .start__seite > :nth-child(3),
+  .kennzahlen > :nth-child(4) {
+    animation-delay: calc(var(--staffel) * 3);
+  }
+
+  .inhalt > :nth-child(n + 5),
+  .start__haupt > :nth-child(n + 5),
+  .start__seite > :nth-child(n + 4),
+  .kennzahlen > :nth-child(n + 5) {
+    animation-delay: calc(var(--staffel) * 4);
+  }
+
+  /* Große Zahlen: sanft einblenden, nicht hochzählen. */
+  .kennzahl__wert {
+    animation: einblenden var(--dauer-lang) var(--kurve) backwards;
+  }
+
+  /* Dialoge und Rückfragen: einblenden mit leichter Skalierung; der Schleier blendet ein. */
+  .dialog[open],
+  .fenster[open] {
+    animation: dialog-auf var(--dauer) var(--kurve);
+  }
+
+  .dialog[open]::backdrop,
+  .fenster[open]::backdrop,
+  .leiste-schleier {
+    animation: einblenden var(--dauer-kurz) var(--kurve);
+  }
+
+  /* Menüs, „?“-Fenster, Kalender: fallen kurz herab. */
+  .mm__liste,
+  .hmenue__liste,
+  .hilfe__fenster,
+  .vl__fenster,
+  .datumfeld__kalender,
+  .leiste--ueberlagert {
+    animation: herabfallen var(--dauer-kurz) var(--kurve);
+  }
+
+  /* Abschnitte klappen weich auf. */
+  .abschnitt--auf > .abschnitt__inhalt {
+    animation: aufklappen var(--dauer) var(--kurve);
+  }
+
+  /* Hinweis „Verstanden“ blendet aus; Abhaken in „Zu erledigen“ gleitet weg (teile/bewegung.ts). */
+  .geht {
+    transition:
+      opacity var(--dauer) var(--kurve),
+      transform var(--dauer) var(--kurve);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .geht--seitlich {
+    transform: translateX(28px);
+  }
+
+  .schimmer {
+    animation: schimmer-lauf 1.4s linear infinite;
+  }
+}
+
+/* Laden: Schimmer als Platzhalter für Zeilen und Zahlen (teile/Laden.tsx › Schimmer). */
+.schimmer {
+  display: block;
+  height: 14px;
+  background: linear-gradient(90deg, var(--flaeche-leise) 25%, var(--flaeche-gewaehlt) 50%, var(--flaeche-leise) 75%) 0 0 / 200% 100%;
+}
+
+.schimmer--zahl {
+  height: 30px;
+  width: 9ch;
+}
+
+.schimmer-stapel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 6px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

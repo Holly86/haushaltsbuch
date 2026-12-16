@@ -10,13 +10,13 @@
 /* Rückfrage wie im Eingang: Frage und Ein-Klick-Antworten. */
 .ef-rueckfrage {
   padding: 12px 14px;
-  border-radius: 10px;
+  border-radius: var(--radius-knopf);
   background: var(--flaeche-leise);
 }
 
 .ef-rueckfrage__frage {
   margin: 0 0 10px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -31,7 +31,7 @@
 
 .ef-selbst__titel {
   margin: 0 0 8px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   font-weight: 600;
 }
 
@@ -54,7 +54,7 @@
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   text-align: left;
   cursor: pointer;
 }
@@ -70,7 +70,7 @@
 
 .ef-zeile__pfeil {
   color: var(--text-leise);
-  font-size: 12px;
+  font-size: var(--gr-klein);
   white-space: nowrap;
 }
 
@@ -84,7 +84,7 @@
   max-width: 100%;
   max-height: 360px;
   margin: 0 auto;
-  border-radius: 8px;
+  border-radius: var(--radius-knopf);
   border: 1px solid var(--rand);
   object-fit: contain;
 }
@@ -101,7 +101,7 @@
 
 .ef-text {
   padding: 0 18px 14px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 .ef-text summary {

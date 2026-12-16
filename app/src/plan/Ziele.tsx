@@ -46,7 +46,7 @@ export function Ziele() {
             <span className="ziele-leer__satz">Noch keine Rücklage für Notfälle angelegt.</span>
             <button
               type="button"
-              className="knopf knopf--klein ziele-leer__knopf"
+              className="knopf knopf--klein ziele-leer__knopf knopf--text knopf--weiter"
               onClick={() => springen({ seite: 'plan', reiter: 'rücklagen', id: null })}
             >
               Rücklage anlegen →
@@ -71,7 +71,7 @@ export function Ziele() {
             {notfall.hinweis && <span className="kennzahl__unter">{notfall.hinweis}</span>}
             <button
               type="button"
-              className="knopf knopf--klein ziele-leer__knopf"
+              className="knopf knopf--klein ziele-leer__knopf knopf--text knopf--weiter"
               onClick={() => springen({ seite: 'plan', reiter: 'monatsblatt', id: null })}
             >
               Monatsblatt →
@@ -111,7 +111,7 @@ export function Ziele() {
         aktionen={
           <button
             type="button"
-            className="knopf knopf--klein"
+            className="knopf knopf--klein knopf--text knopf--weiter"
             onClick={() => springen({ seite: 'plan', reiter: 'rücklagen', id: null })}
           >
             Rücklagen →

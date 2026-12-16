@@ -1,4 +1,4 @@
-// Feste Kopfleiste oben (Vorlage KITTEN): ☰, Marke und Haushalt links; in der Mitte der Kontext,
+// Feste Kopfleiste oben: ☰, Marke und Haushalt links; in der Mitte der Kontext,
 // der für die offene Seite gilt (Beispielhaushalt, Nur ansehen, Zeitraum und Person der Seite,
 // Datenstand); rechts „Suchen oder fragen“ (Suche und Assistent, Schritt 8 · A), „+ Neu“ und das
 // Haushaltsmenü.
@@ -41,9 +41,7 @@ export function Kopfleiste({ zustand, datenstand, vorlaeufig = [], leisteOffen, 
         </svg>
       </button>
       <div className="kopfleiste__marke">
-        <div className="marke-zeichen" aria-hidden="true">
-          H
-        </div>
+        <div className="marke-zeichen" aria-hidden="true" />
         <div className="kopfleiste__name">
           <strong>Haushaltsbuch</strong>
           {zustand.haushalt && <span>{zustand.haushalt}</span>}
@@ -83,12 +81,12 @@ export function Kopfleiste({ zustand, datenstand, vorlaeufig = [], leisteOffen, 
           title="Suchen – oder eine Frage an den Assistenten (Strg K)"
         >
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-            <path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            <path d="M5 7l5 5-5 5M12 18h7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           <span className="kopfleiste__suchtext">Suchen oder fragen …</span>
           <kbd>Strg K</kbd>
         </button>
-        <button type="button" className="knopf" onClick={onNeu}>
+        <button type="button" className="knopf knopf--dunkel" onClick={onNeu}>
           + Neu
         </button>
         <Haushaltsmenue zustand={zustand} onDarstellung={onDarstellung} onHilfe={onHilfe} onSperren={onSperren} />
@@ -161,7 +159,6 @@ function Haushaltsmenue({ zustand, onDarstellung, onHilfe, onSperren }: MenueEig
         <span className="hmenue__zeichen" aria-hidden="true">
           {zeichen}
         </span>
-        <span aria-hidden="true">▾</span>
       </button>
       {offen && (
         <div className="hmenue__liste" role="menu" aria-label="Haushaltsmenü">
@@ -227,12 +224,12 @@ function Datenstand({ text, zeilen }: { text: string; zeilen: VorlaeufigZeile[] 
                 <div className="vorlaeufig-liste__knoepfe">
                   <button
                     type="button"
-                    className="knopf knopf--klein"
+                    className="knopf knopf--klein knopf--text knopf--weiter"
                     onClick={() => springenNach('geld', 'konten', z.konto_id)}
                   >
                     Konto ansehen →
                   </button>
-                  <button type="button" className="knopf knopf--klein" onClick={() => springenNach('eingang', null, null)}>
+                  <button type="button" className="knopf knopf--klein knopf--text knopf--weiter" onClick={() => springenNach('eingang', null, null)}>
                     Zum Eingang →
                   </button>
                 </div>

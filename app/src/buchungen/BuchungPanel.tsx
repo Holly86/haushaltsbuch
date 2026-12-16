@@ -493,7 +493,7 @@ export function BuchungPanel({ id, onSchliessen }: Eigenschaften) {
               <div>
                 <button
                   type="button"
-                  className="knopf knopf--klein"
+                  className="knopf knopf--klein knopf--text knopf--weiter"
                   onClick={() => springen({ seite: 'einstellungen', reiter: 'kategorien-und-regeln', id: null })}
                 >
                   Regeln ansehen →

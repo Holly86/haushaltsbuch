@@ -145,7 +145,7 @@ export function Vorschau() {
         {bereich.zweckgebunden && (
           <button
             type="button"
-            className="knopf knopf--klein"
+            className="knopf knopf--klein knopf--text knopf--weiter"
             title="Zu den Rücklagen im Bereich Plan"
             onClick={() => springen({ seite: 'plan', reiter: 'rücklagen', id: null })}
           >

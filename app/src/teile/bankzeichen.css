@@ -30,13 +30,13 @@
 .bankzeichen--klein {
   width: 20px;
   height: 20px;
-  font-size: 9px;
+  font-size: var(--gr-klein);
 }
 
 .bankzeichen--mittel {
   width: 30px;
   height: 30px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
 }
 
 .bankzeichen--gross {
@@ -50,11 +50,11 @@
 }
 
 .bankzeichen--lang.bankzeichen--mittel {
-  font-size: 10px;
+  font-size: var(--gr-klein);
 }
 
 .bankzeichen--lang.bankzeichen--gross {
-  font-size: 14px;
+  font-size: var(--gr-text);
 }
 
 .bankzeichen--leer {

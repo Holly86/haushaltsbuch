@@ -317,7 +317,7 @@ export function Monatsblatt() {
                     {blatt.ueberschuss_hinweis}{' '}
                     <button
                       type="button"
-                      className="knopf knopf--klein"
+                      className="knopf knopf--klein knopf--text knopf--weiter"
                       onClick={() => springen({ seite: 'auswertungen', reiter: null, id: null })}
                     >
                       Zu den Auswertungen →
@@ -461,7 +461,7 @@ export function Monatsblatt() {
                   {/* Schritt 8 · S: die Buchungen dahinter als Liste (Filter „ohne Planposten“). */}
                   <button
                     type="button"
-                    className="knopf knopf--klein"
+                    className="knopf knopf--klein knopf--text knopf--weiter"
                     data-sprung-nicht-im-plan
                     onClick={() => {
                       kontextSetzen('zeitraum', blatt.monat);

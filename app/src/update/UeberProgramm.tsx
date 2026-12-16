@@ -31,7 +31,7 @@ export function UeberProgramm() {
         <div className="up-ueber__knoepfe">
           <button
             type="button"
-            className="knopf knopf--klein"
+            className="knopf knopf--klein knopf--text knopf--weiter"
             onClick={() => springen({ seite: 'einstellungen', reiter: 'daten-und-sicherung', id: null })}
           >
             Version und Updates →

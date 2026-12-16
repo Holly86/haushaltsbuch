@@ -6,7 +6,7 @@
   margin: 0;
   padding: 6px 16px 7px;
   border-bottom: 1px solid var(--rand-innen);
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
@@ -25,7 +25,7 @@
   background: var(--flaeche-leise);
   color: inherit;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   text-align: left;
   cursor: pointer;
 }
@@ -44,7 +44,7 @@
   border-radius: 50%;
   background: var(--info-flaeche);
   color: var(--info);
-  font-size: 11px;
+  font-size: var(--gr-klein);
   font-weight: 700;
 }
 
@@ -57,7 +57,7 @@
 
 .as-frage__unter {
   grid-column: 2;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -67,7 +67,7 @@
 .as-frage__taste {
   grid-column: 3;
   grid-row: 1 / span 2;
-  font-size: 11px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
@@ -90,7 +90,7 @@
   background: none;
   color: var(--text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   text-align: left;
   cursor: pointer;
 }
@@ -156,7 +156,7 @@
 .as-status__schritt,
 .as-status__hinweis {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 .as-status__hinweis {
@@ -181,18 +181,18 @@
 
 .as-karte__kopf h3 {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--gr-betont);
 }
 
 .as-karte__text,
 .as-satz {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   line-height: 1.5;
 }
 
 .as-satz {
-  font-size: 14px;
+  font-size: var(--gr-text);
 }
 
 .as-verworfen {
@@ -212,9 +212,9 @@
 .as-chip {
   padding: 3px 9px;
   border: 1px solid var(--rand-innen);
-  border-radius: 999px;
+  border-radius: var(--radius-knopf);
   background: var(--flaeche-leise);
-  font-size: 12px;
+  font-size: var(--gr-klein);
 }
 
 .as-kennzahlen {
@@ -245,7 +245,7 @@
   background: none;
   color: inherit;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   text-align: left;
   cursor: pointer;
 }
@@ -272,7 +272,7 @@
 
 .as-buchung__name small {
   color: var(--text-leise);
-  font-size: 11px;
+  font-size: var(--gr-klein);
 }
 
 .as-buchung__betrag--ein {
@@ -287,7 +287,7 @@
 
 .as-quelle {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
@@ -304,7 +304,7 @@
   border-radius: var(--radius-knopf);
   background: var(--info-flaeche);
   color: var(--info);
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 /* Eine Antwort braucht mehr Platz als die Trefferliste. */
@@ -319,7 +319,7 @@
 
 .as-weitere > summary {
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 

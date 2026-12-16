@@ -227,7 +227,7 @@ export function SzenarioFrage({ ansicht, onAnpassen, onWeg }: Eigenschaften) {
               <button type="button" className="knopf" onClick={speichern}>
                 Als Szenario speichern
               </button>
-              <button type="button" className="knopf" onClick={() => antwort.eingabe && onAnpassen(antwort.eingabe)}>
+              <button type="button" className="knopf knopf--text knopf--weiter" onClick={() => antwort.eingabe && onAnpassen(antwort.eingabe)}>
                 Im Szenario anpassen →
               </button>
             </div>

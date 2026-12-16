@@ -76,7 +76,7 @@
   gap: 3px;
   padding: 9px 18px;
   border-bottom: 1px solid var(--rand-innen);
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 .nk-posten__kopf {
@@ -114,14 +114,14 @@
 .nk-hinweise {
   margin: 0;
   padding: 0 18px 8px 36px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   line-height: 1.6;
   color: var(--text-mittel);
 }
 
 .nk-formular__posten {
   border: 1px solid var(--rand-innen);
-  border-radius: 10px;
+  border-radius: var(--radius-knopf);
   padding: 10px 12px;
   display: flex;
   flex-direction: column;
@@ -130,7 +130,7 @@
 }
 
 .nk-formular__posten legend {
-  font-size: 13px;
+  font-size: var(--gr-neben);
   font-weight: 600;
   padding: 0 4px;
 }

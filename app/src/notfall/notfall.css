@@ -3,7 +3,7 @@
 .nf-liste {
   margin: 6px 0 0;
   padding-left: 18px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   line-height: 1.6;
 }
 
@@ -11,7 +11,7 @@
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   cursor: pointer;
 }
 
@@ -54,7 +54,7 @@
 
 .nf-schritt h3 {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   font-weight: 600;
 }
 

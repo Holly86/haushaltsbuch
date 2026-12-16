@@ -1,15 +1,15 @@
-/* Bausteine nach der Vorlage KITTEN: Dialog, aufklappbarer Abschnitt, „?“-Hilfe, Kennzahl-Kachel,
+/* Bausteine (Formensprache „Entwurf 2“): Dialog, aufklappbarer Abschnitt, „?“-Hilfe, Kennzahl-Kachel,
    sortierbarer Tabellenkopf. Farben und Maße kommen aus farben-und-masse.css. */
 
 /* ---------- Dialog (Popup) ---------- */
 
 .dialog {
-  border: 0;
+  border: var(--rand-fenster);
   padding: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-karte);
   background: var(--flaeche-karte);
   color: var(--text);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--schatten-dialog);
   width: min(640px, calc(100vw - 32px));
   max-height: calc(100vh - 48px);
   overflow: hidden;
@@ -33,7 +33,7 @@
 }
 
 .dialog::backdrop {
-  background: rgba(15, 17, 21, 0.5);
+  background: var(--schleier);
 }
 
 .dialog__kopf {
@@ -41,10 +41,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 12px 12px 20px;
-  background: var(--dialog-kopf);
-  color: #ffffff;
-  border-bottom: 3px solid var(--rot);
+  padding: 14px 10px 12px 20px;
+  border-bottom: var(--linie-stark);
 }
 
 .dialog__titel {
@@ -56,36 +54,36 @@
 }
 
 .dialog__titel h2 {
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.3;
+  font-size: var(--gr-titel-2);
+  font-weight: 700;
+  line-height: 1.15;
 }
 
 .dialog__titel span {
-  font-size: 12px;
-  color: #b9bec8;
+  font-size: var(--gr-neben);
+  color: var(--text-leise);
 }
 
 .dialog__zu {
   flex: none;
-  width: 32px;
-  height: 32px;
+  width: var(--klickziel);
+  height: var(--klickziel);
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-knopf);
   background: none;
-  color: #d6d9df;
-  font-size: 22px;
+  color: var(--text-leise);
+  font-size: 26px;
   line-height: 1;
   cursor: pointer;
 }
 
 .dialog__zu:hover {
-  background: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
+  background: var(--tinte);
+  color: var(--auf-tinte);
 }
 
 .dialog__zu:focus-visible {
-  outline-color: #ffffff;
+  outline-offset: -2px;
 }
 
 .dialog__inhalt {
@@ -98,7 +96,6 @@
 /* Inhalt, der früher als Karte im Seitenpanel stand, braucht im Dialog keinen eigenen Rahmen. */
 .dialog__inhalt > .karte {
   border: 0;
-  border-radius: 0;
 }
 
 .dialog__fuss {
@@ -107,10 +104,9 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   align-items: center;
-  gap: 8px;
-  padding: 12px 20px;
-  background: var(--flaeche-leise);
-  border-top: 1px solid var(--rand-innen);
+  gap: 10px;
+  padding: 12px 20px 14px;
+  border-top: 1px solid var(--rand);
 }
 
 /* ---------- Aufklappbarer Abschnitt ---------- */
@@ -133,18 +129,18 @@
 .abschnitt__knopf {
   flex: 1;
   min-width: 0;
+  min-height: 48px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 10px;
-  padding: 13px 18px;
+  padding: 8px 18px;
   border: 0;
   background: none;
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
-  border-radius: var(--radius-karte);
 }
 
 .abschnitt__knopf:hover .abschnitt__titel {
@@ -153,19 +149,24 @@
 
 .abschnitt__pfeil {
   flex: none;
-  width: 14px;
-  font-size: 11px;
-  color: var(--text-leise);
-  transition: transform 0.12s ease;
+  width: 8px;
+  height: 8px;
+  margin: 0 5px 0 1px;
+  font-size: 0;
+  border-right: 2px solid var(--text);
+  border-bottom: 2px solid var(--text);
+  transform: rotate(-45deg);
 }
 
 .abschnitt__knopf[aria-expanded='true'] .abschnitt__pfeil {
-  transform: rotate(90deg);
+  transform: rotate(45deg);
 }
 
 .abschnitt__titel {
-  font-size: 14px;
-  font-weight: 600;
+  font-family: var(--schrift-titel);
+  font-size: var(--gr-titel-3);
+  font-weight: 700;
+  letter-spacing: var(--titel-weite);
 }
 
 .abschnitt__status {
@@ -174,15 +175,16 @@
 }
 
 .abschnitt__kurz {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
   min-width: 0;
 }
 
 .abschnitt__rechts {
   margin-left: auto;
-  font-size: 13px;
-  font-weight: 600;
+  font-family: var(--schrift-fest);
+  font-size: var(--gr-neben);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -206,13 +208,14 @@
 }
 
 .hilfe__knopf {
-  width: 17px;
-  height: 17px;
-  border-radius: 50%;
-  border: 1px solid var(--rand-feld);
-  background: var(--flaeche-knopf);
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-klein);
+  border: 1.5px solid var(--text-leise);
+  background: none;
   color: var(--text-leise);
-  font: 600 11px var(--schrift);
+  font: 600 var(--gr-klein) var(--schrift-fest);
   line-height: 1;
   padding: 0;
   cursor: help;
@@ -223,56 +226,60 @@
 
 .hilfe__knopf:hover,
 .hilfe__knopf[aria-expanded='true'] {
-  color: var(--text);
-  border-color: var(--text-leise);
+  color: var(--auf-tinte);
+  background: var(--tinte);
+  border-color: var(--tinte);
 }
 
 .hilfe__fenster {
   position: absolute;
   z-index: 50;
-  top: calc(100% + 6px);
+  top: calc(100% + 8px);
   left: -8px;
   width: min(320px, 80vw);
   display: flex;
   flex-direction: column;
   background: var(--flaeche-karte);
-  border: 1px solid var(--rand);
-  border-radius: 8px;
+  border: var(--rand-fenster);
   box-shadow: var(--schatten-panel);
   overflow: hidden;
   text-align: left;
   white-space: normal;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .hilfe__kopf {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 8px 7px 12px;
-  background: var(--dialog-kopf);
-  color: #ffffff;
-  border-bottom: 2px solid var(--rot);
-  font-size: 12px;
+  padding: 6px 4px 6px 12px;
+  border-bottom: 1px solid var(--rand);
+  font-family: var(--schrift);
+  font-size: var(--gr-neben);
+  color: var(--text);
 }
 
 .hilfe__kopf strong {
   flex: 1;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .hilfe__zu {
   border: 0;
   background: none;
-  color: #d6d9df;
-  font-size: 16px;
+  color: var(--text-leise);
+  font-size: 20px;
   line-height: 1;
   cursor: pointer;
-  padding: 0 4px;
+  width: 32px;
+  height: 32px;
 }
 
 .hilfe__text {
   padding: 10px 12px 12px;
-  font-size: 13px;
+  font-family: var(--schrift);
+  font-size: var(--gr-neben);
   font-weight: 400;
   line-height: 1.5;
   color: var(--text-mittel);
@@ -293,26 +300,25 @@
 
 .kennzahl__wert--knopf {
   border: 0;
-  background: none;
-  padding: 0;
+  background: linear-gradient(var(--rot), var(--rot)) no-repeat left bottom / 0 3px;
+  padding: 0 0 5px;
   margin: 0;
   color: inherit;
-  font: inherit;
-  font-size: 24px;
+  font-family: var(--schrift-titel);
+  font-size: var(--gr-zahl);
   font-weight: 700;
-  line-height: 1.25;
+  letter-spacing: var(--titel-weite);
+  line-height: 1.05;
   text-align: left;
   cursor: pointer;
-  border-radius: 4px;
-  border-bottom: 1px dashed transparent;
 }
 
 .kennzahl__wert--knopf:hover {
-  border-bottom-color: var(--text-leise);
+  background-size: 100% 3px;
 }
 
 .kennzahl--achtung .kennzahl__wert {
-  color: var(--fehler);
+  color: var(--achtung);
 }
 
 .kennzahl--gut .kennzahl__wert {
@@ -320,7 +326,7 @@
 }
 
 .kennzahl__unter {
-  font-size: 12px;
+  font-size: var(--gr-neben);
   color: var(--text-leise);
 }
 
@@ -339,7 +345,7 @@
 }
 
 .sortkopf__pfeil {
-  font-size: 10px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
   opacity: 0.6;
 }
@@ -351,7 +357,7 @@
 
 /* Hinweis im Kartenkopf: „Zeile anklicken öffnet …“ */
 .karte__hinweis {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
@@ -384,18 +390,19 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 10px 10px 10px 14px;
-  border-radius: 8px;
-  background: var(--dialog-kopf);
-  color: #ffffff;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-  border-left: 4px solid var(--gut);
-  font-size: 14px;
-  animation: meldung-rein 0.15s ease-out;
+  min-height: var(--klickziel);
+  padding: 8px 8px 8px 14px;
+  border-radius: var(--radius-knopf);
+  background: var(--tinte);
+  color: var(--auf-tinte);
+  font-size: var(--gr-text);
+  font-weight: 500;
+  animation: meldung-rein var(--dauer) var(--kurve);
 }
 
 .meldung--hinweis {
-  border-left-color: #6b8afd;
+  --meldung-zeichen: transparent;
+  border: 0;
 }
 
 /* Schritt 8 · E: Langer Knopftext („12 Zuordnungen der KI ansehen →“): Knopf unter dem Text. */
@@ -414,20 +421,17 @@
 }
 
 .meldung--fehler {
-  border-left-color: var(--rot);
+  --meldung-zeichen: var(--punkt-achtung);
 }
 
 .meldung__zeichen {
   flex: none;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.14);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  font-weight: 700;
+  width: 9px;
+  height: 9px;
+  font-size: 0;
+  overflow: hidden;
+  background: var(--meldung-zeichen, var(--rot));
+  border: 1.5px solid var(--meldung-zeichen, var(--rot));
 }
 
 .meldung__text {
@@ -438,12 +442,13 @@
 
 .meldung__aktion {
   flex: none;
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  border-radius: 6px;
+  border: 1.5px solid currentColor;
+  border-radius: var(--radius-knopf);
   background: none;
-  color: #ffffff;
-  font: 600 13px var(--schrift);
-  padding: 4px 10px;
+  color: inherit;
+  font: 600 var(--gr-neben) var(--schrift);
+  min-height: 32px;
+  padding: 0 10px;
   cursor: pointer;
 }
 
@@ -458,29 +463,33 @@
 /* Zweiter Knopf einer Folgefrage („Nein, kein Vertrag“): gleich groß, aber ohne Rahmen. */
 .meldung__aktion--leise {
   border-color: transparent;
-  color: #c9ced6;
   font-weight: 500;
+  opacity: 0.8;
 }
 
 .meldung__aktion:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--auf-tinte);
+  color: var(--tinte);
+  opacity: 1;
 }
 
 .meldung__zu {
   flex: none;
   border: 0;
   background: none;
-  color: #c9ced6;
-  font-size: 18px;
+  color: inherit;
+  opacity: 0.75;
+  font-size: 20px;
   line-height: 1;
   cursor: pointer;
-  padding: 2px 6px;
+  width: 32px;
+  height: 32px;
 }
 
 @keyframes meldung-rein {
   from {
-    opacity: 0;
-    transform: translateY(8px);
+  opacity: 0;
+  transform: translateY(12px);
   }
 }
 
@@ -509,10 +518,10 @@
   right: 4px;
   top: 50%;
   transform: translateY(-50%);
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-knopf);
   background: none;
   color: var(--text-leise);
   cursor: pointer;
@@ -523,8 +532,8 @@
 
 .datumfeld__knopf:hover,
 .datumfeld__knopf[aria-expanded='true'] {
-  color: var(--text);
-  background: var(--flaeche-zeile-drueber);
+  color: var(--auf-tinte);
+  background: var(--tinte);
 }
 
 .datumfeld__kalender {
@@ -532,11 +541,10 @@
   z-index: 55;
   margin: 0;
   inset: auto;
-  width: 280px;
+  width: 292px;
   color: var(--text);
   background: var(--flaeche-karte);
-  border: 1px solid var(--rand);
-  border-radius: 10px;
+  border: var(--rand-fenster);
   box-shadow: var(--schatten-panel);
   padding: 10px;
 }
@@ -546,17 +554,17 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: 8px;
-  font-size: 14px;
+  font-size: var(--gr-text);
 }
 
 .datumfeld__blaettern {
-  width: 30px;
-  height: 30px;
-  border: 1px solid var(--rand-feld);
-  border-radius: 6px;
-  background: var(--flaeche-knopf);
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius-knopf);
+  background: var(--flaeche-leise);
   color: var(--text);
-  font-size: 16px;
+  font-size: var(--gr-betont);
   cursor: pointer;
 }
 
@@ -567,7 +575,7 @@
 }
 
 .datumfeld__wochentag {
-  font-size: 11px;
+  font-size: var(--gr-klein);
   font-weight: 600;
   color: var(--text-leise);
   text-align: center;
@@ -575,12 +583,12 @@
 }
 
 .datumfeld__tag {
-  height: 32px;
+  height: 34px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-klein);
   background: none;
   color: var(--text);
-  font: 500 13px var(--schrift);
+  font: 500 var(--gr-neben) var(--schrift-fest);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
@@ -590,17 +598,17 @@
 }
 
 .datumfeld__tag--heute {
-  box-shadow: inset 0 0 0 1px var(--text-leise);
+  box-shadow: inset 0 0 0 1.5px var(--text);
 }
 
 .datumfeld__tag--gewaehlt {
-  background: var(--rot);
-  color: #ffffff;
+  background: var(--tinte);
+  color: var(--auf-tinte);
   font-weight: 700;
 }
 
 .datumfeld__tag--gewaehlt:hover {
-  background: var(--rot);
+  background: var(--tinte);
 }
 
 .datumfeld__fuss {
@@ -622,22 +630,23 @@
 
 .hw {
   --hw-farbe: var(--text-mittel);
-  --hw-flaeche: var(--flaeche-leise);
-  --hw-rand: var(--rand);
-  --hw-radius: var(--radius-knopf);
+  --hw-flaeche: transparent;
+  --hw-rand: var(--rand-feld);
+  --hw-radius: var(--radius-klein);
   --hw-zeichen: var(--text-leise);
-  border: 1px solid var(--hw-rand);
+  border: 0;
+  border-left: 3px solid var(--hw-rand);
   border-radius: var(--hw-radius);
   background: var(--hw-flaeche);
   color: var(--hw-farbe);
-  font-size: 13px;
+  font-size: var(--gr-neben);
   line-height: 1.45;
 }
 
 .hw--achtung {
   --hw-farbe: var(--achtung);
   --hw-flaeche: var(--achtung-flaeche);
-  --hw-rand: color-mix(in srgb, var(--achtung) 30%, transparent);
+  --hw-rand: var(--achtung);
   --hw-zeichen: var(--achtung);
 }
 
@@ -652,10 +661,10 @@
   flex: none;
   width: 16px;
   height: 16px;
-  border-radius: 50%;
-  border: 1px solid currentColor;
+  border-radius: var(--radius-klein);
+  border: 1.5px solid currentColor;
   color: var(--hw-zeichen);
-  font: 700 11px/14px var(--schrift);
+  font: 700 var(--gr-klein) / 13px var(--schrift-fest);
   text-align: center;
   align-self: center;
 }
@@ -683,23 +692,25 @@
 }
 
 .hw__knopf {
-  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
-  background: none;
+  position: relative;
+  border: 0;
+  background: linear-gradient(currentColor, currentColor) no-repeat left bottom 4px / 0 1.5px;
   color: inherit;
-  font: 500 12px var(--schrift);
-  padding: 2px 8px;
-  border-radius: 6px;
+  font: 600 var(--gr-neben) var(--schrift);
+  min-height: 28px;
+  padding: 0 2px;
+  margin-left: 10px;
   cursor: pointer;
   white-space: nowrap;
 }
 
 .hw__knopf:hover {
-  background: color-mix(in srgb, currentColor 10%, transparent);
+  background-size: 100% 1.5px;
 }
 
 .hw__mehr {
   padding: 0 10px 10px 34px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 .hw__mehr > :first-child {
@@ -718,12 +729,12 @@
 
 .hw-stapel__mehr {
   align-self: flex-start;
-  border: 1px solid var(--rand);
+  border: 0;
   background: none;
   color: var(--text-leise);
-  font: 500 12px var(--schrift);
-  padding: 2px 8px;
-  border-radius: 6px;
+  font: 600 var(--gr-neben) var(--schrift);
+  min-height: 28px;
+  padding: 0;
   cursor: pointer;
 }
 
@@ -737,20 +748,20 @@
 
 .vl__zeichen--knopf {
   border: 0;
-  font-family: var(--schrift);
+  font-family: var(--schrift-fest);
   cursor: pointer;
 }
 
 .vl__zeichen--knopf::after {
   content: ' ▾';
-  font-size: 9px;
+  font-size: var(--gr-klein);
   opacity: 0.7;
 }
 
 .vl__fenster {
   position: absolute;
   z-index: 50;
-  top: calc(100% + 6px);
+  top: calc(100% + 8px);
   left: 0;
   width: min(320px, 80vw);
   display: flex;
@@ -758,14 +769,15 @@
   gap: 8px;
   padding: 10px 12px;
   background: var(--flaeche-karte);
-  border: 1px solid var(--rand);
-  border-top: 2px solid var(--achtung);
-  border-radius: var(--radius-knopf);
-  box-shadow: var(--schatten-panel);
+  border: var(--rand-fenster);
+  box-shadow: 6px 6px 0 var(--punkt-achtung);
   color: var(--text-mittel);
-  font-size: 13px;
+  font-family: var(--schrift);
+  font-size: var(--gr-neben);
   font-weight: 400;
   line-height: 1.5;
+  letter-spacing: 0;
+  text-transform: none;
   text-align: left;
   white-space: normal;
 }
@@ -791,16 +803,15 @@
 .mm__liste {
   position: absolute;
   z-index: 45;
-  top: calc(100% + 6px);
+  top: calc(100% + 8px);
   left: 0;
-  min-width: 220px;
+  min-width: 230px;
   max-width: min(340px, 86vw);
   display: flex;
   flex-direction: column;
-  padding: 6px;
+  padding: 4px 0;
   background: var(--flaeche-karte);
-  border: 1px solid var(--rand);
-  border-radius: 10px;
+  border: var(--rand-fenster);
   box-shadow: var(--schatten-panel);
 }
 
@@ -813,20 +824,22 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  justify-content: center;
   gap: 2px;
   border: 0;
   background: none;
   color: var(--text);
-  font: 500 13px var(--schrift);
+  font: 500 var(--gr-text) var(--schrift);
   text-align: left;
-  padding: 8px 10px;
-  border-radius: 6px;
+  min-height: 40px;
+  padding: 6px 14px;
   cursor: pointer;
 }
 
 .mm__punkt:hover:not(:disabled),
 .mm__punkt:focus-visible {
-  background: var(--flaeche-gewaehlt);
+  background: var(--flaeche-leise);
+  padding-left: 20px;
 }
 
 .mm__punkt:disabled {
@@ -835,7 +848,7 @@
 }
 
 .mm__hinweis {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   font-weight: 400;
   color: var(--text-leise);
 }
@@ -845,7 +858,7 @@
   flex-direction: column;
   gap: 10px;
   padding: 8px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   color: var(--text-mittel);
 }
 
@@ -853,7 +866,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
@@ -872,9 +885,8 @@
 }
 
 .kopf-filter--aktiv {
-  border-color: var(--info);
-  color: var(--info);
-  background: var(--info-flaeche);
+  border-color: var(--text);
+  background: var(--flaeche-gewaehlt);
 }
 
 .kopfleiste__filter label[hidden] {
