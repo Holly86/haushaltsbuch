@@ -148,7 +148,7 @@
   width: 100%;
 }
 
-/* Oberfläche nach KITTEN (V5): Angaben in zwei Spalten, Kennzahlen als Kacheln. */
+/* Oberfläche (V5): Angaben in zwei Spalten, Kennzahlen als Kacheln. */
 .nk-angaben {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));

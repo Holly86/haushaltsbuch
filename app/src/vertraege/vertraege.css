@@ -1,6 +1,6 @@
 /* P3 · Verträge und Wächter. Nur Namen aus farben-und-masse.css. */
 
-/* „wichtig“ = Achtung: rot. Die übrigen Töne kommen aus oberflaeche.css (.pille--…). */
+/* „wichtig“ = Achtung: Bernstein. Die übrigen Töne kommen aus oberflaeche.css (.pille--…). */
 .vt-pille--wichtig {
   color: var(--fehler);
   background: var(--fehler-flaeche);
@@ -628,7 +628,7 @@
   padding: 0 0 0 18px;
 }
 
-/* ── Oberfläche nach KITTEN (V5): Kopf mit Kennzahlen, Abschnitte, Dialoge ── */
+/* ── Oberfläche (V5): Kopf mit Kennzahlen, Abschnitte, Dialoge ── */
 
 /* Kennzahlen im Kopf eines Vertrags: Kacheln ohne eigenen Rahmen, in einem Raster. */
 .vt-kacheln .kennzahl {

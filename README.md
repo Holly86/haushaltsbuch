@@ -68,3 +68,5 @@ Beiträge sind willkommen. Bitte nur erfundene Daten in Code, Tests, Bildern und
 ## Lizenz
 
 Freie Software unter der GNU General Public License, Version 3 oder später – siehe [LICENSE](LICENSE).
+
+Mitgelieferte Schriften (`app/src/stil/schriften`, jeweils SIL Open Font License 1.1, Lizenztexte liegen im selben Ordner): Bricolage Grotesque (© The Bricolage Grotesque Project Authors), Instrument Sans (© The Instrument Sans Project Authors), JetBrains Mono (© The JetBrains Mono Project Authors). Das Programm lädt keine Schriften aus dem Netz.

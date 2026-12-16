@@ -1,6 +1,6 @@
 # Oberfläche (Schritt 0)
 
-Die Oberfläche des Haushaltsbuchs: Vite + React + TypeScript, eigenes CSS, Schrift Inter liegt im Programm
+Die Oberfläche des Haushaltsbuchs: Vite + React + TypeScript, eigenes CSS, die Schriften (Bricolage Grotesque, Instrument Sans, JetBrains Mono) liegen im Programm
 (kein Netzaufruf zur Laufzeit). Sie rechnet nichts und formatiert keine Beträge – alle Texte kommen fertig
 aus dem Kern (siehe `src/vertrag.ts`).
 
@@ -16,8 +16,13 @@ aus dem Kern (siehe `src/vertrag.ts`).
 | `src/ansicht.ts` | `useAnsicht(...)`: holt eine Ansicht aus dem Kern |
 | `src/seiten/` | Entsperren, Start, Konten, Sicherung, Platzhalter |
 | `src/teile/` | Seitenleiste, Seitenpanel, Rechenweg, Reiter, Hinweisfenster, Pfad, Symbol |
-| `src/stil/farben-und-masse.css` | alle Farben und Maße als CSS-Variablen, hell und dunkel |
-| `src/stil/oberflaeche.css` | Aussehen aller Teile (benutzt nur die Variablen) |
+| `src/stil/farben-und-masse.css` | Gestaltungs-Grundlage: alle Farben (hell und dunkel), Schriften, Schriftgrößen, Abstände, Formen, Schatten und Zeiten als CSS-Variablen |
+| `src/stil/schriften/` | die drei mitgelieferten Schriften (woff2) mit ihren Lizenztexten (OFL) |
+| `src/stil/oberflaeche.css` | Rahmen, Knöpfe, Felder, Tabellen, Zeichen (benutzt nur die Variablen) |
+| `src/stil/bausteine.css` | Dialog, Abschnitt, „?“, Kennzahl, Meldungen, Kalender, Hinweise, Menü, Umschalter |
+| `src/stil/diagramm.css` | Grundstil aller Diagramme: Achse, Raster, Balken, Hervorhebung, Vergleichsmarke, Schraffur (`.dg-*`, `--dg-*`) |
+| `src/stil/bewegung.css`, `src/teile/bewegung.ts` | Bewegung: Einblenden, gestaffeltes Erscheinen, Aufklappen, Ausblenden; aus bei „weniger Bewegung“ |
+| `src/teile/Knopf.tsx` | Knopf in vier Stufen, Tastenkürzel im Knopf, geteilter Knopf mit Menü |
 | `tests/ui/` | Playwright-Tests, Ausgangsbilder in `tests/ui/bilder/` |
 
 Jede angezeigte Kennzahl trägt `data-kennzahl="<schluessel>"`. Der eine rote Hauptknopf eines Bereichs hat

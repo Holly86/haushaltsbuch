@@ -29,3 +29,8 @@ export function ausblenden(element: Element | null | undefined, dann: () => void
     element.classList.remove('geht', 'geht--seitlich');
   }, DAUER_MS);
 }
+
+/** Wie `ausblenden`, als Versprechen: erfüllt sich, wenn das Element ausgeblendet ist (seitlich weggleitend). */
+export function nachAusblenden(element: Element | null | undefined): Promise<void> {
+  return new Promise((fertig) => ausblenden(element, fertig, true));
+}

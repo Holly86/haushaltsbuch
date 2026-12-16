@@ -81,13 +81,13 @@ export function Waechter({ ansicht, onSchreiben, onVertrag, onAnlegen }: Eigensc
                   </button>
                 )}
                 {w.vertrag_id !== null && (
-                  <button type="button" className="knopf" onClick={() => w.vertrag_id !== null && onVertrag(w.vertrag_id)}>
+                  <button type="button" className="knopf knopf--text knopf--weiter" onClick={() => w.vertrag_id !== null && onVertrag(w.vertrag_id)}>
                     Vertrag ansehen <span aria-hidden="true">→</span>
                   </button>
                 )}
                 <button
                   type="button"
-                  className="knopf"
+                  className="knopf knopf--text knopf--weiter"
                   onClick={() => springen({ seite: 'geld', reiter: 'buchungen', id: w.umsatz_id })}
                 >
                   Buchung ansehen <span aria-hidden="true">→</span>

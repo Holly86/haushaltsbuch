@@ -55,18 +55,17 @@
 .aw-nav {
   position: sticky;
   top: calc(var(--kopfleiste-hoehe) + 16px);
-  background: var(--flaeche-karte);
-  border: 1px solid var(--rand);
-  border-radius: var(--radius-karte);
-  padding: 10px 8px;
+  border-top: var(--linie-stark);
+  padding: 10px 0;
 }
 
 .aw-nav__titel {
-  margin: 6px 8px 6px;
+  margin: 6px 0 6px;
   font-size: var(--gr-klein);
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--etikett-weite);
   text-transform: uppercase;
+  font-family: var(--schrift-fest);
+  font-weight: 500;
   color: var(--text-leise);
 }
 
@@ -81,25 +80,35 @@
   flex-direction: column;
   align-items: flex-start;
   width: 100%;
-  padding: 7px 10px;
+  position: relative;
+  min-height: 32px;
+  padding: 5px 6px 5px 16px;
   border: 0;
-  border-radius: var(--radius-knopf);
   background: none;
-  color: var(--text-mittel);
-  font: 500 var(--gr-neben) var(--schrift);
+  color: var(--text-leise);
+  font: 500 var(--gr-text) var(--schrift);
   text-align: left;
   cursor: pointer;
 }
 
+/* gewählte Ansicht: rotes Quadrat wie in der Seitenleiste */
+.aw-nav__knopf[aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 13px;
+  width: 8px;
+  height: 8px;
+  background: var(--rot);
+}
+
 .aw-nav__knopf:hover {
-  background: var(--flaeche-zeile-drueber);
+  color: var(--text);
 }
 
 .aw-nav__knopf[aria-pressed='true'] {
-  background: var(--flaeche-gewaehlt);
   color: var(--text);
-  font-weight: 600;
-  box-shadow: inset 3px 0 0 var(--fokus);
+  font-weight: 700;
 }
 
 .aw-nav__gespeichert {
@@ -233,32 +242,6 @@
   margin-top: 12px;
 }
 
-.aw-umschalter {
-  display: inline-flex;
-  gap: 2px;
-  padding: 3px;
-  border-radius: var(--radius-knopf);
-  background: var(--flaeche-leise);
-  border: 1px solid var(--rand);
-}
-
-.aw-umschalter__knopf {
-  font: 500 var(--gr-klein) var(--schrift);
-  background: none;
-  border: 0;
-  border-radius: var(--radius-knopf);
-  padding: 5px 10px;
-  color: var(--text-leise);
-  cursor: pointer;
-}
-
-.aw-umschalter__knopf[aria-pressed='true'] {
-  font-weight: 600;
-  color: var(--text);
-  background: var(--tinte);
-  color: var(--auf-tinte);
-}
-
 .aw-filter {
   display: flex;
   flex-wrap: wrap;
@@ -270,12 +253,13 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: 30px;
+  min-height: 36px;
   padding: 0 4px 0 10px;
-  border: 1px solid var(--rand-feld);
-  border-radius: var(--radius-knopf);
+  border: 0;
+  border-bottom: 2px solid var(--text);
+  border-radius: var(--radius-knopf) var(--radius-knopf) 0 0;
   background: var(--flaeche-feld);
-  font-size: var(--gr-klein);
+  font-size: var(--gr-neben);
 }
 
 .aw-chip--fest {
@@ -290,9 +274,9 @@
 .aw-chip__wahl.auswahl {
   border: 0;
   background-color: transparent;
-  min-height: 26px;
+  height: 32px;
   padding: 2px 22px 2px 2px;
-  font-size: var(--gr-klein);
+  font-size: var(--gr-neben);
   font-weight: 600;
   max-width: 220px;
 }
@@ -1045,7 +1029,8 @@
 }
 
 .aw-chip--schalter[aria-pressed='true'] {
-  border-color: var(--knopf-dunkel);
+  background: var(--tinte);
+  color: var(--auf-tinte);
   font-weight: 600;
 }
 

@@ -56,7 +56,7 @@
   padding: 8px 16px;
 }
 
-/* ---------- Zu erledigen: kompakte Liste (Vorlage KITTEN) ---------- */
+/* ---------- Zu erledigen: kompakte Liste ---------- */
 
 .aufgaben {
   list-style: none;
@@ -115,7 +115,7 @@
 .aufgabe__etikett {
   font-size: var(--gr-klein);
   font-weight: 600;
-  border-radius: var(--radius-knopf);
+  border-radius: var(--radius-klein);
   padding: 2px 8px;
   text-align: center;
   white-space: nowrap;
@@ -130,7 +130,7 @@
   background: var(--info-flaeche);
 }
 
-/* Wichtig = Achtung: rot. */
+/* Wichtig = Achtung: Bernstein. */
 .aufgabe__etikett--wichtig {
   color: var(--fehler);
   background: var(--fehler-flaeche);
@@ -440,7 +440,7 @@
 
 .umschalter__flaeche {
   display: flex;
-  border: 1px solid var(--rand-feld);
+  border: 1.5px solid var(--text);
   border-radius: var(--radius-knopf);
   overflow: hidden;
 }
@@ -474,10 +474,9 @@
 }
 
 .umschalter__wahl input:checked + span {
-  background: var(--flaeche-gewaehlt);
-  color: var(--text);
+  background: var(--tinte);
+  color: var(--auf-tinte);
   font-weight: 700;
-  box-shadow: inset 0 0 0 2px var(--text);
 }
 
 .umschalter__wahl input:focus-visible + span {
@@ -665,9 +664,10 @@
 [data-suche] .suche__gruppe {
   padding: 10px 16px 4px;
   font-size: var(--gr-klein);
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--etikett-weite);
   text-transform: uppercase;
+  font-family: var(--schrift-fest);
+  font-weight: 500;
   color: var(--text-leise);
 }
 

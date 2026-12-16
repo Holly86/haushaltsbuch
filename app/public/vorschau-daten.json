@@ -291088,12 +291088,12 @@
                   "erledigt": false,
                   "faellig": "laufend",
                   "hochrechnung": {
-                    "hinweis": "voraussichtlich 392,01 € über dem Budget",
+                    "hinweis": "voraussichtlich etwa 392 € über dem Budget",
                     "kennzahl": {
                       "betrag": {
                         "cent": 124201,
                         "negativ": false,
-                        "text": "1.242,01 €"
+                        "text": "etwa 1.242 €"
                       },
                       "rechenweg": [
                         {
@@ -291115,7 +291115,7 @@
                       ],
                       "schluessel": "plan:2026-12:posten:13:hochrechnung",
                       "titel": "Lebensmittel · Hochrechnung bis Monatsende",
-                      "untertitel": "Budget 850,00 €"
+                      "untertitel": "Budget 850 €"
                     },
                     "name": "Lebensmittel",
                     "plan": {
@@ -291124,7 +291124,7 @@
                       "text": "850,00 €"
                     },
                     "posten_id": 13,
-                    "text": "Bei diesem Tempo: 1.242,01 € von 850,00 €",
+                    "text": "Bei diesem Tempo: etwa 1.242 € von 850 €",
                     "ueber_schwelle": true,
                     "verfahren": "verlauf"
                   },
@@ -291163,7 +291163,7 @@
                       "betrag": {
                         "cent": 10268,
                         "negativ": false,
-                        "text": "102,68 €"
+                        "text": "etwa 103 €"
                       },
                       "rechenweg": [
                         {
@@ -291185,7 +291185,7 @@
                       ],
                       "schluessel": "plan:2026-12:posten:14:hochrechnung",
                       "titel": "Lebensmittel bar · Hochrechnung bis Monatsende",
-                      "untertitel": "Budget 150,00 €"
+                      "untertitel": "Budget 150 €"
                     },
                     "name": "Lebensmittel bar",
                     "plan": {
@@ -291194,7 +291194,7 @@
                       "text": "150,00 €"
                     },
                     "posten_id": 14,
-                    "text": "Bei diesem Tempo: 102,68 € von 150,00 €",
+                    "text": "Bei diesem Tempo: etwa 103 € von 150 €",
                     "ueber_schwelle": false,
                     "verfahren": "verlauf"
                   },
@@ -291523,12 +291523,12 @@
           "zeilen": [
             {
               "hochrechnung": {
-                "hinweis": "voraussichtlich 392,01 € über dem Budget",
+                "hinweis": "voraussichtlich etwa 392 € über dem Budget",
                 "kennzahl": {
                   "betrag": {
                     "cent": 124201,
                     "negativ": false,
-                    "text": "1.242,01 €"
+                    "text": "etwa 1.242 €"
                   },
                   "rechenweg": [
                     {
@@ -291550,7 +291550,7 @@
                   ],
                   "schluessel": "plan:2026-12:posten:13:hochrechnung",
                   "titel": "Lebensmittel · Hochrechnung bis Monatsende",
-                  "untertitel": "Budget 850,00 €"
+                  "untertitel": "Budget 850 €"
                 },
                 "name": "Lebensmittel",
                 "plan": {
@@ -291559,7 +291559,7 @@
                   "text": "850,00 €"
                 },
                 "posten_id": 13,
-                "text": "Bei diesem Tempo: 1.242,01 € von 850,00 €",
+                "text": "Bei diesem Tempo: etwa 1.242 € von 850 €",
                 "ueber_schwelle": true,
                 "verfahren": "verlauf"
               },
@@ -291586,7 +291586,7 @@
                   "betrag": {
                     "cent": 10268,
                     "negativ": false,
-                    "text": "102,68 €"
+                    "text": "etwa 103 €"
                   },
                   "rechenweg": [
                     {
@@ -291608,7 +291608,7 @@
                   ],
                   "schluessel": "plan:2026-12:posten:14:hochrechnung",
                   "titel": "Lebensmittel bar · Hochrechnung bis Monatsende",
-                  "untertitel": "Budget 150,00 €"
+                  "untertitel": "Budget 150 €"
                 },
                 "name": "Lebensmittel bar",
                 "plan": {
@@ -291617,7 +291617,7 @@
                   "text": "150,00 €"
                 },
                 "posten_id": 14,
-                "text": "Bei diesem Tempo: 102,68 € von 150,00 €",
+                "text": "Bei diesem Tempo: etwa 103 € von 150 €",
                 "ueber_schwelle": false,
                 "verfahren": "verlauf"
               },
@@ -292022,7 +292022,7 @@
           "betrag": {
             "cent": 124201,
             "negativ": false,
-            "text": "1.242,01 €"
+            "text": "etwa 1.242 €"
           },
           "rechenweg": [
             {
@@ -292044,13 +292044,13 @@
           ],
           "schluessel": "plan:2026-12:posten:13:hochrechnung",
           "titel": "Lebensmittel · Hochrechnung bis Monatsende",
-          "untertitel": "Budget 850,00 €"
+          "untertitel": "Budget 850 €"
         },
         {
           "betrag": {
             "cent": 10268,
             "negativ": false,
-            "text": "102,68 €"
+            "text": "etwa 103 €"
           },
           "rechenweg": [
             {
@@ -292072,7 +292072,7 @@
           ],
           "schluessel": "plan:2026-12:posten:14:hochrechnung",
           "titel": "Lebensmittel bar · Hochrechnung bis Monatsende",
-          "untertitel": "Budget 150,00 €"
+          "untertitel": "Budget 150 €"
         }
       ],
       "konten": [

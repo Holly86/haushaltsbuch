@@ -1,4 +1,4 @@
-// Kleines „?“ neben einer Beschriftung (Vorlage KITTEN). Klick öffnet ein Fensterchen mit Titel
+// Kleines „?“ neben einer Beschriftung. Klick öffnet ein Fensterchen mit Titel
 // und Erklärung; Esc, × oder ein Klick daneben schließt es. Erklärsätze stehen damit nicht mehr
 // dauernd auf der Seite.
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';

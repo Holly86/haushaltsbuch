@@ -28,11 +28,9 @@
 }
 
 .sm-schalter .knopf[aria-pressed='true'] {
-  background: var(--flaeche-gewaehlt);
-  color: var(--text);
-  border-color: var(--text);
-  box-shadow: inset 0 0 0 1px var(--text);
-  font-weight: 700;
+  background: var(--tinte);
+  color: var(--auf-tinte);
+  border-color: var(--tinte);
 }
 
 .sm-hinweis {
@@ -283,7 +281,7 @@ button.sm-zeile:focus-visible {
   gap: 4px;
 }
 
-/* Oberfläche nach KITTEN (V5): Kennzahlen und die eine Aktionszeile nebeneinander, Abschnitte untereinander. */
+/* Oberfläche (V5): Kennzahlen und die eine Aktionszeile nebeneinander, Abschnitte untereinander. */
 .sm-oben {
   display: flex;
   flex-wrap: wrap;

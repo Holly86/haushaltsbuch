@@ -162,15 +162,16 @@
 }
 
 .af__chip {
-  min-height: 30px;
+  min-height: var(--knopf-hoehe-klein);
   max-width: 100%;
-  padding: 4px 12px;
-  border: 1px solid var(--rand-feld);
+  padding: 4px 10px;
+  border: 1.5px solid var(--text);
   border-radius: var(--radius-knopf);
-  background: var(--flaeche-feld);
+  background: none;
   color: inherit;
   font: inherit;
-  font-size: var(--gr-klein);
+  font-size: var(--gr-neben);
+  font-weight: 600;
   text-align: left;
   cursor: pointer;
   overflow-wrap: anywhere;

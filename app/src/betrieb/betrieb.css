@@ -15,32 +15,6 @@
   flex-wrap: wrap;
 }
 
-.bt-wahl {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  padding: 3px;
-  background: var(--neutral-flaeche);
-  border-radius: var(--radius-knopf);
-}
-
-.bt-wahl__knopf {
-  border: 0;
-  background: none;
-  color: var(--text-mittel);
-  font: inherit;
-  font-size: var(--gr-neben);
-  padding: 6px 12px;
-  border-radius: var(--radius-knopf);
-  cursor: pointer;
-}
-
-.bt-wahl__knopf[aria-pressed='true'] {
-  background: var(--flaeche-karte);
-  color: var(--text);
-  font-weight: 600;
-}
-
 .bt-wahl__knopf:disabled {
   cursor: default;
   opacity: 0.6;
@@ -490,7 +464,7 @@
   }
 }
 
-/* Oberfläche nach KITTEN (V5): fünf Kennzahlen in einer Reihe, Bereiche als Abschnitte. */
+/* Oberfläche (V5): fünf Kennzahlen in einer Reihe, Bereiche als Abschnitte. */
 .bt-leiste {
   align-items: center;
 }
@@ -522,7 +496,7 @@
   margin-left: 8px;
 }
 
-/* Oberfläche nach KITTEN (V5): Im Druck der Übergabe keine Kopfleiste (Jahr steht im Druckkopf). */
+/* Oberfläche (V5): Im Druck der Übergabe keine Kopfleiste (Jahr steht im Druckkopf). */
 @media print {
   .kopfleiste {
     display: none !important;

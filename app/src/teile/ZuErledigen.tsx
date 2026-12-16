@@ -1,11 +1,12 @@
 // Liste „Zu erledigen“ auf dem Start: „Was braucht Aufmerksamkeit? (n)“ als kompakte Liste
-// (Vorlage KITTEN). Je Punkt eine Zeile mit Etikett, Titel und Frist; aufgeklappt stehen Text und
+//. Je Punkt eine Zeile mit Etikett, Titel und Frist; aufgeklappt stehen Text und
 // Knöpfe darunter. Anfangs ist nur der erste offen. Alle Texte (Titel, Etikett, Fälligkeit, Antworten,
 // Sprungziel) kommen fertig aus dem Kern; die Zahl in Klammern ist die Anzahl aus dem Kern.
 // Schritt 10 · A: Ein Punkt ist eine Aufgabe oder ein Bündel gleichartiger Aufgaben („Kontoauszug
 // fehlt für 4 Konten“) – Rangfolge und Bündelung legt der Kern fest (`erfassen::zu_erledigen`).
 // Ein Bündel zeigt aufgeklappt seine Aufgaben und, wo es eine gemeinsame Seite gibt, einen Sprung.
 // Sofort sichtbar sind die wichtigsten Punkte (Anzahl aus dem Kern), der Rest hinter „Alle n zeigen“.
+import { nachAusblenden } from './bewegung';
 import { useEffect, useRef, useState } from 'react';
 import { aufrufen, fehlertext } from '../api';
 import { datenGeaendert, useAnsicht } from '../ansicht';
@@ -57,6 +58,10 @@ export function ZuErledigen() {
     }
     setBeschaeftigt(aufgabe.id);
     aufrufen('aufgabe_beantworten', { id: aufgabe.id, antwort })
+      .then((neu) =>
+        // Schritt 10 · B: Die erledigte Zeile gleitet erst weg, dann steht die neue Liste da.
+        nachAusblenden(liste.current?.querySelector(`[data-aufgabe="${aufgabe.id}"]`)).then(() => neu),
+      )
       .then((neu) => {
         setzen(neu);
         setMeldung({ art: 'gut', text: `Erledigt: ${aufgabe.titel}` });
@@ -138,7 +143,7 @@ export function ZuErledigen() {
                   </button>
                 )}
                 {aufgabe.sprung && (
-                  <button type="button" className="knopf knopf--klein" onClick={() => aufgabe.sprung && springen(aufgabe.sprung)}>
+                  <button type="button" className="knopf knopf--klein knopf--text knopf--weiter" onClick={() => aufgabe.sprung && springen(aufgabe.sprung)}>
                     {aufgabe.sprung.text} <span aria-hidden="true">→</span>
                   </button>
                 )}

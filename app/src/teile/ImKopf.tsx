@@ -1,4 +1,4 @@
-// Kontext in der Kopfleiste (Vorlage KITTEN: Geschäftsjahr, Einheit). Eine Seite, die nach Zeitraum,
+// Kontext in der Kopfleiste (Geschäftsjahr, Einheit). Eine Seite, die nach Zeitraum,
 // Person, Betrieb oder Jahr filtert, stellt ihre Auswahl mit <ImKopf> oben in die Kopfleiste statt
 // in eine eigene Filterzeile. Verlässt man die Seite, verschwindet die Auswahl wieder.
 //

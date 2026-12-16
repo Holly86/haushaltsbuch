@@ -212,9 +212,9 @@ test('Budgets im Blick: Hochrechnung mit Rechenweg, dieselbe Zahl im Monatsblatt
   await expect(kachel.locator('.bk__unter')).toHaveText('Dezember 2026 · Hochrechnung bis Monatsende');
   const zeile = kachel.locator('.bk__budget', { hasText: /^Lebensmittel(?! bar)/ });
   const hochrechnung = zeile.locator('[data-hochrechnung]');
-  await expect(hochrechnung.locator('.hochrechnung__knopf')).toHaveText(/^Bei diesem Tempo: [\d.]+,\d\d € von 850,00 €$/);
+  await expect(hochrechnung.locator('.hochrechnung__knopf')).toHaveText(/^Bei diesem Tempo: etwa [\d.]+ € von 850 €$/);
   await expect(hochrechnung).toHaveClass(/hochrechnung--ueber/);
-  await expect(hochrechnung.locator('.pille--achtung')).toHaveText(/^voraussichtlich [\d.]+,\d\d € über dem Budget$/);
+  await expect(hochrechnung.locator('.pille--achtung')).toHaveText(/^voraussichtlich etwa [\d.]+ € über dem Budget$/);
   const wert = (await hochrechnung.locator('[data-kennzahl]').textContent()) ?? '';
   const name = (await hochrechnung.locator('[data-kennzahl]').getAttribute('data-kennzahl')) ?? '';
   expect(name).toMatch(/^plan:2026-12:posten:\d+:hochrechnung$/);

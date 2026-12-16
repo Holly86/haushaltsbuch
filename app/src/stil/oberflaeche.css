@@ -351,10 +351,8 @@ input[type='range'] {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-family: var(--schrift-fest);
   font-size: var(--gr-klein);
-  font-weight: 500;
-  letter-spacing: 0.02em;
+  font-weight: 600;
   border-radius: var(--radius-klein);
   padding: 2px 7px;
   line-height: 1.4;
@@ -547,9 +545,8 @@ input[type='range'] {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-family: var(--schrift-fest);
   font-size: var(--gr-klein);
-  font-weight: 500;
+  font-weight: 600;
   border-radius: var(--radius-klein);
   padding: 4px 9px;
   white-space: nowrap;
@@ -575,7 +572,6 @@ input[type='range'] {
 
 .datenstand {
   flex: none;
-  font-family: var(--schrift-fest);
   font-size: var(--gr-klein);
   color: var(--text-leise);
   background: none;

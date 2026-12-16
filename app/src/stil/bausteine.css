@@ -294,6 +294,10 @@
   width: 100%;
 }
 
+.kennzahl__titel {
+  min-width: 0;
+}
+
 .kennzahl__marke {
   margin-left: auto;
 }
@@ -748,7 +752,7 @@
 
 .vl__zeichen--knopf {
   border: 0;
-  font-family: var(--schrift-fest);
+  font-family: var(--schrift);
   cursor: pointer;
 }
 
@@ -896,4 +900,52 @@
 .bt-vorlaeufig,
 .be-vorlaeufig {
   margin: 0 0 8px;
+}
+
+/* ---------- Umschalter (Schritt 10 · B) ----------
+   Zwei bis vier Wahlmöglichkeiten nebeneinander (Ring/Balken/Tabelle, 3/6/12 Monate …): Wörter,
+   die gewählte mit rotem Strich. Eine Form für alle Seiten; die Klassen der Seiten bleiben. */
+.aw-umschalter,
+.plan-umschalter,
+.bt-wahl,
+.ki-wahl {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  border-bottom: 1px solid var(--rand);
+}
+
+.aw-umschalter__knopf,
+.plan-umschalter button,
+.bt-wahl__knopf,
+.ki-wahl__knopf {
+  position: relative;
+  font: 500 var(--gr-neben) var(--schrift);
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  min-height: 34px;
+  padding: 0 2px;
+  color: var(--text-leise);
+  cursor: pointer;
+  transition:
+    color var(--dauer-kurz) var(--kurve),
+    border-color var(--dauer) var(--kurve);
+}
+
+.aw-umschalter__knopf:hover,
+.plan-umschalter button:hover,
+.bt-wahl__knopf:hover,
+.ki-wahl__knopf:hover {
+  color: var(--text);
+}
+
+.aw-umschalter__knopf[aria-pressed='true'],
+.plan-umschalter button[aria-pressed='true'],
+.bt-wahl__knopf[aria-pressed='true'],
+.ki-wahl__knopf[aria-pressed='true'] {
+  font-weight: 600;
+  color: var(--text);
+  border-bottom-color: var(--rot);
 }

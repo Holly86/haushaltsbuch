@@ -62,7 +62,7 @@ export function NachEinlesen({ ansicht, gesperrt, setzen, offen }: Eigenschaften
                 : `${n.wartend} neue Buchungen warten auf Ihre Antwort in „Zu erledigen“.`}{' '}
               <button
                 type="button"
-                className="knopf knopf--klein"
+                className="knopf knopf--klein knopf--text knopf--weiter"
                 onClick={() => springen({ seite: 'start', reiter: null, id: null })}
               >
                 Zu erledigen <span aria-hidden="true">→</span>
@@ -96,7 +96,7 @@ export function NachEinlesen({ ansicht, gesperrt, setzen, offen }: Eigenschaften
             {n.letzter.sprung && (
               <button
                 type="button"
-                className="knopf knopf--klein"
+                className="knopf knopf--klein knopf--text knopf--weiter"
                 onClick={() => n.letzter?.sprung && zuordnungenAnsehen(n.letzter.sprung)}
               >
                 {n.letzter.sprung.text} <span aria-hidden="true">→</span>

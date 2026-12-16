@@ -159,9 +159,10 @@
 .vs-gruppe__titel {
   margin: 6px 0 4px;
   font-size: var(--gr-klein);
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: var(--etikett-weite);
   text-transform: uppercase;
+  font-family: var(--schrift-fest);
+  font-weight: 500;
   color: var(--text-leise);
 }
 
@@ -440,10 +441,11 @@
 
 .vs-uebersicht__angaben dt {
   font-size: var(--gr-klein);
-  font-weight: 600;
   color: var(--text-leise);
   text-transform: uppercase;
-  letter-spacing: 0.02em;
+  font-family: var(--schrift-fest);
+  font-weight: 500;
+  letter-spacing: var(--etikett-weite);
 }
 
 .vs-uebersicht__angaben dd {

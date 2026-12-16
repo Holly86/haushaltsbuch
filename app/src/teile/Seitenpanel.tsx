@@ -16,7 +16,7 @@ interface Eigenschaften {
 
 /**
  * Einzelheiten, Bearbeiten und Rechenwege zur gewählten Zeile. Öffnet mittig als Dialog über der
- * Seite (Vorlage KITTEN); die Liste bleibt dahinter stehen. Esc oder × schließt.
+ * Seite; die Liste bleibt dahinter stehen. Esc oder × schließt.
  * `data-seitenpanel` bleibt als Merkmal, damit Tests und Sprünge es weiter finden.
  */
 export function Seitenpanel({ titel, onSchliessen, untertitel, breite, fuss, merkmale, children }: Eigenschaften) {

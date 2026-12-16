@@ -113,14 +113,14 @@ export interface Monatsbericht {
 export interface Hochrechnung {
   posten_id: number;
   name: string;
-  /** „Bei diesem Tempo: 520,00 € von 450,00 €“ */
+  /** „Bei diesem Tempo: etwa 520 € von 450 €“ */
   text: string;
   /** Erwartete Ausgaben am Monatsende, mit Rechenweg. */
   kennzahl: Kennzahl;
   plan: BetragAnzeige;
   /** Mehr als die eingestellte Schwelle über dem Budget. */
   ueber_schwelle: boolean;
-  /** „voraussichtlich 70,00 € über dem Budget“ */
+  /** „voraussichtlich etwa 70 € über dem Budget“ */
   hinweis: string | null;
   verfahren: 'verlauf' | 'linear' | 'monatsende';
 }

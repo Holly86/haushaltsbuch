@@ -37,31 +37,6 @@
 }
 
 /* Umschalter aus zwei oder mehr Knöpfen nebeneinander */
-.plan-umschalter {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  padding: 3px;
-  border-radius: var(--radius-knopf);
-  background: var(--neutral-flaeche);
-}
-
-.plan-umschalter button {
-  font: 500 var(--gr-neben) var(--schrift);
-  color: var(--text-leise);
-  background: none;
-  border: 0;
-  border-radius: var(--radius-knopf);
-  padding: 6px 12px;
-  cursor: pointer;
-}
-
-.plan-umschalter button[aria-pressed='true'] {
-  background: var(--flaeche-karte);
-  color: var(--text);
-  font-weight: 600;
-}
-
 /* ---------- Monatsblatt ---------- */
 
 .blatt {
@@ -664,7 +639,7 @@
   align-items: start;
 }
 
-/* V4: Tabellenkopf hinterlegt (Vorlage KITTEN) */
+/* V4: Tabellenkopf hinterlegt */
 .vorschau-tabelle thead th {
   background: var(--flaeche-tabellenkopf);
   font-weight: 600;

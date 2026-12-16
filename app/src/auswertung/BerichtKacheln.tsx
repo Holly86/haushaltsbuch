@@ -8,7 +8,7 @@ import type { Kennzahl } from '../vertrag';
 import type { BudgetsKachel, Hochrechnung, MonatsberichtKachel } from '../vertrag/berichte';
 
 /**
- * „Bei diesem Tempo: 520,00 € von 450,00 €“ – der Satz kommt aus dem Kern; ein Klick zeigt den
+ * „Bei diesem Tempo: etwa 520 € von 450 €“ – der Satz kommt aus dem Kern; ein Klick zeigt den
  * Rechenweg. Über der Schwelle steht zusätzlich „Achtung“ mit dem voraussichtlichen Mehr.
  */
 export function HochrechnungZeile({ hochrechnung, onRechenweg }: { hochrechnung: Hochrechnung; onRechenweg: (k: Kennzahl) => void }) {

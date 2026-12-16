@@ -29,31 +29,6 @@
 }
 
 /* Umschalter vorsichtig / ausgewogen / mutig */
-.ki-wahl {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  padding: 3px;
-  border-radius: var(--radius-knopf);
-  background: var(--neutral-flaeche);
-}
-
-.ki-wahl__knopf {
-  font: 500 var(--gr-neben) var(--schrift);
-  border: 0;
-  border-radius: var(--radius-knopf);
-  padding: 5px 12px;
-  background: none;
-  color: var(--text-leise);
-  cursor: pointer;
-}
-
-.ki-wahl__knopf[aria-pressed='true'] {
-  font-weight: 600;
-  background: var(--flaeche-karte);
-  color: var(--text);
-}
-
 .ki-wahl__knopf:disabled {
   cursor: not-allowed;
 }
