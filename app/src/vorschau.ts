@@ -17,6 +17,8 @@
 //   &szenario=vorjahr  Auswertungen mit einer Kopie des Beispielhaushalts, die ein erfundenes Jahr
 //                  davor hat (ab 30.09.2025) – für „mit Vorjahr“ mit Werten und Differenzen
 //   &szenario=spaet  Engpass nach den 90 Tagen (Geld › Vorschau: Karte „Später“, Diagramm)
+//   &szenario=abgleich  Schritt 10 · C: zwei Konten nur mit Exporten (kein Kontoauszug) – Stand abgleichen
+//   &szenario=ki_lokal  Schritt 10 · C: KI und Automatik mit einem lokalen Modell (ohne Kosten)
 
 import { antworten as aufgabenAntworten } from './vorschau/aufgaben';
 import { antworten as buchungenAntworten } from './vorschau/buchungen';
@@ -43,6 +45,7 @@ import { antworten as auswertungAntworten } from './vorschau/auswertung';
 import { antworten as updateAntworten } from './vorschau/update';
 import { antworten as jahresabschlussAntworten } from './vorschau/jahresabschluss';
 import { antworten as assistentAntworten, kiErgaenzung as assistentKi } from './vorschau/assistent';
+import { antworten as kontenAntworten } from './vorschau/konten';
 import type {
   BasisBefehle,
   Befehle,
@@ -335,6 +338,8 @@ const antworten = {
   // Schritt 8 · A (nach den KI-Antworten: „Abbrechen“ wirkt auch auf das Warten des Assistenten)
   ...assistentAntworten,
   ...assistentKi,
+  // Schritt 10 · C
+  ...kontenAntworten,
 } satisfies TeilAntworten<Befehle>;
 
 export async function vorschauAufrufen<K extends keyof Befehle>(

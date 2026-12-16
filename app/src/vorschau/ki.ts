@@ -265,7 +265,11 @@ export const antworten: TeilAntworten<KiBefehle> = {
         throw fehler('ungueltig', 'Bitte eine der Möglichkeiten wählen.');
       }
       a.nach_einlesen.wahl = a.nach_einlesen.wahl.map((w) => ({ ...w, gewaehlt: w.kennung === wert }));
-    } else if (schluessel === 'ki.stapel_gruppen' || schluessel === 'ki.neue_kategorien') {
+    } else if (
+      schluessel === 'ki.stapel_gruppen' ||
+      schluessel === 'ki.stapel_gruppen_lokal' ||
+      schluessel === 'ki.neue_kategorien'
+    ) {
       // Die Werte zeigt die Einstellung selbst (an ihrem Ort); hier ändert sich nichts.
     } else if (schluessel === 'ki.adresse') {
       const privat =

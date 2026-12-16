@@ -7,6 +7,7 @@ use crate::datum::{self, Tag};
 use crate::einstellungen;
 use crate::fehler::Ergebnis;
 use crate::geld::BetragAnzeige;
+use crate::konten::abgleich;
 use crate::rechnen::{self, Kennzahl};
 use crate::sicherung;
 use serde::Serialize;
@@ -125,22 +126,45 @@ pub fn konten(h: &Haushalt, heute: Tag) -> Ergebnis<KontenAnsicht> {
         })?
         .collect::<Result<_, _>>()?;
     let mut konten = Vec::new();
-    for (id, name, bank, art, zugang, nachweis, anfang, iban, kartennummer) in roh {
+    for (id, name, bank, art, zugang, _nur_auszug, anfang, iban, kartennummer) in roh {
         // Konten in Fremdwährung zeigen ihre Währung statt „€“ (`rechnen::kontostand` formatiert).
         let k = rechnen::kontostand(h, id, heute)?;
-        let nachweis = nachweis.as_deref().and_then(datum::lesen);
+        // Schritt 10 · C: Nachweis ist der jüngste Kontoauszug oder passende Abgleich mit der
+        // Banking-App (`konten::abgleich::nachweis`); ein Abgleich, der nicht passt, ist Achtung.
+        let nachweis = abgleich::nachweis(h, id)?;
+        let weicht_ab = zugang != "von_hand" && abgleich::weicht_ab(h, id)?;
+        let wort = |n: &abgleich::Nachweis| match n.art {
+            abgleich::NachweisArt::Kontoauszug => "Nachweis",
+            abgleich::NachweisArt::BankingApp => "abgeglichen",
+        };
         let (aktualitaet, zustand) = match (zugang.as_str(), nachweis) {
             ("von_hand", _) => ("von Hand geführt".to_string(), "neutral"),
             // Eine Regel für Kopfleiste, Konten und Auswertungen (`rechnen::vorlaeufig`).
-            (_, Some(n)) if rechnen::vorlaeufig(Some(n), heute) => (
-                format!("vorläufig · Nachweis bis {}", datum::anzeigen_kurz(n)),
+            (_, Some(n)) if rechnen::vorlaeufig(Some(n.bis), heute) => (
+                format!(
+                    "vorläufig · {} bis {}",
+                    wort(&n),
+                    datum::anzeigen_kurz(n.bis)
+                ),
                 "achtung",
             ),
-            (_, Some(n)) => (format!("Nachweis bis {}", datum::anzeigen_kurz(n)), "gut"),
+            (_, Some(n)) if weicht_ab => (
+                format!(
+                    "Stand weicht ab · {} bis {}",
+                    wort(&n),
+                    datum::anzeigen_kurz(n.bis)
+                ),
+                "achtung",
+            ),
+            (_, Some(n)) => (
+                format!("{} bis {}", wort(&n), datum::anzeigen_kurz(n.bis)),
+                "gut",
+            ),
             (_, None) => ("Nachweis fehlt".to_string(), "achtung"),
         };
-        let erklaerung = (zustand == "achtung")
-            .then(|| vorlaeufig_erklaerung(&zugang, nachweis, datum::lesen(&anfang), heute));
+        let erklaerung = (zustand == "achtung").then(|| {
+            vorlaeufig_erklaerung(&zugang, nachweis, datum::lesen(&anfang), heute, weicht_ab)
+        });
         konten.push(KontoZeile {
             id,
             name,
@@ -233,32 +257,52 @@ pub fn start(h: &Haushalt, heute: Tag) -> Ergebnis<StartAnsicht> {
 }
 
 /// R2: Warum ein Kontostand „vorläufig“ ist (oder der Nachweis fehlt) – und was hilft.
-/// Nachweis ist nur ein Kontoauszug mit stimmender Saldenprobe: Er belegt den Endsaldo an seinem
-/// letzten Tag. Exporte, abgerufene Umsätze und zugeordnete Kategorien sind kein Nachweis.
+/// Nachweis ist ein Kontoauszug mit stimmender Saldenprobe (er belegt den Endsaldo an seinem
+/// letzten Tag) oder – schwächer – ein Abgleich mit dem Stand laut Banking-App, der zum
+/// gerechneten Stand passt (Schritt 10 · C). Exporte, Umsätze und Kategorien sind kein Nachweis.
 fn vorlaeufig_erklaerung(
     zugang: &str,
-    nachweis: Option<Tag>,
+    nachweis: Option<abgleich::Nachweis>,
     anfang: Option<Tag>,
     heute: Tag,
+    weicht_ab: bool,
 ) -> String {
     let umsaetze = match zugang {
         "import" => {
-            "Umsätze aus Exporten zählen schon mit, belegt sind sie aber erst durch den Kontoauszug."
+            "Umsätze aus Exporten zählen schon mit, belegt sind sie aber erst durch einen Nachweis."
         }
         _ => "Umsätze aus dieser Zeit können noch fehlen.",
     };
-    const ABHILFE: &str = "(Eingang oder beobachteter Ordner); ein Export ergänzt die Umsätze, belegt den Stand aber nicht.";
+    const ABHILFE: &str = "(Eingang oder beobachteter Ordner) oder das Konto öffnen und unter „Stand abgleichen“ den Stand laut Banking-App eintragen; ein Export ergänzt die Umsätze, belegt den Stand aber nicht.";
+    const ABWEICHUNG: &str = "Der letzte Abgleich mit der Banking-App passt nicht zum gerechneten Stand – das Konto zeigt die Differenz und wo es sich zu suchen lohnt.";
+    // Erst der Grund für „vorläufig“ (wie bisher), danach – wenn es sie gibt – die Abweichung.
+    let dazu = if weicht_ab {
+        format!(" Außerdem: {ABWEICHUNG}")
+    } else {
+        String::new()
+    };
     match nachweis {
+        Some(n) if weicht_ab && !rechnen::vorlaeufig(Some(n.bis), heute) => ABWEICHUNG.to_string(),
         Some(n) => {
-            let tage = (heute - n).whole_days();
+            let tage = (heute - n.bis).whole_days();
+            let belegt = match n.art {
+                abgleich::NachweisArt::Kontoauszug => {
+                    format!(
+                        "Kontoauszüge belegen den Stand bis {}.",
+                        datum::anzeigen(n.bis)
+                    )
+                }
+                abgleich::NachweisArt::BankingApp => format!(
+                    "Der Stand ist bis {} mit der Banking-App abgeglichen.",
+                    datum::anzeigen(n.bis)
+                ),
+            };
             format!(
-                "Kontoauszüge belegen den Stand bis {}. Für die {} Tage danach fehlt ein Nachweis. {umsaetze} Abhilfe: den nächsten Kontoauszug einlesen {ABHILFE}",
-                datum::anzeigen(n),
-                tage
+                "{belegt} Für die {tage} Tage danach fehlt ein Nachweis. {umsaetze} Abhilfe: den nächsten Kontoauszug einlesen {ABHILFE}{dazu}"
             )
         }
         None => format!(
-            "Für dieses Konto gibt es noch keinen Kontoauszug als Nachweis{}. {umsaetze} Abhilfe: einen Kontoauszug einlesen {ABHILFE}",
+            "Für dieses Konto gibt es noch keinen Kontoauszug und keinen Abgleich als Nachweis{}. {umsaetze} Abhilfe: einen Kontoauszug einlesen {ABHILFE}{dazu}",
             anfang
                 .map(|a| format!(
                     " – der Stand rechnet mit dem Anfangssaldo vom {}",
@@ -358,7 +402,7 @@ mod tests {
         assert_eq!(
             zeile.erklaerung.as_deref(),
             Some(
-                "Kontoauszüge belegen den Stand bis 30.10.2026. Für die 34 Tage danach fehlt ein Nachweis. Umsätze aus dieser Zeit können noch fehlen. Abhilfe: den nächsten Kontoauszug einlesen (Eingang oder beobachteter Ordner); ein Export ergänzt die Umsätze, belegt den Stand aber nicht."
+                "Kontoauszüge belegen den Stand bis 30.10.2026. Für die 34 Tage danach fehlt ein Nachweis. Umsätze aus dieser Zeit können noch fehlen. Abhilfe: den nächsten Kontoauszug einlesen (Eingang oder beobachteter Ordner) oder das Konto öffnen und unter „Stand abgleichen“ den Stand laut Banking-App eintragen; ein Export ergänzt die Umsätze, belegt den Stand aber nicht."
             )
         );
         let start = start(&h, heute).unwrap();

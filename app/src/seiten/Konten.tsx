@@ -3,6 +3,7 @@
 // kommen fertig aus dem Kern; sortiert wird nur die Reihenfolge (Name, Cent-Wert, Zustand).
 import { useCallback } from 'react';
 import { useAnsicht } from '../ansicht';
+import { Abgleich } from '../konten/Abgleich';
 import { Umrechnung } from '../kurse/Umrechnung';
 import '../kurse/kurse.css';
 import { Bankzeichen } from '../teile/Bankzeichen';
@@ -32,6 +33,9 @@ export function Konten({ gewaehlt, onWahl }: Eigenschaften) {
   const kurse = useAnsicht('kurse_ansicht');
   const fremd = (kontoId: number) => kurse.daten?.konten.find((k) => k.konto_id === kontoId) ?? null;
   const kontoKurse = konto ? fremd(konto.id) : null;
+  // Schritt 10 · C: Nachweise und Abgleiche mit der Banking-App je Konto.
+  const abgleich = useAnsicht('konten_abgleich_ansicht');
+  const kontoAbgleich = konto ? (abgleich.daten?.konten.find((k) => k.konto_id === konto.id) ?? null) : null;
   const { sortiert, sortierung, waehlen } = useSortierung(daten?.konten ?? LEER, {
     name: (z) => z.name,
     zugang: (z) => z.zugang,
@@ -64,7 +68,8 @@ export function Konten({ gewaehlt, onWahl }: Eigenschaften) {
             Zeile anklicken öffnet das Konto mit dem Rechenweg.{' '}
             <Hilfe titel="Woher der Stand kommt">
               Den Stand rechnet das Programm selbst: Anfangsstand plus alle Buchungen. Belegt ist er bis zum letzten
-              Kontoauszug; danach steht „vorläufig“ dabei.
+              Kontoauszug oder bis zum letzten Abgleich mit der Banking-App (im Konto unter „Stand abgleichen“);
+              danach steht „vorläufig“ dabei.
             </Hilfe>
           </span>
           <button type="button" className="knopf knopf--haupt" data-konto-neu onClick={() => neuOeffnen('konto')}>
@@ -92,8 +97,8 @@ export function Konten({ gewaehlt, onWahl }: Eigenschaften) {
             </div>
             {daten.konten.length === 0 && (
               <p className="karte__leer">
-                Noch keine Konten. Mit „+ Konto hinzufügen“ ein Konto mit Anfangsstand anlegen; Umsätze kommen
-                danach über Kontoauszüge im Eingang.
+                Noch keine Konten. Mit „+ Konto hinzufügen“ ein Konto mit dem Stand von heute anlegen; Umsätze
+                kommen danach über Kontoauszüge oder Exporte im Eingang.
               </p>
             )}
             {sortiert.map((zeile) => (
@@ -187,6 +192,14 @@ export function Konten({ gewaehlt, onWahl }: Eigenschaften) {
           )}
           <h3 className="abschnitt-titel">Wie gerechnet?</h3>
           <Rechenweg zeilen={konto.rechenweg} ergebnisTitel="Stand" ergebnis={konto.stand} schluessel={konto.stand_schluessel} />
+          {kontoAbgleich?.moeglich && abgleich.daten && (
+            <Abgleich
+              key={kontoAbgleich.konto_id}
+              konto={kontoAbgleich}
+              ansicht={abgleich.daten}
+              onGeaendert={abgleich.setzen}
+            />
+          )}
           {kontoKurse && kurse.daten && (
             <Umrechnung key={kontoKurse.konto_id} konto={kontoKurse} ansicht={kurse.daten} onGeaendert={kurse.setzen} />
           )}

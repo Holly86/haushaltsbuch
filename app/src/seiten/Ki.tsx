@@ -123,14 +123,20 @@ function Anbindungen({ ziel }: { ziel: string | null }) {
         }
         kurz="Anbieter, Schlüssel, Budget und Kosten der KI"
         rechts={
-          teil && (
+          teil &&
+          (teil.ansicht.anbindung.kostenlos ? (
+            // Schritt 10 · C: Ein lokales (kostenloses) Modell hat keine Kosten zu zeigen.
+            <span className="klein" data-ki-ohne-kosten>
+              keine Kosten
+            </span>
+          ) : (
             <span className="klein">
               {teil.ansicht.kosten.titel}:{' '}
               <span className="zahl" data-kennzahl={teil.ansicht.kosten.schluessel}>
                 {teil.ansicht.kosten.betrag.text}
               </span>
             </span>
-          )
+          ))
         }
         merkmale={{ 'aria-label': 'KI', 'data-anbindung': 'ki' }}
       >

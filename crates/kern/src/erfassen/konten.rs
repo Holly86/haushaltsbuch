@@ -607,6 +607,11 @@ pub fn konto_speichern(
             text: String::new(),
         });
     }
+    // Schritt 10 · C: Wer den Anfangssaldo selbst ändert, löst ihn vom Abgleich mit der
+    // Banking-App – er wird dann nicht mehr automatisch nachgezogen.
+    if g.anfangssaldo != alter_saldo {
+        crate::konten::abgleich::anker_loesen(h, id)?;
+    }
     let neu = KontoEingabe {
         name: g.name.clone(),
         bank: g.bank.clone(),
@@ -666,6 +671,50 @@ pub fn konto_speichern(
         rueckfrage: None,
         text,
     })
+}
+
+/// Schritt 10 · C: Legt ein Konto mit „Stand heute laut Bank“ an – der bevorzugte Weg statt
+/// eines Anfangssaldos zu einem früheren Tag. Der Stand ist zugleich Anfangsstand (Anfangsdatum
+/// heute) und erster Abgleich mit der Banking-App: Das Konto ist ab sofort belegt. Werden danach
+/// ältere Umsätze eingelesen, rechnet das Programm den Anfangsstand zurück, sodass der Stand von
+/// heute bleibt (`konten::abgleich::nachziehen`). Anfangsdatum und Anfangssaldo der Eingabe
+/// werden nicht beachtet. Konten „von Hand“ bekommen nur den Anfangsstand.
+pub fn konto_anlegen_mit_stand(
+    h: &Haushalt,
+    e: &KontoEingabe,
+    stand_heute: &str,
+    heute: Tag,
+) -> Ergebnis<Speicherergebnis> {
+    h.schreibbar()?;
+    let mut eingabe = e.clone();
+    eingabe.anfangsdatum = datum::anzeigen(heute);
+    eingabe.anfangssaldo = String::new();
+    // Erst die übrigen Felder prüfen (Name, IBAN …), dann den Stand – so kommt die Meldung, die
+    // man beim Ausfüllen von oben nach unten erwartet.
+    pruefen(h, None, &eingabe, heute)?;
+    if stand_heute.trim().is_empty() {
+        return Err(Fehler::Ungueltig(
+            "Bitte den Stand von heute laut Bank eintragen, z. B. 1.250,00.".into(),
+        ));
+    }
+    let stand: Cent = stand_heute
+        .parse()
+        .map_err(|f| Fehler::Ungueltig(format!("Stand heute laut Bank: {f}")))?;
+    eingabe.anfangssaldo = stand.zahl();
+    let tx = h.schritt()?;
+    let mut ergebnis = konto_speichern(h, None, &eingabe, true, heute)?;
+    if let Some(id) = ergebnis.id
+        && eingabe.zugang != "von_hand"
+    {
+        crate::konten::abgleich::beim_anlegen(h, id, stand, heute)?;
+        ergebnis.text.push_str(&format!(
+            " Stand heute laut Bank: {} – belegt bis {}.",
+            crate::kurse::betrag_in(stand, &eingabe.waehrung.trim().to_uppercase()).text,
+            datum::anzeigen(heute)
+        ));
+    }
+    tx.commit()?;
+    Ok(ergebnis)
 }
 
 fn konto_holen(h: &Haushalt, id: i64) -> Ergebnis<(String, bool)> {
@@ -748,6 +797,11 @@ pub fn konto_loeschen(h: &Haushalt, id: i64) -> Ergebnis<String> {
     )?;
     h.conn
         .execute("DELETE FROM konto_bild WHERE konto_id = ?1", params![id])?;
+    // Schritt 10 · C: Abgleiche eines Kontos ohne Buchungen (z. B. der Stand beim Anlegen).
+    h.conn.execute(
+        "DELETE FROM konto_abgleich WHERE konto_id = ?1",
+        params![id],
+    )?;
     h.conn
         .execute("DELETE FROM konto WHERE id = ?1", params![id])?;
     let text = format!("Konto „{name}“ gelöscht.");

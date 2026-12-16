@@ -432,7 +432,9 @@ fn einstellung_schreiben(h: &Haushalt, schluessel: &str, wert: &str) -> Ergebnis
         }
         "ki.zeitlimit_sekunden" => ganze_zahl(wert, 5, 1800, "Wartezeit in Sekunden")?,
         // Schritt 7 · K
-        "ki.stapel_gruppen" => ganze_zahl(wert, 1, 200, "Gegenparteien je Auftrag")?,
+        "ki.stapel_gruppen" | "ki.stapel_gruppen_lokal" => {
+            ganze_zahl(wert, 1, 200, "Gegenparteien je Auftrag")?
+        }
         "ki.neue_kategorien" if wert == "ja" || wert == "nein" => wert.to_string(),
         // Schritt 8 · E
         nach_einlesen::EINSTELLUNG => nach_einlesen::wert_pruefen(wert)?,
@@ -722,6 +724,9 @@ pub struct KiAnsicht {
     pub neue_kategorien: Vec<kategorisieren::NeueKategorie>,
     /// Schritt 8 · E: Was nach dem Einlesen geschieht und der letzte Lauf.
     pub nach_einlesen: nach_einlesen::NachEinlesenAnsicht,
+    /// Schritt 10 · C: Welche Einstellung „Gegenparteien je Auftrag“ gerade gilt
+    /// (`ki.stapel_gruppen` oder – bei einem lokalen Modell – `ki.stapel_gruppen_lokal`).
+    pub stapel_einstellung: String,
 }
 
 fn tausender(n: i64) -> String {
@@ -972,6 +977,7 @@ pub fn ansicht(h: &Haushalt, heute: Tag) -> Ergebnis<KiAnsicht> {
         },
         neue_kategorien: kategorisieren::neue_kategorien(h)?,
         nach_einlesen: nach_einlesen::ansicht(h)?,
+        stapel_einstellung: kategorisieren::stapel_einstellung(h)?.into(),
     })
 }
 

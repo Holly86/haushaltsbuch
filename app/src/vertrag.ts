@@ -233,6 +233,8 @@ import type { UpdateBefehle } from './vertrag/update';
 import type { JahresabschlussBefehle } from './vertrag/jahresabschluss';
 // Schritt 8 · A
 import type { AssistentBefehle } from './vertrag/assistent';
+// Schritt 10 · C
+import type { KontenBefehle } from './vertrag/konten';
 
 /** Alle Befehle mit Argumenten und Rückgabe. */
 export interface Befehle
@@ -261,4 +263,5 @@ export interface Befehle
     AuswertungBefehle,
     UpdateBefehle,
     JahresabschlussBefehle,
-    AssistentBefehle {}
+    AssistentBefehle,
+    KontenBefehle {}

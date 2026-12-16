@@ -1041,6 +1041,10 @@ fn echte_anbindung_spricht_die_chat_schnittstelle() {
         r#"{"choices":[{"message":{"role":"assistant","content":"{\"bereit\": true}"}}],"usage":{"prompt_tokens":30,"completion_tokens":6}}"#,
     );
     ki::einstellung_setzen(&h, "ki.adresse", &adresse).unwrap();
+    // Der Testserver läuft auf diesem PC und gälte damit als lokales Modell ohne Kosten
+    // (Schritt 10 · C). Mit selbst eingetragenem Preis rechnet das Programm Kosten wie bei
+    // einem Anbieter im Internet.
+    ki::einstellung_setzen(&h, "ki.preis_eingabe_cent_je_million", "50").unwrap();
     let t = ki::verbindung_testen(&h, HEUTE).unwrap();
     assert!(t.in_ordnung, "{}", t.text);
     let anfrage = faden.join().unwrap();

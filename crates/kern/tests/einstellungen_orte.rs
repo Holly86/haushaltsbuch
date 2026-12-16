@@ -113,6 +113,13 @@ const WEGE: &[Weg] = &[
         Some("10"),
     ),
     (
+        "ki.stapel_gruppen_lokal", // Schritt 10 · C
+        "einstellung_am_ort_eingeben",
+        "ki/ZeitraumKategorisieren.tsx",
+        "ki.stapel_gruppen_lokal",
+        Some("30"),
+    ),
+    (
         "ki.neue_kategorien",
         "einstellung_am_ort_eingeben",
         "ki/ZeitraumKategorisieren.tsx",

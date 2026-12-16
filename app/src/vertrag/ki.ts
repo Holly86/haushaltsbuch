@@ -118,6 +118,8 @@ export interface KiAnsicht {
   neue_kategorien: KiNeueKategorie[];
   /** Schritt 8 · E: Was nach dem Einlesen geschieht und der letzte Lauf. */
   nach_einlesen: KiNachEinlesen;
+  /** Schritt 10 · C: Welche Einstellung „Gegenparteien je Auftrag“ gerade gilt (lokales Modell: eigene). */
+  stapel_einstellung: 'ki.stapel_gruppen' | 'ki.stapel_gruppen_lokal';
 }
 
 // ── Schritt 8 · E: Die KI arbeitet nach dem Einlesen selbstständig ─────────────

@@ -61,9 +61,14 @@ pub fn kontostand(h: &Haushalt, konto_id: i64, stichtag: Tag) -> Ergebnis<Kennza
         .map(datum::anzeigen)
         .unwrap_or(anfangsdatum);
     let betrag = |c: Cent| kurse::betrag_in(c, &waehrung);
+    // Schritt 10 · C: Der Rechenweg sagt, wenn der Anfangsstand nicht eingetragen, sondern aus dem
+    // Stand laut Banking-App zurückgerechnet ist (`konten::abgleich`).
+    let zusatz = crate::konten::abgleich::anfang_zusatz(h, konto_id)?
+        .map(|z| format!(", {z}"))
+        .unwrap_or_default();
     let mut rechenweg = vec![
         RechenZeile {
-            text: format!("Anfangssaldo am {anfang_text}"),
+            text: format!("Anfangssaldo am {anfang_text}{zusatz}"),
             betrag: betrag(anfang),
         },
         RechenZeile {
@@ -276,10 +281,11 @@ pub fn auf_allen_konten(h: &Haushalt, stichtag: Tag) -> Ergebnis<Kennzahl> {
 
 // ── Nachweis: wann ein Stand „vorläufig“ ist (eine Regel für Kopfleiste, Konten, Auswertungen) ──
 
-/// Ab so vielen Tagen ohne Kontoauszug gilt ein Konto als „vorläufig“.
+/// Ab so vielen Tagen ohne Nachweis (Kontoauszug oder passender Abgleich mit der Banking-App,
+/// siehe `konten::abgleich::nachweis`) gilt ein Konto als „vorläufig“.
 pub const VORLAEUFIG_AB_TAGEN: i64 = 20;
 
-/// Ist der Stand eines Kontos am `stichtag` vorläufig? Ja, wenn es keinen Kontoauszug gibt oder der
+/// Ist der Stand eines Kontos am `stichtag` vorläufig? Ja, wenn es keinen Nachweis gibt oder der
 /// letzte mehr als [`VORLAEUFIG_AB_TAGEN`] Tage vor dem Stichtag endet. Dieselbe Regel gilt für die
 /// Pille in der Kopfleiste, die Konten und jeden Wert der Auswertungen (Stichtag = Ende des
 /// Abschnitts, höchstens heute). Wenige fehlende Tage sind „noch nicht belegt“, aber nicht vorläufig.
