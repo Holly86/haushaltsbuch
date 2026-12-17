@@ -415,3 +415,14 @@
   font-size: var(--gr-klein);
   color: var(--text-leise);
 }
+
+/* Schritt 10 · B2b: Der Kopf der Saldenprobe ist ein Etikett-Kopf wie bei allen Tabellen
+   (Festbreitenschrift, Großbuchstaben, kräftige Linie) – ohne getönte Fläche. */
+.abschluss-tabelle__kopf {
+  background: none;
+  font-family: var(--schrift-fest);
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  border-bottom: var(--linie-stark);
+}

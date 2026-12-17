@@ -425,7 +425,9 @@ pub fn hochrechnen(
         kennzahl: Kennzahl {
             schluessel: schluessel(zaehler_id),
             titel: titel.into(),
-            betrag: ergebnis.into(),
+            // Schritt 10 · B2b: eine Hochrechnung ist eine Schätzung – „etwa 180 €“. Der Rechenweg
+            // darunter bleibt centgenau.
+            betrag: crate::geld::BetragAnzeige::etwa(ergebnis),
             rechenweg,
             untertitel: Some(if rest_tage > 0 {
                 format!("vorläufig, hochgerechnet bis {}", datum::anzeigen(bis))
@@ -871,7 +873,7 @@ pub fn aufgaben_aktualisieren(h: &Haushalt, heute: Tag) -> Ergebnis<()> {
                 titel: &format!(
                     "{}: voraussichtlich {} {}",
                     z.name,
-                    r.ergebnis.betrag().anzeigen(),
+                    r.ergebnis.betrag().anzeigen_etwa(),
                     if nachzahlung {
                         "Nachzahlung"
                     } else {
@@ -1086,7 +1088,7 @@ pub fn ansicht(h: &Haushalt, heute: Tag) -> Ergebnis<EnergieAnsicht> {
                         name: "Kosten".into(),
                         wert: format!(
                             "{} · Abschläge {}",
-                            r.kosten.anzeigen(),
+                            r.kosten.anzeigen_etwa(),
                             r.abschlaege.anzeigen()
                         ),
                     },
@@ -1212,7 +1214,8 @@ mod tests {
         assert_eq!(r.abschlaege, Cent::new(115_200));
         assert_eq!(r.ergebnis, Cent::new(115_200 - 110_416));
         assert_eq!(r.kennzahl.titel, "Voraussichtliche Erstattung");
-        assert_eq!(r.kennzahl.betrag.text, "47,84 €");
+        assert_eq!(r.kennzahl.betrag.text, "etwa 48 €");
+        assert_eq!(r.kennzahl.betrag.cent, 4_784, "der genaue Wert bleibt");
         assert_eq!(r.abweichung_prozent, Some(4));
         let summe: i64 = r.kennzahl.rechenweg.iter().map(|z| z.betrag.cent).sum();
         assert_eq!(summe, r.ergebnis.als_cent());

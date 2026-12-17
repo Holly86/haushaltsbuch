@@ -16,11 +16,11 @@
 
   /* ---------- Schriften (mitgeliefert, SIL Open Font License) ---------- */
   /* Text */
-  --schrift: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+  --schrift: 'Haushaltsbuch Zeichen', 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
   /* Überschriften und große Zahlen */
-  --schrift-titel: 'Bricolage Grotesque', 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+  --schrift-titel: 'Haushaltsbuch Zeichen', 'Bricolage Grotesque', 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
   /* Beträge in Tabellen, Tastenkürzel, Etiketten */
-  --schrift-fest: 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace;
+  --schrift-fest: 'Haushaltsbuch Zeichen', 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace;
 
   /* Schriftgrößen. Nichts ist kleiner als --gr-klein (12 px). */
   --gr-klein: 12px;

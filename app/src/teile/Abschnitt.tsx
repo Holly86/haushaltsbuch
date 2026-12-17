@@ -2,6 +2,7 @@
 // auf den Inhalt. Der Zustand wird je Abschnitt auf diesem PC gemerkt (nicht in der Haushaltsdatei).
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { abschnittAusAdresse } from '../springen';
+import { wenigerBewegung } from './bewegung';
 
 interface Eigenschaften {
   titel: string;
@@ -34,6 +35,8 @@ interface Eigenschaften {
 }
 
 const SCHLUESSEL = 'hhb-abschnitt:';
+/** Dauer des weichen Zuklappens – wie `--dauer` in stil/farben-und-masse.css. */
+const ZUKLAPPEN_MS = 250;
 
 function gemerkt(merken: string | undefined): boolean | null {
   if (!merken) return null;
@@ -61,8 +64,19 @@ export function Abschnitt({
 }: Eigenschaften) {
   const [angesprungen] = useState(() => sprungKennung !== undefined && abschnittAusAdresse() === sprungKennung);
   const [auf, setAuf] = useState(() => angesprungen || (gemerkt(merken) ?? offen));
+  // Schritt 10 · B2b: weich zuklappen – der Inhalt bleibt kurz stehen und verschwindet danach.
+  // Für Vorleser und Tastatur ist der Abschnitt sofort zu (`aria-expanded`, `inert`).
+  const [schliesst, setSchliesst] = useState(false);
+  const uhr = useRef<number | null>(null);
   const inhaltId = useId();
   const ref = useRef<HTMLElement>(null);
+
+  useEffect(
+    () => () => {
+      if (uhr.current !== null) window.clearTimeout(uhr.current);
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!angesprungen) return;
@@ -72,6 +86,14 @@ export function Abschnitt({
 
   const umschalten = () => {
     const neu = !auf;
+    if (uhr.current !== null) window.clearTimeout(uhr.current);
+    if (!neu && !wenigerBewegung()) {
+      // So lange wie `--dauer` (stil/bewegung.css › zuklappen).
+      setSchliesst(true);
+      uhr.current = window.setTimeout(() => setSchliesst(false), ZUKLAPPEN_MS);
+    } else {
+      setSchliesst(false);
+    }
     setAuf(neu);
     if (merken) {
       try {
@@ -85,7 +107,7 @@ export function Abschnitt({
   return (
     <section
       ref={ref}
-      className={`${flach ? '' : 'karte '}abschnitt${auf ? ' abschnitt--auf' : ''}`}
+      className={`${flach ? '' : 'karte '}abschnitt${auf ? ' abschnitt--auf' : ''}${schliesst ? ' abschnitt--schliesst' : ''}`}
       data-abschnitt-kennung={sprungKennung}
       {...merkmale}
     >
@@ -101,8 +123,8 @@ export function Abschnitt({
         </button>
         {aktionen && <div className="abschnitt__aktionen">{aktionen}</div>}
       </div>
-      <div id={inhaltId} className="abschnitt__inhalt" hidden={!auf}>
-        {auf && children}
+      <div id={inhaltId} className="abschnitt__inhalt" hidden={!auf && !schliesst} inert={schliesst}>
+        {(auf || schliesst) && children}
       </div>
     </section>
   );

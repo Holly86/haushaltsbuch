@@ -258,8 +258,17 @@ fn szenario_findet_trend_ausreisser_und_nachzahlung() {
         spanne > 0 && spanne < nach,
         "Spanne {spanne}, Nachzahlung {nach}"
     );
-    assert_eq!(zahl(e, "mindestens"), Cent::new(nach - spanne).anzeigen());
-    assert_eq!(zahl(e, "höchstens"), Cent::new(nach + spanne).anzeigen());
+    // Schritt 10 · B2b: Schätzungen in ganzen Euro; der Rechenweg bleibt centgenau.
+    assert_eq!(
+        zahl(e, "mindestens"),
+        Cent::new(nach - spanne).anzeigen_euro()
+    );
+    assert_eq!(
+        zahl(e, "höchstens"),
+        Cent::new(nach + spanne).anzeigen_euro()
+    );
+    assert_eq!(e.kennzahl.betrag.text, Cent::new(nach).anzeigen_etwa());
+    assert_eq!(e.kennzahl.betrag.cent, nach);
     assert!(nach >= 5000, "{nach}");
     crate::energie::aufgaben_aktualisieren(&h, HEUTE).unwrap();
     assert!(

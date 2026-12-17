@@ -261,6 +261,7 @@ mod tests {
         let e = energie::ansicht(&h, beispiel::HEUTE).unwrap();
         let k = e.zaehler[0].hochrechnung.as_ref().unwrap();
         assert_eq!(k.titel, "Voraussichtliche Erstattung");
-        assert_eq!(k.betrag.text, "47,84 €");
+        assert_eq!(k.betrag.text, "etwa 48 €");
+        assert_eq!(k.betrag.cent, 4_784);
     }
 }

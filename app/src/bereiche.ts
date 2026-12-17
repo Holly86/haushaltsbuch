@@ -16,8 +16,6 @@ export interface Menuegruppe {
   /** Kennung, unter der der Zustand (auf/zu) gemerkt wird. */
   kennung: string;
   titel: string;
-  /** Zeichenweg des Symbols (24×24, nur Linien); im eingeklappten Zustand das Einzige, was man sieht. */
-  symbol: string;
   unterseiten: Unterseite[];
   /** Gruppe ohne Auf- und Zuklappen (Überblick). */
   immerOffen?: boolean;
@@ -29,26 +27,22 @@ export const MENUE: Menuegruppe[] = [
   {
     kennung: 'ueberblick',
     titel: 'Überblick',
-    symbol: 'M3 11l9-8 9 8M5 10v10h14V10',
     immerOffen: true,
     unterseiten: [u('Start', 'start', null), u('Eingang', 'eingang', null), u('Auswertungen', 'auswertungen', null)],
   },
   {
     kennung: 'geld',
     titel: 'Geld',
-    symbol: 'M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l13-4v4M16 13h2',
     unterseiten: [u('Konten', 'geld'), u('Buchungen', 'geld'), u('Vorschau', 'geld'), u('Monatsabschluss', 'geld')],
   },
   {
     kennung: 'plan',
     titel: 'Plan',
-    symbol: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',
     unterseiten: [u('Monatsblatt', 'plan'), u('Rücklagen', 'plan'), u('Was wäre wenn', 'plan'), u('Ziele', 'plan')],
   },
   {
     kennung: 'vertraege',
     titel: 'Verträge',
-    symbol: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6',
     unterseiten: [
       u('Alle Verträge', 'vertraege', 'Verträge'),
       u('Vergleichen', 'vertraege'),
@@ -60,19 +54,16 @@ export const MENUE: Menuegruppe[] = [
   {
     kennung: 'besitz',
     titel: 'Besitz',
-    symbol: 'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8',
     unterseiten: [u('Gegenstände', 'besitz'), u('Belege', 'besitz'), u('Energie', 'besitz'), u('Nebenkosten', 'besitz')],
   },
   {
     kennung: 'steuern',
     titel: 'Steuern',
-    symbol: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 15l6-6',
     unterseiten: [u('Steuermappe', 'steuern'), u('Betriebe', 'steuern'), u('Übergabe an WISO', 'steuern'), u('Jahresabschluss', 'steuern')],
   },
   {
     kennung: 'system',
     titel: 'System',
-    symbol: 'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M14 4v4M8 10v4M16 16v4',
     unterseiten: [
       u('KI und Automatik', 'ki', 'Automatik und Datenschutz'),
       u('Anbindungen', 'ki'),
@@ -87,9 +78,6 @@ export const MENUE: Menuegruppe[] = [
 
 /** Ganz unten in der Leiste, ohne Gruppe. */
 export const HILFE: Unterseite = u('Hilfe', 'hilfe', null);
-export const HILFE_SYMBOL = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01';
-
-export const SCHLOSS_SYMBOL = 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3';
 
 const SEITEN: Seite[] = ['start', 'eingang', 'auswertungen', 'geld', 'plan', 'vertraege', 'besitz', 'steuern', 'ki', 'einstellungen', 'hilfe'];
 

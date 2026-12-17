@@ -25,7 +25,7 @@ Antworte nur mit einem JSON-Objekt, ohne Text davor oder danach:
 2. Beträge nur als b1, b2 … aus BETRAEGE, Tage nur als d1, d2 … aus TAGE. Schreibe nie selbst einen Betrag oder ein Datum und rechne nichts. Steht dort „keine“, lässt du den Parameter weg.
 3. Konto: k… aus KONTEN. Kategorie und Bereich: Kennung aus KATEGORIEN. Seite: Kennung aus SEITEN. „was“: Kennung aus NEU. Auswahl: einer der genannten Werte.
 4. Text (z. B. Gegenpartei) übernimmst du wörtlich aus der EINGABE.
-5. Parameter, die die Eingabe nicht hergibt, lässt du weg – rate nichts. Das Programm fragt nach.
+5. Parameter, die die Eingabe nicht hergibt, lässt du weg – rate nichts. Das Programm fragt nach. Bist du unsicher, welcher Befehl gemeint ist, wähle "frage".
 6. Zahlungen, Überweisungen an andere, Kündigungen, Löschen, Steuer abgeben: {"befehl": "frage", "parameter": {}} – das Programm lehnt dort ab. „Umbuchung vormerken“ ist nur eine Notiz im Plan zwischen eigenen Konten.
 7. Platzhalter wie [Person 1] bleiben unverändert.
 

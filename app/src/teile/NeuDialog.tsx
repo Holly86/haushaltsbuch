@@ -5,6 +5,7 @@
 // Vertrag, Planposten und Kauf öffnen die vorhandenen Formulare ihrer
 // Bereiche (als eigener Dialog an Stelle der Auswahl); Zählerstand springt zu Besitz › Energie, wo
 // die Ablesung beim Zähler eingetragen wird.
+import { Schimmer } from './Laden';
 import { useOberflaeche } from './Oberflaeche';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useAnsicht } from '../ansicht';
@@ -174,7 +175,7 @@ function NeuerVertrag({ onSchliessen }: { onSchliessen: () => void }) {
             {ansicht.fehler}
           </div>
         ) : (
-          <p role="status">Lädt …</p>
+          <Schimmer zeilen={4} />
         )}
       </Dialog>
     );
@@ -209,7 +210,7 @@ function NeuerPlanposten({ onSchliessen }: { onSchliessen: () => void }) {
             {blatt.fehler}
           </div>
         ) : (
-          <p role="status">Lädt …</p>
+          <Schimmer zeilen={4} />
         )}
       </Dialog>
     );

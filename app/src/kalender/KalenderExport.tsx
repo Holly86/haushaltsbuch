@@ -2,6 +2,7 @@
 // Welche Termine es gibt, ihre Texte und die Datei selbst kommen aus dem Kern
 // (`kern::kalender_export`); der Dialog wählt nur aus (Arten, Zeitraum, Erinnerung, ohne Beträge).
 // Das Programm trägt nichts in einen Kalender ein – es schreibt nur die Datei.
+import { Schimmer } from '../teile/Laden';
 import { useEffect, useId, useRef, useState } from 'react';
 import { aufrufen, fehlertext } from '../api';
 import { useAnsicht } from '../ansicht';
@@ -165,7 +166,7 @@ export function KalenderExport({ onSchliessen }: { onSchliessen: () => void }) {
             {fehler}
           </p>
         ) : (
-          <p className="leise">Lädt …</p>
+          <Schimmer zeilen={4} />
         )}
       </div>
     </Dialog>

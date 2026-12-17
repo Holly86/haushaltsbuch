@@ -981,7 +981,7 @@ fn herkunft_jedes_werts_ist_in_der_ansicht_sichtbar() {
     );
     assert_eq!(zeile("Lebensmittel").herkunft, "geschätzt (Budget)");
     assert_eq!(zeile("Lebensmittel").datum, "01.12.–31.12.");
-    assert_eq!(zeile("Lebensmittel").betrag.text, "−850,00 €");
+    assert_eq!(zeile("Lebensmittel").betrag.text, "etwa −850 €");
     // Umbuchung zwischen Haushaltskonten steht in der Summe einmal, ohne Vorzeichen.
     let sparen: Vec<_> = gesamt
         .termine

@@ -119,10 +119,11 @@ fn band_nur_aus_schaetzungen_und_gehaeltern_mit_rechenweg() {
             .als_cent()
     );
     // 1.000 + 3 × (2.700 − 1.200 − 600) = 3.700 € mit Sicherheit (Gehälter zu 90 %).
-    assert_eq!(drei.stand.betrag.text, "3.700,00 €");
-    assert_eq!(drei.unten.betrag.text, "3.520,00 €");
+    assert_eq!(drei.stand.betrag.text, "etwa 3.700 €");
+    assert_eq!(drei.stand.betrag.cent, 370_000, "der genaue Wert bleibt");
+    assert_eq!(drei.unten.betrag.text, "etwa 3.520 €");
     // Oben: Gehälter voll (+ 3 × 300 €) und Schätzungen 10 % niedriger (+ 180 €).
-    assert_eq!(drei.oben.betrag.text, "4.780,00 €");
+    assert_eq!(drei.oben.betrag.text, "etwa 4.780 €");
     for k in [&drei.stand, &drei.unten, &drei.oben] {
         assert_eq!(summe(k), k.betrag.cent, "Rechenweg von {}", k.schluessel);
     }
