@@ -140,13 +140,14 @@
   border-radius: var(--radius-klein);
 }
 
-/* Balken aus stil/diagramm.css (.dg-balken); der Durchschnitt in der Farbe „Rest“. */
+/* Farben der Balken aus der Grundlage der Diagramme (--dg-*). Die Balken sind hier nicht
+   anklickbar – darum ohne die Hervorhebung unter dem Zeiger (.dg-balken). */
 .vg-balken--eigen {
-  --dg-balken: var(--dg-reihe-0);
+  background: var(--dg-balken);
 }
 
 .vg-balken--schnitt {
-  --dg-balken: var(--dg-reihe-rest);
+  background: var(--dg-reihe-rest);
 }
 
 .vg-zeile__zahlen {
