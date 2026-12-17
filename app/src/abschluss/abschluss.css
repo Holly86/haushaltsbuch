@@ -407,3 +407,11 @@
   justify-content: space-between;
   gap: 8px 12px;
 }
+
+/* Schritt 10 · B2b: Satz zur Rangfolge der Nachweise (Kontoauszug vor Banking-App). */
+.abschluss-panel__rangfolge {
+  margin: 0;
+  padding: 8px 18px 14px;
+  font-size: var(--gr-klein);
+  color: var(--text-leise);
+}

@@ -204,6 +204,15 @@ impl Anbieter for HttpAnbieter {
     fn fragen(&self, a: &Anfrage) -> Result<Rohantwort, String> {
         let adresse = adresse_pruefen(&a.adresse)?;
         let lokal = adresse.starts_with("http://");
+        // Schutz für Testläufe (nur in Entwicklungs-Builds, nie im ausgelieferten Programm): Mit
+        // `HHB_NETZ_VERBOTEN=1 cargo test` bricht jeder Versuch ab, einen Anbieter im Internet zu
+        // erreichen – so fällt ein Test auf, der die Attrappe ([`mit_anbieter`]) vergessen hat.
+        #[cfg(debug_assertions)]
+        if !lokal && std::env::var_os("HHB_NETZ_VERBOTEN").is_some() {
+            panic!(
+                "Ein Test wollte {adresse} erreichen. Tests fragen nie einen echten Anbieter – bitte ki::mit_anbieter verwenden."
+            );
+        }
         let agent: ureq::Agent = ureq::Agent::config_builder()
             .timeout_global(Some(Duration::from_secs(a.zeitlimit_sekunden.max(1))))
             .http_status_as_error(false)

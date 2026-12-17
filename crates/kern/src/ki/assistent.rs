@@ -24,7 +24,7 @@
 //! Programm einfache Stichworte ([`stichworte`]) – sie liefern dasselbe JSON und durchlaufen
 //! dieselbe Prüfung.
 
-mod frage;
+pub(crate) mod frage;
 mod stichworte;
 
 use super::als_dokument;
@@ -1909,6 +1909,28 @@ fn pruefen(
         }
     };
     Ok((ergebnis, p.verstanden, p.verworfen))
+}
+
+// ── Für die Befehlsleiste (Schritt 10 · B2b) ────────────────────────────────
+
+/// Bittet die Eingabe um etwas, das das Programm nie selbst tut (Zahlung, Kündigung, Löschen,
+/// Steuer abgeben)? Dann antwortet der Assistent mit der Ablehnung – kein Befehl.
+pub(crate) fn nie_selbst(frage: &str) -> bool {
+    verboten(frage).is_some()
+}
+
+/// Ist die Eingabe eine Frage („Wann …“, „Wie viel …“, „… ?“)? Fragen beantwortet der Assistent.
+pub(crate) fn ist_frage(frage: &str) -> bool {
+    let n = normal(frage);
+    frage.trim_end().ends_with('?')
+        || n.split(' ')
+            .next()
+            .is_some_and(|w| FRAGEWOERTER.contains(&w))
+}
+
+/// Steht dieser Text – als ganze Wörter – in der Eingabe des Menschen?
+pub(crate) fn steht_in(frage: &str, text: &str) -> bool {
+    in_frage(frage, text)
 }
 
 // ── Anweisung und Vorrat für die KI ─────────────────────────────────────────

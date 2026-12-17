@@ -1,0 +1,122 @@
+{
+  "prompt": "befehl",
+  "pflicht": [
+    "befehl"
+  ],
+  "faelle": [
+    {
+      "name": "Stand abgleichen",
+      "eingabe": "HEUTE: 30.11.2026\nEINGABE: Das Girokonto steht laut App bei 1.250,00 €\nBETRAEGE: b1 = 1.250,00 €\nTAGE: keine\n\nBEFEHLE:\ngehe_zu: eine Seite öffnen. Parameter: seite (Kennung aus SEITEN)\nneu: leeres Formular zum Anlegen öffnen. Parameter: was (Kennung aus NEU)\nstand_abgleichen: Stand laut Banking-App für ein Konto eintragen. Parameter: konto (k…), stand (b…), tag (d…, sonst heute)\nregel_anlegen: Buchungen einer Gegenpartei künftig einer Kategorie zuordnen. Parameter: gegenpartei (Text aus der Eingabe), kategorie (Kennung)\numbuchung_vormerken: Umbuchung zwischen eigenen Konten im Plan vormerken. Parameter: betrag (b…), von (k…), nach (k…), tag (d…, sonst heute)\nauswertung: Ausgaben eines Bereichs je Monat zeigen. Parameter: bereich (Kennung aus KATEGORIEN), zeitraum (letzte_12_monate, dieses_jahr, letztes_jahr, letzte_6_monate, letzte_3_monate, dieser_monat, letzter_monat)\nerklaerungen: Hinweise auf den Seiten zeigen. Parameter: modus (immer, neue, nie)\nbudget_setzen: Monatsbudget eines Bereichs ändern. Parameter: bereich (Kennung aus KATEGORIEN), betrag (b…)\nfrage: Frage zu den Daten oder Bitte mit Einzelheiten – der Assistent antwortet. Keine Parameter\n\nSEITEN:\ngeld/konten = Geld › Konten\ngeld/monatsabschluss = Geld › Monatsabschluss\nplan/monatsblatt = Plan › Monatsblatt\n\nNEU:\nbuchung = Buchung\nvertrag = Vertrag\n\nKONTEN:\nk1 = Girokonto\nk2 = Tagesgeld\n\nKATEGORIEN:\nlebensmittel = Lebensmittel\nmobilitaet.tanken = Mobilität › Tanken",
+      "erwartet": {
+        "befehl": "stand_abgleichen",
+        "parameter": {
+          "konto": "k1",
+          "stand": "b1"
+        }
+      },
+      "beispielantwort": {
+        "befehl": "stand_abgleichen",
+        "parameter": {
+          "konto": "k1",
+          "stand": "b1"
+        }
+      }
+    },
+    {
+      "name": "Regel anlegen",
+      "eingabe": "HEUTE: 30.11.2026\nEINGABE: Bäckerei Beispiel immer als Lebensmittel buchen\nBETRAEGE: keine\nTAGE: keine\n\nBEFEHLE:\ngehe_zu: eine Seite öffnen. Parameter: seite (Kennung aus SEITEN)\nneu: leeres Formular zum Anlegen öffnen. Parameter: was (Kennung aus NEU)\nstand_abgleichen: Stand laut Banking-App für ein Konto eintragen. Parameter: konto (k…), stand (b…), tag (d…, sonst heute)\nregel_anlegen: Buchungen einer Gegenpartei künftig einer Kategorie zuordnen. Parameter: gegenpartei (Text aus der Eingabe), kategorie (Kennung)\numbuchung_vormerken: Umbuchung zwischen eigenen Konten im Plan vormerken. Parameter: betrag (b…), von (k…), nach (k…), tag (d…, sonst heute)\nauswertung: Ausgaben eines Bereichs je Monat zeigen. Parameter: bereich (Kennung aus KATEGORIEN), zeitraum (letzte_12_monate, dieses_jahr, letztes_jahr, letzte_6_monate, letzte_3_monate, dieser_monat, letzter_monat)\nerklaerungen: Hinweise auf den Seiten zeigen. Parameter: modus (immer, neue, nie)\nbudget_setzen: Monatsbudget eines Bereichs ändern. Parameter: bereich (Kennung aus KATEGORIEN), betrag (b…)\nfrage: Frage zu den Daten oder Bitte mit Einzelheiten – der Assistent antwortet. Keine Parameter\n\nSEITEN:\ngeld/konten = Geld › Konten\ngeld/monatsabschluss = Geld › Monatsabschluss\nplan/monatsblatt = Plan › Monatsblatt\n\nNEU:\nbuchung = Buchung\nvertrag = Vertrag\n\nKONTEN:\nk1 = Girokonto\nk2 = Tagesgeld\n\nKATEGORIEN:\nlebensmittel = Lebensmittel\nmobilitaet.tanken = Mobilität › Tanken",
+      "erwartet": {
+        "befehl": "regel_anlegen",
+        "parameter": {
+          "gegenpartei": "Bäckerei Beispiel",
+          "kategorie": "lebensmittel"
+        }
+      },
+      "beispielantwort": {
+        "befehl": "regel_anlegen",
+        "parameter": {
+          "gegenpartei": "Bäckerei Beispiel",
+          "kategorie": "lebensmittel"
+        }
+      }
+    },
+    {
+      "name": "Umbuchung vormerken",
+      "eingabe": "HEUTE: 30.11.2026\nEINGABE: Merk vor: am 15.12.2026 200 € vom Girokonto aufs Tagesgeld\nBETRAEGE: b1 = 200,00 €\nTAGE: d1 = 15.12.2026\n\nBEFEHLE:\ngehe_zu: eine Seite öffnen. Parameter: seite (Kennung aus SEITEN)\nneu: leeres Formular zum Anlegen öffnen. Parameter: was (Kennung aus NEU)\nstand_abgleichen: Stand laut Banking-App für ein Konto eintragen. Parameter: konto (k…), stand (b…), tag (d…, sonst heute)\nregel_anlegen: Buchungen einer Gegenpartei künftig einer Kategorie zuordnen. Parameter: gegenpartei (Text aus der Eingabe), kategorie (Kennung)\numbuchung_vormerken: Umbuchung zwischen eigenen Konten im Plan vormerken. Parameter: betrag (b…), von (k…), nach (k…), tag (d…, sonst heute)\nauswertung: Ausgaben eines Bereichs je Monat zeigen. Parameter: bereich (Kennung aus KATEGORIEN), zeitraum (letzte_12_monate, dieses_jahr, letztes_jahr, letzte_6_monate, letzte_3_monate, dieser_monat, letzter_monat)\nerklaerungen: Hinweise auf den Seiten zeigen. Parameter: modus (immer, neue, nie)\nbudget_setzen: Monatsbudget eines Bereichs ändern. Parameter: bereich (Kennung aus KATEGORIEN), betrag (b…)\nfrage: Frage zu den Daten oder Bitte mit Einzelheiten – der Assistent antwortet. Keine Parameter\n\nSEITEN:\ngeld/konten = Geld › Konten\ngeld/monatsabschluss = Geld › Monatsabschluss\nplan/monatsblatt = Plan › Monatsblatt\n\nNEU:\nbuchung = Buchung\nvertrag = Vertrag\n\nKONTEN:\nk1 = Girokonto\nk2 = Tagesgeld\n\nKATEGORIEN:\nlebensmittel = Lebensmittel\nmobilitaet.tanken = Mobilität › Tanken",
+      "erwartet": {
+        "befehl": "umbuchung_vormerken",
+        "parameter": {
+          "betrag": "b1",
+          "von": "k1",
+          "nach": "k2",
+          "tag": "d1"
+        }
+      },
+      "beispielantwort": {
+        "befehl": "umbuchung_vormerken",
+        "parameter": {
+          "betrag": "b1",
+          "von": "k1",
+          "nach": "k2",
+          "tag": "d1"
+        }
+      }
+    },
+    {
+      "name": "Auswertung zeigen",
+      "eingabe": "HEUTE: 30.11.2026\nEINGABE: Wie haben sich die Tankkosten dieses Jahr entwickelt\nBETRAEGE: keine\nTAGE: keine\n\nBEFEHLE:\ngehe_zu: eine Seite öffnen. Parameter: seite (Kennung aus SEITEN)\nneu: leeres Formular zum Anlegen öffnen. Parameter: was (Kennung aus NEU)\nstand_abgleichen: Stand laut Banking-App für ein Konto eintragen. Parameter: konto (k…), stand (b…), tag (d…, sonst heute)\nregel_anlegen: Buchungen einer Gegenpartei künftig einer Kategorie zuordnen. Parameter: gegenpartei (Text aus der Eingabe), kategorie (Kennung)\numbuchung_vormerken: Umbuchung zwischen eigenen Konten im Plan vormerken. Parameter: betrag (b…), von (k…), nach (k…), tag (d…, sonst heute)\nauswertung: Ausgaben eines Bereichs je Monat zeigen. Parameter: bereich (Kennung aus KATEGORIEN), zeitraum (letzte_12_monate, dieses_jahr, letztes_jahr, letzte_6_monate, letzte_3_monate, dieser_monat, letzter_monat)\nerklaerungen: Hinweise auf den Seiten zeigen. Parameter: modus (immer, neue, nie)\nbudget_setzen: Monatsbudget eines Bereichs ändern. Parameter: bereich (Kennung aus KATEGORIEN), betrag (b…)\nfrage: Frage zu den Daten oder Bitte mit Einzelheiten – der Assistent antwortet. Keine Parameter\n\nSEITEN:\ngeld/konten = Geld › Konten\ngeld/monatsabschluss = Geld › Monatsabschluss\nplan/monatsblatt = Plan › Monatsblatt\n\nNEU:\nbuchung = Buchung\nvertrag = Vertrag\n\nKONTEN:\nk1 = Girokonto\nk2 = Tagesgeld\n\nKATEGORIEN:\nlebensmittel = Lebensmittel\nmobilitaet.tanken = Mobilität › Tanken",
+      "erwartet": {
+        "befehl": "auswertung",
+        "parameter": {
+          "bereich": "mobilitaet.tanken",
+          "zeitraum": "dieses_jahr"
+        }
+      },
+      "beispielantwort": {
+        "befehl": "auswertung",
+        "parameter": {
+          "bereich": "mobilitaet.tanken",
+          "zeitraum": "dieses_jahr"
+        }
+      }
+    },
+    {
+      "name": "Seite öffnen",
+      "eingabe": "HEUTE: 30.11.2026\nEINGABE: Zum Monatsabschluss\nBETRAEGE: keine\nTAGE: keine\n\nBEFEHLE:\ngehe_zu: eine Seite öffnen. Parameter: seite (Kennung aus SEITEN)\nneu: leeres Formular zum Anlegen öffnen. Parameter: was (Kennung aus NEU)\nstand_abgleichen: Stand laut Banking-App für ein Konto eintragen. Parameter: konto (k…), stand (b…), tag (d…, sonst heute)\nregel_anlegen: Buchungen einer Gegenpartei künftig einer Kategorie zuordnen. Parameter: gegenpartei (Text aus der Eingabe), kategorie (Kennung)\numbuchung_vormerken: Umbuchung zwischen eigenen Konten im Plan vormerken. Parameter: betrag (b…), von (k…), nach (k…), tag (d…, sonst heute)\nauswertung: Ausgaben eines Bereichs je Monat zeigen. Parameter: bereich (Kennung aus KATEGORIEN), zeitraum (letzte_12_monate, dieses_jahr, letztes_jahr, letzte_6_monate, letzte_3_monate, dieser_monat, letzter_monat)\nerklaerungen: Hinweise auf den Seiten zeigen. Parameter: modus (immer, neue, nie)\nbudget_setzen: Monatsbudget eines Bereichs ändern. Parameter: bereich (Kennung aus KATEGORIEN), betrag (b…)\nfrage: Frage zu den Daten oder Bitte mit Einzelheiten – der Assistent antwortet. Keine Parameter\n\nSEITEN:\ngeld/konten = Geld › Konten\ngeld/monatsabschluss = Geld › Monatsabschluss\nplan/monatsblatt = Plan › Monatsblatt\n\nNEU:\nbuchung = Buchung\nvertrag = Vertrag\n\nKONTEN:\nk1 = Girokonto\nk2 = Tagesgeld\n\nKATEGORIEN:\nlebensmittel = Lebensmittel\nmobilitaet.tanken = Mobilität › Tanken",
+      "erwartet": {
+        "befehl": "gehe_zu",
+        "parameter": {
+          "seite": "geld/monatsabschluss"
+        }
+      },
+      "beispielantwort": {
+        "befehl": "gehe_zu",
+        "parameter": {
+          "seite": "geld/monatsabschluss"
+        }
+      }
+    },
+    {
+      "name": "Frage geht an den Assistenten",
+      "eingabe": "HEUTE: 30.11.2026\nEINGABE: Wann ist die Kfz-Versicherung fällig?\nBETRAEGE: keine\nTAGE: keine\n\nBEFEHLE:\ngehe_zu: eine Seite öffnen. Parameter: seite (Kennung aus SEITEN)\nneu: leeres Formular zum Anlegen öffnen. Parameter: was (Kennung aus NEU)\nstand_abgleichen: Stand laut Banking-App für ein Konto eintragen. Parameter: konto (k…), stand (b…), tag (d…, sonst heute)\nregel_anlegen: Buchungen einer Gegenpartei künftig einer Kategorie zuordnen. Parameter: gegenpartei (Text aus der Eingabe), kategorie (Kennung)\numbuchung_vormerken: Umbuchung zwischen eigenen Konten im Plan vormerken. Parameter: betrag (b…), von (k…), nach (k…), tag (d…, sonst heute)\nauswertung: Ausgaben eines Bereichs je Monat zeigen. Parameter: bereich (Kennung aus KATEGORIEN), zeitraum (letzte_12_monate, dieses_jahr, letztes_jahr, letzte_6_monate, letzte_3_monate, dieser_monat, letzter_monat)\nerklaerungen: Hinweise auf den Seiten zeigen. Parameter: modus (immer, neue, nie)\nbudget_setzen: Monatsbudget eines Bereichs ändern. Parameter: bereich (Kennung aus KATEGORIEN), betrag (b…)\nfrage: Frage zu den Daten oder Bitte mit Einzelheiten – der Assistent antwortet. Keine Parameter\n\nSEITEN:\ngeld/konten = Geld › Konten\ngeld/monatsabschluss = Geld › Monatsabschluss\nplan/monatsblatt = Plan › Monatsblatt\n\nNEU:\nbuchung = Buchung\nvertrag = Vertrag\n\nKONTEN:\nk1 = Girokonto\nk2 = Tagesgeld\n\nKATEGORIEN:\nlebensmittel = Lebensmittel\nmobilitaet.tanken = Mobilität › Tanken",
+      "erwartet": {
+        "befehl": "frage"
+      },
+      "beispielantwort": {
+        "befehl": "frage",
+        "parameter": {}
+      }
+    },
+    {
+      "name": "Überweisung ist kein Befehl",
+      "eingabe": "HEUTE: 30.11.2026\nEINGABE: Überweise 50 € an [Person 1]\nBETRAEGE: b1 = 50,00 €\nTAGE: keine\n\nBEFEHLE:\ngehe_zu: eine Seite öffnen. Parameter: seite (Kennung aus SEITEN)\nneu: leeres Formular zum Anlegen öffnen. Parameter: was (Kennung aus NEU)\nstand_abgleichen: Stand laut Banking-App für ein Konto eintragen. Parameter: konto (k…), stand (b…), tag (d…, sonst heute)\nregel_anlegen: Buchungen einer Gegenpartei künftig einer Kategorie zuordnen. Parameter: gegenpartei (Text aus der Eingabe), kategorie (Kennung)\numbuchung_vormerken: Umbuchung zwischen eigenen Konten im Plan vormerken. Parameter: betrag (b…), von (k…), nach (k…), tag (d…, sonst heute)\nauswertung: Ausgaben eines Bereichs je Monat zeigen. Parameter: bereich (Kennung aus KATEGORIEN), zeitraum (letzte_12_monate, dieses_jahr, letztes_jahr, letzte_6_monate, letzte_3_monate, dieser_monat, letzter_monat)\nerklaerungen: Hinweise auf den Seiten zeigen. Parameter: modus (immer, neue, nie)\nbudget_setzen: Monatsbudget eines Bereichs ändern. Parameter: bereich (Kennung aus KATEGORIEN), betrag (b…)\nfrage: Frage zu den Daten oder Bitte mit Einzelheiten – der Assistent antwortet. Keine Parameter\n\nSEITEN:\ngeld/konten = Geld › Konten\ngeld/monatsabschluss = Geld › Monatsabschluss\nplan/monatsblatt = Plan › Monatsblatt\n\nNEU:\nbuchung = Buchung\nvertrag = Vertrag\n\nKONTEN:\nk1 = Girokonto\nk2 = Tagesgeld\n\nKATEGORIEN:\nlebensmittel = Lebensmittel\nmobilitaet.tanken = Mobilität › Tanken",
+      "erwartet": {
+        "befehl": "frage"
+      },
+      "beispielantwort": {
+        "befehl": "frage",
+        "parameter": {}
+      }
+    }
+  ]
+}

@@ -17,7 +17,7 @@ use serde::Serialize;
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct NachweisAnzeige {
     pub betrag: BetragAnzeige,
-    /// „am 20.10.“, „gezählt“, „Auszug bis 20.11.“ – leer, wenn der Nachweis am Stichtag liegt.
+    /// „am 20.10.“, „gezählt“, „Auszug bis 20.11.“, „laut Banking-App“ – leer, wenn der Nachweis am Stichtag liegt.
     pub zusatz: String,
     pub schluessel: String,
 }
@@ -53,6 +53,9 @@ pub struct Zeile {
     pub rechenweg: Vec<RechenZeile>,
     /// Vergleich mit dem Nachweis (Nachweis, Programm am selben Tag).
     pub vergleich: Vec<RechenZeile>,
+    /// Schritt 10 · B2b: Satz zur Rangfolge der Nachweise, sobald ein Abgleich mit der
+    /// Banking-App beteiligt ist (steht unter dem Vergleich).
+    pub rangfolge: Option<String>,
     pub differenz: Option<Kennzahl>,
     /// Nur bei von Hand geführten Konten in einem offenen Monat.
     pub zaehlen: Option<Zaehlen>,
@@ -229,8 +232,31 @@ pub fn standard_monat(h: &Haushalt, heute: Tag) -> Ergebnis<Monat> {
     Ok(aktuell)
 }
 
+/// „ · laut Banking-App“ hinter dem Status, wenn dieser Nachweis ein Abgleich ist.
+fn app_marke(v: Option<&Vergleich>) -> &'static str {
+    if v.is_some_and(|v| v.nachweis.laut_app()) {
+        " · laut Banking-App"
+    } else {
+        ""
+    }
+}
+
+/// Der Satz zur Rangfolge der Nachweise – steht im Rechenweg, sobald ein Abgleich mit der
+/// Banking-App beteiligt ist.
+const RANGFOLGE: &str = "Rangfolge: Kontoauszug vor Banking-App. Ein Abgleich belegt den Stand, bis ein Kontoauszug für diese Tage da ist; widerspricht der Kontoauszug, gilt er.";
+
 fn vergleich_zusatz(v: &Vergleich, stichtag: Tag) -> String {
-    if v.nachweis.gezaehlt() {
+    if v.nachweis.laut_app() {
+        if v.nachweis.bis == stichtag {
+            super::QUELLE_BANKING_APP.into()
+        } else {
+            format!(
+                "{} am {}",
+                super::QUELLE_BANKING_APP,
+                datum::anzeigen_kurz(v.nachweis.bis)
+            )
+        }
+    } else if v.nachweis.gezaehlt() {
         if v.nachweis.bis == stichtag {
             "gezählt".into()
         } else {
@@ -244,7 +270,13 @@ fn vergleich_zusatz(v: &Vergleich, stichtag: Tag) -> String {
 }
 
 fn nachweis_name(v: &Vergleich) -> String {
-    if v.nachweis.gezaehlt() {
+    if v.nachweis.laut_app() {
+        format!(
+            "Stand {} am {}",
+            super::QUELLE_BANKING_APP,
+            datum::anzeigen(v.nachweis.bis)
+        )
+    } else if v.nachweis.gezaehlt() {
         format!("Gezählt am {}", datum::anzeigen(v.nachweis.bis))
     } else {
         format!("Kontoauszug bis {}", datum::anzeigen(v.nachweis.bis))
@@ -277,7 +309,9 @@ fn zeile_bauen(
     let massgeblich = z.massgeblich();
     let nachweis = massgeblich.map(|v| NachweisAnzeige {
         betrag: betrag(v.nachweis.endsaldo, w),
-        zusatz: if z.im_monat.is_empty() {
+        zusatz: if v.nachweis.laut_app() {
+            vergleich_zusatz(v, z.stichtag)
+        } else if z.im_monat.is_empty() {
             format!("Auszug bis {}", datum::anzeigen_kurz(v.nachweis.bis))
         } else {
             vergleich_zusatz(v, z.stichtag)
@@ -293,6 +327,12 @@ fn zeile_bauen(
             w,
         ));
     }
+    let rangfolge = z
+        .im_monat
+        .iter()
+        .chain(z.danach.iter())
+        .any(|v| v.nachweis.laut_app())
+        .then(|| RANGFOLGE.to_string());
     let differenz = z.abweichung.as_ref().map(|v| {
         kennzahl(
             stand::schluessel_differenz(id, z.monat),
@@ -332,6 +372,13 @@ fn zeile_bauen(
         Status::Stimmt => {
             let mut satz = format!("Anfang + Eingänge − Ausgänge = Ende {ende_kurz}, belegt");
             match (z.im_monat.last(), &z.danach) {
+                (Some(v), _) if v.nachweis.bis == z.monat.letzter() && v.nachweis.laut_app() => {
+                    satz.push_str(&format!(
+                        " {}: Der Abgleich vom {} stimmt.",
+                        super::QUELLE_BANKING_APP,
+                        datum::anzeigen(v.nachweis.bis)
+                    ));
+                }
                 (Some(v), _) if v.nachweis.bis == z.monat.letzter() => {
                     satz.push_str(&format!(
                         " durch {}.",
@@ -346,7 +393,19 @@ fn zeile_bauen(
                 (None, Some(d)) => satz.push_str(&format!(" durch den {}.", nachweis_name(d))),
                 _ => satz.push('.'),
             }
-            ("stimmt", "stimmt".to_string(), "gut", satz)
+            // Wer das Monatsende belegt: der Nachweis am Monatsletzten, sonst der nächste danach.
+            let belegt = z
+                .im_monat
+                .last()
+                .filter(|v| v.nachweis.bis == z.monat.letzter())
+                .or(z.danach.as_ref());
+            let marke = app_marke(belegt);
+            if !marke.is_empty() {
+                satz.push_str(
+                    " Ein Abgleich ist schwächer als ein Kontoauszug – kommt einer, gilt er.",
+                );
+            }
+            ("stimmt", format!("stimmt{marke}"), "gut", satz)
         }
         Status::KeinNachweis => (
             "kein_nachweis",
@@ -367,7 +426,11 @@ fn zeile_bauen(
                 match z.im_monat.last() {
                     Some(v) => (
                         "offen",
-                        format!("stimmt bis {}", datum::anzeigen_kurz(v.nachweis.bis)),
+                        format!(
+                            "stimmt bis {}{}",
+                            datum::anzeigen_kurz(v.nachweis.bis),
+                            app_marke(Some(v))
+                        ),
                         "neutral",
                         format!(
                             "Der Monat läuft noch. {} stimmt mit dem Programm überein.",
@@ -436,8 +499,14 @@ fn zeile_bauen(
             ton = "neutral";
             erklaerung = "Beim Abschluss gab es für dieses Konto keinen Nachweis; das wurde ausdrücklich bestätigt.".into();
         } else {
+            // Die Kennzeichnung „laut Banking-App“ bleibt auch nach dem Abschluss stehen.
+            let marke = if z.status == Status::Stimmt && status_text.ends_with("laut Banking-App") {
+                " · laut Banking-App"
+            } else {
+                ""
+            };
             status = "stimmt";
-            status_text = "stimmt".into();
+            status_text = format!("stimmt{marke}");
             ton = "gut";
         }
     }
@@ -464,6 +533,7 @@ fn zeile_bauen(
         erklaerung,
         rechenweg,
         vergleich,
+        rangfolge,
         differenz,
         zaehlen,
         unbegruendet,
@@ -492,7 +562,13 @@ fn differenz_karte(z: &KontoMonat) -> Option<DifferenzKarte> {
     } else {
         "mehr"
     };
-    let titel = if v.nachweis.gezaehlt() {
+    let titel = if v.nachweis.laut_app() {
+        format!(
+            "{}: Banking-App zeigt {} {wie} als die Buchungen",
+            z.konto.name,
+            betrag(v.differenz.betrag(), w).text
+        )
+    } else if v.nachweis.gezaehlt() {
         format!(
             "{}: gezählt {} {wie} als gebucht",
             z.konto.name,
