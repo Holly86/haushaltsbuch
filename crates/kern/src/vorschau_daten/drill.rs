@@ -74,8 +74,9 @@ impl Sammlung<'_> {
         if e.ebene == "buchungen" || tiefe == 0 {
             return Ok(());
         }
-        // „Buchungen zeigen“ auf diesem Knoten.
-        if !a.pfad.is_empty() {
+        // „Buchungen zeigen“ auf diesem Knoten (ganz oben nur für einen Abschnitt – ein Monat
+        // lässt sich so ansehen; das ganze Jahr wäre eine sehr lange Liste).
+        if !a.pfad.is_empty() || !a.von.is_empty() {
             let mut liste = a.clone();
             liste.pfad.push(GLIED_BUCHUNGEN.into());
             self.rein(&liste)?;

@@ -711,6 +711,8 @@ export interface BudgetVorschau {
   /** Kennzahl-Namen wie im Monatsblatt; mit „|vorschau=…“, solange die Vorschau abweicht. */
   betrag_schluessel: string;
   verbraucht_schluessel: string;
+  /** Der Betrag, wie ihn die Spalte „Plan“ des Monatsblatts schreibt. */
+  betrag_im_blatt: import('../vertrag').BetragAnzeige;
   unveraendert: boolean;
   /** Einstellbereich in Cent – der Regler ist ein gewöhnliches Schiebefeld. */
   regler: { min: number; max: number; schritt: number; wert: number; min_text: string; max_text: string };

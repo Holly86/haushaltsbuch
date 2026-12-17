@@ -421,7 +421,7 @@ pub fn erklaeren(h: &Haushalt, heute: Tag, anfrage: &DrillAnfrage) -> Ergebnis<E
                 antwort
                     .hinweis
                     .split_once(" · ")
-                    .map(|(_, rest)| format!(" · {rest}"))
+                    .map(|(_, rest)| format!(" · {}", rest.replace("Kosten keine", "ohne Kosten")))
                     .unwrap_or_default()
             ),
             grund: None,

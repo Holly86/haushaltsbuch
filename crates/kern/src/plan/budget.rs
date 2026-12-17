@@ -121,6 +121,8 @@ pub struct BudgetVorschau {
     /// „|vorschau=<Cent>“: Dieselbe Seite zeigt dann zwei verschiedene Zahlen, also zwei Namen.
     pub betrag_schluessel: String,
     pub verbraucht_schluessel: String,
+    /// Der Betrag, wie ihn die Spalte „Plan“ des Monatsblatts schreibt (mit Cent).
+    pub betrag_im_blatt: BetragAnzeige,
     /// Die Vorschau entspricht dem Gespeicherten – es gibt nichts zu übernehmen.
     pub unveraendert: bool,
     pub regler: Regler,
@@ -494,6 +496,7 @@ pub fn vorschau(
             negativ: false,
         },
         betrag_schluessel: format!("{grund}:plan{zusatz}"),
+        betrag_im_blatt: betrag.into(),
         verbraucht_schluessel: format!("{grund}:ist"),
         unveraendert,
         balken: Balken::neu(betrag, ist, hoch, Some(regler.max)),
