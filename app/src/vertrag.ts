@@ -237,6 +237,8 @@ import type { UpdateBefehle } from './vertrag/update';
 import type { JahresabschlussBefehle } from './vertrag/jahresabschluss';
 // Schritt 8 · A
 import type { AssistentBefehle } from './vertrag/assistent';
+// Schritt 10 · B2b
+import type { BefehlsleisteBefehle } from './vertrag/befehlsleiste';
 // Schritt 10 · V
 import type { VergleichBefehle } from './vertrag/vergleich';
 import type { KalenderBefehle } from './vertrag/kalender';
@@ -279,6 +281,7 @@ export interface Befehle
     UpdateBefehle,
     JahresabschlussBefehle,
     AssistentBefehle,
+    BefehlsleisteBefehle,
     VergleichBefehle,
     KalenderBefehle,
     HandyBonsBefehle,

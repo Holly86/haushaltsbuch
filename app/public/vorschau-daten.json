@@ -503,6 +503,7 @@
               "zusatz": ""
             },
             "name": "Gemeinschaftskonto",
+            "rangfolge": null,
             "rechenweg": [
               {
                 "betrag": {
@@ -666,6 +667,7 @@
               "zusatz": ""
             },
             "name": "Girokonto Tom",
+            "rangfolge": null,
             "rechenweg": [
               {
                 "betrag": {
@@ -829,6 +831,7 @@
               "zusatz": ""
             },
             "name": "Girokonto Lena",
+            "rangfolge": "Rangfolge: Kontoauszug vor Banking-App. Ein Abgleich belegt den Stand, bis ein Kontoauszug für diese Tage da ist; widerspricht der Kontoauszug, gilt er.",
             "rechenweg": [
               {
                 "betrag": {
@@ -866,6 +869,22 @@
                   "negativ": false,
                   "text": "1.171,10 €"
                 },
+                "text": "Stand laut Banking-App am 20.10.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 117110,
+                  "negativ": false,
+                  "text": "1.171,10 €"
+                },
+                "text": "Programm am 20.10.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 117110,
+                  "negativ": false,
+                  "text": "1.171,10 €"
+                },
                 "text": "Kontoauszug bis 31.10.2026"
               },
               {
@@ -875,6 +894,22 @@
                   "text": "1.171,10 €"
                 },
                 "text": "Programm am 31.10.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 109655,
+                  "negativ": false,
+                  "text": "1.096,55 €"
+                },
+                "text": "Stand laut Banking-App am 28.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 110855,
+                  "negativ": false,
+                  "text": "1.108,55 €"
+                },
+                "text": "Programm am 28.11.2026"
               }
             ],
             "waehrung": "EUR",
@@ -976,6 +1011,7 @@
               "zusatz": ""
             },
             "name": "Tagesgeld",
+            "rangfolge": null,
             "rechenweg": [
               {
                 "betrag": {
@@ -1139,6 +1175,7 @@
               "zusatz": "am 20.10."
             },
             "name": "Kreditkarte",
+            "rangfolge": null,
             "rechenweg": [
               {
                 "betrag": {
@@ -1302,6 +1339,7 @@
               "zusatz": "gezählt"
             },
             "name": "Bargeld",
+            "rangfolge": null,
             "rechenweg": [
               {
                 "betrag": {
@@ -1374,7 +1412,7 @@
       "2026-11": {
         "abgeschlossen": false,
         "abschliessen": {
-          "frage_text": "Danach gehen Buchungen bis 30.11.2026 nur noch als Nachtrag mit Begründung. Ohne Nachweis: Gemeinschaftskonto, Girokonto Tom, Girokonto Lena, Tagesgeld, Kreditkarte. Diese Konten werden als „ohne Nachweis“ abgeschlossen. Noch offen, aber kein Hindernis: 2 Zuordnungen, 5 Belege.",
+          "frage_text": "Danach gehen Buchungen bis 30.11.2026 nur noch als Nachtrag mit Begründung. Ohne Nachweis: Gemeinschaftskonto, Girokonto Tom, Tagesgeld, Kreditkarte. Diese Konten werden als „ohne Nachweis“ abgeschlossen. Noch offen, aber kein Hindernis: 2 Zuordnungen, 5 Belege.",
           "frage_titel": "November 2026 abschließen?",
           "grund": "November 2026 läuft noch bis 30.11.2026. Abschließen geht ab 01.12.2026.",
           "moeglich": false,
@@ -1384,6 +1422,18 @@
         "aelter_offen": null,
         "anfang_titel": "Anfang 31.10.",
         "differenzen": [
+          {
+            "frage": "Kontrollbuchung über −12,00 € auf Girokonto Lena am 28.11.2026 anlegen? Text „Kontrollbuchung Monatsabschluss“, Kategorie Sonstiges. Danach stimmt der Stand mit dem Nachweis überein.",
+            "konto_id": 3,
+            "sprung": {
+              "id": null,
+              "reiter": "buchungen",
+              "seite": "geld",
+              "text": "Buchungen ansehen"
+            },
+            "text": "Stand laut Banking-App am 28.11.2026: 1.096,55 €, im Programm 1.108,55 €. Fehlt eine Buchung, bitte über „+ Neu“ erfassen. Sonst legt das Programm eine Kontrollbuchung über −12,00 € an – nur nach Rückfrage.",
+            "titel": "Girokonto Lena: Banking-App zeigt 12,00 € weniger als die Buchungen"
+          },
           {
             "frage": "Kontrollbuchung über −2,50 € auf Bargeld am 30.11.2026 anlegen? Text „Kontrollbuchung Monatsabschluss“, Kategorie Sonstiges. Danach stimmt der Stand mit dem Nachweis überein.",
             "konto_id": 6,
@@ -1452,7 +1502,7 @@
                   "seite": "geld",
                   "text": "Konto ansehen"
                 },
-                "text": "Girokonto Lena · 01.11.–30.11.",
+                "text": "Girokonto Lena · 29.11.–30.11.",
                 "umsatz_id": null,
                 "zusatz": "noch ohne Kontoauszug"
               },
@@ -1958,16 +2008,16 @@
         "nachtraege": [],
         "nachtrag_datum": "30.11.2026",
         "nachtrag_konten": [],
-        "noch_offen": "Noch offen: 1 Differenz, 1 Auszug, 2 Zuordnungen, 5 Belege",
+        "noch_offen": "Noch offen: 2 Differenzen, 2 Zuordnungen, 5 Belege",
         "schritte": [
           {
             "erledigt": false,
-            "text": "5 von 6 Konten belegt · fehlt: Girokonto Lena · Monat läuft bis 30.11.",
+            "text": "6 von 6 Konten belegt · Monat läuft bis 30.11.",
             "titel": "Auszüge vollständig"
           },
           {
             "erledigt": false,
-            "text": "4 von 5 stimmen · Bargeld −2,50 €",
+            "text": "4 von 6 stimmen · Girokonto Lena −12,00 €, Bargeld −2,50 €",
             "titel": "Saldenprobe"
           },
           {
@@ -2085,6 +2135,7 @@
               "zusatz": "am 27.11."
             },
             "name": "Gemeinschaftskonto",
+            "rangfolge": null,
             "rechenweg": [
               {
                 "betrag": {
@@ -2232,6 +2283,7 @@
               "zusatz": "am 27.11."
             },
             "name": "Girokonto Tom",
+            "rangfolge": null,
             "rechenweg": [
               {
                 "betrag": {
@@ -2321,7 +2373,33 @@
               "schluessel": "abschluss.ausgaenge:3:2026-11",
               "titel": "Ausgänge"
             },
-            "differenz": null,
+            "differenz": {
+              "betrag": {
+                "cent": -1200,
+                "negativ": true,
+                "text": "−12,00 €"
+              },
+              "rechenweg": [
+                {
+                  "betrag": {
+                    "cent": 109655,
+                    "negativ": false,
+                    "text": "1.096,55 €"
+                  },
+                  "text": "Stand laut Banking-App am 28.11.2026"
+                },
+                {
+                  "betrag": {
+                    "cent": 110855,
+                    "negativ": false,
+                    "text": "1.108,55 €"
+                  },
+                  "text": "Programm am 28.11.2026"
+                }
+              ],
+              "schluessel": "abschluss.differenz:3:2026-11",
+              "titel": "Differenz"
+            },
             "eingaenge": {
               "betrag": {
                 "cent": 213000,
@@ -2368,10 +2446,19 @@
               "titel": "Stand am 30.11.2026",
               "untertitel": "1 Umsatz nur vorgemerkt"
             },
-            "erklaerung": "Der Monat läuft noch; ein Nachweis für diesen Monat fehlt bisher.",
+            "erklaerung": "Stand laut Banking-App am 28.11.2026 sagt 1.096,55 €, das Programm rechnet am selben Tag 1.108,55 €. Es fehlt eine Buchung über −12,00 € – oder eine Kontrollbuchung gleicht es aus.",
             "konto_id": 3,
-            "nachweis": null,
+            "nachweis": {
+              "betrag": {
+                "cent": 109655,
+                "negativ": false,
+                "text": "1.096,55 €"
+              },
+              "schluessel": "nachweis:3:2026-11-28",
+              "zusatz": "laut Banking-App am 28.11."
+            },
             "name": "Girokonto Lena",
+            "rangfolge": "Rangfolge: Kontoauszug vor Banking-App. Ein Abgleich belegt den Stand, bis ein Kontoauszug für diese Tage da ist; widerspricht der Kontoauszug, gilt er.",
             "rechenweg": [
               {
                 "betrag": {
@@ -2398,11 +2485,28 @@
                 "text": "Ausgänge 01.11.–30.11."
               }
             ],
-            "status": "offen",
-            "status_text": "noch kein Nachweis",
-            "ton": "neutral",
+            "status": "differenz",
+            "status_text": "Differenz −12,00 €",
+            "ton": "differenz",
             "unbegruendet": null,
-            "vergleich": [],
+            "vergleich": [
+              {
+                "betrag": {
+                  "cent": 109655,
+                  "negativ": false,
+                  "text": "1.096,55 €"
+                },
+                "text": "Stand laut Banking-App am 28.11.2026"
+              },
+              {
+                "betrag": {
+                  "cent": 110855,
+                  "negativ": false,
+                  "text": "1.108,55 €"
+                },
+                "text": "Programm am 28.11.2026"
+              }
+            ],
             "waehrung": "EUR",
             "zaehlen": null
           },
@@ -2502,6 +2606,7 @@
               "zusatz": "am 27.11."
             },
             "name": "Tagesgeld",
+            "rangfolge": null,
             "rechenweg": [
               {
                 "betrag": {
@@ -2649,6 +2754,7 @@
               "zusatz": "am 20.11."
             },
             "name": "Kreditkarte",
+            "rangfolge": null,
             "rechenweg": [
               {
                 "betrag": {
@@ -2822,6 +2928,7 @@
               "zusatz": "gezählt"
             },
             "name": "Bargeld",
+            "rangfolge": null,
             "rechenweg": [
               {
                 "betrag": {
@@ -160350,6 +160457,3831 @@
       }
     ]
   },
+  "befehlsleiste": {
+    "ausgefuehrt": {
+      "erklaerungen|modus=nie": {
+        "lauf_id": 1,
+        "sprung": null,
+        "text": "Erklärungen und Hinweise: nie."
+      },
+      "regel_anlegen|gegenpartei=Wochenmarkt|kategorie=lebensmittel": {
+        "lauf_id": 1,
+        "sprung": {
+          "id": null,
+          "reiter": "kategorien-und-regeln",
+          "seite": "einstellungen",
+          "text": "Regeln ansehen →"
+        },
+        "text": "Regel „Wochenmarkt“ → Lebensmittel angelegt; 5 Buchungen zugeordnet."
+      },
+      "stand_abgleichen|konto=4|stand=4.500,00": {
+        "lauf_id": 1,
+        "sprung": {
+          "id": 4,
+          "reiter": "konten",
+          "seite": "geld",
+          "text": "Konto ansehen →"
+        },
+        "text": "Der Stand von „Tagesgeld“ passt: 4.500,00 € am 30.11.2026. Belegt bis 30.11.2026 laut Banking-App."
+      },
+      "umbuchung_vormerken|betrag=200,00|nach=4|tag=15.12.2026|von=2": {
+        "lauf_id": 1,
+        "sprung": {
+          "id": null,
+          "reiter": "monatsblatt",
+          "seite": "plan",
+          "text": "Im Monatsblatt ansehen →"
+        },
+        "text": "Umbuchung über 200,00 € von Girokonto Tom nach Tagesgeld für den 15.12.2026 vorgemerkt – überwiesen wird nichts."
+      }
+    },
+    "beispiele_ki": [
+      "Das Tagesgeld steht laut App bei 4.500 €",
+      "Wochenmarkt immer als Lebensmittel buchen",
+      "Merk vor: am 15.12.2026 200 € vom Girokonto Tom aufs Tagesgeld",
+      "Zeig keine Hinweise mehr",
+      "Tagesgeld abgleichen, es sind etwa 4.400 €",
+      "Lenas Girokonto steht bei 1.000 €",
+      "Setz das Budget für Lebensmittel auf 500 €",
+      "Wie haben sich die Lebensmittel dieses Jahr entwickelt"
+    ],
+    "ki": {
+      "das tagesgeld steht laut app bei 4.500 €": {
+        "quelle": "ki",
+        "schritte": [
+          {
+            "text": "Eingabe gelesen"
+          },
+          {
+            "text": "Die KI hat geantwortet"
+          },
+          {
+            "text": "Befehl gewählt: Stand von Tagesgeld abgleichen: 4.500,00 €"
+          },
+          {
+            "text": "Angaben geprüft"
+          },
+          {
+            "text": "Vorschau gerechnet – noch nichts geändert"
+          }
+        ],
+        "vorschau": {
+          "achtung": null,
+          "befehl": "stand_abgleichen",
+          "parameter": {
+            "konto": "4",
+            "stand": "4.500,00"
+          },
+          "sprung": {
+            "id": 4,
+            "reiter": "konten",
+            "seite": "geld",
+            "text": "Konto ansehen →"
+          },
+          "titel": "Stand von Tagesgeld abgleichen: 4.500,00 €",
+          "uebernehmbar": true,
+          "wirkung": [
+            "Der Stand von „Tagesgeld“ passt: 4.500,00 € am 30.11.2026. Belegt bis 30.11.2026 laut Banking-App.",
+            "Der Abgleich zählt als Nachweis „laut Banking-App“ – schwächer als ein Kontoauszug."
+          ],
+          "zeilen": [
+            {
+              "alt": "gerechnet 4.500,00 €",
+              "neu": "laut Banking-App 4.500,00 €",
+              "titel": "Tagesgeld am 30.11.2026"
+            }
+          ]
+        },
+        "vorschlag": {
+          "aktion": null,
+          "befehl": "stand_abgleichen",
+          "fehlt": [],
+          "parameter": {
+            "konto": "4",
+            "stand": "4.500,00"
+          },
+          "quelle": "ki",
+          "titel": "Stand von Tagesgeld abgleichen: 4.500,00 €",
+          "unter": "ändert Daten – erst Vorschau, dann „Übernehmen“",
+          "verworfen": [],
+          "ziel": "aendern"
+        }
+      },
+      "lenas girokonto steht bei 1.000 €": {
+        "quelle": "ki",
+        "schritte": [
+          {
+            "text": "Eingabe gelesen"
+          },
+          {
+            "text": "Die KI hat geantwortet"
+          },
+          {
+            "text": "Befehl gewählt: Stand von Girokonto Lena abgleichen: 1.000,00 €"
+          },
+          {
+            "text": "Angaben geprüft"
+          },
+          {
+            "text": "Vorschau gerechnet – noch nichts geändert"
+          }
+        ],
+        "vorschau": {
+          "achtung": "Gerechnet 1.046,15 €, laut Banking-App 1.000,00 € – es fehlen Umsätze für zusammen −46,15 € oder ein Umsatz ist doppelt. Das entscheiden Sie im Konto („Stand abgleichen“): dort stehen die Hilfen zur Abweichung.",
+          "befehl": "stand_abgleichen",
+          "parameter": {
+            "konto": "3",
+            "stand": "1.000,00"
+          },
+          "sprung": {
+            "id": 3,
+            "reiter": "konten",
+            "seite": "geld",
+            "text": "Im Konto entscheiden →"
+          },
+          "titel": "Stand von Girokonto Lena abgleichen: 1.000,00 €",
+          "uebernehmbar": false,
+          "wirkung": [],
+          "zeilen": [
+            {
+              "alt": "gerechnet 1.046,15 €",
+              "neu": "laut Banking-App 1.000,00 €",
+              "titel": "Girokonto Lena am 30.11.2026"
+            }
+          ]
+        },
+        "vorschlag": {
+          "aktion": null,
+          "befehl": "stand_abgleichen",
+          "fehlt": [],
+          "parameter": {
+            "konto": "3",
+            "stand": "1.000,00"
+          },
+          "quelle": "ki",
+          "titel": "Stand von Girokonto Lena abgleichen: 1.000,00 €",
+          "unter": "ändert Daten – erst Vorschau, dann „Übernehmen“",
+          "verworfen": [],
+          "ziel": "aendern"
+        }
+      },
+      "merk vor: am 15.12.2026 200 € vom girokonto tom aufs tagesgeld": {
+        "quelle": "ki",
+        "schritte": [
+          {
+            "text": "Eingabe gelesen"
+          },
+          {
+            "text": "Die KI hat geantwortet"
+          },
+          {
+            "text": "Befehl gewählt: Umbuchung vormerken: 200,00 € von Girokonto Tom nach Tagesgeld am 15.12.2026"
+          },
+          {
+            "text": "Angaben geprüft"
+          },
+          {
+            "text": "Vorschau gerechnet – noch nichts geändert"
+          }
+        ],
+        "vorschau": {
+          "achtung": null,
+          "befehl": "umbuchung_vormerken",
+          "parameter": {
+            "betrag": "200,00",
+            "nach": "4",
+            "tag": "15.12.2026",
+            "von": "2"
+          },
+          "sprung": null,
+          "titel": "Umbuchung vormerken: 200,00 € von Girokonto Tom nach Tagesgeld am 15.12.2026",
+          "uebernehmbar": true,
+          "wirkung": [
+            "Die Umbuchung steht dann im Monatsblatt und in der Vorschau der Kontostände.",
+            "Das Programm überweist nichts – das Geld bewegen Sie selbst bei Ihrer Bank."
+          ],
+          "zeilen": [
+            {
+              "alt": null,
+              "neu": "200,00 € · Girokonto Tom → Tagesgeld · 15.12.2026",
+              "titel": "Neuer Planposten (einmalig)"
+            }
+          ]
+        },
+        "vorschlag": {
+          "aktion": null,
+          "befehl": "umbuchung_vormerken",
+          "fehlt": [],
+          "parameter": {
+            "betrag": "200,00",
+            "nach": "4",
+            "tag": "15.12.2026",
+            "von": "2"
+          },
+          "quelle": "ki",
+          "titel": "Umbuchung vormerken: 200,00 € von Girokonto Tom nach Tagesgeld am 15.12.2026",
+          "unter": "ändert Daten – erst Vorschau, dann „Übernehmen“",
+          "verworfen": [],
+          "ziel": "aendern"
+        }
+      },
+      "setz das budget für lebensmittel auf 500 €": {
+        "quelle": "ki",
+        "schritte": [
+          {
+            "text": "Eingabe gelesen"
+          },
+          {
+            "text": "Die KI hat geantwortet"
+          },
+          {
+            "text": "Befehl gewählt: Budget Lebensmittel auf 500,00 € setzen"
+          },
+          {
+            "text": "Angaben geprüft"
+          },
+          {
+            "text": "Vorschau gerechnet – noch nichts geändert"
+          }
+        ],
+        "vorschau": {
+          "achtung": "Noch nicht verfügbar: Das Budget lässt sich bisher im Monatsblatt ändern (Plan › Monatsblatt, Betrag anklicken).",
+          "befehl": "budget_setzen",
+          "parameter": {
+            "bereich": "lebensmittel",
+            "betrag": "500,00"
+          },
+          "sprung": {
+            "id": null,
+            "reiter": "monatsblatt",
+            "seite": "plan",
+            "text": "Zum Monatsblatt →"
+          },
+          "titel": "Budget Lebensmittel auf 500,00 € setzen",
+          "uebernehmbar": false,
+          "wirkung": [],
+          "zeilen": [
+            {
+              "alt": null,
+              "neu": "500 € im Monat",
+              "titel": "Budget Lebensmittel"
+            }
+          ]
+        },
+        "vorschlag": {
+          "aktion": null,
+          "befehl": "budget_setzen",
+          "fehlt": [],
+          "parameter": {
+            "bereich": "lebensmittel",
+            "betrag": "500,00"
+          },
+          "quelle": "ki",
+          "titel": "Budget Lebensmittel auf 500,00 € setzen",
+          "unter": "ändert Daten – erst Vorschau, dann „Übernehmen“",
+          "verworfen": [],
+          "ziel": "aendern"
+        }
+      },
+      "tagesgeld abgleichen, es sind etwa 4.400 €": {
+        "quelle": "ki",
+        "schritte": [
+          {
+            "text": "Eingabe gelesen"
+          },
+          {
+            "text": "Die KI hat geantwortet"
+          },
+          {
+            "text": "Befehl gewählt: Stand von Tagesgeld abgleichen"
+          },
+          {
+            "text": "Angaben geprüft – 1 verworfen"
+          },
+          {
+            "text": "Es fehlt noch: Stand laut Banking-App"
+          }
+        ],
+        "vorschau": null,
+        "vorschlag": {
+          "aktion": null,
+          "befehl": "stand_abgleichen",
+          "fehlt": [
+            "stand"
+          ],
+          "parameter": {
+            "konto": "4"
+          },
+          "quelle": "ki",
+          "titel": "Stand von Tagesgeld abgleichen",
+          "unter": "Es fehlt noch: Stand laut Banking-App",
+          "verworfen": [
+            "Stand laut Banking-App: „4.500,00“ steht nicht in Ihrer Eingabe – Beträge nennt nur der Mensch."
+          ],
+          "ziel": "aendern"
+        }
+      },
+      "wie haben sich die lebensmittel dieses jahr entwickelt": {
+        "quelle": "ki",
+        "schritte": [
+          {
+            "text": "Eingabe gelesen"
+          },
+          {
+            "text": "Die KI hat geantwortet"
+          },
+          {
+            "text": "Befehl gewählt: Auswertung: Lebensmittel · dieses Jahr je Monat"
+          },
+          {
+            "text": "Angaben geprüft"
+          }
+        ],
+        "vorschau": null,
+        "vorschlag": {
+          "aktion": {
+            "abfrage": {
+              "gruppe": "monat",
+              "kategorien": [
+                "lebensmittel"
+              ],
+              "kennzahl": "ausgaben",
+              "zeitraum": "dieses_jahr"
+            },
+            "art": "auswertung"
+          },
+          "befehl": "auswertung",
+          "fehlt": [],
+          "parameter": {
+            "bereich": "lebensmittel",
+            "zeitraum": "dieses_jahr"
+          },
+          "quelle": "ki",
+          "titel": "Auswertung: Lebensmittel · dieses Jahr je Monat",
+          "unter": "zeigt eine Auswertung",
+          "verworfen": [],
+          "ziel": "auswertung"
+        }
+      },
+      "wochenmarkt immer als lebensmittel buchen": {
+        "quelle": "ki",
+        "schritte": [
+          {
+            "text": "Eingabe gelesen"
+          },
+          {
+            "text": "Die KI hat geantwortet"
+          },
+          {
+            "text": "Befehl gewählt: Regel anlegen für Wochenmarkt → Lebensmittel"
+          },
+          {
+            "text": "Angaben geprüft"
+          },
+          {
+            "text": "Vorschau gerechnet – noch nichts geändert"
+          }
+        ],
+        "vorschau": {
+          "achtung": null,
+          "befehl": "regel_anlegen",
+          "parameter": {
+            "gegenpartei": "Wochenmarkt",
+            "kategorie": "lebensmittel"
+          },
+          "sprung": null,
+          "titel": "Regel anlegen für Wochenmarkt → Lebensmittel",
+          "uebernehmbar": true,
+          "wirkung": [
+            "5 Buchungen bekommen jetzt die Kategorie Lebensmittel.",
+            "Von Hand zugeordnete Buchungen bleiben, wie sie sind."
+          ],
+          "zeilen": [
+            {
+              "alt": null,
+              "neu": "Lebensmittel",
+              "titel": "Regel: Gegenpartei „Wochenmarkt“"
+            }
+          ]
+        },
+        "vorschlag": {
+          "aktion": null,
+          "befehl": "regel_anlegen",
+          "fehlt": [],
+          "parameter": {
+            "gegenpartei": "Wochenmarkt",
+            "kategorie": "lebensmittel"
+          },
+          "quelle": "ki",
+          "titel": "Regel anlegen für Wochenmarkt → Lebensmittel",
+          "unter": "ändert Daten – erst Vorschau, dann „Übernehmen“",
+          "verworfen": [],
+          "ziel": "aendern"
+        }
+      },
+      "zeig keine hinweise mehr": {
+        "quelle": "ki",
+        "schritte": [
+          {
+            "text": "Eingabe gelesen"
+          },
+          {
+            "text": "Die KI hat geantwortet"
+          },
+          {
+            "text": "Befehl gewählt: Erklärungen: nie"
+          },
+          {
+            "text": "Angaben geprüft"
+          },
+          {
+            "text": "Vorschau gerechnet – noch nichts geändert"
+          }
+        ],
+        "vorschau": {
+          "achtung": null,
+          "befehl": "erklaerungen",
+          "parameter": {
+            "modus": "nie"
+          },
+          "sprung": null,
+          "titel": "Erklärungen: nie",
+          "uebernehmbar": true,
+          "wirkung": [
+            "Die einzeiligen Hinweise auf den Seiten erscheinen nicht mehr.",
+            "Warnungen („Achtung“, „vorläufig“) und Erklärungen hinter „?“ bleiben immer."
+          ],
+          "zeilen": [
+            {
+              "alt": "nur neue",
+              "neu": "nie",
+              "titel": "Erklärungen und Hinweise zeigen"
+            }
+          ]
+        },
+        "vorschlag": {
+          "aktion": null,
+          "befehl": "erklaerungen",
+          "fehlt": [],
+          "parameter": {
+            "modus": "nie"
+          },
+          "quelle": "ki",
+          "titel": "Erklärungen: nie",
+          "unter": "ändert Daten – erst Vorschau, dann „Übernehmen“",
+          "verworfen": [],
+          "ziel": "aendern"
+        }
+      }
+    },
+    "liste": {
+      "befehle": [
+        {
+          "beispiel": "Gehe zu Monatsabschluss",
+          "beschreibung": "Eine Seite des Programms öffnen.",
+          "kennung": "gehe_zu",
+          "name": "Gehe zu <Seite>",
+          "parameter": [
+            {
+              "auswahl": [
+                {
+                  "text": "Start",
+                  "wert": "start"
+                },
+                {
+                  "text": "Eingang",
+                  "wert": "eingang"
+                },
+                {
+                  "text": "Auswertungen",
+                  "wert": "auswertungen"
+                },
+                {
+                  "text": "Geld › Konten",
+                  "wert": "geld/konten"
+                },
+                {
+                  "text": "Geld › Buchungen",
+                  "wert": "geld/buchungen"
+                },
+                {
+                  "text": "Geld › Vorschau",
+                  "wert": "geld/vorschau"
+                },
+                {
+                  "text": "Geld › Monatsabschluss",
+                  "wert": "geld/monatsabschluss"
+                },
+                {
+                  "text": "Plan › Monatsblatt",
+                  "wert": "plan/monatsblatt"
+                },
+                {
+                  "text": "Plan › Rücklagen",
+                  "wert": "plan/rücklagen"
+                },
+                {
+                  "text": "Plan › Was wäre wenn",
+                  "wert": "plan/was-wäre-wenn"
+                },
+                {
+                  "text": "Plan › Ziele",
+                  "wert": "plan/ziele"
+                },
+                {
+                  "text": "Verträge › Alle Verträge",
+                  "wert": "vertraege/verträge"
+                },
+                {
+                  "text": "Verträge › Vergleichen",
+                  "wert": "vertraege/vergleichen"
+                },
+                {
+                  "text": "Verträge › Maßnahmen",
+                  "wert": "vertraege/maßnahmen"
+                },
+                {
+                  "text": "Verträge › Wächter",
+                  "wert": "vertraege/wächter"
+                },
+                {
+                  "text": "Verträge › Erstattungen",
+                  "wert": "vertraege/erstattungen"
+                },
+                {
+                  "text": "Besitz › Gegenstände",
+                  "wert": "besitz/gegenstände"
+                },
+                {
+                  "text": "Besitz › Belege",
+                  "wert": "besitz/belege"
+                },
+                {
+                  "text": "Besitz › Energie",
+                  "wert": "besitz/energie"
+                },
+                {
+                  "text": "Besitz › Nebenkosten",
+                  "wert": "besitz/nebenkosten"
+                },
+                {
+                  "text": "Steuern › Steuermappe",
+                  "wert": "steuern/steuermappe"
+                },
+                {
+                  "text": "Steuern › Betriebe",
+                  "wert": "steuern/betriebe"
+                },
+                {
+                  "text": "Steuern › Übergabe an WISO",
+                  "wert": "steuern/übergabe-an-wiso"
+                },
+                {
+                  "text": "Steuern › Jahresabschluss",
+                  "wert": "steuern/jahresabschluss"
+                },
+                {
+                  "text": "System › KI und Automatik",
+                  "wert": "ki/automatik-und-datenschutz"
+                },
+                {
+                  "text": "System › Anbindungen",
+                  "wert": "ki/anbindungen"
+                },
+                {
+                  "text": "System › Haushalt",
+                  "wert": "einstellungen/haushalt"
+                },
+                {
+                  "text": "System › Konten und Banken",
+                  "wert": "einstellungen/konten-und-banken"
+                },
+                {
+                  "text": "System › Kategorien und Regeln",
+                  "wert": "einstellungen/kategorien-und-regeln"
+                },
+                {
+                  "text": "System › Berechnung",
+                  "wert": "einstellungen/berechnung"
+                },
+                {
+                  "text": "System › Daten und Sicherung",
+                  "wert": "einstellungen/daten-und-sicherung"
+                },
+                {
+                  "text": "Hilfe",
+                  "wert": "hilfe"
+                }
+              ],
+              "name": "seite",
+              "pflicht": true,
+              "titel": "Seite",
+              "typ": "seite"
+            }
+          ],
+          "ziel": "seite",
+          "ziel_text": "öffnet eine Seite"
+        },
+        {
+          "beispiel": "Neue Buchung",
+          "beschreibung": "Buchung, Umbuchung, Konto, Planposten, Kauf, Vertrag oder Zählerstand von Hand anlegen – öffnet das leere Formular.",
+          "kennung": "neu",
+          "name": "Neu: <Was>",
+          "parameter": [
+            {
+              "auswahl": [
+                {
+                  "text": "Buchung",
+                  "wert": "buchung"
+                },
+                {
+                  "text": "Umbuchung / Bargeld abheben",
+                  "wert": "umbuchung"
+                },
+                {
+                  "text": "Konto",
+                  "wert": "konto"
+                },
+                {
+                  "text": "Planposten",
+                  "wert": "planposten"
+                },
+                {
+                  "text": "Kauf",
+                  "wert": "kauf"
+                },
+                {
+                  "text": "Vertrag",
+                  "wert": "vertrag"
+                },
+                {
+                  "text": "Zählerstand",
+                  "wert": "zaehlerstand"
+                }
+              ],
+              "name": "was",
+              "pflicht": true,
+              "titel": "Was anlegen?",
+              "typ": "neu"
+            }
+          ],
+          "ziel": "neu",
+          "ziel_text": "öffnet ein Formular"
+        },
+        {
+          "beispiel": "Stand von Girokonto abgleichen: 1.250,00 €",
+          "beschreibung": "Den Stand laut Banking-App eintragen: Passt er zum gerechneten Stand, ist das Konto bis zu diesem Tag belegt.",
+          "kennung": "stand_abgleichen",
+          "name": "Stand von <Konto> abgleichen",
+          "parameter": [
+            {
+              "auswahl": [
+                {
+                  "text": "Gemeinschaftskonto",
+                  "wert": "1"
+                },
+                {
+                  "text": "Girokonto Tom",
+                  "wert": "2"
+                },
+                {
+                  "text": "Girokonto Lena",
+                  "wert": "3"
+                },
+                {
+                  "text": "Tagesgeld",
+                  "wert": "4"
+                },
+                {
+                  "text": "Kreditkarte",
+                  "wert": "5"
+                },
+                {
+                  "text": "Bargeld",
+                  "wert": "6"
+                }
+              ],
+              "name": "konto",
+              "pflicht": true,
+              "titel": "Konto",
+              "typ": "konto"
+            },
+            {
+              "auswahl": [],
+              "name": "stand",
+              "pflicht": true,
+              "titel": "Stand laut Banking-App",
+              "typ": "betrag"
+            },
+            {
+              "auswahl": [],
+              "name": "tag",
+              "pflicht": false,
+              "titel": "Tag (leer = heute)",
+              "typ": "tag"
+            }
+          ],
+          "ziel": "aendern",
+          "ziel_text": "ändert Daten – erst Vorschau, dann „Übernehmen“"
+        },
+        {
+          "beispiel": "Regel anlegen für Bäckerei Beispiel → Lebensmittel",
+          "beschreibung": "Buchungen dieser Gegenpartei bekommen künftig – und rückwirkend – diese Kategorie. Von Hand Zugeordnetes bleibt.",
+          "kennung": "regel_anlegen",
+          "name": "Regel anlegen für <Gegenpartei> → <Kategorie>",
+          "parameter": [
+            {
+              "auswahl": [],
+              "name": "gegenpartei",
+              "pflicht": true,
+              "titel": "Gegenpartei",
+              "typ": "text"
+            },
+            {
+              "auswahl": [
+                {
+                  "text": "Gehalt",
+                  "wert": "gehalt"
+                },
+                {
+                  "text": "Gehalt › Sonderzahlung",
+                  "wert": "gehalt.sonderzahlung"
+                },
+                {
+                  "text": "Kindergeld",
+                  "wert": "kindergeld"
+                },
+                {
+                  "text": "Unterhalt",
+                  "wert": "unterhalt"
+                },
+                {
+                  "text": "Erstattungen",
+                  "wert": "erstattung"
+                },
+                {
+                  "text": "Erstattungen › Krankenkasse",
+                  "wert": "erstattung.krankenkasse"
+                },
+                {
+                  "text": "Erstattungen › Versicherung",
+                  "wert": "erstattung.versicherung"
+                },
+                {
+                  "text": "Erstattungen › Steuererstattung",
+                  "wert": "erstattung.steuer"
+                },
+                {
+                  "text": "Sonstige Einnahmen",
+                  "wert": "sonstige_einnahme"
+                },
+                {
+                  "text": "Sonstige Einnahmen › Nebenverdienst",
+                  "wert": "sonstige_einnahme.nebenverdienst"
+                },
+                {
+                  "text": "Sonstige Einnahmen › Zinsen",
+                  "wert": "sonstige_einnahme.zinsen"
+                },
+                {
+                  "text": "Sonstige Einnahmen › Verkäufe",
+                  "wert": "sonstige_einnahme.verkaeufe"
+                },
+                {
+                  "text": "Sonstige Einnahmen › Geschenke erhalten",
+                  "wert": "sonstige_einnahme.geschenke"
+                },
+                {
+                  "text": "Wohnen",
+                  "wert": "wohnen"
+                },
+                {
+                  "text": "Wohnen › Miete",
+                  "wert": "wohnen.miete"
+                },
+                {
+                  "text": "Wohnen › Nebenkosten",
+                  "wert": "wohnen.nebenkosten"
+                },
+                {
+                  "text": "Wohnen › Reparatur",
+                  "wert": "wohnen.reparatur"
+                },
+                {
+                  "text": "Wohnen › Einrichtung",
+                  "wert": "wohnen.einrichtung"
+                },
+                {
+                  "text": "Energie",
+                  "wert": "energie"
+                },
+                {
+                  "text": "Energie › Strom",
+                  "wert": "energie.strom"
+                },
+                {
+                  "text": "Energie › Heizung",
+                  "wert": "energie.heizung"
+                },
+                {
+                  "text": "Energie › Wasser",
+                  "wert": "energie.wasser"
+                },
+                {
+                  "text": "Lebensmittel",
+                  "wert": "lebensmittel"
+                },
+                {
+                  "text": "Lebensmittel › Supermarkt",
+                  "wert": "lebensmittel.supermarkt"
+                },
+                {
+                  "text": "Lebensmittel › Bäcker und Markt",
+                  "wert": "lebensmittel.baecker_markt"
+                },
+                {
+                  "text": "Haushalt",
+                  "wert": "haushalt"
+                },
+                {
+                  "text": "Haushalt › Drogerie",
+                  "wert": "haushalt.drogerie"
+                },
+                {
+                  "text": "Haushalt › Haushaltswaren",
+                  "wert": "haushalt.haushaltswaren"
+                },
+                {
+                  "text": "Mobilität",
+                  "wert": "mobilitaet"
+                },
+                {
+                  "text": "Mobilität › Tanken",
+                  "wert": "mobilitaet.tanken"
+                },
+                {
+                  "text": "Mobilität › Werkstatt",
+                  "wert": "mobilitaet.werkstatt"
+                },
+                {
+                  "text": "Mobilität › Bus und Bahn",
+                  "wert": "mobilitaet.bus_bahn"
+                },
+                {
+                  "text": "Versicherungen",
+                  "wert": "versicherungen"
+                },
+                {
+                  "text": "Versicherungen › Haftpflicht und Hausrat",
+                  "wert": "versicherungen.haftpflicht_hausrat"
+                },
+                {
+                  "text": "Versicherungen › Kfz-Versicherung",
+                  "wert": "versicherungen.kfz"
+                },
+                {
+                  "text": "Versicherungen › Krankenversicherung",
+                  "wert": "versicherungen.kranken"
+                },
+                {
+                  "text": "Versicherungen › Leben und Berufsunfähigkeit",
+                  "wert": "versicherungen.leben"
+                },
+                {
+                  "text": "Kredite und Raten",
+                  "wert": "kredite"
+                },
+                {
+                  "text": "Kredite und Raten › Autokredit",
+                  "wert": "kredite.autokredit"
+                },
+                {
+                  "text": "Kredite und Raten › Ratenkredit",
+                  "wert": "kredite.ratenkredit"
+                },
+                {
+                  "text": "Kredite und Raten › Baufinanzierung",
+                  "wert": "kredite.baufinanzierung"
+                },
+                {
+                  "text": "Abos",
+                  "wert": "abos"
+                },
+                {
+                  "text": "Abos › Telefon",
+                  "wert": "abos.telefon"
+                },
+                {
+                  "text": "Abos › Streaming",
+                  "wert": "abos.streaming"
+                },
+                {
+                  "text": "Abos › Zeitung",
+                  "wert": "abos.zeitung"
+                },
+                {
+                  "text": "Abos › Mitgliedschaften",
+                  "wert": "abos.mitgliedschaften"
+                },
+                {
+                  "text": "Kinder",
+                  "wert": "kinder"
+                },
+                {
+                  "text": "Kinder › Kita und Schule",
+                  "wert": "kinder.kita_schule"
+                },
+                {
+                  "text": "Kinder › Kinderkleidung",
+                  "wert": "kinder.kleidung"
+                },
+                {
+                  "text": "Kinder › Spielzeug",
+                  "wert": "kinder.spielzeug"
+                },
+                {
+                  "text": "Gesundheit",
+                  "wert": "gesundheit"
+                },
+                {
+                  "text": "Gesundheit › Apotheke",
+                  "wert": "gesundheit.apotheke"
+                },
+                {
+                  "text": "Gesundheit › Arzt",
+                  "wert": "gesundheit.arzt"
+                },
+                {
+                  "text": "Freizeit",
+                  "wert": "freizeit"
+                },
+                {
+                  "text": "Freizeit › Restaurant",
+                  "wert": "freizeit.restaurant"
+                },
+                {
+                  "text": "Freizeit › Ausflüge und Kino",
+                  "wert": "freizeit.ausfluege"
+                },
+                {
+                  "text": "Freizeit › Sport und Verein",
+                  "wert": "freizeit.sport_verein"
+                },
+                {
+                  "text": "Freizeit › Bücher und Medien",
+                  "wert": "freizeit.buecher_medien"
+                },
+                {
+                  "text": "Freizeit › Urlaub",
+                  "wert": "freizeit.urlaub"
+                },
+                {
+                  "text": "Persönliches",
+                  "wert": "persoenliches"
+                },
+                {
+                  "text": "Persönliches › Friseur",
+                  "wert": "persoenliches.friseur"
+                },
+                {
+                  "text": "Persönliches › Kleidung",
+                  "wert": "persoenliches.kleidung"
+                },
+                {
+                  "text": "Bargeld",
+                  "wert": "bargeld"
+                },
+                {
+                  "text": "Sonstiges",
+                  "wert": "sonstiges"
+                },
+                {
+                  "text": "Sonstiges › Geschenke",
+                  "wert": "sonstiges.geschenke"
+                },
+                {
+                  "text": "Sonstiges › Gebühren",
+                  "wert": "sonstiges.gebuehren"
+                },
+                {
+                  "text": "Sonstiges › Spenden",
+                  "wert": "sonstiges.spenden"
+                }
+              ],
+              "name": "kategorie",
+              "pflicht": true,
+              "titel": "Kategorie",
+              "typ": "kategorie"
+            }
+          ],
+          "ziel": "aendern",
+          "ziel_text": "ändert Daten – erst Vorschau, dann „Übernehmen“"
+        },
+        {
+          "beispiel": "Umbuchung vormerken: 200 € von Girokonto nach Tagesgeld am 15.12.2026",
+          "beschreibung": "Merkt eine Umbuchung zwischen eigenen Konten im Plan vor (einmaliger Planposten). Das Programm überweist nichts – das Geld bewegen Sie bei Ihrer Bank.",
+          "kennung": "umbuchung_vormerken",
+          "name": "Umbuchung vormerken: <Betrag> von <Konto> nach <Konto>",
+          "parameter": [
+            {
+              "auswahl": [],
+              "name": "betrag",
+              "pflicht": true,
+              "titel": "Betrag",
+              "typ": "betrag"
+            },
+            {
+              "auswahl": [
+                {
+                  "text": "Gemeinschaftskonto",
+                  "wert": "1"
+                },
+                {
+                  "text": "Girokonto Tom",
+                  "wert": "2"
+                },
+                {
+                  "text": "Girokonto Lena",
+                  "wert": "3"
+                },
+                {
+                  "text": "Tagesgeld",
+                  "wert": "4"
+                },
+                {
+                  "text": "Kreditkarte",
+                  "wert": "5"
+                },
+                {
+                  "text": "Bargeld",
+                  "wert": "6"
+                }
+              ],
+              "name": "von",
+              "pflicht": true,
+              "titel": "Von Konto",
+              "typ": "konto"
+            },
+            {
+              "auswahl": [
+                {
+                  "text": "Gemeinschaftskonto",
+                  "wert": "1"
+                },
+                {
+                  "text": "Girokonto Tom",
+                  "wert": "2"
+                },
+                {
+                  "text": "Girokonto Lena",
+                  "wert": "3"
+                },
+                {
+                  "text": "Tagesgeld",
+                  "wert": "4"
+                },
+                {
+                  "text": "Kreditkarte",
+                  "wert": "5"
+                },
+                {
+                  "text": "Bargeld",
+                  "wert": "6"
+                }
+              ],
+              "name": "nach",
+              "pflicht": true,
+              "titel": "Nach Konto",
+              "typ": "konto"
+            },
+            {
+              "auswahl": [],
+              "name": "tag",
+              "pflicht": false,
+              "titel": "Tag (leer = heute)",
+              "typ": "tag"
+            }
+          ],
+          "ziel": "aendern",
+          "ziel_text": "ändert Daten – erst Vorschau, dann „Übernehmen“"
+        },
+        {
+          "beispiel": "Auswertung: Lebensmittel dieses Jahr je Monat",
+          "beschreibung": "Ausgaben eines Bereichs je Monat als Diagramm – öffnet Überblick › Auswertungen.",
+          "kennung": "auswertung",
+          "name": "Auswertung: <Bereich> <Zeitraum> je Monat",
+          "parameter": [
+            {
+              "auswahl": [
+                {
+                  "text": "Gehalt",
+                  "wert": "gehalt"
+                },
+                {
+                  "text": "Gehalt › Sonderzahlung",
+                  "wert": "gehalt.sonderzahlung"
+                },
+                {
+                  "text": "Kindergeld",
+                  "wert": "kindergeld"
+                },
+                {
+                  "text": "Unterhalt",
+                  "wert": "unterhalt"
+                },
+                {
+                  "text": "Erstattungen",
+                  "wert": "erstattung"
+                },
+                {
+                  "text": "Erstattungen › Krankenkasse",
+                  "wert": "erstattung.krankenkasse"
+                },
+                {
+                  "text": "Erstattungen › Versicherung",
+                  "wert": "erstattung.versicherung"
+                },
+                {
+                  "text": "Erstattungen › Steuererstattung",
+                  "wert": "erstattung.steuer"
+                },
+                {
+                  "text": "Sonstige Einnahmen",
+                  "wert": "sonstige_einnahme"
+                },
+                {
+                  "text": "Sonstige Einnahmen › Nebenverdienst",
+                  "wert": "sonstige_einnahme.nebenverdienst"
+                },
+                {
+                  "text": "Sonstige Einnahmen › Zinsen",
+                  "wert": "sonstige_einnahme.zinsen"
+                },
+                {
+                  "text": "Sonstige Einnahmen › Verkäufe",
+                  "wert": "sonstige_einnahme.verkaeufe"
+                },
+                {
+                  "text": "Sonstige Einnahmen › Geschenke erhalten",
+                  "wert": "sonstige_einnahme.geschenke"
+                },
+                {
+                  "text": "Wohnen",
+                  "wert": "wohnen"
+                },
+                {
+                  "text": "Wohnen › Miete",
+                  "wert": "wohnen.miete"
+                },
+                {
+                  "text": "Wohnen › Nebenkosten",
+                  "wert": "wohnen.nebenkosten"
+                },
+                {
+                  "text": "Wohnen › Reparatur",
+                  "wert": "wohnen.reparatur"
+                },
+                {
+                  "text": "Wohnen › Einrichtung",
+                  "wert": "wohnen.einrichtung"
+                },
+                {
+                  "text": "Energie",
+                  "wert": "energie"
+                },
+                {
+                  "text": "Energie › Strom",
+                  "wert": "energie.strom"
+                },
+                {
+                  "text": "Energie › Heizung",
+                  "wert": "energie.heizung"
+                },
+                {
+                  "text": "Energie › Wasser",
+                  "wert": "energie.wasser"
+                },
+                {
+                  "text": "Lebensmittel",
+                  "wert": "lebensmittel"
+                },
+                {
+                  "text": "Lebensmittel › Supermarkt",
+                  "wert": "lebensmittel.supermarkt"
+                },
+                {
+                  "text": "Lebensmittel › Bäcker und Markt",
+                  "wert": "lebensmittel.baecker_markt"
+                },
+                {
+                  "text": "Haushalt",
+                  "wert": "haushalt"
+                },
+                {
+                  "text": "Haushalt › Drogerie",
+                  "wert": "haushalt.drogerie"
+                },
+                {
+                  "text": "Haushalt › Haushaltswaren",
+                  "wert": "haushalt.haushaltswaren"
+                },
+                {
+                  "text": "Mobilität",
+                  "wert": "mobilitaet"
+                },
+                {
+                  "text": "Mobilität › Tanken",
+                  "wert": "mobilitaet.tanken"
+                },
+                {
+                  "text": "Mobilität › Werkstatt",
+                  "wert": "mobilitaet.werkstatt"
+                },
+                {
+                  "text": "Mobilität › Bus und Bahn",
+                  "wert": "mobilitaet.bus_bahn"
+                },
+                {
+                  "text": "Versicherungen",
+                  "wert": "versicherungen"
+                },
+                {
+                  "text": "Versicherungen › Haftpflicht und Hausrat",
+                  "wert": "versicherungen.haftpflicht_hausrat"
+                },
+                {
+                  "text": "Versicherungen › Kfz-Versicherung",
+                  "wert": "versicherungen.kfz"
+                },
+                {
+                  "text": "Versicherungen › Krankenversicherung",
+                  "wert": "versicherungen.kranken"
+                },
+                {
+                  "text": "Versicherungen › Leben und Berufsunfähigkeit",
+                  "wert": "versicherungen.leben"
+                },
+                {
+                  "text": "Kredite und Raten",
+                  "wert": "kredite"
+                },
+                {
+                  "text": "Kredite und Raten › Autokredit",
+                  "wert": "kredite.autokredit"
+                },
+                {
+                  "text": "Kredite und Raten › Ratenkredit",
+                  "wert": "kredite.ratenkredit"
+                },
+                {
+                  "text": "Kredite und Raten › Baufinanzierung",
+                  "wert": "kredite.baufinanzierung"
+                },
+                {
+                  "text": "Abos",
+                  "wert": "abos"
+                },
+                {
+                  "text": "Abos › Telefon",
+                  "wert": "abos.telefon"
+                },
+                {
+                  "text": "Abos › Streaming",
+                  "wert": "abos.streaming"
+                },
+                {
+                  "text": "Abos › Zeitung",
+                  "wert": "abos.zeitung"
+                },
+                {
+                  "text": "Abos › Mitgliedschaften",
+                  "wert": "abos.mitgliedschaften"
+                },
+                {
+                  "text": "Kinder",
+                  "wert": "kinder"
+                },
+                {
+                  "text": "Kinder › Kita und Schule",
+                  "wert": "kinder.kita_schule"
+                },
+                {
+                  "text": "Kinder › Kinderkleidung",
+                  "wert": "kinder.kleidung"
+                },
+                {
+                  "text": "Kinder › Spielzeug",
+                  "wert": "kinder.spielzeug"
+                },
+                {
+                  "text": "Gesundheit",
+                  "wert": "gesundheit"
+                },
+                {
+                  "text": "Gesundheit › Apotheke",
+                  "wert": "gesundheit.apotheke"
+                },
+                {
+                  "text": "Gesundheit › Arzt",
+                  "wert": "gesundheit.arzt"
+                },
+                {
+                  "text": "Freizeit",
+                  "wert": "freizeit"
+                },
+                {
+                  "text": "Freizeit › Restaurant",
+                  "wert": "freizeit.restaurant"
+                },
+                {
+                  "text": "Freizeit › Ausflüge und Kino",
+                  "wert": "freizeit.ausfluege"
+                },
+                {
+                  "text": "Freizeit › Sport und Verein",
+                  "wert": "freizeit.sport_verein"
+                },
+                {
+                  "text": "Freizeit › Bücher und Medien",
+                  "wert": "freizeit.buecher_medien"
+                },
+                {
+                  "text": "Freizeit › Urlaub",
+                  "wert": "freizeit.urlaub"
+                },
+                {
+                  "text": "Persönliches",
+                  "wert": "persoenliches"
+                },
+                {
+                  "text": "Persönliches › Friseur",
+                  "wert": "persoenliches.friseur"
+                },
+                {
+                  "text": "Persönliches › Kleidung",
+                  "wert": "persoenliches.kleidung"
+                },
+                {
+                  "text": "Bargeld",
+                  "wert": "bargeld"
+                },
+                {
+                  "text": "Sonstiges",
+                  "wert": "sonstiges"
+                },
+                {
+                  "text": "Sonstiges › Geschenke",
+                  "wert": "sonstiges.geschenke"
+                },
+                {
+                  "text": "Sonstiges › Gebühren",
+                  "wert": "sonstiges.gebuehren"
+                },
+                {
+                  "text": "Sonstiges › Spenden",
+                  "wert": "sonstiges.spenden"
+                }
+              ],
+              "name": "bereich",
+              "pflicht": true,
+              "titel": "Bereich",
+              "typ": "kategorie"
+            },
+            {
+              "auswahl": [
+                {
+                  "text": "letzte 12 Monate",
+                  "wert": "letzte_12_monate"
+                },
+                {
+                  "text": "dieses Jahr",
+                  "wert": "dieses_jahr"
+                },
+                {
+                  "text": "letztes Jahr",
+                  "wert": "letztes_jahr"
+                },
+                {
+                  "text": "letzte 6 Monate",
+                  "wert": "letzte_6_monate"
+                },
+                {
+                  "text": "letzte 3 Monate",
+                  "wert": "letzte_3_monate"
+                },
+                {
+                  "text": "dieser Monat",
+                  "wert": "dieser_monat"
+                },
+                {
+                  "text": "letzter Monat",
+                  "wert": "letzter_monat"
+                }
+              ],
+              "name": "zeitraum",
+              "pflicht": false,
+              "titel": "Zeitraum",
+              "typ": "wahl"
+            }
+          ],
+          "ziel": "auswertung",
+          "ziel_text": "zeigt eine Auswertung"
+        },
+        {
+          "beispiel": "Erklärungen: nie",
+          "beschreibung": "Legt fest, ob die einzeiligen Hinweise auf den Seiten erscheinen. Warnungen und „?“ bleiben immer.",
+          "kennung": "erklaerungen",
+          "name": "Erklärungen: <immer / nur neue / nie>",
+          "parameter": [
+            {
+              "auswahl": [
+                {
+                  "text": "immer",
+                  "wert": "immer"
+                },
+                {
+                  "text": "nur neue",
+                  "wert": "neue"
+                },
+                {
+                  "text": "nie",
+                  "wert": "nie"
+                }
+              ],
+              "name": "modus",
+              "pflicht": true,
+              "titel": "Erklärungen und Hinweise zeigen",
+              "typ": "wahl"
+            }
+          ],
+          "ziel": "aendern",
+          "ziel_text": "ändert Daten – erst Vorschau, dann „Übernehmen“"
+        },
+        {
+          "beispiel": "Budget Lebensmittel auf 500 € setzen",
+          "beschreibung": "Ändert das Monatsbudget eines Bereichs – mit Vorschau der Wirkung.",
+          "kennung": "budget_setzen",
+          "name": "Budget <Bereich> auf <Betrag> setzen",
+          "parameter": [
+            {
+              "auswahl": [
+                {
+                  "text": "Gehalt",
+                  "wert": "gehalt"
+                },
+                {
+                  "text": "Gehalt › Sonderzahlung",
+                  "wert": "gehalt.sonderzahlung"
+                },
+                {
+                  "text": "Kindergeld",
+                  "wert": "kindergeld"
+                },
+                {
+                  "text": "Unterhalt",
+                  "wert": "unterhalt"
+                },
+                {
+                  "text": "Erstattungen",
+                  "wert": "erstattung"
+                },
+                {
+                  "text": "Erstattungen › Krankenkasse",
+                  "wert": "erstattung.krankenkasse"
+                },
+                {
+                  "text": "Erstattungen › Versicherung",
+                  "wert": "erstattung.versicherung"
+                },
+                {
+                  "text": "Erstattungen › Steuererstattung",
+                  "wert": "erstattung.steuer"
+                },
+                {
+                  "text": "Sonstige Einnahmen",
+                  "wert": "sonstige_einnahme"
+                },
+                {
+                  "text": "Sonstige Einnahmen › Nebenverdienst",
+                  "wert": "sonstige_einnahme.nebenverdienst"
+                },
+                {
+                  "text": "Sonstige Einnahmen › Zinsen",
+                  "wert": "sonstige_einnahme.zinsen"
+                },
+                {
+                  "text": "Sonstige Einnahmen › Verkäufe",
+                  "wert": "sonstige_einnahme.verkaeufe"
+                },
+                {
+                  "text": "Sonstige Einnahmen › Geschenke erhalten",
+                  "wert": "sonstige_einnahme.geschenke"
+                },
+                {
+                  "text": "Wohnen",
+                  "wert": "wohnen"
+                },
+                {
+                  "text": "Wohnen › Miete",
+                  "wert": "wohnen.miete"
+                },
+                {
+                  "text": "Wohnen › Nebenkosten",
+                  "wert": "wohnen.nebenkosten"
+                },
+                {
+                  "text": "Wohnen › Reparatur",
+                  "wert": "wohnen.reparatur"
+                },
+                {
+                  "text": "Wohnen › Einrichtung",
+                  "wert": "wohnen.einrichtung"
+                },
+                {
+                  "text": "Energie",
+                  "wert": "energie"
+                },
+                {
+                  "text": "Energie › Strom",
+                  "wert": "energie.strom"
+                },
+                {
+                  "text": "Energie › Heizung",
+                  "wert": "energie.heizung"
+                },
+                {
+                  "text": "Energie › Wasser",
+                  "wert": "energie.wasser"
+                },
+                {
+                  "text": "Lebensmittel",
+                  "wert": "lebensmittel"
+                },
+                {
+                  "text": "Lebensmittel › Supermarkt",
+                  "wert": "lebensmittel.supermarkt"
+                },
+                {
+                  "text": "Lebensmittel › Bäcker und Markt",
+                  "wert": "lebensmittel.baecker_markt"
+                },
+                {
+                  "text": "Haushalt",
+                  "wert": "haushalt"
+                },
+                {
+                  "text": "Haushalt › Drogerie",
+                  "wert": "haushalt.drogerie"
+                },
+                {
+                  "text": "Haushalt › Haushaltswaren",
+                  "wert": "haushalt.haushaltswaren"
+                },
+                {
+                  "text": "Mobilität",
+                  "wert": "mobilitaet"
+                },
+                {
+                  "text": "Mobilität › Tanken",
+                  "wert": "mobilitaet.tanken"
+                },
+                {
+                  "text": "Mobilität › Werkstatt",
+                  "wert": "mobilitaet.werkstatt"
+                },
+                {
+                  "text": "Mobilität › Bus und Bahn",
+                  "wert": "mobilitaet.bus_bahn"
+                },
+                {
+                  "text": "Versicherungen",
+                  "wert": "versicherungen"
+                },
+                {
+                  "text": "Versicherungen › Haftpflicht und Hausrat",
+                  "wert": "versicherungen.haftpflicht_hausrat"
+                },
+                {
+                  "text": "Versicherungen › Kfz-Versicherung",
+                  "wert": "versicherungen.kfz"
+                },
+                {
+                  "text": "Versicherungen › Krankenversicherung",
+                  "wert": "versicherungen.kranken"
+                },
+                {
+                  "text": "Versicherungen › Leben und Berufsunfähigkeit",
+                  "wert": "versicherungen.leben"
+                },
+                {
+                  "text": "Kredite und Raten",
+                  "wert": "kredite"
+                },
+                {
+                  "text": "Kredite und Raten › Autokredit",
+                  "wert": "kredite.autokredit"
+                },
+                {
+                  "text": "Kredite und Raten › Ratenkredit",
+                  "wert": "kredite.ratenkredit"
+                },
+                {
+                  "text": "Kredite und Raten › Baufinanzierung",
+                  "wert": "kredite.baufinanzierung"
+                },
+                {
+                  "text": "Abos",
+                  "wert": "abos"
+                },
+                {
+                  "text": "Abos › Telefon",
+                  "wert": "abos.telefon"
+                },
+                {
+                  "text": "Abos › Streaming",
+                  "wert": "abos.streaming"
+                },
+                {
+                  "text": "Abos › Zeitung",
+                  "wert": "abos.zeitung"
+                },
+                {
+                  "text": "Abos › Mitgliedschaften",
+                  "wert": "abos.mitgliedschaften"
+                },
+                {
+                  "text": "Kinder",
+                  "wert": "kinder"
+                },
+                {
+                  "text": "Kinder › Kita und Schule",
+                  "wert": "kinder.kita_schule"
+                },
+                {
+                  "text": "Kinder › Kinderkleidung",
+                  "wert": "kinder.kleidung"
+                },
+                {
+                  "text": "Kinder › Spielzeug",
+                  "wert": "kinder.spielzeug"
+                },
+                {
+                  "text": "Gesundheit",
+                  "wert": "gesundheit"
+                },
+                {
+                  "text": "Gesundheit › Apotheke",
+                  "wert": "gesundheit.apotheke"
+                },
+                {
+                  "text": "Gesundheit › Arzt",
+                  "wert": "gesundheit.arzt"
+                },
+                {
+                  "text": "Freizeit",
+                  "wert": "freizeit"
+                },
+                {
+                  "text": "Freizeit › Restaurant",
+                  "wert": "freizeit.restaurant"
+                },
+                {
+                  "text": "Freizeit › Ausflüge und Kino",
+                  "wert": "freizeit.ausfluege"
+                },
+                {
+                  "text": "Freizeit › Sport und Verein",
+                  "wert": "freizeit.sport_verein"
+                },
+                {
+                  "text": "Freizeit › Bücher und Medien",
+                  "wert": "freizeit.buecher_medien"
+                },
+                {
+                  "text": "Freizeit › Urlaub",
+                  "wert": "freizeit.urlaub"
+                },
+                {
+                  "text": "Persönliches",
+                  "wert": "persoenliches"
+                },
+                {
+                  "text": "Persönliches › Friseur",
+                  "wert": "persoenliches.friseur"
+                },
+                {
+                  "text": "Persönliches › Kleidung",
+                  "wert": "persoenliches.kleidung"
+                },
+                {
+                  "text": "Bargeld",
+                  "wert": "bargeld"
+                },
+                {
+                  "text": "Sonstiges",
+                  "wert": "sonstiges"
+                },
+                {
+                  "text": "Sonstiges › Geschenke",
+                  "wert": "sonstiges.geschenke"
+                },
+                {
+                  "text": "Sonstiges › Gebühren",
+                  "wert": "sonstiges.gebuehren"
+                },
+                {
+                  "text": "Sonstiges › Spenden",
+                  "wert": "sonstiges.spenden"
+                }
+              ],
+              "name": "bereich",
+              "pflicht": true,
+              "titel": "Bereich",
+              "typ": "kategorie"
+            },
+            {
+              "auswahl": [],
+              "name": "betrag",
+              "pflicht": true,
+              "titel": "Neues Budget im Monat",
+              "typ": "betrag"
+            }
+          ],
+          "ziel": "aendern",
+          "ziel_text": "ändert Daten – erst Vorschau, dann „Übernehmen“"
+        },
+        {
+          "beispiel": "Wann ist die Kfz-Versicherung fällig?",
+          "beschreibung": "Fragen zu den eigenen Daten („Wann ist … fällig?“) und Bitten mit Einzelheiten („Lege einen Vertrag über … an“) – der Assistent antwortet oder bereitet das Formular vor.",
+          "kennung": "frage",
+          "name": "Frage an den Assistenten",
+          "parameter": [
+            {
+              "auswahl": [],
+              "name": "text",
+              "pflicht": true,
+              "titel": "Frage oder Bitte",
+              "typ": "text"
+            }
+          ],
+          "ziel": "assistent",
+          "ziel_text": "beantwortet der Assistent"
+        }
+      ],
+      "fertig": [
+        {
+          "aktion": {
+            "art": "seite",
+            "sprung": {
+              "id": null,
+              "reiter": null,
+              "seite": "start",
+              "text": "Start öffnen →"
+            }
+          },
+          "befehl": "gehe_zu",
+          "fehlt": [],
+          "parameter": {
+            "seite": "start"
+          },
+          "quelle": "liste",
+          "titel": "Gehe zu Start",
+          "unter": "Seite öffnen",
+          "verworfen": [],
+          "ziel": "seite"
+        },
+        {
+          "aktion": {
+            "art": "seite",
+            "sprung": {
+              "id": null,
+              "reiter": null,
+              "seite": "eingang",
+              "text": "Eingang öffnen →"
+            }
+          },
+          "befehl": "gehe_zu",
+          "fehlt": [],
+          "parameter": {
+            "seite": "eingang"
+          },
+          "quelle": "liste",
+          "titel": "Gehe zu Eingang",
+          "unter": "Seite öffnen",
+          "verworfen": [],
+          "ziel": "seite"
+        },
+        {
+          "aktion": {
+            "art": "seite",
+            "sprung": {
+              "id": null,
+              "reiter": null,
+              "seite": "auswertungen",
+              "text": "Auswertungen öffnen →"
+            }
+          },
+          "befehl": "gehe_zu",
+          "fehlt": [],
+          "parameter": {
+            "seite": "auswertungen"
+          },
+          "quelle": "liste",
+          "titel": "Gehe zu Auswertungen",
+          "unter": "Seite öffnen",
+          "verworfen": [],
+          "ziel": "seite"
+        },
+        {
+          "aktion": {
+            "art": "seite",
+            "sprung": {
+              "id": null,
+              "reiter": "konten",
+              "seite": "geld",
+              "text": "Geld › Konten öffnen →"
+            }
+          },
+          "befehl": "gehe_zu",
+          "fehlt": [],
+          "parameter": {
+            "seite": "geld/konten"
+          },
+          "quelle": "liste",
+          "titel": "Gehe zu Geld › Konten",
+          "unter": "Seite öffnen",
+          "verworfen": [],
+          "ziel": "seite"
+        },
+        {
+          "aktion": {
+            "art": "seite",
+            "sprung": {
+              "id": null,
+              "reiter": "buchungen",
+              "seite": "geld",
+              "text": "Geld › Buchungen öffnen →"
+            }
+          },
+          "befehl": "gehe_zu",
+          "fehlt": [],
+          "parameter": {
+            "seite": "geld/buchungen"
+          },
+          "quelle": "liste",
+          "titel": "Gehe zu Geld › Buchungen",
+          "unter": "Seite öffnen",
+          "verworfen": [],
+          "ziel": "seite"
+        },
+        {
+          "aktion": {
+            "art": "seite",
+            "sprung": {
+              "id": null,
+              "reiter": "vorschau",
+              "seite": "geld",
+              "text": "Geld › Vorschau öffnen →"
+            }
+          },
+          "befehl": "gehe_zu",
+          "fehlt": [],
+          "parameter": {
+            "seite": "geld/vorschau"
+          },
+          "quelle": "liste",
+          "titel": "Gehe zu Geld › Vorschau",
+          "unter": "Seite öffnen",
+          "verworfen": [],
+          "ziel": "seite"
+        },
+        {
+          "aktion": {
+            "art": "seite",
+            "sprung": {
+              "id": null,
+              "reiter": "monatsabschluss",
+              "seite": "geld",
+              "text": "Geld › Monatsabschluss öffnen →"
+            }
+          },
+          "befehl": "gehe_zu",
+          "fehlt": [],
+          "parameter": {
+            "seite": "geld/monatsabschluss"
+          },
+          "quelle": "liste",
+          "titel": "Gehe zu Geld › Monatsabschluss",
+          "unter": "Seite öffnen",
+          "verworfen": [],
+          "ziel": "seite"
+        },
+        {
+          "aktion": {
+            "art": "seite",
+            "sprung": {
+              "id": null,
+              "reiter": "monatsblatt",
+              "seite": "plan",
+              "text": "Plan › Monatsblatt öffnen →"
+            }
+          },
+          "befehl": "gehe_zu",
+          "fehlt": [],
+          "parameter": {
+            "seite": "plan/monatsblatt"
+          },
+          "quelle": "liste",
+          "titel": "Gehe zu Plan › Monatsblatt",
+          "unter": "Seite öffnen",
+          "verworfen": [],
+          "ziel": "seite"
+        },
+        {
+          "aktion": {
+            "art": "seite",
+            "sprung": {
+              "id": null,
+              "reiter": "rücklagen",
+              "seite": "plan",
+              "text": "Plan › Rücklagen öffnen →"
+            }
+          },
+          "befehl": "gehe_zu",
+          "fehlt": [],
+          "parameter": {
+            "seite": "plan/rücklagen"
+          },
+          "quelle": "liste",
+          "titel": "Gehe zu Plan › Rücklagen",
+          "unter": "Seite öffnen",
+          "verworfen": [],
+          "ziel": "seite"
+        },
+        {
+          "aktion": {
+            "art": "seite",
+            "sprung": {
+              "id": null,
+              "reiter": "was-wäre-wenn",
+              "seite": "plan",
+              "text": "Plan › Was wäre wenn öffnen →"
+            }
+          },
+          "befehl": "gehe_zu",
+          "fehlt": [],
+          "parameter": {
+            "seite": "plan/was-wäre-wenn"
+          },
+          "quelle": "liste",
+          "titel": "Gehe zu Plan › Was wäre wenn",
+          "unter": "Seite öffnen",
+          "verworfen": [],
+          "ziel": "seite"
+        },
+        {
+          "aktion": {
+            "art": "seite",
+            "sprung": {
+              "id": null,
+              "reiter": "ziele",
+              "seite": "plan",
+              "text": "Plan › Ziele öffnen →"
+            }
+          },
+          "befehl": "gehe_zu",
+          "fehlt": [],
+          "parameter": {
+            "seite": "plan/ziele"
+          },
+          "quelle": "liste",
+          "titel": "Gehe zu Plan › Ziele",
+          "unter": "Seite öffnen",
+          "verworfen": [],
+          "ziel": "seite"
+        },
+        {
+          "aktion": {
+            "art": "seite",
+            "sprung": {
+              "id": null,
+              "reiter": "verträge",
+              "seite": "vertraege",
+              "text": "Verträge › Alle Verträge öffnen →"
+            }
+          },
+          "befehl": "gehe_zu",
+          "fehlt": [],
+          "parameter": {
+            "seite": "vertraege/verträge"
+          },
+          "quelle": "liste",
+          "titel": "Gehe zu Verträge › Alle Verträge",
+          "unter": "Seite öffnen",
+          "verworfen": [],
+          "ziel": "seite"
+        },
+        {
+          "aktion": {
+            "art": "seite",
+            "sprung": {
+              "id": null,
+              "reiter": "vergleichen",
+              "seite": "vertraege",
+              "text": "Verträge › Vergleichen öffnen →"
+            }
+          },
+          "befehl": "gehe_zu",
+          "fehlt": [],
+          "parameter": {
+            "seite": "vertraege/vergleichen"
+          },
+          "quelle": "liste",
+          "titel": "Gehe zu Verträge › Vergleichen",
+          "unter": "Seite öffnen",
+          "verworfen": [],
+          "ziel": "seite"
+        },
+        {
+          "aktion": {
+            "art": "seite",
+            "sprung": {
+              "id": null,
+              "reiter": "maßnahmen",
+              "seite": "vertraege",
+              "text": "Verträge › Maßnahmen öffnen →"
+            }
+          },
+          "befehl": "gehe_zu",
+          "fehlt": [],
+          "parameter": {
+            "seite": "vertraege/maßnahmen"
+          },
+          "quelle": "liste",
+          "titel": "Gehe zu Verträge › Maßnahmen",
+          "unter": "Seite öffnen",
+          "verworfen": [],
+          "ziel": "seite"
+        },
+        {
+          "aktion": {
+            "art": "seite",
+            "sprung": {
+              "id": null,
+              "reiter": "wächter",
+              "seite": "vertraege",
+              "text": "Verträge › Wächter öffnen →"
+            }
+          },
+          "befehl": "gehe_zu",
+          "fehlt": [],
+          "parameter": {
+            "seite": "vertraege/wächter"
+          },
+          "quelle": "liste",
+          "titel": "Gehe zu Verträge › Wächter",
+          "unter": "Seite öffnen",
+          "verworfen": [],
+          "ziel": "seite"
+        },
+        {
+          "aktion": {
+            "art": "seite",
+            "sprung": {
+              "id": null,
+              "reiter": "erstattungen",
+              "seite": "vertraege",
+              "text": "Verträge › Erstattungen öffnen →"
+            }
+          },
+          "befehl": "gehe_zu",
+          "fehlt": [],
+          "parameter": {
+            "seite": "vertraege/erstattungen"
+          },
+          "quelle": "liste",
+          "titel": "Gehe zu Verträge › Erstattungen",
+          "unter": "Seite öffnen",
+          "verworfen": [],
+          "ziel": "seite"
+        },
+        {
+          "aktion": {
+            "art": "seite",
+            "sprung": {
+              "id": null,
+              "reiter": "gegenstände",
+              "seite": "besitz",
+              "text": "Besitz › Gegenstände öffnen →"
+            }
+          },
+          "befehl": "gehe_zu",
+          "fehlt": [],
+          "parameter": {
+            "seite": "besitz/gegenstände"
+          },
+          "quelle": "liste",
+          "titel": "Gehe zu Besitz › Gegenstände",
+          "unter": "Seite öffnen",
+          "verworfen": [],
+          "ziel": "seite"
+        },
+        {
+          "aktion": {
+            "art": "seite",
+            "sprung": {
+              "id": null,
+              "reiter": "belege",
+              "seite": "besitz",
+              "text": "Besitz › Belege öffnen →"
+            }
+          },
+          "befehl": "gehe_zu",
+          "fehlt": [],
+          "parameter": {
+            "seite": "besitz/belege"
+          },
+          "quelle": "liste",
+          "titel": "Gehe zu Besitz › Belege",
+          "unter": "Seite öffnen",
+          "verworfen": [],
+          "ziel": "seite"
+        },
+        {
+          "aktion": {
+            "art": "seite",
+            "sprung": {
+              "id": null,
+              "reiter": "energie",
+              "seite": "besitz",
+              "text": "Besitz › Energie öffnen →"
+            }
+          },
+          "befehl": "gehe_zu",
+          "fehlt": [],
+          "parameter": {
+            "seite": "besitz/energie"
+          },
+          "quelle": "liste",
+          "titel": "Gehe zu Besitz › Energie",
+          "unter": "Seite öffnen",
+          "verworfen": [],
+          "ziel": "seite"
+        },
+        {
+          "aktion": {
+            "art": "seite",
+            "sprung": {
+              "id": null,
+              "reiter": "nebenkosten",
+              "seite": "besitz",
+              "text": "Besitz › Nebenkosten öffnen →"
+            }
+          },
+          "befehl": "gehe_zu",
+          "fehlt": [],
+          "parameter": {
+            "seite": "besitz/nebenkosten"
+          },
+          "quelle": "liste",
+          "titel": "Gehe zu Besitz › Nebenkosten",
+          "unter": "Seite öffnen",
+          "verworfen": [],
+          "ziel": "seite"
+        },
+        {
+          "aktion": {
+            "art": "seite",
+            "sprung": {
+              "id": null,
+              "reiter": "steuermappe",
+              "seite": "steuern",
+              "text": "Steuern › Steuermappe öffnen →"
+            }
+          },
+          "befehl": "gehe_zu",
+          "fehlt": [],
+          "parameter": {
+            "seite": "steuern/steuermappe"
+          },
+          "quelle": "liste",
+          "titel": "Gehe zu Steuern › Steuermappe",
+          "unter": "Seite öffnen",
+          "verworfen": [],
+          "ziel": "seite"
+        },
+        {
+          "aktion": {
+            "art": "seite",
+            "sprung": {
+              "id": null,
+              "reiter": "betriebe",
+              "seite": "steuern",
+              "text": "Steuern › Betriebe öffnen →"
+            }
+          },
+          "befehl": "gehe_zu",
+          "fehlt": [],
+          "parameter": {
+            "seite": "steuern/betriebe"
+          },
+          "quelle": "liste",
+          "titel": "Gehe zu Steuern › Betriebe",
+          "unter": "Seite öffnen",
+          "verworfen": [],
+          "ziel": "seite"
+        },
+        {
+          "aktion": {
+            "art": "seite",
+            "sprung": {
+              "id": null,
+              "reiter": "übergabe-an-wiso",
+              "seite": "steuern",
+              "text": "Steuern › Übergabe an WISO öffnen →"
+            }
+          },
+          "befehl": "gehe_zu",
+          "fehlt": [],
+          "parameter": {
+            "seite": "steuern/übergabe-an-wiso"
+          },
+          "quelle": "liste",
+          "titel": "Gehe zu Steuern › Übergabe an WISO",
+          "unter": "Seite öffnen",
+          "verworfen": [],
+          "ziel": "seite"
+        },
+        {
+          "aktion": {
+            "art": "seite",
+            "sprung": {
+              "id": null,
+              "reiter": "jahresabschluss",
+              "seite": "steuern",
+              "text": "Steuern › Jahresabschluss öffnen →"
+            }
+          },
+          "befehl": "gehe_zu",
+          "fehlt": [],
+          "parameter": {
+            "seite": "steuern/jahresabschluss"
+          },
+          "quelle": "liste",
+          "titel": "Gehe zu Steuern › Jahresabschluss",
+          "unter": "Seite öffnen",
+          "verworfen": [],
+          "ziel": "seite"
+        },
+        {
+          "aktion": {
+            "art": "seite",
+            "sprung": {
+              "id": null,
+              "reiter": "automatik-und-datenschutz",
+              "seite": "ki",
+              "text": "System › KI und Automatik öffnen →"
+            }
+          },
+          "befehl": "gehe_zu",
+          "fehlt": [],
+          "parameter": {
+            "seite": "ki/automatik-und-datenschutz"
+          },
+          "quelle": "liste",
+          "titel": "Gehe zu System › KI und Automatik",
+          "unter": "Seite öffnen",
+          "verworfen": [],
+          "ziel": "seite"
+        },
+        {
+          "aktion": {
+            "art": "seite",
+            "sprung": {
+              "id": null,
+              "reiter": "anbindungen",
+              "seite": "ki",
+              "text": "System › Anbindungen öffnen →"
+            }
+          },
+          "befehl": "gehe_zu",
+          "fehlt": [],
+          "parameter": {
+            "seite": "ki/anbindungen"
+          },
+          "quelle": "liste",
+          "titel": "Gehe zu System › Anbindungen",
+          "unter": "Seite öffnen",
+          "verworfen": [],
+          "ziel": "seite"
+        },
+        {
+          "aktion": {
+            "art": "seite",
+            "sprung": {
+              "id": null,
+              "reiter": "haushalt",
+              "seite": "einstellungen",
+              "text": "System › Haushalt öffnen →"
+            }
+          },
+          "befehl": "gehe_zu",
+          "fehlt": [],
+          "parameter": {
+            "seite": "einstellungen/haushalt"
+          },
+          "quelle": "liste",
+          "titel": "Gehe zu System › Haushalt",
+          "unter": "Seite öffnen",
+          "verworfen": [],
+          "ziel": "seite"
+        },
+        {
+          "aktion": {
+            "art": "seite",
+            "sprung": {
+              "id": null,
+              "reiter": "konten-und-banken",
+              "seite": "einstellungen",
+              "text": "System › Konten und Banken öffnen →"
+            }
+          },
+          "befehl": "gehe_zu",
+          "fehlt": [],
+          "parameter": {
+            "seite": "einstellungen/konten-und-banken"
+          },
+          "quelle": "liste",
+          "titel": "Gehe zu System › Konten und Banken",
+          "unter": "Seite öffnen",
+          "verworfen": [],
+          "ziel": "seite"
+        },
+        {
+          "aktion": {
+            "art": "seite",
+            "sprung": {
+              "id": null,
+              "reiter": "kategorien-und-regeln",
+              "seite": "einstellungen",
+              "text": "System › Kategorien und Regeln öffnen →"
+            }
+          },
+          "befehl": "gehe_zu",
+          "fehlt": [],
+          "parameter": {
+            "seite": "einstellungen/kategorien-und-regeln"
+          },
+          "quelle": "liste",
+          "titel": "Gehe zu System › Kategorien und Regeln",
+          "unter": "Seite öffnen",
+          "verworfen": [],
+          "ziel": "seite"
+        },
+        {
+          "aktion": {
+            "art": "seite",
+            "sprung": {
+              "id": null,
+              "reiter": "berechnung",
+              "seite": "einstellungen",
+              "text": "System › Berechnung öffnen →"
+            }
+          },
+          "befehl": "gehe_zu",
+          "fehlt": [],
+          "parameter": {
+            "seite": "einstellungen/berechnung"
+          },
+          "quelle": "liste",
+          "titel": "Gehe zu System › Berechnung",
+          "unter": "Seite öffnen",
+          "verworfen": [],
+          "ziel": "seite"
+        },
+        {
+          "aktion": {
+            "art": "seite",
+            "sprung": {
+              "id": null,
+              "reiter": "daten-und-sicherung",
+              "seite": "einstellungen",
+              "text": "System › Daten und Sicherung öffnen →"
+            }
+          },
+          "befehl": "gehe_zu",
+          "fehlt": [],
+          "parameter": {
+            "seite": "einstellungen/daten-und-sicherung"
+          },
+          "quelle": "liste",
+          "titel": "Gehe zu System › Daten und Sicherung",
+          "unter": "Seite öffnen",
+          "verworfen": [],
+          "ziel": "seite"
+        },
+        {
+          "aktion": {
+            "art": "seite",
+            "sprung": {
+              "id": null,
+              "reiter": null,
+              "seite": "hilfe",
+              "text": "Hilfe öffnen →"
+            }
+          },
+          "befehl": "gehe_zu",
+          "fehlt": [],
+          "parameter": {
+            "seite": "hilfe"
+          },
+          "quelle": "liste",
+          "titel": "Gehe zu Hilfe",
+          "unter": "Seite öffnen",
+          "verworfen": [],
+          "ziel": "seite"
+        },
+        {
+          "aktion": {
+            "art": "neu",
+            "kennung": "buchung"
+          },
+          "befehl": "neu",
+          "fehlt": [],
+          "parameter": {
+            "was": "buchung"
+          },
+          "quelle": "liste",
+          "titel": "Neu: Buchung",
+          "unter": "Einnahme oder Ausgabe, auch bar bezahlt",
+          "verworfen": [],
+          "ziel": "neu"
+        },
+        {
+          "aktion": {
+            "art": "neu",
+            "kennung": "umbuchung"
+          },
+          "befehl": "neu",
+          "fehlt": [],
+          "parameter": {
+            "was": "umbuchung"
+          },
+          "quelle": "liste",
+          "titel": "Neu: Umbuchung / Bargeld abheben",
+          "unter": "Geld zwischen eigenen Konten, zählt nicht als Ausgabe",
+          "verworfen": [],
+          "ziel": "neu"
+        },
+        {
+          "aktion": {
+            "art": "neu",
+            "kennung": "konto"
+          },
+          "befehl": "neu",
+          "fehlt": [],
+          "parameter": {
+            "was": "konto"
+          },
+          "quelle": "liste",
+          "titel": "Neu: Konto",
+          "unter": "Girokonto, Karte, Tagesgeld oder Bargeldkasse",
+          "verworfen": [],
+          "ziel": "neu"
+        },
+        {
+          "aktion": {
+            "art": "neu",
+            "kennung": "planposten"
+          },
+          "befehl": "neu",
+          "fehlt": [],
+          "parameter": {
+            "was": "planposten"
+          },
+          "quelle": "liste",
+          "titel": "Neu: Planposten",
+          "unter": "Feste Zahlung, Einnahme oder Budget im Monatsplan",
+          "verworfen": [],
+          "ziel": "neu"
+        },
+        {
+          "aktion": {
+            "art": "neu",
+            "kennung": "kauf"
+          },
+          "befehl": "neu",
+          "fehlt": [],
+          "parameter": {
+            "was": "kauf"
+          },
+          "quelle": "liste",
+          "titel": "Neu: Kauf",
+          "unter": "Gegenstand mit Kaufpreis, Beleg und Garantie",
+          "verworfen": [],
+          "ziel": "neu"
+        },
+        {
+          "aktion": {
+            "art": "neu",
+            "kennung": "vertrag"
+          },
+          "befehl": "neu",
+          "fehlt": [],
+          "parameter": {
+            "was": "vertrag"
+          },
+          "quelle": "liste",
+          "titel": "Neu: Vertrag",
+          "unter": "Kredit, Versicherung, Abo oder Miete",
+          "verworfen": [],
+          "ziel": "neu"
+        },
+        {
+          "aktion": {
+            "art": "neu",
+            "kennung": "zaehlerstand"
+          },
+          "befehl": "neu",
+          "fehlt": [],
+          "parameter": {
+            "was": "zaehlerstand"
+          },
+          "quelle": "liste",
+          "titel": "Neu: Zählerstand",
+          "unter": "Ablesung eintragen – unter Besitz › Energie beim Zähler",
+          "verworfen": [],
+          "ziel": "neu"
+        }
+      ]
+    },
+    "ohne": {
+      "auswertung: lebensmittel dieses jahr je monat": {
+        "quelle": "stichworte",
+        "schritte": [
+          {
+            "text": "Eingabe gelesen"
+          },
+          {
+            "text": "An Stichworten erkannt"
+          },
+          {
+            "text": "Befehl gewählt: Auswertung: Lebensmittel · dieses Jahr je Monat"
+          },
+          {
+            "text": "Angaben geprüft"
+          }
+        ],
+        "vorschau": null,
+        "vorschlag": {
+          "aktion": {
+            "abfrage": {
+              "gruppe": "monat",
+              "kategorien": [
+                "lebensmittel"
+              ],
+              "kennzahl": "ausgaben",
+              "zeitraum": "dieses_jahr"
+            },
+            "art": "auswertung"
+          },
+          "befehl": "auswertung",
+          "fehlt": [],
+          "parameter": {
+            "bereich": "lebensmittel",
+            "zeitraum": "dieses_jahr"
+          },
+          "quelle": "stichworte",
+          "titel": "Auswertung: Lebensmittel · dieses Jahr je Monat",
+          "unter": "zeigt eine Auswertung",
+          "verworfen": [],
+          "ziel": "auswertung"
+        }
+      },
+      "budget lebensmittel auf 500 € setzen": {
+        "quelle": "stichworte",
+        "schritte": [
+          {
+            "text": "Eingabe gelesen"
+          },
+          {
+            "text": "An Stichworten erkannt"
+          },
+          {
+            "text": "Befehl gewählt: Budget Lebensmittel auf 500,00 € setzen"
+          },
+          {
+            "text": "Angaben geprüft"
+          },
+          {
+            "text": "Vorschau gerechnet – noch nichts geändert"
+          }
+        ],
+        "vorschau": {
+          "achtung": "Noch nicht verfügbar: Das Budget lässt sich bisher im Monatsblatt ändern (Plan › Monatsblatt, Betrag anklicken).",
+          "befehl": "budget_setzen",
+          "parameter": {
+            "bereich": "lebensmittel",
+            "betrag": "500,00"
+          },
+          "sprung": {
+            "id": null,
+            "reiter": "monatsblatt",
+            "seite": "plan",
+            "text": "Zum Monatsblatt →"
+          },
+          "titel": "Budget Lebensmittel auf 500,00 € setzen",
+          "uebernehmbar": false,
+          "wirkung": [],
+          "zeilen": [
+            {
+              "alt": null,
+              "neu": "500 € im Monat",
+              "titel": "Budget Lebensmittel"
+            }
+          ]
+        },
+        "vorschlag": {
+          "aktion": null,
+          "befehl": "budget_setzen",
+          "fehlt": [],
+          "parameter": {
+            "bereich": "lebensmittel",
+            "betrag": "500,00"
+          },
+          "quelle": "stichworte",
+          "titel": "Budget Lebensmittel auf 500,00 € setzen",
+          "unter": "ändert Daten – erst Vorschau, dann „Übernehmen“",
+          "verworfen": [],
+          "ziel": "aendern"
+        }
+      },
+      "das tagesgeld steht laut app bei 4.500 €": {
+        "quelle": "stichworte",
+        "schritte": [
+          {
+            "text": "Eingabe gelesen"
+          },
+          {
+            "text": "Kein Befehl erkannt – weiter an den Assistenten"
+          }
+        ],
+        "vorschau": null,
+        "vorschlag": null
+      },
+      "erklärungen nie": {
+        "quelle": "stichworte",
+        "schritte": [
+          {
+            "text": "Eingabe gelesen"
+          },
+          {
+            "text": "An Stichworten erkannt"
+          },
+          {
+            "text": "Befehl gewählt: Erklärungen: nie"
+          },
+          {
+            "text": "Angaben geprüft"
+          },
+          {
+            "text": "Vorschau gerechnet – noch nichts geändert"
+          }
+        ],
+        "vorschau": {
+          "achtung": null,
+          "befehl": "erklaerungen",
+          "parameter": {
+            "modus": "nie"
+          },
+          "sprung": null,
+          "titel": "Erklärungen: nie",
+          "uebernehmbar": true,
+          "wirkung": [
+            "Die einzeiligen Hinweise auf den Seiten erscheinen nicht mehr.",
+            "Warnungen („Achtung“, „vorläufig“) und Erklärungen hinter „?“ bleiben immer."
+          ],
+          "zeilen": [
+            {
+              "alt": "nur neue",
+              "neu": "nie",
+              "titel": "Erklärungen und Hinweise zeigen"
+            }
+          ]
+        },
+        "vorschlag": {
+          "aktion": null,
+          "befehl": "erklaerungen",
+          "fehlt": [],
+          "parameter": {
+            "modus": "nie"
+          },
+          "quelle": "stichworte",
+          "titel": "Erklärungen: nie",
+          "unter": "ändert Daten – erst Vorschau, dann „Übernehmen“",
+          "verworfen": [],
+          "ziel": "aendern"
+        }
+      },
+      "erklärungen: nie": {
+        "quelle": "stichworte",
+        "schritte": [
+          {
+            "text": "Eingabe gelesen"
+          },
+          {
+            "text": "An Stichworten erkannt"
+          },
+          {
+            "text": "Befehl gewählt: Erklärungen: nie"
+          },
+          {
+            "text": "Angaben geprüft"
+          },
+          {
+            "text": "Vorschau gerechnet – noch nichts geändert"
+          }
+        ],
+        "vorschau": {
+          "achtung": null,
+          "befehl": "erklaerungen",
+          "parameter": {
+            "modus": "nie"
+          },
+          "sprung": null,
+          "titel": "Erklärungen: nie",
+          "uebernehmbar": true,
+          "wirkung": [
+            "Die einzeiligen Hinweise auf den Seiten erscheinen nicht mehr.",
+            "Warnungen („Achtung“, „vorläufig“) und Erklärungen hinter „?“ bleiben immer."
+          ],
+          "zeilen": [
+            {
+              "alt": "nur neue",
+              "neu": "nie",
+              "titel": "Erklärungen und Hinweise zeigen"
+            }
+          ]
+        },
+        "vorschlag": {
+          "aktion": null,
+          "befehl": "erklaerungen",
+          "fehlt": [],
+          "parameter": {
+            "modus": "nie"
+          },
+          "quelle": "stichworte",
+          "titel": "Erklärungen: nie",
+          "unter": "ändert Daten – erst Vorschau, dann „Übernehmen“",
+          "verworfen": [],
+          "ziel": "aendern"
+        }
+      },
+      "gehe zu monatsabschluss": {
+        "quelle": "stichworte",
+        "schritte": [
+          {
+            "text": "Eingabe gelesen"
+          },
+          {
+            "text": "Kein Befehl erkannt – weiter an den Assistenten"
+          }
+        ],
+        "vorschau": null,
+        "vorschlag": null
+      },
+      "lenas girokonto steht bei 1.000 €": {
+        "quelle": "stichworte",
+        "schritte": [
+          {
+            "text": "Eingabe gelesen"
+          },
+          {
+            "text": "Kein Befehl erkannt – weiter an den Assistenten"
+          }
+        ],
+        "vorschau": null,
+        "vorschlag": null
+      },
+      "merk vor: am 15.12.2026 200 € vom girokonto tom aufs tagesgeld": {
+        "quelle": "stichworte",
+        "schritte": [
+          {
+            "text": "Eingabe gelesen"
+          },
+          {
+            "text": "Kein Befehl erkannt – weiter an den Assistenten"
+          }
+        ],
+        "vorschau": null,
+        "vorschlag": null
+      },
+      "neu": {
+        "quelle": "stichworte",
+        "schritte": [
+          {
+            "text": "Eingabe gelesen"
+          },
+          {
+            "text": "Kein Befehl erkannt – weiter an den Assistenten"
+          }
+        ],
+        "vorschau": null,
+        "vorschlag": null
+      },
+      "neue buchung": {
+        "quelle": "stichworte",
+        "schritte": [
+          {
+            "text": "Eingabe gelesen"
+          },
+          {
+            "text": "Kein Befehl erkannt – weiter an den Assistenten"
+          }
+        ],
+        "vorschau": null,
+        "vorschlag": null
+      },
+      "regel anlegen für wochenmarkt → lebensmittel": {
+        "quelle": "stichworte",
+        "schritte": [
+          {
+            "text": "Eingabe gelesen"
+          },
+          {
+            "text": "An Stichworten erkannt"
+          },
+          {
+            "text": "Befehl gewählt: Regel anlegen für Wochenmarkt → Lebensmittel"
+          },
+          {
+            "text": "Angaben geprüft"
+          },
+          {
+            "text": "Vorschau gerechnet – noch nichts geändert"
+          }
+        ],
+        "vorschau": {
+          "achtung": null,
+          "befehl": "regel_anlegen",
+          "parameter": {
+            "gegenpartei": "Wochenmarkt",
+            "kategorie": "lebensmittel"
+          },
+          "sprung": null,
+          "titel": "Regel anlegen für Wochenmarkt → Lebensmittel",
+          "uebernehmbar": true,
+          "wirkung": [
+            "5 Buchungen bekommen jetzt die Kategorie Lebensmittel.",
+            "Von Hand zugeordnete Buchungen bleiben, wie sie sind."
+          ],
+          "zeilen": [
+            {
+              "alt": null,
+              "neu": "Lebensmittel",
+              "titel": "Regel: Gegenpartei „Wochenmarkt“"
+            }
+          ]
+        },
+        "vorschlag": {
+          "aktion": null,
+          "befehl": "regel_anlegen",
+          "fehlt": [],
+          "parameter": {
+            "gegenpartei": "Wochenmarkt",
+            "kategorie": "lebensmittel"
+          },
+          "quelle": "stichworte",
+          "titel": "Regel anlegen für Wochenmarkt → Lebensmittel",
+          "unter": "ändert Daten – erst Vorschau, dann „Übernehmen“",
+          "verworfen": [],
+          "ziel": "aendern"
+        }
+      },
+      "setz das budget für lebensmittel auf 500 €": {
+        "quelle": "stichworte",
+        "schritte": [
+          {
+            "text": "Eingabe gelesen"
+          },
+          {
+            "text": "An Stichworten erkannt"
+          },
+          {
+            "text": "Befehl gewählt: Budget Lebensmittel auf 500,00 € setzen"
+          },
+          {
+            "text": "Angaben geprüft"
+          },
+          {
+            "text": "Vorschau gerechnet – noch nichts geändert"
+          }
+        ],
+        "vorschau": {
+          "achtung": "Noch nicht verfügbar: Das Budget lässt sich bisher im Monatsblatt ändern (Plan › Monatsblatt, Betrag anklicken).",
+          "befehl": "budget_setzen",
+          "parameter": {
+            "bereich": "lebensmittel",
+            "betrag": "500,00"
+          },
+          "sprung": {
+            "id": null,
+            "reiter": "monatsblatt",
+            "seite": "plan",
+            "text": "Zum Monatsblatt →"
+          },
+          "titel": "Budget Lebensmittel auf 500,00 € setzen",
+          "uebernehmbar": false,
+          "wirkung": [],
+          "zeilen": [
+            {
+              "alt": null,
+              "neu": "500 € im Monat",
+              "titel": "Budget Lebensmittel"
+            }
+          ]
+        },
+        "vorschlag": {
+          "aktion": null,
+          "befehl": "budget_setzen",
+          "fehlt": [],
+          "parameter": {
+            "bereich": "lebensmittel",
+            "betrag": "500,00"
+          },
+          "quelle": "stichworte",
+          "titel": "Budget Lebensmittel auf 500,00 € setzen",
+          "unter": "ändert Daten – erst Vorschau, dann „Übernehmen“",
+          "verworfen": [],
+          "ziel": "aendern"
+        }
+      },
+      "stand girokonto 500 €": {
+        "quelle": "stichworte",
+        "schritte": [
+          {
+            "text": "Eingabe gelesen"
+          },
+          {
+            "text": "An Stichworten erkannt"
+          },
+          {
+            "text": "Befehl gewählt: Stand von … abgleichen: 500,00 €"
+          },
+          {
+            "text": "Angaben geprüft"
+          },
+          {
+            "text": "Es fehlt noch: Konto"
+          }
+        ],
+        "vorschau": null,
+        "vorschlag": {
+          "aktion": null,
+          "befehl": "stand_abgleichen",
+          "fehlt": [
+            "konto"
+          ],
+          "parameter": {
+            "stand": "500,00"
+          },
+          "quelle": "stichworte",
+          "titel": "Stand von … abgleichen: 500,00 €",
+          "unter": "Es fehlt noch: Konto",
+          "verworfen": [],
+          "ziel": "aendern"
+        }
+      },
+      "stand von girokonto lena abgleichen: 1.000,00 €": {
+        "quelle": "stichworte",
+        "schritte": [
+          {
+            "text": "Eingabe gelesen"
+          },
+          {
+            "text": "An Stichworten erkannt"
+          },
+          {
+            "text": "Befehl gewählt: Stand von Girokonto Lena abgleichen: 1.000,00 €"
+          },
+          {
+            "text": "Angaben geprüft"
+          },
+          {
+            "text": "Vorschau gerechnet – noch nichts geändert"
+          }
+        ],
+        "vorschau": {
+          "achtung": "Gerechnet 1.046,15 €, laut Banking-App 1.000,00 € – es fehlen Umsätze für zusammen −46,15 € oder ein Umsatz ist doppelt. Das entscheiden Sie im Konto („Stand abgleichen“): dort stehen die Hilfen zur Abweichung.",
+          "befehl": "stand_abgleichen",
+          "parameter": {
+            "konto": "3",
+            "stand": "1.000,00"
+          },
+          "sprung": {
+            "id": 3,
+            "reiter": "konten",
+            "seite": "geld",
+            "text": "Im Konto entscheiden →"
+          },
+          "titel": "Stand von Girokonto Lena abgleichen: 1.000,00 €",
+          "uebernehmbar": false,
+          "wirkung": [],
+          "zeilen": [
+            {
+              "alt": "gerechnet 1.046,15 €",
+              "neu": "laut Banking-App 1.000,00 €",
+              "titel": "Girokonto Lena am 30.11.2026"
+            }
+          ]
+        },
+        "vorschlag": {
+          "aktion": null,
+          "befehl": "stand_abgleichen",
+          "fehlt": [],
+          "parameter": {
+            "konto": "3",
+            "stand": "1.000,00"
+          },
+          "quelle": "stichworte",
+          "titel": "Stand von Girokonto Lena abgleichen: 1.000,00 €",
+          "unter": "ändert Daten – erst Vorschau, dann „Übernehmen“",
+          "verworfen": [],
+          "ziel": "aendern"
+        }
+      },
+      "stand von tagesgeld abgleichen: 4.500,00 €": {
+        "quelle": "stichworte",
+        "schritte": [
+          {
+            "text": "Eingabe gelesen"
+          },
+          {
+            "text": "An Stichworten erkannt"
+          },
+          {
+            "text": "Befehl gewählt: Stand von Tagesgeld abgleichen: 4.500,00 €"
+          },
+          {
+            "text": "Angaben geprüft"
+          },
+          {
+            "text": "Vorschau gerechnet – noch nichts geändert"
+          }
+        ],
+        "vorschau": {
+          "achtung": null,
+          "befehl": "stand_abgleichen",
+          "parameter": {
+            "konto": "4",
+            "stand": "4.500,00"
+          },
+          "sprung": {
+            "id": 4,
+            "reiter": "konten",
+            "seite": "geld",
+            "text": "Konto ansehen →"
+          },
+          "titel": "Stand von Tagesgeld abgleichen: 4.500,00 €",
+          "uebernehmbar": true,
+          "wirkung": [
+            "Der Stand von „Tagesgeld“ passt: 4.500,00 € am 30.11.2026. Belegt bis 30.11.2026 laut Banking-App.",
+            "Der Abgleich zählt als Nachweis „laut Banking-App“ – schwächer als ein Kontoauszug."
+          ],
+          "zeilen": [
+            {
+              "alt": "gerechnet 4.500,00 €",
+              "neu": "laut Banking-App 4.500,00 €",
+              "titel": "Tagesgeld am 30.11.2026"
+            }
+          ]
+        },
+        "vorschlag": {
+          "aktion": null,
+          "befehl": "stand_abgleichen",
+          "fehlt": [],
+          "parameter": {
+            "konto": "4",
+            "stand": "4.500,00"
+          },
+          "quelle": "stichworte",
+          "titel": "Stand von Tagesgeld abgleichen: 4.500,00 €",
+          "unter": "ändert Daten – erst Vorschau, dann „Übernehmen“",
+          "verworfen": [],
+          "ziel": "aendern"
+        }
+      },
+      "tagesgeld abgleichen, es sind etwa 4.400 €": {
+        "quelle": "stichworte",
+        "schritte": [
+          {
+            "text": "Eingabe gelesen"
+          },
+          {
+            "text": "An Stichworten erkannt"
+          },
+          {
+            "text": "Befehl gewählt: Stand von Tagesgeld abgleichen: 4.400,00 €"
+          },
+          {
+            "text": "Angaben geprüft"
+          },
+          {
+            "text": "Vorschau gerechnet – noch nichts geändert"
+          }
+        ],
+        "vorschau": {
+          "achtung": "Gerechnet 4.500,00 €, laut Banking-App 4.400,00 € – es fehlen Umsätze für zusammen −100,00 € oder ein Umsatz ist doppelt. Das entscheiden Sie im Konto („Stand abgleichen“): dort stehen die Hilfen zur Abweichung.",
+          "befehl": "stand_abgleichen",
+          "parameter": {
+            "konto": "4",
+            "stand": "4.400,00"
+          },
+          "sprung": {
+            "id": 4,
+            "reiter": "konten",
+            "seite": "geld",
+            "text": "Im Konto entscheiden →"
+          },
+          "titel": "Stand von Tagesgeld abgleichen: 4.400,00 €",
+          "uebernehmbar": false,
+          "wirkung": [],
+          "zeilen": [
+            {
+              "alt": "gerechnet 4.500,00 €",
+              "neu": "laut Banking-App 4.400,00 €",
+              "titel": "Tagesgeld am 30.11.2026"
+            }
+          ]
+        },
+        "vorschlag": {
+          "aktion": null,
+          "befehl": "stand_abgleichen",
+          "fehlt": [],
+          "parameter": {
+            "konto": "4",
+            "stand": "4.400,00"
+          },
+          "quelle": "stichworte",
+          "titel": "Stand von Tagesgeld abgleichen: 4.400,00 €",
+          "unter": "ändert Daten – erst Vorschau, dann „Übernehmen“",
+          "verworfen": [],
+          "ziel": "aendern"
+        }
+      },
+      "umbuchung vormerken: 200 € von girokonto tom nach tagesgeld am 15.12.2026": {
+        "quelle": "stichworte",
+        "schritte": [
+          {
+            "text": "Eingabe gelesen"
+          },
+          {
+            "text": "An Stichworten erkannt"
+          },
+          {
+            "text": "Befehl gewählt: Umbuchung vormerken: 200,00 € von Girokonto Tom nach Tagesgeld am 15.12.2026"
+          },
+          {
+            "text": "Angaben geprüft"
+          },
+          {
+            "text": "Vorschau gerechnet – noch nichts geändert"
+          }
+        ],
+        "vorschau": {
+          "achtung": null,
+          "befehl": "umbuchung_vormerken",
+          "parameter": {
+            "betrag": "200,00",
+            "nach": "4",
+            "tag": "15.12.2026",
+            "von": "2"
+          },
+          "sprung": null,
+          "titel": "Umbuchung vormerken: 200,00 € von Girokonto Tom nach Tagesgeld am 15.12.2026",
+          "uebernehmbar": true,
+          "wirkung": [
+            "Die Umbuchung steht dann im Monatsblatt und in der Vorschau der Kontostände.",
+            "Das Programm überweist nichts – das Geld bewegen Sie selbst bei Ihrer Bank."
+          ],
+          "zeilen": [
+            {
+              "alt": null,
+              "neu": "200,00 € · Girokonto Tom → Tagesgeld · 15.12.2026",
+              "titel": "Neuer Planposten (einmalig)"
+            }
+          ]
+        },
+        "vorschlag": {
+          "aktion": null,
+          "befehl": "umbuchung_vormerken",
+          "fehlt": [],
+          "parameter": {
+            "betrag": "200,00",
+            "nach": "4",
+            "tag": "15.12.2026",
+            "von": "2"
+          },
+          "quelle": "stichworte",
+          "titel": "Umbuchung vormerken: 200,00 € von Girokonto Tom nach Tagesgeld am 15.12.2026",
+          "unter": "ändert Daten – erst Vorschau, dann „Übernehmen“",
+          "verworfen": [],
+          "ziel": "aendern"
+        }
+      },
+      "wie haben sich die lebensmittel dieses jahr entwickelt": {
+        "quelle": "stichworte",
+        "schritte": [
+          {
+            "text": "Eingabe gelesen"
+          },
+          {
+            "text": "Eine Frage – weiter an den Assistenten"
+          }
+        ],
+        "vorschau": null,
+        "vorschlag": null
+      },
+      "wochenmarkt immer als lebensmittel buchen": {
+        "quelle": "stichworte",
+        "schritte": [
+          {
+            "text": "Eingabe gelesen"
+          },
+          {
+            "text": "An Stichworten erkannt"
+          },
+          {
+            "text": "Befehl gewählt: Regel anlegen für … → Lebensmittel"
+          },
+          {
+            "text": "Angaben geprüft"
+          },
+          {
+            "text": "Es fehlt noch: Gegenpartei"
+          }
+        ],
+        "vorschau": null,
+        "vorschlag": {
+          "aktion": null,
+          "befehl": "regel_anlegen",
+          "fehlt": [
+            "gegenpartei"
+          ],
+          "parameter": {
+            "kategorie": "lebensmittel"
+          },
+          "quelle": "stichworte",
+          "titel": "Regel anlegen für … → Lebensmittel",
+          "unter": "Es fehlt noch: Gegenpartei",
+          "verworfen": [],
+          "ziel": "aendern"
+        }
+      },
+      "zeig keine hinweise mehr": {
+        "quelle": "stichworte",
+        "schritte": [
+          {
+            "text": "Eingabe gelesen"
+          },
+          {
+            "text": "An Stichworten erkannt"
+          },
+          {
+            "text": "Befehl gewählt: Erklärungen: …"
+          },
+          {
+            "text": "Angaben geprüft"
+          },
+          {
+            "text": "Es fehlt noch: Erklärungen und Hinweise zeigen"
+          }
+        ],
+        "vorschau": null,
+        "vorschlag": {
+          "aktion": null,
+          "befehl": "erklaerungen",
+          "fehlt": [
+            "modus"
+          ],
+          "parameter": {},
+          "quelle": "stichworte",
+          "titel": "Erklärungen: …",
+          "unter": "Es fehlt noch: Erklärungen und Hinweise zeigen",
+          "verworfen": [],
+          "ziel": "aendern"
+        }
+      }
+    },
+    "vorschauen": {
+      "budget_setzen|bereich=lebensmittel|betrag=500,00": {
+        "achtung": "Noch nicht verfügbar: Das Budget lässt sich bisher im Monatsblatt ändern (Plan › Monatsblatt, Betrag anklicken).",
+        "befehl": "budget_setzen",
+        "parameter": {
+          "bereich": "lebensmittel",
+          "betrag": "500,00"
+        },
+        "sprung": {
+          "id": null,
+          "reiter": "monatsblatt",
+          "seite": "plan",
+          "text": "Zum Monatsblatt →"
+        },
+        "titel": "Budget Lebensmittel auf 500,00 € setzen",
+        "uebernehmbar": false,
+        "wirkung": [],
+        "zeilen": [
+          {
+            "alt": null,
+            "neu": "500 € im Monat",
+            "titel": "Budget Lebensmittel"
+          }
+        ]
+      },
+      "erklaerungen|modus=nie": {
+        "achtung": null,
+        "befehl": "erklaerungen",
+        "parameter": {
+          "modus": "nie"
+        },
+        "sprung": null,
+        "titel": "Erklärungen: nie",
+        "uebernehmbar": true,
+        "wirkung": [
+          "Die einzeiligen Hinweise auf den Seiten erscheinen nicht mehr.",
+          "Warnungen („Achtung“, „vorläufig“) und Erklärungen hinter „?“ bleiben immer."
+        ],
+        "zeilen": [
+          {
+            "alt": "nur neue",
+            "neu": "nie",
+            "titel": "Erklärungen und Hinweise zeigen"
+          }
+        ]
+      },
+      "regel_anlegen|gegenpartei=Wochenmarkt|kategorie=lebensmittel": {
+        "achtung": null,
+        "befehl": "regel_anlegen",
+        "parameter": {
+          "gegenpartei": "Wochenmarkt",
+          "kategorie": "lebensmittel"
+        },
+        "sprung": null,
+        "titel": "Regel anlegen für Wochenmarkt → Lebensmittel",
+        "uebernehmbar": true,
+        "wirkung": [
+          "5 Buchungen bekommen jetzt die Kategorie Lebensmittel.",
+          "Von Hand zugeordnete Buchungen bleiben, wie sie sind."
+        ],
+        "zeilen": [
+          {
+            "alt": null,
+            "neu": "Lebensmittel",
+            "titel": "Regel: Gegenpartei „Wochenmarkt“"
+          }
+        ]
+      },
+      "stand_abgleichen|konto=3|stand=1.000,00": {
+        "achtung": "Gerechnet 1.046,15 €, laut Banking-App 1.000,00 € – es fehlen Umsätze für zusammen −46,15 € oder ein Umsatz ist doppelt. Das entscheiden Sie im Konto („Stand abgleichen“): dort stehen die Hilfen zur Abweichung.",
+        "befehl": "stand_abgleichen",
+        "parameter": {
+          "konto": "3",
+          "stand": "1.000,00"
+        },
+        "sprung": {
+          "id": 3,
+          "reiter": "konten",
+          "seite": "geld",
+          "text": "Im Konto entscheiden →"
+        },
+        "titel": "Stand von Girokonto Lena abgleichen: 1.000,00 €",
+        "uebernehmbar": false,
+        "wirkung": [],
+        "zeilen": [
+          {
+            "alt": "gerechnet 1.046,15 €",
+            "neu": "laut Banking-App 1.000,00 €",
+            "titel": "Girokonto Lena am 30.11.2026"
+          }
+        ]
+      },
+      "stand_abgleichen|konto=4|stand=4.500,00": {
+        "achtung": null,
+        "befehl": "stand_abgleichen",
+        "parameter": {
+          "konto": "4",
+          "stand": "4.500,00"
+        },
+        "sprung": {
+          "id": 4,
+          "reiter": "konten",
+          "seite": "geld",
+          "text": "Konto ansehen →"
+        },
+        "titel": "Stand von Tagesgeld abgleichen: 4.500,00 €",
+        "uebernehmbar": true,
+        "wirkung": [
+          "Der Stand von „Tagesgeld“ passt: 4.500,00 € am 30.11.2026. Belegt bis 30.11.2026 laut Banking-App.",
+          "Der Abgleich zählt als Nachweis „laut Banking-App“ – schwächer als ein Kontoauszug."
+        ],
+        "zeilen": [
+          {
+            "alt": "gerechnet 4.500,00 €",
+            "neu": "laut Banking-App 4.500,00 €",
+            "titel": "Tagesgeld am 30.11.2026"
+          }
+        ]
+      },
+      "umbuchung_vormerken|betrag=200,00|nach=4|tag=15.12.2026|von=2": {
+        "achtung": null,
+        "befehl": "umbuchung_vormerken",
+        "parameter": {
+          "betrag": "200,00",
+          "nach": "4",
+          "tag": "15.12.2026",
+          "von": "2"
+        },
+        "sprung": null,
+        "titel": "Umbuchung vormerken: 200,00 € von Girokonto Tom nach Tagesgeld am 15.12.2026",
+        "uebernehmbar": true,
+        "wirkung": [
+          "Die Umbuchung steht dann im Monatsblatt und in der Vorschau der Kontostände.",
+          "Das Programm überweist nichts – das Geld bewegen Sie selbst bei Ihrer Bank."
+        ],
+        "zeilen": [
+          {
+            "alt": null,
+            "neu": "200,00 € · Girokonto Tom → Tagesgeld · 15.12.2026",
+            "titel": "Neuer Planposten (einmalig)"
+          }
+        ]
+      }
+    },
+    "vorschlaege": {
+      "auswertung: lebensmittel dieses jahr je monat": [
+        {
+          "aktion": {
+            "abfrage": {
+              "gruppe": "monat",
+              "kategorien": [
+                "lebensmittel"
+              ],
+              "kennzahl": "ausgaben",
+              "zeitraum": "dieses_jahr"
+            },
+            "art": "auswertung"
+          },
+          "befehl": "auswertung",
+          "fehlt": [],
+          "parameter": {
+            "bereich": "lebensmittel",
+            "zeitraum": "dieses_jahr"
+          },
+          "quelle": "stichworte",
+          "titel": "Auswertung: Lebensmittel · dieses Jahr je Monat",
+          "unter": "zeigt eine Auswertung",
+          "verworfen": [],
+          "ziel": "auswertung"
+        }
+      ],
+      "budget lebensmittel auf 500 € setzen": [
+        {
+          "aktion": null,
+          "befehl": "budget_setzen",
+          "fehlt": [],
+          "parameter": {
+            "bereich": "lebensmittel",
+            "betrag": "500,00"
+          },
+          "quelle": "stichworte",
+          "titel": "Budget Lebensmittel auf 500,00 € setzen",
+          "unter": "ändert Daten – erst Vorschau, dann „Übernehmen“",
+          "verworfen": [],
+          "ziel": "aendern"
+        }
+      ],
+      "das tagesgeld steht laut app bei 4.500 €": [],
+      "erklärungen nie": [
+        {
+          "aktion": null,
+          "befehl": "erklaerungen",
+          "fehlt": [],
+          "parameter": {
+            "modus": "nie"
+          },
+          "quelle": "stichworte",
+          "titel": "Erklärungen: nie",
+          "unter": "ändert Daten – erst Vorschau, dann „Übernehmen“",
+          "verworfen": [],
+          "ziel": "aendern"
+        }
+      ],
+      "erklärungen: nie": [
+        {
+          "aktion": null,
+          "befehl": "erklaerungen",
+          "fehlt": [],
+          "parameter": {
+            "modus": "nie"
+          },
+          "quelle": "stichworte",
+          "titel": "Erklärungen: nie",
+          "unter": "ändert Daten – erst Vorschau, dann „Übernehmen“",
+          "verworfen": [],
+          "ziel": "aendern"
+        }
+      ],
+      "gehe zu monatsabschluss": [
+        {
+          "aktion": {
+            "art": "seite",
+            "sprung": {
+              "id": null,
+              "reiter": "monatsabschluss",
+              "seite": "geld",
+              "text": "Geld › Monatsabschluss öffnen →"
+            }
+          },
+          "befehl": "gehe_zu",
+          "fehlt": [],
+          "parameter": {
+            "seite": "geld/monatsabschluss"
+          },
+          "quelle": "stichworte",
+          "titel": "Gehe zu Geld › Monatsabschluss",
+          "unter": "Seite öffnen",
+          "verworfen": [],
+          "ziel": "seite"
+        }
+      ],
+      "lenas girokonto steht bei 1.000 €": [],
+      "merk vor: am 15.12.2026 200 € vom girokonto tom aufs tagesgeld": [],
+      "neu": [
+        {
+          "aktion": {
+            "art": "neu",
+            "kennung": "buchung"
+          },
+          "befehl": "neu",
+          "fehlt": [],
+          "parameter": {
+            "was": "buchung"
+          },
+          "quelle": "stichworte",
+          "titel": "Neu: Buchung",
+          "unter": "Einnahme oder Ausgabe, auch bar bezahlt",
+          "verworfen": [],
+          "ziel": "neu"
+        },
+        {
+          "aktion": {
+            "art": "neu",
+            "kennung": "umbuchung"
+          },
+          "befehl": "neu",
+          "fehlt": [],
+          "parameter": {
+            "was": "umbuchung"
+          },
+          "quelle": "stichworte",
+          "titel": "Neu: Umbuchung / Bargeld abheben",
+          "unter": "Geld zwischen eigenen Konten, zählt nicht als Ausgabe",
+          "verworfen": [],
+          "ziel": "neu"
+        },
+        {
+          "aktion": {
+            "art": "neu",
+            "kennung": "konto"
+          },
+          "befehl": "neu",
+          "fehlt": [],
+          "parameter": {
+            "was": "konto"
+          },
+          "quelle": "stichworte",
+          "titel": "Neu: Konto",
+          "unter": "Girokonto, Karte, Tagesgeld oder Bargeldkasse",
+          "verworfen": [],
+          "ziel": "neu"
+        },
+        {
+          "aktion": {
+            "art": "neu",
+            "kennung": "planposten"
+          },
+          "befehl": "neu",
+          "fehlt": [],
+          "parameter": {
+            "was": "planposten"
+          },
+          "quelle": "stichworte",
+          "titel": "Neu: Planposten",
+          "unter": "Feste Zahlung, Einnahme oder Budget im Monatsplan",
+          "verworfen": [],
+          "ziel": "neu"
+        },
+        {
+          "aktion": {
+            "art": "neu",
+            "kennung": "kauf"
+          },
+          "befehl": "neu",
+          "fehlt": [],
+          "parameter": {
+            "was": "kauf"
+          },
+          "quelle": "stichworte",
+          "titel": "Neu: Kauf",
+          "unter": "Gegenstand mit Kaufpreis, Beleg und Garantie",
+          "verworfen": [],
+          "ziel": "neu"
+        },
+        {
+          "aktion": {
+            "art": "neu",
+            "kennung": "vertrag"
+          },
+          "befehl": "neu",
+          "fehlt": [],
+          "parameter": {
+            "was": "vertrag"
+          },
+          "quelle": "stichworte",
+          "titel": "Neu: Vertrag",
+          "unter": "Kredit, Versicherung, Abo oder Miete",
+          "verworfen": [],
+          "ziel": "neu"
+        }
+      ],
+      "neue buchung": [
+        {
+          "aktion": {
+            "art": "neu",
+            "kennung": "buchung"
+          },
+          "befehl": "neu",
+          "fehlt": [],
+          "parameter": {
+            "was": "buchung"
+          },
+          "quelle": "stichworte",
+          "titel": "Neu: Buchung",
+          "unter": "Einnahme oder Ausgabe, auch bar bezahlt",
+          "verworfen": [],
+          "ziel": "neu"
+        }
+      ],
+      "regel anlegen für wochenmarkt → lebensmittel": [
+        {
+          "aktion": null,
+          "befehl": "regel_anlegen",
+          "fehlt": [],
+          "parameter": {
+            "gegenpartei": "Wochenmarkt",
+            "kategorie": "lebensmittel"
+          },
+          "quelle": "stichworte",
+          "titel": "Regel anlegen für Wochenmarkt → Lebensmittel",
+          "unter": "ändert Daten – erst Vorschau, dann „Übernehmen“",
+          "verworfen": [],
+          "ziel": "aendern"
+        }
+      ],
+      "setz das budget für lebensmittel auf 500 €": [
+        {
+          "aktion": null,
+          "befehl": "budget_setzen",
+          "fehlt": [],
+          "parameter": {
+            "bereich": "lebensmittel",
+            "betrag": "500,00"
+          },
+          "quelle": "stichworte",
+          "titel": "Budget Lebensmittel auf 500,00 € setzen",
+          "unter": "ändert Daten – erst Vorschau, dann „Übernehmen“",
+          "verworfen": [],
+          "ziel": "aendern"
+        }
+      ],
+      "stand girokonto 500 €": [
+        {
+          "aktion": null,
+          "befehl": "stand_abgleichen",
+          "fehlt": [
+            "konto"
+          ],
+          "parameter": {
+            "stand": "500,00"
+          },
+          "quelle": "stichworte",
+          "titel": "Stand von … abgleichen: 500,00 €",
+          "unter": "Es fehlt noch: Konto",
+          "verworfen": [],
+          "ziel": "aendern"
+        }
+      ],
+      "stand von girokonto lena abgleichen: 1.000,00 €": [
+        {
+          "aktion": null,
+          "befehl": "stand_abgleichen",
+          "fehlt": [],
+          "parameter": {
+            "konto": "3",
+            "stand": "1.000,00"
+          },
+          "quelle": "stichworte",
+          "titel": "Stand von Girokonto Lena abgleichen: 1.000,00 €",
+          "unter": "ändert Daten – erst Vorschau, dann „Übernehmen“",
+          "verworfen": [],
+          "ziel": "aendern"
+        }
+      ],
+      "stand von tagesgeld abgleichen: 4.500,00 €": [
+        {
+          "aktion": null,
+          "befehl": "stand_abgleichen",
+          "fehlt": [],
+          "parameter": {
+            "konto": "4",
+            "stand": "4.500,00"
+          },
+          "quelle": "stichworte",
+          "titel": "Stand von Tagesgeld abgleichen: 4.500,00 €",
+          "unter": "ändert Daten – erst Vorschau, dann „Übernehmen“",
+          "verworfen": [],
+          "ziel": "aendern"
+        }
+      ],
+      "tagesgeld abgleichen, es sind etwa 4.400 €": [
+        {
+          "aktion": null,
+          "befehl": "stand_abgleichen",
+          "fehlt": [],
+          "parameter": {
+            "konto": "4",
+            "stand": "4.400,00"
+          },
+          "quelle": "stichworte",
+          "titel": "Stand von Tagesgeld abgleichen: 4.400,00 €",
+          "unter": "ändert Daten – erst Vorschau, dann „Übernehmen“",
+          "verworfen": [],
+          "ziel": "aendern"
+        }
+      ],
+      "umbuchung vormerken: 200 € von girokonto tom nach tagesgeld am 15.12.2026": [
+        {
+          "aktion": null,
+          "befehl": "umbuchung_vormerken",
+          "fehlt": [],
+          "parameter": {
+            "betrag": "200,00",
+            "nach": "4",
+            "tag": "15.12.2026",
+            "von": "2"
+          },
+          "quelle": "stichworte",
+          "titel": "Umbuchung vormerken: 200,00 € von Girokonto Tom nach Tagesgeld am 15.12.2026",
+          "unter": "ändert Daten – erst Vorschau, dann „Übernehmen“",
+          "verworfen": [],
+          "ziel": "aendern"
+        }
+      ],
+      "wie haben sich die lebensmittel dieses jahr entwickelt": [],
+      "wochenmarkt immer als lebensmittel buchen": [
+        {
+          "aktion": null,
+          "befehl": "regel_anlegen",
+          "fehlt": [
+            "gegenpartei"
+          ],
+          "parameter": {
+            "kategorie": "lebensmittel"
+          },
+          "quelle": "stichworte",
+          "titel": "Regel anlegen für … → Lebensmittel",
+          "unter": "Es fehlt noch: Gegenpartei",
+          "verworfen": [],
+          "ziel": "aendern"
+        }
+      ],
+      "zeig keine hinweise mehr": [
+        {
+          "aktion": null,
+          "befehl": "erklaerungen",
+          "fehlt": [
+            "modus"
+          ],
+          "parameter": {},
+          "quelle": "stichworte",
+          "titel": "Erklärungen: …",
+          "unter": "Es fehlt noch: Erklärungen und Hinweise zeigen",
+          "verworfen": [],
+          "ziel": "aendern"
+        }
+      ]
+    }
+  },
   "berichte": {
     "ansichten": [
       {
@@ -234867,7 +238799,7 @@
     "schutz": "Mit der Passphrase des Haushalts verschlüsselt (AES-256). Ohne Passphrase ist nichts lesbar.",
     "text": "Eine einzelne Datei zum Ansehen im Notfall: Sie öffnet sich ohne Installation und ohne Internet in jedem aktuellen Browser. Sie zeigt den Stand von heute – was danach geschieht, fehlt darin.",
     "version": {
-      "datenstand": "Aufbau der Haushaltsdatei: Stand 44",
+      "datenstand": "Aufbau der Haushaltsdatei: Stand 45",
       "neuigkeiten": [
         {
           "punkte": [
@@ -292733,7 +296665,7 @@
             "seite": "geld",
             "text": "Zum Monatsabschluss"
           },
-          "text": "Das Monatsende ist 16 Tage her. Noch ohne Kontoauszug: Gemeinschaftskonto, Girokonto Tom, Girokonto Lena, Tagesgeld, Kreditkarte.",
+          "text": "Das Monatsende ist 16 Tage her. Noch ohne Kontoauszug: Gemeinschaftskonto, Girokonto Tom, Tagesgeld, Kreditkarte.",
           "titel": "November abschließen",
           "ton": "neutral",
           "ueberfaellig": false,

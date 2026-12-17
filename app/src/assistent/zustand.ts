@@ -9,6 +9,7 @@ import { useSyncExternalStore } from 'react';
 import { aufrufen, fehlertext } from '../api';
 import { melden } from '../teile/Meldungen';
 import type { AssistentAntwort, AssistentStand } from '../vertrag/assistent';
+import type { BefehlAntwort } from '../vertrag/befehlsleiste';
 
 export interface AssistentZustand {
   /** Die Frage, an der gerade gearbeitet wird. */
@@ -16,6 +17,11 @@ export interface AssistentZustand {
   /** „Abbrechen“ ist für die laufende Frage gewählt (bis die Antwort kommt). */
   abbrechen: boolean;
   antwort: AssistentAntwort | null;
+  /**
+   * Schritt 10 · B2b: Die Eingabe ist ein Befehl aus der festen Liste (vom Kern gewählt und
+   * geprüft) – die Leiste zeigt Vorschau oder Formular. Dann gibt es keine `antwort`.
+   */
+  befehl: BefehlAntwort | null;
   fehler: string | null;
   /** Die letzten Fragen (neueste zuerst), nur für diese Sitzung. */
   verlauf: string[];
@@ -24,7 +30,7 @@ export interface AssistentZustand {
 /** So viele Fragen merkt sich der Verlauf. */
 const VERLAUF = 6;
 
-let zustand: AssistentZustand = { laeuft: null, abbrechen: false, antwort: null, fehler: null, verlauf: [] };
+let zustand: AssistentZustand = { laeuft: null, abbrechen: false, antwort: null, befehl: null, fehler: null, verlauf: [] };
 const hoerer = new Set<() => void>();
 /** Ist der Dialog gerade offen? Sonst kommt die Antwort als Meldung. */
 let dialogOffen = false;
@@ -83,9 +89,36 @@ export function fragen(frage: string): void {
     laeuft: text,
     abbrechen: false,
     antwort: null,
+    befehl: null,
     fehler: null,
     verlauf: [text, ...zustand.verlauf.filter((v) => v !== text)].slice(0, VERLAUF),
   });
+  // Schritt 10 · B2b: Erst prüft der Kern, ob die Eingabe ein Befehl aus der festen Liste ist
+  // (mit KI oder nach Stichworten). Ist sie keiner, antwortet wie bisher der Assistent.
+  aufrufen('befehl_fragen', { text, kennung: nummer })
+    .then((b) => {
+      if (nummer !== laufNummer) return;
+      if (b.vorschlag) {
+        setzen({ laeuft: null, abbrechen: false, befehl: b });
+        if (!dialogOffen) melden(`Befehl erkannt: ${b.vorschlag.titel}`, 'gut', { text: 'Ansehen →', tun: antwortOeffnen });
+        return;
+      }
+      if (zustand.abbrechen) {
+        // Während der Befehls-Stufe abgebrochen: die KI wird nicht noch einmal gefragt.
+        setzen({ laeuft: null, abbrechen: false, fehler: 'Abgebrochen – die KI wurde nicht weiter gefragt.' });
+        return;
+      }
+      assistentFragen(text, nummer);
+    })
+    .catch(() => {
+      // Die Befehls-Stufe ist nur ein Vorfilter: Schlägt sie fehl, antwortet der Assistent
+      // (er meldet denselben Fehler in seinen eigenen Worten, z. B. bei leerer Eingabe).
+      if (nummer === laufNummer) assistentFragen(text, nummer);
+    });
+}
+
+/** Die Frage an den Assistenten (zweite Stufe; eine Aktion aus seinem Vorrat). */
+function assistentFragen(text: string, nummer: number): void {
   aufrufen('assistent_fragen', { frage: text, kennung: nummer })
     .then((antwort) => {
       if (nummer !== laufNummer) return;
@@ -136,7 +169,12 @@ export function istBitte(text: string, signalwoerter: string[]): boolean {
 /** Für Tests: alles zurück auf Anfang. */
 export function zuruecksetzen(): void {
   laufNummer += 1;
-  setzen({ laeuft: null, abbrechen: false, antwort: null, fehler: null });
+  setzen({ laeuft: null, abbrechen: false, antwort: null, befehl: null, fehler: null });
+}
+
+/** Der erkannte Befehl ist erledigt oder verworfen: Die Leiste zeigt wieder die Suche. */
+export function befehlVergessen(): void {
+  if (zustand.befehl) setzen({ befehl: null });
 }
 
 /** Stand der Eingabezeile (KI an/aus, Beispiele) – einmal je Sitzung geladen. */

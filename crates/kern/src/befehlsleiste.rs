@@ -186,7 +186,8 @@ pub const BEFEHLE: &[Befehl] = &[
             p("kategorie", "Kategorie", Typ::Kategorie, true),
         ],
         ziel: Ziel::Aendern,
-        stichworte: &["regel", "ordne", "zuordnen", "immer"],
+        // Bewusst nur „Regel“: „Ordne … zu“ beantwortet ohne KI weiter der Assistent (Formular).
+        stichworte: &["regel"],
         beispiel: "Regel anlegen für Bäckerei Beispiel → Lebensmittel",
     },
     Befehl {

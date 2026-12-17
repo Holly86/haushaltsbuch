@@ -5,7 +5,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { springen } from '../springen';
 import type { VorlaeufigZeile, Zustand } from '../vertrag';
+import { useAnsicht } from '../ansicht';
 import { Dialog } from './Dialog';
+import { GeteilterKnopf } from './Knopf';
+import { neuOeffnen } from './NeuDialog';
+import { useOberflaeche } from './Oberflaeche';
 import { KOPF_KONTEXT_ID } from './ImKopf';
 import { Ladebalken } from './Laden';
 import { Pfad } from './Pfad';
@@ -86,14 +90,45 @@ export function Kopfleiste({ zustand, datenstand, vorlaeufig = [], leisteOffen, 
           <span className="kopfleiste__suchtext">Suchen oder fragen …</span>
           <kbd>Strg K</kbd>
         </button>
-        <button type="button" className="knopf knopf--dunkel" onClick={onNeu}>
-          + Neu
-        </button>
+        {/* Schritt 10 · B2b: geteilter Knopf – links die Auswahl (Strg N), rechts gleich das Formular. */}
+        <NeuKnopf onNeu={onNeu} />
         <Haushaltsmenue zustand={zustand} onDarstellung={onDarstellung} onHilfe={onHilfe} onSperren={onSperren} />
       </div>
       {/* Schritt 7 · B: Balken, solange der Kern länger als 300 ms an etwas arbeitet. */}
       <Ladebalken />
     </header>
+  );
+}
+
+/**
+ * „+ Neu“ als geteilter Knopf: links öffnet die Auswahl, der Pfeil daneben nennt die Einträge
+ * (aus dem Kern, ohne die ausgeblendeter Module) und öffnet das Formular direkt.
+ */
+function NeuKnopf({ onNeu }: { onNeu: () => void }) {
+  const neu = useAnsicht('neu_ansicht');
+  const oberflaeche = useOberflaeche();
+  const punkte = (neu.daten?.eintraege ?? [])
+    .filter((e) => !oberflaeche.neuAus(e.kennung))
+    .map((e) => ({
+      kennung: e.kennung,
+      text: e.text,
+      hinweis: e.verfuegbar ? e.erklaerung : 'folgt',
+      gesperrt: !e.verfuegbar,
+      onWahl: () => neuOeffnen(e.kennung),
+      merkmale: { 'data-neu-direkt': e.kennung },
+    }));
+  return (
+    <GeteilterKnopf
+      stufe="zweite"
+      kuerzel="Strg N"
+      klasse="kopfleiste__neu"
+      title="Von Hand etwas Neues anlegen (Strg N)"
+      menueTitel="Neu anlegen: Art wählen"
+      punkte={punkte}
+      onClick={onNeu}
+    >
+      + Neu
+    </GeteilterKnopf>
   );
 }
 

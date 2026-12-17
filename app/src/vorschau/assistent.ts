@@ -99,6 +99,11 @@ function warten(staende: KiArbeitAnzeige[], kennung: number): Promise<boolean> {
   });
 }
 
+/** Für die Befehlsleiste (Schritt 10 · B2b): dasselbe Warten „Das Modell antwortet …“. `false` = abgebrochen. */
+export async function wartenAufKi(kennung: number): Promise<boolean> {
+  return warten((await daten()).warten, kennung);
+}
+
 function ohneVorbereitung(frage: string): AssistentAntwort {
   return {
     frage,
