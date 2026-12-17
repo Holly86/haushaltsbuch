@@ -9,7 +9,7 @@ use time::OffsetDateTime;
 pub const MINDESTLAENGE_PASSPHRASE: usize = 8;
 
 /// Aktueller Stand des Datenbankaufbaus. Jede Änderung bekommt eine neue Migration.
-pub const SCHEMA_STAND: i64 = 45;
+pub const SCHEMA_STAND: i64 = 46;
 
 /// Migrationen in Reihenfolge; Eintrag `i` hebt die Datei von Stand `i` auf `i + 1`.
 const MIGRATIONEN: &[&str] = &[
@@ -65,6 +65,7 @@ const MIGRATIONEN: &[&str] = &[
     include_str!("schema/v43.sql"), // Schritt 10 · A: Hinweise ausblenden, Module
     include_str!("schema/v44.sql"), // Schritt 10 · I: Analyse im Hintergrund, Prompt im Protokoll
     include_str!("schema/v45.sql"), // Schritt 10 · B2a: Budget ändern mit „Rückgängig“
+    include_str!("schema/v46.sql"), // Schritt 10 · B2b: Befehlsleiste – Läufe mit Rückweg
 ];
 
 /// Woher eine Änderung kommt. Steht im Protokoll und entscheidet später,

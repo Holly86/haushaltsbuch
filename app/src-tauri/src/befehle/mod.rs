@@ -51,6 +51,7 @@ pub mod auswertung; // A
 
 // Schritt 8 (docs/PLAN-SCHRITT-8.md)
 pub mod assistent;
+pub mod befehlsleiste; // Schritt 10 · B2b
 pub mod jahresabschluss; // J // A
 
 // Schritt 10 (docs/PLAN-SCHRITT-10.md) · V

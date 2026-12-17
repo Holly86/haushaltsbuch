@@ -4,6 +4,22 @@ Kurze Liste je Schritt, neuester zuerst. Das Programm zeigt sie unter Einstellun
 
 Aufbau: je Schritt eine Überschrift `## …`, darunter Punkte `- …` in einfachen Sätzen.
 
+## Version 0.10.0 · Schritt 10 · Stimmige Kontostände, lokale KI, neue Optik
+- Stand abgleichen: Im Dialog eines Kontos tragen Sie den Stand laut Banking-App ein. Passt er, ist das Konto bis zu diesem Tag belegt („laut Banking-App“) – auch ohne Kontoauszug. Beim ersten Mal rechnet das Programm den Anfangsstand daraus zurück; weicht ein späterer Stand ab, zeigt es die Differenz mit Hilfen (doppelte Umsätze, Lücken). Kontoauszüge bleiben der stärkere Nachweis.
+- Monatsabschluss: Ein Abgleich mit der Banking-App zählt jetzt als Nachweis für das Monatsende, gekennzeichnet „laut Banking-App“. Widerspricht ein Kontoauszug, gilt der Kontoauszug.
+- Lokale KI ohne Kosten: Ein Modell auf dem eigenen PC oder im Heimnetz arbeitet nach dem Einlesen von selbst, in größeren Stapeln und ohne Kostenanzeige. Anbieter mit Kosten bleiben wie bisher.
+- „Aufgefallen“ auf dem Start: Das Programm sucht selbst nach Ausreißern, Trends, Preiserhöhungen, nahen Fristen und Prognosen (z. B. Nachzahlung beim Strom). Jede Zahl hat ihren Rechenweg; die KI formuliert nur. „Später“ und „Nicht interessant“ merkt es sich.
+- Berichte: Jahresrückblick und ein kurzer Monatsbericht am Monatsanfang (Überblick › Auswertungen und Start).
+- Budget-Hochrechnung: Im laufenden Monat zeigt das Monatsblatt, wo ein Budget bei diesem Tempo landet („etwa 520 € von 450 €“).
+- Vergleich mit Durchschnittshaushalten gleicher Größe (Zahlen des Statistischen Bundesamts, liegen im Programm).
+- Kalender-Datei: Kündigungsfristen, Vertragsenden, große Zahlungen und Steuertermine als Datei für den eigenen Kalender.
+- Bons vom Handy: Eine Einrichtungshilfe im Eingang richtet einen Cloud-Ordner ein, in den Sie Fotos von Kassenbons legen.
+- Aufgeräumt: Hinweise sind einzeilig und lassen sich mit „Verstanden“ ausblenden, Erklärungen stehen hinter „?“, „vorläufig“ ist ein kleines Zeichen an der Zahl. Module wie Betrieb, Energie oder Nebenkosten lassen sich ausblenden (System › Haushalt). „Zu erledigen“ zeigt das Wichtigste zuerst und fasst Gleichartiges zusammen.
+- Neue Optik: klarere Schrift, kantige Formen, Rot nur noch als Marke und für den einen Hauptknopf, Bernstein für alles, was Achtung braucht. Schätzungen stehen als „etwa … €“ in ganzen Euro; der Rechenweg bleibt genau.
+- Befehlsleiste: „Suchen oder fragen“ (Strg K oder „/“) kennt jetzt feste Befehle – zu einer Seite gehen, etwas Neues anlegen, einen Stand abgleichen, eine Regel anlegen, eine Umbuchung vormerken, eine Auswertung zeigen. Was Daten ändert, zeigt erst eine Vorschau; nach „Übernehmen“ gibt es „Rückgängig“. Mit KI genügt ein Satz („Das Tagesgeld steht bei 4.500 €“); ohne KI geht dasselbe über die Liste. Überwiesen wird nie.
+- „+ Neu“ öffnet auch mit Strg N; der Pfeil daneben führt direkt zum gewünschten Formular.
+- Auswertungen zum Hineingehen: Ein Klick auf einen Balken oder Bereich zeigt die nächste Ebene bis zur einzelnen Buchung; „Erklären lassen“ beschreibt, was dahintersteckt.
+
 ## Version 0.9.0 · Schritt 9 · Erstattungen, Kredite und Zinsen
 - Rücksendungen und Erstattungen gehören jetzt zum Kauf: Eine Gutschrift lässt sich mit der ursprünglichen Ausgabe verbinden und zählt dann in deren Kategorie (netto) statt als Einnahme – in Geld › Buchungen, im Monatsblatt, in Budgets, Auswertungen und im Vorjahresvergleich. Der Rechenweg nennt „davon erstattet“.
 - Eindeutige Paare (gleiche Gegenpartei, gleicher Betrag, genau ein Kauf) verbindet das Programm beim Einlesen selbst – sichtbar als „automatisch verbunden“, mit „Lösen“ zurücknehmbar und abschaltbar. Alles andere kommt als Frage nach „Zu erledigen“ („Gutschrift 30,00 € von … – gehört sie zum Kauf vom 05.11.?“). Über Zahlungsdienste wie PayPal wird nie automatisch verbunden.

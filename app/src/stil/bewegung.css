@@ -41,6 +41,19 @@
   }
 }
 
+/* Schritt 10 · B2b: Abschnitte klappen auch weich zu (Gegenstück zu „aufklappen“). */
+@keyframes zuklappen {
+  from {
+    overflow: clip;
+  }
+
+  to {
+    height: 0;
+    opacity: 0;
+    overflow: clip;
+  }
+}
+
 @keyframes schimmer-lauf {
   to {
     background-position: -200% 0;
@@ -152,6 +165,12 @@
   /* Abschnitte klappen weich auf. */
   .abschnitt--auf > .abschnitt__inhalt {
     animation: aufklappen var(--dauer) var(--kurve);
+  }
+
+  /* … und weich zu: Der Inhalt bleibt für die Dauer stehen (teile/Abschnitt.tsx), ist aber schon
+     nicht mehr bedienbar und für Vorleser zu. */
+  .abschnitt--schliesst > .abschnitt__inhalt {
+    animation: zuklappen var(--dauer) var(--kurve) forwards;
   }
 
   /* Hinweis „Verstanden“ blendet aus; Abhaken in „Zu erledigen“ gleitet weg (teile/bewegung.ts). */

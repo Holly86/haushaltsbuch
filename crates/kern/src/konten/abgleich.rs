@@ -225,6 +225,19 @@ fn bewertet(h: &Haushalt, konto_id: i64, auszug: Option<Tag>) -> Ergebnis<Vec<Be
     Ok(liste)
 }
 
+/// Schritt 10 · B2b: die Abgleiche, die beim Monatsabschluss als Nachweis „laut Banking-App“
+/// zählen – (Tag, Stand laut Banking-App), ältester zuerst. Passende belegen; abweichende zeigt der
+/// Abschluss als Differenz. Nicht dabei: überholte Abgleiche und abweichende, bis zu deren Tag ein
+/// Kontoauszug reicht (dann gilt der Auszug).
+pub(crate) fn fuer_abschluss(h: &Haushalt, konto_id: i64) -> Ergebnis<Vec<(Tag, Cent)>> {
+    let auszug = auszug_bis(h, konto_id)?;
+    Ok(bewertet(h, konto_id, auszug)?
+        .into_iter()
+        .filter(|b| matches!(b.zustand, Zustand::Passt | Zustand::Abweichung))
+        .map(|b| (b.zeile.datum, b.zeile.stand))
+        .collect())
+}
+
 /// Kennt das Konto nur eingelesene Exporte – Umsätze aus einer Datei, aber keinen Kontoauszug?
 /// Dann ist der Abgleich mit der Banking-App der passende Nachweis (Aufgabe „Stand abgleichen“),
 /// und „Zu erledigen“ erinnert nicht zusätzlich an einen Kontoauszug.

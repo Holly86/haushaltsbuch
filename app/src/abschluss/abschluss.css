@@ -407,3 +407,30 @@
   justify-content: space-between;
   gap: 8px 12px;
 }
+
+/* Schritt 10 · B2b: Satz zur Rangfolge der Nachweise (Kontoauszug vor Banking-App). */
+.abschluss-panel__rangfolge {
+  margin: 0;
+  padding: 8px 18px 14px;
+  font-size: var(--gr-klein);
+  color: var(--text-leise);
+}
+
+/* Schritt 10 · B2b: Der Kopf der Saldenprobe ist ein Etikett-Kopf wie bei allen Tabellen
+   (Festbreitenschrift, Großbuchstaben, kräftige Linie) – ohne getönte Fläche. */
+.abschluss-tabelle__kopf {
+  background: none;
+  font-family: var(--schrift-fest);
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  border-bottom: var(--linie-stark);
+}
+
+/* Der Zusatz unter dem Nachweis („am 27.11.“, „laut Banking-App am 28.11.“) ist Text, keine Zahl:
+   Textschrift, und er darf umbrechen statt in die Nachbarspalte zu laufen. */
+.abschluss-tabelle__zusatz {
+  font-family: var(--schrift);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

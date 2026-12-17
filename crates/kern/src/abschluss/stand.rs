@@ -53,6 +53,11 @@ impl Nachweis {
     pub fn gezaehlt(&self) -> bool {
         self.quelle == super::QUELLE_GEZAEHLT
     }
+
+    /// Stammt aus einem Abgleich mit der Banking-App – schwächer als ein Kontoauszug.
+    pub fn laut_app(&self) -> bool {
+        self.quelle == super::QUELLE_BANKING_APP
+    }
 }
 
 /// Nachweis gegen den Kontostand des Programms am selben Tag.
@@ -240,7 +245,30 @@ pub fn erster_monat(h: &Haushalt) -> Ergebnis<Option<Monat>> {
 }
 
 /// Alle Nachweise eines Kontos, ältester zuerst. Mehrere am selben Tag: der zuletzt erfasste gilt.
+///
+/// Schritt 10 · B2b: Dazu kommen die Abgleiche mit der Banking-App
+/// ([`crate::konten::abgleich::fuer_abschluss`]) – als Nachweis der Art „laut Banking-App“.
+/// **Rangfolge: Kontoauszug (oder gezählter Bestand) vor Banking-App.** An einem Tag mit beidem
+/// zählt nur der Kontoauszug; ein abweichender Abgleich, bis zu dessen Tag ein Kontoauszug
+/// reicht, zählt nicht mehr (der Auszug gilt), ein überholter ebenso wenig.
 pub fn nachweise(h: &Haushalt, konto_id: i64) -> Ergebnis<Vec<Nachweis>> {
+    let mut liste = auszug_nachweise(h, konto_id)?;
+    for (bis, stand) in crate::konten::abgleich::fuer_abschluss(h, konto_id)? {
+        if liste.iter().any(|n| n.bis == bis) {
+            continue;
+        }
+        liste.push(Nachweis {
+            bis,
+            endsaldo: stand,
+            quelle: super::QUELLE_BANKING_APP.into(),
+        });
+    }
+    liste.sort_by_key(|n| n.bis);
+    Ok(liste)
+}
+
+/// Nachweise aus Kontoauszügen und gezählten Beständen (Tabelle `nachweis`).
+fn auszug_nachweise(h: &Haushalt, konto_id: i64) -> Ergebnis<Vec<Nachweis>> {
     let mut stmt = h.conn.prepare(
         "SELECT bis, endsaldo_cent, quelle FROM nachweis WHERE konto_id = ?1 ORDER BY bis, id",
     )?;

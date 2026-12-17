@@ -35,6 +35,12 @@ import { Seitenleiste } from './teile/Seitenleiste';
 import type { Zustand } from './vertrag';
 
 /** Oberste Ebene: fragt den Kern nach dem Zustand und zeigt Entsperren oder das Programm. */
+/** Tippt der Mensch gerade in ein Feld? Dann gehören Zeichen wie „/“ dem Feld. */
+function schreibtGerade(ziel: EventTarget | null): boolean {
+  if (!(ziel instanceof HTMLElement)) return false;
+  return ziel.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(ziel.tagName);
+}
+
 export function App() {
   const [zustand, setZustand] = useState<Zustand | null>(null);
   const [fehler, setFehler] = useState<string | null>(null);
@@ -242,12 +248,24 @@ function Programm({ zustand, onSperren, onZustandNeu }: ProgrammEigenschaften) {
     return () => window.removeEventListener(ASSISTENT_OEFFNEN, sucheZeigen);
   }, [sucheZeigen]);
 
-  // Strg K öffnet die Suche von überall; Esc schließt die übergelagerte Leiste.
+  // Strg K und „/“ öffnen die Leiste „Suchen oder fragen“ von überall, Strg N „+ Neu“; Esc schließt die übergelagerte Leiste.
   useEffect(() => {
     const beiTaste = (ereignis: KeyboardEvent) => {
-      if ((ereignis.ctrlKey || ereignis.metaKey) && ereignis.key.toLowerCase() === 'k') {
+      const strg = ereignis.ctrlKey || ereignis.metaKey;
+      if (strg && ereignis.key.toLowerCase() === 'k') {
         ereignis.preventDefault();
         sucheZeigen();
+      }
+      // Schritt 10 · B2b: „/“ öffnet die Leiste ebenfalls – außer beim Schreiben in einem Feld
+      // oder wenn schon ein Fenster offen ist (dort ist „/“ ein Zeichen wie jedes andere).
+      if (ereignis.key === '/' && !strg && !ereignis.altKey && !schreibtGerade(ereignis.target) && !document.querySelector('dialog[open]')) {
+        ereignis.preventDefault();
+        sucheZeigen();
+      }
+      // Strg N öffnet „+ Neu“ (im Programmfenster frei; ein Browser behält Strg N für sich).
+      if (strg && !ereignis.shiftKey && !ereignis.altKey && ereignis.key.toLowerCase() === 'n') {
+        ereignis.preventDefault();
+        if (!document.querySelector('dialog[open]')) setNeuOffen(null);
       }
       if (ereignis.key === 'Escape' && leisteUeber && !document.querySelector('dialog[open]')) setLeisteUeber(false);
     };

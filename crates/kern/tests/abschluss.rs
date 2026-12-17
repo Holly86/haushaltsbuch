@@ -762,13 +762,20 @@ fn beispielhaushalt_oktober_abgeschlossen_november_erklaerbar() {
     }
     let bar = nov.zeilen.iter().find(|z| z.name == "Bargeld").unwrap();
     assert_eq!(bar.status_text, "Differenz −2,50 €");
-    assert_eq!(nov.differenzen.len(), 1);
+    // Schritt 10 · B2b: Lenas Abgleich mit der Banking-App vom 28.11. weicht um 12,00 € ab und
+    // kein Kontoauszug reicht bis dahin – das zählt im November als Differenz.
+    assert_eq!(nov.differenzen.len(), 2);
     let lena = nov
         .zeilen
         .iter()
         .find(|z| z.name == "Girokonto Lena")
         .unwrap();
-    assert_eq!(lena.status_text, "noch kein Nachweis");
+    assert_eq!(lena.status_text, "Differenz −12,00 €");
+    assert_eq!(
+        lena.nachweis.as_ref().unwrap().zusatz,
+        "laut Banking-App am 28.11."
+    );
+    assert!(lena.rangfolge.is_some());
     assert!(!nov.abschliessen.as_ref().unwrap().moeglich);
     let anzahl = |k: &str| nov.gruppen.iter().find(|g| g.kennung == k).unwrap().anzahl;
     assert_eq!(anzahl("ohne_kategorie"), 1);
@@ -778,7 +785,7 @@ fn beispielhaushalt_oktober_abgeschlossen_november_erklaerbar() {
     assert_eq!(anzahl("belege"), 5);
     assert_eq!(
         nov.noch_offen,
-        "Noch offen: 1 Differenz, 1 Auszug, 2 Zuordnungen, 5 Belege"
+        "Noch offen: 2 Differenzen, 2 Zuordnungen, 5 Belege"
     );
 }
 
@@ -842,4 +849,220 @@ fn hinweis_aelterer_offener_monat_nur_wenn_spaeterer_gewaehlt_ist() {
             .aelter_offen
             .is_none()
     );
+}
+
+// ── Schritt 10 · B2b: Abgleich mit der Banking-App als Nachweis ─────────────
+
+/// Trägt einen Abgleich ein: Stand laut Banking-App = gerechneter Stand + `abweichung` Cent.
+fn abgleich(h: &Haushalt, konto: i64, tag: Tag, abweichung: i64, heute: Tag) {
+    use kern::konten::abgleich::{self, AbgleichEingabe, SPAETER};
+    let stand = Cent::new(stand_am(h, konto, tag) + abweichung);
+    let e = AbgleichEingabe {
+        datum: kern::datum::iso(tag),
+        stand: stand.zahl(),
+    };
+    let entscheidung = (abweichung != 0).then_some(SPAETER);
+    let ergebnis = abgleich::abgleichen(h, konto, &e, entscheidung, heute).unwrap();
+    assert!(ergebnis.gespeichert, "{}", ergebnis.text);
+}
+
+fn ansicht_zeile(h: &Haushalt, konto: i64, monat: Monat, heute: Tag) -> abschluss::ansicht::Zeile {
+    abschluss::ansicht(h, Some(monat), heute)
+        .unwrap()
+        .zeilen
+        .into_iter()
+        .find(|z| z.konto_id == konto)
+        .unwrap()
+}
+
+#[test]
+fn abgleich_am_monatsletzten_belegt_den_monat_laut_banking_app() {
+    let t = haushalt();
+    let g = giro(&t.h);
+    oktober_gebucht(&t.h, g);
+    // Ohne Nachweis: kein Abschluss ohne Bestätigung.
+    assert_eq!(zeile(&t.h, g, OKTOBER, HEUTE).status, Status::KeinNachweis);
+    assert!(abschluss::abschliessen(&t.h, OKTOBER, HEUTE, false).is_err());
+
+    // Abgleich am Monatsletzten (Stichtag inklusive).
+    abgleich(&t.h, g, date!(2026 - 10 - 31), 0, HEUTE);
+    let z = zeile(&t.h, g, OKTOBER, HEUTE);
+    assert_eq!(z.status, Status::Stimmt);
+    let m = z.massgeblich().unwrap();
+    assert!(m.nachweis.laut_app());
+    assert_eq!(m.nachweis.bis, date!(2026 - 10 - 31));
+    assert_eq!(z.offen, None);
+
+    // Gekennzeichnet „laut Banking-App“, mit Rangfolge im Rechenweg.
+    let a = ansicht_zeile(&t.h, g, OKTOBER, HEUTE);
+    assert_eq!(a.status, "stimmt");
+    assert_eq!(a.status_text, "stimmt · laut Banking-App");
+    assert_eq!(a.nachweis.as_ref().unwrap().zusatz, "laut Banking-App");
+    assert!(
+        a.erklaerung.contains("laut Banking-App") && a.erklaerung.contains("Kontoauszug"),
+        "{}",
+        a.erklaerung
+    );
+    assert_eq!(a.vergleich[0].text, "Stand laut Banking-App am 31.10.2026");
+    assert!(
+        a.rangfolge
+            .as_deref()
+            .unwrap()
+            .starts_with("Rangfolge: Kontoauszug vor Banking-App"),
+        "{:?}",
+        a.rangfolge
+    );
+
+    // Der Abgleich zählt beim Abschluss als Nachweis: keine Bestätigung nötig.
+    let satz = abschluss::abschliessen(&t.h, OKTOBER, HEUTE, false).unwrap();
+    assert!(satz.contains("Oktober 2026"), "{satz}");
+    assert!(abschluss::ist_abgeschlossen(&t.h, g, date!(2026 - 10 - 31)).unwrap());
+}
+
+#[test]
+fn abgleich_im_folgemonat_vor_dem_abschluss_belegt_das_monatsende() {
+    let t = haushalt();
+    let g = giro(&t.h);
+    oktober_gebucht(&t.h, g);
+    buchen(
+        &t.h,
+        g,
+        date!(2026 - 11 - 03),
+        -4200,
+        "Supermarkt Beispiel",
+        None,
+    );
+    // Am 05.11. in die Banking-App geschaut – der Oktober ist noch nicht abgeschlossen.
+    abgleich(&t.h, g, date!(2026 - 11 - 05), 0, HEUTE);
+    let z = zeile(&t.h, g, OKTOBER, HEUTE);
+    assert_eq!(z.status, Status::Stimmt);
+    assert!(z.im_monat.is_empty());
+    assert!(z.danach.as_ref().unwrap().nachweis.laut_app());
+    let a = ansicht_zeile(&t.h, g, OKTOBER, HEUTE);
+    assert_eq!(a.nachweis.unwrap().zusatz, "laut Banking-App am 05.11.");
+    abschluss::abschliessen(&t.h, OKTOBER, HEUTE, false).unwrap();
+
+    // Der laufende November ist bis zum 05.11. belegt, aber noch offen.
+    let n = zeile(&t.h, g, NOVEMBER, HEUTE);
+    assert_eq!(n.status, Status::Offen);
+    assert_eq!(
+        ansicht_zeile(&t.h, g, NOVEMBER, HEUTE).status_text,
+        "stimmt bis 05.11. · laut Banking-App"
+    );
+}
+
+#[test]
+fn abgleich_mitten_im_monat_belegt_nur_bis_dahin() {
+    let t = haushalt();
+    let g = giro(&t.h);
+    oktober_gebucht(&t.h, g);
+    abgleich(&t.h, g, date!(2026 - 10 - 20), 0, HEUTE);
+    let z = zeile(&t.h, g, OKTOBER, HEUTE);
+    assert_eq!(z.status, Status::Offen);
+    assert_eq!(
+        z.offen,
+        Some((date!(2026 - 10 - 21), date!(2026 - 10 - 31)))
+    );
+    // Einen Tag vor dem Monatsende reicht nicht (Monatswechsel).
+    abgleich(&t.h, g, date!(2026 - 10 - 30), 0, HEUTE);
+    assert_eq!(zeile(&t.h, g, OKTOBER, HEUTE).status, Status::Offen);
+    // Der erste Tag des Folgemonats belegt das Monatsende.
+    abgleich(&t.h, g, date!(2026 - 11 - 01), 0, HEUTE);
+    assert_eq!(zeile(&t.h, g, OKTOBER, HEUTE).status, Status::Stimmt);
+}
+
+#[test]
+fn abgleich_mit_abweichung_verhindert_den_abschluss() {
+    let t = haushalt();
+    let g = giro(&t.h);
+    oktober_gebucht(&t.h, g);
+    abgleich(&t.h, g, date!(2026 - 10 - 31), -5000, HEUTE);
+    let z = zeile(&t.h, g, OKTOBER, HEUTE);
+    assert_eq!(z.status, Status::Differenz);
+    let v = z.abweichung.unwrap();
+    assert!(v.nachweis.laut_app());
+    assert_eq!(v.differenz, Cent::new(-5000));
+    let a = ansicht_zeile(&t.h, g, OKTOBER, HEUTE);
+    assert_eq!(a.status_text, "Differenz −50,00 €");
+    assert!(
+        a.erklaerung
+            .starts_with("Stand laut Banking-App am 31.10.2026 sagt"),
+        "{}",
+        a.erklaerung
+    );
+    let fehler = abschluss::abschliessen(&t.h, OKTOBER, HEUTE, true).unwrap_err();
+    assert!(fehler.to_string().contains("Differenz"), "{fehler}");
+
+    // Die fehlende Buchung nachgetragen: Der Abgleich passt, der Monat stimmt.
+    buchen(
+        &t.h,
+        g,
+        date!(2026 - 10 - 29),
+        -5000,
+        "Baumarkt Beispiel",
+        None,
+    );
+    assert_eq!(zeile(&t.h, g, OKTOBER, HEUTE).status, Status::Stimmt);
+}
+
+#[test]
+fn widersprechender_kontoauszug_gewinnt_gegen_den_abgleich() {
+    // Gleicher Tag: Der Abgleich passt, der Kontoauszug sagt etwas anderes – der Auszug gilt.
+    let t = haushalt();
+    let g = giro(&t.h);
+    oktober_gebucht(&t.h, g);
+    abgleich(&t.h, g, date!(2026 - 10 - 31), 0, HEUTE);
+    auszug(&t.h, g, date!(2026 - 10 - 31), -1250);
+    let z = zeile(&t.h, g, OKTOBER, HEUTE);
+    assert_eq!(z.status, Status::Differenz);
+    assert_eq!(z.im_monat.len(), 1, "je Tag ein Nachweis – der stärkere");
+    let v = z.abweichung.unwrap();
+    assert!(!v.nachweis.laut_app());
+    assert_eq!(v.differenz, Cent::new(-1250));
+
+    // Früherer Kontoauszug weicht ab, späterer Abgleich passt: Der Auszug gewinnt trotzdem.
+    let t = haushalt();
+    let g = giro(&t.h);
+    oktober_gebucht(&t.h, g);
+    auszug(&t.h, g, date!(2026 - 10 - 20), -1250);
+    abgleich(&t.h, g, date!(2026 - 10 - 31), 0, HEUTE);
+    let z = zeile(&t.h, g, OKTOBER, HEUTE);
+    assert_eq!(z.status, Status::Differenz);
+    assert!(!z.abweichung.unwrap().nachweis.laut_app());
+
+    // Abgleich weicht ab, ein Kontoauszug bis zum Monatsende stimmt: Der Auszug gilt,
+    // der Abgleich zählt nicht mehr.
+    let t = haushalt();
+    let g = giro(&t.h);
+    oktober_gebucht(&t.h, g);
+    abgleich(&t.h, g, date!(2026 - 10 - 20), 700, HEUTE);
+    assert_eq!(zeile(&t.h, g, OKTOBER, HEUTE).status, Status::Differenz);
+    auszug(&t.h, g, date!(2026 - 10 - 31), 0);
+    let z = zeile(&t.h, g, OKTOBER, HEUTE);
+    assert_eq!(z.status, Status::Stimmt);
+    assert!(z.im_monat.iter().all(|v| !v.nachweis.laut_app()));
+    let a = ansicht_zeile(&t.h, g, OKTOBER, HEUTE);
+    assert_eq!(a.status_text, "stimmt");
+    assert!(!a.erklaerung.contains("Banking-App"), "{}", a.erklaerung);
+    assert_eq!(a.rangfolge, None);
+}
+
+#[test]
+fn ueberholter_abgleich_zaehlt_nicht_als_nachweis() {
+    use kern::konten::abgleich::{self, ANPASSEN, AbgleichEingabe};
+    let t = haushalt();
+    let g = giro(&t.h);
+    oktober_gebucht(&t.h, g);
+    abgleich(&t.h, g, date!(2026 - 10 - 31), 0, HEUTE);
+    // Ein späterer Abgleich mit „Anfangsstand anpassen“ macht den ersten überholt.
+    let e = AbgleichEingabe {
+        datum: "10.11.2026".into(),
+        stand: Cent::new(stand_am(&t.h, g, date!(2026 - 11 - 10)) + 3000).zahl(),
+    };
+    abgleich::abgleichen(&t.h, g, &e, Some(ANPASSEN), HEUTE).unwrap();
+    let z = zeile(&t.h, g, OKTOBER, HEUTE);
+    assert!(z.im_monat.is_empty(), "der überholte Abgleich zählt nicht");
+    // Der neue passt und belegt das Monatsende mit.
+    assert_eq!(z.status, Status::Stimmt);
+    assert_eq!(z.danach.unwrap().nachweis.bis, date!(2026 - 11 - 10));
 }

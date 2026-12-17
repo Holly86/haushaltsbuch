@@ -10,6 +10,10 @@
 //! - [`aufgaben`]: „November abschließen“ und Hinweise auf späte Nachträge in „Zu erledigen“.
 //! - [`ansicht`]: die fertige Seite Geld › Monatsabschluss.
 //!
+//! Nachweise in ihrer Rangfolge: Kontoauszug (oder gezählter Bestand bei Bargeld) vor dem Abgleich
+//! mit der Banking-App ([`QUELLE_BANKING_APP`], Schritt 10 · B2b). Beide belegen einen Monat; der
+//! Abgleich ist als „laut Banking-App“ gekennzeichnet, und ein widersprechender Kontoauszug gewinnt.
+//!
 //! Grundregeln (Annahmen stehen in docs/ENTSCHEIDUNGEN.md):
 //! - Abgeschlossen wird der ganze Haushalt Monat für Monat der Reihe nach. Ein abgeschlossener
 //!   Monat sperrt alle Buchungen seiner Konten bis zum Monatsende.
@@ -37,6 +41,10 @@ pub use stand::{KontoMonat, Status, konten_im_monat};
 pub const KONTROLLBUCHUNG_TEXT: &str = "Kontrollbuchung Monatsabschluss";
 /// Quelle eines Nachweises, der aus einem gezählten Bestand stammt (Bargeld).
 pub const QUELLE_GEZAEHLT: &str = "gezählt";
+/// Quelle eines Nachweises aus einem Abgleich mit der Banking-App (Schritt 10 · C). Schwächer als
+/// ein Kontoauszug: Bei gleichem Tag zählt der Kontoauszug, und reicht ein Kontoauszug bis zu
+/// einem abweichenden Abgleich, gilt der Auszug.
+pub const QUELLE_BANKING_APP: &str = "laut Banking-App";
 /// Art der Aufgabe „November abschließen“.
 pub const ART_MONAT: &str = "abschluss.monat";
 /// Art der Aufgabe „Nachtrag im abgeschlossenen Monat prüfen“.

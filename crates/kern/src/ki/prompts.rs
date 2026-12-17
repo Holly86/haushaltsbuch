@@ -77,6 +77,7 @@ const DATEIEN: &[(&str, &str)] = dateien![
     "analyse",
     "assistent",
     "auswerten",
+    "befehl",
     "beleg_bargeld",
     "beleg_garantie",
     "beleg_kauf",

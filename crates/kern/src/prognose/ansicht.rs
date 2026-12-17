@@ -340,7 +340,8 @@ fn termine(p: &Prognose, konto: Option<i64>) -> Vec<TerminZeile> {
                 ),
                 text: e.text.clone(),
                 konto: name(e.konto_id),
-                betrag: summe.into(),
+                // Schritt 10 · B2b: geschätzte Ausgaben (Budget, bisherige Ausgaben) als „etwa … €“.
+                betrag: crate::geld::BetragAnzeige::etwa(summe),
                 sicher: None,
                 herkunft,
                 herkunft_art: herkunft_art.into(),

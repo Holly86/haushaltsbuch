@@ -68,6 +68,17 @@ fn euro(cent: i64) -> String {
     Cent::new(cent).anzeigen()
 }
 
+/// Schritt 10 · B2b: Schätzungen in ganzen Euro („180 €“) – im Satz steht „etwa“ davor, der
+/// centgenaue Wert bleibt im Rechenweg.
+fn rund(cent: i64) -> String {
+    Cent::new(cent).anzeigen_euro()
+}
+
+/// Kennzahl einer Schätzung: „etwa 180 €“ (der genaue Wert bleibt in `cent`).
+fn etwa(cent: i64) -> crate::geld::BetragAnzeige {
+    crate::geld::BetragAnzeige::etwa(Cent::new(cent))
+}
+
 fn zahl(name: impl Into<String>, wert: impl Into<String>) -> Zahl {
     Zahl {
         name: name.into(),
@@ -706,15 +717,15 @@ fn energie_prognose(h: &Haushalt, heute: Tag, r: &Regeln) -> Ergebnis<Vec<Fund>>
             text: format!(
                 "Bei gleichem Verbrauch kommt zur Abrechnung am {} eine Nachzahlung von etwa {} ({} bis {}).",
                 datum::anzeigen(z.bis),
-                euro(nachzahlung),
-                euro(von),
-                euro(bis)
+                rund(nachzahlung),
+                rund(von),
+                rund(bis)
             ),
             worum: format!("{name}, Abrechnung zum {}", datum::anzeigen(z.bis)),
             kennzahl: FundKennzahl {
                 schluessel: format!("analyse:prognose.energie:{}:{}", z.id, datum::iso(z.bis)),
                 titel: "Voraussichtliche Nachzahlung".into(),
-                betrag: betrag(Cent::new(nachzahlung)),
+                betrag: etwa(nachzahlung),
                 rechenweg: vec![
                     zeile(
                         format!("Voraussichtliche Kosten bis {}", datum::anzeigen(z.bis)),
@@ -731,9 +742,9 @@ fn energie_prognose(h: &Haushalt, heute: Tag, r: &Regeln) -> Ergebnis<Vec<Fund>>
             },
             zahlen: vec![
                 zahl("Abrechnung am", datum::anzeigen(z.bis)),
-                zahl("voraussichtliche Nachzahlung", euro(nachzahlung)),
-                zahl("mindestens", euro(von)),
-                zahl("höchstens", euro(bis)),
+                zahl("voraussichtliche Nachzahlung", rund(nachzahlung)),
+                zahl("mindestens", rund(von)),
+                zahl("höchstens", rund(bis)),
             ],
             sprung: Sprung::seite("besitz", Some("energie"), None),
             gewicht: 65 + (nachzahlung / 5000).min(20),
@@ -792,10 +803,10 @@ fn tiefster_stand(h: &Haushalt, heute: Tag, r: &Regeln) -> Ergebnis<Vec<Fund>> {
                 art: Art::PrognoseStand.kennung().into(),
                 titel: format!("{}: wenig Luft bis {}", k.name, datum::anzeigen(bis)),
                 text: format!(
-                    "Der tiefste Stand von „{}“ bis zum {} liegt voraussichtlich bei {} – am {}. Das ist weniger als der Puffer von {}.",
+                    "Der tiefste Stand von „{}“ bis zum {} liegt voraussichtlich bei etwa {} – am {}. Das ist weniger als der Puffer von {}.",
                     k.name,
                     datum::anzeigen(bis),
-                    euro(tief),
+                    rund(tief),
                     datum::anzeigen(am),
                     euro(r.puffer)
                 ),
@@ -807,7 +818,7 @@ fn tiefster_stand(h: &Haushalt, heute: Tag, r: &Regeln) -> Ergebnis<Vec<Fund>> {
                         Monat::von(bis).text()
                     ),
                     titel: format!("Tiefster Stand am {}", datum::anzeigen(am)),
-                    betrag: betrag(Cent::new(tief)),
+                    betrag: etwa(tief),
                     rechenweg: vec![
                         zeile(format!("Stand von „{}“ am Ende von heute", k.name), jetzt),
                         zeile(
@@ -820,7 +831,7 @@ fn tiefster_stand(h: &Haushalt, heute: Tag, r: &Regeln) -> Ergebnis<Vec<Fund>> {
                     ],
                 },
                 zahlen: vec![
-                    zahl("tiefster Stand", euro(tief)),
+                    zahl("tiefster Stand", rund(tief)),
                     zahl("am", datum::anzeigen(am)),
                     zahl("bis", datum::anzeigen(bis)),
                     zahl("Puffer", euro(r.puffer)),
@@ -900,16 +911,16 @@ fn bereich_jahr(h: &Haushalt, b: &Bereiche, heute: Tag, r: &Regeln) -> Ergebnis<
                 text: format!(
                     "Bei gleichem Tempo liegen die Ausgaben für {} am Jahresende bei etwa {} ({} bis {}). Im Vorjahr waren es {}.",
                     k.name,
-                    euro(erwartet),
-                    euro(erwartet - spanne),
-                    euro(erwartet + spanne),
+                    rund(erwartet),
+                    rund(erwartet - spanne),
+                    rund(erwartet + spanne),
                     euro(vj)
                 ),
                 worum: format!("{} bis Ende {jahr}", k.name),
                 kennzahl: FundKennzahl {
                     schluessel: format!("analyse:prognose.bereich:{}:{jahr}", kennung(k)),
                     titel: format!("Voraussichtlich im Jahr {jahr}"),
-                    betrag: betrag(Cent::new(erwartet)),
+                    betrag: etwa(erwartet),
                     rechenweg: vec![
                         zeile(
                             format!("{} von Januar bis {}", k.name, letzter.titel()),
@@ -933,9 +944,9 @@ fn bereich_jahr(h: &Haushalt, b: &Bereiche, heute: Tag, r: &Regeln) -> Ergebnis<
                     ],
                 },
                 zahlen: vec![
-                    zahl(format!("voraussichtlich {jahr}"), euro(erwartet)),
-                    zahl("mindestens", euro(erwartet - spanne)),
-                    zahl("höchstens", euro(erwartet + spanne)),
+                    zahl(format!("voraussichtlich {jahr}"), rund(erwartet)),
+                    zahl("mindestens", rund(erwartet - spanne)),
+                    zahl("höchstens", rund(erwartet + spanne)),
                     zahl(format!("Vorjahr {}", jahr - 1), euro(vj)),
                     zahl(format!("bisher bis {}", letzter.titel()), euro(ist)),
                 ],

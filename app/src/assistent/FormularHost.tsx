@@ -2,6 +2,7 @@
 // Vertrag, Planposten, Sparziel (Rücklage mit Ziel), Kauf oder Regel. Es sind dieselben Formulare
 // wie unter „+ Neu“ und auf den Seiten; gespeichert wird nur dort, mit deren Hauptknopf.
 // Einmal im Programmrahmen eingebunden (App.tsx).
+import { Schimmer } from '../teile/Laden';
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { datenGeaendert, useAnsicht } from '../ansicht';
 import { imProgramm } from '../api';
@@ -67,7 +68,7 @@ function Laedt({ titel, fehler, onSchliessen }: { titel: string; fehler: string 
           {fehler}
         </div>
       ) : (
-        <p role="status">Lädt …</p>
+        <Schimmer zeilen={4} />
       )}
     </Dialog>
   );

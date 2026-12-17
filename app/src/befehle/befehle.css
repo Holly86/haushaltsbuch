@@ -1,0 +1,180 @@
+/* Schritt 10 · B2b: Befehle in der Leiste „Suchen oder fragen“. Farben nur aus Variablen. */
+
+/* Gruppenkopf „Befehle“ – wie die Gruppen der Suche, aber eine eigene Klasse. */
+.bl-gruppe {
+  padding: 10px 16px 4px;
+  font-family: var(--schrift-fest);
+  font-size: var(--gr-klein);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-leise);
+}
+
+/* Eine Befehlszeile: Zeichen „›“, Titel, darunter was sie tut; rechts das Ziel. */
+.bl-zeile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 1px 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 16px;
+  border: 0;
+  border-left: 3px solid transparent;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--gr-neben);
+  text-align: left;
+  cursor: pointer;
+}
+
+.bl-zeile[aria-selected='true'] {
+  background: var(--flaeche-gewaehlt);
+  border-left-color: var(--rot);
+}
+
+.bl-zeile__zeichen {
+  grid-row: 1 / span 2;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: var(--rot-schrift);
+}
+
+.bl-zeile__titel {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bl-zeile__unter {
+  grid-column: 2;
+  font-size: var(--gr-klein);
+  color: var(--text-leise);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bl-zeile__ziel {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  font-family: var(--schrift-fest);
+  font-size: var(--gr-klein);
+  color: var(--text-leise);
+  white-space: nowrap;
+}
+
+/* Bereich, solange ein Befehl offen ist (Formular oder Vorschau). */
+[data-suche] .bl-bereich {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 18px 18px;
+}
+
+.bl-schritte {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--gr-klein);
+  color: var(--text-leise);
+}
+
+.bl-schritte li::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  background: var(--text);
+}
+
+.bl-verworfen ul,
+.bl-vorschau__wirkung {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+.bl-formular {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bl-formular__text {
+  margin: 0;
+  color: var(--text-leise);
+}
+
+.bl-formular__kann {
+  font-weight: 400;
+  color: var(--text-leise);
+}
+
+.bl-vorschau {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bl-vorschau__titel {
+  margin: 0;
+  font-family: var(--schrift-titel);
+  font-size: var(--gr-titel-2);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.bl-vorschau__zeilen {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+
+.bl-vorschau__zeile dt {
+  font-size: var(--gr-klein);
+  color: var(--text-leise);
+}
+
+.bl-vorschau__zeile dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 2px 0 0;
+  font-family: var(--schrift-fest);
+  font-size: var(--gr-text);
+}
+
+.bl-vorschau__alt {
+  color: var(--text-leise);
+}
+
+.bl-vorschau__neu {
+  padding: 2px 8px;
+  border-bottom: 2px solid var(--text);
+  background: var(--flaeche-feld);
+  font-weight: 600;
+}
+
+.bl-pfeil {
+  flex: none;
+}
+
+.bl-vorschau__wirkung {
+  color: var(--text);
+}
+
+.bl-fuss-hinweis {
+  margin-right: auto;
+  font-size: var(--gr-klein);
+  color: var(--text-leise);
+}

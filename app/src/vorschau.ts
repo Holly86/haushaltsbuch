@@ -49,6 +49,7 @@ import { antworten as analyseAntworten } from './vorschau/analyse'; // Schritt 1
 import { antworten as updateAntworten } from './vorschau/update';
 import { antworten as jahresabschlussAntworten } from './vorschau/jahresabschluss';
 import { antworten as assistentAntworten, kiErgaenzung as assistentKi } from './vorschau/assistent';
+import { antworten as befehlsleisteAntworten } from './vorschau/befehlsleiste';
 import { antworten as vergleichAntworten } from './vorschau/vergleich'; // Schritt 10 · V
 
 import { antworten as kontenAntworten } from './vorschau/konten';
@@ -345,6 +346,8 @@ const antworten = {
   ...jahresabschlussAntworten,
   // Schritt 8 · A (nach den KI-Antworten: „Abbrechen“ wirkt auch auf das Warten des Assistenten)
   ...assistentAntworten,
+  // Schritt 10 · B2b
+  ...befehlsleisteAntworten,
   ...vergleichAntworten,
   ...assistentKi,
   // Schritt 10 · C

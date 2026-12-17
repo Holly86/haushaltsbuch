@@ -578,7 +578,12 @@ pub fn kontrollbuchung(h: &Haushalt, konto_id: i64, monat: Monat, heute: Tag) ->
         )));
     };
     let kategorie_id = crate::kategorien::id_von(h, "sonstiges").ok();
-    let woher = if v.nachweis.gezaehlt() {
+    let woher = if v.nachweis.laut_app() {
+        format!(
+            "Stand laut Banking-App am {}",
+            datum::anzeigen(v.nachweis.bis)
+        )
+    } else if v.nachweis.gezaehlt() {
         format!("gezählter Bestand am {}", datum::anzeigen(v.nachweis.bis))
     } else {
         format!("Kontoauszug bis {}", datum::anzeigen(v.nachweis.bis))

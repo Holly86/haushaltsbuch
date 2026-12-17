@@ -16,6 +16,7 @@
 use super::{Herkunft, Linie, Prognose, in_monaten};
 use crate::datum::{self, Tag};
 use crate::einstellungen;
+use crate::geld::BetragAnzeige;
 use crate::geld::Cent;
 use crate::rechnen::{Kennzahl, RechenZeile};
 use crate::{Ergebnis, Haushalt};
@@ -138,10 +139,12 @@ pub fn stand_in(p: &Prognose, b: &Band, konto: Option<i64>, monate: i32) -> Opti
     } else {
         " (Haushaltskonten zusammen)"
     };
+    // Schritt 10 · B2b: Der Stand in Monaten ist eine Schätzung – „etwa 3.700 €“; der Rechenweg
+    // darunter und die Tabelle Tag für Tag bleiben centgenau.
     let stand = Kennzahl {
         schluessel: p.kennzahl_name(schluessel::stand(monate, konto)),
         titel: titel(monate),
-        betrag: linie.into(),
+        betrag: BetragAnzeige::etwa(linie),
         rechenweg: p.weg_bis(konto, stelle),
         untertitel: Some(format!("am {am_text} · mit Sicherheit gerechnet")),
     };
@@ -186,14 +189,14 @@ pub fn stand_in(p: &Prognose, b: &Band, konto: Option<i64>, monate: i32) -> Opti
         unten: Kennzahl {
             schluessel: p.kennzahl_name(schluessel::unten(monate, konto)),
             titel: format!("{}, vorsichtig", titel(monate)),
-            betrag: b.unten[stelle].into(),
+            betrag: BetragAnzeige::etwa(b.unten[stelle]),
             rechenweg: weg_unten,
             untertitel: Some(format!("unterer Rand des Bands am {am_text}")),
         },
         oben: Kennzahl {
             schluessel: p.kennzahl_name(schluessel::oben(monate, konto)),
             titel: format!("{}, günstig", titel(monate)),
-            betrag: b.oben[stelle].into(),
+            betrag: BetragAnzeige::etwa(b.oben[stelle]),
             rechenweg: weg_oben,
             untertitel: Some(format!("oberer Rand des Bands am {am_text}")),
         },

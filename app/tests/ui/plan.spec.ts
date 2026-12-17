@@ -286,7 +286,7 @@ test('Vorschau: Prognose in 3, 6, 12 Monaten mit Band, Spanne mit Rechenweg', as
   await expect(prognose.getByRole('heading')).toHaveText('Haushaltskonten zusammen: Prognose für 3 Monate');
   // Drei Stände mit Tag und Spanne – der Wert öffnet den Rechenweg.
   const drei = prognose.locator('[data-kennzahl="prognose:3"]');
-  await expect(drei).toHaveText('12.257,67 €');
+  await expect(drei).toHaveText('etwa 12.258 €');
   await expect(prognose).toContainText('am 28.02.2027');
   await expect(prognose).toContainText('am 30.11.2027');
   await prognose.locator('[data-kennzahl="prognose:3:unten"]').click();
@@ -637,8 +637,8 @@ test('Was wäre wenn als Frage: ohne KI nach Stichworten, mit KI übersetzt, Ver
   await expect(antwort).toContainText('wirkt erst nach 90 Tagen');
   // Vergleich: vorher die echten Kennzahlen, nachher eigene.
   await expect(antwort.locator('[data-kennzahl="frei_bis_eingang"]')).toHaveText('656,41 €');
-  await expect(antwort.locator('[data-kennzahl="prognose:12"]')).toHaveText('25.916,45 €');
-  await expect(antwort.locator('[data-kennzahl="szenario:entwurf:prognose:12"]')).toHaveText('25.196,45 €');
+  await expect(antwort.locator('[data-kennzahl="prognose:12"]')).toHaveText('etwa 25.916 €');
+  await expect(antwort.locator('[data-kennzahl="szenario:entwurf:prognose:12"]')).toHaveText('etwa 25.196 €');
   await antwort.locator('[data-kennzahl="szenario:entwurf:prognose:12"]').click();
   await expect(page.locator('[data-seitenpanel] .rechenweg')).toBeVisible();
   await page.keyboard.press('Escape');
@@ -803,7 +803,7 @@ test('Was wäre wenn – je Konto ein Satz, zeitlich geordnet; Sparen ohne KI wi
   const saetze = zeile.locator('span').filter({ hasText: /^Gemeinschaftskonto:/ });
   await expect(saetze).toHaveCount(1);
   await expect(saetze).toHaveText(
-    'Gemeinschaftskonto: Engpass ab 20.02. (−11,80 €), tiefster Stand −138,15 € am 21.02. statt 126,36 € am 21.12., danach erneut Engpass ab 19.03. (−26,97 €), in 12 Monaten 707,90 € statt 2.907,90 €.',
+    'Gemeinschaftskonto: Engpass ab 20.02. (−11,80 €), tiefster Stand −138,15 € am 21.02. statt 126,36 € am 21.12., danach erneut Engpass ab 19.03. (−26,97 €), in 12 Monaten etwa 708 € statt etwa 2.908 €.',
   );
   await page.getByRole('button', { name: 'Was, wenn wir ab Januar jeden Monat 100 € sparen?' }).click();
   const antwort = page.locator('[data-szenario-antwort]');

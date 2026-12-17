@@ -30,8 +30,9 @@ export function Saldentabelle({ ansicht, gewaehlt, onWahl }: Eigenschaften) {
         ))}
       aktionen={
         <Hilfe titel="Saldenprobe">
-          Je Konto: Anfang + Eingänge − Ausgänge = Ende. Nachweis ist der Endsaldo eines Kontoauszugs oder ein
-          gezählter Bestand.
+          Je Konto: Anfang + Eingänge − Ausgänge = Ende. Nachweis ist der Endsaldo eines Kontoauszugs, ein
+          gezählter Bestand oder – schwächer – ein Abgleich mit der Banking-App („laut Banking-App“). Widerspricht
+          ein Kontoauszug dem Abgleich, gilt der Kontoauszug.
         </Hilfe>
       }
       merkmale={{ 'aria-label': 'Saldenprobe je Konto' }}

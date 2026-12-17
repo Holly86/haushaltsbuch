@@ -2,6 +2,17 @@
    Alle stehen unter der SIL Open Font License 1.1 (LIZENZ-*.txt in diesem Ordner;
    Quelle der Dateien: Fontsource, Unterteilungen „latin“ und „latin-ext“, variable Strichstärke). */
 
+/* Eigene Zeichen-Schrift: nur „→“, „←“, „▸“, „▾“, „▴“ – selbst gezeichnet (werkzeuge/zeichen-schrift.py),
+   damit Pfeile und Dreiecke nicht aus der Schrift des Systems kommen. Steht in jeder Schriftfolge vorn. */
+@font-face {
+  font-family: 'Haushaltsbuch Zeichen';
+  font-style: normal;
+  font-display: block;
+  font-weight: 100 900;
+  src: url(./haushaltsbuch-zeichen.woff) format('woff');
+  unicode-range: U+2190, U+2192, U+25B4, U+25B8, U+25BE;
+}
+
 @font-face {
   font-family: 'Bricolage Grotesque';
   font-style: normal;

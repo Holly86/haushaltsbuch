@@ -62,6 +62,11 @@ export function KontoPanel({ zeile, endeTitel, onSchliessen, onZaehlen, onBegrue
               ))}
             </ul>
           )}
+          {zeile.rangfolge && (
+            <p className="abschluss-panel__rangfolge" data-abschluss-rangfolge>
+              {zeile.rangfolge}
+            </p>
+          )}
         </>
       )}
       {zeile.zaehlen && (

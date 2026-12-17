@@ -2377,8 +2377,24 @@ const AUSZUG_ANTWORT: &str = r#"{"iban":null,"von":"2026-11-01","bis":"2026-11-3
     {"datum":"2026-11-03","betrag":"-85,00","gegenseite":"Stadtwerke Beispiel","zweck":"Abschlag"},
     {"datum":"2026-11-15","betrag":"2.400,00","gegenseite":"Arbeitgeber Beispiel","zweck":"Gehalt"}],"sicherheit":95}"#;
 
+/// Ein Anbieter, der nicht erreichbar ist – so, wie es ohne Netz aussieht. Tests dürfen nie einen
+/// echten Anbieter anfragen: Wo die KI eingeschaltet ist und ein Schritt nebenbei fragen würde
+/// (der Eingang schätzt die Dokumentart), steht diese Attrappe.
+struct OhneNetz;
+
+impl Anbieter for OhneNetz {
+    fn fragen(&self, _: &Anfrage) -> Result<Rohantwort, String> {
+        Err("Keine Verbindung zum KI-Anbieter. Bitte Adresse und Internetverbindung prüfen.".into())
+    }
+}
+
+fn ohne_netz<T>(f: impl FnOnce() -> T) -> T {
+    ki::mit_anbieter(Rc::new(OhneNetz), f)
+}
+
 fn auszug_dokument(h: &Haushalt) -> (i64, String) {
-    let v = eingang::aufnehmen(h, &dokument(AUSZUG_TEXT), "auszug.pdf").unwrap();
+    // Ist die KI schon eingeschaltet, fragt der Eingang nach der Dokumentart – hier ohne Netz.
+    let v = ohne_netz(|| eingang::aufnehmen(h, &dokument(AUSZUG_TEXT), "auszug.pdf").unwrap());
     (v.dokument_id, AUSZUG_TEXT.join("\n"))
 }
 
@@ -2403,7 +2419,8 @@ fn kontoauszug_per_ki_saldenprobe_entscheidet_standard_fragen() {
     mit(&attrappe, || ki::kontoauszug_lesen(&h, dok, &text).unwrap());
     assert_eq!(attrappe.aufrufe(), 1);
     // Der Mensch sagt „Buchen“: ab jetzt gilt der Auszug als gelesen.
-    aufgaben::beantworten(&h, frage.id, Some("buchen"), Quelle::Hand).unwrap();
+    // „Buchen“ stößt den Eingang neu an; der fragt nebenbei nach der Dokumentart – ohne Netz.
+    ohne_netz(|| aufgaben::beantworten(&h, frage.id, Some("buchen"), Quelle::Hand).unwrap());
     let r = ki::kontoauszug_lesen(&h, dok, &text).unwrap();
     let (auszug, _) = r.gelesen.expect("gelesen");
     assert_eq!(auszug.umsaetze.len(), 2);

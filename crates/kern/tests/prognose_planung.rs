@@ -119,10 +119,11 @@ fn band_nur_aus_schaetzungen_und_gehaeltern_mit_rechenweg() {
             .als_cent()
     );
     // 1.000 + 3 × (2.700 − 1.200 − 600) = 3.700 € mit Sicherheit (Gehälter zu 90 %).
-    assert_eq!(drei.stand.betrag.text, "3.700,00 €");
-    assert_eq!(drei.unten.betrag.text, "3.520,00 €");
+    assert_eq!(drei.stand.betrag.text, "etwa 3.700 €");
+    assert_eq!(drei.stand.betrag.cent, 370_000, "der genaue Wert bleibt");
+    assert_eq!(drei.unten.betrag.text, "etwa 3.520 €");
     // Oben: Gehälter voll (+ 3 × 300 €) und Schätzungen 10 % niedriger (+ 180 €).
-    assert_eq!(drei.oben.betrag.text, "4.780,00 €");
+    assert_eq!(drei.oben.betrag.text, "etwa 4.780 €");
     for k in [&drei.stand, &drei.unten, &drei.oben] {
         assert_eq!(summe(k), k.betrag.cent, "Rechenweg von {}", k.schluessel);
     }
@@ -166,9 +167,12 @@ fn beispielhaushalt_prognose_in_der_ansicht_und_die_90_tage_bleiben_gleich() {
             assert_eq!(tag.real, punkt.real);
         }
         for hz in &pr.horizonte {
-            assert_eq!(pr.verlauf[hz.bis].sicher, hz.stand.betrag);
-            assert_eq!(pr.verlauf[hz.bis].unten, hz.unten.betrag);
-            assert_eq!(pr.verlauf[hz.bis].oben, hz.oben.betrag);
+            // Schritt 10 · B2b: Die Kennzahl ist eine Schätzung („etwa … €“), ihr Wert bleibt der
+            // centgenaue Punkt der Linie.
+            assert_eq!(pr.verlauf[hz.bis].sicher.cent, hz.stand.betrag.cent);
+            assert_eq!(pr.verlauf[hz.bis].unten.cent, hz.unten.betrag.cent);
+            assert_eq!(pr.verlauf[hz.bis].oben.cent, hz.oben.betrag.cent);
+            assert!(hz.stand.betrag.text.starts_with("etwa "));
             for k in [&hz.stand, &hz.unten, &hz.oben] {
                 assert_eq!(summe(k), k.betrag.cent, "{} {}", b.titel, k.schluessel);
             }

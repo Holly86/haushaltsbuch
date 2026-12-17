@@ -36,6 +36,7 @@ mod vorschlaege;
 mod auswertung; // A
 // Schritt 8
 mod assistent;
+mod befehlsleiste; // Schritt 10 · B2b
 mod nach_einlesen; // E // A
 // Schritt 10
 mod vergleich; // V: Vergleich, Kalender-Datei, Bons vom Handy
@@ -78,6 +79,8 @@ pub fn alle(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>> {
         berichte::eintraege(h, heute)?,        // Schritt 10 · R
         analyse::eintraege(h, heute)?,         // Schritt 10 · I
         drill::eintraege(h, heute)?,           // Schritt 10 · B2a
+
+        befehlsleiste::eintraege(h, heute)?,   // Schritt 10 · B2b
     ] {
         for (schluessel, wert) in teil {
             assert!(

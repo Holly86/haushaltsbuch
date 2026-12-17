@@ -41,6 +41,8 @@ export interface AbschlussZeile {
   rechenweg: RechenZeile[];
   /** Nachweis und Programm am selben Tag */
   vergleich: RechenZeile[];
+  /** Schritt 10 · B2b: Satz zur Rangfolge der Nachweise, sobald ein Abgleich mit der Banking-App beteiligt ist. */
+  rangfolge: string | null;
   differenz: Kennzahl | null;
   zaehlen: Zaehlen | null;
   /** Abgeschlossener Monat: Änderung seit dem Abschluss ohne Begründung. */

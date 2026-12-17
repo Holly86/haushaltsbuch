@@ -9,6 +9,14 @@
 // die Frage an den Assistenten (`assistent/`): mit KI oder nach Stichworten, ohne Sperre. Die
 // Antwort erscheint hier im Dialog – nichts wird ohne einen weiteren Klick geändert.
 //
+// Schritt 10 · B2b: Dieselbe Leiste kennt die festen Befehle des Kerns (`befehle/`): Bei leerer
+// Eingabe steht die Liste der Befehle unter den Fragen; beim Tippen stehen passende Befehle über
+// den Treffern (vom Kern an Stichworten erkannt). Ein Befehl, der nichts ändert, öffnet sofort;
+// einer, der ändert, zeigt erst die Vorschau des Kerns – „Übernehmen“ führt aus, die Meldung
+// danach bietet „Rückgängig“. Fehlen Angaben, fragt ein kleines Formular danach. „Fragen“ geht
+// zuerst an den Kern (Befehl mit KI oder nach Stichworten) und nur sonst an den Assistenten.
+// Öffnen: Strg K oder „/“ (App.tsx); Esc schließt; der Fokus bleibt im Fenster und kehrt zurück.
+//
 // Bei leerer Eingabe sind „Zuletzt gefragt“ und die Beispiele Optionen derselben Liste:
 // ↓ wählt das erste, Enter fragt. Anfangs ist keines gewählt (Enter auf leerem Feld tut nichts).
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
@@ -16,11 +24,32 @@ import { aufrufen, fehlertext } from '../api';
 import '../aufgaben/aufgaben.css';
 import { Antwortkarte, Hauptknopf } from '../assistent/Antwort';
 import '../assistent/assistent.css';
-import { antwortZeigenAbholen, dialogAbmelden, dialogAnmelden, fragen, istBitte, standLaden, useAssistent } from '../assistent/zustand';
+import {
+  antwortZeigenAbholen,
+  befehlVergessen,
+  dialogAbmelden,
+  dialogAnmelden,
+  fragen,
+  istBitte,
+  standLaden,
+  useAssistent,
+} from '../assistent/zustand';
+import {
+  aktionOeffnen,
+  ausgefuehrtMelden,
+  BefehlFormular,
+  BefehlZeichen,
+  type BefehlOffen,
+  Schritte,
+  Verworfen,
+  VorschauKarte,
+} from '../befehle/Befehle';
+import type { BefehlAnzeige, BefehlsListe, BefehlVorschlag } from '../vertrag/befehlsleiste';
 import { springen } from '../springen';
 import type { AssistentStand } from '../vertrag/assistent';
 import type { SuchErgebnis, SuchTreffer } from '../vertrag/besitz';
 import { Dialog } from './Dialog';
+import { Knopf } from './Knopf';
 
 export function Suche({ onSchliessen }: { onSchliessen: () => void }) {
   const feld = useRef<HTMLInputElement>(null);
@@ -35,6 +64,14 @@ export function Suche({ onSchliessen }: { onSchliessen: () => void }) {
   const [leerAktiv, setLeerAktiv] = useState(-1);
   const [stand, setStand] = useState<AssistentStand | null>(null);
   const listeId = useId();
+  // Schritt 10 · B2b: feste Befehle (Liste beim Öffnen), passende Befehle zur Eingabe, offener Befehl.
+  const [liste, setListe] = useState<BefehlsListe | null>(null);
+  const [vorschlaege, setVorschlaege] = useState<BefehlVorschlag[]>([]);
+  const [befehl, setBefehl] = useState<BefehlOffen | null>(null);
+  const [befehlFehler, setBefehlFehler] = useState<string | null>(null);
+  const [befehlLaeuft, setBefehlLaeuft] = useState(false);
+  const formId = useId();
+  const uebernehmen = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     dialogAnmelden();
@@ -59,6 +96,41 @@ export function Suche({ onSchliessen }: { onSchliessen: () => void }) {
     };
   }, []);
 
+  // Die feste Befehlsliste – bei jedem Öffnen neu (Module können inzwischen ausgeblendet sein).
+  useEffect(() => {
+    let aktuell = true;
+    aufrufen('befehl_liste')
+      .then((l) => aktuell && setListe(l))
+      .catch(() => {
+        // ohne Liste bleibt die Leiste Suche und Assistent
+      });
+    return () => {
+      aktuell = false;
+    };
+  }, []);
+
+  // Befehle, die zur Eingabe passen (der Kern erkennt sie an Stichworten, ohne KI).
+  useEffect(() => {
+    let aktuell = true;
+    if (text.trim() === '') {
+      setVorschlaege([]);
+      return;
+    }
+    const uhr = window.setTimeout(() => {
+      aufrufen('befehl_vorschlagen', { text })
+        .then((v) => {
+          if (!aktuell) return;
+          setVorschlaege(v);
+          setAktiv(0);
+        })
+        .catch(() => aktuell && setVorschlaege([]));
+    }, 120);
+    return () => {
+      aktuell = false;
+      window.clearTimeout(uhr);
+    };
+  }, [text]);
+
   // Kurz warten, bis nicht mehr getippt wird; veraltete Antworten verwerfen.
   useEffect(() => {
     let aktuell = true;
@@ -80,17 +152,31 @@ export function Suche({ onSchliessen }: { onSchliessen: () => void }) {
 
   const treffer = useMemo<SuchTreffer[]>(() => ergebnis?.gruppen.flatMap((g) => g.treffer) ?? [], [ergebnis]);
   const mitFrage = text.trim() !== '';
-  const bitte = mitFrage && istBitte(text, stand?.signalwoerter ?? []);
-  // Reihenfolge der Auswahl: Bei einer Bitte steht „Fragen“ vorn, sonst hinten.
-  const frageNummer = !mitFrage ? -1 : bitte ? 0 : treffer.length;
-  const anzahl = treffer.length + (mitFrage ? 1 : 0);
-  const trefferNummer = (i: number) => (bitte ? i + 1 : i);
-  const aktivId = aktiv === frageNummer ? `${listeId}-frage` : `${listeId}-${bitte ? aktiv - 1 : aktiv}`;
-  // Bei leerer Eingabe: zuletzt Gefragtes und Beispiele als Optionen.
+  const befehle = mitFrage ? vorschlaege : [];
+  // Eine Bitte: „Fragen“ steht vorn – außer der Kern hat schon einen Befehl erkannt, dann der.
+  const bitte = mitFrage && befehle.length === 0 && istBitte(text, stand?.signalwoerter ?? []);
+  // Reihenfolge der Auswahl: [Fragen bei einer Bitte] · Befehle · Treffer · [Fragen sonst].
+  const vorn = bitte ? 1 : 0;
+  const frageNummer = !mitFrage ? -1 : bitte ? 0 : befehle.length + treffer.length;
+  const anzahl = befehle.length + treffer.length + (mitFrage ? 1 : 0);
+  const befehlNummer = (i: number) => vorn + i;
+  const trefferNummer = (i: number) => vorn + befehle.length + i;
+  const aktivBefehl = aktiv - vorn;
+  const aktivTreffer = aktiv - vorn - befehle.length;
+  const aktivId =
+    aktiv === frageNummer
+      ? `${listeId}-frage`
+      : aktivBefehl >= 0 && aktivBefehl < befehle.length
+        ? `${listeId}-b${aktivBefehl}`
+        : `${listeId}-${aktivTreffer}`;
+  // Bei leerer Eingabe: zuletzt Gefragtes und Beispiele als Optionen, darunter die Befehle.
   const leerFragen = useMemo(
     () => (mitFrage || !stand ? [] : [...assistent.verlauf, ...stand.beispiele.filter((b) => !assistent.verlauf.includes(b))]),
     [mitFrage, stand, assistent.verlauf],
   );
+  // „Frage an den Assistenten“ ist die Zeile „Fragen“ selbst und steht nicht noch einmal in der Liste.
+  const leerBefehle = useMemo(() => (mitFrage || !liste ? [] : liste.befehle.filter((b) => b.ziel !== 'assistent')), [mitFrage, liste]);
+  const leerAnzahl = leerFragen.length + leerBefehle.length;
   const leerId = (i: number) => `${listeId}-leer-${i}`;
 
   const oeffnen = (t: SuchTreffer) => {
@@ -101,9 +187,104 @@ export function Suche({ onSchliessen }: { onSchliessen: () => void }) {
   const frageStellen = (frage: string) => {
     if (frage.trim() === '') return;
     setText(frage);
+    setBefehl(null);
     fragen(frage);
     setModus('antwort');
   };
+
+  /** Öffnet das Formular eines Befehls (Angaben fehlen oder der Befehl wurde aus der Liste gewählt). */
+  const formularZeigen = (b: BefehlAnzeige, werte: Record<string, string>, verworfen: string[], schritte: { text: string }[]) => {
+    setBefehlFehler(null);
+    setBefehl({ art: 'formular', befehl: b, werte, verworfen, schritte });
+  };
+
+  /** Die Vorschau des Kerns für einen ändernden Befehl. Schlägt sie fehl, bleibt das Formular mit dem Grund. */
+  const vorschauHolen = (kennung: string, werte: Record<string, string>, verworfen: string[], schritte: { text: string }[]) => {
+    setBefehlLaeuft(true);
+    setBefehlFehler(null);
+    aufrufen('befehl_vorschau', { befehl: kennung, parameter: werte })
+      .then((vorschau) => setBefehl({ art: 'vorschau', vorschau, verworfen, schritte }))
+      .catch((g: unknown) => {
+        const b = liste?.befehle.find((x) => x.kennung === kennung);
+        if (b) setBefehl({ art: 'formular', befehl: b, werte, verworfen, schritte });
+        setBefehlFehler(fehlertext(g));
+      })
+      .finally(() => setBefehlLaeuft(false));
+  };
+
+  /** Ein Befehl wurde gewählt (Zeile, Enter oder vom Kern aus der Eingabe erkannt). */
+  const befehlWaehlen = (v: BefehlVorschlag, schritte: { text: string }[] = []) => {
+    if (v.aktion && v.verworfen.length === 0) {
+      aktionOeffnen(v.aktion, onSchliessen, frageStellen);
+      return;
+    }
+    const b = liste?.befehle.find((x) => x.kennung === v.befehl);
+    if (v.fehlt.length === 0 && v.ziel === 'aendern') vorschauHolen(v.befehl, v.parameter, v.verworfen, schritte);
+    else if (b) formularZeigen(b, v.parameter, v.verworfen, schritte);
+  };
+
+  /** Das Formular abschicken: ändernde Befehle zur Vorschau, alle anderen prüfen und öffnen. */
+  const formularAbsenden = () => {
+    if (befehl?.art !== 'formular' || befehlLaeuft) return;
+    const { befehl: b, werte, schritte } = befehl;
+    const gefuellt = Object.fromEntries(Object.entries(werte).filter(([, w]) => w.trim() !== ''));
+    if (b.ziel === 'aendern') {
+      vorschauHolen(b.kennung, gefuellt, [], schritte);
+      return;
+    }
+    setBefehlLaeuft(true);
+    setBefehlFehler(null);
+    aufrufen('befehl_pruefen', { befehl: b.kennung, parameter: gefuellt })
+      .then((v) => {
+        if (v.aktion && v.verworfen.length === 0) aktionOeffnen(v.aktion, onSchliessen, frageStellen);
+        else setBefehlFehler(v.verworfen[0] ?? v.unter);
+      })
+      .catch((g: unknown) => setBefehlFehler(fehlertext(g)))
+      .finally(() => setBefehlLaeuft(false));
+  };
+
+  /** „Übernehmen“: Der Kern führt aus; die Meldung danach bietet „Rückgängig“. */
+  const ausfuehren = () => {
+    if (befehl?.art !== 'vorschau' || befehlLaeuft || !befehl.vorschau.uebernehmbar) return;
+    setBefehlLaeuft(true);
+    setBefehlFehler(null);
+    aufrufen('befehl_ausfuehren', { befehl: befehl.vorschau.befehl, parameter: befehl.vorschau.parameter })
+      .then((a) => {
+        onSchliessen();
+        ausgefuehrtMelden(a);
+      })
+      .catch((g: unknown) => {
+        setBefehlFehler(fehlertext(g));
+        setBefehlLaeuft(false);
+      });
+  };
+
+  const zurSuche = () => {
+    setBefehl(null);
+    setBefehlFehler(null);
+    setModus('suche');
+    feld.current?.focus();
+  };
+
+  // Der Kern hat in der Eingabe einen Befehl erkannt (mit KI oder nach Stichworten).
+  useEffect(() => {
+    const b = assistent.befehl;
+    if (!b?.vorschlag || assistent.laeuft) return;
+    befehlVergessen();
+    if (b.vorschau) {
+      setBefehlFehler(null);
+      setBefehl({ art: 'vorschau', vorschau: b.vorschau, verworfen: b.vorschlag.verworfen, schritte: b.schritte });
+    } else {
+      befehlWaehlen(b.vorschlag, b.schritte);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [assistent.befehl, assistent.laeuft]);
+
+  // In der Vorschau steht der Fokus auf „Übernehmen“ (Enter führt aus), sonst im Formular.
+  const vorschauOffen = befehl?.art === 'vorschau' ? befehl.vorschau : null;
+  useEffect(() => {
+    if (vorschauOffen) uebernehmen.current?.focus();
+  }, [vorschauOffen]);
 
   // Gewählten Treffer sichtbar halten.
   useEffect(() => {
@@ -124,15 +305,16 @@ export function Suche({ onSchliessen }: { onSchliessen: () => void }) {
   }, [modus, nurSuchen, assistent.laeuft]);
 
   const beiTaste = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (modus === 'antwort') {
+    if (modus === 'antwort' && !befehl) {
       if (e.key === 'Enter') {
         e.preventDefault();
         frageStellen(text);
       }
       return;
     }
+    if (befehl) return;
     if (!mitFrage) {
-      const n = leerFragen.length;
+      const n = leerAnzahl;
       if (e.key === 'ArrowDown' && n > 0) {
         e.preventDefault();
         setLeerAktiv((a) => (a + 1) % n);
@@ -142,7 +324,9 @@ export function Suche({ onSchliessen }: { onSchliessen: () => void }) {
       } else if (e.key === 'Enter') {
         e.preventDefault();
         const f = leerFragen[leerAktiv];
+        const b = leerBefehle[leerAktiv - leerFragen.length];
         if (f) frageStellen(f);
+        else if (b) formularZeigen(b, {}, [], []);
       }
       return;
     }
@@ -158,7 +342,12 @@ export function Suche({ onSchliessen }: { onSchliessen: () => void }) {
         frageStellen(text);
         return;
       }
-      const t = treffer[bitte ? aktiv - 1 : aktiv];
+      const b = befehle[aktivBefehl];
+      if (b) {
+        befehlWaehlen(b);
+        return;
+      }
+      const t = treffer[aktivTreffer];
       if (t) oeffnen(t);
       else if (mitFrage && treffer.length === 0) frageStellen(text);
     }
@@ -199,11 +388,57 @@ export function Suche({ onSchliessen }: { onSchliessen: () => void }) {
   return (
     <Dialog
       titel="Suchen oder fragen"
-      untertitel="Buchungen, Belege, Gegenstände, Konten und Seiten – oder eine Bitte an den Assistenten"
+      untertitel="Suchen, einen Befehl wählen – oder sagen, was Sie brauchen"
       onSchliessen={onSchliessen}
-      merkmale={{ 'data-suche': '', 'data-suche-modus': modus }}
+      merkmale={{ 'data-suche': '', 'data-befehlsleiste': '', 'data-suche-modus': befehl ? `befehl-${befehl.art}` : modus }}
       fuss={
-        antwortSichtbar ? (
+        befehl ? (
+          <>
+            <button type="button" className="knopf knopf--klein" onClick={zurSuche}>
+              ← Zur Suche
+            </button>
+            <span className="as-fuss-rechts">
+              {befehl.art === 'vorschau' && befehl.vorschau.sprung && (
+                <button
+                  type="button"
+                  className="knopf knopf--text knopf--weiter"
+                  data-befehl-sprung
+                  onClick={() => {
+                    const s = befehl.vorschau.sprung;
+                    if (!s) return;
+                    onSchliessen();
+                    springen({ seite: s.seite, reiter: s.reiter, id: s.id });
+                  }}
+                >
+                  {befehl.vorschau.sprung.text}
+                </button>
+              )}
+              <Knopf stufe="text" leise kuerzel="Esc" onClick={onSchliessen}>
+                Verwerfen
+              </Knopf>
+              {befehl.art === 'formular' && (
+                <button type="submit" form={formId} className="knopf knopf--dunkel" disabled={befehlLaeuft} data-befehl-weiter>
+                  {befehl.befehl.ziel === 'aendern' ? 'Vorschau zeigen' : 'Öffnen'}
+                </button>
+              )}
+              {befehl.art === 'vorschau' && befehl.vorschau.uebernehmbar && (
+                <button
+                  ref={uebernehmen}
+                  type="button"
+                  className="knopf knopf--haupt"
+                  disabled={befehlLaeuft}
+                  data-befehl-uebernehmen
+                  onClick={ausfuehren}
+                >
+                  Übernehmen
+                  <kbd className="kuerzel" aria-hidden="true">
+                    Enter
+                  </kbd>
+                </button>
+              )}
+            </span>
+          </>
+        ) : antwortSichtbar ? (
           <>
             <button
               type="button"
@@ -224,7 +459,7 @@ export function Suche({ onSchliessen }: { onSchliessen: () => void }) {
           </>
         ) : (
           <span className="suche__fuss" aria-hidden="true">
-            ↑ ↓ wählen · Enter öffnen oder fragen · Esc schließen
+            ↑ ↓ wählen · Enter öffnen, ausführen oder fragen · Tab weiter · Esc schließen
           </span>
         )
       }
@@ -240,17 +475,19 @@ export function Suche({ onSchliessen }: { onSchliessen: () => void }) {
           type="text"
           role="combobox"
           aria-label="Suchbegriff"
-          aria-expanded={modus === 'suche' && (mitFrage ? anzahl > 0 : leerFragen.length > 0)}
+          aria-expanded={!befehl && modus === 'suche' && (mitFrage ? anzahl > 0 : leerAnzahl > 0)}
           aria-controls={mitFrage ? listeId : `${listeId}-leer`}
           aria-activedescendant={
-            modus !== 'suche' ? undefined : mitFrage ? (anzahl > 0 ? aktivId : undefined) : leerAktiv >= 0 ? leerId(leerAktiv) : undefined
+            befehl || modus !== 'suche' ? undefined : mitFrage ? (anzahl > 0 ? aktivId : undefined) : leerAktiv >= 0 ? leerId(leerAktiv) : undefined
           }
           aria-autocomplete="list"
-          placeholder="Suchen oder fragen … z. B. „Wann ist die Kfz-Versicherung fällig?“"
+          placeholder="Suchen, Befehl oder Frage … z. B. „Wann ist die Kfz-Versicherung fällig?“"
           value={text}
           onChange={(e) => {
             setText(e.target.value);
             setModus('suche');
+            setBefehl(null);
+            setBefehlFehler(null);
             setLeerAktiv(-1);
           }}
           onKeyDown={beiTaste}
@@ -261,7 +498,27 @@ export function Suche({ onSchliessen }: { onSchliessen: () => void }) {
           {stand.hinweis}
         </p>
       )}
-      {antwortSichtbar ? (
+      {befehl ? (
+        <div className="suche__ergebnis bl-bereich" data-befehl-bereich>
+          <Schritte schritte={befehl.schritte} />
+          <Verworfen saetze={befehl.verworfen} />
+          {befehl.art === 'formular' ? (
+            <>
+              <h3 className="bl-vorschau__titel">{befehl.befehl.name}</h3>
+              <BefehlFormular
+                befehl={befehl.befehl}
+                werte={befehl.werte}
+                onWerte={(werte) => setBefehl({ ...befehl, werte })}
+                formId={formId}
+                onAbsenden={formularAbsenden}
+                fehler={befehlFehler}
+              />
+            </>
+          ) : (
+            <VorschauKarte vorschau={befehl.vorschau} fehler={befehlFehler} />
+          )}
+        </div>
+      ) : antwortSichtbar ? (
         <div className="suche__ergebnis as-bereich">
           <Antwortkarte zustand={assistent} onSchliessen={onSchliessen} />
         </div>
@@ -274,6 +531,34 @@ export function Suche({ onSchliessen }: { onSchliessen: () => void }) {
             </div>
           )}
           {bitte && frageZeile}
+          {befehle.length > 0 && (
+            <div role="group" aria-label="Befehle">
+              <div className="bl-gruppe" aria-hidden="true">
+                Befehle
+              </div>
+              {befehle.map((v, i) => (
+                <button
+                  key={`${v.befehl}-${v.titel}`}
+                  id={`${listeId}-b${i}`}
+                  type="button"
+                  role="option"
+                  tabIndex={-1}
+                  aria-selected={befehlNummer(i) === aktiv}
+                  className="bl-zeile"
+                  data-befehl={v.befehl}
+                  onMouseMove={() => setAktiv(befehlNummer(i))}
+                  onClick={() => befehlWaehlen(v)}
+                >
+                  <BefehlZeichen />
+                  <span className="bl-zeile__titel">{v.titel}</span>
+                  <span className="bl-zeile__unter">{v.unter}</span>
+                  <kbd className="bl-zeile__ziel" aria-hidden="true">
+                    {v.ziel === 'aendern' ? 'Vorschau' : 'Enter'}
+                  </kbd>
+                </button>
+              ))}
+            </div>
+          )}
           {fehler && (
             <div className="suche__leer" role="alert">
               {fehler}
@@ -311,8 +596,8 @@ export function Suche({ onSchliessen }: { onSchliessen: () => void }) {
           ))}
           {!bitte && frageZeile}
           </div>
-          {!mitFrage && stand && (
-            <div id={`${listeId}-leer`} className="as-vorschlaege" role="listbox" aria-label="Fragen">
+          {!mitFrage && (stand || liste) && (
+            <div id={`${listeId}-leer`} className="as-vorschlaege" role="listbox" aria-label="Fragen und Befehle">
               {leerFragen.map((f, i) => {
                 const ausVerlauf = i < assistent.verlauf.length;
                 const kopf =
@@ -339,6 +624,37 @@ export function Suche({ onSchliessen }: { onSchliessen: () => void }) {
                   </div>
                 );
               })}
+              {leerBefehle.length > 0 && (
+                <div role="group" aria-label="Befehle">
+                  <div className="bl-gruppe" aria-hidden="true">
+                    Befehle
+                  </div>
+                  {leerBefehle.map((b, i) => {
+                    const nr = leerFragen.length + i;
+                    return (
+                      <button
+                        key={b.kennung}
+                        id={leerId(nr)}
+                        type="button"
+                        role="option"
+                        tabIndex={-1}
+                        aria-selected={nr === leerAktiv}
+                        className="bl-zeile"
+                        data-befehl-vorlage={b.kennung}
+                        onMouseMove={() => setLeerAktiv(nr)}
+                        onClick={() => formularZeigen(b, {}, [], [])}
+                      >
+                        <BefehlZeichen />
+                        <span className="bl-zeile__titel">{b.name}</span>
+                        <span className="bl-zeile__unter">{b.beschreibung}</span>
+                        <span className="bl-zeile__ziel" aria-hidden="true">
+                          {b.ziel === 'aendern' ? 'mit Vorschau' : ''}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
         </div>
