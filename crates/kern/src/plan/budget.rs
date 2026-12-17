@@ -116,6 +116,11 @@ pub struct BudgetVorschau {
     pub bisher: Option<BetragAnzeige>,
     /// Der Betrag der Vorschau.
     pub betrag: BetragAnzeige,
+    /// Kennzahl-Namen von Budget und Verbrauch – wie im Monatsblatt („…:plan“, „…:ist“). Weicht
+    /// die Vorschau vom Gespeicherten ab, tragen Budget, „frei“ und „Übrig laut Plan“ den Zusatz
+    /// „|vorschau=<Cent>“: Dieselbe Seite zeigt dann zwei verschiedene Zahlen, also zwei Namen.
+    pub betrag_schluessel: String,
+    pub verbraucht_schluessel: String,
     /// Die Vorschau entspricht dem Gespeicherten – es gibt nichts zu übernehmen.
     pub unveraendert: bool,
     pub regler: Regler,
@@ -311,10 +316,12 @@ fn budget_zeile(blatt: &Monatsblatt, posten: i64) -> Option<&Blattzeile> {
 
 /// Runder Schritt des Reglers: 5 € bis 250 €, 10 € bis 1.000 €, darüber 50 €.
 fn schritt_fuer(max: i64) -> i64 {
-    match max {
-        ..=25_000 => 500,
-        ..=100_000 => 1_000,
-        _ => 5_000,
+    if max <= 25_000 {
+        500
+    } else if max <= 100_000 {
+        1_000
+    } else {
+        5_000
     }
 }
 
@@ -399,10 +406,26 @@ pub fn vorschau(
         .as_ref()
         .map(|x| Cent::new(x.kennzahl.betrag.cent));
     let regler = regler(bisher.unwrap_or(betrag), ist, hoch_bisher.or(hoch), betrag);
+    let unveraendert = !angelegt && bisher == Some(betrag);
+    // Ein neues Budget hat noch keine Nummer (die der Vorschau ist nur geliehen).
+    let grund = if angelegt {
+        format!(
+            "plan:{}:budget-neu:{}",
+            monat.text(),
+            ziel.kategorie_id.unwrap_or_default()
+        )
+    } else {
+        zeile.schluessel.clone()
+    };
+    let zusatz = if unveraendert {
+        String::new()
+    } else {
+        format!("|vorschau={}", betrag.als_cent())
+    };
     let frei = {
         let offen = (betrag - ist).max(Cent::NULL);
         Kennzahl {
-            schluessel: format!("{}:offen", zeile.schluessel),
+            schluessel: format!("{grund}:offen{zusatz}"),
             titel: format!("{name} · noch frei bis Monatsende"),
             betrag: offen.into(),
             rechenweg: vec![
@@ -421,8 +444,8 @@ pub fn vorschau(
             untertitel: (ist > betrag).then(|| "Das Budget ist schon überschritten.".to_string()),
         }
     };
-    let unveraendert = !angelegt && bisher == Some(betrag);
-    let uebrig = blatt_neu.plan_kennzahl.clone();
+    let mut uebrig = blatt_neu.plan_kennzahl.clone();
+    uebrig.schluessel.push_str(&zusatz);
     let uebrig_bisher = blatt_bisher.plan_kennzahl.betrag.clone();
     let mut wirkung = Vec::new();
     wirkung.push(if ist > betrag {
@@ -470,6 +493,8 @@ pub fn vorschau(
             text: betrag.anzeigen_budget(),
             negativ: false,
         },
+        betrag_schluessel: format!("{grund}:plan{zusatz}"),
+        verbraucht_schluessel: format!("{grund}:ist"),
         unveraendert,
         balken: Balken::neu(betrag, ist, hoch, Some(regler.max)),
         regler,

@@ -1,3 +1,4 @@
+import { BudgetBalkenAnsicht, BudgetRegler } from './Budget'; // Schritt 10 · B2a
 import { Fragment, useCallback, useEffect, useState, type KeyboardEvent } from 'react';
 import { datenGeaendert } from '../ansicht';
 import { aufrufen, fehlertext, imProgramm } from '../api';
@@ -77,6 +78,8 @@ export function Monatsblatt() {
     true, // Ladefehler mit „Erneut laden“ zeigt der Seitenbereich.
   );
   const [panel, setPanel] = useState<Panel>(null);
+  // Schritt 10 · B2a: die Zeile, in der gerade die Budgetlinie gezogen wird.
+  const [budgetOffen, setBudgetOffen] = useState<number | null>(null);
 
   useEffect(() => {
     if (blatt) kontextSetzen('zeitraum', blatt.monat);
@@ -179,6 +182,25 @@ export function Monatsblatt() {
           {zeile.hochrechnung && (
             <HochrechnungZeile hochrechnung={zeile.hochrechnung} onRechenweg={(kennzahl) => setPanel({ art: 'rechenweg', id: null, kennzahl })} />
           )}
+          {/* Schritt 10 · B2a: Balken des Budgets (verbraucht, hochgerechnet, Budget); im laufenden Monat
+              lässt sich die Budgetlinie ziehen – erst als Vorschau. */}
+          {zeile.balken && (
+            <span className="blatt__budget">
+              <BudgetBalkenAnsicht balken={zeile.balken} />
+              {blatt?.laufend && (
+                <button
+                  type="button"
+                  className="knopf knopf--klein knopf--text"
+                  aria-expanded={budgetOffen === zeile.posten_id}
+                  aria-label={`Budget ${zeile.name} mit dem Regler ändern`}
+                  data-budget-aendern={zeile.posten_id}
+                  onClick={() => setBudgetOffen((o) => (o === zeile.posten_id ? null : zeile.posten_id))}
+                >
+                  {budgetOffen === zeile.posten_id ? 'Regler schließen' : 'Budget ziehen'}
+                </button>
+              )}
+            </span>
+          )}
           {/* Schmal: das Konto unter dem Namen statt in einer eigenen Spalte. */}
           <span className="blatt__konto-schmal">{zeile.konto}</span>
         </td>
@@ -248,6 +270,13 @@ export function Monatsblatt() {
           <span className={`pille pille--${zeile.zustand}`}>{zeile.stand}</span>
         </td>
       </tr>
+      {budgetOffen === zeile.posten_id && zeile.balken && (
+        <tr className="blatt__frage blatt__regler">
+          <td colSpan={8}>
+            <BudgetRegler ziel={{ posten_id: zeile.posten_id, kategorie_id: null }} onFertig={() => setBudgetOffen(null)} />
+          </td>
+        </tr>
+      )}
       {frage?.zeile.posten_id === zeile.posten_id && (
         <tr className="blatt__frage">
           <td colSpan={8}>

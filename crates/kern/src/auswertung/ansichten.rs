@@ -20,6 +20,10 @@ pub struct FertigeAnsicht {
     /// die Oberfläche zeigt dann den Bericht statt eines Diagramms; `abfrage` zählt nicht.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub bericht: Option<String>,
+    /// Schritt 10 · B2a: Die Ansicht ist der Drill-down („Ausgaben durchsehen“, `super::drill`) –
+    /// Zeitraum, Konto und Person kommen aus der Kopfleiste; `abfrage` nennt nur die Kennzahl.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub drill: bool,
 }
 
 #[derive(Clone, Debug, Serialize, PartialEq)]
@@ -86,6 +90,7 @@ fn ansicht(
         beschreibung: beschreibung.into(),
         abfrage,
         bericht: None,
+        drill: false,
     }
 }
 
@@ -102,6 +107,17 @@ pub fn fertige(h: &Haushalt) -> Ergebnis<Vec<FertigeAnsicht>> {
             Gruppe::Kategorie,
             |_| {},
         ),
+        FertigeAnsicht {
+            drill: true,
+            ..ansicht(
+                "durchsehen",
+                "Ausgaben durchsehen",
+                "Vom Bereich über Unterbereich und Gegenpartei bis zur einzelnen Buchung; ein Abschnitt der Monate lässt sich wählen.",
+                Kennzahl::Ausgaben,
+                Gruppe::Kategorie,
+                |_| {},
+            )
+        },
         ansicht(
             "einnahmen_ausgaben",
             "Einnahmen und Ausgaben",
@@ -250,6 +266,7 @@ pub fn seite(h: &Haushalt, heute: Tag) -> Ergebnis<AuswertungSeite> {
             beschreibung,
             abfrage: Abfrage::neu(Kennzahl::Ueberschuss, Gruppe::Monat),
             bericht: Some(art),
+            drill: false,
         });
     }
     Ok(AuswertungSeite {

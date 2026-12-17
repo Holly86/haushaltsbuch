@@ -1,6 +1,8 @@
 // Schritt 10 · R: Start-Kacheln „Monatsbericht“ und „Budgets im Blick“ sowie die Zeile der
 // Budget-Hochrechnung (auch im Monatsblatt). Alle Texte und Zahlen kommen fertig aus dem Kern;
 // eine Zahl öffnet ihren Rechenweg (`onRechenweg` bekommt den Kennzahl-Namen).
+import { useState } from 'react';
+import { BudgetBalkenAnsicht, BudgetRegler } from '../plan/Budget'; // Schritt 10 · B2a
 import './berichte.css';
 import { kontextSetzen } from '../teile/ImKopf';
 import { springen } from '../springen';
@@ -93,6 +95,8 @@ interface BudgetsEigenschaften {
 }
 
 export function BudgetsKachelAnsicht({ kachel, onRechenweg }: BudgetsEigenschaften) {
+  // Schritt 10 · B2a: das Budget, dessen Linie gerade gezogen wird (Vorschau, nichts gespeichert).
+  const [offen, setOffen] = useState<number | null>(null);
   return (
     <section className="karte bk" aria-labelledby="start-budgets-titel" data-start-kachel="budgets_im_blick">
       <div className="bk__kopf">
@@ -124,11 +128,31 @@ export function BudgetsKachelAnsicht({ kachel, onRechenweg }: BudgetsEigenschaft
                 </span>
               </span>
             </div>
-            {z.hochrechnung ? (
-              <HochrechnungZeile hochrechnung={z.hochrechnung} onRechenweg={onRechenweg} />
+            {/* Schritt 10 · B2a: Balken aus fertigen Werten des Kerns; „Budget ziehen“ öffnet den Regler. */}
+            {offen === z.posten_id ? (
+              <BudgetRegler ziel={{ posten_id: z.posten_id, kategorie_id: null }} kompakt onFertig={() => setOffen(null)} />
             ) : (
-              <span className={`hochrechnung${z.zustand === 'achtung' ? ' hochrechnung--ueber' : ''}`}>{z.stand}</span>
+              z.balken && <BudgetBalkenAnsicht balken={z.balken} />
             )}
+            <div className="bk__budget-fuss">
+              {z.hochrechnung ? (
+                <HochrechnungZeile hochrechnung={z.hochrechnung} onRechenweg={onRechenweg} />
+              ) : (
+                <span className={`hochrechnung${z.zustand === 'achtung' ? ' hochrechnung--ueber' : ''}`}>{z.stand}</span>
+              )}
+              {z.balken && (
+                <button
+                  type="button"
+                  className="knopf knopf--klein knopf--text"
+                  aria-expanded={offen === z.posten_id}
+                  aria-label={`Budget ${z.name} mit dem Regler ändern`}
+                  data-budget-aendern={z.posten_id}
+                  onClick={() => setOffen((o) => (o === z.posten_id ? null : z.posten_id))}
+                >
+                  {offen === z.posten_id ? 'Regler schließen' : 'Budget ziehen'}
+                </button>
+              )}
+            </div>
           </li>
         ))}
       </ul>

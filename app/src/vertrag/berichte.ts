@@ -148,6 +148,8 @@ export interface BudgetZeile {
   stand: string;
   zustand: 'achtung' | 'gut' | 'info' | 'neutral';
   hochrechnung: Hochrechnung | null;
+  /** Schritt 10 · B2a: Balken aus fertigen Werten. */
+  balken: import('./plan').BudgetBalken | null;
 }
 
 /** Start-Kachel „Budgets im Blick“. */

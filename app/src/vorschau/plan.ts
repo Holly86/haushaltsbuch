@@ -4,6 +4,8 @@
 // gerechnet wird nichts, weil nur der Kern rechnet.
 
 import type {
+  BudgetVorschau,
+  BudgetZiel,
   LeistenEingabe,
   LeistenErgebnis,
   LiquiditaetAnsicht,
@@ -30,6 +32,85 @@ interface PlanDaten {
 async function plan(aendern = false): Promise<PlanDaten> {
   const { daten } = await vorschauOffen(aendern);
   return daten['plan'] as PlanDaten;
+}
+
+// ── Schritt 10 · B2a: Budget ändern (Daten: crates/kern/src/vorschau_daten/drill.rs) ──
+
+interface BudgetEintrag {
+  /** Verweis auf ein anderes Ziel (Kategorie mit vorhandenem Budget). */
+  wie?: string;
+  stand: BudgetVorschau;
+  /** Wirkung je Betrag in Cent. */
+  betraege: Record<string, BudgetVorschau>;
+  /** In der Vorschau „übernommen“ (bis zum Neuladen). */
+  gesetzt?: number;
+}
+
+interface BudgetDaten {
+  ziele: Record<string, BudgetEintrag>;
+}
+
+const budgetVorgaenge: { schluessel: string; vorher: number | null; zurueck: boolean }[] = [];
+
+const zielSchluessel = (z: BudgetZiel) => (z.posten_id !== null ? `posten:${z.posten_id}` : `kategorie:${z.kategorie_id}`);
+
+function zielAus(schluessel: string): BudgetZiel {
+  const [art, nr] = schluessel.split(':');
+  return art === 'posten' ? { posten_id: Number(nr), kategorie_id: null } : { posten_id: null, kategorie_id: Number(nr) };
+}
+
+/**
+ * Die vorbereitete Wirkung für einen Betrag. Ist genau dieser Betrag nicht vorbereitet, kommt der
+ * nächstliegende – die Vorschau rechnet nichts.
+ */
+function budgetFinden(d: BudgetDaten | undefined, ziel: BudgetZiel, betrag: number | null): { vorschau: BudgetVorschau; schluessel: string; eintrag: BudgetEintrag } {
+  let schluessel = zielSchluessel(ziel);
+  let eintrag = d?.ziele[schluessel];
+  if (eintrag?.wie) {
+    schluessel = eintrag.wie;
+    eintrag = d?.ziele[schluessel];
+  }
+  if (!eintrag) throw fehler('ungueltig', 'Vorschau: Für dieses Budget liegen keine Beispieldaten vor.');
+  const gespeichert = eintrag.gesetzt ?? (eintrag.stand.neu ? null : eintrag.stand.betrag.cent);
+  const gefragt = betrag ?? eintrag.gesetzt ?? eintrag.stand.betrag.cent;
+  const vorbereitet = Object.keys(eintrag.betraege).map(Number);
+  const naechster = vorbereitet.reduce((a, b) => (Math.abs(b - gefragt) < Math.abs(a - gefragt) ? b : a), vorbereitet[0] ?? gefragt);
+  const vorschau = structuredClone(eintrag.betraege[String(naechster)] ?? eintrag.stand);
+  // Was in der Vorschau schon „übernommen“ wurde, gilt als gespeichert.
+  if (eintrag.gesetzt !== undefined) {
+    const stand = eintrag.betraege[String(eintrag.gesetzt)];
+    vorschau.neu = false;
+    vorschau.bisher = stand ? stand.betrag : vorschau.bisher;
+    vorschau.titel = vorschau.titel.replace(/^Neues Budget/, 'Budget');
+    if (stand) vorschau.uebrig_bisher = stand.uebrig.betrag;
+  }
+  vorschau.unveraendert = gespeichert !== null && gespeichert === vorschau.betrag.cent;
+  if (naechster !== gefragt) vorschau.wirkung = [...vorschau.wirkung, 'Vorschau: Für diesen Betrag ist nur der Vorschlag vorbereitet. Im Programm geht jeder Betrag.'];
+  return { vorschau, schluessel, eintrag };
+}
+
+/** Zeigt ein in der Vorschau übernommenes Budget im Monatsblatt und auf dem Start (fertige Texte des Kerns). */
+function budgetAnzeigen(daten: Record<string, unknown>, v: BudgetVorschau): void {
+  const id = v.ziel.posten_id;
+  if (id === null) return;
+  const plan = daten['plan'] as PlanDaten | undefined;
+  const zeile = plan?.blaetter[plan.aktuell]?.gruppen.flatMap((g) => g.zeilen).find((z) => z.posten_id === id);
+  if (zeile) {
+    zeile.plan = v.betrag;
+    zeile.stand = v.stand;
+    zeile.zustand = v.zustand as typeof zeile.zustand;
+    zeile.balken = v.balken;
+    if (zeile.hochrechnung && v.hochrechnung) zeile.hochrechnung = { ...zeile.hochrechnung, text: v.hochrechnung, hinweis: v.hochrechnung_hinweis, ueber_schwelle: v.hochrechnung_hinweis !== null };
+  }
+  const start = daten['start'] as import('../vertrag').StartAnsicht | undefined;
+  const kachel = start?.berichte?.budgets?.zeilen.find((z) => z.posten_id === id);
+  if (kachel) {
+    kachel.plan = v.betrag;
+    kachel.stand = v.stand;
+    kachel.zustand = v.zustand as typeof kachel.zustand;
+    kachel.balken = v.balken;
+    if (kachel.hochrechnung && v.hochrechnung) kachel.hochrechnung = { ...kachel.hochrechnung, text: v.hochrechnung, hinweis: v.hochrechnung_hinweis, ueber_schwelle: v.hochrechnung_hinweis !== null };
+  }
 }
 
 /** Vorschau-Daten von P1 (Schlüssel „planen“ aus crates/kern/src/vorschau_daten/plan.rs). */
@@ -205,6 +286,43 @@ export const antworten: TeilAntworten<PlanBefehle> = {
       dauerhaft: `Ab ${blatt.monat_name} dauerhaft`,
       unveraendert: zeile?.plan_eingabe === args.betrag.trim(),
     };
+  },
+
+  // Schritt 10 · B2a: Budget ändern. Die Wirkung je Betrag hat der Kern vorbereitet; „Übernehmen“
+  // und „Rückgängig“ gelten in der Vorschau bis zum Neuladen.
+  async plan_budget_vorschau({ ziel, betrag }) {
+    const { daten } = await vorschauOffen();
+    return budgetFinden(daten['budget'] as BudgetDaten | undefined, ziel, betrag).vorschau;
+  },
+
+  async plan_budget_setzen({ ziel, betrag }) {
+    const { daten } = await vorschauOffen(true);
+    const { vorschau, schluessel, eintrag } = budgetFinden(daten['budget'] as BudgetDaten | undefined, ziel, betrag);
+    if (vorschau.unveraendert) throw fehler('ungueltig', `Das Budget steht schon auf ${vorschau.betrag.text}.`);
+    const vorgang = budgetVorgaenge.length + 1;
+    budgetVorgaenge.push({ schluessel, vorher: eintrag.gesetzt ?? null, zurueck: false });
+    eintrag.gesetzt = vorschau.betrag.cent;
+    budgetAnzeigen(daten, vorschau);
+    return {
+      meldung: vorschau.bisher
+        ? `Budget ${vorschau.name}: ${vorschau.betrag.text} statt ${vorschau.bisher.text} – ab ${vorschau.monat}. (Vorschau: bis zum Neuladen.)`
+        : `Budget ${vorschau.name} angelegt: ${vorschau.betrag.text} im Monat, ab ${vorschau.monat}. (Vorschau: bis zum Neuladen.)`,
+      vorgang,
+      posten_id: vorschau.ziel.posten_id ?? 0,
+    };
+  },
+
+  async plan_budget_zuruecknehmen({ vorgang }) {
+    const { daten } = await vorschauOffen(true);
+    const v = budgetVorgaenge[vorgang - 1];
+    if (!v || v.zurueck) throw fehler('ungueltig', 'Diese Änderung ist schon zurückgenommen.');
+    const budget = daten['budget'] as BudgetDaten;
+    const eintrag = budget.ziele[v.schluessel]!;
+    v.zurueck = true;
+    eintrag.gesetzt = v.vorher ?? undefined;
+    const jetzt = budgetFinden(budget, zielAus(v.schluessel), null).vorschau;
+    budgetAnzeigen(daten, jetzt);
+    return jetzt.neu ? `Zurückgenommen: Das Budget ${jetzt.name} gibt es nicht mehr.` : `Zurückgenommen: Budget ${jetzt.name} steht wieder auf ${jetzt.betrag.text}.`;
   },
 
   plan_betrag_aendern: nurNachgespielt,

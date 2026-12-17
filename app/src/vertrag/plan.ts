@@ -46,6 +46,8 @@ export interface Blattzeile {
   hinweis?: string;
   /** Schritt 10 · R: Hochrechnung bis Monatsende – nur Budgets im laufenden Monat. */
   hochrechnung?: import('./berichte').Hochrechnung;
+  /** Schritt 10 · B2a: Balken eines Budgets (verbraucht, hochgerechnet, Budget). */
+  balken?: BudgetBalken;
 }
 
 export interface Blattgruppe {
@@ -658,6 +660,10 @@ export interface PlanBefehle {
   plan_posten_loeschen: { args: { id: number }; antwort: null };
   /** Liest die Eingabe und formuliert die Rückfrage „nur dieser Monat oder dauerhaft?“. */
   plan_betrag_frage: { args: { id: number; monat: string; betrag: string }; antwort: BetragFrage };
+  // Schritt 10 · B2a: Budget ändern – Vorschau → Setzen → Rückgängig (Beträge in Cent)
+  plan_budget_vorschau: { args: { ziel: BudgetZiel; betrag: number | null }; antwort: BudgetVorschau };
+  plan_budget_setzen: { args: { ziel: BudgetZiel; betrag: number }; antwort: BudgetGesetzt };
+  plan_budget_zuruecknehmen: { args: { vorgang: number }; antwort: string };
   plan_betrag_aendern: { args: { id: number; monat: string; betrag: string; dauerhaft: boolean }; antwort: null };
   plan_ausnahme_setzen: {
     args: { id: number; monat: string; art: 'entfaellt' | 'verschoben'; datum: string | null };
@@ -672,4 +678,56 @@ export interface PlanBefehle {
   vorschau_ansicht: { args: undefined; antwort: LiquiditaetAnsicht };
   /** „umbuchung_vormerken“ legt nur einen Planposten an – überwiesen wird nichts. */
   plan_engpass_beantworten: { args: { aufgabeId: number; antwort: string }; antwort: null };
+}
+
+// ── Schritt 10 · B2a: Budget ändern (kern::plan::budget) ────────────────────
+
+/** Balken eines Budgets: fertige Promille-Werte einer gemeinsamen Skala. */
+export interface BudgetBalken {
+  verbraucht: number;
+  hochgerechnet: number | null;
+  budget: number;
+  ueber: boolean;
+  hochrechnung_ueber: boolean;
+  /** Für Vorleser. */
+  text: string;
+  skala: number;
+}
+
+export interface BudgetZiel {
+  posten_id: number | null;
+  kategorie_id: number | null;
+}
+
+export interface BudgetVorschau {
+  ziel: BudgetZiel;
+  name: string;
+  monat: string;
+  titel: string;
+  neu: boolean;
+  konto: string;
+  bisher: import('../vertrag').BetragAnzeige | null;
+  betrag: import('../vertrag').BetragAnzeige;
+  /** Kennzahl-Namen wie im Monatsblatt; mit „|vorschau=…“, solange die Vorschau abweicht. */
+  betrag_schluessel: string;
+  verbraucht_schluessel: string;
+  unveraendert: boolean;
+  /** Einstellbereich in Cent – der Regler ist ein gewöhnliches Schiebefeld. */
+  regler: { min: number; max: number; schritt: number; wert: number; min_text: string; max_text: string };
+  verbraucht: import('../vertrag').BetragAnzeige;
+  balken: BudgetBalken;
+  stand: string;
+  zustand: string;
+  frei: import('../vertrag').Kennzahl;
+  hochrechnung: string | null;
+  hochrechnung_hinweis: string | null;
+  uebrig: import('../vertrag').Kennzahl;
+  uebrig_bisher: import('../vertrag').BetragAnzeige;
+  wirkung: string[];
+}
+
+export interface BudgetGesetzt {
+  meldung: string;
+  vorgang: number;
+  posten_id: number;
 }

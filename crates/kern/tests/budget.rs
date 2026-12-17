@@ -83,7 +83,18 @@ fn vorschau_zeigt_die_wirkung_und_speichert_nichts() {
         vorher.plan_kennzahl.betrag.cent - 10_000
     );
     assert_eq!(w.uebrig_bisher, vorher.plan_kennzahl.betrag);
-    assert_eq!(w.uebrig.schluessel, vorher.plan_kennzahl.schluessel);
+    // Andere Zahl als gespeichert → eigener Name (dieselbe Seite zeigt beide).
+    assert_eq!(
+        w.uebrig.schluessel,
+        format!("{}|vorschau={mehr}", vorher.plan_kennzahl.schluessel)
+    );
+    assert_eq!(
+        w.betrag_schluessel,
+        format!("{}:plan|vorschau={mehr}", z.schluessel)
+    );
+    assert_eq!(v.betrag_schluessel, format!("{}:plan", z.schluessel));
+    assert_eq!(v.uebrig.schluessel, vorher.plan_kennzahl.schluessel);
+    assert_eq!(w.verbraucht_schluessel, format!("{}:ist", z.schluessel));
     assert_eq!(
         w.regler.max, v.regler.max,
         "die Skala bleibt beim Ziehen stehen"

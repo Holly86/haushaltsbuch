@@ -36,6 +36,7 @@ pub fn starten() {
             app.manage(programm);
             app.manage(arbeit::Arbeiten::default());
             app.manage(update::UpdateStand::default());
+            app.manage(befehle::auswertung::ErklaerFragen::default()); // Schritt 10 · B2a: laufende Erklärung
             app.manage(befehle::assistent::AssistentFragen::default()); // Assistent: laufende Frage je Kennung
             lebenszeichen_starten(app.handle().clone());
             // ── S4 Paperless-ngx: regelmäßig nachsehen ──
@@ -117,6 +118,9 @@ pub fn starten() {
             befehle::plan::plan_posten_loeschen,
             befehle::plan::plan_betrag_frage,
             befehle::plan::plan_betrag_aendern,
+            befehle::plan::plan_budget_vorschau,
+            befehle::plan::plan_budget_setzen,
+            befehle::plan::plan_budget_zuruecknehmen,
             befehle::plan::plan_ausnahme_setzen,
             befehle::plan::plan_ausnahme_entfernen,
             befehle::plan::plan_ausnahme_uebernehmen,
@@ -349,6 +353,10 @@ pub fn starten() {
             befehle::auswertung::auswertung_csv_speichern,
             befehle::auswertung::bild_speichern,
             befehle::auswertung::auswertung_buchungen,
+            befehle::auswertung::auswertung_drill,
+            befehle::auswertung::auswertung_erklaer_belege,
+            befehle::auswertung::auswertung_erklaeren,
+            befehle::auswertung::auswertung_erklaeren_abbrechen,
             befehle::auswertung::auswertung_fragen,
             befehle::auswertung::auswertung_speichern,
             befehle::auswertung::auswertung_loeschen,

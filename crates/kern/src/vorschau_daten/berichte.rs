@@ -194,6 +194,8 @@ fn dezember() -> Ergebnis<Value> {
                 "posten": {},
             },
             "berichte": b,
+            // Schritt 10 · B2a: Budget ändern mitten im Monat (mit Hochrechnung).
+            "budget": super::drill::budget_daten(h, heute)?,
         }))
     })
 }

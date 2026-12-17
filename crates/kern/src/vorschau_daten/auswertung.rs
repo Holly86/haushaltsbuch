@@ -122,10 +122,7 @@ fn buchungen_rein(
 pub(super) fn eintraege(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>> {
     let mut alle = Map::new();
     alle.insert("auswertung".into(), daten(h, heute, true)?);
-    alle.insert(
-        "szenario_vorjahr".into(),
-        json!({ "auswertung": vorjahr(heute)? }),
-    );
+    alle.insert("szenario_vorjahr".into(), vorjahr(heute)?);
     Ok(alle)
 }
 
@@ -142,7 +139,12 @@ fn vorjahr(heute: Tag) -> Ergebnis<Value> {
     let ergebnis = (|| {
         let h = crate::beispiel::anlegen(&ordner.join("vorjahr.hhb"))?;
         crate::beispiel::vorjahr::ergaenzen(&h)?;
-        daten(&h, heute, false)
+        // Schritt 10 · B2a: der Drill-down mit elf Monaten und echtem Vorjahr; mit `?ki=1` die
+        // nachgespielte Erklärung.
+        let auswertung = daten(&h, heute, false)?;
+        let mut drill = super::drill::drill_daten(&h, heute, false)?;
+        drill["erklaert_ki"] = super::drill::ki_texte(&h, heute)?;
+        Ok(json!({ "auswertung": auswertung, "drill": drill }))
     })();
     let _ = std::fs::remove_dir_all(&ordner);
     ergebnis
