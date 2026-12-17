@@ -8,7 +8,7 @@ import type { AuswertungErgebnis, Wert } from '../vertrag/auswertung';
 import { differenzZu, einzelnVorlaeufig, reihenFarbe, spaltenFarbe } from './gemeinsam';
 
 const NS = 'http://www.w3.org/2000/svg';
-const STIL = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'opacity', 'font-size', 'font-family', 'font-weight', 'text-anchor'] as const;
+const STIL = ['fill', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'opacity', 'font-size', 'font-family', 'font-weight', 'text-anchor'] as const;
 const SCHRIFT = 'Segoe UI, system-ui, sans-serif';
 const SCHRAFFUR = 'bild-schraffur';
 
@@ -27,9 +27,12 @@ function stileFestschreiben(original: Element, kopie: Element) {
   const s = getComputedStyle(original);
   for (const name of STIL) {
     const wert = s.getPropertyValue(name);
-    if (wert && wert !== 'none' && !(name === 'opacity' && wert === '1')) kopie.setAttribute(name, wert);
+    if (wert && wert !== 'none' && !((name === 'opacity' || name === 'stroke-opacity') && wert === '1')) kopie.setAttribute(name, wert);
     else if (name === 'fill' && wert === 'none') kopie.setAttribute('fill', 'none');
   }
+  // Eigene Farbangaben am Element (`style="--dg-balken: var(--…)"`) gelten im Bild nicht – die
+  // berechnete Farbe steht jetzt fest im Attribut.
+  kopie.removeAttribute('style');
   // Trefferflächen (unsichtbar) bleiben unsichtbar.
   if (original.classList.contains('aw-treffer')) kopie.setAttribute('fill', 'transparent');
   const o = Array.from(original.children);
