@@ -64,6 +64,10 @@ pub struct Spalte {
     /// Farbe (0–6 Palette, 8 grau) für Ring und Balken ohne Reihen.
     pub farbe: u8,
     pub unter: Vec<UnterZeile>,
+    /// Schritt 10 · B2a: Der Zeitabschnitt läuft noch (heute liegt darin, sein Ende danach) – das
+    /// Diagramm zeichnet ihn schraffiert.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub laeuft: bool,
 }
 
 /// Eine Reihe (Einnahmen, Ausgaben, eine Kategorie im Verlauf …).
@@ -697,6 +701,7 @@ fn zeitspalten(gruppe: Gruppe, spanne: &Spanne, erster: Option<Tag>, heute: Tag)
                         },
                         farbe: 0,
                         unter: Vec::new(),
+                        laeuft: m.erster() <= heute && m.letzter() > heute,
                     });
                 }
                 m = m.plus(1);
@@ -719,6 +724,7 @@ fn zeitspalten(gruppe: Gruppe, spanne: &Spanne, erster: Option<Tag>, heute: Tag)
                         kurz: format!("KW {kw}"),
                         farbe: 0,
                         unter: Vec::new(),
+                        laeuft: montag <= heute && sonntag > heute,
                     });
                 }
                 montag += Duration::days(7);
@@ -1664,6 +1670,7 @@ fn buchungswerte(
                 text,
                 farbe: if rest { FARBE_REST } else { farbe % 7 },
                 unter: Vec::new(),
+                laeuft: false,
             });
             if !rest {
                 farbe += 1;
@@ -2366,6 +2373,7 @@ fn kontostand(
                 kurz: k.name.clone(),
                 farbe: (i % 7) as u8,
                 unter: Vec::new(),
+                laeuft: false,
             })
             .collect();
         let t = vec![ende; s.len()];
@@ -2378,6 +2386,7 @@ fn kontostand(
                 kurz: datum::anzeigen(ende),
                 farbe: 0,
                 unter: Vec::new(),
+                laeuft: false,
             }],
             vec![ende],
         )

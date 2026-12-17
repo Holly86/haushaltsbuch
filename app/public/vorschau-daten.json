@@ -117298,6 +117298,7 @@
           {
             "farbe": 0,
             "kurz": "KW 49",
+            "laeuft": true,
             "schluessel": "woche:2026-11-30",
             "text": "KW 49 (nur 30.11.)",
             "unter": []
@@ -136072,6 +136073,7 @@
           {
             "farbe": 0,
             "kurz": "KW 49",
+            "laeuft": true,
             "schluessel": "woche:2026-11-30",
             "text": "KW 49 (nur 30.11.)",
             "unter": []
@@ -136701,6 +136703,7 @@
           {
             "farbe": 0,
             "kurz": "KW 49",
+            "laeuft": true,
             "schluessel": "woche:2026-11-30",
             "text": "KW 49 (nur 30.11.)",
             "unter": []
@@ -137321,6 +137324,7 @@
           {
             "farbe": 0,
             "kurz": "KW 49",
+            "laeuft": true,
             "schluessel": "woche:2026-11-30",
             "text": "KW 49 (nur 30.11., heute)",
             "unter": []
@@ -137890,6 +137894,7 @@
           {
             "farbe": 0,
             "kurz": "KW 49",
+            "laeuft": true,
             "schluessel": "woche:2026-11-30",
             "text": "KW 49 (nur 30.11., heute)",
             "unter": []
@@ -138473,6 +138478,7 @@
           {
             "farbe": 0,
             "kurz": "KW 49",
+            "laeuft": true,
             "schluessel": "woche:2026-11-30",
             "text": "KW 49 (nur 30.11., heute)",
             "unter": []
@@ -139039,6 +139045,7 @@
           {
             "farbe": 0,
             "kurz": "KW 49",
+            "laeuft": true,
             "schluessel": "woche:2026-11-30",
             "text": "KW 49 (nur 30.11., heute)",
             "unter": []
@@ -139596,6 +139603,7 @@
           {
             "farbe": 0,
             "kurz": "KW 49",
+            "laeuft": true,
             "schluessel": "woche:2026-11-30",
             "text": "KW 49 (nur 30.11., heute)",
             "unter": []
@@ -140148,6 +140156,7 @@
           {
             "farbe": 0,
             "kurz": "KW 49",
+            "laeuft": true,
             "schluessel": "woche:2026-11-30",
             "text": "KW 49 (nur 30.11., heute)",
             "unter": []
@@ -141023,6 +141032,7 @@
           {
             "farbe": 0,
             "kurz": "KW 49",
+            "laeuft": true,
             "schluessel": "woche:2026-11-30",
             "text": "KW 49 (nur 30.11., heute)",
             "unter": []
@@ -141958,6 +141968,7 @@
           {
             "farbe": 0,
             "kurz": "KW 49",
+            "laeuft": true,
             "schluessel": "woche:2026-11-30",
             "text": "KW 49 (nur 30.11., heute)",
             "unter": []
@@ -142883,6 +142894,7 @@
           {
             "farbe": 0,
             "kurz": "KW 49",
+            "laeuft": true,
             "schluessel": "woche:2026-11-30",
             "text": "KW 49 (nur 30.11.)",
             "unter": []
@@ -143786,6 +143798,7 @@
           {
             "farbe": 0,
             "kurz": "KW 49",
+            "laeuft": true,
             "schluessel": "woche:2026-11-30",
             "text": "KW 49 (nur 30.11.)",
             "unter": []
@@ -144689,6 +144702,7 @@
           {
             "farbe": 0,
             "kurz": "KW 49",
+            "laeuft": true,
             "schluessel": "woche:2026-11-30",
             "text": "KW 49 (nur 30.11.)",
             "unter": []
@@ -154473,6 +154487,7 @@
             {
               "farbe": 0,
               "kurz": "KW 49",
+              "laeuft": true,
               "schluessel": "woche:2026-11-30",
               "text": "KW 49 (nur 30.11.)",
               "unter": []
@@ -156276,6 +156291,7 @@
             {
               "farbe": 0,
               "kurz": "KW 49",
+              "laeuft": true,
               "schluessel": "woche:2026-11-30",
               "text": "KW 49 (nur 30.11., heute)",
               "unter": []
@@ -430693,35 +430709,35 @@
     "erklaert_ki": {
       "ausgaben|dieses_jahr|||kategorie:10||||": {
         "grund": null,
-        "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+        "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
         "text": "Für Mobilität wurden in diesem Zeitraum 379,57 € ausgegeben. Am meisten fiel Tankstelle Nord am 12.10.2026 mit 84,96 € ins Gewicht.",
         "ton": "info",
         "von_ki": true
       },
       "ausgaben|dieses_jahr|||kategorie:11||||": {
         "grund": null,
-        "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+        "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
         "text": "Für Versicherungen wurden in diesem Zeitraum 372,80 € ausgegeben. Am meisten fiel Versicherung Muster AG am 01.11.2026 mit 186,40 € ins Gewicht.",
         "ton": "info",
         "von_ki": true
       },
       "ausgaben|dieses_jahr|||kategorie:12||||": {
         "grund": null,
-        "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+        "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
         "text": "Für Kredite und Raten wurden in diesem Zeitraum 578,00 € ausgegeben. Am meisten fiel Autobank Muster am 01.11.2026 mit 289,00 € ins Gewicht.",
         "ton": "info",
         "von_ki": true
       },
       "ausgaben|dieses_jahr|||kategorie:13||||": {
         "grund": null,
-        "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+        "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
         "text": "Für Abos wurden in diesem Zeitraum 131,97 € ausgegeben. Am meisten fiel Zeitung digital am 30.10.2026 mit 46,99 € ins Gewicht.",
         "ton": "info",
         "von_ki": true
       },
       "ausgaben|dieses_jahr|||kategorie:14||||": {
         "grund": null,
-        "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+        "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
         "text": "Für Kinder wurden in diesem Zeitraum 1.221,40 € ausgegeben. Am meisten fiel Kita Sonnenschein am 02.11.2026 mit 470,20 € ins Gewicht.",
         "ton": "info",
         "von_ki": true
@@ -430735,70 +430751,70 @@
       },
       "ausgaben|dieses_jahr|||kategorie:17||||": {
         "grund": null,
-        "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+        "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
         "text": "Für Persönliches wurden in diesem Zeitraum 88,00 € ausgegeben. Am meisten fiel Friseur am 29.10.2026 mit 88,00 € ins Gewicht.",
         "ton": "info",
         "von_ki": true
       },
       "ausgaben|dieses_jahr|||kategorie:19||||": {
         "grund": null,
-        "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+        "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
         "text": "Für Sonstiges wurden in diesem Zeitraum 330,00 € ausgegeben. Am meisten fiel Spielwaren Beispiel am 20.11.2026 mit 330,00 € ins Gewicht.",
         "ton": "info",
         "von_ki": true
       },
       "ausgaben|dieses_jahr|||kategorie:6||||": {
         "grund": null,
-        "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+        "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
         "text": "Für Wohnen wurden in diesem Zeitraum 2.960,00 € ausgegeben. Am meisten fiel Hausverwaltung Beispiel am 01.11.2026 mit 1.240,00 € ins Gewicht.",
         "ton": "info",
         "von_ki": true
       },
       "ausgaben|dieses_jahr|||kategorie:7||||": {
         "grund": null,
-        "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+        "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
         "text": "Für Energie wurden in diesem Zeitraum 192,00 € ausgegeben. Am meisten fiel Stadtwerke am 21.11.2026 mit 96,00 € ins Gewicht.",
         "ton": "info",
         "von_ki": true
       },
       "ausgaben|dieses_jahr|||kategorie:8||||": {
         "grund": null,
-        "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+        "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
         "text": "Für Lebensmittel wurden in diesem Zeitraum 2.129,89 € ausgegeben. Am meisten fiel REWE Markt am 18.10.2026 mit 312,77 € ins Gewicht.",
         "ton": "info",
         "von_ki": true
       },
       "ausgaben|dieses_jahr|||kategorie:9||||": {
         "grund": null,
-        "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+        "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
         "text": "Für Haushalt wurden in diesem Zeitraum 706,37 € ausgegeben. Am meisten fiel Onlineshop am 08.11.2026 mit 178,27 € ins Gewicht.",
         "ton": "info",
         "von_ki": true
       },
       "ausgaben|dieses_jahr|||kategorie:ohne||||": {
         "grund": null,
-        "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+        "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
         "text": "Für ohne Kategorie wurden in diesem Zeitraum 29,90 € ausgegeben. Am meisten fiel Fitnessstudio Hafenkante am 26.11.2026 mit 29,90 € ins Gewicht.",
         "ton": "info",
         "von_ki": true
       },
       "ausgaben|dieses_jahr||||2026-10|2026-10||": {
         "grund": null,
-        "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+        "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
         "text": "Für Ausgaben wurden in diesem Zeitraum 4.653,13 € ausgegeben. Am meisten fiel Hausverwaltung Beispiel am 01.10.2026 mit 1.240,00 € ins Gewicht.",
         "ton": "info",
         "von_ki": true
       },
       "ausgaben|dieses_jahr||||2026-11|2026-11||": {
         "grund": null,
-        "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+        "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
         "text": "Für Ausgaben wurden in diesem Zeitraum 5.181,04 € ausgegeben. Am meisten fiel Hausverwaltung Beispiel am 01.11.2026 mit 1.240,00 € ins Gewicht. Gegenüberdem Zeitraum davor mehr – um 527,91 €.",
         "ton": "info",
         "von_ki": true
       },
       "ausgaben|dieses_jahr|||||||": {
         "grund": null,
-        "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+        "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
         "text": "Für Ausgaben wurden in diesem Zeitraum 9.834,17 € ausgegeben. Am meisten fiel Hausverwaltung Beispiel am 01.11.2026 mit 1.240,00 € ins Gewicht.",
         "ton": "info",
         "von_ki": true
@@ -507368,6 +507384,7 @@
               {
                 "farbe": 0,
                 "kurz": "Dez.",
+                "laeuft": true,
                 "schluessel": "monat:2026-12",
                 "text": "Dezember 2026",
                 "unter": []
@@ -692853,6 +692870,7 @@
             {
               "farbe": 0,
               "kurz": "KW 49",
+              "laeuft": true,
               "schluessel": "woche:2026-11-30",
               "text": "KW 49 (nur 30.11.)",
               "unter": []
@@ -703706,6 +703724,7 @@
             {
               "farbe": 0,
               "kurz": "KW 49",
+              "laeuft": true,
               "schluessel": "woche:2026-11-30",
               "text": "KW 49 (nur 30.11.)",
               "unter": []
@@ -704656,6 +704675,7 @@
             {
               "farbe": 0,
               "kurz": "KW 49",
+              "laeuft": true,
               "schluessel": "woche:2026-11-30",
               "text": "KW 49 (nur 30.11.)",
               "unter": []
@@ -708644,6 +708664,7 @@
             {
               "farbe": 0,
               "kurz": "KW 49",
+              "laeuft": true,
               "schluessel": "woche:2026-11-30",
               "text": "KW 49 (nur 30.11., heute)",
               "unter": []
@@ -713106,6 +713127,7 @@
             {
               "farbe": 0,
               "kurz": "KW 49",
+              "laeuft": true,
               "schluessel": "woche:2026-11-30",
               "text": "KW 49 (nur 30.11., heute)",
               "unter": []
@@ -719893,6 +719915,7 @@
               {
                 "farbe": 0,
                 "kurz": "KW 49",
+                "laeuft": true,
                 "schluessel": "woche:2026-11-30",
                 "text": "KW 49 (nur 30.11.)",
                 "unter": []
@@ -725122,6 +725145,7 @@
               {
                 "farbe": 0,
                 "kurz": "KW 49",
+                "laeuft": true,
                 "schluessel": "woche:2026-11-30",
                 "text": "KW 49 (nur 30.11., heute)",
                 "unter": []
@@ -863084,42 +863108,42 @@
       "erklaert_ki": {
         "ausgaben|dieses_jahr|||kategorie:10||||": {
           "grund": null,
-          "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+          "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
           "text": "Für Mobilität wurden in diesem Zeitraum 4.675,87 € ausgegeben. Am meisten fiel Autohaus Beispiel am 25.03.2026 mit 1.500,00 € ins Gewicht. Gegenüberdem Vorjahr mehr – um 4.184,42 €. Neu: Autohaus Beispiel kam mit −1.500,00 € dazu.",
           "ton": "info",
           "von_ki": true
         },
         "ausgaben|dieses_jahr|||kategorie:11||||": {
           "grund": null,
-          "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+          "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
           "text": "Für Versicherungen wurden in diesem Zeitraum 2.050,40 € ausgegeben. Am meisten fiel Versicherung Muster AG am 01.11.2026 mit 186,40 € ins Gewicht. Gegenüberdem Vorjahr mehr – um 1.491,20 €.",
           "ton": "info",
           "von_ki": true
         },
         "ausgaben|dieses_jahr|||kategorie:12||||": {
           "grund": null,
-          "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+          "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
           "text": "Für Kredite und Raten wurden in diesem Zeitraum 3.179,00 € ausgegeben. Am meisten fiel Autobank Muster am 01.11.2026 mit 289,00 € ins Gewicht. Gegenüberdem Vorjahr mehr – um 2.312,00 €.",
           "ton": "info",
           "von_ki": true
         },
         "ausgaben|dieses_jahr|||kategorie:13||||": {
           "grund": null,
-          "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+          "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
           "text": "Für Abos wurden in diesem Zeitraum 914,79 € ausgegeben. Am meisten fiel Zeitung digital am 30.10.2026 mit 46,99 € ins Gewicht. Gegenüberdem Vorjahr mehr – um 653,85 €.",
           "ton": "info",
           "von_ki": true
         },
         "ausgaben|dieses_jahr|||kategorie:14||||": {
           "grund": null,
-          "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+          "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
           "text": "Für Kinder wurden in diesem Zeitraum 7.833,20 € ausgegeben. Am meisten fiel Schulbedarf Beispiel am 05.09.2026 mit 620,00 € ins Gewicht. Gegenüberdem Vorjahr mehr – um 5.737,60 €.",
           "ton": "info",
           "von_ki": true
         },
         "ausgaben|dieses_jahr|||kategorie:15||||": {
           "grund": null,
-          "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+          "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
           "text": "Für Gesundheit wurden in diesem Zeitraum 390,00 € ausgegeben. Am meisten fiel Zahnarztpraxis Beispiel am 20.02.2026 mit 390,00 € ins Gewicht. Gegenüberdem Vorjahr mehr – um 390,00 €. Neu: Zahnarztpraxis Beispiel kam mit −390,00 € dazu.",
           "ton": "info",
           "von_ki": true
@@ -863133,133 +863157,133 @@
         },
         "ausgaben|dieses_jahr|||kategorie:17||||": {
           "grund": null,
-          "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+          "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
           "text": "Für Persönliches wurden in diesem Zeitraum 880,88 € ausgegeben. Am meisten fiel Friseur am 29.09.2026 mit 95,92 € ins Gewicht. Gegenüberdem Vorjahr mehr – um 615,12 €. Neu: MODEVERSAND BEISPIEL GMBH kam mit 60,00 € dazu.",
           "ton": "info",
           "von_ki": true
         },
         "ausgaben|dieses_jahr|||kategorie:19||||": {
           "grund": null,
-          "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+          "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
           "text": "Für Sonstiges wurden in diesem Zeitraum 330,00 € ausgegeben. Am meisten fiel Spielwaren Beispiel am 20.11.2026 mit 330,00 € ins Gewicht. Gegenüberdem Vorjahr mehr – um 330,00 €. Neu: Spielwaren Beispiel kam mit −330,00 € dazu.",
           "ton": "info",
           "von_ki": true
         },
         "ausgaben|dieses_jahr|||kategorie:6||||": {
           "grund": null,
-          "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+          "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
           "text": "Für Wohnen wurden in diesem Zeitraum 14.120,00 € ausgegeben. Am meisten fiel Hausverwaltung Beispiel am 01.11.2026 mit 1.240,00 € ins Gewicht. Gegenüberdem Vorjahr mehr – um 9.950,00 €. Neu: Elektro Beispiel GmbH kam mit −480,00 € dazu.",
           "ton": "info",
           "von_ki": true
         },
         "ausgaben|dieses_jahr|||kategorie:7||||": {
           "grund": null,
-          "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+          "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
           "text": "Für Energie wurden in diesem Zeitraum 1.056,00 € ausgegeben. Am meisten fiel Stadtwerke am 21.11.2026 mit 96,00 € ins Gewicht. Gegenüberdem Vorjahr mehr – um 768,00 €.",
           "ton": "info",
           "von_ki": true
         },
         "ausgaben|dieses_jahr|||kategorie:8||||": {
           "grund": null,
-          "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+          "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
           "text": "Für Lebensmittel wurden in diesem Zeitraum 12.931,59 € ausgegeben. Am meisten fiel REWE Markt am 18.05.2026 mit 347,17 € ins Gewicht. Gegenüberdem Vorjahr mehr – um 9.315,21 €.",
           "ton": "info",
           "von_ki": true
         },
         "ausgaben|dieses_jahr|||kategorie:9||||": {
           "grund": null,
-          "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+          "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
           "text": "Für Haushalt wurden in diesem Zeitraum 4.542,48 € ausgegeben. Am meisten fiel Möbelhaus Beispiel am 16.05.2026 mit 1.200,00 € ins Gewicht. Gegenüberdem Vorjahr mehr – um 2.463,30 €. Neu: Haushaltsversand Beispiel kam mit 0,00 € dazu.",
           "ton": "info",
           "von_ki": true
         },
         "ausgaben|dieses_jahr|||kategorie:ohne||||": {
           "grund": null,
-          "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+          "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
           "text": "Für ohne Kategorie wurden in diesem Zeitraum 29,90 € ausgegeben. Am meisten fiel Fitnessstudio Hafenkante am 26.11.2026 mit 29,90 € ins Gewicht. Gegenüberdem Vorjahr mehr – um 29,90 €. Neu: Fitnessstudio Hafenkante kam mit −29,90 € dazu.",
           "ton": "info",
           "von_ki": true
         },
         "ausgaben|dieses_jahr||||2026-01|2026-01||": {
           "grund": null,
-          "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+          "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
           "text": "Für Ausgaben wurden in diesem Zeitraum 5.096,78 € ausgegeben. Am meisten fiel Hausverwaltung Beispiel am 01.01.2026 mit 1.240,00 € ins Gewicht. Gegenüberdem Zeitraum davor weniger – um 569,55 €. Neu: Fahrradladen Speiche kam mit −420,00 € dazu.",
           "ton": "info",
           "von_ki": true
         },
         "ausgaben|dieses_jahr||||2026-02|2026-02||": {
           "grund": null,
-          "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+          "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
           "text": "Für Ausgaben wurden in diesem Zeitraum 5.078,65 € ausgegeben. Am meisten fiel Hausverwaltung Beispiel am 01.02.2026 mit 1.240,00 € ins Gewicht. Gegenüberdem Zeitraum davor weniger – um 18,13 €. Neu: Zahnarztpraxis Beispiel kam mit −390,00 € dazu.",
           "ton": "info",
           "von_ki": true
         },
         "ausgaben|dieses_jahr||||2026-03|2026-03||": {
           "grund": null,
-          "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+          "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
           "text": "Für Ausgaben wurden in diesem Zeitraum 7.046,21 € ausgegeben. Am meisten fiel Autohaus Beispiel am 25.03.2026 mit 1.500,00 € ins Gewicht. Gegenüberdem Zeitraum davor mehr – um 1.967,56 €. Neu: Autohaus Beispiel kam mit −1.500,00 € dazu.",
           "ton": "info",
           "von_ki": true
         },
         "ausgaben|dieses_jahr||||2026-04|2026-04||": {
           "grund": null,
-          "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+          "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
           "text": "Für Ausgaben wurden in diesem Zeitraum 5.151,68 € ausgegeben. Am meisten fiel Hausverwaltung Beispiel am 01.04.2026 mit 1.240,00 € ins Gewicht. Gegenüberdem Zeitraum davor weniger – um 1.894,53 €. Neu: Modehaus Beispiel kam mit −480,00 € dazu.",
           "ton": "info",
           "von_ki": true
         },
         "ausgaben|dieses_jahr||||2026-05|2026-05||": {
           "grund": null,
-          "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+          "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
           "text": "Für Ausgaben wurden in diesem Zeitraum 5.881,33 € ausgegeben. Am meisten fiel Hausverwaltung Beispiel am 01.05.2026 mit 1.240,00 € ins Gewicht. Gegenüberdem Zeitraum davor mehr – um 729,65 €.",
           "ton": "info",
           "von_ki": true
         },
         "ausgaben|dieses_jahr||||2026-06|2026-06||": {
           "grund": null,
-          "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+          "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
           "text": "Für Ausgaben wurden in diesem Zeitraum 6.626,78 € ausgegeben. Am meisten fiel Reisebüro Beispiel am 24.06.2026 mit 1.400,00 € ins Gewicht. Gegenüberdem Zeitraum davor mehr – um 745,45 €. Neu: Reisebüro Beispiel kam mit −1.950,00 € dazu.",
           "ton": "info",
           "von_ki": true
         },
         "ausgaben|dieses_jahr||||2026-07|2026-07||": {
           "grund": null,
-          "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+          "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
           "text": "Für Ausgaben wurden in diesem Zeitraum 6.488,65 € ausgegeben. Am meisten fiel Ferienwohnung Ostsee Beispiel am 27.07.2026 mit 1.800,00 € ins Gewicht. Gegenüberdem Zeitraum davor weniger – um 138,13 €. Neu: Ferienwohnung Ostsee Beispiel kam mit −1.800,00 € dazu.",
           "ton": "info",
           "von_ki": true
         },
         "ausgaben|dieses_jahr||||2026-08|2026-08||": {
           "grund": null,
-          "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+          "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
           "text": "Für Ausgaben wurden in diesem Zeitraum 5.016,21 € ausgegeben. Am meisten fiel Hausverwaltung Beispiel am 01.08.2026 mit 1.240,00 € ins Gewicht. Gegenüberdem Zeitraum davor weniger – um 1.472,44 €.",
           "ton": "info",
           "von_ki": true
         },
         "ausgaben|dieses_jahr||||2026-09|2026-09||": {
           "grund": null,
-          "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+          "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
           "text": "Für Ausgaben wurden in diesem Zeitraum 5.391,30 € ausgegeben. Am meisten fiel Hausverwaltung Beispiel am 01.09.2026 mit 1.240,00 € ins Gewicht. Gegenüberdem Zeitraum davor mehr – um 375,09 €. Neu: Schulbedarf Beispiel kam mit −620,00 € dazu.",
           "ton": "info",
           "von_ki": true
         },
         "ausgaben|dieses_jahr||||2026-10|2026-10||": {
           "grund": null,
-          "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+          "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
           "text": "Für Ausgaben wurden in diesem Zeitraum 4.653,13 € ausgegeben. Am meisten fiel Hausverwaltung Beispiel am 01.10.2026 mit 1.240,00 € ins Gewicht. Gegenüberdem Vorjahr weniger – um 632,08 €.",
           "ton": "info",
           "von_ki": true
         },
         "ausgaben|dieses_jahr||||2026-11|2026-11||": {
           "grund": null,
-          "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+          "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
           "text": "Für Ausgaben wurden in diesem Zeitraum 5.181,04 € ausgegeben. Am meisten fiel Hausverwaltung Beispiel am 01.11.2026 mit 1.240,00 € ins Gewicht. Gegenüberdem Vorjahr mehr – um 59,36 €.",
           "ton": "info",
           "von_ki": true
         },
         "ausgaben|dieses_jahr|||||||": {
           "grund": null,
-          "hinweis": "Zahlen vom Programm, Text von der KI · Kosten keine",
+          "hinweis": "Zahlen vom Programm, Text von der KI · ohne Kosten",
           "text": "Für Ausgaben wurden in diesem Zeitraum 61.611,76 € ausgegeben. Am meisten fiel Ferienwohnung Ostsee Beispiel am 27.07.2026 mit 1.800,00 € ins Gewicht. Gegenüberdem Vorjahr mehr – um 45.538,54 €.",
           "ton": "info",
           "von_ki": true

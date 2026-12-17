@@ -3,7 +3,8 @@
    Regeln: Balken und Linien in Tinte; Rot zeigt nur, worauf man gerade zeigt (Hervorhebung) oder
    womit verglichen wird (Vergleichsmarke) – nie „teurer“ oder „schlecht“. Warnen darf nur Bernstein.
    Noch nicht abgeschlossene Zeiträume sind schraffiert. Die Farben stehen in farben-und-masse.css
-   (--dg-*). Drill-downs, Ziehen und Kontextmenüs bauen in einem späteren Schritt auf diesen Klassen auf. */
+   (--dg-*). Eine Reihe mit eigener Farbe setzt am Element `--dg-balken` (z. B. die Reihenfarbe der
+   Auswertungen); Hervorheben, Schraffur und Linien greifen dann genauso. */
 
 .dg {
   font-family: var(--schrift);
@@ -57,6 +58,14 @@
 .dg-balken--offen {
   fill: url(#dg-schraffur);
   background: repeating-linear-gradient(135deg, var(--dg-balken) 0 2px, transparent 2px 6px);
+}
+
+/* Maske für „läuft noch“ in SVG-Diagrammen mit mehreren Reihenfarben: Die Säule behält ihre Farbe,
+   eine Maske aus schrägen Strichen lässt nur jeden zweiten Streifen durch. Weiß heißt in einer
+   Maske „durchlassen“ – ein technischer Wert, keine Farbe der Oberfläche. */
+.dg-maske-strich {
+  stroke: white;
+  stroke-width: 2.5;
 }
 
 /* Vergleichsmarke: dünner Strich quer über den Balken (Vorjahr, Budget, Durchschnitt). */

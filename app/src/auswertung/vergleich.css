@@ -140,12 +140,13 @@
   border-radius: var(--radius-klein);
 }
 
+/* Balken aus stil/diagramm.css (.dg-balken); der Durchschnitt in der Farbe „Rest“. */
 .vg-balken--eigen {
-  background: var(--dg-reihe-0);
+  --dg-balken: var(--dg-reihe-0);
 }
 
 .vg-balken--schnitt {
-  background: var(--dg-reihe-rest);
+  --dg-balken: var(--dg-reihe-rest);
 }
 
 .vg-zeile__zahlen {

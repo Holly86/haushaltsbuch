@@ -1,5 +1,6 @@
 // Liste der Segmente (zum Ring und für Balken ohne Zeitachse): Farbe, Name, Anteil, Betrag aus dem
 // Kern. Eine Zeile öffnet die Buchungen; „▸“ klappt eine Kategorie in Unterkategorien auf.
+import type { CSSProperties } from 'react';
 import type { Wert } from '../vertrag/auswertung';
 import { type DiagrammEigenschaften, differenzZu, einzelnVorlaeufig, spaltenFarbe, reihenFarbe } from './gemeinsam';
 
@@ -21,9 +22,12 @@ function Strecke({ w, max, min, farbe, pille }: { w: Wert; max: number; min: num
   const breite = (Math.abs(w.hoehe) / spanne) * 100;
   const links = w.hoehe < 0 ? null_ - breite : null_;
   return (
-    <span className="aw-liste__strecke" aria-hidden="true">
+    <span className="aw-liste__strecke dg" aria-hidden="true">
       {min < 0 && <span className="aw-liste__null" style={{ left: `${null_}%` }} />}
-      <span className={`aw-liste__balken${pille && w.vorlaeufig ? ' aw-liste__balken--vorlaeufig' : ''}`} style={{ left: `${links}%`, width: `${breite}%`, background: farbe }} />
+      <span
+        className={`dg-balken aw-liste__balken${pille && w.vorlaeufig ? ' aw-liste__balken--vorlaeufig' : ''}`}
+        style={{ left: `${links}%`, width: `${breite}%`, '--dg-balken': farbe } as CSSProperties}
+      />
     </span>
   );
 }

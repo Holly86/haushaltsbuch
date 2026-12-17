@@ -54,6 +54,8 @@ export interface Spalte {
   /** 0–6 Palette (feste Reihenfolge), 8 grau */
   farbe: number;
   unter: UnterZeile[];
+  /** Schritt 10 · B2a: Der Zeitabschnitt läuft noch – schraffiert gezeichnet. */
+  laeuft?: boolean;
 }
 
 export interface Reihe {

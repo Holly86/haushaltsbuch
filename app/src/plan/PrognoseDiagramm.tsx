@@ -87,7 +87,7 @@ export function PrognoseDiagramm({ titel, horizont, verlauf, linieTitel, realTit
   const gewaehlt = zeiger !== null ? tage[zeiger] : undefined;
 
   return (
-    <div className="diagramm prognose-diagramm" ref={ref}>
+    <div className="diagramm prognose-diagramm dg" ref={ref}>
       <svg
         width={breite}
         height={HOEHE}
@@ -102,13 +102,13 @@ export function PrognoseDiagramm({ titel, horizont, verlauf, linieTitel, realTit
         {diagramm.achse.map((wert) => (
           <g key={wert.cent}>
             <line
-              className={wert.cent === 0 ? 'aw-null' : 'aw-gitter'}
+              className={wert.cent === 0 ? 'dg-achse aw-null' : 'dg-raster aw-gitter'}
               x1={LINKS}
               x2={LINKS + flaeche}
               y1={y(wert.cent)}
               y2={y(wert.cent)}
             />
-            <text className="aw-achsentext" x={LINKS - 8} y={y(wert.cent) + 4} textAnchor="end">
+            <text className="dg-schrift aw-achsentext" x={LINKS - 8} y={y(wert.cent) + 4} textAnchor="end">
               {wert.text}
             </text>
           </g>
@@ -116,7 +116,7 @@ export function PrognoseDiagramm({ titel, horizont, verlauf, linieTitel, realTit
         {diagramm.zeit.map((marke) => (
           <text
             key={marke.stelle}
-            className="aw-achsentext"
+            className="dg-schrift aw-achsentext"
             x={x(marke.stelle)}
             y={HOEHE - 6}
             textAnchor={marke.stelle === 0 ? 'start' : marke.stelle >= tage.length - 1 ? 'end' : 'middle'}

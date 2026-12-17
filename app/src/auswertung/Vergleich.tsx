@@ -43,8 +43,8 @@ function Zeile({ z, max, onRechenweg, gesamt }: { z: VergleichZeile; max: number
       </div>
       {!gesamt && (
         <div className="vg-zeile__balken" aria-hidden="true">
-          <span className="vg-balken vg-balken--eigen" style={{ width: breite(z.eigen_hoehe, max) }} />
-          <span className="vg-balken vg-balken--schnitt" style={{ width: breite(z.durchschnitt_hoehe, max) }} />
+          <span className="dg-balken vg-balken vg-balken--eigen" style={{ width: breite(z.eigen_hoehe, max) }} />
+          <span className="dg-balken vg-balken vg-balken--schnitt" style={{ width: breite(z.durchschnitt_hoehe, max) }} />
         </div>
       )}
       <div className="vg-zeile__zahlen">
@@ -153,8 +153,8 @@ function Inhalt({ a, onAnsicht }: { a: DurchschnittAnsicht; onAnsicht: (a: Durch
       {a.gesamt && (
         <>
           <div className="vg-legende" aria-hidden="true">
-            <span className="vg-legende__punkt vg-balken--eigen" /> Sie
-            <span className="vg-legende__punkt vg-balken--schnitt" /> Durchschnitt
+            <span className="dg-balken vg-legende__punkt vg-balken--eigen" /> Sie
+            <span className="dg-balken vg-legende__punkt vg-balken--schnitt" /> Durchschnitt
           </div>
           <ul className="vg-liste" aria-label="Vergleich je Bereich, Beträge je Monat">
             <Zeile z={a.gesamt} max={a.skala_max} onRechenweg={setRechenweg} gesamt />
