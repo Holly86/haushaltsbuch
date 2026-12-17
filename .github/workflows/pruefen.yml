@@ -65,7 +65,8 @@ jobs:
       - name: Vorschaudaten aktuell?
         run: |
           cargo run -q -p kern --bin hhb -- vorschau-json app/public/vorschau-daten.json
-          git diff --exit-code app/public/vorschau-daten.json
+          git add -N app/public/vorschau-daten
+          git diff --exit-code app/public/vorschau-daten.json app/public/vorschau-daten
       - name: Oberflächentests mit Bildvergleich
         working-directory: app
         run: npm run test:ui

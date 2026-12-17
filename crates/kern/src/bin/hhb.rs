@@ -74,8 +74,50 @@ fn vorschau_json(ziel: &str) -> kern::Ergebnis<()> {
     }
     drop(h);
     let _ = std::fs::remove_dir_all(&ordner);
-    std::fs::write(ziel, serde_json::to_string_pretty(&daten)?)?;
+    schreiben(ziel, daten)
+}
+
+/// Szenarien, die nur mit `&szenario=<name>` gebraucht werden und groß sind: Sie liegen als
+/// eigene Dateien neben der Hauptdatei (`<datei ohne .json>/szenario-<name>.json`), damit die
+/// Vorschau sie nicht bei jedem Start mitlädt. Die Hauptdatei nennt sie in `szenarien_ausgelagert`.
+const AUSGELAGERT: [&str; 3] = ["vorjahr", "spaet", "dezember"];
+
+/// Schreibt die Vorschaudaten: je Schlüssel der obersten Ebene eine Zeile (der Wert dicht, ohne
+/// Einrückung – halb so groß wie eingerückt, und `git diff` zeigt weiter, welcher Teil sich
+/// geändert hat).
+fn schreiben(ziel: &str, mut daten: serde_json::Value) -> kern::Ergebnis<()> {
+    let objekt = daten.as_object_mut().expect("JSON-Objekt");
+    let pfad = std::path::Path::new(ziel);
+    let ordner = pfad.with_extension("");
+    let _ = std::fs::remove_dir_all(&ordner);
+    std::fs::create_dir_all(&ordner)?;
+    let mut ausgelagert = Vec::new();
+    for name in AUSGELAGERT {
+        if let Some(wert) = objekt.remove(&format!("szenario_{name}")) {
+            let teile = wert.as_object().expect("ein Szenario ist ein JSON-Objekt");
+            std::fs::write(
+                ordner.join(format!("szenario-{name}.json")),
+                zeilenweise(teile)?,
+            )?;
+            ausgelagert.push(name);
+        }
+    }
+    objekt.insert("szenarien_ausgelagert".into(), json!(ausgelagert));
+    std::fs::write(pfad, zeilenweise(objekt)?)?;
     Ok(())
+}
+
+fn zeilenweise(objekt: &serde_json::Map<String, serde_json::Value>) -> kern::Ergebnis<String> {
+    let mut text = String::from("{\n");
+    let letzter = objekt.len().saturating_sub(1);
+    for (i, (schluessel, wert)) in objekt.iter().enumerate() {
+        text.push_str(&serde_json::to_string(schluessel)?);
+        text.push(':');
+        text.push_str(&serde_json::to_string(wert)?);
+        text.push_str(if i == letzter { "\n" } else { ",\n" });
+    }
+    text.push_str("}\n");
+    Ok(text)
 }
 
 /// Prompts mit erfundenen Fällen gegen ein Modell prüfen (siehe Kopf dieser Datei).

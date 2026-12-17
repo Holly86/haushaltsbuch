@@ -88,10 +88,23 @@ function datenLaden(): Promise<VorschauDaten> {
   return geladen;
 }
 
-/** `&szenario=<name>`: Einträge aus `szenario_<name>` ersetzen die gleichnamigen Beispieldaten. */
-function szenarioAnwenden(daten: VorschauDaten): VorschauDaten {
+/**
+ * `&szenario=<name>`: Einträge aus `szenario_<name>` ersetzen die gleichnamigen Beispieldaten.
+ * Große Szenarien liegen als eigene Datei daneben (`vorschau-daten/szenario-<name>.json`, Liste in
+ * `szenarien_ausgelagert`) und werden nur geladen, wenn die Adresse sie verlangt.
+ */
+async function szenarioAnwenden(daten: VorschauDaten): Promise<VorschauDaten> {
   const name = new URLSearchParams(window.location.search).get('szenario');
-  const teile = name ? daten[`szenario_${name}`] : undefined;
+  if (!name) return daten;
+  let teile = daten[`szenario_${name}`];
+  const ausgelagert = daten['szenarien_ausgelagert'];
+  if (teile === undefined && Array.isArray(ausgelagert) && ausgelagert.includes(name)) {
+    const antwort = await fetch(`${import.meta.env.BASE_URL}vorschau-daten/szenario-${name}.json`);
+    if (!antwort.ok) {
+      throw fehler('sonstiges', `Die Beispieldaten für das Szenario „${name}“ fehlen.`);
+    }
+    teile = await antwort.json();
+  }
   if (teile && typeof teile === 'object') Object.assign(daten, teile);
   return daten;
 }

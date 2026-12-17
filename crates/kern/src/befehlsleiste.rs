@@ -25,6 +25,7 @@ use crate::kategorien::{self, Kategorie, normal};
 use crate::ki::assistent::{self, frage};
 use crate::konten::abgleich::{self, AbgleichEingabe};
 use crate::plan::blatt::{self, PostenEingabe};
+use crate::plan::budget::{self, BudgetZiel};
 use crate::plan::{self, Rhythmus, Richtung};
 use crate::sperre::zeit_schreiben;
 use crate::{Cent, Ergebnis, Fehler, Haushalt, einstellungen, erfassen, hinweise, module, rechnen};
@@ -815,7 +816,13 @@ pub fn pruefen(
             Typ::Betrag => match roh.parse::<Cent>() {
                 Ok(c) => {
                     gut.insert(p.name.into(), c.zahl());
-                    texte.insert(p.name, c.anzeigen());
+                    // Ein Budget steht überall in ganzen Euro da („500 €“), krumme genau.
+                    let text = if b.kennung == BUDGET_SETZEN {
+                        c.anzeigen_budget()
+                    } else {
+                        c.anzeigen()
+                    };
+                    texte.insert(p.name, text);
                 }
                 Err(f) => weg(&mut verworfen, &f.to_string()),
             },
@@ -1363,7 +1370,14 @@ fn wahl_text(wert: &str) -> String {
         .unwrap_or_else(|| wert.to_string())
 }
 
-const BUDGET_PLATZHALTER: &str = "Noch nicht verfügbar: Das Budget lässt sich bisher im Monatsblatt ändern (Plan › Monatsblatt, Betrag anklicken).";
+/// Das Budget eines Bereichs, wie es `plan::budget` versteht: das vorhandene der Kategorie
+/// oder – gibt es keines – ein neues.
+fn budget_ziel(k: &Kategorie) -> BudgetZiel {
+    BudgetZiel {
+        posten_id: None,
+        kategorie_id: Some(k.id),
+    }
+}
 
 /// Rechnet die Vorschau eines ändernden Befehls. Ändert nichts: Wo die Wirkung erst beim
 /// Ausführen feststeht (Regel, Abgleich), läuft der Befehl in einem Schritt, der danach
@@ -1523,22 +1537,69 @@ pub fn vorschau(h: &Haushalt, heute: Tag, kennung: &str, werte: &Werte) -> Ergeb
             }
         }
         BUDGET_SETZEN => {
-            // verbunden beim Zusammenführen mit B2a: Vorschau aus der Kern-API „Budget vorschau“.
+            // Eine Kern-API für alle Wege zum Budget (Budgetlinie, Aktionsmenü, Befehlsleiste):
+            // `plan::budget::vorschau` rechnet mit dem Monatsblatt selbst und ändert nichts.
             let k = kategorie(h, &w["bereich"])?.expect("geprüft");
             let betrag: Cent = w["betrag"].parse().expect("geprüft");
-            vs.zeilen.push(VorschauZeile {
-                titel: format!("Budget {}", k.pfad),
-                alt: None,
-                neu: format!("{} im Monat", betrag.anzeigen_budget()),
-            });
-            vs.uebernehmbar = false;
-            vs.achtung = Some(BUDGET_PLATZHALTER.into());
+            let ziel = budget_ziel(&k);
             vs.sprung = Some(Sprung {
                 text: "Zum Monatsblatt →".into(),
                 seite: "plan".into(),
                 reiter: Some("monatsblatt".into()),
                 id: None,
             });
+            let neu = format!("{} im Monat", betrag.anzeigen_budget());
+            if betrag.als_cent() <= 0 {
+                vs.zeilen.push(VorschauZeile {
+                    titel: format!("Budget für {}", k.pfad),
+                    alt: None,
+                    neu,
+                });
+                vs.uebernehmbar = false;
+                vs.achtung = Some(
+                    "Der Betrag muss größer als 0 sein. Ein Budget entfernen Sie im Monatsblatt."
+                        .into(),
+                );
+            } else if h.ist_nur_lesend() {
+                vs.zeilen.push(VorschauZeile {
+                    titel: format!("Budget für {}", k.pfad),
+                    alt: None,
+                    neu,
+                });
+            } else {
+                match budget::vorschau(h, heute, &ziel, Some(betrag.als_cent())) {
+                    Ok(bv) => {
+                        vs.zeilen.push(VorschauZeile {
+                            titel: bv.titel.clone(),
+                            alt: bv.bisher.as_ref().map(|b| format!("{} im Monat", b.text)),
+                            neu,
+                        });
+                        if bv.neu {
+                            vs.wirkung.push(format!(
+                                "Für {} gibt es noch kein Budget – es wird angelegt und zählt auf {}.",
+                                bv.name, bv.konto
+                            ));
+                        }
+                        vs.wirkung.extend(bv.wirkung);
+                        if bv.unveraendert {
+                            vs.uebernehmbar = false;
+                            vs.achtung = Some(format!(
+                                "Das Budget steht schon auf {}.",
+                                betrag.anzeigen_budget()
+                            ));
+                        }
+                    }
+                    Err(e) => {
+                        vs.zeilen.push(VorschauZeile {
+                            titel: format!("Budget für {}", k.pfad),
+                            alt: None,
+                            neu,
+                        });
+                        vs.uebernehmbar = false;
+                        vs.achtung = Some(e.to_string());
+                    }
+                }
+            }
         }
         _ => unreachable!("jeder ändernde Befehl hat eine Vorschau (Test)"),
     }
@@ -1585,6 +1646,8 @@ pub enum Rueckweg {
         abgleiche: Vec<AbgleichZeile>,
         nachher: i64,
     },
+    /// Der Vorgang in `plan::budget` – dort steht, was vorher galt.
+    Budget { vorgang: i64 },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -1780,10 +1843,16 @@ pub fn ausfuehren(h: &Haushalt, heute: Tag, kennung: &str, werte: &Werte) -> Erg
                 vs.sprung.clone(),
             )
         }
-        // verbunden beim Zusammenführen mit B2a: Ausführen über die Kern-API „Budget setzen“,
-        // Rückweg über „Budget zurücknehmen“. Bis dahin meldet die Vorschau „noch nicht verfügbar“
-        // und dieser Zweig wird nie erreicht (`uebernehmbar` ist falsch).
-        BUDGET_SETZEN => return Err(Fehler::Ungueltig(BUDGET_PLATZHALTER.into())),
+        BUDGET_SETZEN => {
+            let k = kategorie(h, &w["bereich"])?.expect("geprüft");
+            let betrag: Cent = w["betrag"].parse().expect("geprüft");
+            let g = budget::setzen(h, heute, &budget_ziel(&k), betrag.als_cent())?;
+            (
+                g.meldung,
+                Rueckweg::Budget { vorgang: g.vorgang },
+                vs.sprung.clone(),
+            )
+        }
         _ => unreachable!("jeder ändernde Befehl hat einen Ausführer (Test)"),
     };
     h.conn.execute(
@@ -1829,6 +1898,7 @@ pub fn zuruecknehmen(h: &Haushalt, heute: Tag, lauf_id: i64) -> Ergebnis<String>
         ))
     };
     let schritt = h.schritt()?;
+    let mut budget_satz = None;
     match rueckweg {
         Rueckweg::Einstellung {
             schluessel,
@@ -1896,12 +1966,16 @@ pub fn zuruecknehmen(h: &Haushalt, heute: Tag, lauf_id: i64) -> Ergebnis<String>
             )?;
             abgleich::aufgaben_aktualisieren(h, heute)?;
         }
+        Rueckweg::Budget { vorgang } => {
+            // Derselbe Rückweg wie an der Budgetlinie; er sagt auch, wenn es nicht mehr geht.
+            budget_satz = Some(budget::zuruecknehmen(h, vorgang)?);
+        }
     }
     h.conn.execute(
         "UPDATE befehl_lauf SET zurueck = 1 WHERE id = ?1",
         params![lauf_id],
     )?;
-    let satz = format!("Zurückgenommen: {text}");
+    let satz = budget_satz.unwrap_or_else(|| format!("Zurückgenommen: {text}"));
     h.protokollieren(Quelle::Hand, "befehl", &satz)?;
     schritt.commit()?;
     Ok(satz)

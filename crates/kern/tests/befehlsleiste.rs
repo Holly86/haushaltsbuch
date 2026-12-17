@@ -707,21 +707,183 @@ fn stand_abgleichen_vorschau_ausfuehren_abweichung_und_rueckgaengig() {
     );
 }
 
+/// Das Budget „Lebensmittel“ des Beispielhaushalts, wie es das Monatsblatt zeigt.
+fn budget_im_blatt(h: &Haushalt) -> (i64, String, i64) {
+    let blatt = kern::plan::blatt::monatsblatt(
+        h,
+        kern::plan::kalender::Monat::von(beispiel::HEUTE),
+        beispiel::HEUTE,
+    )
+    .unwrap();
+    let z = blatt
+        .gruppen
+        .iter()
+        .flat_map(|g| &g.zeilen)
+        .find(|z| z.name == "Lebensmittel" && z.balken.is_some())
+        .expect("Budget Lebensmittel im Monatsblatt");
+    (
+        z.plan.cent,
+        z.plan.text.clone(),
+        blatt.plan_kennzahl.betrag.cent,
+    )
+}
+
 #[test]
-fn budget_setzen_steht_in_der_liste_ist_aber_noch_nicht_verbunden() {
+fn budget_setzen_vorschau_alt_neu_mit_wirkung_uebernehmen_und_rueckgaengig() {
     let (_t, h) = beispielhaushalt();
+    let heute = beispiel::HEUTE;
+    let (alt_cent, _, uebrig_alt) = budget_im_blatt(&h);
+    assert_ne!(
+        alt_cent, 50_000,
+        "der Test braucht ein anderes Budget als 500 €"
+    );
     let w = werte(&[("bereich", "lebensmittel"), ("betrag", "500")]);
-    let vs = bl::vorschau(&h, beispiel::HEUTE, BUDGET_SETZEN, &w).unwrap();
-    assert!(!vs.uebernehmbar);
-    assert!(
-        vs.achtung
-            .as_deref()
-            .unwrap()
-            .starts_with("Noch nicht verfügbar")
+
+    // Vorschau: alt → neu, Wirkung aus derselben Rechnung wie an der Budgetlinie; nichts ändert sich.
+    let vs = bl::vorschau(&h, heute, BUDGET_SETZEN, &w).unwrap();
+    assert!(vs.uebernehmbar, "{:?}", vs.achtung);
+    let bv = kern::plan::budget::vorschau(
+        &h,
+        heute,
+        &kern::plan::budget::BudgetZiel {
+            posten_id: None,
+            kategorie_id: Some(
+                kern::kategorien::alle(&h)
+                    .unwrap()
+                    .into_iter()
+                    .find(|k| k.pfad == "Lebensmittel")
+                    .unwrap()
+                    .id,
+            ),
+        },
+        Some(50_000),
+    )
+    .unwrap();
+    assert_eq!(vs.zeilen[0].titel, bv.titel);
+    assert_eq!(
+        vs.zeilen[0].alt.as_deref(),
+        Some(format!("{} im Monat", bv.bisher.as_ref().unwrap().text).as_str())
     );
     assert_eq!(vs.zeilen[0].neu, "500 € im Monat");
-    let f = bl::ausfuehren(&h, beispiel::HEUTE, BUDGET_SETZEN, &w).unwrap_err();
-    assert!(f.to_string().starts_with("Noch nicht verfügbar"), "{f}");
+    assert_eq!(
+        vs.wirkung, bv.wirkung,
+        "eine Wahrheit: dieselben Sätze wie am Regler"
+    );
+    assert!(vs.wirkung.iter().any(|s| s.starts_with("Übrig laut Plan")));
+    assert_eq!(
+        budget_im_blatt(&h).0,
+        alt_cent,
+        "die Vorschau ändert nichts"
+    );
+
+    // Übernehmen: Das Monatsblatt zeigt das neue Budget; „Übrig laut Plan“ wie angekündigt.
+    let a = bl::ausfuehren(&h, heute, BUDGET_SETZEN, &w).unwrap();
+    assert!(
+        a.text.starts_with("Budget Lebensmittel: 500 € statt"),
+        "{}",
+        a.text
+    );
+    let (neu_cent, _, uebrig_neu) = budget_im_blatt(&h);
+    assert_eq!(neu_cent, 50_000);
+    assert_eq!(uebrig_neu, bv.uebrig.betrag.cent);
+    assert_eq!(uebrig_neu, uebrig_alt - (50_000 - alt_cent));
+
+    // Derselbe Betrag noch einmal: nichts zu übernehmen.
+    let vs = bl::vorschau(&h, heute, BUDGET_SETZEN, &w).unwrap();
+    assert!(!vs.uebernehmbar);
+    assert_eq!(
+        vs.achtung.as_deref(),
+        Some("Das Budget steht schon auf 500 €.")
+    );
+    assert!(bl::ausfuehren(&h, heute, BUDGET_SETZEN, &w).is_err());
+
+    // Rückgängig: wieder wie vorher – und nur einmal.
+    let satz = bl::zuruecknehmen(&h, heute, a.lauf_id).unwrap();
+    assert!(
+        satz.starts_with("Zurückgenommen: Budget Lebensmittel steht wieder auf"),
+        "{satz}"
+    );
+    assert_eq!(
+        budget_im_blatt(&h),
+        (alt_cent, budget_im_blatt(&h).1, uebrig_alt)
+    );
+    assert!(bl::zuruecknehmen(&h, heute, a.lauf_id).is_err());
+}
+
+#[test]
+fn budget_rueckgaengig_nach_einer_weiteren_aenderung_laesst_das_budget_stehen() {
+    let (_t, h) = beispielhaushalt();
+    let heute = beispiel::HEUTE;
+    let a = bl::ausfuehren(
+        &h,
+        heute,
+        BUDGET_SETZEN,
+        &werte(&[("bereich", "lebensmittel"), ("betrag", "500")]),
+    )
+    .unwrap();
+    // Danach noch einmal geändert (hier über die Leiste; an der Budgetlinie ist es derselbe Weg).
+    let b = bl::ausfuehren(
+        &h,
+        heute,
+        BUDGET_SETZEN,
+        &werte(&[("bereich", "lebensmittel"), ("betrag", "520")]),
+    )
+    .unwrap();
+    let f = bl::zuruecknehmen(&h, heute, a.lauf_id).unwrap_err();
+    assert!(
+        f.to_string().contains("inzwischen noch einmal geändert"),
+        "{f}"
+    );
+    assert_eq!(budget_im_blatt(&h).0, 52_000);
+    // Der fehlgeschlagene Versuch verbraucht den Rückweg nicht; der jüngere Lauf geht zurück auf 500 €.
+    bl::zuruecknehmen(&h, heute, b.lauf_id).unwrap();
+    assert_eq!(budget_im_blatt(&h).0, 50_000);
+    bl::zuruecknehmen(&h, heute, a.lauf_id).unwrap();
+}
+
+#[test]
+fn budget_setzen_fuer_einen_bereich_ohne_budget_legt_eines_an_und_nimmt_es_zurueck() {
+    let (_t, h) = beispielhaushalt();
+    let heute = beispiel::HEUTE;
+    let posten_vorher = kern::plan::alle_posten(&h).unwrap().len();
+    let w = werte(&[("bereich", "mobilitaet"), ("betrag", "150")]);
+    let vs = bl::vorschau(&h, heute, BUDGET_SETZEN, &w).unwrap();
+    assert!(vs.uebernehmbar, "{:?}", vs.achtung);
+    assert_eq!(vs.zeilen[0].alt, None, "neu: es gibt kein „vorher“");
+    assert!(vs.zeilen[0].titel.starts_with("Neues Budget für Mobilität"));
+    assert!(
+        vs.wirkung[0].contains("noch kein Budget"),
+        "{:?}",
+        vs.wirkung
+    );
+    assert_eq!(kern::plan::alle_posten(&h).unwrap().len(), posten_vorher);
+
+    let a = bl::ausfuehren(&h, heute, BUDGET_SETZEN, &w).unwrap();
+    assert!(
+        a.text
+            .starts_with("Budget Mobilität angelegt: 150 € im Monat"),
+        "{}",
+        a.text
+    );
+    assert_eq!(
+        kern::plan::alle_posten(&h).unwrap().len(),
+        posten_vorher + 1
+    );
+    bl::zuruecknehmen(&h, heute, a.lauf_id).unwrap();
+    assert_eq!(kern::plan::alle_posten(&h).unwrap().len(), posten_vorher);
+
+    // Rand: 0 € und unsinnig hohe Beträge führt die Leiste nicht aus.
+    for betrag in ["0", "200000"] {
+        let w = werte(&[("bereich", "mobilitaet"), ("betrag", betrag)]);
+        match bl::vorschau(&h, heute, BUDGET_SETZEN, &w) {
+            Ok(vs) => assert!(!vs.uebernehmbar, "{betrag}"),
+            Err(_) => {}
+        }
+        assert!(
+            bl::ausfuehren(&h, heute, BUDGET_SETZEN, &w).is_err(),
+            "{betrag}"
+        );
+    }
 }
 
 #[test]

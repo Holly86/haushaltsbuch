@@ -29,7 +29,7 @@ const THEMEN: Thema[] = [
       {
         frage: 'Wie finde ich mich zurecht?',
         antwort:
-          'Links steht die Seitenleiste mit den Gruppen Überblick, Geld, Plan, Verträge, Besitz, Steuern und System. Ein Klick auf eine Gruppe klappt sie auf; darunter stehen ihre Seiten. Oben in der Kopfleiste stehen Suche, „+ Neu“ und das Haushaltsmenü.',
+          'Links steht die Seitenleiste mit den Gruppen Überblick, Geld, Plan, Verträge, Besitz, Steuern und System. Ein Klick auf eine Gruppe klappt sie auf; darunter stehen ihre Seiten. Oben in der Kopfleiste stehen „Suchen oder fragen“, „+ Neu“ und das Haushaltsmenü.',
       },
       {
         frage: 'Wo fange ich an?',
@@ -76,7 +76,7 @@ const THEMEN: Thema[] = [
       {
         frage: 'Wie kommen Umsätze ins Programm?',
         antwort:
-          'Über Kontoauszüge (PDF) und Exporte aus Bank oder Finanz-App (CSV, camt, Excel – z. B. aus Finanzguru oder finanzblick) im Eingang, über den beobachteten Ordner, Paperless oder von Hand über „+ Neu“. Einen direkten Abruf bei der Bank gibt es bewusst nicht. Den Stand eines Kontos belegt der Kontoauszug.',
+          'Über Kontoauszüge (PDF) und Exporte aus Bank oder Finanz-App (CSV, camt, Excel – z. B. aus Finanzguru oder finanzblick) im Eingang, über den beobachteten Ordner, Paperless oder von Hand über „+ Neu“. Einen direkten Abruf bei der Bank gibt es bewusst nicht. Den Stand eines Kontos belegt der Kontoauszug – oder, schwächer, ein Abgleich mit dem Stand laut Banking-App.',
         ziel: { text: 'Zum Eingang →', sprung: { seite: 'eingang', reiter: null, id: null } },
       },
       {
@@ -100,6 +100,63 @@ const THEMEN: Thema[] = [
         antwort:
           'Unter System › Anbindungen. Schlüssel und Token liegen nur verschlüsselt in Ihrer Haushaltsdatei und werden nirgends angezeigt.',
         ziel: { text: 'Zu Anbindungen →', sprung: { seite: 'ki', reiter: 'anbindungen', id: null } },
+      },
+    ],
+  },
+  {
+    // Schritt 10: die neuen Bedienwege, je kurz mit Sprung.
+    kennung: 'wege',
+    titel: 'Schneller ans Ziel',
+    kurz: 'Befehle mit Strg K, Hineinsehen in Auswertungen, „Erklären lassen“, Budget ziehen, Stand abgleichen',
+    fragen: [
+      {
+        frage: 'Was kann „Suchen oder fragen“?',
+        antwort:
+          'Drei Dinge in einem Fenster (Strg K oder die Taste „/“): suchen, fragen und feste Befehle ausführen – etwa „gehe zu Monatsabschluss“, „neue Buchung“, „Stand von Tagesgeld abgleichen: 4.500 €“, „Regel anlegen für Wochenmarkt → Lebensmittel“, „Umbuchung vormerken“, „Budget Lebensmittel auf 500 € setzen“ oder „Erklärungen: nie“. Das leere Fenster zeigt die Liste der Befehle. Mit KI genügt ein eigener Satz; ohne KI erkennt das Programm die Stichworte und fragt nach, was fehlt.',
+      },
+      {
+        frage: 'Ändert ein Befehl sofort etwas?',
+        antwort:
+          'Nein. Was Daten ändert, zeigt zuerst eine Vorschau: vorher, nachher und die Wirkung. Erst „Übernehmen“ führt aus; danach steht unten rechts eine Meldung mit „Rückgängig“. Beträge und Tage stammen immer aus Ihrer Eingabe, nie von der KI. Überwiesen, gekündigt oder abgegeben wird nichts.',
+      },
+      {
+        frage: 'Wie komme ich von einer Summe zu den Buchungen dahinter?',
+        antwort:
+          'Unter Überblick › Auswertungen mit der Ansicht „Ausgaben durchsehen“: Ein Klick auf einen Bereich zeigt die Unterbereiche, dann die Gegenparteien, dann die Buchungen. Die Zeilen einer Ebene ergeben genau ihre Summe. Oben steht der Weg; ein Klick darauf oder Esc führt zurück. Aus anderen Diagrammen führt „Hineinsehen →“ am Wert eines Bereichs dorthin.',
+        ziel: { text: 'Zu den Auswertungen →', sprung: { seite: 'auswertungen', reiter: null, id: null } },
+      },
+      {
+        frage: 'Wie wähle ich im Diagramm einen Zeitraum?',
+        antwort:
+          'In „Ausgaben durchsehen“ über die Monatssäulen ziehen: Der Abschnitt gilt dann für alle Zahlen darunter. Ein Klick wählt einen Monat, Umschalt + Klick erweitert, ein Klick auf den einzigen gewählten Monat hebt die Wahl auf. Mit der Tastatur: Pfeiltasten bewegen, Enter wählt, Umschalt + Pfeil erweitert, Esc hebt auf.',
+      },
+      {
+        frage: 'Was steckt hinter „…“ an einer Zeile?',
+        antwort:
+          'Das Aktionsmenü (auch mit Rechtsklick): „Buchungen zeigen“, „Budget festlegen“, „Regel anlegen“, „Erklären lassen“ und „Wie gerechnet?“ – je nachdem, was zur Zeile passt.',
+      },
+      {
+        frage: 'Was macht „Erklären lassen“?',
+        antwort:
+          'Das Programm stellt die Belege zu einer Zahl zusammen: die größten Teile, die größten Buchungen, den Vergleich mit dem Vorjahr und neue Gegenparteien. Ist eine KI angebunden, formuliert sie daraus einen kurzen Text; jede Zahl darin wird gegen die Belege geprüft. Ohne KI – oder wenn die Prüfung etwas findet – steht ein fester Satz des Programms da. Klein darunter steht, woher Zahlen und Text stammen.',
+      },
+      {
+        frage: 'Wie ändere ich ein Budget?',
+        antwort:
+          'Im Monatsblatt und in „Budgets im Blick“ auf Start mit „Budget ziehen“: Der Regler zeigt sofort, was noch frei wäre und was laut Plan übrig bliebe. Gespeichert wird erst mit „Übernehmen“ (ab dem laufenden Monat), „Zurücksetzen“ verwirft; die Meldung danach bietet „Rückgängig“. Dasselbe geht über „Budget festlegen“ im Aktionsmenü einer Auswertung und über den Befehl „Budget … setzen“.',
+        ziel: { text: 'Zum Monatsblatt →', sprung: { seite: 'plan', reiter: 'monatsblatt', id: null } },
+      },
+      {
+        frage: 'Ich habe keine Kontoauszüge – wie stimmen meine Kontostände trotzdem?',
+        antwort:
+          'Im Dialog eines Kontos unter „Stand abgleichen“ den Stand laut Banking-App mit Datum eintragen. Passt er, gilt das Konto bis zu diesem Tag als belegt („laut Banking-App“); beim ersten Mal rechnet das Programm den Anfangsstand daraus zurück. Weicht er ab, zeigt es die Differenz und hilft beim Suchen (doppelte Umsätze, Lücken). Ein Kontoauszug bleibt der stärkere Nachweis.',
+        ziel: { text: 'Zu den Konten →', sprung: { seite: 'geld', reiter: 'konten', id: null } },
+      },
+      {
+        frage: 'Was ist „Aufgefallen“ auf Start?',
+        antwort:
+          'Das Programm sucht nach dem Einlesen und höchstens einmal am Tag selbst nach Auffälligem: ungewöhnliche Buchungen, Ausreißer, Trends, Preiserhöhungen, nahe Fristen und Prognosen. Jede Zahl hat ihren Rechenweg; eine KI ordnet und formuliert nur. „Später“ blendet einen Fund sieben Tage aus, „Nicht interessant“ dauerhaft – und zeigt Ähnliches künftig seltener.',
+        ziel: { text: 'Zu Start →', sprung: { seite: 'start', reiter: null, id: null } },
       },
     ],
   },
@@ -184,7 +241,7 @@ const THEMEN: Thema[] = [
       {
         frage: 'Wie wird eine Zahl wieder endgültig?',
         antwort:
-          'Indem der fehlende Nachweis kommt. Einen Kontostand belegt nur der Kontoauszug der Bank (mit stimmender Saldenprobe) – Exporte und zugeordnete Kategorien zählen mit, belegen ihn aber nicht. Bei anderen Zahlen fehlt etwa ein Kurs oder ein Beleg. Warum genau, steht bei der Zahl und hinter „1 Konto vorläufig“ oben; was zu tun ist, in „Zu erledigen“ auf Start.',
+          'Indem der fehlende Nachweis kommt. Einen Kontostand belegt der Kontoauszug der Bank (mit stimmender Saldenprobe) oder – schwächer – ein Abgleich mit dem Stand laut Banking-App im Dialog des Kontos („Stand abgleichen“). Exporte und zugeordnete Kategorien zählen mit, belegen ihn aber nicht. Bei anderen Zahlen fehlt etwa ein Kurs oder ein Beleg. Warum genau, steht bei der Zahl und hinter „1 Konto vorläufig“ oben; was zu tun ist, in „Zu erledigen“ auf Start.',
         ziel: { text: 'Zum Eingang →', sprung: { seite: 'eingang', reiter: null, id: null } },
       },
       {
@@ -215,7 +272,7 @@ const THEMEN: Thema[] = [
   {
     kennung: 'tastatur',
     titel: 'Tastatur',
-    kurz: 'Strg K, Tab, Enter, Esc',
+    kurz: 'Strg K, „/“, Strg N, Tab, Enter, Esc',
     fragen: [
       {
         frage: 'Welche Tasten gibt es?',
@@ -224,7 +281,15 @@ const THEMEN: Thema[] = [
             <dt>
               <kbd>Strg</kbd> + <kbd>K</kbd>
             </dt>
-            <dd>Suche öffnen – von überall</dd>
+            <dd>„Suchen oder fragen“ öffnen – von überall (suchen, fragen, Befehle)</dd>
+            <dt>
+              <kbd>/</kbd>
+            </dt>
+            <dd>dasselbe, solange nicht gerade in einem Feld getippt wird</dd>
+            <dt>
+              <kbd>Strg</kbd> + <kbd>N</kbd>
+            </dt>
+            <dd>„+ Neu“ öffnen</dd>
             <dt>
               <kbd>Tab</kbd> / <kbd>Umschalt</kbd> + <kbd>Tab</kbd>
             </dt>
@@ -240,7 +305,11 @@ const THEMEN: Thema[] = [
             <dt>
               <kbd>↑</kbd> / <kbd>↓</kbd>
             </dt>
-            <dd>in der Suche und im Haushaltsmenü den nächsten Eintrag wählen</dd>
+            <dd>in „Suchen oder fragen“ und in Menüs den nächsten Eintrag wählen</dd>
+            <dt>
+              <kbd>←</kbd> / <kbd>→</kbd>
+            </dt>
+            <dd>im Monatsdiagramm von „Ausgaben durchsehen“ den Monat wechseln; mit <kbd>Umschalt</kbd> den Abschnitt erweitern</dd>
           </dl>
         ),
       },

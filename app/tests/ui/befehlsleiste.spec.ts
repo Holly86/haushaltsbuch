@@ -169,12 +169,24 @@ test('Angaben fehlen: Formular mit dem Erkannten; die Vorschau nennt, was dagege
   await expect(page.locator('[data-befehl-uebernehmen]')).toHaveCount(0);
   await expect(page.locator('[data-befehl-sprung]')).toHaveText('Im Konto entscheiden →');
 
-  // Budget: steht in der Liste, ist aber noch nicht verbunden – ehrlich gesagt.
+  // Budget: Vorschau alt → neu mit Wirkung, Übernehmen, Meldung mit „Rückgängig“.
   await feld.fill('Budget Lebensmittel auf 500 € setzen');
   await page.locator('[data-befehl="budget_setzen"]').waitFor();
   await page.keyboard.press('Enter');
-  await expect(page.locator('[data-befehl-achtung]')).toContainText('Noch nicht verfügbar');
-  await expect(page.locator('[data-befehl-uebernehmen]')).toHaveCount(0);
+  const budget = page.locator('[data-befehl-vorschau="budget_setzen"]');
+  await expect(budget).toContainText('Budget für Lebensmittel · ab November 2026');
+  await expect(budget.locator('.bl-vorschau__alt')).toContainText('850 € im Monat');
+  await expect(budget.locator('.bl-vorschau__neu')).toContainText('500 € im Monat');
+  await expect(budget).toContainText('Schon 281,97 € über diesem Budget – frei bleibt bis Monatsende nichts.');
+  await expect(budget).toContainText('Übrig laut Plan: 2.389,42 € statt 2.039,42 €.');
+  await expect(page.locator('[data-befehl-achtung]')).toHaveCount(0);
+  await expect(page.locator('[data-befehl-uebernehmen]')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('[data-suche]')).toHaveCount(0);
+  const meldung = page.locator('[data-meldung-art]').last();
+  await expect(meldung).toContainText('Budget Lebensmittel: 500 € statt 850 € – ab November 2026.');
+  await meldung.getByRole('button', { name: 'Rückgängig' }).click();
+  await expect(page.locator('[data-meldung-art]').last()).toContainText('Zurückgenommen');
 });
 
 test('Befehle, die nichts ändern, öffnen sofort: Seite, „+ Neu“, Auswertung', async ({ page }) => {
