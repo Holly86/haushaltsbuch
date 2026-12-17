@@ -133,21 +133,21 @@ test('Energie: Hochrechnung als Kennzahl mit Rechenweg und Annahmen', async ({ p
   const werte = zahlen[schluessel ?? ''] ?? [];
   expect(werte.length).toBeGreaterThan(1);
   expect(new Set(werte).size).toBe(1);
-  expect(werte[0]).toBe('47,84 €');
+  expect(werte[0]).toBe('etwa 48 €');
   await expect(page.getByText('Voraussichtliche Erstattung').first()).toBeVisible();
   await expect(page.getByText(/Jahreszeiten sind nicht berücksichtigt/)).toBeVisible();
   await expect(page.getByText('im Rahmen (4 %)').first()).toBeVisible();
   // Der Wert öffnet den Rechenweg im Dialog; dort steht dieselbe Zahl.
-  await page.getByRole('button', { name: /Voraussichtliche Erstattung: 47,84 €/ }).click();
+  await page.getByRole('button', { name: /Voraussichtliche Erstattung: etwa 48 €/ }).click();
   const dialog = page.locator('[data-seitenpanel]');
   await expect(dialog).toContainText('Arbeitspreis');
   const imDialog = await kennzahlen(page);
-  expect(new Set(imDialog[schluessel ?? ''])).toEqual(new Set(['47,84 €']));
+  expect(new Set(imDialog[schluessel ?? ''])).toEqual(new Set(['etwa 48 €']));
   await page.keyboard.press('Escape');
   // Zugeklappt zeigt der Zähler Ergebnis, Bewertung und „vorläufig“ in der Kopfzeile.
   const zaehler = page.locator('section[data-zaehler]').first();
   await zaehler.locator('.abschnitt__knopf').click();
-  await expect(zaehler.locator('.abschnitt__knopf')).toContainText('47,84 €');
+  await expect(zaehler.locator('.abschnitt__knopf')).toContainText('etwa 48 €');
   await expect(zaehler.locator('.abschnitt__knopf')).toContainText('im Rahmen (4 %)');
   await expect(zaehler.locator('.abschnitt__knopf')).toContainText('vorläufig');
 });

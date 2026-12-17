@@ -294,7 +294,7 @@ const DIALOGE: { was: string; adresse: string; oeffnen: (page: Page) => Promise<
   {
     was: '+ Neu',
     adresse: 'start',
-    oeffnen: (page) => page.locator('.kopfleiste').getByRole('button', { name: /Neu/ }).click(),
+    oeffnen: (page) => page.locator('.kopfleiste').getByRole('button', { name: '+ Neu', exact: true }).click(),
   },
   {
     was: 'Buchung',

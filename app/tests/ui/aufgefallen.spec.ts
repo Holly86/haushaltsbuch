@@ -73,13 +73,13 @@ test('Szenario: die Analyse läuft im Hintergrund, dann ordnet und formuliert di
   await expect(neben.locator('[data-kennzahl]')).toHaveText('305,87 €');
 
   // Die Zahl der Kachel ist die des Rechenwegs: Kosten − Abschläge = Nachzahlung.
-  const wert = funde.nth(0).getByRole('button', { name: /Voraussichtliche Nachzahlung: 93,82 €/ });
+  const wert = funde.nth(0).getByRole('button', { name: /Voraussichtliche Nachzahlung: etwa 94 €/ });
   await wert.click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText('Voraussichtliche Kosten bis 31.12.2026');
   await expect(dialog).toContainText('Abschläge im Zeitraum');
   await expect(dialog).toContainText('± 10,92 €');
-  await expect(dialog.locator('[data-kennzahl^="analyse:prognose.energie"]')).toHaveText('93,82 €');
+  await expect(dialog.locator('[data-kennzahl^="analyse:prognose.energie"]')).toHaveText('etwa 94 €');
   await page.keyboard.press('Escape');
 
   for (const [name, texte] of Object.entries(await kennzahlen(page))) {
