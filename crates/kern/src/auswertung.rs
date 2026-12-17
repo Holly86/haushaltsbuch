@@ -14,6 +14,7 @@
 pub mod abfrage;
 pub mod ansichten;
 pub mod buchungen;
+pub mod drill; // Schritt 10 · B2a: Ebene für Ebene durchsehen
 pub mod export; // Schritt 8 · S: CSV aus dem Kern
 pub mod nicht_im_plan; // Schritt 8 · S: Buchungsfilter „ohne Planposten“
 pub mod rechnen;
@@ -23,5 +24,6 @@ pub mod stichworte;
 pub use abfrage::{Abfrage, Darstellung, Gruppe, Kennzahl};
 pub use ansichten::{AuswertungSeite, FertigeAnsicht, seite};
 pub use buchungen::{AuswertungBuchungen, buchungen};
+pub use drill::{DrillAnfrage, DrillErgebnis, drill};
 pub use rechnen::{AuswertungErgebnis, HINWEIS_SCHLUESSEL, rechnen};
 pub use stichworte::{Erkannt, erkennen};
