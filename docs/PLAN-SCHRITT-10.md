@@ -34,3 +34,4 @@ Grundlage für Welle 3 ist **Entwurf 2** auf der Design-Fläche (Rot als Marke, 
 - **Budget im Diagramm ziehen:** zeigt nur die Wirkung; gespeichert wird mit „Übernehmen“, dazu „Zurücksetzen“.
 - **Große Zahlen:** kein Hochzählen; die fertige Zahl aus dem Kern blendet sanft ein.
 - Übernommen ohne Gegenrede: schwarz gefüllte Knöpfe als zweite Stufe; Buchungen und Stände mit Cent, Budgets und Schätzungen in ganzen Euro, Schätzungen mit „etwa“; Kleinschrift mindestens 12 px; Schriften werden mitgeliefert (OFL).
+- **Monatsabschluss (17.12.2026):** Ein Abgleich mit der Banking-App zählt beim Monatsabschluss als Nachweis (gekennzeichnet „laut Banking-App“, schwächer als ein Kontoauszug). Umsetzung zusammen mit B2.
