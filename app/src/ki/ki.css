@@ -227,7 +227,7 @@
 }
 
 .ki-tabelle th {
-  background: var(--flaeche-leise);
+  background: var(--flaeche-tabellenkopf);
   padding-top: 8px;
   padding-bottom: 8px;
 }

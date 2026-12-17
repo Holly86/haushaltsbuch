@@ -60,6 +60,8 @@ async function ohneUeberlauf(page: Page, was: string) {
 }
 
 test('bei 900 px Breite läuft keine Seite seitlich über', async ({ page }) => {
+  // Der Test öffnet über ein Dutzend Seiten nacheinander – mehr Zeit als die üblichen 30 s.
+  test.setTimeout(120_000);
   await page.setViewportSize({ width: 900, height: 800 });
   for (const seite of ALLE_SEITEN) {
     await oeffneSeite(page, seite);
@@ -97,6 +99,8 @@ test('im schmalen Fenster öffnet ☰ die Seitenleiste über der Seite; eine Wah
 });
 
 test('keine unterstrichenen Texte, höchstens ein roter Hauptknopf je Seite', async ({ page }) => {
+  // Der Test öffnet über ein Dutzend Seiten nacheinander – mehr Zeit als die üblichen 30 s.
+  test.setTimeout(120_000);
   const pruefen = async (was: string) => {
     const unterstrichen = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>('body *')]

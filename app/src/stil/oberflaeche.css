@@ -357,6 +357,8 @@ input[type='range'] {
   padding: 2px 7px;
   line-height: 1.4;
   white-space: nowrap;
+  font-family: var(--schrift);
+  letter-spacing: 0;
 }
 
 .pille--gut::before,

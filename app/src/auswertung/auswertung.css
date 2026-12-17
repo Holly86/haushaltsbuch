@@ -15,7 +15,8 @@
   /* Einnahmen in Tinte, Ausgaben in der zweiten Reihenfarbe – keine Wertung über die Farbe. */
   --aw-einnahme: var(--dg-reihe-0);
   --aw-ausgabe: var(--dg-reihe-1);
-  --aw-neutral: var(--dg-reihe-2);
+  /* eine einzige Reihe: Tinte */
+  --aw-neutral: var(--dg-reihe-0);
   /* Vorjahr: gedeckter als das Jahr selbst. */
   --aw-vorjahr: var(--dg-reihe-rest);
   --aw-vorjahr-einnahme: light-dark(#a9a39a, #5f5a63);
