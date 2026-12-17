@@ -1,0 +1,701 @@
+/* Schritt 10 · B2a: „Ausgaben durchsehen“ (Drill-down), Monate mit Zeitraum-Auswahl, Aktionsmenü
+   und die Leiste „Erklären lassen“. Farben, Größen und Zeiten nur aus farben-und-masse.css;
+   Balken, Achsen und Marken aus stil/diagramm.css (.dg-*). */
+
+.ds {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ab-4);
+  min-width: 0;
+  padding: 16px 18px;
+}
+
+.ds-nur-vorleser {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── Kopf: die eine große Zahl, rechts Vergleich und „Erklären lassen“ ── */
+.ds-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--ab-3) var(--ab-5);
+}
+
+.ds-kopf__zahl {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ds-kopf__etikett {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ds-kopf__wert {
+  font-family: var(--schrift-titel);
+  font-size: var(--gr-zahl-gross);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.ds-kopf__vergleich {
+  font-size: var(--gr-neben);
+  color: var(--text-mittel);
+}
+
+.ds-kopf__rechts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ab-2) var(--ab-4);
+}
+
+.ds-hinweis {
+  margin: 0;
+  font-size: var(--gr-neben);
+  color: var(--text-mittel);
+}
+
+/* ── Brotkrumen ── */
+.ds-krumen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--ab-2);
+  min-height: var(--klickziel);
+  border-top: 1px solid var(--rand);
+  border-bottom: 1px solid var(--rand);
+}
+
+.ds-krumen__glied {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ab-2);
+}
+
+.ds-krumen__trenner {
+  color: var(--text-leise);
+}
+
+.ds-krumen__hier {
+  font-weight: 600;
+}
+
+.ds-krumen__zurueck {
+  margin-left: auto;
+}
+
+/* ── Je Monat ── */
+.ds-je-monat__kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ab-1) var(--ab-4);
+  margin-bottom: var(--ab-2);
+}
+
+.ds-je-monat__wahl {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ab-1) var(--ab-3);
+}
+
+.ds-abschnitt {
+  font-family: var(--schrift-fest);
+  font-size: var(--gr-neben);
+  padding: 2px 8px;
+  background: var(--tinte);
+  color: var(--auf-tinte);
+}
+
+.ds-monate {
+  --ds-fuss: 26px;
+  --ds-kopf: 24px;
+  position: relative;
+  display: flex;
+  height: 190px;
+  user-select: none;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+
+/* Fadenkreuz: waagrechte Linie auf Höhe des gezeigten Werts. */
+.ds-monate__linie {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed var(--dg-hervor);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.ds-monat {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: inherit;
+}
+
+.ds-monat__feld {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin-top: var(--ds-kopf);
+  border-bottom: 2px solid var(--dg-achse);
+}
+
+.ds-monat__balken {
+  width: min(72%, 96px);
+  min-height: 1px;
+}
+
+/* Im gewählten Abschnitt: ein Strich in Tinte unter der Achse. */
+.ds-monat--gewaehlt .ds-monat__feld {
+  box-shadow: 0 4px 0 0 var(--dg-achse);
+}
+
+.ds-monat--zeiger .ds-monat__balken,
+.ds-monat:focus-visible .ds-monat__balken {
+  background: var(--dg-hervor);
+}
+
+.ds-monat--zeiger .ds-monat__balken.dg-balken--offen,
+.ds-monat:focus-visible .ds-monat__balken.dg-balken--offen {
+  background: repeating-linear-gradient(135deg, var(--dg-hervor) 0 2px, transparent 2px 6px);
+}
+
+/* senkrechte Linie des Fadenkreuzes */
+.ds-monat--zeiger .ds-monat__feld::before {
+  content: '';
+  position: absolute;
+  top: calc(-1 * var(--ds-kopf));
+  bottom: 0;
+  left: 50%;
+  border-left: 1px dashed var(--dg-hervor);
+  pointer-events: none;
+}
+
+.ds-monat__schild {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  translate: -50% 0;
+  margin-bottom: 4px;
+  z-index: 2;
+  opacity: 0;
+}
+
+.ds-monat--zeiger .ds-monat__schild,
+.ds-monat:focus-visible .ds-monat__schild {
+  opacity: 1;
+}
+
+/* Am Rand ragt das Schild nicht aus dem Diagramm. */
+.ds-monat:first-child .ds-monat__schild {
+  left: 0;
+  translate: none;
+}
+
+.ds-monat:last-child .ds-monat__schild {
+  left: auto;
+  right: 0;
+  translate: none;
+}
+
+.ds-monat__marke {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  height: 0;
+  pointer-events: none;
+}
+
+.ds-monat__name {
+  flex: none;
+  height: var(--ds-fuss);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.ds-monat--aus .ds-monat__name {
+  color: var(--text-leise);
+}
+
+.ds-monat--gewaehlt .ds-monat__name {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.ds-monat__vorlaeufig {
+  color: var(--achtung);
+}
+
+.ds-monat:focus-visible {
+  outline: 2px solid var(--fokus);
+  outline-offset: -2px;
+}
+
+.ds-legende {
+  margin: var(--ab-2) 0 0;
+}
+
+.ds-legende__strich {
+  display: inline-block;
+  width: 18px;
+  height: 0;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+/* ── Aufteilung: Zeilen mit Balken ── */
+.ds-ebene {
+  border-top: var(--linie-stark);
+  min-width: 0;
+}
+
+.ds-ebene__titel {
+  margin: var(--ab-2) 0 var(--ab-1);
+}
+
+.ds-ebene__fuss {
+  padding-top: var(--ab-2);
+}
+
+.ds-zeile {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--rand);
+}
+
+.ds-zeile__knopf {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--ab-3);
+  min-height: var(--klickziel);
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ds-zeile__knopf:hover,
+.ds-zeile__knopf:focus-visible {
+  background: var(--flaeche-leise);
+  padding-left: 8px;
+}
+
+.ds-zeile__knopf:hover .ds-zeile__balken,
+.ds-zeile__knopf:focus-visible .ds-zeile__balken {
+  background: var(--dg-hervor);
+}
+
+.ds-zeile__name {
+  flex: 0 0 190px;
+  min-width: 0;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-zeile--rest .ds-zeile__name {
+  font-weight: 500;
+  color: var(--text-mittel);
+}
+
+.ds-zeile__schiene {
+  position: relative;
+  flex: 1 1 80px;
+  min-width: 40px;
+  height: 18px;
+  background: var(--flaeche-leise);
+}
+
+.ds-zeile__balken {
+  position: absolute;
+  inset: 0 auto 0 0;
+}
+
+.ds-zeile--rest .ds-zeile__balken {
+  background: var(--dg-balken-aus);
+}
+
+.ds-zeile__marke {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  width: 0;
+  border-top: 0;
+  border-left: 3px solid var(--dg-vergleich);
+  margin-left: -1px;
+}
+
+.ds-zeile__wert {
+  flex: 0 0 116px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.ds-zeile__neben {
+  flex: 0 0 64px;
+  text-align: right;
+  font-family: var(--schrift-fest);
+  font-size: var(--gr-klein);
+  color: var(--text-mittel);
+  white-space: nowrap;
+}
+
+.ds-zeile__mehr {
+  flex: none;
+  width: var(--klickziel);
+  border: 0;
+  background: none;
+  color: var(--text-mittel);
+  font: 700 var(--gr-betont) var(--schrift);
+  cursor: pointer;
+}
+
+.ds-zeile__mehr:hover,
+.ds-zeile__mehr:focus-visible,
+.ds-zeile__mehr[aria-expanded='true'] {
+  background: var(--tinte);
+  color: var(--auf-tinte);
+}
+
+.ds-buchungen {
+  margin-top: var(--ab-2);
+}
+
+/* ── Aktionsmenü ── */
+.ds-menue {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+  max-width: calc(100vw - 16px);
+  padding: 4px 0;
+  background: var(--flaeche-karte);
+  border: var(--rand-fenster);
+  box-shadow: var(--schatten-dialog);
+}
+
+.ds-menue__punkt {
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: 500 var(--gr-text) var(--schrift);
+  text-align: left;
+  cursor: pointer;
+}
+
+.ds-menue__punkt:hover,
+.ds-menue__punkt:focus-visible {
+  background: var(--flaeche-leise);
+  padding-left: 20px;
+  outline: none;
+}
+
+.ds-menue__punkt--weiter {
+  color: var(--rot-schrift);
+  font-weight: 600;
+}
+
+/* ── „Erklären lassen“: Leiste am rechten Rand ── */
+.dialog[data-lage='rechts'] {
+  margin: 0 0 0 auto;
+  height: 100vh;
+  max-height: 100vh;
+  width: min(460px, 100vw);
+}
+
+.ds-erkl {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ab-4);
+  padding: 16px 20px 20px;
+}
+
+.ds-erkl__schritte {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--gr-neben);
+}
+
+.ds-erkl__schritt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-mittel);
+}
+
+.ds-erkl__zeichen {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--text-leise);
+}
+
+.ds-erkl__schritt--fertig {
+  color: var(--text);
+}
+
+.ds-erkl__schritt--fertig .ds-erkl__zeichen {
+  background: var(--tinte);
+  border-color: var(--tinte);
+}
+
+.ds-erkl__schritt--laeuft {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.ds-erkl__schritt--laeuft .ds-erkl__zeichen {
+  border-color: var(--rot);
+}
+
+.ds-erkl__schritt--verworfen {
+  color: var(--text);
+}
+
+.ds-erkl__schritt--verworfen .ds-erkl__zeichen {
+  background: var(--achtung);
+  border-color: var(--achtung);
+}
+
+.ds-erkl__schritt--aus {
+  color: var(--text-leise);
+  text-decoration: line-through;
+}
+
+.ds-erkl__wert {
+  display: flex;
+  align-items: center;
+  gap: var(--ab-2);
+  font-family: var(--schrift-titel);
+  font-size: var(--gr-zahl);
+  font-weight: 700;
+}
+
+.ds-erkl__satz {
+  margin: 0;
+  font-size: var(--gr-betont);
+  line-height: 1.45;
+}
+
+.ds-erkl__quelle {
+  margin: var(--ab-2) 0 0;
+  font-family: var(--schrift-fest);
+  font-size: var(--gr-klein);
+  color: var(--text-mittel);
+}
+
+.ds-erkl__gruppe + .ds-erkl__gruppe {
+  margin-top: var(--ab-3);
+}
+
+.ds-belege {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--rand);
+}
+
+.ds-beleg {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ab-3);
+  width: 100%;
+  min-height: 40px;
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 1px solid var(--rand);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.ds-beleg--knopf {
+  cursor: pointer;
+}
+
+.ds-beleg--knopf:hover,
+.ds-beleg--knopf:focus-visible {
+  background: var(--flaeche-leise);
+  padding-left: 8px;
+}
+
+.ds-beleg__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ds-beleg__betrag {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* ── Bewegung (ruhig, läuft aus; ohne bei „weniger Bewegung“) ── */
+@keyframes ds-von-rechts {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes ds-von-links {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+@keyframes ds-wachsen {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes ds-steigen {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes ds-leiste-auf {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+}
+
+@keyframes ds-puls {
+  50% {
+    background: var(--rot);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ds-ebene--tiefer {
+    animation: ds-von-rechts var(--dauer) var(--kurve);
+  }
+
+  .ds-ebene--zurueck {
+    animation: ds-von-links var(--dauer) var(--kurve);
+  }
+
+  .ds-ebene--gleich {
+    animation: einblenden var(--dauer) var(--kurve);
+  }
+
+  .ds-zeile__balken {
+    transform-origin: left;
+    animation: ds-wachsen var(--dauer-lang) var(--kurve);
+    transition:
+      width var(--dauer) var(--kurve),
+      background-color var(--dauer-kurz) var(--kurve);
+  }
+
+  .ds-monat__balken {
+    transform-origin: bottom;
+    animation: ds-steigen var(--dauer-lang) var(--kurve);
+    transition:
+      height var(--dauer) var(--kurve),
+      background-color var(--dauer-kurz) var(--kurve);
+  }
+
+  .ds-zeile__knopf,
+  .ds-beleg--knopf,
+  .ds-menue__punkt {
+    transition:
+      background-color var(--dauer-kurz) var(--kurve),
+      padding var(--dauer-kurz) var(--kurve);
+  }
+
+  .ds-monat__schild {
+    transition: opacity var(--dauer-kurz) var(--kurve);
+  }
+
+  .ds-menue {
+    animation: herabfallen var(--dauer-kurz) var(--kurve);
+  }
+
+  .dialog[data-lage='rechts'][open] {
+    animation: ds-leiste-auf var(--dauer) var(--kurve);
+  }
+
+  .ds-erkl__schritt--laeuft .ds-erkl__zeichen {
+    animation: ds-puls 1.2s var(--kurve) infinite;
+  }
+
+  .ds-erkl__satz {
+    animation: einblenden var(--dauer-lang) var(--kurve);
+  }
+}
+
+/* ── Schmales Fenster ── */
+@media (max-width: 760px) {
+  .ds-zeile__name {
+    flex-basis: 120px;
+  }
+
+  .ds-zeile__schiene {
+    display: none;
+  }
+
+  .ds-zeile__wert {
+    flex: 1 0 auto;
+  }
+
+  .ds-zeile__neben {
+    flex-basis: 52px;
+  }
+
+  .ds-monate {
+    height: 150px;
+  }
+
+  .ds-krumen__zurueck {
+    margin-left: 0;
+  }
+}

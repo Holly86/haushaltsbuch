@@ -54,6 +54,8 @@ export interface Spalte {
   /** 0–6 Palette (feste Reihenfolge), 8 grau */
   farbe: number;
   unter: UnterZeile[];
+  /** Schritt 10 · B2a: Der Zeitabschnitt läuft noch – schraffiert gezeichnet. */
+  laeuft?: boolean;
 }
 
 export interface Reihe {
@@ -140,6 +142,8 @@ export interface Vorjahr {
 }
 
 export interface FertigeAnsicht {
+  /** Schritt 10 · B2a: Die Ansicht ist der Drill-down („Ausgaben durchsehen“). */
+  drill?: boolean;
   kennung: string;
   titel: string;
   beschreibung: string;
@@ -224,5 +228,131 @@ export interface AuswertungBefehle {
   /** Schritt 8 · S: Auswertung als CSV (Werte aus dem Kern) über den Datei-Dialog. null = abgebrochen. */
   auswertung_csv_speichern: { args: { abfrage: Abfrage }; antwort: string | null };
   /** Schritt 8 · S: Diagramm als Bild (SVG-Text oder PNG-Bytes). null = abgebrochen. */
+  // Schritt 10 · B2a: Drill-down und „Erklären lassen“
+  auswertung_drill: { args: { anfrage: DrillAnfrage }; antwort: DrillErgebnis };
+  auswertung_erklaer_belege: { args: { anfrage: DrillAnfrage }; antwort: ErklaerBelege };
+  /** `kennung` vergibt die Oberfläche; „Abbrechen“ trifft genau diese Erklärung. */
+  auswertung_erklaeren: { args: { anfrage: DrillAnfrage; kennung: number }; antwort: Erklaert };
+  auswertung_erklaeren_abbrechen: { args: { kennung: number }; antwort: boolean };
   bild_speichern: { args: { titel: string; art: 'svg' | 'png'; inhalt: number[] }; antwort: string | null };
+}
+
+// ── Schritt 10 · B2a: Drill-down (kern::auswertung::drill) ──────────────────
+
+/** Was die Oberfläche fragt; leere Felder heißen „alle“ bzw. „ganzer Zeitraum“. */
+export interface DrillAnfrage {
+  /** „ausgaben“ oder „einnahmen“. */
+  kennzahl: string;
+  zeitraum: string;
+  konto: number | null;
+  person: string;
+  /** „kategorie:7“, „unterkategorie:12“, „gegenpartei:…“, am Ende evtl. „buchungen“. */
+  pfad: string[];
+  /** Gewählte Monate („2026-03“), beide eingeschlossen; leer = ganzer Zeitraum. */
+  von: string;
+  bis: string;
+  /** „“, „vorjahr“ oder „durchschnitt“. */
+  vergleich: string;
+  /** Alle Gegenparteien einzeln statt „Übrige (n)“. */
+  alle: boolean;
+}
+
+export interface DrillVergleich {
+  /** „+12 %“, „−4 %“, „neu“ */
+  text: string;
+  titel: string;
+  wert: Kennzahl | null;
+  differenz: Kennzahl | null;
+  /** Lage der Marke in Promille der Skala. */
+  marke: number | null;
+}
+
+export interface DrillMonat {
+  monat: string;
+  kurz: string;
+  text: string;
+  wert: Kennzahl;
+  /** Höhe der Säule in Promille. */
+  hoehe: number;
+  anzahl_text: string;
+  gewaehlt: boolean;
+  laeuft: boolean;
+  vorlaeufig: boolean;
+  vergleich: DrillVergleich | null;
+}
+
+export type DrillAktion = 'buchungen' | 'budget' | 'regel' | 'erklaeren';
+
+export interface DrillZeile {
+  schluessel: string;
+  text: string;
+  wert: Kennzahl;
+  /** Länge des Balkens in Promille. */
+  breite: number;
+  anteil: string | null;
+  anzahl_text: string;
+  vorlaeufig: boolean;
+  vergleich: DrillVergleich | null;
+  tiefer: boolean;
+  rest: boolean;
+  aktionen: DrillAktion[];
+  kategorie_id: number | null;
+  gegenpartei: string | null;
+  beispiel_buchung: number | null;
+}
+
+export interface DrillErgebnis {
+  anfrage: DrillAnfrage;
+  schluessel: string;
+  titel: string;
+  untertitel: string;
+  ebene: 'bereich' | 'unterbereich' | 'gegenpartei' | 'buchungen';
+  ebene_text: string;
+  krumen: { text: string; pfad: string[] }[];
+  summe: Kennzahl;
+  summe_vergleich: DrillVergleich | null;
+  zeitraum_genau: string;
+  anzahl_text: string;
+  vorlaeufig: boolean;
+  vorlaeufig_text: string | null;
+  monate: DrillMonat[];
+  abschnitt: boolean;
+  abschnitt_text: string;
+  zeilen: DrillZeile[];
+  buchungen: import('./buchungen').BuchungZeile[];
+  buchungen_hinweis: string | null;
+  vergleiche: { wert: string; text: string }[];
+  vergleich_text: string | null;
+  hinweise: Hinweis[];
+  leer: string | null;
+  nur_lesen: boolean;
+}
+
+// ── „Erklären lassen“ (kern::auswertung::erklaeren) ─────────────────────────
+
+export interface Beleg {
+  art: 'teil' | 'buchung' | 'vorjahr' | 'davor' | 'neu';
+  text: string;
+  betrag: string;
+  wert: Kennzahl | null;
+  sprung: { buchung_id: number | null; pfad: string[] | null } | null;
+}
+
+export interface ErklaerBelege {
+  titel: string;
+  untertitel: string;
+  wert: Kennzahl;
+  vorlaeufig: boolean;
+  gruppen: { titel: string; belege: Beleg[] }[];
+  /** Fester Satz des Programms. */
+  satz: string;
+  ki_bereit: boolean;
+}
+
+export interface Erklaert {
+  text: string;
+  von_ki: boolean;
+  hinweis: string;
+  grund: string | null;
+  ton: 'info' | 'achtung' | 'gut';
 }

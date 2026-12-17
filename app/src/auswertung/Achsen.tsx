@@ -1,6 +1,6 @@
 // Säulen (je Zeitabschnitt, nebeneinander oder gestapelt) und Linien – eigene SVG-Bausteine.
 // Achsentexte und Werte kommen fertig aus dem Kern; hier wird nur die Höhe in Bildpunkte umgesetzt.
-import { useId, useState } from 'react';
+import { useId, useState, type CSSProperties } from 'react';
 import type { Wert } from '../vertrag/auswertung';
 import {
   type DiagrammEigenschaften,
@@ -19,6 +19,8 @@ const OBEN = 12;
 const UNTEN = 28;
 
 interface Marke {
+  /** Der Zeitabschnitt läuft noch: schraffiert statt voll. */
+  laeuft: boolean;
   schluessel: string;
   x: number;
   y: number;
@@ -68,6 +70,7 @@ export function Achsen({ ergebnis, onWert, kompakt, linie }: DiagrammEigenschaft
             breite: bw,
             hoehe: Math.max(1, Math.abs(y(bis) - y(von)) - 1),
             farbe: reihenFarbe(r, reihen.length),
+            laeuft: s.laeuft === true,
             wert: w,
             spalte: s.schluessel,
             spaltenText: s.text,
@@ -89,6 +92,7 @@ export function Achsen({ ergebnis, onWert, kompakt, linie }: DiagrammEigenschaft
             breite: Math.max(2, bw - 2),
             hoehe: w.hoehe === 0 ? 0 : Math.max(1, Math.abs(y(w.hoehe) - y(0))),
             farbe: reihenFarbe(r, reihen.length),
+            laeuft: s.laeuft === true,
             wert: w,
             spalte: s.schluessel,
             spaltenText: s.text,
@@ -116,25 +120,32 @@ export function Achsen({ ergebnis, onWert, kompakt, linie }: DiagrammEigenschaft
   const waehlen = (spalte: string, reihe: string, w: Wert, text: string) => onWert({ spalte, reihe, wert: w, text });
 
   return (
-    <div className="aw-achsen" ref={ref}>
+    <div className="aw-achsen dg" ref={ref}>
       <svg width={breite} height={hoehe} role="group" aria-label={`${ergebnis.titel} – ${linie ? 'Linie' : 'Säulen'}`}>
         <defs>
           <pattern id={`schraffur-${muster}`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <rect width="6" height="6" fill="transparent" />
             <line x1="0" y1="0" x2="0" y2="6" className="aw-schraffur" />
           </pattern>
+          {/* Läuft noch: Die Säule behält ihre Farbe und wird über eine Maske schraffiert (stil/diagramm.css). */}
+          <pattern id={`offen-${muster}`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="1" y1="0" x2="1" y2="6" className="dg-maske-strich" />
+          </pattern>
+          <mask id={`offen-maske-${muster}`} maskUnits="userSpaceOnUse" x="0" y="0" width={breite} height={hoehe}>
+            <rect x="0" y="0" width={breite} height={hoehe} fill={`url(#offen-${muster})`} />
+          </mask>
         </defs>
         {skala.striche.map((s) => (
           <g key={s.cent}>
-            <line x1={LINKS} x2={LINKS + flaecheB} y1={y(s.cent)} y2={y(s.cent)} className={s.cent === 0 ? 'aw-null' : 'aw-gitter'} />
-            <text x={LINKS - 8} y={y(s.cent) + 4} textAnchor="end" className="aw-achsentext">
+            <line x1={LINKS} x2={LINKS + flaecheB} y1={y(s.cent)} y2={y(s.cent)} className={s.cent === 0 ? 'dg-achse aw-null' : 'dg-raster aw-gitter'} />
+            <text x={LINKS - 8} y={y(s.cent) + 4} textAnchor="end" className="dg-schrift aw-achsentext">
               {s.text}
             </text>
           </g>
         ))}
         {spalten.map((s, i) =>
           i % jedeN === 0 ? (
-            <text key={s.schluessel} x={mitte(i)} y={hoehe - 8} textAnchor="middle" className="aw-achsentext">
+            <text key={s.schluessel} x={mitte(i)} y={hoehe - 8} textAnchor="middle" className="dg-schrift aw-achsentext">
               {s.kurz}
             </text>
           ) : null,
@@ -155,8 +166,17 @@ export function Achsen({ ergebnis, onWert, kompakt, linie }: DiagrammEigenschaft
           >
             {/* Trefferfläche größer als die Säule */}
             <rect x={m.x - 2} y={OBEN} width={m.breite + 4} height={flaecheH} className="aw-treffer" />
-            <rect x={m.x} y={m.y} width={m.breite} height={m.hoehe} rx={3} fill={m.farbe} className="aw-saeule" />
-            {m.wert.vorlaeufig && m.hoehe > 0 && <rect x={m.x} y={m.y} width={m.breite} height={m.hoehe} rx={3} fill={`url(#schraffur-${muster})`} />}
+            <rect
+              x={m.x}
+              y={m.y}
+              width={m.breite}
+              height={m.hoehe}
+              className="dg-balken aw-saeule"
+              style={{ '--dg-balken': m.farbe } as CSSProperties}
+              mask={m.laeuft ? `url(#offen-maske-${muster})` : undefined}
+              data-laeuft={m.laeuft ? '' : undefined}
+            />
+            {m.wert.vorlaeufig && m.hoehe > 0 && <rect x={m.x} y={m.y} width={m.breite} height={m.hoehe} fill={`url(#schraffur-${muster})`} />}
           </g>
         ))}
         {linie &&
@@ -175,7 +195,7 @@ export function Achsen({ ergebnis, onWert, kompakt, linie }: DiagrammEigenschaft
             }
             return (
               <g key={r.schluessel}>
-                <path d={pfad} fill="none" stroke={farbe} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+                <path d={pfad} className="dg-linie" style={{ '--dg-balken': farbe } as CSSProperties} />
                 {punkte.map((p) =>
                   p ? (
                     <g

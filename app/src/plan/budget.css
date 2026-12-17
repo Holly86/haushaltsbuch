@@ -1,0 +1,208 @@
+/* Schritt 10 · B2a: Budget-Balken und Regler mit Vorschau. Farben und Größen nur aus
+   farben-und-masse.css; die Schiene kommt aus stil/diagramm.css (.dg-schiene). */
+
+.bud-balken {
+  display: block;
+  height: 10px;
+}
+
+/* Hochrechnung: schraffiert hinter dem Verbrauch („läuft noch“); über dem Budget in Bernstein. */
+.bud-balken__hoch {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: repeating-linear-gradient(135deg, var(--dg-balken) 0 2px, transparent 2px 6px);
+}
+
+.bud-balken__hoch--ueber {
+  background: repeating-linear-gradient(135deg, var(--dg-warnung) 0 2px, transparent 2px 6px);
+}
+
+.bud-balken__linie {
+  width: 3px;
+  margin-left: -1px;
+}
+
+.bud {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ab-2);
+  min-width: 0;
+}
+
+.bud__kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px var(--ab-3);
+}
+
+.bud__titel {
+  font-weight: 600;
+}
+
+.bud__betrag {
+  font-family: var(--schrift-titel);
+  font-size: var(--gr-titel-3);
+  font-weight: 700;
+}
+
+.bud__bisher {
+  font-size: var(--gr-neben);
+  color: var(--text-mittel);
+}
+
+.bud__regler {
+  position: relative;
+  padding: 14px 0 0;
+}
+
+.bud__regler .bud-balken {
+  height: 14px;
+}
+
+/* Das Schiebefeld liegt genau über dem Balken; sichtbar ist nur sein Griff (die Budgetlinie). */
+.bud__schieber {
+  position: absolute;
+  /* Halbe Griffbreite über den Rand hinaus: So steht die Mitte des Griffs genau auf dem Wert. */
+  left: -7px;
+  top: 0;
+  width: calc(100% + 14px);
+  height: var(--klickziel);
+  margin: -8px 0 0;
+  padding: 0;
+  background: none;
+  appearance: none;
+  cursor: ew-resize;
+}
+
+.bud__schieber::-webkit-slider-runnable-track {
+  height: var(--klickziel);
+  background: none;
+}
+
+.bud__schieber::-moz-range-track {
+  height: var(--klickziel);
+  background: none;
+}
+
+.bud__schieber::-webkit-slider-thumb {
+  appearance: none;
+  box-sizing: border-box;
+  width: 14px;
+  height: 30px;
+  margin-top: 7px;
+  border: 2px solid var(--flaeche-karte);
+  border-radius: 0;
+  background: var(--rot);
+  box-shadow: var(--schatten-knopf-tinte);
+}
+
+.bud__schieber::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 14px;
+  height: 30px;
+  border: 2px solid var(--flaeche-karte);
+  border-radius: 0;
+  background: var(--rot);
+}
+
+.bud__schieber:focus-visible {
+  outline: 2px solid var(--fokus);
+  outline-offset: 2px;
+}
+
+/* Unter dem Griff steht die Linie des Kerns; beim Ziehen führt der Griff. */
+.bud__regler .bud-balken__linie {
+  opacity: 0;
+}
+
+.bud__enden {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.bud__wirkung {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--gr-neben);
+  color: var(--text-mittel);
+}
+
+.bud--vorschau .bud__wirkung {
+  color: var(--text);
+}
+
+.bud__wirkung--wartet {
+  opacity: 0.6;
+}
+
+.bud__knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ab-2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bud-balken .dg-schiene__fuellung,
+  .bud-balken__hoch,
+  .bud-balken__linie {
+    transition:
+      width var(--dauer) var(--kurve),
+      left var(--dauer) var(--kurve);
+  }
+
+  .bud__wirkung {
+    transition: opacity var(--dauer-kurz) var(--kurve);
+  }
+}
+
+/* Im Monatsblatt unter dem Namen des Budgets, in der Start-Kachel unter den Zahlen. */
+.blatt__budget {
+  display: flex;
+  align-items: center;
+  gap: var(--ab-3);
+  margin-top: 4px;
+  max-width: 320px;
+}
+
+.blatt__budget .bud-balken {
+  flex: 1 1 120px;
+  min-width: 80px;
+}
+
+.blatt__regler td {
+  white-space: normal;
+}
+
+.blatt__regler .bud {
+  max-width: 640px;
+  padding: var(--ab-2) 0;
+}
+
+.bk__budget .bud-balken {
+  margin: 6px 0 2px;
+}
+
+.bk__budget-fuss {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px var(--ab-3);
+}
+
+.bk__budget .bud {
+  margin: 6px 0;
+}
+
+.bud-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ab-3);
+  padding: 16px 20px 20px;
+}

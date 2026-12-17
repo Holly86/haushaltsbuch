@@ -6,6 +6,7 @@
 
 pub mod abgleich;
 pub mod blatt;
+pub mod budget; // Schritt 10 · B2a: Vorschau → Setzen → Rückgängig
 pub mod hochrechnung; // Schritt 10 · R
 pub mod kalender;
 pub mod leisten;

@@ -11,6 +11,10 @@ import type {
   AuswertungBuchungen,
   AuswertungErgebnis,
   AuswertungSeite,
+  DrillAnfrage,
+  DrillErgebnis,
+  ErklaerBelege,
+  Erklaert,
   FrageAntwort,
   KachelEingabe,
   StartKachel,
@@ -96,6 +100,69 @@ function finden(d: AuswertungDaten, a: Abfrage): AuswertungErgebnis {
 
 let naechsteId = 900;
 
+// ── Schritt 10 · B2a: Drill-down und „Erklären lassen“ ──────────────────────
+// Daten: crates/kern/src/vorschau_daten/drill.rs.
+
+interface DrillDaten {
+  ergebnisse: Record<string, DrillErgebnis>;
+  belege: Record<string, ErklaerBelege>;
+  erklaert: Record<string, Erklaert>;
+  erklaert_ki: Record<string, Erklaert>;
+}
+
+/** Wie `kern::auswertung::drill::DrillAnfrage::schluessel`. */
+export function drillSchluessel(a: DrillAnfrage): string {
+  return [a.kennzahl, a.zeitraum, a.konto ?? '', a.person, a.pfad.join('/'), a.von, a.bis, a.vergleich, a.alle ? 'alle' : ''].join('|');
+}
+
+const kiNachgespielt = () => new URLSearchParams(window.location.search).get('ki') === '1';
+/** Laufende nachgespielte Erklärungen (Kennung → abbrechen). */
+const erklaerungen = new Map<number, () => void>();
+
+async function drillDaten(): Promise<DrillDaten> {
+  const { daten: alle } = await vorschauOffen();
+  const d = alle['drill'] as DrillDaten | undefined;
+  if (!d) throw fehler('sonstiges', 'Die Beispieldaten für das Durchsehen fehlen.');
+  return d;
+}
+
+/**
+ * Sucht das vorbereitete Ergebnis. Fehlt genau diese Auswahl, kommt die nächstliegende mit einem
+ * ehrlichen Hinweis: erst ohne Konto und Person, dann ohne Vergleich, dann ohne Abschnitt.
+ */
+function drillFinden(d: DrillDaten, anfrage: DrillAnfrage): DrillErgebnis {
+  const a: DrillAnfrage = { ...anfrage, kennzahl: anfrage.kennzahl || 'ausgaben' };
+  const genau = d.ergebnisse[drillSchluessel(a)];
+  if (genau) return structuredClone(genau);
+  const versuche: [DrillAnfrage, string][] = [
+    [{ ...a, konto: null, person: '' }, 'ohne Konto und Person'],
+    [{ ...a, konto: null, person: '', vergleich: '' }, 'ohne Vergleich'],
+    [{ ...a, konto: null, person: '', vergleich: '', von: '', bis: '' }, 'für den ganzen Zeitraum'],
+    [{ ...a, konto: null, person: '', vergleich: '', von: '', bis: '', zeitraum: 'dieses_jahr' }, 'für „Dieses Jahr“'],
+  ];
+  for (const [versuch, was] of versuche) {
+    const e = d.ergebnisse[drillSchluessel(versuch)];
+    if (!e) continue;
+    const kopie = structuredClone(e);
+    kopie.hinweise = [
+      {
+        ton: 'achtung',
+        text: `Vorschau: Für genau diese Auswahl liegen keine Beispieldaten vor – gezeigt wird sie ${was}. Im Programm rechnet der Kern jede Kombination.`,
+      },
+      ...kopie.hinweise,
+    ];
+    return kopie;
+  }
+  throw fehler('ungueltig', 'Vorschau: Für diese Auswahl liegen keine Beispieldaten vor.');
+}
+
+function belegSchluessel(d: DrillDaten, anfrage: DrillAnfrage): string {
+  // Wie der Kern: der Knoten ohne „buchungen“, ohne Vergleich, ohne „alle“ – und so, wie die Anfrage verstanden wurde.
+  const pfad = anfrage.pfad.filter((g) => g !== 'buchungen');
+  const verstanden = d.ergebnisse[drillSchluessel({ ...anfrage, kennzahl: anfrage.kennzahl || 'ausgaben', pfad, vergleich: '', alle: false })];
+  return drillSchluessel({ ...(verstanden?.anfrage ?? anfrage), pfad, vergleich: '', alle: false, konto: null, person: '' });
+}
+
 export const antworten: TeilAntworten<AuswertungBefehle> = {
   async auswertung_seite() {
     const { a } = await daten();
@@ -126,6 +193,51 @@ export const antworten: TeilAntworten<AuswertungBefehle> = {
       );
     }
     return structuredClone(b);
+  },
+
+  async auswertung_drill({ anfrage }) {
+    return drillFinden(await drillDaten(), anfrage);
+  },
+
+  async auswertung_erklaer_belege({ anfrage }) {
+    const d = await drillDaten();
+    const b = d.belege[belegSchluessel(d, anfrage)];
+    if (!b) {
+      throw fehler('ungueltig', 'Vorschau: Die Belege liegen nur für den ganzen Zeitraum und einzelne Monate von „Dieses Jahr“ vor. Im Programm gibt es sie überall.');
+    }
+    const kopie = structuredClone(b);
+    kopie.ki_bereit = kiNachgespielt();
+    return kopie;
+  },
+
+  async auswertung_erklaeren({ anfrage, kennung }) {
+    const d = await drillDaten();
+    const k = belegSchluessel(d, anfrage);
+    const fest = d.erklaert[k];
+    if (!fest) throw fehler('ungueltig', 'Vorschau: Für diesen Wert liegt keine Erklärung vor.');
+    if (!kiNachgespielt()) return structuredClone(fest);
+    // `?ki=1`: Die KI braucht einen Moment (wie ein lokales Modell) und lässt sich abbrechen.
+    const abgebrochen = await new Promise<boolean>((weiter) => {
+      const uhr = window.setTimeout(() => weiter(false), Number(new URLSearchParams(window.location.search).get('ki_ms') ?? 900));
+      erklaerungen.set(kennung, () => {
+        window.clearTimeout(uhr);
+        weiter(true);
+      });
+    });
+    erklaerungen.delete(kennung);
+    if (abgebrochen) throw fehler('ungueltig', 'Abgebrochen.');
+    const mitKi = d.erklaert_ki[k];
+    if (mitKi) return structuredClone(mitKi);
+    return {
+      ...structuredClone(fest),
+      grund: 'Vorschau: Für diesen Wert ist keine Antwort der KI vorbereitet – im Programm formuliert sie aus den Belegen.',
+    };
+  },
+
+  async auswertung_erklaeren_abbrechen({ kennung }) {
+    const abbrechen = erklaerungen.get(kennung);
+    abbrechen?.();
+    return abbrechen !== undefined;
   },
 
   async auswertung_fragen({ frage }) {

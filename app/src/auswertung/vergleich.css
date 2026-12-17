@@ -140,8 +140,10 @@
   border-radius: var(--radius-klein);
 }
 
+/* Farben der Balken aus der Grundlage der Diagramme (--dg-*). Die Balken sind hier nicht
+   anklickbar – darum ohne die Hervorhebung unter dem Zeiger (.dg-balken). */
 .vg-balken--eigen {
-  background: var(--dg-reihe-0);
+  background: var(--dg-balken);
 }
 
 .vg-balken--schnitt {

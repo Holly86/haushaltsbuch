@@ -15,13 +15,26 @@ interface Eigenschaften {
   ziel: WertZiel;
   buchungenMoeglich: boolean;
   onSchliessen: () => void;
+  /** Schritt 10 · B2a: Bei einem Bereich der Ausgaben – weiter in den Drill-down an dieser Stelle. */
+  onHineinsehen?: (pfad: string[]) => void;
 }
 
-export function WertDialog({ abfrage, ziel, buchungenMoeglich, onSchliessen }: Eigenschaften) {
+export function WertDialog({ abfrage, ziel, buchungenMoeglich, onSchliessen, onHineinsehen }: Eigenschaften) {
   const [daten, setDaten] = useState<AuswertungBuchungen | null>(null);
   const [fehler, setFehler] = useState<string | null>(null);
   const [rechenweg, setRechenweg] = useState(!buchungenMoeglich);
   const k = ziel.wert.kennzahl;
+  // Hineinsehen geht bei einem Bereich der Ausgaben ohne weitere Filter (derselbe Wert wie dort).
+  const hinein =
+    onHineinsehen &&
+    abfrage.kennzahl === 'ausgaben' &&
+    abfrage.gruppe === 'kategorie' &&
+    abfrage.kategorien.length === 0 &&
+    abfrage.text === '' &&
+    (abfrage.schlagwoerter ?? []).length === 0 &&
+    /^kategorie:(\d+|ohne)$/.test(ziel.spalte)
+      ? onHineinsehen
+      : null;
 
   useEffect(() => {
     if (!buchungenMoeglich) return;
@@ -42,9 +55,16 @@ export function WertDialog({ abfrage, ziel, buchungenMoeglich, onSchliessen }: E
       onSchliessen={onSchliessen}
       merkmale={{ 'data-wert-dialog': '' }}
       fuss={
-        <button type="button" className="knopf" onClick={onSchliessen}>
-          Schließen
-        </button>
+        <>
+          {hinein && (
+            <button type="button" className="knopf knopf--text knopf--weiter" data-hineinsehen onClick={() => hinein([ziel.spalte])}>
+              Hineinsehen →
+            </button>
+          )}
+          <button type="button" className="knopf" onClick={onSchliessen}>
+            Schließen
+          </button>
+        </>
       }
     >
       <div className="aw-wert">

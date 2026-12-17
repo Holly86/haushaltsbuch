@@ -346,19 +346,8 @@
   overflow: visible;
 }
 
-.aw-gitter {
-  stroke: var(--rand-innen);
-  stroke-width: 1;
-}
-
-.aw-null {
-  stroke: var(--text-leise);
-  stroke-width: 1;
-}
-
+/* Achse, Raster und Achsentexte kommen aus stil/diagramm.css (.dg-achse, .dg-raster, .dg-schrift). */
 .aw-achsentext {
-  fill: var(--text-leise);
-  font: var(--gr-klein) var(--schrift);
   font-variant-numeric: tabular-nums;
 }
 
@@ -367,7 +356,9 @@
 }
 
 .aw-schraffur {
-  stroke: light-dark(rgba(255, 255, 255, 0.75), rgba(0, 0, 0, 0.55));
+  /* „vorläufig“: helle Streifen in der Farbe der Fläche über der Säule. */
+  stroke: var(--flaeche-karte);
+  stroke-opacity: 0.7;
   stroke-width: 2.5;
 }
 
@@ -376,8 +367,17 @@
   outline: none;
 }
 
+/* Säulen: hervorgehoben wie jeder Balken (stil/diagramm.css) – Rot als Zeiger. */
 .aw-marke:hover .aw-saeule,
-.aw-marke:focus-visible .aw-saeule,
+.aw-marke:focus-visible .aw-saeule {
+  fill: var(--dg-hervor);
+}
+
+.aw-marke:focus-visible .aw-saeule {
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
 .aw-marke:hover .aw-segment,
 .aw-marke:focus-visible .aw-segment {
   filter: brightness(1.12);
@@ -617,11 +617,17 @@
   border-radius: var(--radius-klein);
 }
 
+/* Die Zeile unter dem Zeiger: ihr Balken wird hervorgehoben (stil/diagramm.css). */
+.aw-liste__wert:hover .dg-balken,
+.aw-liste__wert:focus-visible .dg-balken {
+  background: var(--dg-hervor);
+}
+
 .aw-liste__balken--vorlaeufig {
   background-image: repeating-linear-gradient(
     45deg,
     transparent 0 3px,
-    light-dark(rgba(255, 255, 255, 0.7), rgba(0, 0, 0, 0.5)) 3px 5px
+    color-mix(in srgb, var(--flaeche-karte) 70%, transparent) 3px 5px
   ) !important;
   background-blend-mode: normal;
 }

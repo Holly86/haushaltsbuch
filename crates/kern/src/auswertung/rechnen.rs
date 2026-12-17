@@ -64,6 +64,10 @@ pub struct Spalte {
     /// Farbe (0–6 Palette, 8 grau) für Ring und Balken ohne Reihen.
     pub farbe: u8,
     pub unter: Vec<UnterZeile>,
+    /// Schritt 10 · B2a: Der Zeitabschnitt läuft noch (heute liegt darin, sein Ende danach) – das
+    /// Diagramm zeichnet ihn schraffiert.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub laeuft: bool,
 }
 
 /// Eine Reihe (Einnahmen, Ausgaben, eine Kategorie im Verlauf …).
@@ -435,17 +439,17 @@ impl Kontext {
             .and_then(|k| k.eltern_id)
     }
 
-    fn kategorie(&self, id: i64) -> Option<&Kategorie> {
+    pub(super) fn kategorie(&self, id: i64) -> Option<&Kategorie> {
         self.kategorien.iter().find(|k| k.id == id)
     }
 
-    fn kategorie_pfad(&self, id: Option<i64>) -> String {
+    pub(super) fn kategorie_pfad(&self, id: Option<i64>) -> String {
         id.and_then(|i| self.kategorie(i))
             .map(|k| k.pfad.clone())
             .unwrap_or_else(|| "ohne Kategorie".into())
     }
 
-    fn reihenfolge(&self, id: Option<i64>) -> usize {
+    pub(super) fn reihenfolge(&self, id: Option<i64>) -> usize {
         id.and_then(|i| self.kategorien.iter().position(|k| k.id == i))
             .unwrap_or(usize::MAX)
     }
@@ -544,7 +548,7 @@ pub(crate) struct Auswahl {
     pub summen: Option<(KennzahlAnzeige, KennzahlAnzeige)>,
 }
 
-fn auswaehlen(h: &Haushalt, g: &Geprueft, ctx: &Kontext) -> Ergebnis<Auswahl> {
+pub(super) fn auswaehlen(h: &Haushalt, g: &Geprueft, ctx: &Kontext) -> Ergebnis<Auswahl> {
     let f = summen_filter(g);
     let mut a = summen::auswaehlen(h, &f)?;
     // Schritt 8 · S: Schlagwörter grenzen die Posten ein (eines an einem Teil gilt nur dort).
@@ -697,6 +701,7 @@ fn zeitspalten(gruppe: Gruppe, spanne: &Spanne, erster: Option<Tag>, heute: Tag)
                         },
                         farbe: 0,
                         unter: Vec::new(),
+                        laeuft: m.erster() <= heute && m.letzter() > heute,
                     });
                 }
                 m = m.plus(1);
@@ -719,6 +724,7 @@ fn zeitspalten(gruppe: Gruppe, spanne: &Spanne, erster: Option<Tag>, heute: Tag)
                         kurz: format!("KW {kw}"),
                         farbe: 0,
                         unter: Vec::new(),
+                        laeuft: montag <= heute && sonntag > heute,
                     });
                 }
                 montag += Duration::days(7);
@@ -784,7 +790,7 @@ fn hoehe(kennzahl: Kennzahl, reihe: &str, summe: Cent) -> i64 {
     }
 }
 
-fn anzahl_text(n: usize) -> String {
+pub(super) fn anzahl_text(n: usize) -> String {
     if n == 1 {
         "1 Buchung".into()
     } else {
@@ -911,7 +917,7 @@ fn rechenweg(eintraege: &[&Eintrag], nach: Sicht, ctx: &Kontext) -> Vec<RechenZe
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Sicht {
+pub(super) enum Sicht {
     Unterkategorie,
     Kategorie,
     Gegenpartei,
@@ -960,7 +966,7 @@ fn noch_nicht_belegt<'a>(ctx: &'a Kontext, konten: &'a [i64], ende: Tag) -> Vec<
 }
 
 /// „Gemeinschaftskonto“, „Gemeinschaftskonto und Tagesgeld“, „A, B und C“.
-fn aufzaehlung(namen: &[String]) -> String {
+pub(super) fn aufzaehlung(namen: &[String]) -> String {
     match namen {
         [] => String::new(),
         [eins] => eins.clone(),
@@ -998,6 +1004,22 @@ impl Rechner<'_> {
     }
 
     fn wert(&self, eintraege: &[&Eintrag], schluessel: &[&str], titel: String) -> Wert {
+        self.wert_nach(
+            eintraege,
+            schluessel,
+            titel,
+            sicht_fuer(self.g.abfrage.kennzahl, self.g.abfrage.gruppe),
+        )
+    }
+
+    /// Wie [`Rechner::wert`], aber mit frei gewählter Sicht für den Rechenweg (Drill-down).
+    fn wert_nach(
+        &self,
+        eintraege: &[&Eintrag],
+        schluessel: &[&str],
+        titel: String,
+        sicht: Sicht,
+    ) -> Wert {
         let mut name = self.name.clone();
         for s in schluessel {
             name = name.eingeengt(s, self.ctx, &self.g.spanne);
@@ -1011,11 +1033,7 @@ impl Rechner<'_> {
                 schluessel: name.text(),
                 titel,
                 betrag: summe.into(),
-                rechenweg: rechenweg(
-                    eintraege,
-                    sicht_fuer(self.g.abfrage.kennzahl, self.g.abfrage.gruppe),
-                    self.ctx,
-                ),
+                rechenweg: rechenweg(eintraege, sicht, self.ctx),
                 untertitel: vorlaeufig.then(|| "vorläufig".to_string()),
             },
             hoehe: hoehe(self.g.abfrage.kennzahl, reihe, summe),
@@ -1025,6 +1043,71 @@ impl Rechner<'_> {
             vorlaeufig,
         }
     }
+}
+
+// ── Schritt 10 · B2a: Bausteine für den Drill-down (`super::drill`) ───────────────────────
+
+/// Die aktiven Konten einer geprüften Abfrage (Filter oder alle) und ihr frühester Anfangssaldo.
+pub(super) fn konten_und_beginn(g: &Geprueft, ctx: &Kontext) -> (Vec<i64>, Option<Tag>) {
+    let konten: Vec<i64> = match g.abfrage.konto {
+        Some(k) => vec![k],
+        None => ctx
+            .konten
+            .iter()
+            .filter(|k| k.aktiv)
+            .map(|k| k.id)
+            .collect(),
+    };
+    let beginn = konten
+        .iter()
+        .filter_map(|k| ctx.konto(*k))
+        .filter_map(|k| k.anfang)
+        .min();
+    (konten, beginn)
+}
+
+/// Ein Wert aus beliebigen Posten der Auswahl – benannt, betitelt und als „vorläufig“ gekennzeichnet
+/// wie jeder Wert der Auswertungen (dieselbe Stelle: [`Rechner::wert_nach`]). `schluessel` engt
+/// den Namen ein („kategorie:7“, „monat:2026-03“, „gegenpartei:…“).
+pub(super) fn wert_fuer(
+    g: &Geprueft,
+    ctx: &Kontext,
+    heute: Tag,
+    eintraege: &[&Eintrag],
+    schluessel: &[&str],
+    titel: String,
+    sicht: Sicht,
+) -> Wert {
+    let (konten, _) = konten_und_beginn(g, ctx);
+    let art = Rechner {
+        g,
+        ctx,
+        heute,
+        name: Name::default(),
+        konten: Vec::new(),
+    }
+    .art();
+    Rechner {
+        g,
+        ctx,
+        heute,
+        name: Name::aus(g, art),
+        konten,
+    }
+    .wert_nach(eintraege, schluessel, titel, sicht)
+}
+
+/// Dieselbe Abfrage ein Jahr früher (wie der Vorjahresvergleich).
+pub(super) fn im_vorjahr(g: &Geprueft) -> Geprueft {
+    let mut vj = g.clone();
+    vj.spanne = abfrage::vorjahr_spanne(&g.spanne);
+    vj.abfrage.vorjahr = false;
+    vj
+}
+
+/// Schlüssel der Gegenpartei eines Postens, wie in „Größte Gegenparteien“.
+pub(super) fn gegenpartei_schluessel(e: &Eintrag) -> String {
+    gruppen_schluessel(Gruppe::Gegenpartei, e)
 }
 
 /// Anteil in ganzen Prozent, kaufmännisch gerundet („23 %“, „unter 1 %“).
@@ -1587,6 +1670,7 @@ fn buchungswerte(
                 text,
                 farbe: if rest { FARBE_REST } else { farbe % 7 },
                 unter: Vec::new(),
+                laeuft: false,
             });
             if !rest {
                 farbe += 1;
@@ -2009,7 +2093,7 @@ fn spalte_im_vorjahr(schluessel: &str) -> Option<String> {
     Some(schluessel.to_string())
 }
 
-fn differenz(aktuell: &Wert, vorjahr: &Wert) -> KennzahlAnzeige {
+pub(super) fn differenz(aktuell: &Wert, vorjahr: &Wert) -> KennzahlAnzeige {
     let jetzt = Cent::new(aktuell.kennzahl.betrag.cent);
     let vorher = Cent::new(vorjahr.kennzahl.betrag.cent);
     KennzahlAnzeige {
@@ -2289,6 +2373,7 @@ fn kontostand(
                 kurz: k.name.clone(),
                 farbe: (i % 7) as u8,
                 unter: Vec::new(),
+                laeuft: false,
             })
             .collect();
         let t = vec![ende; s.len()];
@@ -2301,6 +2386,7 @@ fn kontostand(
                 kurz: datum::anzeigen(ende),
                 farbe: 0,
                 unter: Vec::new(),
+                laeuft: false,
             }],
             vec![ende],
         )

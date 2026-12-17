@@ -423,3 +423,52 @@ pub async fn plan_ziele(programm: State<'_, Programm>) -> Antwort<ZieleAnsicht> 
     let offen = stand.offen()?;
     Ok(ziele::ansicht(&offen.haushalt, offen.heute())?)
 }
+
+// ── Schritt 10 · B2a: Budget ändern – Vorschau → Setzen → Rückgängig ────────
+
+/// Zeigt nur die Wirkung eines Budget-Betrags (in Cent; ohne Betrag der gespeicherte Stand).
+#[tauri::command]
+pub async fn plan_budget_vorschau(
+    programm: State<'_, Programm>,
+    ziel: kern::plan::budget::BudgetZiel,
+    betrag: Option<i64>,
+) -> Antwort<kern::plan::budget::BudgetVorschau> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(kern::plan::budget::vorschau(
+        &offen.haushalt,
+        offen.heute(),
+        &ziel,
+        betrag,
+    )?)
+}
+
+/// Speichert das Budget ab dem laufenden Monat; die Antwort trägt den Vorgang für „Rückgängig“.
+#[tauri::command]
+pub async fn plan_budget_setzen(
+    programm: State<'_, Programm>,
+    ziel: kern::plan::budget::BudgetZiel,
+    betrag: i64,
+) -> Antwort<kern::plan::budget::BudgetGesetzt> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(kern::plan::budget::setzen(
+        &offen.haushalt,
+        offen.heute(),
+        &ziel,
+        betrag,
+    )?)
+}
+
+/// „Rückgängig“ nach dem Setzen: Es gilt wieder, was vorher galt.
+#[tauri::command]
+pub async fn plan_budget_zuruecknehmen(
+    programm: State<'_, Programm>,
+    vorgang: i64,
+) -> Antwort<String> {
+    let stand = programm.stand();
+    Ok(kern::plan::budget::zuruecknehmen(
+        &stand.offen()?.haushalt,
+        vorgang,
+    )?)
+}

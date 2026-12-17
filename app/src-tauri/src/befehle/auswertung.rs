@@ -190,3 +190,62 @@ pub async fn bild_speichern(
         &inhalt,
     )
 }
+
+// ── Schritt 10 · B2a: Drill-down und „Erklären lassen“ ──────────────────────
+
+/// Eine Ebene des Drill-downs (Bereich → Unterbereich → Gegenpartei → Buchungen).
+#[tauri::command]
+pub async fn auswertung_drill(
+    programm: State<'_, Programm>,
+    anfrage: auswertung::DrillAnfrage,
+) -> Antwort<auswertung::DrillErgebnis> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(auswertung::drill(&offen.haushalt, offen.heute(), &anfrage)?)
+}
+
+/// Die Belege zu einem Wert des Drill-downs (ohne KI, sofort).
+#[tauri::command]
+pub async fn auswertung_erklaer_belege(
+    programm: State<'_, Programm>,
+    anfrage: auswertung::DrillAnfrage,
+) -> Antwort<auswertung::erklaeren::ErklaerBelege> {
+    let stand = programm.stand();
+    let offen = stand.offen()?;
+    Ok(auswertung::erklaeren::belege(
+        &offen.haushalt,
+        offen.heute(),
+        &anfrage,
+    )?)
+}
+
+/// Die laufende Erklärung (höchstens eine): Eine neue ersetzt sie, „Abbrechen“ trifft genau sie.
+#[derive(Default)]
+pub struct ErklaerFragen(pub kern::hintergrund::Ersetzbar);
+
+/// Lässt die KI aus den Belegen zwei bis vier Sätze formulieren – ohne Sperre gewartet
+/// (`arbeit::mit_ki_marke`). Ohne KI oder bei verworfener Antwort kommt der feste Satz.
+#[tauri::command]
+pub async fn auswertung_erklaeren(
+    app: AppHandle,
+    anfrage: auswertung::DrillAnfrage,
+    kennung: u64,
+) -> Antwort<auswertung::erklaeren::Erklaert> {
+    use tauri::Manager;
+    let marke = app.state::<ErklaerFragen>().0.beginnen(kennung);
+    let ergebnis = arbeit::mit_ki_marke(&app, "Wert erklären", marke.clone(), move |h, heute| {
+        auswertung::erklaeren::erklaeren(h, heute, &anfrage)
+    })
+    .await;
+    app.state::<ErklaerFragen>().0.beenden(&marke);
+    Ok(ergebnis?)
+}
+
+/// „Abbrechen“ in der Erklär-Leiste. `false`, wenn die Erklärung nicht mehr läuft.
+#[tauri::command]
+pub async fn auswertung_erklaeren_abbrechen(
+    fragen: State<'_, ErklaerFragen>,
+    kennung: u64,
+) -> Antwort<bool> {
+    Ok(fragen.0.abbrechen(kennung))
+}

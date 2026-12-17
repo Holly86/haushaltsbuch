@@ -9,6 +9,7 @@ import { datenGeaendert, useAnsicht } from '../ansicht';
 import { JahresrueckblickAnsicht, MonatsberichtAnsicht } from '../auswertung/Bericht';
 import { alsPng, alsSvg } from '../auswertung/Bild';
 import { Diagramm } from '../auswertung/Diagramm';
+import { Durchsehen } from '../auswertung/Durchsehen'; // Schritt 10 · B2a
 import { Filter } from '../auswertung/Filter';
 import { Frage } from '../auswertung/Frage';
 import type { WertZiel } from '../auswertung/gemeinsam';
@@ -105,6 +106,8 @@ function Inhalt({ seite }: { seite: AuswertungSeite }) {
   const [exportiert, setExportiert] = useState(false);
   // Schritt 10 · V: „Vergleich mit Durchschnitt“ ist eine eigene Ansicht im Dialog.
   const [vergleich, setVergleich] = useState(false);
+  // Schritt 10 · B2a: „Hineinsehen“ an einem Wert öffnet den Drill-down gleich an dieser Stelle.
+  const [drillStart, setDrillStart] = useState<string[] | undefined>(undefined);
 
   // Schritt 8 · S: Export. Die Tabelle schreibt der Kern; das Bild ist das gezeichnete Diagramm.
   const exportieren = (art: 'csv' | 'svg' | 'png') => {
@@ -175,6 +178,7 @@ function Inhalt({ seite }: { seite: AuswertungSeite }) {
     const a = seite.ansichten.find((x) => x.kennung === kennung);
     if (!a) return;
     setAntwort(null);
+    setDrillStart(undefined);
     // Schritt 10 · R: Ein Bericht hat keine Abfrage – nur die Auswahl wechselt.
     if (a.bericht) {
       setStand((s) => ({ ...s, auswahl: kennung }));
@@ -218,6 +222,9 @@ function Inhalt({ seite }: { seite: AuswertungSeite }) {
 
   // Schritt 10 · R: Ist ein Bericht gewählt, steht er anstelle von Frage und Diagramm.
   const bericht = seite.ansichten.find((x) => x.kennung === auswahl)?.bericht ?? null;
+  // Schritt 10 · B2a: Der Drill-down steht anstelle von Frage und Diagramm; die Kopfleiste bleibt.
+  const drill = seite.ansichten.find((x) => x.kennung === auswahl)?.drill === true;
+  const drillAnsicht = seite.ansichten.find((x) => x.drill);
 
   const titelVorschlag =
     antwort?.titel || seite.gespeichert.find((g) => `gespeichert:${g.id}` === auswahl)?.titel || ergebnis?.titel || '';
@@ -346,7 +353,12 @@ function Inhalt({ seite }: { seite: AuswertungSeite }) {
 
       {bericht === 'jahr' && <JahresrueckblickAnsicht />}
       {bericht === 'monat' && <MonatsberichtAnsicht sprungId={new URLSearchParams(window.location.search).get('reiter') === 'monatsbericht' ? idAusAdresse() : null} />}
-      {!bericht && <div className="aw-haupt">
+      {drill && (
+        <div className="aw-haupt">
+          <Durchsehen key={(drillStart ?? []).join('/')} zeitraum={abfrage.zeitraum} konto={abfrage.konto} person={abfrage.person} start={drillStart} />
+        </div>
+      )}
+      {!bericht && !drill && <div className="aw-haupt">
         <section className="karte aw-fragekarte" aria-label="Frage">
           <Frage seite={seite} onAntwort={beantwortet} mitHinweis={!antwort} />
           {/* Schritt 10 · A: Die Antwort steht als eine Zeile da (Achtung bleibt Achtung); was verworfen wurde, hinter „Mehr“. */}
@@ -555,7 +567,21 @@ function Inhalt({ seite }: { seite: AuswertungSeite }) {
       </div>}
 
       {wert && ergebnis && (
-        <WertDialog abfrage={ergebnis.abfrage} ziel={wert} buchungenMoeglich={ergebnis.buchungen_moeglich} onSchliessen={() => setWert(null)} />
+        <WertDialog
+          abfrage={ergebnis.abfrage}
+          ziel={wert}
+          buchungenMoeglich={ergebnis.buchungen_moeglich}
+          onSchliessen={() => setWert(null)}
+          onHineinsehen={
+            drillAnsicht
+              ? (pfad) => {
+                  setWert(null);
+                  setDrillStart(pfad);
+                  setStand((s) => ({ ...s, auswahl: drillAnsicht.kennung }));
+                }
+              : undefined
+          }
+        />
       )}
       {rechenweg && (
         <Seitenpanel titel={`${rechenweg.titel} – wie gerechnet?`} untertitel="Rechenweg" onSchliessen={() => setRechenweg(null)}>

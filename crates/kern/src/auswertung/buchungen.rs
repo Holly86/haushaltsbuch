@@ -82,6 +82,20 @@ pub fn buchungen(
     let gesamt = treffer.len();
     treffer.truncate(HOECHSTENS);
 
+    let zeilen = zeilen_aus(h, &treffer)?;
+    Ok(AuswertungBuchungen {
+        titel: wert.kennzahl.titel.clone(),
+        untertitel: format!("{} · {}", ergebnis.titel, wert.anzahl_text),
+        wert,
+        zeilen,
+        hinweis: (gesamt > HOECHSTENS).then(|| {
+            format!("Gezeigt werden die neuesten {HOECHSTENS} von {gesamt} Buchungen; der Wert gilt für alle.")
+        }),
+    })
+}
+
+/// Die Zeilen der Buchungsliste zu gezählten Posten (bei aufgeteilten Umsätzen nur der Teil).
+pub(super) fn zeilen_aus(h: &Haushalt, treffer: &[&Eintrag]) -> Ergebnis<Vec<BuchungZeile>> {
     let ids: Vec<i64> = treffer.iter().map(|e| e.umsatz_id).collect();
     let umsaetze: HashMap<i64, crate::kategorien::Umsatz> =
         crate::kategorien::umsaetze_mit_ids(h, &ids)?
@@ -126,13 +140,5 @@ pub fn buchungen(
             eingang: e.betrag > crate::Cent::NULL,
         });
     }
-    Ok(AuswertungBuchungen {
-        titel: wert.kennzahl.titel.clone(),
-        untertitel: format!("{} · {}", ergebnis.titel, wert.anzahl_text),
-        wert,
-        zeilen,
-        hinweis: (gesamt > HOECHSTENS).then(|| {
-            format!("Gezeigt werden die neuesten {HOECHSTENS} von {gesamt} Buchungen; der Wert gilt für alle.")
-        }),
-    })
+    Ok(zeilen)
 }

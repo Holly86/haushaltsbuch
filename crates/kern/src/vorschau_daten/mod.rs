@@ -44,6 +44,7 @@ mod konten; // C: Stand abgleichen, lokale KI
 
 mod analyse; // I: Aufgefallen
 mod berichte; // R
+mod drill; // B2a: Drill-down, Erklären, Budget ändern
 
 /// Alle Einträge zusammen. Ein Schlüssel darf nur einmal vorkommen.
 pub fn alle(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>> {
@@ -76,6 +77,7 @@ pub fn alle(h: &Haushalt, heute: Tag) -> Ergebnis<Map<String, Value>> {
         konten::eintraege(h, heute)?,          // Schritt 10 · C
         berichte::eintraege(h, heute)?,        // Schritt 10 · R
         analyse::eintraege(h, heute)?,         // Schritt 10 · I
+        drill::eintraege(h, heute)?,           // Schritt 10 · B2a
     ] {
         for (schluessel, wert) in teil {
             assert!(
