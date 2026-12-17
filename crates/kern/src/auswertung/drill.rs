@@ -159,6 +159,12 @@ pub struct DrillErgebnis {
     pub krumen: Vec<Krume>,
     /// Summe des Knotens im gewählten Abschnitt.
     pub summe: KennzahlAnzeige,
+    /// Vergleich der Summe mit dem Vorjahr (nur mit „vorjahr“ und Daten).
+    pub summe_vergleich: Option<DrillVergleich>,
+    /// Der gewählte Abschnitt als genauer Zeitraum („2026-03-01..2026-05-31“).
+    pub zeitraum_genau: String,
+    /// So viele Buchungen zählen im Abschnitt.
+    pub anzahl_text: String,
     pub vorlaeufig: bool,
     /// Der Satz zu „vorläufig“ (Kurzinfo am Zeichen).
     pub vorlaeufig_text: Option<String>,
@@ -682,7 +688,11 @@ pub fn drill(h: &Haushalt, heute: Tag, anfrage: &DrillAnfrage) -> Ergebnis<Drill
             &g,
             &teil,
             &[&format!("monat:{}", m.text())],
-            format!("{} · {} · {}", m.titel(), titel_knoten, kz.text()),
+            if a.pfad.is_empty() {
+                format!("{} · {}", m.titel(), kz.text())
+            } else {
+                format!("{} · {} · {}", m.titel(), titel_knoten, kz.text())
+            },
             Sicht::Kategorie,
         );
         monat_werte.push((*m, w, je_monat(&vj_ganz_ref, m.plus(-12))));
@@ -739,10 +749,22 @@ pub fn drill(h: &Haushalt, heute: Tag, anfrage: &DrillAnfrage) -> Ergebnis<Drill
         &g_teil,
         &im_teil,
         &[],
-        format!("{} · {} · {}", titel_knoten, abschnitt_text, kz.text()),
+        if a.pfad.is_empty() {
+            format!("{} · {}", kz.text(), abschnitt_text)
+        } else {
+            format!("{} · {} · {}", titel_knoten, abschnitt_text, kz.text())
+        },
         sicht_summe,
     );
     let gesamt = groesse(kz, summe.kennzahl.betrag.cent);
+    let summe_vergleich = vorjahr_da.then(|| {
+        let alle_vj: Vec<&Eintrag> = vj_teil.iter().collect();
+        let skala = gesamt.max(groesse(
+            kz,
+            alle_vj.iter().map(|e| e.betrag.als_cent()).sum(),
+        ));
+        vergleich_vorjahr(&summe, &alle_vj, &g_teil_vj, &[], skala)
+    });
 
     // ── Durchschnittshaushalt (nur Bereiche) ──
     let mut durchschnitt: Option<(
@@ -961,6 +983,13 @@ pub fn drill(h: &Haushalt, heute: Tag, anfrage: &DrillAnfrage) -> Ergebnis<Drill
         krumen,
         vorlaeufig: summe.vorlaeufig,
         vorlaeufig_text,
+        summe_vergleich,
+        zeitraum_genau: format!(
+            "{}..{}",
+            datum::iso(g_teil.spanne.von),
+            datum::iso(g_teil.spanne.bis)
+        ),
+        anzahl_text: rechnen::anzahl_text(anzahl.len()),
         summe: summe.kennzahl,
         monate,
         abschnitt: gewaehlt.is_some(),
@@ -1006,4 +1035,24 @@ fn durchschnitt_fuer(
         differenz: zeile.unterschied.clone(),
         marke: None,
     })
+}
+
+/// Die gezählten Posten eines Knotens in einem genauen Zeitraum – für die Belege zu „Erklären
+/// lassen“ ([`super::erklaeren`]). Dieselbe Auswahl und derselbe Filter wie [`drill`].
+pub(super) fn posten_im(
+    h: &Haushalt,
+    heute: Tag,
+    anfrage: &DrillAnfrage,
+    zeitraum: &str,
+) -> Ergebnis<Vec<Eintrag>> {
+    let kz = kennzahl(&anfrage.kennzahl)?;
+    let k = knoten(&anfrage.pfad)?;
+    let (_, eintraege) = rechnen::berechnen(h, heute, &abfrage_fuer(anfrage, kz, &k, zeitraum))?;
+    let ctx = Kontext::laden(h)?;
+    let lage = Lage {
+        ctx: &ctx,
+        heute,
+        knoten: &k,
+    };
+    Ok(eintraege.into_iter().filter(|e| lage.passt(e)).collect())
 }

@@ -529,3 +529,231 @@ fn vorjahr_mit_marke_und_ehrlich_ohne_daten() {
     d.vergleich = "durchschnitt".into();
     assert_eq!(drill(&p.h, HEUTE, &d).unwrap().anfrage.vergleich, "");
 }
+
+// ── „Erklären lassen“: Belege und Text ──────────────────────────────────────
+
+mod erklaeren {
+    use super::*;
+    use kern::auswertung::erklaeren::{belege, erklaeren};
+    use kern::ki::{self, Anbieter, Anfrage, Rohantwort};
+    use std::cell::RefCell;
+    use std::rc::Rc;
+
+    const AUSGEDACHT: &str = "ausgedachtes-kennwort-fuer-tests";
+
+    struct Attrappe {
+        antworten: RefCell<Vec<String>>,
+        gefragt: RefCell<Vec<String>>,
+    }
+
+    impl Attrappe {
+        fn mit(antworten: &[&str]) -> Rc<Attrappe> {
+            Rc::new(Attrappe {
+                antworten: RefCell::new(antworten.iter().rev().map(|a| a.to_string()).collect()),
+                gefragt: RefCell::default(),
+            })
+        }
+    }
+
+    impl Anbieter for Attrappe {
+        fn fragen(&self, a: &Anfrage) -> Result<Rohantwort, String> {
+            self.gefragt.borrow_mut().push(a.text.clone());
+            let inhalt = self
+                .antworten
+                .borrow_mut()
+                .pop()
+                .expect("Die Attrappe wurde öfter gefragt als vorgesehen.");
+            Ok(Rohantwort {
+                inhalt,
+                token_ein: Some(600),
+                token_aus: Some(80),
+            })
+        }
+    }
+
+    fn ki_einschalten(h: &Haushalt) {
+        for (schluessel, wert) in [
+            ("ki.aktiv", "ja"),
+            ("ki.modell", "testmodell"),
+            ("ki.schluessel", AUSGEDACHT),
+        ] {
+            ki::einstellung_setzen(h, schluessel, wert).unwrap();
+        }
+    }
+
+    fn mobilitaet_im_maerz(p: &Probe) -> DrillAnfrage {
+        let oben = drill(&p.h, HEUTE, &anfrage("2026", &[])).unwrap();
+        let mut a = anfrage("2026", &[&zeile(&oben, "Mobilität").schluessel]);
+        a.von = "2026-03".into();
+        a.bis = "2026-03".into();
+        a
+    }
+
+    #[test]
+    fn belege_mit_zahlen_rechenweg_und_spruengen() {
+        let p = haushalt();
+        // Im Februar nur Tanken – die Werkstatt ist im März neu.
+        buchen(
+            &p.h,
+            p.konto,
+            date!(2026 - 02 - 10),
+            -5_500,
+            "Tankstelle Nord",
+            Some("Mobilität › Tanken"),
+        );
+        let a = mobilitaet_im_maerz(&p);
+        let b = belege(&p.h, HEUTE, &a).unwrap();
+        assert_eq!(b.titel, "Mobilität");
+        assert_eq!(b.wert.betrag.cent, -76_600);
+        assert_eq!(b.untertitel, "Ausgaben · März 2026 · 2 Buchungen");
+        assert!(!b.ki_bereit);
+        let gruppe = |titel: &str| {
+            b.gruppen
+                .iter()
+                .find(|g| g.titel.starts_with(titel))
+                .unwrap_or_else(|| {
+                    panic!(
+                        "Gruppe {titel} fehlt: {:?}",
+                        b.gruppen.iter().map(|g| &g.titel).collect::<Vec<_>>()
+                    )
+                })
+        };
+        // Woraus der Wert besteht – mit Sprung in die Ebene.
+        let teile = gruppe("Größte Unterbereiche");
+        assert_eq!(teile.belege[0].text, "Werkstatt (92 %)");
+        assert_eq!(teile.belege[0].betrag, "−706,00 €");
+        assert!(teile.belege[0].wert.is_some());
+        assert_eq!(
+            teile.belege[0]
+                .sprung
+                .as_ref()
+                .unwrap()
+                .pfad
+                .as_ref()
+                .unwrap()
+                .len(),
+            2
+        );
+        // Größte Buchungen – mit Sprung zur Buchung.
+        let buchungen = gruppe("Größte Buchungen");
+        assert_eq!(buchungen.belege[0].text, "Autohaus Beispiel am 20.03.2026");
+        assert!(
+            buchungen.belege[0]
+                .sprung
+                .as_ref()
+                .unwrap()
+                .buchung_id
+                .is_some()
+        );
+        // Veränderung: Vorjahr (März 2025: 40,00 €) und der Monat davor (Februar: 55,00 €).
+        let v = gruppe("Veränderung");
+        let texte: Vec<(&str, &str)> = v
+            .belege
+            .iter()
+            .map(|x| (x.text.as_str(), x.betrag.as_str()))
+            .collect();
+        assert!(
+            texte.contains(&("Gegenüber dem Vorjahr mehr", "726,00 €")),
+            "{texte:?}"
+        );
+        assert!(
+            texte.contains(&("Im Zeitraum davor (Februar 2026)", "−55,00 €")),
+            "{texte:?}"
+        );
+        assert!(
+            texte.contains(&("Gegenüber dem Zeitraum davor mehr", "711,00 €")),
+            "{texte:?}"
+        );
+        // Jede Veränderung hat einen Rechenweg, der aufgeht.
+        for x in &v.belege {
+            let w = x.wert.as_ref().unwrap();
+            assert!(!w.rechenweg.is_empty(), "{}", x.text);
+        }
+        // Neu: das Autohaus (in den zwölf Monaten davor nicht dabei); die Tankstelle nicht.
+        let neu = gruppe("Neue Gegenparteien");
+        assert_eq!(neu.belege.len(), 1);
+        assert_eq!(neu.belege[0].text, "Neu: Autohaus Beispiel");
+        // Der feste Satz nennt nur Zahlen aus den Belegen.
+        assert!(
+            b.satz
+                .starts_with("Mobilität: −766,00 € in März 2026 (2 Buchungen)."),
+            "{}",
+            b.satz
+        );
+        assert!(
+            b.satz.contains("726,00 € mehr als im Vorjahr"),
+            "{}",
+            b.satz
+        );
+
+        // Ohne KI: der feste Satz, kein Auftrag.
+        let e = erklaeren(&p.h, HEUTE, &a).unwrap();
+        assert!(!e.von_ki);
+        assert_eq!(e.text, b.satz);
+        assert_eq!(e.grund.as_deref(), Some("Die KI ist aus."));
+    }
+
+    #[test]
+    fn ohne_vorjahr_und_ohne_daten_davor_keine_erfundenen_vergleiche() {
+        let p = haushalt();
+        // Januar 2025: Der Monat davor (Dezember 2024) liegt vor dem Beginn der Daten.
+        let mut a = anfrage("2025", &[]);
+        a.von = "2025-01".into();
+        let b = belege(&p.h, HEUTE, &a).unwrap();
+        assert!(
+            b.gruppen.iter().all(|g| g.titel != "Veränderung"),
+            "{:?}",
+            b.gruppen
+        );
+        assert!(b.gruppen.iter().all(|g| !g.titel.starts_with("Neue")));
+        assert!(!b.satz.contains("Vorjahr"));
+    }
+
+    #[test]
+    fn die_ki_formuliert_nur_mit_zahlen_aus_den_belegen() {
+        let p = haushalt();
+        ki_einschalten(&p.h);
+        let a = mobilitaet_im_maerz(&p);
+        let b = belege(&p.h, HEUTE, &a).unwrap();
+        assert!(b.ki_bereit);
+
+        // Unordentliche Antwort eines lokalen Modells: Denk-Text und Sätze um das JSON.
+        let gut = Attrappe::mit(&[
+            "<think>Größter Posten ist die Werkstatt.</think>\nHier die Erklärung:\n{\"erklaerung\": \"Im März 2026 lagen die Ausgaben für Mobilität bei 766,00 €. Der größte Teil war die Werkstatt mit 706,00 € beim Autohaus Beispiel am 20.03.2026.\"}",
+        ]);
+        let e = ki::mit_anbieter(gut.clone(), || erklaeren(&p.h, HEUTE, &a).unwrap());
+        assert!(e.von_ki, "{:?}", e);
+        assert!(e.text.contains("706,00 €"));
+        assert!(
+            e.hinweis
+                .starts_with("Zahlen vom Programm, Text von der KI"),
+            "{}",
+            e.hinweis
+        );
+        // An die KI gingen die Belege – Zeile für Zeile mit Betrag.
+        let gesendet = gut.gefragt.borrow()[0].clone();
+        assert!(
+            gesendet.contains("Größte Buchungen: Autohaus Beispiel am 20.03.2026 | −706,00 €"),
+            "{gesendet}"
+        );
+        assert!(gesendet.contains("ERGEBNIS: Ausgaben im Zeitraum (2 Buchungen) | −766,00 €"));
+
+        // Selbst gerechnet (eine Zahl, die nirgends steht): verworfen, der feste Satz gilt.
+        let mut anderer = a.clone();
+        anderer.von = "2026-11".into();
+        anderer.bis = "2026-11".into();
+        let falsch = Attrappe::mit(&[r#"{"erklaerung": "Das sind im Schnitt 35,00 € je Woche."}"#]);
+        let e = ki::mit_anbieter(falsch, || erklaeren(&p.h, HEUTE, &anderer).unwrap());
+        assert!(!e.von_ki);
+        assert_eq!(e.text, belege(&p.h, HEUTE, &anderer).unwrap().satz);
+        assert_eq!(e.ton, "achtung");
+        assert!(
+            e.grund
+                .as_ref()
+                .unwrap()
+                .contains("nicht in den Belegen stehen"),
+            "{:?}",
+            e.grund
+        );
+    }
+}

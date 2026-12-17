@@ -15,6 +15,7 @@ pub mod abfrage;
 pub mod ansichten;
 pub mod buchungen;
 pub mod drill; // Schritt 10 · B2a: Ebene für Ebene durchsehen
+pub mod erklaeren; // Schritt 10 · B2a: Belege und Text zu „Erklären lassen“
 pub mod export; // Schritt 8 · S: CSV aus dem Kern
 pub mod nicht_im_plan; // Schritt 8 · S: Buchungsfilter „ohne Planposten“
 pub mod rechnen;
