@@ -167,9 +167,12 @@ fn beispielhaushalt_prognose_in_der_ansicht_und_die_90_tage_bleiben_gleich() {
             assert_eq!(tag.real, punkt.real);
         }
         for hz in &pr.horizonte {
-            assert_eq!(pr.verlauf[hz.bis].sicher, hz.stand.betrag);
-            assert_eq!(pr.verlauf[hz.bis].unten, hz.unten.betrag);
-            assert_eq!(pr.verlauf[hz.bis].oben, hz.oben.betrag);
+            // Schritt 10 · B2b: Die Kennzahl ist eine Schätzung („etwa … €“), ihr Wert bleibt der
+            // centgenaue Punkt der Linie.
+            assert_eq!(pr.verlauf[hz.bis].sicher.cent, hz.stand.betrag.cent);
+            assert_eq!(pr.verlauf[hz.bis].unten.cent, hz.unten.betrag.cent);
+            assert_eq!(pr.verlauf[hz.bis].oben.cent, hz.oben.betrag.cent);
+            assert!(hz.stand.betrag.text.starts_with("etwa "));
             for k in [&hz.stand, &hz.unten, &hz.oben] {
                 assert_eq!(summe(k), k.betrag.cent, "{} {}", b.titel, k.schluessel);
             }

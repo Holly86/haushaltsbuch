@@ -910,7 +910,7 @@ pub fn pruefen(
         format!("Es fehlt noch: {}", namen.join(", "))
     };
     let aktion = if fehlt.is_empty() {
-        aktion(h, b, &gut)?
+        aktion(b, &gut)?
     } else {
         None
     };
@@ -928,7 +928,7 @@ pub fn pruefen(
 }
 
 /// Das Ziel eines Befehls, der nichts ändert. `None` bei Befehlen, die ändern (dann [`vorschau`]).
-fn aktion(h: &Haushalt, b: &Befehl, werte: &Werte) -> Ergebnis<Option<Aktion>> {
+fn aktion(b: &Befehl, werte: &Werte) -> Ergebnis<Option<Aktion>> {
     let wert = |name: &str| werte.get(name).cloned().unwrap_or_default();
     Ok(match b.ziel {
         Ziel::Seite => seite(&wert("seite")).map(|s| Aktion::Seite {
@@ -954,10 +954,8 @@ fn aktion(h: &Haushalt, b: &Befehl, werte: &Werte) -> Ergebnis<Option<Aktion>> {
                 "kategorien": [wert("bereich")],
             });
             // Dieselbe Prüfung wie überall: Die Abfrage muss eine gültige Auswertung sein.
-            let geprueft: crate::auswertung::abfrage::Abfrage =
-                serde_json::from_value(abfrage.clone())
-                    .map_err(|e| Fehler::Ungueltig(format!("Auswertung nicht möglich: {e}")))?;
-            let _ = (h, geprueft);
+            serde_json::from_value::<crate::auswertung::abfrage::Abfrage>(abfrage.clone())
+                .map_err(|e| Fehler::Ungueltig(format!("Auswertung nicht möglich: {e}")))?;
             Some(Aktion::Auswertung { abfrage })
         }
         Ziel::Assistent => Some(Aktion::Assistent { text: wert("text") }),
@@ -1001,7 +999,7 @@ fn konto_in(alle: &[(i64, String)], eingabe: &[String]) -> Option<i64> {
         .map(|(id, name)| (treffer(name, eingabe), *id))
         .filter(|(n, _)| *n > 0)
         .collect();
-    beste.sort_by(|a, b| b.0.cmp(&a.0));
+    beste.sort_by_key(|b| std::cmp::Reverse(b.0));
     match beste.as_slice() {
         [(_, id)] => Some(*id),
         [(a, id), (b, _), ..] if a > b => Some(*id),

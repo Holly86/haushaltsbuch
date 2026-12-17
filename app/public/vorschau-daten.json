@@ -163709,34 +163709,11 @@
             "text": "Eingabe gelesen"
           },
           {
-            "text": "An Stichworten erkannt"
-          },
-          {
-            "text": "Befehl gewählt: Regel anlegen für … → Lebensmittel"
-          },
-          {
-            "text": "Angaben geprüft"
-          },
-          {
-            "text": "Es fehlt noch: Gegenpartei"
+            "text": "Kein Befehl erkannt – weiter an den Assistenten"
           }
         ],
         "vorschau": null,
-        "vorschlag": {
-          "aktion": null,
-          "befehl": "regel_anlegen",
-          "fehlt": [
-            "gegenpartei"
-          ],
-          "parameter": {
-            "kategorie": "lebensmittel"
-          },
-          "quelle": "stichworte",
-          "titel": "Regel anlegen für … → Lebensmittel",
-          "unter": "Es fehlt noch: Gegenpartei",
-          "verworfen": [],
-          "ziel": "aendern"
-        }
+        "vorschlag": null
       },
       "zeig keine hinweise mehr": {
         "quelle": "stichworte",
@@ -164248,23 +164225,7 @@
         }
       ],
       "wie haben sich die lebensmittel dieses jahr entwickelt": [],
-      "wochenmarkt immer als lebensmittel buchen": [
-        {
-          "aktion": null,
-          "befehl": "regel_anlegen",
-          "fehlt": [
-            "gegenpartei"
-          ],
-          "parameter": {
-            "kategorie": "lebensmittel"
-          },
-          "quelle": "stichworte",
-          "titel": "Regel anlegen für … → Lebensmittel",
-          "unter": "Es fehlt noch: Gegenpartei",
-          "verworfen": [],
-          "ziel": "aendern"
-        }
-      ],
+      "wochenmarkt immer als lebensmittel buchen": [],
       "zeig keine hinweise mehr": [
         {
           "aktion": null,
@@ -218256,7 +218217,7 @@
           "betrag": {
             "cent": 4784,
             "negativ": false,
-            "text": "47,84 €"
+            "text": "etwa 48 €"
           },
           "rechenweg": [
             {
@@ -218311,7 +218272,7 @@
           },
           {
             "name": "Kosten",
-            "wert": "1.104,16 € · Abschläge 1.152,00 €"
+            "wert": "etwa 1.104 € · Abschläge 1.152,00 €"
           }
         ],
         "zeitraum": "Abrechnung 01.01.2026–31.12.2026"
@@ -218409,7 +218370,7 @@
             "betrag": {
               "cent": 4806,
               "negativ": false,
-              "text": "48,06 €"
+              "text": "etwa 48 €"
             },
             "rechenweg": [
               {
@@ -218464,7 +218425,7 @@
             },
             {
               "name": "Kosten",
-              "wert": "1.103,94 € · Abschläge 1.152,00 €"
+              "wert": "etwa 1.104 € · Abschläge 1.152,00 €"
             }
           ],
           "zeitraum": "Abrechnung 01.01.2026–31.12.2026"
@@ -238803,6 +238764,25 @@
       "neuigkeiten": [
         {
           "punkte": [
+            "Stand abgleichen: Im Dialog eines Kontos tragen Sie den Stand laut Banking-App ein. Passt er, ist das Konto bis zu diesem Tag belegt („laut Banking-App“) – auch ohne Kontoauszug. Beim ersten Mal rechnet das Programm den Anfangsstand daraus zurück; weicht ein späterer Stand ab, zeigt es die Differenz mit Hilfen (doppelte Umsätze, Lücken). Kontoauszüge bleiben der stärkere Nachweis.",
+            "Monatsabschluss: Ein Abgleich mit der Banking-App zählt jetzt als Nachweis für das Monatsende, gekennzeichnet „laut Banking-App“. Widerspricht ein Kontoauszug, gilt der Kontoauszug.",
+            "Lokale KI ohne Kosten: Ein Modell auf dem eigenen PC oder im Heimnetz arbeitet nach dem Einlesen von selbst, in größeren Stapeln und ohne Kostenanzeige. Anbieter mit Kosten bleiben wie bisher.",
+            "„Aufgefallen“ auf dem Start: Das Programm sucht selbst nach Ausreißern, Trends, Preiserhöhungen, nahen Fristen und Prognosen (z. B. Nachzahlung beim Strom). Jede Zahl hat ihren Rechenweg; die KI formuliert nur. „Später“ und „Nicht interessant“ merkt es sich.",
+            "Berichte: Jahresrückblick und ein kurzer Monatsbericht am Monatsanfang (Überblick › Auswertungen und Start).",
+            "Budget-Hochrechnung: Im laufenden Monat zeigt das Monatsblatt, wo ein Budget bei diesem Tempo landet („etwa 520 € von 450 €“).",
+            "Vergleich mit Durchschnittshaushalten gleicher Größe (Zahlen des Statistischen Bundesamts, liegen im Programm).",
+            "Kalender-Datei: Kündigungsfristen, Vertragsenden, große Zahlungen und Steuertermine als Datei für den eigenen Kalender.",
+            "Bons vom Handy: Eine Einrichtungshilfe im Eingang richtet einen Cloud-Ordner ein, in den Sie Fotos von Kassenbons legen.",
+            "Aufgeräumt: Hinweise sind einzeilig und lassen sich mit „Verstanden“ ausblenden, Erklärungen stehen hinter „?“, „vorläufig“ ist ein kleines Zeichen an der Zahl. Module wie Betrieb, Energie oder Nebenkosten lassen sich ausblenden (System › Haushalt). „Zu erledigen“ zeigt das Wichtigste zuerst und fasst Gleichartiges zusammen.",
+            "Neue Optik: klarere Schrift, kantige Formen, Rot nur noch als Marke und für den einen Hauptknopf, Bernstein für alles, was Achtung braucht. Schätzungen stehen als „etwa … €“ in ganzen Euro; der Rechenweg bleibt genau.",
+            "Befehlsleiste: „Suchen oder fragen“ (Strg K oder „/“) kennt jetzt feste Befehle – zu einer Seite gehen, etwas Neues anlegen, einen Stand abgleichen, eine Regel anlegen, eine Umbuchung vormerken, eine Auswertung zeigen. Was Daten ändert, zeigt erst eine Vorschau; nach „Übernehmen“ gibt es „Rückgängig“. Mit KI genügt ein Satz („Das Tagesgeld steht bei 4.500 €“); ohne KI geht dasselbe über die Liste. Überwiesen wird nie.",
+            "„+ Neu“ öffnet auch mit Strg N; der Pfeil daneben führt direkt zum gewünschten Formular.",
+            "Auswertungen zum Hineingehen: Ein Klick auf einen Balken oder Bereich zeigt die nächste Ebene bis zur einzelnen Buchung; „Erklären lassen“ beschreibt, was dahintersteckt."
+          ],
+          "titel": "Version 0.10.0 · Schritt 10 · Stimmige Kontostände, lokale KI, neue Optik"
+        },
+        {
+          "punkte": [
             "Rücksendungen und Erstattungen gehören jetzt zum Kauf: Eine Gutschrift lässt sich mit der ursprünglichen Ausgabe verbinden und zählt dann in deren Kategorie (netto) statt als Einnahme – in Geld › Buchungen, im Monatsblatt, in Budgets, Auswertungen und im Vorjahresvergleich. Der Rechenweg nennt „davon erstattet“.",
             "Eindeutige Paare (gleiche Gegenpartei, gleicher Betrag, genau ein Kauf) verbindet das Programm beim Einlesen selbst – sichtbar als „automatisch verbunden“, mit „Lösen“ zurücknehmbar und abschaltbar. Alles andere kommt als Frage nach „Zu erledigen“ („Gutschrift 30,00 € von … – gehört sie zum Kauf vom 05.11.?“). Über Zahlungsdienste wie PayPal wird nie automatisch verbunden.",
             "Im Buchungsdialog gibt es den Abschnitt „Erstattung“: Gutschriften eines Kaufs, Rest nach Erstattungen, Verbinden und Lösen. Bei aufgeteilten Käufen wählen Sie den Teil; eine volle Erstattung verteilt sich auf alle Teile. Neue Filter „erstattet“ und „Gutschrift ohne Kauf“.",
@@ -252442,8 +252422,8 @@
             "saetze": [
               "„Frei bis zum nächsten Eingang“ sinkt von 656,41 € auf 300,71 €.",
               "Haushaltskonten zusammen: bis 30.11.2027 2.200,00 € zusätzlich zurückgelegt – „frei“ sinkt um 2.200,00 €.",
-              "Gemeinschaftskonto: Engpass ab 20.02. (−11,80 €), tiefster Stand −138,15 € am 21.02. statt 126,36 € am 21.12., danach erneut Engpass ab 19.03. (−26,97 €), in 12 Monaten 707,90 € statt 2.907,90 €.",
-              "Tagesgeld: in 12 Monaten 10.300,00 € statt 8.100,00 €, bis 30.11.2027 2.200,00 € zusätzlich zurückgelegt (zweckgebunden)."
+              "Gemeinschaftskonto: Engpass ab 20.02. (−11,80 €), tiefster Stand −138,15 € am 21.02. statt 126,36 € am 21.12., danach erneut Engpass ab 19.03. (−26,97 €), in 12 Monaten etwa 708 € statt etwa 2.908 €.",
+              "Tagesgeld: in 12 Monaten etwa 10.300 € statt etwa 8.100 €, bis 30.11.2027 2.200,00 € zusätzlich zurückgelegt (zweckgebunden)."
             ],
             "wirkung": [
               {
@@ -252643,7 +252623,7 @@
                       "betrag": {
                         "cent": 1225767,
                         "negativ": false,
-                        "text": "12.257,67 €"
+                        "text": "etwa 12.258 €"
                       },
                       "rechenweg": [
                         {
@@ -252679,7 +252659,7 @@
                       "betrag": {
                         "cent": 1225767,
                         "negativ": false,
-                        "text": "12.257,67 €"
+                        "text": "etwa 12.258 €"
                       },
                       "rechenweg": [
                         {
@@ -252718,7 +252698,7 @@
                       "betrag": {
                         "cent": 1690100,
                         "negativ": false,
-                        "text": "16.901,00 €"
+                        "text": "etwa 16.901 €"
                       },
                       "rechenweg": [
                         {
@@ -252754,7 +252734,7 @@
                       "betrag": {
                         "cent": 1690100,
                         "negativ": false,
-                        "text": "16.901,00 €"
+                        "text": "etwa 16.901 €"
                       },
                       "rechenweg": [
                         {
@@ -252793,7 +252773,7 @@
                       "betrag": {
                         "cent": 2591645,
                         "negativ": false,
-                        "text": "25.916,45 €"
+                        "text": "etwa 25.916 €"
                       },
                       "rechenweg": [
                         {
@@ -252829,7 +252809,7 @@
                       "betrag": {
                         "cent": 2591645,
                         "negativ": false,
-                        "text": "25.916,45 €"
+                        "text": "etwa 25.916 €"
                       },
                       "rechenweg": [
                         {
@@ -253015,7 +252995,7 @@
                       "betrag": {
                         "cent": 162041,
                         "negativ": false,
-                        "text": "1.620,41 €"
+                        "text": "etwa 1.620 €"
                       },
                       "rechenweg": [
                         {
@@ -253059,7 +253039,7 @@
                       "betrag": {
                         "cent": 202041,
                         "negativ": false,
-                        "text": "2.020,41 €"
+                        "text": "etwa 2.020 €"
                       },
                       "rechenweg": [
                         {
@@ -253106,7 +253086,7 @@
                       "betrag": {
                         "cent": 134365,
                         "negativ": false,
-                        "text": "1.343,65 €"
+                        "text": "etwa 1.344 €"
                       },
                       "rechenweg": [
                         {
@@ -253150,7 +253130,7 @@
                       "betrag": {
                         "cent": 234365,
                         "negativ": false,
-                        "text": "2.343,65 €"
+                        "text": "etwa 2.344 €"
                       },
                       "rechenweg": [
                         {
@@ -253197,7 +253177,7 @@
                       "betrag": {
                         "cent": 70790,
                         "negativ": false,
-                        "text": "707,90 €"
+                        "text": "etwa 708 €"
                       },
                       "rechenweg": [
                         {
@@ -253241,7 +253221,7 @@
                       "betrag": {
                         "cent": 290790,
                         "negativ": false,
-                        "text": "2.907,90 €"
+                        "text": "etwa 2.908 €"
                       },
                       "rechenweg": [
                         {
@@ -253411,7 +253391,7 @@
                       "betrag": {
                         "cent": 131983,
                         "negativ": false,
-                        "text": "1.319,83 €"
+                        "text": "etwa 1.320 €"
                       },
                       "rechenweg": [
                         {
@@ -253455,7 +253435,7 @@
                       "betrag": {
                         "cent": 131983,
                         "negativ": false,
-                        "text": "1.319,83 €"
+                        "text": "etwa 1.320 €"
                       },
                       "rechenweg": [
                         {
@@ -253502,7 +253482,7 @@
                       "betrag": {
                         "cent": 202726,
                         "negativ": false,
-                        "text": "2.027,26 €"
+                        "text": "etwa 2.027 €"
                       },
                       "rechenweg": [
                         {
@@ -253546,7 +253526,7 @@
                       "betrag": {
                         "cent": 202726,
                         "negativ": false,
-                        "text": "2.027,26 €"
+                        "text": "etwa 2.027 €"
                       },
                       "rechenweg": [
                         {
@@ -253593,7 +253573,7 @@
                       "betrag": {
                         "cent": 328212,
                         "negativ": false,
-                        "text": "3.282,12 €"
+                        "text": "etwa 3.282 €"
                       },
                       "rechenweg": [
                         {
@@ -253637,7 +253617,7 @@
                       "betrag": {
                         "cent": 328212,
                         "negativ": false,
-                        "text": "3.282,12 €"
+                        "text": "etwa 3.282 €"
                       },
                       "rechenweg": [
                         {
@@ -253807,7 +253787,7 @@
                       "betrag": {
                         "cent": 314915,
                         "negativ": false,
-                        "text": "3.149,15 €"
+                        "text": "etwa 3.149 €"
                       },
                       "rechenweg": [
                         {
@@ -253843,7 +253823,7 @@
                       "betrag": {
                         "cent": 314915,
                         "negativ": false,
-                        "text": "3.149,15 €"
+                        "text": "etwa 3.149 €"
                       },
                       "rechenweg": [
                         {
@@ -253882,7 +253862,7 @@
                       "betrag": {
                         "cent": 525215,
                         "negativ": false,
-                        "text": "5.252,15 €"
+                        "text": "etwa 5.252 €"
                       },
                       "rechenweg": [
                         {
@@ -253918,7 +253898,7 @@
                       "betrag": {
                         "cent": 525215,
                         "negativ": false,
-                        "text": "5.252,15 €"
+                        "text": "etwa 5.252 €"
                       },
                       "rechenweg": [
                         {
@@ -253957,7 +253937,7 @@
                       "betrag": {
                         "cent": 945815,
                         "negativ": false,
-                        "text": "9.458,15 €"
+                        "text": "etwa 9.458 €"
                       },
                       "rechenweg": [
                         {
@@ -253993,7 +253973,7 @@
                       "betrag": {
                         "cent": 945815,
                         "negativ": false,
-                        "text": "9.458,15 €"
+                        "text": "etwa 9.458 €"
                       },
                       "rechenweg": [
                         {
@@ -254187,7 +254167,7 @@
                       "betrag": {
                         "cent": 580000,
                         "negativ": false,
-                        "text": "5.800,00 €"
+                        "text": "etwa 5.800 €"
                       },
                       "rechenweg": [
                         {
@@ -254215,7 +254195,7 @@
                       "betrag": {
                         "cent": 540000,
                         "negativ": false,
-                        "text": "5.400,00 €"
+                        "text": "etwa 5.400 €"
                       },
                       "rechenweg": [
                         {
@@ -254246,7 +254226,7 @@
                       "betrag": {
                         "cent": 730000,
                         "negativ": false,
-                        "text": "7.300,00 €"
+                        "text": "etwa 7.300 €"
                       },
                       "rechenweg": [
                         {
@@ -254274,7 +254254,7 @@
                       "betrag": {
                         "cent": 630000,
                         "negativ": false,
-                        "text": "6.300,00 €"
+                        "text": "etwa 6.300 €"
                       },
                       "rechenweg": [
                         {
@@ -254305,7 +254285,7 @@
                       "betrag": {
                         "cent": 1030000,
                         "negativ": false,
-                        "text": "10.300,00 €"
+                        "text": "etwa 10.300 €"
                       },
                       "rechenweg": [
                         {
@@ -254333,7 +254313,7 @@
                       "betrag": {
                         "cent": 810000,
                         "negativ": false,
-                        "text": "8.100,00 €"
+                        "text": "etwa 8.100 €"
                       },
                       "rechenweg": [
                         {
@@ -254487,7 +254467,7 @@
                       "betrag": {
                         "cent": 13178,
                         "negativ": false,
-                        "text": "131,78 €"
+                        "text": "etwa 132 €"
                       },
                       "rechenweg": [
                         {
@@ -254523,7 +254503,7 @@
                       "betrag": {
                         "cent": 13178,
                         "negativ": false,
-                        "text": "131,78 €"
+                        "text": "etwa 132 €"
                       },
                       "rechenweg": [
                         {
@@ -254562,7 +254542,7 @@
                       "betrag": {
                         "cent": 58661,
                         "negativ": false,
-                        "text": "586,61 €"
+                        "text": "etwa 587 €"
                       },
                       "rechenweg": [
                         {
@@ -254598,7 +254578,7 @@
                       "betrag": {
                         "cent": 58661,
                         "negativ": false,
-                        "text": "586,61 €"
+                        "text": "etwa 587 €"
                       },
                       "rechenweg": [
                         {
@@ -254637,7 +254617,7 @@
                       "betrag": {
                         "cent": 148178,
                         "negativ": false,
-                        "text": "1.481,78 €"
+                        "text": "etwa 1.482 €"
                       },
                       "rechenweg": [
                         {
@@ -254673,7 +254653,7 @@
                       "betrag": {
                         "cent": 148178,
                         "negativ": false,
-                        "text": "1.481,78 €"
+                        "text": "etwa 1.482 €"
                       },
                       "rechenweg": [
                         {
@@ -254835,7 +254815,7 @@
                       "betrag": {
                         "cent": 23650,
                         "negativ": false,
-                        "text": "236,50 €"
+                        "text": "etwa 237 €"
                       },
                       "rechenweg": [
                         {
@@ -254871,7 +254851,7 @@
                       "betrag": {
                         "cent": 23650,
                         "negativ": false,
-                        "text": "236,50 €"
+                        "text": "etwa 237 €"
                       },
                       "rechenweg": [
                         {
@@ -254910,7 +254890,7 @@
                       "betrag": {
                         "cent": 39133,
                         "negativ": false,
-                        "text": "391,33 €"
+                        "text": "etwa 391 €"
                       },
                       "rechenweg": [
                         {
@@ -254946,7 +254926,7 @@
                       "betrag": {
                         "cent": 39133,
                         "negativ": false,
-                        "text": "391,33 €"
+                        "text": "etwa 391 €"
                       },
                       "rechenweg": [
                         {
@@ -254985,7 +254965,7 @@
                       "betrag": {
                         "cent": 68650,
                         "negativ": false,
-                        "text": "686,50 €"
+                        "text": "etwa 687 €"
                       },
                       "rechenweg": [
                         {
@@ -255021,7 +255001,7 @@
                       "betrag": {
                         "cent": 68650,
                         "negativ": false,
-                        "text": "686,50 €"
+                        "text": "etwa 687 €"
                       },
                       "rechenweg": [
                         {
@@ -255343,7 +255323,7 @@
                 "betrag": {
                   "cent": 1225767,
                   "negativ": false,
-                  "text": "12.257,67 €"
+                  "text": "etwa 12.258 €"
                 },
                 "rechenweg": [
                   {
@@ -255379,7 +255359,7 @@
                 "betrag": {
                   "cent": 1225767,
                   "negativ": false,
-                  "text": "12.257,67 €"
+                  "text": "etwa 12.258 €"
                 },
                 "rechenweg": [
                   {
@@ -255418,7 +255398,7 @@
                 "betrag": {
                   "cent": 1690100,
                   "negativ": false,
-                  "text": "16.901,00 €"
+                  "text": "etwa 16.901 €"
                 },
                 "rechenweg": [
                   {
@@ -255454,7 +255434,7 @@
                 "betrag": {
                   "cent": 1690100,
                   "negativ": false,
-                  "text": "16.901,00 €"
+                  "text": "etwa 16.901 €"
                 },
                 "rechenweg": [
                   {
@@ -255493,7 +255473,7 @@
                 "betrag": {
                   "cent": 2591645,
                   "negativ": false,
-                  "text": "25.916,45 €"
+                  "text": "etwa 25.916 €"
                 },
                 "rechenweg": [
                   {
@@ -255529,7 +255509,7 @@
                 "betrag": {
                   "cent": 2591645,
                   "negativ": false,
-                  "text": "25.916,45 €"
+                  "text": "etwa 25.916 €"
                 },
                 "rechenweg": [
                   {
@@ -255707,7 +255687,7 @@
                 "betrag": {
                   "cent": 202041,
                   "negativ": false,
-                  "text": "2.020,41 €"
+                  "text": "etwa 2.020 €"
                 },
                 "rechenweg": [
                   {
@@ -255751,7 +255731,7 @@
                 "betrag": {
                   "cent": 202041,
                   "negativ": false,
-                  "text": "2.020,41 €"
+                  "text": "etwa 2.020 €"
                 },
                 "rechenweg": [
                   {
@@ -255798,7 +255778,7 @@
                 "betrag": {
                   "cent": 234365,
                   "negativ": false,
-                  "text": "2.343,65 €"
+                  "text": "etwa 2.344 €"
                 },
                 "rechenweg": [
                   {
@@ -255842,7 +255822,7 @@
                 "betrag": {
                   "cent": 234365,
                   "negativ": false,
-                  "text": "2.343,65 €"
+                  "text": "etwa 2.344 €"
                 },
                 "rechenweg": [
                   {
@@ -255889,7 +255869,7 @@
                 "betrag": {
                   "cent": 290790,
                   "negativ": false,
-                  "text": "2.907,90 €"
+                  "text": "etwa 2.908 €"
                 },
                 "rechenweg": [
                   {
@@ -255933,7 +255913,7 @@
                 "betrag": {
                   "cent": 290790,
                   "negativ": false,
-                  "text": "2.907,90 €"
+                  "text": "etwa 2.908 €"
                 },
                 "rechenweg": [
                   {
@@ -256103,7 +256083,7 @@
                 "betrag": {
                   "cent": 131983,
                   "negativ": false,
-                  "text": "1.319,83 €"
+                  "text": "etwa 1.320 €"
                 },
                 "rechenweg": [
                   {
@@ -256147,7 +256127,7 @@
                 "betrag": {
                   "cent": 131983,
                   "negativ": false,
-                  "text": "1.319,83 €"
+                  "text": "etwa 1.320 €"
                 },
                 "rechenweg": [
                   {
@@ -256194,7 +256174,7 @@
                 "betrag": {
                   "cent": 202726,
                   "negativ": false,
-                  "text": "2.027,26 €"
+                  "text": "etwa 2.027 €"
                 },
                 "rechenweg": [
                   {
@@ -256238,7 +256218,7 @@
                 "betrag": {
                   "cent": 202726,
                   "negativ": false,
-                  "text": "2.027,26 €"
+                  "text": "etwa 2.027 €"
                 },
                 "rechenweg": [
                   {
@@ -256285,7 +256265,7 @@
                 "betrag": {
                   "cent": 328212,
                   "negativ": false,
-                  "text": "3.282,12 €"
+                  "text": "etwa 3.282 €"
                 },
                 "rechenweg": [
                   {
@@ -256329,7 +256309,7 @@
                 "betrag": {
                   "cent": 328212,
                   "negativ": false,
-                  "text": "3.282,12 €"
+                  "text": "etwa 3.282 €"
                 },
                 "rechenweg": [
                   {
@@ -256499,7 +256479,7 @@
                 "betrag": {
                   "cent": 314915,
                   "negativ": false,
-                  "text": "3.149,15 €"
+                  "text": "etwa 3.149 €"
                 },
                 "rechenweg": [
                   {
@@ -256535,7 +256515,7 @@
                 "betrag": {
                   "cent": 314915,
                   "negativ": false,
-                  "text": "3.149,15 €"
+                  "text": "etwa 3.149 €"
                 },
                 "rechenweg": [
                   {
@@ -256574,7 +256554,7 @@
                 "betrag": {
                   "cent": 525215,
                   "negativ": false,
-                  "text": "5.252,15 €"
+                  "text": "etwa 5.252 €"
                 },
                 "rechenweg": [
                   {
@@ -256610,7 +256590,7 @@
                 "betrag": {
                   "cent": 525215,
                   "negativ": false,
-                  "text": "5.252,15 €"
+                  "text": "etwa 5.252 €"
                 },
                 "rechenweg": [
                   {
@@ -256649,7 +256629,7 @@
                 "betrag": {
                   "cent": 945815,
                   "negativ": false,
-                  "text": "9.458,15 €"
+                  "text": "etwa 9.458 €"
                 },
                 "rechenweg": [
                   {
@@ -256685,7 +256665,7 @@
                 "betrag": {
                   "cent": 945815,
                   "negativ": false,
-                  "text": "9.458,15 €"
+                  "text": "etwa 9.458 €"
                 },
                 "rechenweg": [
                   {
@@ -256879,7 +256859,7 @@
                 "betrag": {
                   "cent": 540000,
                   "negativ": false,
-                  "text": "5.400,00 €"
+                  "text": "etwa 5.400 €"
                 },
                 "rechenweg": [
                   {
@@ -256907,7 +256887,7 @@
                 "betrag": {
                   "cent": 540000,
                   "negativ": false,
-                  "text": "5.400,00 €"
+                  "text": "etwa 5.400 €"
                 },
                 "rechenweg": [
                   {
@@ -256938,7 +256918,7 @@
                 "betrag": {
                   "cent": 630000,
                   "negativ": false,
-                  "text": "6.300,00 €"
+                  "text": "etwa 6.300 €"
                 },
                 "rechenweg": [
                   {
@@ -256966,7 +256946,7 @@
                 "betrag": {
                   "cent": 630000,
                   "negativ": false,
-                  "text": "6.300,00 €"
+                  "text": "etwa 6.300 €"
                 },
                 "rechenweg": [
                   {
@@ -256997,7 +256977,7 @@
                 "betrag": {
                   "cent": 810000,
                   "negativ": false,
-                  "text": "8.100,00 €"
+                  "text": "etwa 8.100 €"
                 },
                 "rechenweg": [
                   {
@@ -257025,7 +257005,7 @@
                 "betrag": {
                   "cent": 810000,
                   "negativ": false,
-                  "text": "8.100,00 €"
+                  "text": "etwa 8.100 €"
                 },
                 "rechenweg": [
                   {
@@ -257179,7 +257159,7 @@
                 "betrag": {
                   "cent": 13178,
                   "negativ": false,
-                  "text": "131,78 €"
+                  "text": "etwa 132 €"
                 },
                 "rechenweg": [
                   {
@@ -257215,7 +257195,7 @@
                 "betrag": {
                   "cent": 13178,
                   "negativ": false,
-                  "text": "131,78 €"
+                  "text": "etwa 132 €"
                 },
                 "rechenweg": [
                   {
@@ -257254,7 +257234,7 @@
                 "betrag": {
                   "cent": 58661,
                   "negativ": false,
-                  "text": "586,61 €"
+                  "text": "etwa 587 €"
                 },
                 "rechenweg": [
                   {
@@ -257290,7 +257270,7 @@
                 "betrag": {
                   "cent": 58661,
                   "negativ": false,
-                  "text": "586,61 €"
+                  "text": "etwa 587 €"
                 },
                 "rechenweg": [
                   {
@@ -257329,7 +257309,7 @@
                 "betrag": {
                   "cent": 148178,
                   "negativ": false,
-                  "text": "1.481,78 €"
+                  "text": "etwa 1.482 €"
                 },
                 "rechenweg": [
                   {
@@ -257365,7 +257345,7 @@
                 "betrag": {
                   "cent": 148178,
                   "negativ": false,
-                  "text": "1.481,78 €"
+                  "text": "etwa 1.482 €"
                 },
                 "rechenweg": [
                   {
@@ -257527,7 +257507,7 @@
                 "betrag": {
                   "cent": 23650,
                   "negativ": false,
-                  "text": "236,50 €"
+                  "text": "etwa 237 €"
                 },
                 "rechenweg": [
                   {
@@ -257563,7 +257543,7 @@
                 "betrag": {
                   "cent": 23650,
                   "negativ": false,
-                  "text": "236,50 €"
+                  "text": "etwa 237 €"
                 },
                 "rechenweg": [
                   {
@@ -257602,7 +257582,7 @@
                 "betrag": {
                   "cent": 39133,
                   "negativ": false,
-                  "text": "391,33 €"
+                  "text": "etwa 391 €"
                 },
                 "rechenweg": [
                   {
@@ -257638,7 +257618,7 @@
                 "betrag": {
                   "cent": 39133,
                   "negativ": false,
-                  "text": "391,33 €"
+                  "text": "etwa 391 €"
                 },
                 "rechenweg": [
                   {
@@ -257677,7 +257657,7 @@
                 "betrag": {
                   "cent": 68650,
                   "negativ": false,
-                  "text": "686,50 €"
+                  "text": "etwa 687 €"
                 },
                 "rechenweg": [
                   {
@@ -257713,7 +257693,7 @@
                 "betrag": {
                   "cent": 68650,
                   "negativ": false,
-                  "text": "686,50 €"
+                  "text": "etwa 687 €"
                 },
                 "rechenweg": [
                   {
@@ -285738,7 +285718,7 @@
               "betrag": {
                 "cent": 9382,
                 "negativ": false,
-                "text": "93,82 €"
+                "text": "etwa 94 €"
               },
               "rechenweg": [
                 {
@@ -285777,7 +285757,7 @@
               "seite": "besitz"
             },
             "status": "neu",
-            "text": "Bei gleichem Verbrauch ist zur Abrechnung am 31.12.2026 mit einer Nachzahlung von etwa 93,82 € zu rechnen – voraussichtlich zwischen 82,90 € und 104,74 €.",
+            "text": "Bei gleichem Verbrauch ist zur Abrechnung am 31.12.2026 mit einer Nachzahlung von etwa 94 € zu rechnen – voraussichtlich zwischen 83 € und 105 €.",
             "titel": "Strom: Nachzahlung zeichnet sich ab",
             "ton": "achtung",
             "von_ki": true,
@@ -286172,7 +286152,7 @@
               "betrag": {
                 "cent": 9382,
                 "negativ": false,
-                "text": "93,82 €"
+                "text": "etwa 94 €"
               },
               "rechenweg": [
                 {
@@ -286211,7 +286191,7 @@
               "seite": "besitz"
             },
             "status": "neu",
-            "text": "Bei gleichem Verbrauch kommt zur Abrechnung am 31.12.2026 eine Nachzahlung von etwa 93,82 € (82,90 € bis 104,74 €).",
+            "text": "Bei gleichem Verbrauch kommt zur Abrechnung am 31.12.2026 eine Nachzahlung von etwa 94 € (83 € bis 105 €).",
             "titel": "Strom Wohnung: Nachzahlung zu erwarten",
             "ton": "achtung",
             "von_ki": false,
@@ -298978,7 +298958,7 @@
                     "betrag": {
                       "cent": 1225767,
                       "negativ": false,
-                      "text": "12.257,67 €"
+                      "text": "etwa 12.258 €"
                     },
                     "rechenweg": [
                       {
@@ -299014,7 +298994,7 @@
                     "betrag": {
                       "cent": 1225767,
                       "negativ": false,
-                      "text": "12.257,67 €"
+                      "text": "etwa 12.258 €"
                     },
                     "rechenweg": [
                       {
@@ -299053,7 +299033,7 @@
                     "betrag": {
                       "cent": 1690100,
                       "negativ": false,
-                      "text": "16.901,00 €"
+                      "text": "etwa 16.901 €"
                     },
                     "rechenweg": [
                       {
@@ -299089,7 +299069,7 @@
                     "betrag": {
                       "cent": 1690100,
                       "negativ": false,
-                      "text": "16.901,00 €"
+                      "text": "etwa 16.901 €"
                     },
                     "rechenweg": [
                       {
@@ -299128,7 +299108,7 @@
                     "betrag": {
                       "cent": 2591645,
                       "negativ": false,
-                      "text": "25.916,45 €"
+                      "text": "etwa 25.916 €"
                     },
                     "rechenweg": [
                       {
@@ -299164,7 +299144,7 @@
                     "betrag": {
                       "cent": 2591645,
                       "negativ": false,
-                      "text": "25.916,45 €"
+                      "text": "etwa 25.916 €"
                     },
                     "rechenweg": [
                       {
@@ -299342,7 +299322,7 @@
                     "betrag": {
                       "cent": 202041,
                       "negativ": false,
-                      "text": "2.020,41 €"
+                      "text": "etwa 2.020 €"
                     },
                     "rechenweg": [
                       {
@@ -299386,7 +299366,7 @@
                     "betrag": {
                       "cent": 202041,
                       "negativ": false,
-                      "text": "2.020,41 €"
+                      "text": "etwa 2.020 €"
                     },
                     "rechenweg": [
                       {
@@ -299433,7 +299413,7 @@
                     "betrag": {
                       "cent": 234365,
                       "negativ": false,
-                      "text": "2.343,65 €"
+                      "text": "etwa 2.344 €"
                     },
                     "rechenweg": [
                       {
@@ -299477,7 +299457,7 @@
                     "betrag": {
                       "cent": 234365,
                       "negativ": false,
-                      "text": "2.343,65 €"
+                      "text": "etwa 2.344 €"
                     },
                     "rechenweg": [
                       {
@@ -299524,7 +299504,7 @@
                     "betrag": {
                       "cent": 290790,
                       "negativ": false,
-                      "text": "2.907,90 €"
+                      "text": "etwa 2.908 €"
                     },
                     "rechenweg": [
                       {
@@ -299568,7 +299548,7 @@
                     "betrag": {
                       "cent": 290790,
                       "negativ": false,
-                      "text": "2.907,90 €"
+                      "text": "etwa 2.908 €"
                     },
                     "rechenweg": [
                       {
@@ -299738,7 +299718,7 @@
                     "betrag": {
                       "cent": 131983,
                       "negativ": false,
-                      "text": "1.319,83 €"
+                      "text": "etwa 1.320 €"
                     },
                     "rechenweg": [
                       {
@@ -299782,7 +299762,7 @@
                     "betrag": {
                       "cent": 131983,
                       "negativ": false,
-                      "text": "1.319,83 €"
+                      "text": "etwa 1.320 €"
                     },
                     "rechenweg": [
                       {
@@ -299829,7 +299809,7 @@
                     "betrag": {
                       "cent": 202726,
                       "negativ": false,
-                      "text": "2.027,26 €"
+                      "text": "etwa 2.027 €"
                     },
                     "rechenweg": [
                       {
@@ -299873,7 +299853,7 @@
                     "betrag": {
                       "cent": 202726,
                       "negativ": false,
-                      "text": "2.027,26 €"
+                      "text": "etwa 2.027 €"
                     },
                     "rechenweg": [
                       {
@@ -299920,7 +299900,7 @@
                     "betrag": {
                       "cent": 328212,
                       "negativ": false,
-                      "text": "3.282,12 €"
+                      "text": "etwa 3.282 €"
                     },
                     "rechenweg": [
                       {
@@ -299964,7 +299944,7 @@
                     "betrag": {
                       "cent": 328212,
                       "negativ": false,
-                      "text": "3.282,12 €"
+                      "text": "etwa 3.282 €"
                     },
                     "rechenweg": [
                       {
@@ -300134,7 +300114,7 @@
                     "betrag": {
                       "cent": 314915,
                       "negativ": false,
-                      "text": "3.149,15 €"
+                      "text": "etwa 3.149 €"
                     },
                     "rechenweg": [
                       {
@@ -300170,7 +300150,7 @@
                     "betrag": {
                       "cent": 314915,
                       "negativ": false,
-                      "text": "3.149,15 €"
+                      "text": "etwa 3.149 €"
                     },
                     "rechenweg": [
                       {
@@ -300209,7 +300189,7 @@
                     "betrag": {
                       "cent": 525215,
                       "negativ": false,
-                      "text": "5.252,15 €"
+                      "text": "etwa 5.252 €"
                     },
                     "rechenweg": [
                       {
@@ -300245,7 +300225,7 @@
                     "betrag": {
                       "cent": 525215,
                       "negativ": false,
-                      "text": "5.252,15 €"
+                      "text": "etwa 5.252 €"
                     },
                     "rechenweg": [
                       {
@@ -300284,7 +300264,7 @@
                     "betrag": {
                       "cent": 945815,
                       "negativ": false,
-                      "text": "9.458,15 €"
+                      "text": "etwa 9.458 €"
                     },
                     "rechenweg": [
                       {
@@ -300320,7 +300300,7 @@
                     "betrag": {
                       "cent": 945815,
                       "negativ": false,
-                      "text": "9.458,15 €"
+                      "text": "etwa 9.458 €"
                     },
                     "rechenweg": [
                       {
@@ -300514,7 +300494,7 @@
                     "betrag": {
                       "cent": 540000,
                       "negativ": false,
-                      "text": "5.400,00 €"
+                      "text": "etwa 5.400 €"
                     },
                     "rechenweg": [
                       {
@@ -300542,7 +300522,7 @@
                     "betrag": {
                       "cent": 540000,
                       "negativ": false,
-                      "text": "5.400,00 €"
+                      "text": "etwa 5.400 €"
                     },
                     "rechenweg": [
                       {
@@ -300573,7 +300553,7 @@
                     "betrag": {
                       "cent": 630000,
                       "negativ": false,
-                      "text": "6.300,00 €"
+                      "text": "etwa 6.300 €"
                     },
                     "rechenweg": [
                       {
@@ -300601,7 +300581,7 @@
                     "betrag": {
                       "cent": 630000,
                       "negativ": false,
-                      "text": "6.300,00 €"
+                      "text": "etwa 6.300 €"
                     },
                     "rechenweg": [
                       {
@@ -300632,7 +300612,7 @@
                     "betrag": {
                       "cent": 810000,
                       "negativ": false,
-                      "text": "8.100,00 €"
+                      "text": "etwa 8.100 €"
                     },
                     "rechenweg": [
                       {
@@ -300660,7 +300640,7 @@
                     "betrag": {
                       "cent": 810000,
                       "negativ": false,
-                      "text": "8.100,00 €"
+                      "text": "etwa 8.100 €"
                     },
                     "rechenweg": [
                       {
@@ -300814,7 +300794,7 @@
                     "betrag": {
                       "cent": 13178,
                       "negativ": false,
-                      "text": "131,78 €"
+                      "text": "etwa 132 €"
                     },
                     "rechenweg": [
                       {
@@ -300850,7 +300830,7 @@
                     "betrag": {
                       "cent": 13178,
                       "negativ": false,
-                      "text": "131,78 €"
+                      "text": "etwa 132 €"
                     },
                     "rechenweg": [
                       {
@@ -300889,7 +300869,7 @@
                     "betrag": {
                       "cent": 58661,
                       "negativ": false,
-                      "text": "586,61 €"
+                      "text": "etwa 587 €"
                     },
                     "rechenweg": [
                       {
@@ -300925,7 +300905,7 @@
                     "betrag": {
                       "cent": 58661,
                       "negativ": false,
-                      "text": "586,61 €"
+                      "text": "etwa 587 €"
                     },
                     "rechenweg": [
                       {
@@ -300964,7 +300944,7 @@
                     "betrag": {
                       "cent": 148178,
                       "negativ": false,
-                      "text": "1.481,78 €"
+                      "text": "etwa 1.482 €"
                     },
                     "rechenweg": [
                       {
@@ -301000,7 +300980,7 @@
                     "betrag": {
                       "cent": 148178,
                       "negativ": false,
-                      "text": "1.481,78 €"
+                      "text": "etwa 1.482 €"
                     },
                     "rechenweg": [
                       {
@@ -301162,7 +301142,7 @@
                     "betrag": {
                       "cent": 23650,
                       "negativ": false,
-                      "text": "236,50 €"
+                      "text": "etwa 237 €"
                     },
                     "rechenweg": [
                       {
@@ -301198,7 +301178,7 @@
                     "betrag": {
                       "cent": 23650,
                       "negativ": false,
-                      "text": "236,50 €"
+                      "text": "etwa 237 €"
                     },
                     "rechenweg": [
                       {
@@ -301237,7 +301217,7 @@
                     "betrag": {
                       "cent": 39133,
                       "negativ": false,
-                      "text": "391,33 €"
+                      "text": "etwa 391 €"
                     },
                     "rechenweg": [
                       {
@@ -301273,7 +301253,7 @@
                     "betrag": {
                       "cent": 39133,
                       "negativ": false,
-                      "text": "391,33 €"
+                      "text": "etwa 391 €"
                     },
                     "rechenweg": [
                       {
@@ -301312,7 +301292,7 @@
                     "betrag": {
                       "cent": 68650,
                       "negativ": false,
-                      "text": "686,50 €"
+                      "text": "etwa 687 €"
                     },
                     "rechenweg": [
                       {
@@ -301348,7 +301328,7 @@
                     "betrag": {
                       "cent": 68650,
                       "negativ": false,
-                      "text": "686,50 €"
+                      "text": "etwa 687 €"
                     },
                     "rechenweg": [
                       {
@@ -301436,8 +301416,8 @@
           "bewertung": "wirkt erst nach 90 Tagen",
           "saetze": [
             "„Frei bis zum nächsten Eingang“ ändert sich nicht (656,41 €).",
-            "Haushaltskonten zusammen: in 12 Monaten 25.196,45 € statt 25.916,45 €.",
-            "Gemeinschaftskonto: in 12 Monaten 2.187,90 € statt 2.907,90 €."
+            "Haushaltskonten zusammen: in 12 Monaten etwa 25.196 € statt etwa 25.916 €.",
+            "Gemeinschaftskonto: in 12 Monaten etwa 2.188 € statt etwa 2.908 €."
           ],
           "wirkung": [
             {
@@ -301645,7 +301625,7 @@
                     "betrag": {
                       "cent": 1225767,
                       "negativ": false,
-                      "text": "12.257,67 €"
+                      "text": "etwa 12.258 €"
                     },
                     "rechenweg": [
                       {
@@ -301681,7 +301661,7 @@
                     "betrag": {
                       "cent": 1225767,
                       "negativ": false,
-                      "text": "12.257,67 €"
+                      "text": "etwa 12.258 €"
                     },
                     "rechenweg": [
                       {
@@ -301720,7 +301700,7 @@
                     "betrag": {
                       "cent": 1666100,
                       "negativ": false,
-                      "text": "16.661,00 €"
+                      "text": "etwa 16.661 €"
                     },
                     "rechenweg": [
                       {
@@ -301756,7 +301736,7 @@
                     "betrag": {
                       "cent": 1690100,
                       "negativ": false,
-                      "text": "16.901,00 €"
+                      "text": "etwa 16.901 €"
                     },
                     "rechenweg": [
                       {
@@ -301795,7 +301775,7 @@
                     "betrag": {
                       "cent": 2519645,
                       "negativ": false,
-                      "text": "25.196,45 €"
+                      "text": "etwa 25.196 €"
                     },
                     "rechenweg": [
                       {
@@ -301831,7 +301811,7 @@
                     "betrag": {
                       "cent": 2591645,
                       "negativ": false,
-                      "text": "25.916,45 €"
+                      "text": "etwa 25.916 €"
                     },
                     "rechenweg": [
                       {
@@ -302009,7 +301989,7 @@
                     "betrag": {
                       "cent": 202041,
                       "negativ": false,
-                      "text": "2.020,41 €"
+                      "text": "etwa 2.020 €"
                     },
                     "rechenweg": [
                       {
@@ -302053,7 +302033,7 @@
                     "betrag": {
                       "cent": 202041,
                       "negativ": false,
-                      "text": "2.020,41 €"
+                      "text": "etwa 2.020 €"
                     },
                     "rechenweg": [
                       {
@@ -302100,7 +302080,7 @@
                     "betrag": {
                       "cent": 210365,
                       "negativ": false,
-                      "text": "2.103,65 €"
+                      "text": "etwa 2.104 €"
                     },
                     "rechenweg": [
                       {
@@ -302144,7 +302124,7 @@
                     "betrag": {
                       "cent": 234365,
                       "negativ": false,
-                      "text": "2.343,65 €"
+                      "text": "etwa 2.344 €"
                     },
                     "rechenweg": [
                       {
@@ -302191,7 +302171,7 @@
                     "betrag": {
                       "cent": 218790,
                       "negativ": false,
-                      "text": "2.187,90 €"
+                      "text": "etwa 2.188 €"
                     },
                     "rechenweg": [
                       {
@@ -302235,7 +302215,7 @@
                     "betrag": {
                       "cent": 290790,
                       "negativ": false,
-                      "text": "2.907,90 €"
+                      "text": "etwa 2.908 €"
                     },
                     "rechenweg": [
                       {
@@ -302405,7 +302385,7 @@
                     "betrag": {
                       "cent": 131983,
                       "negativ": false,
-                      "text": "1.319,83 €"
+                      "text": "etwa 1.320 €"
                     },
                     "rechenweg": [
                       {
@@ -302449,7 +302429,7 @@
                     "betrag": {
                       "cent": 131983,
                       "negativ": false,
-                      "text": "1.319,83 €"
+                      "text": "etwa 1.320 €"
                     },
                     "rechenweg": [
                       {
@@ -302496,7 +302476,7 @@
                     "betrag": {
                       "cent": 202726,
                       "negativ": false,
-                      "text": "2.027,26 €"
+                      "text": "etwa 2.027 €"
                     },
                     "rechenweg": [
                       {
@@ -302540,7 +302520,7 @@
                     "betrag": {
                       "cent": 202726,
                       "negativ": false,
-                      "text": "2.027,26 €"
+                      "text": "etwa 2.027 €"
                     },
                     "rechenweg": [
                       {
@@ -302587,7 +302567,7 @@
                     "betrag": {
                       "cent": 328212,
                       "negativ": false,
-                      "text": "3.282,12 €"
+                      "text": "etwa 3.282 €"
                     },
                     "rechenweg": [
                       {
@@ -302631,7 +302611,7 @@
                     "betrag": {
                       "cent": 328212,
                       "negativ": false,
-                      "text": "3.282,12 €"
+                      "text": "etwa 3.282 €"
                     },
                     "rechenweg": [
                       {
@@ -302801,7 +302781,7 @@
                     "betrag": {
                       "cent": 314915,
                       "negativ": false,
-                      "text": "3.149,15 €"
+                      "text": "etwa 3.149 €"
                     },
                     "rechenweg": [
                       {
@@ -302837,7 +302817,7 @@
                     "betrag": {
                       "cent": 314915,
                       "negativ": false,
-                      "text": "3.149,15 €"
+                      "text": "etwa 3.149 €"
                     },
                     "rechenweg": [
                       {
@@ -302876,7 +302856,7 @@
                     "betrag": {
                       "cent": 525215,
                       "negativ": false,
-                      "text": "5.252,15 €"
+                      "text": "etwa 5.252 €"
                     },
                     "rechenweg": [
                       {
@@ -302912,7 +302892,7 @@
                     "betrag": {
                       "cent": 525215,
                       "negativ": false,
-                      "text": "5.252,15 €"
+                      "text": "etwa 5.252 €"
                     },
                     "rechenweg": [
                       {
@@ -302951,7 +302931,7 @@
                     "betrag": {
                       "cent": 945815,
                       "negativ": false,
-                      "text": "9.458,15 €"
+                      "text": "etwa 9.458 €"
                     },
                     "rechenweg": [
                       {
@@ -302987,7 +302967,7 @@
                     "betrag": {
                       "cent": 945815,
                       "negativ": false,
-                      "text": "9.458,15 €"
+                      "text": "etwa 9.458 €"
                     },
                     "rechenweg": [
                       {
@@ -303181,7 +303161,7 @@
                     "betrag": {
                       "cent": 540000,
                       "negativ": false,
-                      "text": "5.400,00 €"
+                      "text": "etwa 5.400 €"
                     },
                     "rechenweg": [
                       {
@@ -303209,7 +303189,7 @@
                     "betrag": {
                       "cent": 540000,
                       "negativ": false,
-                      "text": "5.400,00 €"
+                      "text": "etwa 5.400 €"
                     },
                     "rechenweg": [
                       {
@@ -303240,7 +303220,7 @@
                     "betrag": {
                       "cent": 630000,
                       "negativ": false,
-                      "text": "6.300,00 €"
+                      "text": "etwa 6.300 €"
                     },
                     "rechenweg": [
                       {
@@ -303268,7 +303248,7 @@
                     "betrag": {
                       "cent": 630000,
                       "negativ": false,
-                      "text": "6.300,00 €"
+                      "text": "etwa 6.300 €"
                     },
                     "rechenweg": [
                       {
@@ -303299,7 +303279,7 @@
                     "betrag": {
                       "cent": 810000,
                       "negativ": false,
-                      "text": "8.100,00 €"
+                      "text": "etwa 8.100 €"
                     },
                     "rechenweg": [
                       {
@@ -303327,7 +303307,7 @@
                     "betrag": {
                       "cent": 810000,
                       "negativ": false,
-                      "text": "8.100,00 €"
+                      "text": "etwa 8.100 €"
                     },
                     "rechenweg": [
                       {
@@ -303481,7 +303461,7 @@
                     "betrag": {
                       "cent": 13178,
                       "negativ": false,
-                      "text": "131,78 €"
+                      "text": "etwa 132 €"
                     },
                     "rechenweg": [
                       {
@@ -303517,7 +303497,7 @@
                     "betrag": {
                       "cent": 13178,
                       "negativ": false,
-                      "text": "131,78 €"
+                      "text": "etwa 132 €"
                     },
                     "rechenweg": [
                       {
@@ -303556,7 +303536,7 @@
                     "betrag": {
                       "cent": 58661,
                       "negativ": false,
-                      "text": "586,61 €"
+                      "text": "etwa 587 €"
                     },
                     "rechenweg": [
                       {
@@ -303592,7 +303572,7 @@
                     "betrag": {
                       "cent": 58661,
                       "negativ": false,
-                      "text": "586,61 €"
+                      "text": "etwa 587 €"
                     },
                     "rechenweg": [
                       {
@@ -303631,7 +303611,7 @@
                     "betrag": {
                       "cent": 148178,
                       "negativ": false,
-                      "text": "1.481,78 €"
+                      "text": "etwa 1.482 €"
                     },
                     "rechenweg": [
                       {
@@ -303667,7 +303647,7 @@
                     "betrag": {
                       "cent": 148178,
                       "negativ": false,
-                      "text": "1.481,78 €"
+                      "text": "etwa 1.482 €"
                     },
                     "rechenweg": [
                       {
@@ -303829,7 +303809,7 @@
                     "betrag": {
                       "cent": 23650,
                       "negativ": false,
-                      "text": "236,50 €"
+                      "text": "etwa 237 €"
                     },
                     "rechenweg": [
                       {
@@ -303865,7 +303845,7 @@
                     "betrag": {
                       "cent": 23650,
                       "negativ": false,
-                      "text": "236,50 €"
+                      "text": "etwa 237 €"
                     },
                     "rechenweg": [
                       {
@@ -303904,7 +303884,7 @@
                     "betrag": {
                       "cent": 39133,
                       "negativ": false,
-                      "text": "391,33 €"
+                      "text": "etwa 391 €"
                     },
                     "rechenweg": [
                       {
@@ -303940,7 +303920,7 @@
                     "betrag": {
                       "cent": 39133,
                       "negativ": false,
-                      "text": "391,33 €"
+                      "text": "etwa 391 €"
                     },
                     "rechenweg": [
                       {
@@ -303979,7 +303959,7 @@
                     "betrag": {
                       "cent": 68650,
                       "negativ": false,
-                      "text": "686,50 €"
+                      "text": "etwa 687 €"
                     },
                     "rechenweg": [
                       {
@@ -304015,7 +303995,7 @@
                     "betrag": {
                       "cent": 68650,
                       "negativ": false,
-                      "text": "686,50 €"
+                      "text": "etwa 687 €"
                     },
                     "rechenweg": [
                       {
@@ -304091,8 +304071,8 @@
           "bewertung": "wirkt erst nach 90 Tagen",
           "saetze": [
             "„Frei bis zum nächsten Eingang“ ändert sich nicht (656,41 €).",
-            "Haushaltskonten zusammen: in 12 Monaten 25.316,45 € statt 25.916,45 €.",
-            "Gemeinschaftskonto: in 12 Monaten 2.307,90 € statt 2.907,90 €."
+            "Haushaltskonten zusammen: in 12 Monaten etwa 25.316 € statt etwa 25.916 €.",
+            "Gemeinschaftskonto: in 12 Monaten etwa 2.308 € statt etwa 2.908 €."
           ],
           "wirkung": [
             {
@@ -304300,7 +304280,7 @@
                     "betrag": {
                       "cent": 1225767,
                       "negativ": false,
-                      "text": "12.257,67 €"
+                      "text": "etwa 12.258 €"
                     },
                     "rechenweg": [
                       {
@@ -304336,7 +304316,7 @@
                     "betrag": {
                       "cent": 1225767,
                       "negativ": false,
-                      "text": "12.257,67 €"
+                      "text": "etwa 12.258 €"
                     },
                     "rechenweg": [
                       {
@@ -304375,7 +304355,7 @@
                     "betrag": {
                       "cent": 1690100,
                       "negativ": false,
-                      "text": "16.901,00 €"
+                      "text": "etwa 16.901 €"
                     },
                     "rechenweg": [
                       {
@@ -304411,7 +304391,7 @@
                     "betrag": {
                       "cent": 1690100,
                       "negativ": false,
-                      "text": "16.901,00 €"
+                      "text": "etwa 16.901 €"
                     },
                     "rechenweg": [
                       {
@@ -304450,7 +304430,7 @@
                     "betrag": {
                       "cent": 2531645,
                       "negativ": false,
-                      "text": "25.316,45 €"
+                      "text": "etwa 25.316 €"
                     },
                     "rechenweg": [
                       {
@@ -304486,7 +304466,7 @@
                     "betrag": {
                       "cent": 2591645,
                       "negativ": false,
-                      "text": "25.916,45 €"
+                      "text": "etwa 25.916 €"
                     },
                     "rechenweg": [
                       {
@@ -304664,7 +304644,7 @@
                     "betrag": {
                       "cent": 202041,
                       "negativ": false,
-                      "text": "2.020,41 €"
+                      "text": "etwa 2.020 €"
                     },
                     "rechenweg": [
                       {
@@ -304708,7 +304688,7 @@
                     "betrag": {
                       "cent": 202041,
                       "negativ": false,
-                      "text": "2.020,41 €"
+                      "text": "etwa 2.020 €"
                     },
                     "rechenweg": [
                       {
@@ -304755,7 +304735,7 @@
                     "betrag": {
                       "cent": 234365,
                       "negativ": false,
-                      "text": "2.343,65 €"
+                      "text": "etwa 2.344 €"
                     },
                     "rechenweg": [
                       {
@@ -304799,7 +304779,7 @@
                     "betrag": {
                       "cent": 234365,
                       "negativ": false,
-                      "text": "2.343,65 €"
+                      "text": "etwa 2.344 €"
                     },
                     "rechenweg": [
                       {
@@ -304846,7 +304826,7 @@
                     "betrag": {
                       "cent": 230790,
                       "negativ": false,
-                      "text": "2.307,90 €"
+                      "text": "etwa 2.308 €"
                     },
                     "rechenweg": [
                       {
@@ -304890,7 +304870,7 @@
                     "betrag": {
                       "cent": 290790,
                       "negativ": false,
-                      "text": "2.907,90 €"
+                      "text": "etwa 2.908 €"
                     },
                     "rechenweg": [
                       {
@@ -305060,7 +305040,7 @@
                     "betrag": {
                       "cent": 131983,
                       "negativ": false,
-                      "text": "1.319,83 €"
+                      "text": "etwa 1.320 €"
                     },
                     "rechenweg": [
                       {
@@ -305104,7 +305084,7 @@
                     "betrag": {
                       "cent": 131983,
                       "negativ": false,
-                      "text": "1.319,83 €"
+                      "text": "etwa 1.320 €"
                     },
                     "rechenweg": [
                       {
@@ -305151,7 +305131,7 @@
                     "betrag": {
                       "cent": 202726,
                       "negativ": false,
-                      "text": "2.027,26 €"
+                      "text": "etwa 2.027 €"
                     },
                     "rechenweg": [
                       {
@@ -305195,7 +305175,7 @@
                     "betrag": {
                       "cent": 202726,
                       "negativ": false,
-                      "text": "2.027,26 €"
+                      "text": "etwa 2.027 €"
                     },
                     "rechenweg": [
                       {
@@ -305242,7 +305222,7 @@
                     "betrag": {
                       "cent": 328212,
                       "negativ": false,
-                      "text": "3.282,12 €"
+                      "text": "etwa 3.282 €"
                     },
                     "rechenweg": [
                       {
@@ -305286,7 +305266,7 @@
                     "betrag": {
                       "cent": 328212,
                       "negativ": false,
-                      "text": "3.282,12 €"
+                      "text": "etwa 3.282 €"
                     },
                     "rechenweg": [
                       {
@@ -305456,7 +305436,7 @@
                     "betrag": {
                       "cent": 314915,
                       "negativ": false,
-                      "text": "3.149,15 €"
+                      "text": "etwa 3.149 €"
                     },
                     "rechenweg": [
                       {
@@ -305492,7 +305472,7 @@
                     "betrag": {
                       "cent": 314915,
                       "negativ": false,
-                      "text": "3.149,15 €"
+                      "text": "etwa 3.149 €"
                     },
                     "rechenweg": [
                       {
@@ -305531,7 +305511,7 @@
                     "betrag": {
                       "cent": 525215,
                       "negativ": false,
-                      "text": "5.252,15 €"
+                      "text": "etwa 5.252 €"
                     },
                     "rechenweg": [
                       {
@@ -305567,7 +305547,7 @@
                     "betrag": {
                       "cent": 525215,
                       "negativ": false,
-                      "text": "5.252,15 €"
+                      "text": "etwa 5.252 €"
                     },
                     "rechenweg": [
                       {
@@ -305606,7 +305586,7 @@
                     "betrag": {
                       "cent": 945815,
                       "negativ": false,
-                      "text": "9.458,15 €"
+                      "text": "etwa 9.458 €"
                     },
                     "rechenweg": [
                       {
@@ -305642,7 +305622,7 @@
                     "betrag": {
                       "cent": 945815,
                       "negativ": false,
-                      "text": "9.458,15 €"
+                      "text": "etwa 9.458 €"
                     },
                     "rechenweg": [
                       {
@@ -305836,7 +305816,7 @@
                     "betrag": {
                       "cent": 540000,
                       "negativ": false,
-                      "text": "5.400,00 €"
+                      "text": "etwa 5.400 €"
                     },
                     "rechenweg": [
                       {
@@ -305864,7 +305844,7 @@
                     "betrag": {
                       "cent": 540000,
                       "negativ": false,
-                      "text": "5.400,00 €"
+                      "text": "etwa 5.400 €"
                     },
                     "rechenweg": [
                       {
@@ -305895,7 +305875,7 @@
                     "betrag": {
                       "cent": 630000,
                       "negativ": false,
-                      "text": "6.300,00 €"
+                      "text": "etwa 6.300 €"
                     },
                     "rechenweg": [
                       {
@@ -305923,7 +305903,7 @@
                     "betrag": {
                       "cent": 630000,
                       "negativ": false,
-                      "text": "6.300,00 €"
+                      "text": "etwa 6.300 €"
                     },
                     "rechenweg": [
                       {
@@ -305954,7 +305934,7 @@
                     "betrag": {
                       "cent": 810000,
                       "negativ": false,
-                      "text": "8.100,00 €"
+                      "text": "etwa 8.100 €"
                     },
                     "rechenweg": [
                       {
@@ -305982,7 +305962,7 @@
                     "betrag": {
                       "cent": 810000,
                       "negativ": false,
-                      "text": "8.100,00 €"
+                      "text": "etwa 8.100 €"
                     },
                     "rechenweg": [
                       {
@@ -306136,7 +306116,7 @@
                     "betrag": {
                       "cent": 13178,
                       "negativ": false,
-                      "text": "131,78 €"
+                      "text": "etwa 132 €"
                     },
                     "rechenweg": [
                       {
@@ -306172,7 +306152,7 @@
                     "betrag": {
                       "cent": 13178,
                       "negativ": false,
-                      "text": "131,78 €"
+                      "text": "etwa 132 €"
                     },
                     "rechenweg": [
                       {
@@ -306211,7 +306191,7 @@
                     "betrag": {
                       "cent": 58661,
                       "negativ": false,
-                      "text": "586,61 €"
+                      "text": "etwa 587 €"
                     },
                     "rechenweg": [
                       {
@@ -306247,7 +306227,7 @@
                     "betrag": {
                       "cent": 58661,
                       "negativ": false,
-                      "text": "586,61 €"
+                      "text": "etwa 587 €"
                     },
                     "rechenweg": [
                       {
@@ -306286,7 +306266,7 @@
                     "betrag": {
                       "cent": 148178,
                       "negativ": false,
-                      "text": "1.481,78 €"
+                      "text": "etwa 1.482 €"
                     },
                     "rechenweg": [
                       {
@@ -306322,7 +306302,7 @@
                     "betrag": {
                       "cent": 148178,
                       "negativ": false,
-                      "text": "1.481,78 €"
+                      "text": "etwa 1.482 €"
                     },
                     "rechenweg": [
                       {
@@ -306484,7 +306464,7 @@
                     "betrag": {
                       "cent": 23650,
                       "negativ": false,
-                      "text": "236,50 €"
+                      "text": "etwa 237 €"
                     },
                     "rechenweg": [
                       {
@@ -306520,7 +306500,7 @@
                     "betrag": {
                       "cent": 23650,
                       "negativ": false,
-                      "text": "236,50 €"
+                      "text": "etwa 237 €"
                     },
                     "rechenweg": [
                       {
@@ -306559,7 +306539,7 @@
                     "betrag": {
                       "cent": 39133,
                       "negativ": false,
-                      "text": "391,33 €"
+                      "text": "etwa 391 €"
                     },
                     "rechenweg": [
                       {
@@ -306595,7 +306575,7 @@
                     "betrag": {
                       "cent": 39133,
                       "negativ": false,
-                      "text": "391,33 €"
+                      "text": "etwa 391 €"
                     },
                     "rechenweg": [
                       {
@@ -306634,7 +306614,7 @@
                     "betrag": {
                       "cent": 68650,
                       "negativ": false,
-                      "text": "686,50 €"
+                      "text": "etwa 687 €"
                     },
                     "rechenweg": [
                       {
@@ -306670,7 +306650,7 @@
                     "betrag": {
                       "cent": 68650,
                       "negativ": false,
-                      "text": "686,50 €"
+                      "text": "etwa 687 €"
                     },
                     "rechenweg": [
                       {
@@ -306747,8 +306727,8 @@
           "saetze": [
             "„Frei bis zum nächsten Eingang“ ändert sich nicht (656,41 €).",
             "Haushaltskonten zusammen: bis 30.11.2027 1.100,00 € zusätzlich zurückgelegt – „frei“ sinkt um 1.100,00 €.",
-            "Gemeinschaftskonto: tiefster Stand 61,85 € am 21.02. statt 126,36 € am 21.12., in 12 Monaten 1.807,90 € statt 2.907,90 €.",
-            "Tagesgeld: in 12 Monaten 9.200,00 € statt 8.100,00 €, bis 30.11.2027 1.100,00 € zusätzlich zurückgelegt (zweckgebunden)."
+            "Gemeinschaftskonto: tiefster Stand 61,85 € am 21.02. statt 126,36 € am 21.12., in 12 Monaten etwa 1.808 € statt etwa 2.908 €.",
+            "Tagesgeld: in 12 Monaten etwa 9.200 € statt etwa 8.100 €, bis 30.11.2027 1.100,00 € zusätzlich zurückgelegt (zweckgebunden)."
           ],
           "wirkung": [
             {
@@ -306956,7 +306936,7 @@
                     "betrag": {
                       "cent": 1225767,
                       "negativ": false,
-                      "text": "12.257,67 €"
+                      "text": "etwa 12.258 €"
                     },
                     "rechenweg": [
                       {
@@ -306992,7 +306972,7 @@
                     "betrag": {
                       "cent": 1225767,
                       "negativ": false,
-                      "text": "12.257,67 €"
+                      "text": "etwa 12.258 €"
                     },
                     "rechenweg": [
                       {
@@ -307031,7 +307011,7 @@
                     "betrag": {
                       "cent": 1690100,
                       "negativ": false,
-                      "text": "16.901,00 €"
+                      "text": "etwa 16.901 €"
                     },
                     "rechenweg": [
                       {
@@ -307067,7 +307047,7 @@
                     "betrag": {
                       "cent": 1690100,
                       "negativ": false,
-                      "text": "16.901,00 €"
+                      "text": "etwa 16.901 €"
                     },
                     "rechenweg": [
                       {
@@ -307106,7 +307086,7 @@
                     "betrag": {
                       "cent": 2591645,
                       "negativ": false,
-                      "text": "25.916,45 €"
+                      "text": "etwa 25.916 €"
                     },
                     "rechenweg": [
                       {
@@ -307142,7 +307122,7 @@
                     "betrag": {
                       "cent": 2591645,
                       "negativ": false,
-                      "text": "25.916,45 €"
+                      "text": "etwa 25.916 €"
                     },
                     "rechenweg": [
                       {
@@ -307328,7 +307308,7 @@
                     "betrag": {
                       "cent": 182041,
                       "negativ": false,
-                      "text": "1.820,41 €"
+                      "text": "etwa 1.820 €"
                     },
                     "rechenweg": [
                       {
@@ -307372,7 +307352,7 @@
                     "betrag": {
                       "cent": 202041,
                       "negativ": false,
-                      "text": "2.020,41 €"
+                      "text": "etwa 2.020 €"
                     },
                     "rechenweg": [
                       {
@@ -307419,7 +307399,7 @@
                     "betrag": {
                       "cent": 184365,
                       "negativ": false,
-                      "text": "1.843,65 €"
+                      "text": "etwa 1.844 €"
                     },
                     "rechenweg": [
                       {
@@ -307463,7 +307443,7 @@
                     "betrag": {
                       "cent": 234365,
                       "negativ": false,
-                      "text": "2.343,65 €"
+                      "text": "etwa 2.344 €"
                     },
                     "rechenweg": [
                       {
@@ -307510,7 +307490,7 @@
                     "betrag": {
                       "cent": 180790,
                       "negativ": false,
-                      "text": "1.807,90 €"
+                      "text": "etwa 1.808 €"
                     },
                     "rechenweg": [
                       {
@@ -307554,7 +307534,7 @@
                     "betrag": {
                       "cent": 290790,
                       "negativ": false,
-                      "text": "2.907,90 €"
+                      "text": "etwa 2.908 €"
                     },
                     "rechenweg": [
                       {
@@ -307724,7 +307704,7 @@
                     "betrag": {
                       "cent": 131983,
                       "negativ": false,
-                      "text": "1.319,83 €"
+                      "text": "etwa 1.320 €"
                     },
                     "rechenweg": [
                       {
@@ -307768,7 +307748,7 @@
                     "betrag": {
                       "cent": 131983,
                       "negativ": false,
-                      "text": "1.319,83 €"
+                      "text": "etwa 1.320 €"
                     },
                     "rechenweg": [
                       {
@@ -307815,7 +307795,7 @@
                     "betrag": {
                       "cent": 202726,
                       "negativ": false,
-                      "text": "2.027,26 €"
+                      "text": "etwa 2.027 €"
                     },
                     "rechenweg": [
                       {
@@ -307859,7 +307839,7 @@
                     "betrag": {
                       "cent": 202726,
                       "negativ": false,
-                      "text": "2.027,26 €"
+                      "text": "etwa 2.027 €"
                     },
                     "rechenweg": [
                       {
@@ -307906,7 +307886,7 @@
                     "betrag": {
                       "cent": 328212,
                       "negativ": false,
-                      "text": "3.282,12 €"
+                      "text": "etwa 3.282 €"
                     },
                     "rechenweg": [
                       {
@@ -307950,7 +307930,7 @@
                     "betrag": {
                       "cent": 328212,
                       "negativ": false,
-                      "text": "3.282,12 €"
+                      "text": "etwa 3.282 €"
                     },
                     "rechenweg": [
                       {
@@ -308120,7 +308100,7 @@
                     "betrag": {
                       "cent": 314915,
                       "negativ": false,
-                      "text": "3.149,15 €"
+                      "text": "etwa 3.149 €"
                     },
                     "rechenweg": [
                       {
@@ -308156,7 +308136,7 @@
                     "betrag": {
                       "cent": 314915,
                       "negativ": false,
-                      "text": "3.149,15 €"
+                      "text": "etwa 3.149 €"
                     },
                     "rechenweg": [
                       {
@@ -308195,7 +308175,7 @@
                     "betrag": {
                       "cent": 525215,
                       "negativ": false,
-                      "text": "5.252,15 €"
+                      "text": "etwa 5.252 €"
                     },
                     "rechenweg": [
                       {
@@ -308231,7 +308211,7 @@
                     "betrag": {
                       "cent": 525215,
                       "negativ": false,
-                      "text": "5.252,15 €"
+                      "text": "etwa 5.252 €"
                     },
                     "rechenweg": [
                       {
@@ -308270,7 +308250,7 @@
                     "betrag": {
                       "cent": 945815,
                       "negativ": false,
-                      "text": "9.458,15 €"
+                      "text": "etwa 9.458 €"
                     },
                     "rechenweg": [
                       {
@@ -308306,7 +308286,7 @@
                     "betrag": {
                       "cent": 945815,
                       "negativ": false,
-                      "text": "9.458,15 €"
+                      "text": "etwa 9.458 €"
                     },
                     "rechenweg": [
                       {
@@ -308500,7 +308480,7 @@
                     "betrag": {
                       "cent": 560000,
                       "negativ": false,
-                      "text": "5.600,00 €"
+                      "text": "etwa 5.600 €"
                     },
                     "rechenweg": [
                       {
@@ -308528,7 +308508,7 @@
                     "betrag": {
                       "cent": 540000,
                       "negativ": false,
-                      "text": "5.400,00 €"
+                      "text": "etwa 5.400 €"
                     },
                     "rechenweg": [
                       {
@@ -308559,7 +308539,7 @@
                     "betrag": {
                       "cent": 680000,
                       "negativ": false,
-                      "text": "6.800,00 €"
+                      "text": "etwa 6.800 €"
                     },
                     "rechenweg": [
                       {
@@ -308587,7 +308567,7 @@
                     "betrag": {
                       "cent": 630000,
                       "negativ": false,
-                      "text": "6.300,00 €"
+                      "text": "etwa 6.300 €"
                     },
                     "rechenweg": [
                       {
@@ -308618,7 +308598,7 @@
                     "betrag": {
                       "cent": 920000,
                       "negativ": false,
-                      "text": "9.200,00 €"
+                      "text": "etwa 9.200 €"
                     },
                     "rechenweg": [
                       {
@@ -308646,7 +308626,7 @@
                     "betrag": {
                       "cent": 810000,
                       "negativ": false,
-                      "text": "8.100,00 €"
+                      "text": "etwa 8.100 €"
                     },
                     "rechenweg": [
                       {
@@ -308800,7 +308780,7 @@
                     "betrag": {
                       "cent": 13178,
                       "negativ": false,
-                      "text": "131,78 €"
+                      "text": "etwa 132 €"
                     },
                     "rechenweg": [
                       {
@@ -308836,7 +308816,7 @@
                     "betrag": {
                       "cent": 13178,
                       "negativ": false,
-                      "text": "131,78 €"
+                      "text": "etwa 132 €"
                     },
                     "rechenweg": [
                       {
@@ -308875,7 +308855,7 @@
                     "betrag": {
                       "cent": 58661,
                       "negativ": false,
-                      "text": "586,61 €"
+                      "text": "etwa 587 €"
                     },
                     "rechenweg": [
                       {
@@ -308911,7 +308891,7 @@
                     "betrag": {
                       "cent": 58661,
                       "negativ": false,
-                      "text": "586,61 €"
+                      "text": "etwa 587 €"
                     },
                     "rechenweg": [
                       {
@@ -308950,7 +308930,7 @@
                     "betrag": {
                       "cent": 148178,
                       "negativ": false,
-                      "text": "1.481,78 €"
+                      "text": "etwa 1.482 €"
                     },
                     "rechenweg": [
                       {
@@ -308986,7 +308966,7 @@
                     "betrag": {
                       "cent": 148178,
                       "negativ": false,
-                      "text": "1.481,78 €"
+                      "text": "etwa 1.482 €"
                     },
                     "rechenweg": [
                       {
@@ -309148,7 +309128,7 @@
                     "betrag": {
                       "cent": 23650,
                       "negativ": false,
-                      "text": "236,50 €"
+                      "text": "etwa 237 €"
                     },
                     "rechenweg": [
                       {
@@ -309184,7 +309164,7 @@
                     "betrag": {
                       "cent": 23650,
                       "negativ": false,
-                      "text": "236,50 €"
+                      "text": "etwa 237 €"
                     },
                     "rechenweg": [
                       {
@@ -309223,7 +309203,7 @@
                     "betrag": {
                       "cent": 39133,
                       "negativ": false,
-                      "text": "391,33 €"
+                      "text": "etwa 391 €"
                     },
                     "rechenweg": [
                       {
@@ -309259,7 +309239,7 @@
                     "betrag": {
                       "cent": 39133,
                       "negativ": false,
-                      "text": "391,33 €"
+                      "text": "etwa 391 €"
                     },
                     "rechenweg": [
                       {
@@ -309298,7 +309278,7 @@
                     "betrag": {
                       "cent": 68650,
                       "negativ": false,
-                      "text": "686,50 €"
+                      "text": "etwa 687 €"
                     },
                     "rechenweg": [
                       {
@@ -309334,7 +309314,7 @@
                     "betrag": {
                       "cent": 68650,
                       "negativ": false,
-                      "text": "686,50 €"
+                      "text": "etwa 687 €"
                     },
                     "rechenweg": [
                       {
@@ -310689,7 +310669,7 @@
                       "betrag": {
                         "cent": 1225767,
                         "negativ": false,
-                        "text": "12.257,67 €"
+                        "text": "etwa 12.258 €"
                       },
                       "rechenweg": [
                         {
@@ -310725,7 +310705,7 @@
                       "betrag": {
                         "cent": 1225767,
                         "negativ": false,
-                        "text": "12.257,67 €"
+                        "text": "etwa 12.258 €"
                       },
                       "rechenweg": [
                         {
@@ -310764,7 +310744,7 @@
                       "betrag": {
                         "cent": 1690100,
                         "negativ": false,
-                        "text": "16.901,00 €"
+                        "text": "etwa 16.901 €"
                       },
                       "rechenweg": [
                         {
@@ -310800,7 +310780,7 @@
                       "betrag": {
                         "cent": 1690100,
                         "negativ": false,
-                        "text": "16.901,00 €"
+                        "text": "etwa 16.901 €"
                       },
                       "rechenweg": [
                         {
@@ -310839,7 +310819,7 @@
                       "betrag": {
                         "cent": 2591645,
                         "negativ": false,
-                        "text": "25.916,45 €"
+                        "text": "etwa 25.916 €"
                       },
                       "rechenweg": [
                         {
@@ -310875,7 +310855,7 @@
                       "betrag": {
                         "cent": 2591645,
                         "negativ": false,
-                        "text": "25.916,45 €"
+                        "text": "etwa 25.916 €"
                       },
                       "rechenweg": [
                         {
@@ -311053,7 +311033,7 @@
                       "betrag": {
                         "cent": 202041,
                         "negativ": false,
-                        "text": "2.020,41 €"
+                        "text": "etwa 2.020 €"
                       },
                       "rechenweg": [
                         {
@@ -311097,7 +311077,7 @@
                       "betrag": {
                         "cent": 202041,
                         "negativ": false,
-                        "text": "2.020,41 €"
+                        "text": "etwa 2.020 €"
                       },
                       "rechenweg": [
                         {
@@ -311144,7 +311124,7 @@
                       "betrag": {
                         "cent": 234365,
                         "negativ": false,
-                        "text": "2.343,65 €"
+                        "text": "etwa 2.344 €"
                       },
                       "rechenweg": [
                         {
@@ -311188,7 +311168,7 @@
                       "betrag": {
                         "cent": 234365,
                         "negativ": false,
-                        "text": "2.343,65 €"
+                        "text": "etwa 2.344 €"
                       },
                       "rechenweg": [
                         {
@@ -311235,7 +311215,7 @@
                       "betrag": {
                         "cent": 290790,
                         "negativ": false,
-                        "text": "2.907,90 €"
+                        "text": "etwa 2.908 €"
                       },
                       "rechenweg": [
                         {
@@ -311279,7 +311259,7 @@
                       "betrag": {
                         "cent": 290790,
                         "negativ": false,
-                        "text": "2.907,90 €"
+                        "text": "etwa 2.908 €"
                       },
                       "rechenweg": [
                         {
@@ -311449,7 +311429,7 @@
                       "betrag": {
                         "cent": 131983,
                         "negativ": false,
-                        "text": "1.319,83 €"
+                        "text": "etwa 1.320 €"
                       },
                       "rechenweg": [
                         {
@@ -311493,7 +311473,7 @@
                       "betrag": {
                         "cent": 131983,
                         "negativ": false,
-                        "text": "1.319,83 €"
+                        "text": "etwa 1.320 €"
                       },
                       "rechenweg": [
                         {
@@ -311540,7 +311520,7 @@
                       "betrag": {
                         "cent": 202726,
                         "negativ": false,
-                        "text": "2.027,26 €"
+                        "text": "etwa 2.027 €"
                       },
                       "rechenweg": [
                         {
@@ -311584,7 +311564,7 @@
                       "betrag": {
                         "cent": 202726,
                         "negativ": false,
-                        "text": "2.027,26 €"
+                        "text": "etwa 2.027 €"
                       },
                       "rechenweg": [
                         {
@@ -311631,7 +311611,7 @@
                       "betrag": {
                         "cent": 328212,
                         "negativ": false,
-                        "text": "3.282,12 €"
+                        "text": "etwa 3.282 €"
                       },
                       "rechenweg": [
                         {
@@ -311675,7 +311655,7 @@
                       "betrag": {
                         "cent": 328212,
                         "negativ": false,
-                        "text": "3.282,12 €"
+                        "text": "etwa 3.282 €"
                       },
                       "rechenweg": [
                         {
@@ -311845,7 +311825,7 @@
                       "betrag": {
                         "cent": 314915,
                         "negativ": false,
-                        "text": "3.149,15 €"
+                        "text": "etwa 3.149 €"
                       },
                       "rechenweg": [
                         {
@@ -311881,7 +311861,7 @@
                       "betrag": {
                         "cent": 314915,
                         "negativ": false,
-                        "text": "3.149,15 €"
+                        "text": "etwa 3.149 €"
                       },
                       "rechenweg": [
                         {
@@ -311920,7 +311900,7 @@
                       "betrag": {
                         "cent": 525215,
                         "negativ": false,
-                        "text": "5.252,15 €"
+                        "text": "etwa 5.252 €"
                       },
                       "rechenweg": [
                         {
@@ -311956,7 +311936,7 @@
                       "betrag": {
                         "cent": 525215,
                         "negativ": false,
-                        "text": "5.252,15 €"
+                        "text": "etwa 5.252 €"
                       },
                       "rechenweg": [
                         {
@@ -311995,7 +311975,7 @@
                       "betrag": {
                         "cent": 945815,
                         "negativ": false,
-                        "text": "9.458,15 €"
+                        "text": "etwa 9.458 €"
                       },
                       "rechenweg": [
                         {
@@ -312031,7 +312011,7 @@
                       "betrag": {
                         "cent": 945815,
                         "negativ": false,
-                        "text": "9.458,15 €"
+                        "text": "etwa 9.458 €"
                       },
                       "rechenweg": [
                         {
@@ -312225,7 +312205,7 @@
                       "betrag": {
                         "cent": 540000,
                         "negativ": false,
-                        "text": "5.400,00 €"
+                        "text": "etwa 5.400 €"
                       },
                       "rechenweg": [
                         {
@@ -312253,7 +312233,7 @@
                       "betrag": {
                         "cent": 540000,
                         "negativ": false,
-                        "text": "5.400,00 €"
+                        "text": "etwa 5.400 €"
                       },
                       "rechenweg": [
                         {
@@ -312284,7 +312264,7 @@
                       "betrag": {
                         "cent": 630000,
                         "negativ": false,
-                        "text": "6.300,00 €"
+                        "text": "etwa 6.300 €"
                       },
                       "rechenweg": [
                         {
@@ -312312,7 +312292,7 @@
                       "betrag": {
                         "cent": 630000,
                         "negativ": false,
-                        "text": "6.300,00 €"
+                        "text": "etwa 6.300 €"
                       },
                       "rechenweg": [
                         {
@@ -312343,7 +312323,7 @@
                       "betrag": {
                         "cent": 810000,
                         "negativ": false,
-                        "text": "8.100,00 €"
+                        "text": "etwa 8.100 €"
                       },
                       "rechenweg": [
                         {
@@ -312371,7 +312351,7 @@
                       "betrag": {
                         "cent": 810000,
                         "negativ": false,
-                        "text": "8.100,00 €"
+                        "text": "etwa 8.100 €"
                       },
                       "rechenweg": [
                         {
@@ -312525,7 +312505,7 @@
                       "betrag": {
                         "cent": 13178,
                         "negativ": false,
-                        "text": "131,78 €"
+                        "text": "etwa 132 €"
                       },
                       "rechenweg": [
                         {
@@ -312561,7 +312541,7 @@
                       "betrag": {
                         "cent": 13178,
                         "negativ": false,
-                        "text": "131,78 €"
+                        "text": "etwa 132 €"
                       },
                       "rechenweg": [
                         {
@@ -312600,7 +312580,7 @@
                       "betrag": {
                         "cent": 58661,
                         "negativ": false,
-                        "text": "586,61 €"
+                        "text": "etwa 587 €"
                       },
                       "rechenweg": [
                         {
@@ -312636,7 +312616,7 @@
                       "betrag": {
                         "cent": 58661,
                         "negativ": false,
-                        "text": "586,61 €"
+                        "text": "etwa 587 €"
                       },
                       "rechenweg": [
                         {
@@ -312675,7 +312655,7 @@
                       "betrag": {
                         "cent": 148178,
                         "negativ": false,
-                        "text": "1.481,78 €"
+                        "text": "etwa 1.482 €"
                       },
                       "rechenweg": [
                         {
@@ -312711,7 +312691,7 @@
                       "betrag": {
                         "cent": 148178,
                         "negativ": false,
-                        "text": "1.481,78 €"
+                        "text": "etwa 1.482 €"
                       },
                       "rechenweg": [
                         {
@@ -312873,7 +312853,7 @@
                       "betrag": {
                         "cent": 23650,
                         "negativ": false,
-                        "text": "236,50 €"
+                        "text": "etwa 237 €"
                       },
                       "rechenweg": [
                         {
@@ -312909,7 +312889,7 @@
                       "betrag": {
                         "cent": 23650,
                         "negativ": false,
-                        "text": "236,50 €"
+                        "text": "etwa 237 €"
                       },
                       "rechenweg": [
                         {
@@ -312948,7 +312928,7 @@
                       "betrag": {
                         "cent": 39133,
                         "negativ": false,
-                        "text": "391,33 €"
+                        "text": "etwa 391 €"
                       },
                       "rechenweg": [
                         {
@@ -312984,7 +312964,7 @@
                       "betrag": {
                         "cent": 39133,
                         "negativ": false,
-                        "text": "391,33 €"
+                        "text": "etwa 391 €"
                       },
                       "rechenweg": [
                         {
@@ -313023,7 +313003,7 @@
                       "betrag": {
                         "cent": 68650,
                         "negativ": false,
-                        "text": "686,50 €"
+                        "text": "etwa 687 €"
                       },
                       "rechenweg": [
                         {
@@ -313059,7 +313039,7 @@
                       "betrag": {
                         "cent": 68650,
                         "negativ": false,
-                        "text": "686,50 €"
+                        "text": "etwa 687 €"
                       },
                       "rechenweg": [
                         {
@@ -313147,8 +313127,8 @@
             "bewertung": "wirkt erst nach 90 Tagen",
             "saetze": [
               "„Frei bis zum nächsten Eingang“ ändert sich nicht (656,41 €).",
-              "Haushaltskonten zusammen: in 12 Monaten 25.196,45 € statt 25.916,45 €.",
-              "Gemeinschaftskonto: in 12 Monaten 2.187,90 € statt 2.907,90 €."
+              "Haushaltskonten zusammen: in 12 Monaten etwa 25.196 € statt etwa 25.916 €.",
+              "Gemeinschaftskonto: in 12 Monaten etwa 2.188 € statt etwa 2.908 €."
             ],
             "wirkung": [
               {
@@ -313356,7 +313336,7 @@
                       "betrag": {
                         "cent": 1225767,
                         "negativ": false,
-                        "text": "12.257,67 €"
+                        "text": "etwa 12.258 €"
                       },
                       "rechenweg": [
                         {
@@ -313392,7 +313372,7 @@
                       "betrag": {
                         "cent": 1225767,
                         "negativ": false,
-                        "text": "12.257,67 €"
+                        "text": "etwa 12.258 €"
                       },
                       "rechenweg": [
                         {
@@ -313431,7 +313411,7 @@
                       "betrag": {
                         "cent": 1666100,
                         "negativ": false,
-                        "text": "16.661,00 €"
+                        "text": "etwa 16.661 €"
                       },
                       "rechenweg": [
                         {
@@ -313467,7 +313447,7 @@
                       "betrag": {
                         "cent": 1690100,
                         "negativ": false,
-                        "text": "16.901,00 €"
+                        "text": "etwa 16.901 €"
                       },
                       "rechenweg": [
                         {
@@ -313506,7 +313486,7 @@
                       "betrag": {
                         "cent": 2519645,
                         "negativ": false,
-                        "text": "25.196,45 €"
+                        "text": "etwa 25.196 €"
                       },
                       "rechenweg": [
                         {
@@ -313542,7 +313522,7 @@
                       "betrag": {
                         "cent": 2591645,
                         "negativ": false,
-                        "text": "25.916,45 €"
+                        "text": "etwa 25.916 €"
                       },
                       "rechenweg": [
                         {
@@ -313720,7 +313700,7 @@
                       "betrag": {
                         "cent": 202041,
                         "negativ": false,
-                        "text": "2.020,41 €"
+                        "text": "etwa 2.020 €"
                       },
                       "rechenweg": [
                         {
@@ -313764,7 +313744,7 @@
                       "betrag": {
                         "cent": 202041,
                         "negativ": false,
-                        "text": "2.020,41 €"
+                        "text": "etwa 2.020 €"
                       },
                       "rechenweg": [
                         {
@@ -313811,7 +313791,7 @@
                       "betrag": {
                         "cent": 210365,
                         "negativ": false,
-                        "text": "2.103,65 €"
+                        "text": "etwa 2.104 €"
                       },
                       "rechenweg": [
                         {
@@ -313855,7 +313835,7 @@
                       "betrag": {
                         "cent": 234365,
                         "negativ": false,
-                        "text": "2.343,65 €"
+                        "text": "etwa 2.344 €"
                       },
                       "rechenweg": [
                         {
@@ -313902,7 +313882,7 @@
                       "betrag": {
                         "cent": 218790,
                         "negativ": false,
-                        "text": "2.187,90 €"
+                        "text": "etwa 2.188 €"
                       },
                       "rechenweg": [
                         {
@@ -313946,7 +313926,7 @@
                       "betrag": {
                         "cent": 290790,
                         "negativ": false,
-                        "text": "2.907,90 €"
+                        "text": "etwa 2.908 €"
                       },
                       "rechenweg": [
                         {
@@ -314116,7 +314096,7 @@
                       "betrag": {
                         "cent": 131983,
                         "negativ": false,
-                        "text": "1.319,83 €"
+                        "text": "etwa 1.320 €"
                       },
                       "rechenweg": [
                         {
@@ -314160,7 +314140,7 @@
                       "betrag": {
                         "cent": 131983,
                         "negativ": false,
-                        "text": "1.319,83 €"
+                        "text": "etwa 1.320 €"
                       },
                       "rechenweg": [
                         {
@@ -314207,7 +314187,7 @@
                       "betrag": {
                         "cent": 202726,
                         "negativ": false,
-                        "text": "2.027,26 €"
+                        "text": "etwa 2.027 €"
                       },
                       "rechenweg": [
                         {
@@ -314251,7 +314231,7 @@
                       "betrag": {
                         "cent": 202726,
                         "negativ": false,
-                        "text": "2.027,26 €"
+                        "text": "etwa 2.027 €"
                       },
                       "rechenweg": [
                         {
@@ -314298,7 +314278,7 @@
                       "betrag": {
                         "cent": 328212,
                         "negativ": false,
-                        "text": "3.282,12 €"
+                        "text": "etwa 3.282 €"
                       },
                       "rechenweg": [
                         {
@@ -314342,7 +314322,7 @@
                       "betrag": {
                         "cent": 328212,
                         "negativ": false,
-                        "text": "3.282,12 €"
+                        "text": "etwa 3.282 €"
                       },
                       "rechenweg": [
                         {
@@ -314512,7 +314492,7 @@
                       "betrag": {
                         "cent": 314915,
                         "negativ": false,
-                        "text": "3.149,15 €"
+                        "text": "etwa 3.149 €"
                       },
                       "rechenweg": [
                         {
@@ -314548,7 +314528,7 @@
                       "betrag": {
                         "cent": 314915,
                         "negativ": false,
-                        "text": "3.149,15 €"
+                        "text": "etwa 3.149 €"
                       },
                       "rechenweg": [
                         {
@@ -314587,7 +314567,7 @@
                       "betrag": {
                         "cent": 525215,
                         "negativ": false,
-                        "text": "5.252,15 €"
+                        "text": "etwa 5.252 €"
                       },
                       "rechenweg": [
                         {
@@ -314623,7 +314603,7 @@
                       "betrag": {
                         "cent": 525215,
                         "negativ": false,
-                        "text": "5.252,15 €"
+                        "text": "etwa 5.252 €"
                       },
                       "rechenweg": [
                         {
@@ -314662,7 +314642,7 @@
                       "betrag": {
                         "cent": 945815,
                         "negativ": false,
-                        "text": "9.458,15 €"
+                        "text": "etwa 9.458 €"
                       },
                       "rechenweg": [
                         {
@@ -314698,7 +314678,7 @@
                       "betrag": {
                         "cent": 945815,
                         "negativ": false,
-                        "text": "9.458,15 €"
+                        "text": "etwa 9.458 €"
                       },
                       "rechenweg": [
                         {
@@ -314892,7 +314872,7 @@
                       "betrag": {
                         "cent": 540000,
                         "negativ": false,
-                        "text": "5.400,00 €"
+                        "text": "etwa 5.400 €"
                       },
                       "rechenweg": [
                         {
@@ -314920,7 +314900,7 @@
                       "betrag": {
                         "cent": 540000,
                         "negativ": false,
-                        "text": "5.400,00 €"
+                        "text": "etwa 5.400 €"
                       },
                       "rechenweg": [
                         {
@@ -314951,7 +314931,7 @@
                       "betrag": {
                         "cent": 630000,
                         "negativ": false,
-                        "text": "6.300,00 €"
+                        "text": "etwa 6.300 €"
                       },
                       "rechenweg": [
                         {
@@ -314979,7 +314959,7 @@
                       "betrag": {
                         "cent": 630000,
                         "negativ": false,
-                        "text": "6.300,00 €"
+                        "text": "etwa 6.300 €"
                       },
                       "rechenweg": [
                         {
@@ -315010,7 +314990,7 @@
                       "betrag": {
                         "cent": 810000,
                         "negativ": false,
-                        "text": "8.100,00 €"
+                        "text": "etwa 8.100 €"
                       },
                       "rechenweg": [
                         {
@@ -315038,7 +315018,7 @@
                       "betrag": {
                         "cent": 810000,
                         "negativ": false,
-                        "text": "8.100,00 €"
+                        "text": "etwa 8.100 €"
                       },
                       "rechenweg": [
                         {
@@ -315192,7 +315172,7 @@
                       "betrag": {
                         "cent": 13178,
                         "negativ": false,
-                        "text": "131,78 €"
+                        "text": "etwa 132 €"
                       },
                       "rechenweg": [
                         {
@@ -315228,7 +315208,7 @@
                       "betrag": {
                         "cent": 13178,
                         "negativ": false,
-                        "text": "131,78 €"
+                        "text": "etwa 132 €"
                       },
                       "rechenweg": [
                         {
@@ -315267,7 +315247,7 @@
                       "betrag": {
                         "cent": 58661,
                         "negativ": false,
-                        "text": "586,61 €"
+                        "text": "etwa 587 €"
                       },
                       "rechenweg": [
                         {
@@ -315303,7 +315283,7 @@
                       "betrag": {
                         "cent": 58661,
                         "negativ": false,
-                        "text": "586,61 €"
+                        "text": "etwa 587 €"
                       },
                       "rechenweg": [
                         {
@@ -315342,7 +315322,7 @@
                       "betrag": {
                         "cent": 148178,
                         "negativ": false,
-                        "text": "1.481,78 €"
+                        "text": "etwa 1.482 €"
                       },
                       "rechenweg": [
                         {
@@ -315378,7 +315358,7 @@
                       "betrag": {
                         "cent": 148178,
                         "negativ": false,
-                        "text": "1.481,78 €"
+                        "text": "etwa 1.482 €"
                       },
                       "rechenweg": [
                         {
@@ -315540,7 +315520,7 @@
                       "betrag": {
                         "cent": 23650,
                         "negativ": false,
-                        "text": "236,50 €"
+                        "text": "etwa 237 €"
                       },
                       "rechenweg": [
                         {
@@ -315576,7 +315556,7 @@
                       "betrag": {
                         "cent": 23650,
                         "negativ": false,
-                        "text": "236,50 €"
+                        "text": "etwa 237 €"
                       },
                       "rechenweg": [
                         {
@@ -315615,7 +315595,7 @@
                       "betrag": {
                         "cent": 39133,
                         "negativ": false,
-                        "text": "391,33 €"
+                        "text": "etwa 391 €"
                       },
                       "rechenweg": [
                         {
@@ -315651,7 +315631,7 @@
                       "betrag": {
                         "cent": 39133,
                         "negativ": false,
-                        "text": "391,33 €"
+                        "text": "etwa 391 €"
                       },
                       "rechenweg": [
                         {
@@ -315690,7 +315670,7 @@
                       "betrag": {
                         "cent": 68650,
                         "negativ": false,
-                        "text": "686,50 €"
+                        "text": "etwa 687 €"
                       },
                       "rechenweg": [
                         {
@@ -315726,7 +315706,7 @@
                       "betrag": {
                         "cent": 68650,
                         "negativ": false,
-                        "text": "686,50 €"
+                        "text": "etwa 687 €"
                       },
                       "rechenweg": [
                         {
@@ -315802,8 +315782,8 @@
             "bewertung": "wirkt erst nach 90 Tagen",
             "saetze": [
               "„Frei bis zum nächsten Eingang“ ändert sich nicht (656,41 €).",
-              "Haushaltskonten zusammen: in 12 Monaten 25.316,45 € statt 25.916,45 €.",
-              "Gemeinschaftskonto: in 12 Monaten 2.307,90 € statt 2.907,90 €."
+              "Haushaltskonten zusammen: in 12 Monaten etwa 25.316 € statt etwa 25.916 €.",
+              "Gemeinschaftskonto: in 12 Monaten etwa 2.308 € statt etwa 2.908 €."
             ],
             "wirkung": [
               {
@@ -316011,7 +315991,7 @@
                       "betrag": {
                         "cent": 1225767,
                         "negativ": false,
-                        "text": "12.257,67 €"
+                        "text": "etwa 12.258 €"
                       },
                       "rechenweg": [
                         {
@@ -316047,7 +316027,7 @@
                       "betrag": {
                         "cent": 1225767,
                         "negativ": false,
-                        "text": "12.257,67 €"
+                        "text": "etwa 12.258 €"
                       },
                       "rechenweg": [
                         {
@@ -316086,7 +316066,7 @@
                       "betrag": {
                         "cent": 1690100,
                         "negativ": false,
-                        "text": "16.901,00 €"
+                        "text": "etwa 16.901 €"
                       },
                       "rechenweg": [
                         {
@@ -316122,7 +316102,7 @@
                       "betrag": {
                         "cent": 1690100,
                         "negativ": false,
-                        "text": "16.901,00 €"
+                        "text": "etwa 16.901 €"
                       },
                       "rechenweg": [
                         {
@@ -316161,7 +316141,7 @@
                       "betrag": {
                         "cent": 2531645,
                         "negativ": false,
-                        "text": "25.316,45 €"
+                        "text": "etwa 25.316 €"
                       },
                       "rechenweg": [
                         {
@@ -316197,7 +316177,7 @@
                       "betrag": {
                         "cent": 2591645,
                         "negativ": false,
-                        "text": "25.916,45 €"
+                        "text": "etwa 25.916 €"
                       },
                       "rechenweg": [
                         {
@@ -316375,7 +316355,7 @@
                       "betrag": {
                         "cent": 202041,
                         "negativ": false,
-                        "text": "2.020,41 €"
+                        "text": "etwa 2.020 €"
                       },
                       "rechenweg": [
                         {
@@ -316419,7 +316399,7 @@
                       "betrag": {
                         "cent": 202041,
                         "negativ": false,
-                        "text": "2.020,41 €"
+                        "text": "etwa 2.020 €"
                       },
                       "rechenweg": [
                         {
@@ -316466,7 +316446,7 @@
                       "betrag": {
                         "cent": 234365,
                         "negativ": false,
-                        "text": "2.343,65 €"
+                        "text": "etwa 2.344 €"
                       },
                       "rechenweg": [
                         {
@@ -316510,7 +316490,7 @@
                       "betrag": {
                         "cent": 234365,
                         "negativ": false,
-                        "text": "2.343,65 €"
+                        "text": "etwa 2.344 €"
                       },
                       "rechenweg": [
                         {
@@ -316557,7 +316537,7 @@
                       "betrag": {
                         "cent": 230790,
                         "negativ": false,
-                        "text": "2.307,90 €"
+                        "text": "etwa 2.308 €"
                       },
                       "rechenweg": [
                         {
@@ -316601,7 +316581,7 @@
                       "betrag": {
                         "cent": 290790,
                         "negativ": false,
-                        "text": "2.907,90 €"
+                        "text": "etwa 2.908 €"
                       },
                       "rechenweg": [
                         {
@@ -316771,7 +316751,7 @@
                       "betrag": {
                         "cent": 131983,
                         "negativ": false,
-                        "text": "1.319,83 €"
+                        "text": "etwa 1.320 €"
                       },
                       "rechenweg": [
                         {
@@ -316815,7 +316795,7 @@
                       "betrag": {
                         "cent": 131983,
                         "negativ": false,
-                        "text": "1.319,83 €"
+                        "text": "etwa 1.320 €"
                       },
                       "rechenweg": [
                         {
@@ -316862,7 +316842,7 @@
                       "betrag": {
                         "cent": 202726,
                         "negativ": false,
-                        "text": "2.027,26 €"
+                        "text": "etwa 2.027 €"
                       },
                       "rechenweg": [
                         {
@@ -316906,7 +316886,7 @@
                       "betrag": {
                         "cent": 202726,
                         "negativ": false,
-                        "text": "2.027,26 €"
+                        "text": "etwa 2.027 €"
                       },
                       "rechenweg": [
                         {
@@ -316953,7 +316933,7 @@
                       "betrag": {
                         "cent": 328212,
                         "negativ": false,
-                        "text": "3.282,12 €"
+                        "text": "etwa 3.282 €"
                       },
                       "rechenweg": [
                         {
@@ -316997,7 +316977,7 @@
                       "betrag": {
                         "cent": 328212,
                         "negativ": false,
-                        "text": "3.282,12 €"
+                        "text": "etwa 3.282 €"
                       },
                       "rechenweg": [
                         {
@@ -317167,7 +317147,7 @@
                       "betrag": {
                         "cent": 314915,
                         "negativ": false,
-                        "text": "3.149,15 €"
+                        "text": "etwa 3.149 €"
                       },
                       "rechenweg": [
                         {
@@ -317203,7 +317183,7 @@
                       "betrag": {
                         "cent": 314915,
                         "negativ": false,
-                        "text": "3.149,15 €"
+                        "text": "etwa 3.149 €"
                       },
                       "rechenweg": [
                         {
@@ -317242,7 +317222,7 @@
                       "betrag": {
                         "cent": 525215,
                         "negativ": false,
-                        "text": "5.252,15 €"
+                        "text": "etwa 5.252 €"
                       },
                       "rechenweg": [
                         {
@@ -317278,7 +317258,7 @@
                       "betrag": {
                         "cent": 525215,
                         "negativ": false,
-                        "text": "5.252,15 €"
+                        "text": "etwa 5.252 €"
                       },
                       "rechenweg": [
                         {
@@ -317317,7 +317297,7 @@
                       "betrag": {
                         "cent": 945815,
                         "negativ": false,
-                        "text": "9.458,15 €"
+                        "text": "etwa 9.458 €"
                       },
                       "rechenweg": [
                         {
@@ -317353,7 +317333,7 @@
                       "betrag": {
                         "cent": 945815,
                         "negativ": false,
-                        "text": "9.458,15 €"
+                        "text": "etwa 9.458 €"
                       },
                       "rechenweg": [
                         {
@@ -317547,7 +317527,7 @@
                       "betrag": {
                         "cent": 540000,
                         "negativ": false,
-                        "text": "5.400,00 €"
+                        "text": "etwa 5.400 €"
                       },
                       "rechenweg": [
                         {
@@ -317575,7 +317555,7 @@
                       "betrag": {
                         "cent": 540000,
                         "negativ": false,
-                        "text": "5.400,00 €"
+                        "text": "etwa 5.400 €"
                       },
                       "rechenweg": [
                         {
@@ -317606,7 +317586,7 @@
                       "betrag": {
                         "cent": 630000,
                         "negativ": false,
-                        "text": "6.300,00 €"
+                        "text": "etwa 6.300 €"
                       },
                       "rechenweg": [
                         {
@@ -317634,7 +317614,7 @@
                       "betrag": {
                         "cent": 630000,
                         "negativ": false,
-                        "text": "6.300,00 €"
+                        "text": "etwa 6.300 €"
                       },
                       "rechenweg": [
                         {
@@ -317665,7 +317645,7 @@
                       "betrag": {
                         "cent": 810000,
                         "negativ": false,
-                        "text": "8.100,00 €"
+                        "text": "etwa 8.100 €"
                       },
                       "rechenweg": [
                         {
@@ -317693,7 +317673,7 @@
                       "betrag": {
                         "cent": 810000,
                         "negativ": false,
-                        "text": "8.100,00 €"
+                        "text": "etwa 8.100 €"
                       },
                       "rechenweg": [
                         {
@@ -317847,7 +317827,7 @@
                       "betrag": {
                         "cent": 13178,
                         "negativ": false,
-                        "text": "131,78 €"
+                        "text": "etwa 132 €"
                       },
                       "rechenweg": [
                         {
@@ -317883,7 +317863,7 @@
                       "betrag": {
                         "cent": 13178,
                         "negativ": false,
-                        "text": "131,78 €"
+                        "text": "etwa 132 €"
                       },
                       "rechenweg": [
                         {
@@ -317922,7 +317902,7 @@
                       "betrag": {
                         "cent": 58661,
                         "negativ": false,
-                        "text": "586,61 €"
+                        "text": "etwa 587 €"
                       },
                       "rechenweg": [
                         {
@@ -317958,7 +317938,7 @@
                       "betrag": {
                         "cent": 58661,
                         "negativ": false,
-                        "text": "586,61 €"
+                        "text": "etwa 587 €"
                       },
                       "rechenweg": [
                         {
@@ -317997,7 +317977,7 @@
                       "betrag": {
                         "cent": 148178,
                         "negativ": false,
-                        "text": "1.481,78 €"
+                        "text": "etwa 1.482 €"
                       },
                       "rechenweg": [
                         {
@@ -318033,7 +318013,7 @@
                       "betrag": {
                         "cent": 148178,
                         "negativ": false,
-                        "text": "1.481,78 €"
+                        "text": "etwa 1.482 €"
                       },
                       "rechenweg": [
                         {
@@ -318195,7 +318175,7 @@
                       "betrag": {
                         "cent": 23650,
                         "negativ": false,
-                        "text": "236,50 €"
+                        "text": "etwa 237 €"
                       },
                       "rechenweg": [
                         {
@@ -318231,7 +318211,7 @@
                       "betrag": {
                         "cent": 23650,
                         "negativ": false,
-                        "text": "236,50 €"
+                        "text": "etwa 237 €"
                       },
                       "rechenweg": [
                         {
@@ -318270,7 +318250,7 @@
                       "betrag": {
                         "cent": 39133,
                         "negativ": false,
-                        "text": "391,33 €"
+                        "text": "etwa 391 €"
                       },
                       "rechenweg": [
                         {
@@ -318306,7 +318286,7 @@
                       "betrag": {
                         "cent": 39133,
                         "negativ": false,
-                        "text": "391,33 €"
+                        "text": "etwa 391 €"
                       },
                       "rechenweg": [
                         {
@@ -318345,7 +318325,7 @@
                       "betrag": {
                         "cent": 68650,
                         "negativ": false,
-                        "text": "686,50 €"
+                        "text": "etwa 687 €"
                       },
                       "rechenweg": [
                         {
@@ -318381,7 +318361,7 @@
                       "betrag": {
                         "cent": 68650,
                         "negativ": false,
-                        "text": "686,50 €"
+                        "text": "etwa 687 €"
                       },
                       "rechenweg": [
                         {
@@ -318458,8 +318438,8 @@
             "saetze": [
               "„Frei bis zum nächsten Eingang“ ändert sich nicht (656,41 €).",
               "Haushaltskonten zusammen: bis 30.11.2027 1.100,00 € zusätzlich zurückgelegt – „frei“ sinkt um 1.100,00 €.",
-              "Gemeinschaftskonto: tiefster Stand 61,85 € am 21.02. statt 126,36 € am 21.12., in 12 Monaten 1.807,90 € statt 2.907,90 €.",
-              "Tagesgeld: in 12 Monaten 9.200,00 € statt 8.100,00 €, bis 30.11.2027 1.100,00 € zusätzlich zurückgelegt (zweckgebunden)."
+              "Gemeinschaftskonto: tiefster Stand 61,85 € am 21.02. statt 126,36 € am 21.12., in 12 Monaten etwa 1.808 € statt etwa 2.908 €.",
+              "Tagesgeld: in 12 Monaten etwa 9.200 € statt etwa 8.100 €, bis 30.11.2027 1.100,00 € zusätzlich zurückgelegt (zweckgebunden)."
             ],
             "wirkung": [
               {
@@ -318667,7 +318647,7 @@
                       "betrag": {
                         "cent": 1225767,
                         "negativ": false,
-                        "text": "12.257,67 €"
+                        "text": "etwa 12.258 €"
                       },
                       "rechenweg": [
                         {
@@ -318703,7 +318683,7 @@
                       "betrag": {
                         "cent": 1225767,
                         "negativ": false,
-                        "text": "12.257,67 €"
+                        "text": "etwa 12.258 €"
                       },
                       "rechenweg": [
                         {
@@ -318742,7 +318722,7 @@
                       "betrag": {
                         "cent": 1690100,
                         "negativ": false,
-                        "text": "16.901,00 €"
+                        "text": "etwa 16.901 €"
                       },
                       "rechenweg": [
                         {
@@ -318778,7 +318758,7 @@
                       "betrag": {
                         "cent": 1690100,
                         "negativ": false,
-                        "text": "16.901,00 €"
+                        "text": "etwa 16.901 €"
                       },
                       "rechenweg": [
                         {
@@ -318817,7 +318797,7 @@
                       "betrag": {
                         "cent": 2591645,
                         "negativ": false,
-                        "text": "25.916,45 €"
+                        "text": "etwa 25.916 €"
                       },
                       "rechenweg": [
                         {
@@ -318853,7 +318833,7 @@
                       "betrag": {
                         "cent": 2591645,
                         "negativ": false,
-                        "text": "25.916,45 €"
+                        "text": "etwa 25.916 €"
                       },
                       "rechenweg": [
                         {
@@ -319039,7 +319019,7 @@
                       "betrag": {
                         "cent": 182041,
                         "negativ": false,
-                        "text": "1.820,41 €"
+                        "text": "etwa 1.820 €"
                       },
                       "rechenweg": [
                         {
@@ -319083,7 +319063,7 @@
                       "betrag": {
                         "cent": 202041,
                         "negativ": false,
-                        "text": "2.020,41 €"
+                        "text": "etwa 2.020 €"
                       },
                       "rechenweg": [
                         {
@@ -319130,7 +319110,7 @@
                       "betrag": {
                         "cent": 184365,
                         "negativ": false,
-                        "text": "1.843,65 €"
+                        "text": "etwa 1.844 €"
                       },
                       "rechenweg": [
                         {
@@ -319174,7 +319154,7 @@
                       "betrag": {
                         "cent": 234365,
                         "negativ": false,
-                        "text": "2.343,65 €"
+                        "text": "etwa 2.344 €"
                       },
                       "rechenweg": [
                         {
@@ -319221,7 +319201,7 @@
                       "betrag": {
                         "cent": 180790,
                         "negativ": false,
-                        "text": "1.807,90 €"
+                        "text": "etwa 1.808 €"
                       },
                       "rechenweg": [
                         {
@@ -319265,7 +319245,7 @@
                       "betrag": {
                         "cent": 290790,
                         "negativ": false,
-                        "text": "2.907,90 €"
+                        "text": "etwa 2.908 €"
                       },
                       "rechenweg": [
                         {
@@ -319435,7 +319415,7 @@
                       "betrag": {
                         "cent": 131983,
                         "negativ": false,
-                        "text": "1.319,83 €"
+                        "text": "etwa 1.320 €"
                       },
                       "rechenweg": [
                         {
@@ -319479,7 +319459,7 @@
                       "betrag": {
                         "cent": 131983,
                         "negativ": false,
-                        "text": "1.319,83 €"
+                        "text": "etwa 1.320 €"
                       },
                       "rechenweg": [
                         {
@@ -319526,7 +319506,7 @@
                       "betrag": {
                         "cent": 202726,
                         "negativ": false,
-                        "text": "2.027,26 €"
+                        "text": "etwa 2.027 €"
                       },
                       "rechenweg": [
                         {
@@ -319570,7 +319550,7 @@
                       "betrag": {
                         "cent": 202726,
                         "negativ": false,
-                        "text": "2.027,26 €"
+                        "text": "etwa 2.027 €"
                       },
                       "rechenweg": [
                         {
@@ -319617,7 +319597,7 @@
                       "betrag": {
                         "cent": 328212,
                         "negativ": false,
-                        "text": "3.282,12 €"
+                        "text": "etwa 3.282 €"
                       },
                       "rechenweg": [
                         {
@@ -319661,7 +319641,7 @@
                       "betrag": {
                         "cent": 328212,
                         "negativ": false,
-                        "text": "3.282,12 €"
+                        "text": "etwa 3.282 €"
                       },
                       "rechenweg": [
                         {
@@ -319831,7 +319811,7 @@
                       "betrag": {
                         "cent": 314915,
                         "negativ": false,
-                        "text": "3.149,15 €"
+                        "text": "etwa 3.149 €"
                       },
                       "rechenweg": [
                         {
@@ -319867,7 +319847,7 @@
                       "betrag": {
                         "cent": 314915,
                         "negativ": false,
-                        "text": "3.149,15 €"
+                        "text": "etwa 3.149 €"
                       },
                       "rechenweg": [
                         {
@@ -319906,7 +319886,7 @@
                       "betrag": {
                         "cent": 525215,
                         "negativ": false,
-                        "text": "5.252,15 €"
+                        "text": "etwa 5.252 €"
                       },
                       "rechenweg": [
                         {
@@ -319942,7 +319922,7 @@
                       "betrag": {
                         "cent": 525215,
                         "negativ": false,
-                        "text": "5.252,15 €"
+                        "text": "etwa 5.252 €"
                       },
                       "rechenweg": [
                         {
@@ -319981,7 +319961,7 @@
                       "betrag": {
                         "cent": 945815,
                         "negativ": false,
-                        "text": "9.458,15 €"
+                        "text": "etwa 9.458 €"
                       },
                       "rechenweg": [
                         {
@@ -320017,7 +319997,7 @@
                       "betrag": {
                         "cent": 945815,
                         "negativ": false,
-                        "text": "9.458,15 €"
+                        "text": "etwa 9.458 €"
                       },
                       "rechenweg": [
                         {
@@ -320211,7 +320191,7 @@
                       "betrag": {
                         "cent": 560000,
                         "negativ": false,
-                        "text": "5.600,00 €"
+                        "text": "etwa 5.600 €"
                       },
                       "rechenweg": [
                         {
@@ -320239,7 +320219,7 @@
                       "betrag": {
                         "cent": 540000,
                         "negativ": false,
-                        "text": "5.400,00 €"
+                        "text": "etwa 5.400 €"
                       },
                       "rechenweg": [
                         {
@@ -320270,7 +320250,7 @@
                       "betrag": {
                         "cent": 680000,
                         "negativ": false,
-                        "text": "6.800,00 €"
+                        "text": "etwa 6.800 €"
                       },
                       "rechenweg": [
                         {
@@ -320298,7 +320278,7 @@
                       "betrag": {
                         "cent": 630000,
                         "negativ": false,
-                        "text": "6.300,00 €"
+                        "text": "etwa 6.300 €"
                       },
                       "rechenweg": [
                         {
@@ -320329,7 +320309,7 @@
                       "betrag": {
                         "cent": 920000,
                         "negativ": false,
-                        "text": "9.200,00 €"
+                        "text": "etwa 9.200 €"
                       },
                       "rechenweg": [
                         {
@@ -320357,7 +320337,7 @@
                       "betrag": {
                         "cent": 810000,
                         "negativ": false,
-                        "text": "8.100,00 €"
+                        "text": "etwa 8.100 €"
                       },
                       "rechenweg": [
                         {
@@ -320511,7 +320491,7 @@
                       "betrag": {
                         "cent": 13178,
                         "negativ": false,
-                        "text": "131,78 €"
+                        "text": "etwa 132 €"
                       },
                       "rechenweg": [
                         {
@@ -320547,7 +320527,7 @@
                       "betrag": {
                         "cent": 13178,
                         "negativ": false,
-                        "text": "131,78 €"
+                        "text": "etwa 132 €"
                       },
                       "rechenweg": [
                         {
@@ -320586,7 +320566,7 @@
                       "betrag": {
                         "cent": 58661,
                         "negativ": false,
-                        "text": "586,61 €"
+                        "text": "etwa 587 €"
                       },
                       "rechenweg": [
                         {
@@ -320622,7 +320602,7 @@
                       "betrag": {
                         "cent": 58661,
                         "negativ": false,
-                        "text": "586,61 €"
+                        "text": "etwa 587 €"
                       },
                       "rechenweg": [
                         {
@@ -320661,7 +320641,7 @@
                       "betrag": {
                         "cent": 148178,
                         "negativ": false,
-                        "text": "1.481,78 €"
+                        "text": "etwa 1.482 €"
                       },
                       "rechenweg": [
                         {
@@ -320697,7 +320677,7 @@
                       "betrag": {
                         "cent": 148178,
                         "negativ": false,
-                        "text": "1.481,78 €"
+                        "text": "etwa 1.482 €"
                       },
                       "rechenweg": [
                         {
@@ -320859,7 +320839,7 @@
                       "betrag": {
                         "cent": 23650,
                         "negativ": false,
-                        "text": "236,50 €"
+                        "text": "etwa 237 €"
                       },
                       "rechenweg": [
                         {
@@ -320895,7 +320875,7 @@
                       "betrag": {
                         "cent": 23650,
                         "negativ": false,
-                        "text": "236,50 €"
+                        "text": "etwa 237 €"
                       },
                       "rechenweg": [
                         {
@@ -320934,7 +320914,7 @@
                       "betrag": {
                         "cent": 39133,
                         "negativ": false,
-                        "text": "391,33 €"
+                        "text": "etwa 391 €"
                       },
                       "rechenweg": [
                         {
@@ -320970,7 +320950,7 @@
                       "betrag": {
                         "cent": 39133,
                         "negativ": false,
-                        "text": "391,33 €"
+                        "text": "etwa 391 €"
                       },
                       "rechenweg": [
                         {
@@ -321009,7 +320989,7 @@
                       "betrag": {
                         "cent": 68650,
                         "negativ": false,
-                        "text": "686,50 €"
+                        "text": "etwa 687 €"
                       },
                       "rechenweg": [
                         {
@@ -321045,7 +321025,7 @@
                       "betrag": {
                         "cent": 68650,
                         "negativ": false,
-                        "text": "686,50 €"
+                        "text": "etwa 687 €"
                       },
                       "rechenweg": [
                         {
@@ -321594,7 +321574,7 @@
                   "betrag": {
                     "cent": 1411467,
                     "negativ": false,
-                    "text": "14.114,67 €"
+                    "text": "etwa 14.115 €"
                   },
                   "rechenweg": [
                     {
@@ -321630,7 +321610,7 @@
                   "betrag": {
                     "cent": 1225767,
                     "negativ": false,
-                    "text": "12.257,67 €"
+                    "text": "etwa 12.258 €"
                   },
                   "rechenweg": [
                     {
@@ -321667,7 +321647,7 @@
                   "betrag": {
                     "cent": 1191267,
                     "negativ": false,
-                    "text": "11.912,67 €"
+                    "text": "etwa 11.913 €"
                   },
                   "rechenweg": [
                     {
@@ -322134,7 +322114,7 @@
                   "betrag": {
                     "cent": 1961129,
                     "negativ": false,
-                    "text": "19.611,29 €"
+                    "text": "etwa 19.611 €"
                   },
                   "rechenweg": [
                     {
@@ -322170,7 +322150,7 @@
                   "betrag": {
                     "cent": 1590100,
                     "negativ": false,
-                    "text": "15.901,00 €"
+                    "text": "etwa 15.901 €"
                   },
                   "rechenweg": [
                     {
@@ -322207,7 +322187,7 @@
                   "betrag": {
                     "cent": 1521471,
                     "negativ": false,
-                    "text": "15.214,71 €"
+                    "text": "etwa 15.215 €"
                   },
                   "rechenweg": [
                     {
@@ -322342,7 +322322,7 @@
                   "betrag": {
                     "cent": 3234445,
                     "negativ": false,
-                    "text": "32.344,45 €"
+                    "text": "etwa 32.344 €"
                   },
                   "rechenweg": [
                     {
@@ -322378,7 +322358,7 @@
                   "betrag": {
                     "cent": 2491645,
                     "negativ": false,
-                    "text": "24.916,45 €"
+                    "text": "etwa 24.916 €"
                   },
                   "rechenweg": [
                     {
@@ -322415,7 +322395,7 @@
                   "betrag": {
                     "cent": 2353645,
                     "negativ": false,
-                    "text": "23.536,45 €"
+                    "text": "etwa 23.536 €"
                   },
                   "rechenweg": [
                     {
@@ -332172,7 +332152,7 @@
               "betrag": {
                 "cent": -85000,
                 "negativ": true,
-                "text": "−850,00 €"
+                "text": "etwa −850 €"
               },
               "datum": "01.12.–31.12.",
               "herkunft": "geschätzt (Budget)",
@@ -332185,7 +332165,7 @@
               "betrag": {
                 "cent": -15000,
                 "negativ": true,
-                "text": "−150,00 €"
+                "text": "etwa −150 €"
               },
               "datum": "01.12.–31.12.",
               "herkunft": "geschätzt (Budget)",
@@ -332198,7 +332178,7 @@
               "betrag": {
                 "cent": -15000,
                 "negativ": true,
-                "text": "−150,00 €"
+                "text": "etwa −150 €"
               },
               "datum": "01.12.–31.12.",
               "herkunft": "geschätzt (Budget)",
@@ -332809,7 +332789,7 @@
                   "betrag": {
                     "cent": 227541,
                     "negativ": false,
-                    "text": "2.275,41 €"
+                    "text": "etwa 2.275 €"
                   },
                   "rechenweg": [
                     {
@@ -332837,7 +332817,7 @@
                   "betrag": {
                     "cent": 202041,
                     "negativ": false,
-                    "text": "2.020,41 €"
+                    "text": "etwa 2.020 €"
                   },
                   "rechenweg": [
                     {
@@ -332882,7 +332862,7 @@
                   "betrag": {
                     "cent": 176541,
                     "negativ": false,
-                    "text": "1.765,41 €"
+                    "text": "etwa 1.765 €"
                   },
                   "rechenweg": [
                     {
@@ -333353,7 +333333,7 @@
                   "betrag": {
                     "cent": 185091,
                     "negativ": false,
-                    "text": "1.850,91 €"
+                    "text": "etwa 1.851 €"
                   },
                   "rechenweg": [
                     {
@@ -333381,7 +333361,7 @@
                   "betrag": {
                     "cent": 134365,
                     "negativ": false,
-                    "text": "1.343,65 €"
+                    "text": "etwa 1.344 €"
                   },
                   "rechenweg": [
                     {
@@ -333426,7 +333406,7 @@
                   "betrag": {
                     "cent": 83639,
                     "negativ": false,
-                    "text": "836,39 €"
+                    "text": "etwa 836 €"
                   },
                   "rechenweg": [
                     {
@@ -333569,7 +333549,7 @@
                   "betrag": {
                     "cent": 292790,
                     "negativ": false,
-                    "text": "2.927,90 €"
+                    "text": "etwa 2.928 €"
                   },
                   "rechenweg": [
                     {
@@ -333597,7 +333577,7 @@
                   "betrag": {
                     "cent": 190790,
                     "negativ": false,
-                    "text": "1.907,90 €"
+                    "text": "etwa 1.908 €"
                   },
                   "rechenweg": [
                     {
@@ -333642,7 +333622,7 @@
                   "betrag": {
                     "cent": 88790,
                     "negativ": false,
-                    "text": "887,90 €"
+                    "text": "etwa 888 €"
                   },
                   "rechenweg": [
                     {
@@ -343386,7 +343366,7 @@
               "betrag": {
                 "cent": -85000,
                 "negativ": true,
-                "text": "−850,00 €"
+                "text": "etwa −850 €"
               },
               "datum": "01.12.–31.12.",
               "herkunft": "geschätzt (Budget)",
@@ -343897,7 +343877,7 @@
                   "betrag": {
                     "cent": 226483,
                     "negativ": false,
-                    "text": "2.264,83 €"
+                    "text": "etwa 2.265 €"
                   },
                   "rechenweg": [
                     {
@@ -343925,7 +343905,7 @@
                   "betrag": {
                     "cent": 131983,
                     "negativ": false,
-                    "text": "1.319,83 €"
+                    "text": "etwa 1.320 €"
                   },
                   "rechenweg": [
                     {
@@ -343970,7 +343950,7 @@
                   "betrag": {
                     "cent": 131983,
                     "negativ": false,
-                    "text": "1.319,83 €"
+                    "text": "etwa 1.320 €"
                   },
                   "rechenweg": [
                     {
@@ -344445,7 +344425,7 @@
                   "betrag": {
                     "cent": 391726,
                     "negativ": false,
-                    "text": "3.917,26 €"
+                    "text": "etwa 3.917 €"
                   },
                   "rechenweg": [
                     {
@@ -344473,7 +344453,7 @@
                   "betrag": {
                     "cent": 202726,
                     "negativ": false,
-                    "text": "2.027,26 €"
+                    "text": "etwa 2.027 €"
                   },
                   "rechenweg": [
                     {
@@ -344518,7 +344498,7 @@
                   "betrag": {
                     "cent": 202726,
                     "negativ": false,
-                    "text": "2.027,26 €"
+                    "text": "etwa 2.027 €"
                   },
                   "rechenweg": [
                     {
@@ -344657,7 +344637,7 @@
                   "betrag": {
                     "cent": 706212,
                     "negativ": false,
-                    "text": "7.062,12 €"
+                    "text": "etwa 7.062 €"
                   },
                   "rechenweg": [
                     {
@@ -344685,7 +344665,7 @@
                   "betrag": {
                     "cent": 328212,
                     "negativ": false,
-                    "text": "3.282,12 €"
+                    "text": "etwa 3.282 €"
                   },
                   "rechenweg": [
                     {
@@ -344730,7 +344710,7 @@
                   "betrag": {
                     "cent": 328212,
                     "negativ": false,
-                    "text": "3.282,12 €"
+                    "text": "etwa 3.282 €"
                   },
                   "rechenweg": [
                     {
@@ -354858,7 +354838,7 @@
                   "betrag": {
                     "cent": 371615,
                     "negativ": false,
-                    "text": "3.716,15 €"
+                    "text": "etwa 3.716 €"
                   },
                   "rechenweg": [
                     {
@@ -354886,7 +354866,7 @@
                   "betrag": {
                     "cent": 314915,
                     "negativ": false,
-                    "text": "3.149,15 €"
+                    "text": "etwa 3.149 €"
                   },
                   "rechenweg": [
                     {
@@ -354923,7 +354903,7 @@
                   "betrag": {
                     "cent": 314915,
                     "negativ": false,
-                    "text": "3.149,15 €"
+                    "text": "etwa 3.149 €"
                   },
                   "rechenweg": [
                     {
@@ -355378,7 +355358,7 @@
                   "betrag": {
                     "cent": 638615,
                     "negativ": false,
-                    "text": "6.386,15 €"
+                    "text": "etwa 6.386 €"
                   },
                   "rechenweg": [
                     {
@@ -355406,7 +355386,7 @@
                   "betrag": {
                     "cent": 525215,
                     "negativ": false,
-                    "text": "5.252,15 €"
+                    "text": "etwa 5.252 €"
                   },
                   "rechenweg": [
                     {
@@ -355443,7 +355423,7 @@
                   "betrag": {
                     "cent": 525215,
                     "negativ": false,
-                    "text": "5.252,15 €"
+                    "text": "etwa 5.252 €"
                   },
                   "rechenweg": [
                     {
@@ -355574,7 +355554,7 @@
                   "betrag": {
                     "cent": 1172615,
                     "negativ": false,
-                    "text": "11.726,15 €"
+                    "text": "etwa 11.726 €"
                   },
                   "rechenweg": [
                     {
@@ -355602,7 +355582,7 @@
                   "betrag": {
                     "cent": 945815,
                     "negativ": false,
-                    "text": "9.458,15 €"
+                    "text": "etwa 9.458 €"
                   },
                   "rechenweg": [
                     {
@@ -355639,7 +355619,7 @@
                   "betrag": {
                     "cent": 945815,
                     "negativ": false,
-                    "text": "9.458,15 €"
+                    "text": "etwa 9.458 €"
                   },
                   "rechenweg": [
                     {
@@ -365752,7 +365732,7 @@
                   "betrag": {
                     "cent": 540000,
                     "negativ": false,
-                    "text": "5.400,00 €"
+                    "text": "etwa 5.400 €"
                   },
                   "rechenweg": [
                     {
@@ -365772,7 +365752,7 @@
                   "betrag": {
                     "cent": 540000,
                     "negativ": false,
-                    "text": "5.400,00 €"
+                    "text": "etwa 5.400 €"
                   },
                   "rechenweg": [
                     {
@@ -365801,7 +365781,7 @@
                   "betrag": {
                     "cent": 540000,
                     "negativ": false,
-                    "text": "5.400,00 €"
+                    "text": "etwa 5.400 €"
                   },
                   "rechenweg": [
                     {
@@ -366256,7 +366236,7 @@
                   "betrag": {
                     "cent": 630000,
                     "negativ": false,
-                    "text": "6.300,00 €"
+                    "text": "etwa 6.300 €"
                   },
                   "rechenweg": [
                     {
@@ -366276,7 +366256,7 @@
                   "betrag": {
                     "cent": 630000,
                     "negativ": false,
-                    "text": "6.300,00 €"
+                    "text": "etwa 6.300 €"
                   },
                   "rechenweg": [
                     {
@@ -366305,7 +366285,7 @@
                   "betrag": {
                     "cent": 630000,
                     "negativ": false,
-                    "text": "6.300,00 €"
+                    "text": "etwa 6.300 €"
                   },
                   "rechenweg": [
                     {
@@ -366432,7 +366412,7 @@
                   "betrag": {
                     "cent": 810000,
                     "negativ": false,
-                    "text": "8.100,00 €"
+                    "text": "etwa 8.100 €"
                   },
                   "rechenweg": [
                     {
@@ -366452,7 +366432,7 @@
                   "betrag": {
                     "cent": 810000,
                     "negativ": false,
-                    "text": "8.100,00 €"
+                    "text": "etwa 8.100 €"
                   },
                   "rechenweg": [
                     {
@@ -366481,7 +366461,7 @@
                   "betrag": {
                     "cent": 810000,
                     "negativ": false,
-                    "text": "8.100,00 €"
+                    "text": "etwa 8.100 €"
                   },
                   "rechenweg": [
                     {
@@ -376600,7 +376580,7 @@
                   "betrag": {
                     "cent": 17678,
                     "negativ": false,
-                    "text": "176,78 €"
+                    "text": "etwa 177 €"
                   },
                   "rechenweg": [
                     {
@@ -376628,7 +376608,7 @@
                   "betrag": {
                     "cent": 13178,
                     "negativ": false,
-                    "text": "131,78 €"
+                    "text": "etwa 132 €"
                   },
                   "rechenweg": [
                     {
@@ -376665,7 +376645,7 @@
                   "betrag": {
                     "cent": 8678,
                     "negativ": false,
-                    "text": "86,78 €"
+                    "text": "etwa 87 €"
                   },
                   "rechenweg": [
                     {
@@ -377136,7 +377116,7 @@
                   "betrag": {
                     "cent": 67613,
                     "negativ": false,
-                    "text": "676,13 €"
+                    "text": "etwa 676 €"
                   },
                   "rechenweg": [
                     {
@@ -377164,7 +377144,7 @@
                   "betrag": {
                     "cent": 58661,
                     "negativ": false,
-                    "text": "586,61 €"
+                    "text": "etwa 587 €"
                   },
                   "rechenweg": [
                     {
@@ -377201,7 +377181,7 @@
                   "betrag": {
                     "cent": 49709,
                     "negativ": false,
-                    "text": "497,09 €"
+                    "text": "etwa 497 €"
                   },
                   "rechenweg": [
                     {
@@ -377336,7 +377316,7 @@
                   "betrag": {
                     "cent": 166178,
                     "negativ": false,
-                    "text": "1.661,78 €"
+                    "text": "etwa 1.662 €"
                   },
                   "rechenweg": [
                     {
@@ -377364,7 +377344,7 @@
                   "betrag": {
                     "cent": 148178,
                     "negativ": false,
-                    "text": "1.481,78 €"
+                    "text": "etwa 1.482 €"
                   },
                   "rechenweg": [
                     {
@@ -377401,7 +377381,7 @@
                   "betrag": {
                     "cent": 130178,
                     "negativ": false,
-                    "text": "1.301,78 €"
+                    "text": "etwa 1.302 €"
                   },
                   "rechenweg": [
                     {
@@ -387093,7 +387073,7 @@
               "betrag": {
                 "cent": -15000,
                 "negativ": true,
-                "text": "−150,00 €"
+                "text": "etwa −150 €"
               },
               "datum": "01.12.–31.12.",
               "herkunft": "geschätzt (Budget)",
@@ -387486,7 +387466,7 @@
                   "betrag": {
                     "cent": 28150,
                     "negativ": false,
-                    "text": "281,50 €"
+                    "text": "etwa 282 €"
                   },
                   "rechenweg": [
                     {
@@ -387514,7 +387494,7 @@
                   "betrag": {
                     "cent": 23650,
                     "negativ": false,
-                    "text": "236,50 €"
+                    "text": "etwa 237 €"
                   },
                   "rechenweg": [
                     {
@@ -387551,7 +387531,7 @@
                   "betrag": {
                     "cent": 19150,
                     "negativ": false,
-                    "text": "191,50 €"
+                    "text": "etwa 192 €"
                   },
                   "rechenweg": [
                     {
@@ -388022,7 +388002,7 @@
                   "betrag": {
                     "cent": 48085,
                     "negativ": false,
-                    "text": "480,85 €"
+                    "text": "etwa 481 €"
                   },
                   "rechenweg": [
                     {
@@ -388050,7 +388030,7 @@
                   "betrag": {
                     "cent": 39133,
                     "negativ": false,
-                    "text": "391,33 €"
+                    "text": "etwa 391 €"
                   },
                   "rechenweg": [
                     {
@@ -388087,7 +388067,7 @@
                   "betrag": {
                     "cent": 30181,
                     "negativ": false,
-                    "text": "301,81 €"
+                    "text": "etwa 302 €"
                   },
                   "rechenweg": [
                     {
@@ -388222,7 +388202,7 @@
                   "betrag": {
                     "cent": 86650,
                     "negativ": false,
-                    "text": "866,50 €"
+                    "text": "etwa 867 €"
                   },
                   "rechenweg": [
                     {
@@ -388250,7 +388230,7 @@
                   "betrag": {
                     "cent": 68650,
                     "negativ": false,
-                    "text": "686,50 €"
+                    "text": "etwa 687 €"
                   },
                   "rechenweg": [
                     {
@@ -388287,7 +388267,7 @@
                   "betrag": {
                     "cent": 50650,
                     "negativ": false,
-                    "text": "506,50 €"
+                    "text": "etwa 507 €"
                   },
                   "rechenweg": [
                     {
@@ -397979,7 +397959,7 @@
               "betrag": {
                 "cent": -15000,
                 "negativ": true,
-                "text": "−150,00 €"
+                "text": "etwa −150 €"
               },
               "datum": "01.12.–31.12.",
               "herkunft": "geschätzt (Budget)",
@@ -496201,9 +496181,9 @@
           "bewertung": "Engpass entsteht",
           "saetze": [
             "„Frei bis zum nächsten Eingang“ sinkt von 656,41 € auf −2.403,99 €.",
-            "Haushaltskonten zusammen: in 6 Monaten 14.772,60 € statt 16.901,00 €.",
-            "Gemeinschaftskonto: Engpass ab 01.12. (−366,84 €), tiefster Stand −1.924,04 € am 21.12. statt 126,36 € am 21.12., danach erneut Engpass ab 04.03. (−6,87 €), in 6 Monaten 1.225,25 € statt 2.343,65 €.",
-            "Girokonto Tom: Engpass ab 01.12. (−686,60 €), tiefer als bisher, tiefster Stand −1.196,79 € am 25.12. statt −186,79 € am 25.12., danach erneut Engpass ab 02.03. (−449,37 €), in 6 Monaten 1.017,26 € statt 2.027,26 €."
+            "Haushaltskonten zusammen: in 6 Monaten etwa 14.773 € statt etwa 16.901 €.",
+            "Gemeinschaftskonto: Engpass ab 01.12. (−366,84 €), tiefster Stand −1.924,04 € am 21.12. statt 126,36 € am 21.12., danach erneut Engpass ab 04.03. (−6,87 €), in 6 Monaten etwa 1.225 € statt etwa 2.344 €.",
+            "Girokonto Tom: Engpass ab 01.12. (−686,60 €), tiefer als bisher, tiefster Stand −1.196,79 € am 25.12. statt −186,79 € am 25.12., danach erneut Engpass ab 02.03. (−449,37 €), in 6 Monaten etwa 1.017 € statt etwa 2.027 €."
           ],
           "wirkung": [
             {
@@ -496411,7 +496391,7 @@
                     "betrag": {
                       "cent": 957007,
                       "negativ": false,
-                      "text": "9.570,07 €"
+                      "text": "etwa 9.570 €"
                     },
                     "rechenweg": [
                       {
@@ -496447,7 +496427,7 @@
                     "betrag": {
                       "cent": 1225767,
                       "negativ": false,
-                      "text": "12.257,67 €"
+                      "text": "etwa 12.258 €"
                     },
                     "rechenweg": [
                       {
@@ -496486,7 +496466,7 @@
                     "betrag": {
                       "cent": 1477260,
                       "negativ": false,
-                      "text": "14.772,60 €"
+                      "text": "etwa 14.773 €"
                     },
                     "rechenweg": [
                       {
@@ -496522,7 +496502,7 @@
                     "betrag": {
                       "cent": 1690100,
                       "negativ": false,
-                      "text": "16.901,00 €"
+                      "text": "etwa 16.901 €"
                     },
                     "rechenweg": [
                       {
@@ -496700,7 +496680,7 @@
                     "betrag": {
                       "cent": 34281,
                       "negativ": false,
-                      "text": "342,81 €"
+                      "text": "etwa 343 €"
                     },
                     "rechenweg": [
                       {
@@ -496744,7 +496724,7 @@
                     "betrag": {
                       "cent": 202041,
                       "negativ": false,
-                      "text": "2.020,41 €"
+                      "text": "etwa 2.020 €"
                     },
                     "rechenweg": [
                       {
@@ -496791,7 +496771,7 @@
                     "betrag": {
                       "cent": 122525,
                       "negativ": false,
-                      "text": "1.225,25 €"
+                      "text": "etwa 1.225 €"
                     },
                     "rechenweg": [
                       {
@@ -496835,7 +496815,7 @@
                     "betrag": {
                       "cent": 234365,
                       "negativ": false,
-                      "text": "2.343,65 €"
+                      "text": "etwa 2.344 €"
                     },
                     "rechenweg": [
                       {
@@ -497005,7 +496985,7 @@
                     "betrag": {
                       "cent": 30983,
                       "negativ": false,
-                      "text": "309,83 €"
+                      "text": "etwa 310 €"
                     },
                     "rechenweg": [
                       {
@@ -497049,7 +497029,7 @@
                     "betrag": {
                       "cent": 131983,
                       "negativ": false,
-                      "text": "1.319,83 €"
+                      "text": "etwa 1.320 €"
                     },
                     "rechenweg": [
                       {
@@ -497096,7 +497076,7 @@
                     "betrag": {
                       "cent": 101726,
                       "negativ": false,
-                      "text": "1.017,26 €"
+                      "text": "etwa 1.017 €"
                     },
                     "rechenweg": [
                       {
@@ -497140,7 +497120,7 @@
                     "betrag": {
                       "cent": 202726,
                       "negativ": false,
-                      "text": "2.027,26 €"
+                      "text": "etwa 2.027 €"
                     },
                     "rechenweg": [
                       {
@@ -497310,7 +497290,7 @@
                     "betrag": {
                       "cent": 314915,
                       "negativ": false,
-                      "text": "3.149,15 €"
+                      "text": "etwa 3.149 €"
                     },
                     "rechenweg": [
                       {
@@ -497346,7 +497326,7 @@
                     "betrag": {
                       "cent": 314915,
                       "negativ": false,
-                      "text": "3.149,15 €"
+                      "text": "etwa 3.149 €"
                     },
                     "rechenweg": [
                       {
@@ -497385,7 +497365,7 @@
                     "betrag": {
                       "cent": 525215,
                       "negativ": false,
-                      "text": "5.252,15 €"
+                      "text": "etwa 5.252 €"
                     },
                     "rechenweg": [
                       {
@@ -497421,7 +497401,7 @@
                     "betrag": {
                       "cent": 525215,
                       "negativ": false,
-                      "text": "5.252,15 €"
+                      "text": "etwa 5.252 €"
                     },
                     "rechenweg": [
                       {
@@ -497615,7 +497595,7 @@
                     "betrag": {
                       "cent": 540000,
                       "negativ": false,
-                      "text": "5.400,00 €"
+                      "text": "etwa 5.400 €"
                     },
                     "rechenweg": [
                       {
@@ -497643,7 +497623,7 @@
                     "betrag": {
                       "cent": 540000,
                       "negativ": false,
-                      "text": "5.400,00 €"
+                      "text": "etwa 5.400 €"
                     },
                     "rechenweg": [
                       {
@@ -497674,7 +497654,7 @@
                     "betrag": {
                       "cent": 630000,
                       "negativ": false,
-                      "text": "6.300,00 €"
+                      "text": "etwa 6.300 €"
                     },
                     "rechenweg": [
                       {
@@ -497702,7 +497682,7 @@
                     "betrag": {
                       "cent": 630000,
                       "negativ": false,
-                      "text": "6.300,00 €"
+                      "text": "etwa 6.300 €"
                     },
                     "rechenweg": [
                       {
@@ -497856,7 +497836,7 @@
                     "betrag": {
                       "cent": 13178,
                       "negativ": false,
-                      "text": "131,78 €"
+                      "text": "etwa 132 €"
                     },
                     "rechenweg": [
                       {
@@ -497892,7 +497872,7 @@
                     "betrag": {
                       "cent": 13178,
                       "negativ": false,
-                      "text": "131,78 €"
+                      "text": "etwa 132 €"
                     },
                     "rechenweg": [
                       {
@@ -497931,7 +497911,7 @@
                     "betrag": {
                       "cent": 58661,
                       "negativ": false,
-                      "text": "586,61 €"
+                      "text": "etwa 587 €"
                     },
                     "rechenweg": [
                       {
@@ -497967,7 +497947,7 @@
                     "betrag": {
                       "cent": 58661,
                       "negativ": false,
-                      "text": "586,61 €"
+                      "text": "etwa 587 €"
                     },
                     "rechenweg": [
                       {
@@ -498129,7 +498109,7 @@
                     "betrag": {
                       "cent": 23650,
                       "negativ": false,
-                      "text": "236,50 €"
+                      "text": "etwa 237 €"
                     },
                     "rechenweg": [
                       {
@@ -498165,7 +498145,7 @@
                     "betrag": {
                       "cent": 23650,
                       "negativ": false,
-                      "text": "236,50 €"
+                      "text": "etwa 237 €"
                     },
                     "rechenweg": [
                       {
@@ -498204,7 +498184,7 @@
                     "betrag": {
                       "cent": 39133,
                       "negativ": false,
-                      "text": "391,33 €"
+                      "text": "etwa 391 €"
                     },
                     "rechenweg": [
                       {
@@ -498240,7 +498220,7 @@
                     "betrag": {
                       "cent": 39133,
                       "negativ": false,
-                      "text": "391,33 €"
+                      "text": "etwa 391 €"
                     },
                     "rechenweg": [
                       {
@@ -499770,7 +499750,7 @@
                 "betrag": {
                   "cent": 1411467,
                   "negativ": false,
-                  "text": "14.114,67 €"
+                  "text": "etwa 14.115 €"
                 },
                 "rechenweg": [
                   {
@@ -499806,7 +499786,7 @@
                 "betrag": {
                   "cent": 1225767,
                   "negativ": false,
-                  "text": "12.257,67 €"
+                  "text": "etwa 12.258 €"
                 },
                 "rechenweg": [
                   {
@@ -499843,7 +499823,7 @@
                 "betrag": {
                   "cent": 1191267,
                   "negativ": false,
-                  "text": "11.912,67 €"
+                  "text": "etwa 11.913 €"
                 },
                 "rechenweg": [
                   {
@@ -500314,7 +500294,7 @@
                 "betrag": {
                   "cent": 2061129,
                   "negativ": false,
-                  "text": "20.611,29 €"
+                  "text": "etwa 20.611 €"
                 },
                 "rechenweg": [
                   {
@@ -500350,7 +500330,7 @@
                 "betrag": {
                   "cent": 1690100,
                   "negativ": false,
-                  "text": "16.901,00 €"
+                  "text": "etwa 16.901 €"
                 },
                 "rechenweg": [
                   {
@@ -500387,7 +500367,7 @@
                 "betrag": {
                   "cent": 1621471,
                   "negativ": false,
-                  "text": "16.214,71 €"
+                  "text": "etwa 16.215 €"
                 },
                 "rechenweg": [
                   {
@@ -500522,7 +500502,7 @@
                 "betrag": {
                   "cent": 3334445,
                   "negativ": false,
-                  "text": "33.344,45 €"
+                  "text": "etwa 33.344 €"
                 },
                 "rechenweg": [
                   {
@@ -500558,7 +500538,7 @@
                 "betrag": {
                   "cent": 2591645,
                   "negativ": false,
-                  "text": "25.916,45 €"
+                  "text": "etwa 25.916 €"
                 },
                 "rechenweg": [
                   {
@@ -500595,7 +500575,7 @@
                 "betrag": {
                   "cent": 2453645,
                   "negativ": false,
-                  "text": "24.536,45 €"
+                  "text": "etwa 24.536 €"
                 },
                 "rechenweg": [
                   {
@@ -510352,7 +510332,7 @@
             "betrag": {
               "cent": -85000,
               "negativ": true,
-              "text": "−850,00 €"
+              "text": "etwa −850 €"
             },
             "datum": "01.12.–31.12.",
             "herkunft": "geschätzt (Budget)",
@@ -510365,7 +510345,7 @@
             "betrag": {
               "cent": -15000,
               "negativ": true,
-              "text": "−150,00 €"
+              "text": "etwa −150 €"
             },
             "datum": "01.12.–31.12.",
             "herkunft": "geschätzt (Budget)",
@@ -510378,7 +510358,7 @@
             "betrag": {
               "cent": -15000,
               "negativ": true,
-              "text": "−150,00 €"
+              "text": "etwa −150 €"
             },
             "datum": "01.12.–31.12.",
             "herkunft": "geschätzt (Budget)",
@@ -510989,7 +510969,7 @@
                 "betrag": {
                   "cent": 227541,
                   "negativ": false,
-                  "text": "2.275,41 €"
+                  "text": "etwa 2.275 €"
                 },
                 "rechenweg": [
                   {
@@ -511017,7 +510997,7 @@
                 "betrag": {
                   "cent": 202041,
                   "negativ": false,
-                  "text": "2.020,41 €"
+                  "text": "etwa 2.020 €"
                 },
                 "rechenweg": [
                   {
@@ -511062,7 +511042,7 @@
                 "betrag": {
                   "cent": 176541,
                   "negativ": false,
-                  "text": "1.765,41 €"
+                  "text": "etwa 1.765 €"
                 },
                 "rechenweg": [
                   {
@@ -511533,7 +511513,7 @@
                 "betrag": {
                   "cent": 285091,
                   "negativ": false,
-                  "text": "2.850,91 €"
+                  "text": "etwa 2.851 €"
                 },
                 "rechenweg": [
                   {
@@ -511561,7 +511541,7 @@
                 "betrag": {
                   "cent": 234365,
                   "negativ": false,
-                  "text": "2.343,65 €"
+                  "text": "etwa 2.344 €"
                 },
                 "rechenweg": [
                   {
@@ -511606,7 +511586,7 @@
                 "betrag": {
                   "cent": 183639,
                   "negativ": false,
-                  "text": "1.836,39 €"
+                  "text": "etwa 1.836 €"
                 },
                 "rechenweg": [
                   {
@@ -511741,7 +511721,7 @@
                 "betrag": {
                   "cent": 392790,
                   "negativ": false,
-                  "text": "3.927,90 €"
+                  "text": "etwa 3.928 €"
                 },
                 "rechenweg": [
                   {
@@ -511769,7 +511749,7 @@
                 "betrag": {
                   "cent": 290790,
                   "negativ": false,
-                  "text": "2.907,90 €"
+                  "text": "etwa 2.908 €"
                 },
                 "rechenweg": [
                   {
@@ -511814,7 +511794,7 @@
                 "betrag": {
                   "cent": 188790,
                   "negativ": false,
-                  "text": "1.887,90 €"
+                  "text": "etwa 1.888 €"
                 },
                 "rechenweg": [
                   {
@@ -521558,7 +521538,7 @@
             "betrag": {
               "cent": -85000,
               "negativ": true,
-              "text": "−850,00 €"
+              "text": "etwa −850 €"
             },
             "datum": "01.12.–31.12.",
             "herkunft": "geschätzt (Budget)",
@@ -522069,7 +522049,7 @@
                 "betrag": {
                   "cent": 226483,
                   "negativ": false,
-                  "text": "2.264,83 €"
+                  "text": "etwa 2.265 €"
                 },
                 "rechenweg": [
                   {
@@ -522097,7 +522077,7 @@
                 "betrag": {
                   "cent": 131983,
                   "negativ": false,
-                  "text": "1.319,83 €"
+                  "text": "etwa 1.320 €"
                 },
                 "rechenweg": [
                   {
@@ -522142,7 +522122,7 @@
                 "betrag": {
                   "cent": 131983,
                   "negativ": false,
-                  "text": "1.319,83 €"
+                  "text": "etwa 1.320 €"
                 },
                 "rechenweg": [
                   {
@@ -522617,7 +522597,7 @@
                 "betrag": {
                   "cent": 391726,
                   "negativ": false,
-                  "text": "3.917,26 €"
+                  "text": "etwa 3.917 €"
                 },
                 "rechenweg": [
                   {
@@ -522645,7 +522625,7 @@
                 "betrag": {
                   "cent": 202726,
                   "negativ": false,
-                  "text": "2.027,26 €"
+                  "text": "etwa 2.027 €"
                 },
                 "rechenweg": [
                   {
@@ -522690,7 +522670,7 @@
                 "betrag": {
                   "cent": 202726,
                   "negativ": false,
-                  "text": "2.027,26 €"
+                  "text": "etwa 2.027 €"
                 },
                 "rechenweg": [
                   {
@@ -522829,7 +522809,7 @@
                 "betrag": {
                   "cent": 706212,
                   "negativ": false,
-                  "text": "7.062,12 €"
+                  "text": "etwa 7.062 €"
                 },
                 "rechenweg": [
                   {
@@ -522857,7 +522837,7 @@
                 "betrag": {
                   "cent": 328212,
                   "negativ": false,
-                  "text": "3.282,12 €"
+                  "text": "etwa 3.282 €"
                 },
                 "rechenweg": [
                   {
@@ -522902,7 +522882,7 @@
                 "betrag": {
                   "cent": 328212,
                   "negativ": false,
-                  "text": "3.282,12 €"
+                  "text": "etwa 3.282 €"
                 },
                 "rechenweg": [
                   {
@@ -533030,7 +533010,7 @@
                 "betrag": {
                   "cent": 371615,
                   "negativ": false,
-                  "text": "3.716,15 €"
+                  "text": "etwa 3.716 €"
                 },
                 "rechenweg": [
                   {
@@ -533058,7 +533038,7 @@
                 "betrag": {
                   "cent": 314915,
                   "negativ": false,
-                  "text": "3.149,15 €"
+                  "text": "etwa 3.149 €"
                 },
                 "rechenweg": [
                   {
@@ -533095,7 +533075,7 @@
                 "betrag": {
                   "cent": 314915,
                   "negativ": false,
-                  "text": "3.149,15 €"
+                  "text": "etwa 3.149 €"
                 },
                 "rechenweg": [
                   {
@@ -533550,7 +533530,7 @@
                 "betrag": {
                   "cent": 638615,
                   "negativ": false,
-                  "text": "6.386,15 €"
+                  "text": "etwa 6.386 €"
                 },
                 "rechenweg": [
                   {
@@ -533578,7 +533558,7 @@
                 "betrag": {
                   "cent": 525215,
                   "negativ": false,
-                  "text": "5.252,15 €"
+                  "text": "etwa 5.252 €"
                 },
                 "rechenweg": [
                   {
@@ -533615,7 +533595,7 @@
                 "betrag": {
                   "cent": 525215,
                   "negativ": false,
-                  "text": "5.252,15 €"
+                  "text": "etwa 5.252 €"
                 },
                 "rechenweg": [
                   {
@@ -533746,7 +533726,7 @@
                 "betrag": {
                   "cent": 1172615,
                   "negativ": false,
-                  "text": "11.726,15 €"
+                  "text": "etwa 11.726 €"
                 },
                 "rechenweg": [
                   {
@@ -533774,7 +533754,7 @@
                 "betrag": {
                   "cent": 945815,
                   "negativ": false,
-                  "text": "9.458,15 €"
+                  "text": "etwa 9.458 €"
                 },
                 "rechenweg": [
                   {
@@ -533811,7 +533791,7 @@
                 "betrag": {
                   "cent": 945815,
                   "negativ": false,
-                  "text": "9.458,15 €"
+                  "text": "etwa 9.458 €"
                 },
                 "rechenweg": [
                   {
@@ -543924,7 +543904,7 @@
                 "betrag": {
                   "cent": 540000,
                   "negativ": false,
-                  "text": "5.400,00 €"
+                  "text": "etwa 5.400 €"
                 },
                 "rechenweg": [
                   {
@@ -543944,7 +543924,7 @@
                 "betrag": {
                   "cent": 540000,
                   "negativ": false,
-                  "text": "5.400,00 €"
+                  "text": "etwa 5.400 €"
                 },
                 "rechenweg": [
                   {
@@ -543973,7 +543953,7 @@
                 "betrag": {
                   "cent": 540000,
                   "negativ": false,
-                  "text": "5.400,00 €"
+                  "text": "etwa 5.400 €"
                 },
                 "rechenweg": [
                   {
@@ -544428,7 +544408,7 @@
                 "betrag": {
                   "cent": 630000,
                   "negativ": false,
-                  "text": "6.300,00 €"
+                  "text": "etwa 6.300 €"
                 },
                 "rechenweg": [
                   {
@@ -544448,7 +544428,7 @@
                 "betrag": {
                   "cent": 630000,
                   "negativ": false,
-                  "text": "6.300,00 €"
+                  "text": "etwa 6.300 €"
                 },
                 "rechenweg": [
                   {
@@ -544477,7 +544457,7 @@
                 "betrag": {
                   "cent": 630000,
                   "negativ": false,
-                  "text": "6.300,00 €"
+                  "text": "etwa 6.300 €"
                 },
                 "rechenweg": [
                   {
@@ -544604,7 +544584,7 @@
                 "betrag": {
                   "cent": 810000,
                   "negativ": false,
-                  "text": "8.100,00 €"
+                  "text": "etwa 8.100 €"
                 },
                 "rechenweg": [
                   {
@@ -544624,7 +544604,7 @@
                 "betrag": {
                   "cent": 810000,
                   "negativ": false,
-                  "text": "8.100,00 €"
+                  "text": "etwa 8.100 €"
                 },
                 "rechenweg": [
                   {
@@ -544653,7 +544633,7 @@
                 "betrag": {
                   "cent": 810000,
                   "negativ": false,
-                  "text": "8.100,00 €"
+                  "text": "etwa 8.100 €"
                 },
                 "rechenweg": [
                   {
@@ -554772,7 +554752,7 @@
                 "betrag": {
                   "cent": 17678,
                   "negativ": false,
-                  "text": "176,78 €"
+                  "text": "etwa 177 €"
                 },
                 "rechenweg": [
                   {
@@ -554800,7 +554780,7 @@
                 "betrag": {
                   "cent": 13178,
                   "negativ": false,
-                  "text": "131,78 €"
+                  "text": "etwa 132 €"
                 },
                 "rechenweg": [
                   {
@@ -554837,7 +554817,7 @@
                 "betrag": {
                   "cent": 8678,
                   "negativ": false,
-                  "text": "86,78 €"
+                  "text": "etwa 87 €"
                 },
                 "rechenweg": [
                   {
@@ -555308,7 +555288,7 @@
                 "betrag": {
                   "cent": 67613,
                   "negativ": false,
-                  "text": "676,13 €"
+                  "text": "etwa 676 €"
                 },
                 "rechenweg": [
                   {
@@ -555336,7 +555316,7 @@
                 "betrag": {
                   "cent": 58661,
                   "negativ": false,
-                  "text": "586,61 €"
+                  "text": "etwa 587 €"
                 },
                 "rechenweg": [
                   {
@@ -555373,7 +555353,7 @@
                 "betrag": {
                   "cent": 49709,
                   "negativ": false,
-                  "text": "497,09 €"
+                  "text": "etwa 497 €"
                 },
                 "rechenweg": [
                   {
@@ -555508,7 +555488,7 @@
                 "betrag": {
                   "cent": 166178,
                   "negativ": false,
-                  "text": "1.661,78 €"
+                  "text": "etwa 1.662 €"
                 },
                 "rechenweg": [
                   {
@@ -555536,7 +555516,7 @@
                 "betrag": {
                   "cent": 148178,
                   "negativ": false,
-                  "text": "1.481,78 €"
+                  "text": "etwa 1.482 €"
                 },
                 "rechenweg": [
                   {
@@ -555573,7 +555553,7 @@
                 "betrag": {
                   "cent": 130178,
                   "negativ": false,
-                  "text": "1.301,78 €"
+                  "text": "etwa 1.302 €"
                 },
                 "rechenweg": [
                   {
@@ -565265,7 +565245,7 @@
             "betrag": {
               "cent": -15000,
               "negativ": true,
-              "text": "−150,00 €"
+              "text": "etwa −150 €"
             },
             "datum": "01.12.–31.12.",
             "herkunft": "geschätzt (Budget)",
@@ -565658,7 +565638,7 @@
                 "betrag": {
                   "cent": 28150,
                   "negativ": false,
-                  "text": "281,50 €"
+                  "text": "etwa 282 €"
                 },
                 "rechenweg": [
                   {
@@ -565686,7 +565666,7 @@
                 "betrag": {
                   "cent": 23650,
                   "negativ": false,
-                  "text": "236,50 €"
+                  "text": "etwa 237 €"
                 },
                 "rechenweg": [
                   {
@@ -565723,7 +565703,7 @@
                 "betrag": {
                   "cent": 19150,
                   "negativ": false,
-                  "text": "191,50 €"
+                  "text": "etwa 192 €"
                 },
                 "rechenweg": [
                   {
@@ -566194,7 +566174,7 @@
                 "betrag": {
                   "cent": 48085,
                   "negativ": false,
-                  "text": "480,85 €"
+                  "text": "etwa 481 €"
                 },
                 "rechenweg": [
                   {
@@ -566222,7 +566202,7 @@
                 "betrag": {
                   "cent": 39133,
                   "negativ": false,
-                  "text": "391,33 €"
+                  "text": "etwa 391 €"
                 },
                 "rechenweg": [
                   {
@@ -566259,7 +566239,7 @@
                 "betrag": {
                   "cent": 30181,
                   "negativ": false,
-                  "text": "301,81 €"
+                  "text": "etwa 302 €"
                 },
                 "rechenweg": [
                   {
@@ -566394,7 +566374,7 @@
                 "betrag": {
                   "cent": 86650,
                   "negativ": false,
-                  "text": "866,50 €"
+                  "text": "etwa 867 €"
                 },
                 "rechenweg": [
                   {
@@ -566422,7 +566402,7 @@
                 "betrag": {
                   "cent": 68650,
                   "negativ": false,
-                  "text": "686,50 €"
+                  "text": "etwa 687 €"
                 },
                 "rechenweg": [
                   {
@@ -566459,7 +566439,7 @@
                 "betrag": {
                   "cent": 50650,
                   "negativ": false,
-                  "text": "506,50 €"
+                  "text": "etwa 507 €"
                 },
                 "rechenweg": [
                   {
@@ -576151,7 +576131,7 @@
             "betrag": {
               "cent": -15000,
               "negativ": true,
-              "text": "−150,00 €"
+              "text": "etwa −150 €"
             },
             "datum": "01.12.–31.12.",
             "herkunft": "geschätzt (Budget)",

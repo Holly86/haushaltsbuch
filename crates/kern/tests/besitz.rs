@@ -805,7 +805,7 @@ fn energie_hochrechnung_und_hinweis_nur_bei_deutlicher_abweichung() {
     assert_eq!(k.schluessel, energie::schluessel(z.id));
     assert_eq!(
         (k.titel.as_str(), k.betrag.text.as_str()),
-        ("Voraussichtliche Erstattung", "47,84 €")
+        ("Voraussichtliche Erstattung", "etwa 48 €")
     );
     assert_eq!(z.bewertung.as_ref().unwrap().text, "im Rahmen (4 %)");
     assert!(z.annahmen.iter().any(|a| a.contains("Jahreszeiten")));

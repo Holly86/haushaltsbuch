@@ -817,6 +817,9 @@ fn u15_paar_ueber_die_monatsgrenze_nach_dem_abschluss() {
     // Das Beispiel hat beim Bargeld eine kleine Differenz zum gezählten Bestand: erst ausgleichen.
     const BARGELD: i64 = 6;
     kern::abschluss::kontrollbuchung(&p.h, BARGELD, monat, spaeter).unwrap();
+    // Schritt 10 · B2b: Lenas Abgleich mit der Banking-App vom 28.11. weicht ab und zählt beim
+    // Abschluss als Differenz – ebenfalls ausgleichen.
+    kern::abschluss::kontrollbuchung(&p.h, LENA, monat, spaeter).unwrap();
     let nov_vorher = november(&p.h);
     let dezember = |h: &Haushalt| summen(h, date!(2026 - 12 - 01), date!(2026 - 12 - 31));
     let dez_vorher = dezember(&p.h);

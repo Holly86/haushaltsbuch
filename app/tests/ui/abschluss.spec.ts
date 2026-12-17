@@ -2,7 +2,11 @@ import { expect, test, type Page } from '@playwright/test';
 import { kennzahlen, oeffne, oeffneSeite, unterseite } from './hilfen';
 
 // P2 · Geld › Monatsabschluss mit dem Beispielhaushalt: Oktober abgeschlossen, November läuft noch
-// (Bargeld gezählt 2,50 € weniger als gebucht).
+// (Bargeld gezählt 2,50 € weniger als gebucht). Schritt 10 · B2b: Lenas Abgleich mit der Banking-App
+// vom 28.11. nennt 12,00 € weniger als gerechnet – ein Nachweis „laut Banking-App“ mit Differenz.
+
+/** Die Karte „Differenz“ eines Kontos (jede hat ihren eigenen Knopf „Kontrollbuchung anlegen“). */
+const differenz = (page: Page, konto: string) => page.locator('.abschluss-differenz').filter({ hasText: konto });
 
 const monatImKopf = (page: Page) => page.locator('#kopf-kontext [data-monat-titel]');
 
@@ -21,7 +25,7 @@ test.describe('Bildvergleich Monatsabschluss', () => {
 
   test('monatsabschluss-ablauf', async ({ page }) => {
     await oeffneAbschluss(page);
-    await page.getByRole('button', { name: 'Kontrollbuchung anlegen' }).click();
+    await differenz(page, 'Bargeld').getByRole('button', { name: 'Kontrollbuchung anlegen' }).click();
     const frage = page.locator('[data-abschluss-frage]');
     await expect(frage).toBeVisible();
     await expect(frage).toContainText('Kontrollbuchung über −2,50 € auf Bargeld am 30.11.2026');
@@ -46,13 +50,14 @@ test('November: Schritte, Differenz und offene Punkte getrennt', async ({ page }
   const zeitraeume = page.locator('[data-abschluss-gruppe="zeitraeume"]');
   await expect(zeitraeume).toContainText('Der Stand dort ist vorläufig.');
   await zeitraeume.locator('.abschnitt__knopf').click();
-  await expect(zeitraeume).toContainText('Girokonto Lena · 01.11.–30.11.');
-  // Die Saldenprobe nennt die Differenz schon in der Kopfzeile.
-  await expect(page.getByRole('region', { name: 'Saldenprobe je Konto' }).locator('.abschnitt__kopf')).toContainText(
-    'Bargeld: Differenz −2,50 €',
-  );
+  // Lenas Girokonto ist bis zum Abgleich mit der Banking-App (28.11.) verglichen; offen sind die Tage danach.
+  await expect(zeitraeume).toContainText('Girokonto Lena · 29.11.–30.11.');
+  // Die Saldenprobe nennt die Differenzen schon in der Kopfzeile.
+  const kopf = page.getByRole('region', { name: 'Saldenprobe je Konto' }).locator('.abschnitt__kopf');
+  await expect(kopf).toContainText('Bargeld: Differenz −2,50 €');
+  await expect(kopf).toContainText('Girokonto Lena: Differenz −12,00 €');
   // Rückfrage abbrechen ändert nichts
-  await page.getByRole('button', { name: 'Kontrollbuchung anlegen' }).click();
+  await differenz(page, 'Bargeld').getByRole('button', { name: 'Kontrollbuchung anlegen' }).click();
   await page.getByRole('button', { name: 'Abbrechen' }).click();
   await expect(page.locator('[data-abschluss-frage]')).toHaveCount(0);
   // Sprung „→“ aus einer Gruppe führt zu den Buchungen
@@ -61,6 +66,39 @@ test('November: Schritte, Differenz und offene Punkte getrennt', async ({ page }
     .getByRole('button', { name: 'Buchungen zuordnen →' })
     .click();
   await expect(unterseite(page, 'Buchungen')).toHaveAttribute('aria-current', 'page');
+});
+
+test('Abgleich mit der Banking-App zählt als Nachweis: gekennzeichnet, mit Rangfolge im Rechenweg', async ({ page }) => {
+  await oeffneAbschluss(page);
+  // Der Kopf der Saldenprobe ist ein Etikett-Kopf wie bei allen Tabellen (kräftige Linie).
+  const kopf = page.locator('.abschluss-tabelle__kopf');
+  await expect(kopf).toContainText('Nachweis sagt');
+  expect(await kopf.evaluate((e) => getComputedStyle(e).textTransform)).toBe('uppercase');
+  expect(await kopf.evaluate((e) => getComputedStyle(e).borderBottomWidth)).toBe('2px');
+
+  const lena = page.locator('[data-abschluss-zeile]').filter({ hasText: 'Girokonto Lena' });
+  // In der Spalte „Nachweis sagt“: der Stand laut Banking-App mit Kennzeichnung und Tag.
+  await expect(lena).toContainText('laut Banking-App am 28.11.');
+  await expect(lena).toContainText('Differenz −12,00 €');
+  // Die Karte zur Differenz nennt die Quelle.
+  const karte = differenz(page, 'Girokonto Lena');
+  await expect(karte).toContainText('Banking-App zeigt 12,00 € weniger als die Buchungen');
+  await expect(karte).toContainText('Stand laut Banking-App am 28.11.2026');
+
+  // Im Dialog des Kontos: Vergleich mit dem Nachweis und der Satz zur Rangfolge.
+  await lena.click();
+  const panel = page.locator('[data-seitenpanel]');
+  await expect(panel).toContainText('Vergleich mit dem Nachweis');
+  await expect(panel).toContainText('Stand laut Banking-App am 28.11.2026');
+  await expect(panel.locator('[data-abschluss-rangfolge]')).toContainText('Rangfolge: Kontoauszug vor Banking-App.');
+  await expect(panel.locator('[data-abschluss-rangfolge]')).toContainText('widerspricht der Kontoauszug, gilt er');
+  await expect(page).toHaveScreenshot('monatsabschluss-banking-app.png');
+  await page.keyboard.press('Escape');
+
+  // Ein Konto mit Kontoauszug zeigt den Satz nicht.
+  await page.locator('[data-abschluss-zeile]').filter({ hasText: 'Gemeinschaftskonto' }).click();
+  await expect(page.locator('[data-seitenpanel]')).toContainText('Vergleich mit dem Nachweis');
+  await expect(page.locator('[data-abschluss-rangfolge]')).toHaveCount(0);
 });
 
 test('Oktober ist abgeschlossen und stimmt; Konto zeigt den Rechenweg', async ({ page }) => {

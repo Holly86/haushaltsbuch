@@ -426,3 +426,11 @@
   text-transform: uppercase;
   border-bottom: var(--linie-stark);
 }
+
+/* Der Zusatz unter dem Nachweis („am 27.11.“, „laut Banking-App am 28.11.“) ist Text, keine Zahl:
+   Textschrift, und er darf umbrechen statt in die Nachbarspalte zu laufen. */
+.abschluss-tabelle__zusatz {
+  font-family: var(--schrift);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

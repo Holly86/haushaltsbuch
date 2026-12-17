@@ -188,10 +188,8 @@ fn seitenliste_deckt_die_seitenleiste_ab() {
     for stueck in quelle.split("u('").skip(1) {
         let ende = stueck.find(')').unwrap();
         let aufruf = &stueck[..ende];
-        let texte: Vec<&str> = aufruf.split('\'').step_by(2).collect();
         // „Titel', 'seite', 'Teil“ → [Titel, ", ", seite, …] nach dem Teilen an Hochkommas.
         let teile: Vec<&str> = aufruf.split('\'').collect();
-        let _ = texte;
         let titel = teile[0];
         let Some(seite) = teile.get(2) else { continue };
         let teil = if aufruf.trim_end().ends_with("null") {
