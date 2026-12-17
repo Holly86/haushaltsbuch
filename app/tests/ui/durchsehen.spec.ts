@@ -407,6 +407,33 @@ test('„Hineinsehen →“ am Wert eines Bereichs öffnet den Drill-down an die
   await expect(page.locator('[data-drill-summe]')).toHaveText(wert);
 });
 
+test('Gestaltungsregeln: keine Textlinks, kein roter Hauptknopf, Klickziele mindestens 44 px, Kleinschrift mindestens 12 px', async ({ page }) => {
+  await durchsehen(page, '&szenario=vorjahr');
+  const ansicht = page.locator('[data-durchsehen]');
+  await expect(ansicht.locator('a')).toHaveCount(0);
+  await expect(ansicht.locator('.knopf--haupt')).toHaveCount(0);
+  for (const wahl of ['[data-drill-zeile]', '[data-drill-mehr]', '[data-monat]']) {
+    const r = (await ansicht.locator(wahl).first().boundingBox())!;
+    expect(r.height, wahl).toBeGreaterThanOrEqual(44);
+  }
+  const mehr = (await ansicht.locator('[data-drill-mehr]').first().boundingBox())!;
+  expect(mehr.width).toBeGreaterThanOrEqual(44);
+  const klein = await ansicht.evaluate((e) =>
+    [...e.querySelectorAll<HTMLElement>('*')]
+      .filter((x) => x.childNodes.length > 0 && [...x.childNodes].some((k) => k.nodeType === 3 && (k.textContent ?? '').trim() !== ''))
+      .map((x) => parseFloat(getComputedStyle(x).fontSize))
+      .filter((g) => g < 12),
+  );
+  expect(klein).toEqual([]);
+  // Der „…“-Knopf sagt, ob sein Menü offen ist.
+  const knopf = ansicht.locator('[data-drill-mehr]').first();
+  await expect(knopf).toHaveAttribute('aria-expanded', 'false');
+  await knopf.click();
+  await expect(knopf).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Escape');
+  await expect(knopf).toHaveAttribute('aria-expanded', 'false');
+});
+
 test('900 px und 600 px: kein seitliches Überlaufen, Zeilen und Monate bleiben bedienbar', async ({ page }) => {
   for (const breite of [900, 600]) {
     await durchsehen(page, '&szenario=vorjahr', breite);

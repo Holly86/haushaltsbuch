@@ -327,3 +327,55 @@ fn hochrechnung_mitten_im_monat_folgt_dem_betrag_der_vorschau() {
     assert!(v.balken.hochrechnung_ueber);
     assert!(v.wirkung.iter().any(|s| s.starts_with("Bei diesem Tempo")));
 }
+
+/// Die Vorschau nimmt einen kürzeren Weg als das Speichern (ohne Protokoll und Abgleich). Beide
+/// müssen dasselbe zeigen – für ein vorhandenes Budget (auch mit Ausnahme im Monat) und ein neues.
+#[test]
+fn vorschau_zeigt_genau_das_was_nach_dem_setzen_gilt() {
+    let (_o, h) = haushalt();
+    let mitte = date!(2026 - 11 - 16);
+    let monat = Monat::von(mitte);
+    let z = erstes_budget(&h);
+    plan::betrag_nur_im_monat(&h, z.posten_id, monat, Cent::new(70_000)).unwrap();
+    let tanken = kern::kategorien::id_von(&h, "mobilitaet.tanken").unwrap();
+    for (ziel, cent) in [
+        (ziel(z.posten_id), 91_000),
+        (
+            BudgetZiel {
+                posten_id: None,
+                kategorie_id: Some(tanken),
+            },
+            20_000,
+        ),
+    ] {
+        let v = budget::vorschau(&h, mitte, &ziel, Some(cent)).unwrap();
+        let g = budget::setzen(&h, mitte, &ziel, cent).unwrap();
+        let blatt = blatt::monatsblatt(&h, monat, mitte).unwrap();
+        let zeile = blatt
+            .gruppen
+            .iter()
+            .flat_map(|g| g.zeilen.iter())
+            .find(|x| x.posten_id == g.posten_id)
+            .unwrap();
+        assert_eq!(zeile.plan, v.betrag_im_blatt);
+        assert_eq!(zeile.stand, v.stand);
+        assert_eq!(zeile.zustand, v.zustand);
+        assert_eq!(zeile.ist.as_ref().map_or(0, |i| i.cent), v.verbraucht.cent);
+        assert_eq!(
+            zeile.offen.as_ref().map_or(0, |o| o.cent),
+            v.frei.betrag.cent
+        );
+        assert_eq!(
+            zeile.hochrechnung.as_ref().map(|x| x.text.clone()),
+            v.hochrechnung
+        );
+        assert_eq!(blatt.plan_kennzahl.betrag, v.uebrig.betrag);
+        assert_eq!(blatt.plan_kennzahl.rechenweg, v.uebrig.rechenweg);
+        // Der Balken der Zeile zeigt dieselben Werte (die Vorschau hat nur eine feste Skala).
+        let b = zeile.balken.as_ref().unwrap();
+        assert_eq!(
+            (b.ueber, b.hochrechnung_ueber, &b.text),
+            (v.balken.ueber, v.balken.hochrechnung_ueber, &v.balken.text)
+        );
+    }
+}

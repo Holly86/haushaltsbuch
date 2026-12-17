@@ -36,6 +36,8 @@ interface Eigenschaften {
 let gemerkt: { pfad: string[]; von: string; bis: string; vergleich: string } | null = null;
 
 interface Menue {
+  /** Wozu das Menü gehört (Glied der Zeile oder Monat) – für `aria-expanded` am „…“-Knopf. */
+  quelle: string;
   ort: MenueOrt;
   titel: string;
   punkte: AktionsPunkt[];
@@ -204,11 +206,12 @@ export function Durchsehen({ zeitraum, konto, person, start }: Eigenschaften) {
       }
     }
     punkte.splice(punkte.length - (z.aktionen.includes('erklaeren') ? 1 : 0), 0, { kennung: 'rechenweg', text: 'Wie gerechnet?', onWahl: () => setRechenweg(z.wert) });
-    setMenue({ ort: { x, y, ausloeser }, titel: `Aktionen für ${z.text}`, punkte });
+    setMenue({ quelle: z.schluessel, ort: { x, y, ausloeser }, titel: `Aktionen für ${z.text}`, punkte });
   };
 
   const monatMenue = (m: DrillMonat, x: number, y: number, ausloeser: HTMLElement) => {
     setMenue({
+      quelle: `monat:${m.monat}`,
       ort: { x, y, ausloeser },
       titel: `Aktionen für ${m.text}`,
       punkte: [
@@ -412,6 +415,7 @@ export function Durchsehen({ zeitraum, konto, person, start }: Eigenschaften) {
                 className="ds-zeile__mehr"
                 aria-label={`Aktionen für ${z.text}`}
                 aria-haspopup="menu"
+                aria-expanded={menue?.quelle === z.schluessel}
                 title="Aktionen"
                 data-drill-mehr={z.schluessel}
                 onClick={(ereignis) => {

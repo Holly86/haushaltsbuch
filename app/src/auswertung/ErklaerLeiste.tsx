@@ -56,11 +56,13 @@ export function ErklaerLeiste({ anfrage, onSchliessen, onPfad, onBuchung }: Eige
         aufrufen('auswertung_erklaeren', { anfrage: a, kennung: meine })
           .then((t) => {
             if (!aktuell || kennung.current !== meine) return;
+            kennung.current = 0;
             setText(t);
             setStand('fertig');
           })
           .catch((g: unknown) => {
             if (!aktuell || kennung.current !== meine) return;
+            kennung.current = 0;
             setFehler(fehlertext(g));
             setStand('fertig');
           });

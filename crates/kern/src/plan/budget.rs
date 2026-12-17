@@ -241,12 +241,18 @@ fn betrag_pruefen(cent: i64) -> Ergebnis<Cent> {
 
 /// Führt die Änderung aus (ohne Vorgang): neues Budget anlegen oder den Betrag ab `monat`
 /// dauerhaft ändern. Rückgabe: (Posten, angelegt?, was vorher galt).
+///
+/// `still` (nur für die Vorschau, die danach alles zurücknimmt): dieselben Änderungen an den
+/// Tabellen, aber ohne Protokoll, ohne neuen Abgleich aller Planposten und ohne Engpassprüfung –
+/// der Verbrauch eines Budgets hängt davon nicht ab, und beim Ziehen des Reglers zählt jede
+/// Zehntelsekunde. Ein Test hält fest, dass Vorschau und gespeicherter Stand dasselbe zeigen.
 fn anwenden(
     h: &Haushalt,
     heute: Tag,
     ziel: &BudgetZiel,
     monat: Monat,
     betrag: Cent,
+    still: bool,
 ) -> Ergebnis<(i64, bool, Vorher)> {
     h.schreibbar()?;
     match finden(h, ziel, monat)? {
@@ -279,33 +285,58 @@ fn anwenden(
                     .optional()?,
             };
             // Wie „Ab <Monat> dauerhaft“ in der Tabelle des Monatsblatts.
-            blatt::betrag_aendern(h, p.id, monat, &betrag.zahl(), true)?;
+            if still {
+                dauerhaft_still(h, p.id, monat, betrag)?;
+            } else {
+                blatt::betrag_aendern(h, p.id, monat, &betrag.zahl(), true)?;
+            }
             Ok((p.id, false, vorher))
         }
         None => {
             let kategorie = ziel.kategorie_id.expect("in finden geprüft");
-            let id = super::posten_anlegen(
-                h,
-                &NeuerPlanposten {
-                    name: kategorie_name(h, kategorie)?,
-                    konto_id: konto_fuer(h, kategorie, heute)?,
-                    gegenkonto_id: None,
-                    kategorie_id: Some(kategorie),
-                    richtung: Richtung::Ausgabe,
-                    art: Art::Budget,
-                    betrag,
-                    rhythmus: Rhythmus::Monatlich,
-                    faelligkeitstag: 31,
-                    ab: monat.erster(),
-                    bis: None,
-                    gehalt: false,
-                    person_id: None,
-                    suchtext: String::new(),
-                },
-            )?;
+            let neu = NeuerPlanposten {
+                name: kategorie_name(h, kategorie)?,
+                konto_id: konto_fuer(h, kategorie, heute)?,
+                gegenkonto_id: None,
+                kategorie_id: Some(kategorie),
+                richtung: Richtung::Ausgabe,
+                art: Art::Budget,
+                betrag,
+                rhythmus: Rhythmus::Monatlich,
+                faelligkeitstag: 31,
+                ab: monat.erster(),
+                bis: None,
+                gehalt: false,
+                person_id: None,
+                suchtext: String::new(),
+            };
+            let id = if still {
+                super::posten_anlegen_still(h, &neu, "hand")?
+            } else {
+                super::posten_anlegen(h, &neu)?
+            };
             Ok((id, true, Vorher::default()))
         }
     }
+}
+
+/// Die Tabellen-Änderungen von „ab diesem Monat dauerhaft“ (`blatt::betrag_aendern`), sonst nichts.
+fn dauerhaft_still(h: &Haushalt, posten: i64, monat: Monat, betrag: Cent) -> Ergebnis<()> {
+    h.conn.execute(
+        "UPDATE planposten_ausnahme SET betrag_cent = NULL
+         WHERE planposten_id = ?1 AND monat = ?2 AND entfaellt = 0 AND datum IS NOT NULL",
+        params![posten, monat.text()],
+    )?;
+    h.conn.execute(
+        "DELETE FROM planposten_ausnahme WHERE planposten_id = ?1 AND monat = ?2 AND datum IS NULL",
+        params![posten, monat.text()],
+    )?;
+    h.conn.execute(
+        "INSERT INTO planposten_betrag(planposten_id, ab, betrag_cent) VALUES (?1, ?2, ?3)
+         ON CONFLICT(planposten_id, ab) DO UPDATE SET betrag_cent = excluded.betrag_cent",
+        params![posten, datum::iso(monat.erster()), betrag.als_cent()],
+    )?;
+    Ok(())
 }
 
 fn budget_zeile(blatt: &Monatsblatt, posten: i64) -> Option<&Blattzeile> {
@@ -374,7 +405,7 @@ pub fn vorschau(
     let gelesen = (|| {
         // Ohne Betrag und ohne Budget: erst mit 0 anlegen, um den Verbrauch zu sehen.
         let erster = betrag_pruefen(betrag_cent.or(bisher.map(Cent::als_cent)).unwrap_or(0))?;
-        let (posten, angelegt, _) = anwenden(h, heute, ziel, monat, erster)?;
+        let (posten, angelegt, _) = anwenden(h, heute, ziel, monat, erster, true)?;
         let mut b = blatt::monatsblatt(h, monat, heute)?;
         let mut betrag = erster;
         if betrag_cent.is_none() && angelegt {
@@ -385,7 +416,7 @@ pub fn vorschau(
                 .and_then(|z| z.hochrechnung.as_ref())
                 .map_or(0, |x| x.kennzahl.betrag.cent);
             betrag = Cent::new((ist.max(hoch).max(1) + 999) / 1_000 * 1_000);
-            blatt::betrag_aendern(h, posten, monat, &betrag.zahl(), true)?;
+            dauerhaft_still(h, posten, monat, betrag)?;
             b = blatt::monatsblatt(h, monat, heute)?;
         }
         let p = super::posten_laden(h, posten)?;
@@ -535,7 +566,7 @@ pub fn setzen(
             betrag.anzeigen_budget()
         )));
     }
-    let (posten, angelegt, vorher) = anwenden(h, heute, ziel, monat, betrag)?;
+    let (posten, angelegt, vorher) = anwenden(h, heute, ziel, monat, betrag, false)?;
     let name = super::posten_laden(h, posten)?.name.clone();
     h.conn.execute(
         "INSERT INTO budget_vorgang(planposten_id, monat, zeit, neu_cent, angelegt, vorher)
