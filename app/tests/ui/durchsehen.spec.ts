@@ -288,13 +288,23 @@ test('Vergleich: Vorjahr mit Marke und Prozent; ohne Daten ein ehrlicher Satz; D
   await durchsehen(page, '&szenario=vorjahr');
   await page.locator('[data-vergleich="vorjahr"]').click();
   await expect(page.locator('[data-vergleich="vorjahr"]')).toHaveAttribute('aria-pressed', 'true');
-  // Die Konten beginnen am 30.09.2025: Für das ganze Jahr gibt es Vorjahreswerte ab Oktober.
-  await expect(page.locator(`[data-monat="2026-10"] [data-vergleich-marke]`)).toHaveCount(1);
+  // Die Konten beginnen am 30.09.2025: Für das ganze Jahr wäre das Vorjahr unvollständig – kein
+  // Vergleich der Zeilen, aber Oktober und November tragen ihre Marke.
+  await expect(page.locator('[data-vergleich-text]')).toContainText('wäre das Vorjahr unvollständig');
+  await expect(page.locator('[data-drill-vergleich]')).toHaveCount(0);
+  await expect(page.locator('[data-monat="2026-10"] [data-vergleich-marke]')).toHaveCount(1);
+  await expect(page.locator('[data-monat="2026-09"] [data-vergleich-marke]')).toHaveCount(0);
+  // Ein Abschnitt aus Monaten mit vollständigem Vorjahr lässt sich vergleichen.
+  await page.locator('[data-monat="2026-10"]').click();
+  await page.locator('[data-monat="2026-11"]').click({ modifiers: ['Shift'] });
+  await expect(page.locator('[data-vergleich-text]')).toContainText('Verglichen mit');
   await expect(page.locator('[data-drill-vergleich]').first()).toHaveText(/^([+−]\d+ %|±0 %|neu|–)$/);
   await expect(page.locator('[data-drill-ebene] [data-vergleich-marke]').first()).toBeVisible();
-  await expect(page.locator('[data-vergleich-text]')).toContainText('Verglichen mit');
+  await expect(page.locator('[data-drill-summe-vergleich]')).toContainText('Vorjahr');
   // Auf der obersten Ebene gibt es auch den Durchschnittshaushalt, darunter nicht.
   await expect(page.locator('[data-vergleich="durchschnitt"]')).toBeVisible();
+  await page.locator('[data-abschnitt-aufheben]').click();
+  await expect(page.locator('[data-abschnitt]')).toHaveCount(0);
   await page.locator('[data-drill-zeile]').first().click();
   await expect(page.locator('[data-durchsehen]')).toHaveAttribute('data-ebene', 'unterbereich');
   await expect(page.locator('[data-vergleich="durchschnitt"]')).toHaveCount(0);
@@ -448,7 +458,9 @@ test.describe('Bildvergleich Durchsehen', () => {
   test('durchsehen-bereiche', async ({ page }) => {
     await durchsehen(page, '&szenario=vorjahr');
     await page.locator('[data-vergleich="vorjahr"]').click();
-    await expect(page.locator('[data-vergleich-text]')).toBeVisible();
+    await page.locator('[data-monat="2026-10"]').click();
+    await page.locator('[data-monat="2026-11"]').click({ modifiers: ['Shift'] });
+    await expect(page.locator('[data-vergleich-text]')).toContainText('Verglichen mit');
     await page.mouse.move(700, 5);
     await expect(page).toHaveScreenshot('durchsehen-bereiche.png', { fullPage: true });
   });

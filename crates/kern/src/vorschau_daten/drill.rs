@@ -141,7 +141,9 @@ pub(super) fn drill_daten(h: &Haushalt, heute: Tag, voll: bool) -> Ergebnis<Valu
         for i in 0..monate.len() {
             for j in i..monate.len() {
                 for vergleich in ["", "vorjahr"] {
-                    if !voll && !vergleich.is_empty() {
+                    // Im großen Szenario „mit Vorjahr“ nur für Abschnitte der letzten drei Monate
+                    // (dort ist das Vorjahr vollständig).
+                    if !voll && !vergleich.is_empty() && monate.len() - i > 3 {
                         continue;
                     }
                     let mut a = wurzel.clone();

@@ -616,6 +616,7 @@ pub fn drill(h: &Haushalt, heute: Tag, anfrage: &DrillAnfrage) -> Ergebnis<Drill
     let g_vj = rechnen::im_vorjahr(&g);
     let g_teil_vj = rechnen::im_vorjahr(&g_teil);
     let mut vorjahr_da = false;
+    let vollstaendig = |von: Tag| beginn.is_none_or(|b| b < von);
     if a.vergleich == "vorjahr" {
         vj_ganz = rechnen::auswaehlen(h, &g_vj, &ctx)?.eintraege;
         vj_ganz.retain(|e| lage.passt(e));
@@ -624,22 +625,32 @@ pub fn drill(h: &Haushalt, heute: Tag, anfrage: &DrillAnfrage) -> Ergebnis<Drill
             .filter(|e| e.datum >= g_teil_vj.spanne.von && e.datum <= g_teil_vj.spanne.bis)
             .cloned()
             .collect();
-        // Daten gibt es erst ab dem Tag nach dem Anfangssaldo (wie im Vorjahresvergleich).
-        vorjahr_da = !vj_teil.is_empty() || beginn.is_none_or(|b| b < g_teil_vj.spanne.bis);
-        vergleich_text = Some(if vorjahr_da {
-            format!(
+        // Verglichen wird nur mit einem **vollständigen** Vorjahr: Die Daten (Tag nach dem
+        // Anfangssaldo) müssen vor dessen erstem Tag beginnen – sonst stünde ein halbes Jahr gegen
+        // ein ganzes.
+        vorjahr_da = vollstaendig(g_teil_vj.spanne.von);
+        let teilweise = spalten.iter().any(|m| vollstaendig(m.plus(-12).erster()));
+        vergleich_text = Some(match (vorjahr_da, beginn) {
+            (true, _) => format!(
                 "Verglichen mit {} – der rote Strich zeigt den Wert des Vorjahrs.",
                 g_teil_vj.spanne.text
-            )
-        } else {
-            match beginn {
-                Some(b) => format!(
-                    "Für {} gibt es keine Daten: Die Konten beginnen mit dem Anfangssaldo vom {}.",
-                    g_teil_vj.spanne.text,
-                    datum::anzeigen(b)
-                ),
-                None => format!("Für {} gibt es keine Daten.", g_teil_vj.spanne.text),
-            }
+            ),
+            (false, Some(b)) if b < g_teil_vj.spanne.bis => format!(
+                "Für {} wäre das Vorjahr unvollständig: Die Konten beginnen mit dem Anfangssaldo vom {}.{}",
+                g_teil_vj.spanne.text,
+                datum::anzeigen(b),
+                if teilweise {
+                    " Monate mit vollständigem Vorjahr tragen den roten Strich; ein Abschnitt aus solchen Monaten lässt sich vergleichen."
+                } else {
+                    ""
+                }
+            ),
+            (false, Some(b)) => format!(
+                "Für {} gibt es keine Daten: Die Konten beginnen mit dem Anfangssaldo vom {}.",
+                g_teil_vj.spanne.text,
+                datum::anzeigen(b)
+            ),
+            (false, None) => format!("Für {} gibt es keine Daten.", g_teil_vj.spanne.text),
         });
     }
     let vergleich_vorjahr =
@@ -695,13 +706,19 @@ pub fn drill(h: &Haushalt, heute: Tag, anfrage: &DrillAnfrage) -> Ergebnis<Drill
             },
             Sicht::Kategorie,
         );
-        monat_werte.push((*m, w, je_monat(&vj_ganz_ref, m.plus(-12))));
+        // Vorjahreswerte nur für Monate mit vollständigem Vorjahr.
+        let vj = if vollstaendig(m.plus(-12).erster()) {
+            je_monat(&vj_ganz_ref, m.plus(-12))
+        } else {
+            Vec::new()
+        };
+        monat_werte.push((*m, w, vj));
     }
     let monat_max = monat_werte
         .iter()
         .map(|(_, w, vj)| {
             let v: i64 = vj.iter().map(|e| e.betrag.als_cent()).sum();
-            groesse(kz, w.kennzahl.betrag.cent).max(if vorjahr_da { groesse(kz, v) } else { 0 })
+            groesse(kz, w.kennzahl.betrag.cent).max(groesse(kz, v))
         })
         .max()
         .unwrap_or(0);
@@ -723,17 +740,19 @@ pub fn drill(h: &Haushalt, heute: Tag, anfrage: &DrillAnfrage) -> Ergebnis<Drill
                 gewaehlt: gewaehlt.is_none_or(|(von, bis)| *m >= von && *m <= bis),
                 laeuft: m.letzter() > heute && m.erster() <= heute,
                 vorlaeufig: w.vorlaeufig,
-                vergleich: vorjahr_da.then(|| {
-                    let mut g_m = g_vj.clone();
-                    g_m.spanne.text = m.plus(-12).titel();
-                    vergleich_vorjahr(
-                        w,
-                        vj,
-                        &g_m,
-                        &[&format!("monat:{}", m.plus(-12).text())],
-                        monat_max,
-                    )
-                }),
+                vergleich: (a.vergleich == "vorjahr" && vollstaendig(m.plus(-12).erster())).then(
+                    || {
+                        let mut g_m = g_vj.clone();
+                        g_m.spanne.text = m.plus(-12).titel();
+                        vergleich_vorjahr(
+                            w,
+                            vj,
+                            &g_m,
+                            &[&format!("monat:{}", m.plus(-12).text())],
+                            monat_max,
+                        )
+                    },
+                ),
                 wert: w.kennzahl.clone(),
             }
         })

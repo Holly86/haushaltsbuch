@@ -515,6 +515,35 @@ fn vorjahr_mit_marke_und_ehrlich_ohne_daten() {
     assert!(e.zeilen.iter().all(|z| z.vergleich.is_none()));
     assert!(e.monate.iter().all(|m| m.vergleich.is_none()));
     assert!(e.vergleich_text.as_ref().unwrap().contains("keine Daten"));
+    // Ein Vorjahr, das nur zum Teil Daten hat, wird nicht verglichen (halbes Jahr gegen ganzes):
+    // Juni 2025 bis Mai 2026 gegen Juni 2024 bis Mai 2025 – die Daten beginnen erst 2025.
+    let mut halb = anfrage("2025-06-01..2026-05-31", &[]);
+    halb.vergleich = "vorjahr".into();
+    let e = drill(&p.h, HEUTE, &halb).unwrap();
+    assert!(e.zeilen.iter().all(|z| z.vergleich.is_none()));
+    assert!(e.summe_vergleich.is_none());
+    assert!(
+        e.vergleich_text.as_ref().unwrap().contains("unvollständig"),
+        "{:?}",
+        e.vergleich_text
+    );
+    // Einzelne Monate mit vollständigem Vorjahr tragen ihre Marke (März 2026 gegen März 2025) …
+    let mit: Vec<&str> = e
+        .monate
+        .iter()
+        .filter(|m| m.vergleich.is_some())
+        .map(|m| m.monat.as_str())
+        .collect();
+    assert_eq!(mit, ["2026-01", "2026-02", "2026-03", "2026-04", "2026-05"]);
+    // … und ein Abschnitt aus solchen Monaten lässt sich vergleichen.
+    halb.von = "2026-03".into();
+    halb.bis = "2026-03".into();
+    let e = drill(&p.h, HEUTE, &halb).unwrap();
+    assert_eq!(
+        zeile(&e, "Lebensmittel").vergleich.as_ref().unwrap().text,
+        "+62 %"
+    );
+
     // Durchschnitt nur auf der obersten Ebene.
     assert!(e.vergleiche.iter().any(|v| v.wert == "durchschnitt"));
     assert!(unter.vergleiche.iter().all(|v| v.wert != "durchschnitt"));
