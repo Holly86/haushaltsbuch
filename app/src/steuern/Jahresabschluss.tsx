@@ -164,7 +164,7 @@ function PunktZeile({
         {p.sprung && (
           <button
             type="button"
-            className="knopf knopf--klein"
+            className="knopf knopf--klein knopf--text knopf--weiter"
             onClick={() => hinspringen(p.sprung!)}
           >
             {p.sprung.text} →

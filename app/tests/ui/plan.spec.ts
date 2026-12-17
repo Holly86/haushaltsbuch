@@ -495,7 +495,7 @@ test('Rücklagen: Stand je Topf, Seitenpanel mit weißen Feldern, neu anlegen', 
   await expect(tabelle.getByRole('row', { name: /Urlaub Sommer 2027/ })).toContainText('225,00 €');
   await expect(tabelle.getByRole('row', { name: /Kfz-Versicherung/ })).toContainText('15.12.2026');
   await expect(tabelle.getByRole('row', { name: /Notgroschen/ })).toContainText('ohne Termin');
-  // Kein roter Hauptknopf nötig; Rot bleibt für „Achtung“.
+  // Kein roter Hauptknopf nötig.
   expect(await page.locator('.knopf--haupt:visible').count()).toBe(0);
 
   await page.getByRole('button', { name: 'Neue Waschmaschine' }).click();

@@ -95,7 +95,7 @@ export function Vertraege() {
                 (offeneHinweise === 1 ? '1 Hinweis des Wächters wartet. ' : `${offeneHinweise} Hinweise des Wächters warten. `)}
             </span>
             {offeneHinweise > 0 && (
-              <button type="button" className="knopf" onClick={() => setReiter('Wächter')}>
+              <button type="button" className="knopf knopf--text knopf--weiter" onClick={() => setReiter('Wächter')}>
                 Zum Wächter <span aria-hidden="true">→</span>
               </button>
             )}

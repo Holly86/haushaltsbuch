@@ -81,7 +81,7 @@ export function UmbuchungenUebersicht({ uebersicht, onWahl }: Eigenschaften) {
                     {z.aufgabe_id !== undefined && (
                       <button
                         type="button"
-                        className="knopf knopf--klein"
+                        className="knopf knopf--klein knopf--text knopf--weiter"
                         data-umbuchung-planen={z.aufgabe_id}
                         aria-label={`${z.weg} als regelmäßige Umbuchung planen`}
                         onClick={() => {

@@ -42,7 +42,7 @@ export function RechenwegPanel({ titel, kennzahlen, onSchliessen }: Eigenschafte
   );
 }
 
-/** Kennzahl als Kachel; der Wert ist der Knopf „Wie gerechnet?“ (Vorlage KITTEN). */
+/** Kennzahl als Kachel; der Wert ist der Knopf „Wie gerechnet?“. */
 export function KennzahlKarte({ kennzahl, onWeg }: { kennzahl: Kennzahl; onWeg: (kennzahl: Kennzahl) => void }) {
   return (
     <KennzahlKachel

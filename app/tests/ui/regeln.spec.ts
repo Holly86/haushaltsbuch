@@ -60,6 +60,8 @@ async function ohneUeberlauf(page: Page, was: string) {
 }
 
 test('bei 900 px Breite läuft keine Seite seitlich über', async ({ page }) => {
+  // Der Test öffnet über ein Dutzend Seiten nacheinander – mehr Zeit als die üblichen 30 s.
+  test.setTimeout(120_000);
   await page.setViewportSize({ width: 900, height: 800 });
   for (const seite of ALLE_SEITEN) {
     await oeffneSeite(page, seite);
@@ -97,6 +99,8 @@ test('im schmalen Fenster öffnet ☰ die Seitenleiste über der Seite; eine Wah
 });
 
 test('keine unterstrichenen Texte, höchstens ein roter Hauptknopf je Seite', async ({ page }) => {
+  // Der Test öffnet über ein Dutzend Seiten nacheinander – mehr Zeit als die üblichen 30 s.
+  test.setTimeout(120_000);
   const pruefen = async (was: string) => {
     const unterstrichen = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>('body *')]
@@ -132,10 +136,10 @@ test('Platzhalterseiten sind ehrlich und zeigen keine Zahlen', async ({ page }) 
   }
 });
 
-// ═══════════════════════ V6 · Gestaltungsregeln nach KITTEN (AGENTS.md › Gestaltung) ═══════════════════════
+// ═══════════════════════ Gestaltungsregeln (AGENTS.md › Gestaltung) ═══════════════════════
 // Je Unterseite der Seitenleiste ein Test, damit man sieht, welche Seite eine Regel verletzt:
-// höchstens ein roter Hauptknopf, keine schwarz gefüllten Knöpfe, Eingabefelder getönt, keine Reiter-Zeile
-// als oberste Ebene. Dazu je Dialog: höchstens ein roter Hauptknopf, Felder getönt, nichts schwarz gefüllt.
+// höchstens ein roter Hauptknopf, Rot gefüllt nur am Hauptknopf, Eingabefelder getönt, keine Reiter-Zeile
+// als oberste Ebene. Dazu je Dialog: höchstens ein roter Hauptknopf, Felder getönt, kein zweiter roter Knopf.
 
 const UNTERSEITEN = [...MENUE.flatMap((g) => g.unterseiten), HILFE].map((u) => ({
   titel: u.titel,
@@ -163,11 +167,11 @@ async function verstoesse(page: Page, wurzel: 'seite' | 'dialog'): Promise<strin
       const haupt = [...bereich.querySelectorAll('.knopf--haupt')].filter((e) => sichtbar(e) && !imDialog(e));
       if (haupt.length > 1) fehler.push(`${haupt.length} rote Hauptknöpfe: ${haupt.map(kurz).join(', ')}`);
 
-      // 2. Keine schwarz gefüllten Knöpfe (zweite Stufe ist umrandet).
-      for (const knopf of bereich.querySelectorAll('button, .knopf, .umschalter__wahl span')) {
-        if (!sichtbar(knopf) || imDialog(knopf) || knopf.closest('.dialog__kopf')) continue;
+      // 2. Rot gefüllt ist nur der Hauptknopf (zweite Stufe: Tinte, dritte: umrandet). Schritt 10 · B.
+      for (const knopf of bereich.querySelectorAll('button, .knopf')) {
+        if (!sichtbar(knopf) || imDialog(knopf) || knopf.classList.contains('knopf--haupt')) continue;
         const f = farbe(getComputedStyle(knopf).backgroundColor);
-        if (f && f.a > 0.5 && f.r < 70 && f.g < 70 && f.b < 70) fehler.push(`schwarz gefüllter Knopf: ${kurz(knopf)}`);
+        if (f && f.a > 0.5 && f.r > 170 && f.g < 60 && f.b < 90) fehler.push(`rot gefüllter Knopf, der kein Hauptknopf ist: ${kurz(knopf)}`);
       }
 
       // 3. Eingabefelder getönt (nicht reinweiß).

@@ -60,7 +60,7 @@ export function Frage({ seite, onAntwort, mitHinweis = true }: Eigenschaften) {
           merkmale={{ 'data-ki-hinweis': '' }}
           aktion={
             seite.ki_bereit ? undefined : (
-              <button type="button" className="knopf knopf--klein" onClick={() => springen({ seite: 'ki', reiter: 'anbindungen', id: null })}>
+              <button type="button" className="knopf knopf--klein knopf--text knopf--weiter" onClick={() => springen({ seite: 'ki', reiter: 'anbindungen', id: null })}>
                 KI einrichten →
               </button>
             )

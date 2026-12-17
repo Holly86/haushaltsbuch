@@ -15,32 +15,6 @@
   flex-wrap: wrap;
 }
 
-.bt-wahl {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  padding: 3px;
-  background: var(--neutral-flaeche);
-  border-radius: var(--radius-knopf);
-}
-
-.bt-wahl__knopf {
-  border: 0;
-  background: none;
-  color: var(--text-mittel);
-  font: inherit;
-  font-size: 13px;
-  padding: 6px 12px;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.bt-wahl__knopf[aria-pressed='true'] {
-  background: var(--flaeche-karte);
-  color: var(--text);
-  font-weight: 600;
-}
-
 .bt-wahl__knopf:disabled {
   cursor: default;
   opacity: 0.6;
@@ -54,25 +28,25 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
 .bt-jahr .eingabe {
   height: 34px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   width: auto;
   min-width: 96px;
 }
 
 .bt-unter {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   color: var(--text-leise);
 }
 
 .bt-summe {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
@@ -124,7 +98,7 @@
 
 .bt-euer {
   border-bottom: 1px solid var(--rand-innen);
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 .bt-euer summary {
@@ -163,7 +137,7 @@
 
 .bt-euer__posten {
   margin: 0 18px 10px 40px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
 }
 
 /* ---------- Seitenpanel ---------- */
@@ -175,14 +149,14 @@
   justify-content: space-between;
   padding: 12px 18px;
   border-bottom: 1px solid var(--rand-innen);
-  font-size: 14px;
+  font-size: var(--gr-text);
 }
 
 .bt-fakten {
   margin: 0;
   padding: 12px 18px;
   border-bottom: 1px solid var(--rand-innen);
-  font-size: 13px;
+  font-size: var(--gr-neben);
   line-height: 1.6;
 }
 
@@ -219,7 +193,7 @@
 .bt-titel {
   margin: 0;
   padding: 14px 18px 6px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   font-weight: 600;
 }
 
@@ -230,7 +204,7 @@
 .bt-klein {
   margin: 0;
   padding: 10px 18px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   line-height: 1.5;
   color: var(--text-leise);
 }
@@ -250,7 +224,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 .bt-hinweis p {
@@ -289,14 +263,14 @@
   display: flex;
   gap: 8px;
   align-items: center;
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 .bt-gruppe {
   margin: 0;
   padding: 10px 12px;
   border: 1px solid var(--rand);
-  border-radius: 8px;
+  border-radius: var(--radius-knopf);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -304,7 +278,7 @@
 
 .bt-gruppe legend {
   padding: 0 4px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
@@ -312,7 +286,7 @@
   list-style: none;
   margin: 0;
   padding: 0 18px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 .bt-liste li {
@@ -339,7 +313,7 @@
   background: none;
   color: inherit;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   text-align: left;
   cursor: pointer;
 }
@@ -367,7 +341,7 @@
 
 .bt-verlauf {
   margin: 0 18px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
 }
 
 .bt-verlauf__zeile {
@@ -415,7 +389,7 @@
 }
 
 .ub-fassungen {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
@@ -427,7 +401,7 @@
 .ub-tabelle {
   width: 100%;
   border-collapse: collapse;
-  font-size: 11px;
+  font-size: var(--gr-klein);
 }
 
 .ub-tabelle th,
@@ -459,7 +433,7 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    font-size: 12px;
+    font-size: var(--gr-klein);
     overflow-wrap: anywhere;
   }
 
@@ -490,7 +464,7 @@
   }
 }
 
-/* Oberfläche nach KITTEN (V5): fünf Kennzahlen in einer Reihe, Bereiche als Abschnitte. */
+/* Oberfläche (V5): fünf Kennzahlen in einer Reihe, Bereiche als Abschnitte. */
 .bt-leiste {
   align-items: center;
 }
@@ -522,7 +496,7 @@
   margin-left: 8px;
 }
 
-/* Oberfläche nach KITTEN (V5): Im Druck der Übergabe keine Kopfleiste (Jahr steht im Druckkopf). */
+/* Oberfläche (V5): Im Druck der Übergabe keine Kopfleiste (Jahr steht im Druckkopf). */
 @media print {
   .kopfleiste {
     display: none !important;

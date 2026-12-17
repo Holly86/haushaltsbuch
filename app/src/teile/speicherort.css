@@ -7,8 +7,8 @@
   gap: 4px 10px;
   padding: 10px 12px;
   border: 1px solid var(--rand-innen);
-  border-radius: 10px;
-  font-size: 13px;
+  border-radius: var(--radius-knopf);
+  font-size: var(--gr-neben);
 }
 
 .tuer__speicherort-titel {
@@ -46,14 +46,16 @@
 .datenstand--knopf {
   cursor: pointer;
   font: inherit;
-  font-size: 12px;
+  font-size: var(--gr-klein);
+  font-weight: 600;
   color: var(--achtung);
   background: var(--achtung-flaeche);
-  border-color: transparent;
+  padding: 4px 9px;
+  min-height: 28px;
 }
 
 .datenstand--knopf:hover {
-  border-color: var(--achtung);
+  box-shadow: inset 0 -2px 0 var(--achtung);
 }
 
 .vorlaeufig-liste {
@@ -80,7 +82,7 @@
 
 .vorlaeufig-liste__zeile p {
   margin: 6px 0 8px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   line-height: 1.5;
 }
 
@@ -96,7 +98,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  font-size: 14px;
+  font-size: var(--gr-text);
   line-height: 1.5;
 }
 

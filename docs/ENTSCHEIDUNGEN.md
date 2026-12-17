@@ -2,6 +2,45 @@
 
 Getroffene Festlegungen mit Grund. Neue Einträge oben.
 
+## Schritt 10 · B1 · Neue Optik (16.12.2026)
+
+Das ganze Programm trägt die Gestaltung des freigegebenen „Entwurf 2“. Fachlogik, Abläufe und Texte bleiben; Drill-downs, Zeitraum ziehen, Kontextmenüs, Budgetlinie ziehen, „Erklären lassen“ und die Befehlsleiste mit KI folgen in B2 und bauen auf den Bausteinen hier auf.
+
+**Grundlage an einer Stelle** (`app/src/stil/farben-und-masse.css`)
+
+- Farben hell und dunkel, Schriften, Schriftgrößen (`--gr-*`, nichts unter 12 px), Abstände (`--ab-*`), Formen (`--radius-*`: kantig, 0 bis 3 px), Schatten (hart und versetzt), Zeiten und Kurve der Bewegung (`--dauer-*`, `--kurve`), Farben der Diagramme (`--dg-*`). Die bisherigen Namen (`--flaeche-*`, `--text*`, `--rand*`, `--achtung*` …) bleiben und zeigen auf die neuen Werte – so greift die neue Linie auf allen Seiten, ohne dass jede Regel neu geschrieben wurde. Feste Farbwerte stehen nur noch dort und bei den Bank-Zeichen (`teile/bankzeichen.css`, eigene kleine Palette).
+- **Rot** ist Marke, Hauptknopf und „hier geht es weiter“. **Bernstein** ist die einzige Warnfarbe – auch für Fehler (`--fehler` zeigt auf `--achtung`). **Grün und Blau entfallen**: „gut“, „Info“ und „neutral“ sind Tinte, unterschieden durch die Form des Zeichens (gefülltes oder leeres Quadrat vor dem Wort). Der Entwurf kennt nur Tinte, Rot und Bernstein; ein Zustand hängt damit nie allein an der Farbe.
+- **Schriften** liegen als Dateien im Programm (`stil/schriften`, variable Strichstärke, Teilmengen „latin“ und „latin-ext“ aus Fontsource, je mit Lizenztext; SIL Open Font License 1.1). Kein Laden aus dem Netz – ein Test prüft, dass die Vorschau keinen fremden Rechner anfragt. Die Lizenz steht in der Hilfe („Über das Haushaltsbuch“) und im README. Das Paket `@fontsource/inter` entfällt. Der Pfeil „→“ gehört nicht zu diesen Teilmengen und kommt aus der Schrift des Systems.
+
+**Abweichungen vom Entwurf – und warum**
+
+- **Seitenleiste bleibt** (Entscheidung des Nutzers), aber hell bzw. Tinte wie die Seite: Gruppenköpfe in der Titelschrift, Unterseiten darunter, die offene Seite mit rotem Quadrat. Die Symbole vor den Gruppen entfallen (die Felder `symbol` in `bereiche.ts` bleiben für die Befehlsleiste in B2).
+- **„+ Neu“ in der Kopfleiste ist mit Tinte gefüllt, nicht rot.** Im Entwurf ist es rot; im Programm gilt weiter „höchstens ein roter Hauptknopf je Seite“, und der gehört der Seite (z. B. „+ Konto hinzufügen“). Auch die „Suchen oder fragen“-Fläche ist ein Feld, kein roter Knopf.
+- **Abschnitte behalten eine ruhige Fläche** (`--flaeche-karte`, kaum heller als die Seite) unter der kräftigen Linie. Der Entwurf setzt Abschnitte ganz ohne Fläche; im Programm stehen in den Abschnitten dichte Tabellen und Listen mit eigenem Einzug, die ohne Fläche ihren Halt verlieren. Rahmen, runde Ecken und weiche Schatten sind weg.
+- **Kleine Knöpfe sehen 32 px hoch aus, normale 40 px**; die Klickfläche reicht über ein unsichtbares Feld auf 44 px. So bleiben Tabellen und Dialoge dicht (Zeilen etwa 40 px), und die Vorgabe „Klickziele mindestens 44 px“ ist erfüllt (Test).
+- **Zustands-Zeichen („Pillen“) stehen in der Textschrift**, nicht in der Festbreitenschrift: In Tabellenspalten wurden längere Zustände sonst abgeschnitten. Festbreite bleibt für Beträge, Kürzel und Etiketten.
+- **Harter Schatten ruhend** nur an Fenstern über der Seite (Dialog, Rückfrage, Menü, „?“-Fenster, Kalender, KI-Status) – wie im Entwurf bei Befehlsleiste und Menü. Beim Überfahren springen nur Knöpfe.
+- **Große Zahlen zählen nicht hoch** (Entscheidung): Die fertige Zahl aus dem Kern blendet ein (`einblenden`). Ein Test liest die Zahl sofort und nach 600 ms – sie ist dieselbe.
+- **Abschnitte klappen weich auf; zu gehen sie sofort.** Das Aufklappen läuft rein in CSS (`interpolate-size`, in WebView2 vorhanden; ohne sie erscheint der Inhalt einfach). Für ein weiches Zuklappen müsste der Inhalt nach dem Klick noch stehen bleiben – das ändert, wann Tests und Vorleser den Abschnitt als zu sehen. Bewusst nicht in diesem Schritt.
+- **Start**: Reihenfolge und Sichtbarkeit der Kacheln bleiben, wie der Haushalt sie eingestellt hat („Start anpassen …“). Neu ist nur die Form: die erste Kennzahl sehr groß, die übrigen daneben, darunter die Abschnitte mit großer Überschrift. Mini-Diagramme in „Aufgefallen“ und die Rangziffern in „Zu erledigen“ aus dem Entwurf gibt es nicht – dafür liefert der Kern heute keine Werte, und erfunden wird nichts.
+
+**Beträge** (`kern::geld`)
+
+- Neu: `Cent::anzeigen_euro` („1.235 €“, kaufmännisch gerundet, kein „−0 €“), `Cent::anzeigen_etwa` und `BetragAnzeige::etwa` („etwa 520 €“; der genaue Wert bleibt in `cent` und im Rechenweg), `Cent::anzeigen_budget` (glatte Budgets ohne Cent, krumme genau – ein Budget wird nie gerundet gezeigt).
+- Angewendet auf die **Budget-Hochrechnung**: „Bei diesem Tempo: etwa 520 € von 450 €“, „voraussichtlich etwa 70 € über dem Budget“. Die Kennzahl der Hochrechnung heißt überall „etwa … €“ (Monatsblatt, Start, Rechenweg) – eine Wahrheit je Zahl.
+- **Nicht umgestellt:** „verbraucht“ und „Budget“ im Monatsblatt und in „Budgets im Blick“ (Kennzahlen `…:ist`, `…:plan`). „Ist“ ist eine Summe von Buchungen und bleibt mit Cent; „Plan“ teilt sich den Kennzahl-Namen mit festen Zahlungen, die Cent haben (z. B. ein Vertrag über 39,99 €). Weitere Schätzungen (Energie-Hochrechnung, Vorschau, Funde der Analyse) stellen ihre Sätze mit den neuen Funktionen in B2 um.
+
+**Bausteine für B2**
+
+- `teile/Knopf.tsx` (`Knopf`, `GeteilterKnopf`, `knopfKlasse`), `teile/Laden.tsx › Schimmer`, `teile/bewegung.ts` (`ausblenden`, `nachAusblenden`), `stil/diagramm.css` (`.dg-achse`, `.dg-raster`, `.dg-balken`, `--hervor`, `--offen` schraffiert, `.dg-vergleich`, `.dg-warnung`, `.dg-schild`, `.dg-schiene`), Klassen `.etikett`, `.kuerzel`, `.zahl--fest`, `.knopf--text`, `.knopf--weiter`, `.knopf--leise`. Die Diagramme der Auswertungen, des Plans und der Kurse nehmen ihre Farben schon aus `--dg-*`; die Klassen `.dg-*` sind für neue Diagramme und Drill-downs gedacht.
+- Umschalter (Ring/Balken/Tabelle, 3/6/12 Monate, vorsichtig/ausgewogen/mutig, Betrieb) haben **eine** Form (Wörter, das gewählte mit rotem Strich); die Klassennamen der Seiten bleiben.
+
+**Tests**
+
+- Die Oberflächentests laufen ohne Bewegung (`reducedMotion: 'reduce'` in `playwright.config.ts`): schneller und immer gleich. `gestaltung.spec.ts` prüft Schriften, Kontrast (mindestens 4,5:1) und Schriftgröße (mindestens 12 px) auf jeder Unterseite hell und dunkel sowie in Dialogen, die Knopf-Stufen, die Klickziele, die Seitenleiste und die Bewegung (vorhanden, 150–400 ms, abschaltbar, kein Hochzählen).
+- `regeln.spec.ts`: Die Regel „keine schwarz gefüllten Knöpfe“ ist ersetzt durch „rot gefüllt ist nur der Hauptknopf“.
+- Ausnahme beim Kontrast: die zwei bis drei Buchstaben im runden Bank-Zeichen (7 px im kleinen Zeichen) – ein Erkennungszeichen, der Name steht immer daneben.
+
 ## Schritt 10 · A · Aufräumen (16.12.2026)
 
 Inhalt, Struktur und Verhalten – Farben und Schriften bleiben (der optische Neuentwurf folgt). Neue Bausteine nehmen ihre Farben nur aus Variablen.

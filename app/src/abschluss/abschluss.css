@@ -19,19 +19,19 @@
 .abschluss-knopf-eckig {
   width: 36px;
   padding: 0;
-  font-size: 18px;
+  font-size: var(--gr-titel-3);
   line-height: 1;
 }
 
 .abschluss-leiste__monat {
-  font-size: 18px;
+  font-size: var(--gr-titel-3);
   font-weight: 600;
   min-width: 140px;
   text-align: center;
 }
 
 .abschluss-leiste__text {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
@@ -39,7 +39,7 @@
   flex: 1 1 200px;
   min-width: 0;
   text-align: right;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   color: var(--text-leise);
 }
 
@@ -54,7 +54,7 @@
 .abschluss-grund {
   margin-top: -8px;
   text-align: right;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
@@ -80,7 +80,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   font-weight: 700;
 }
 
@@ -96,14 +96,14 @@
 
 .abschluss-schritt__titel {
   display: block;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   font-weight: 600;
 }
 
 .abschluss-schritt__text {
   display: block;
   margin-top: 2px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   line-height: 1.45;
   color: var(--text-leise);
 }
@@ -125,7 +125,7 @@
 .abschluss-tabelle__kopf {
   padding-top: 10px;
   padding-bottom: 10px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
   border-bottom: 1px solid var(--rand-innen);
 }
@@ -137,7 +137,7 @@
   background: none;
   color: inherit;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   text-align: left;
   cursor: pointer;
 }
@@ -152,7 +152,7 @@
 
 .abschluss-tabelle__zusatz {
   display: block;
-  font-size: 11px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
@@ -177,13 +177,13 @@
 }
 
 .abschluss-differenz__titel {
-  font-size: 14px;
+  font-size: var(--gr-text);
   font-weight: 600;
 }
 
 .abschluss-differenz__text p {
   margin-top: 4px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   line-height: 1.5;
   color: var(--text-mittel);
 }
@@ -209,14 +209,14 @@
 }
 
 .abschluss-gruppe__titel {
-  font-size: 13px;
+  font-size: var(--gr-neben);
   font-weight: 600;
 }
 
 .abschluss-gruppe__erklaerung {
   flex: 1 1 240px;
   min-width: 0;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
@@ -233,7 +233,7 @@
   align-items: center;
   padding: 7px 0;
   border-bottom: 1px solid var(--rand-innen);
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 .abschluss-punkt:last-child {
@@ -247,7 +247,7 @@
 
 .abschluss-punkt__zusatz {
   min-width: 0;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
   overflow-wrap: anywhere;
 }
@@ -260,13 +260,13 @@
 
 .abschluss-gruppe__weitere {
   padding: 0 18px 10px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
 .abschluss-gruppe__erledigt {
   padding: 12px 18px 14px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
@@ -279,12 +279,12 @@
 }
 
 .abschluss-zahlen__titel {
-  font-size: 15px;
+  font-size: var(--gr-basis);
   font-weight: 600;
 }
 
 .abschluss-zahlen__erklaerung {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 

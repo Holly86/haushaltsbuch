@@ -11,7 +11,7 @@
 .vs-kopf__hinweis,
 .vs-kopf__ki {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   color: var(--text-leise);
 }
 
@@ -34,7 +34,7 @@
   gap: 10px;
   align-items: center;
   min-height: 32px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   border-top: 1px solid var(--rand);
 }
 
@@ -51,7 +51,7 @@
 
 .vs-seite__hinweis {
   margin: 4px 0 8px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 /* ---------- Schritt 7 · U: Umbuchungen im Monat ---------- */
@@ -63,7 +63,7 @@
 .ub-hinweis {
   margin: 0;
   padding: 12px 18px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   color: var(--text-mittel);
   line-height: 1.45;
 }
@@ -127,7 +127,7 @@
 .vs-leiste__ki {
   margin: 0;
   flex: 1 1 320px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   color: var(--text-leise);
   display: flex;
   align-items: center;
@@ -144,7 +144,7 @@
   align-items: center;
   gap: 8px 14px;
   padding: 8px 12px;
-  border-radius: 8px;
+  border-radius: var(--radius-knopf);
   background: var(--flaeche-gewaehlt);
 }
 
@@ -152,16 +152,17 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   font-weight: 500;
 }
 
 .vs-gruppe__titel {
   margin: 6px 0 4px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-size: var(--gr-klein);
+  letter-spacing: var(--etikett-weite);
   text-transform: uppercase;
+  font-family: var(--schrift-fest);
+  font-weight: 500;
   color: var(--text-leise);
 }
 
@@ -170,7 +171,7 @@
   margin: 0;
   padding: 0;
   border: 1px solid var(--rand);
-  border-radius: 10px;
+  border-radius: var(--radius-knopf);
   overflow: visible;
 }
 
@@ -215,11 +216,11 @@
 }
 
 .vs-zeile__titel {
-  font-size: 14px;
+  font-size: var(--gr-text);
 }
 
 .vs-zeile__anbieter {
-  font-size: 13px;
+  font-size: var(--gr-neben);
   color: var(--text-leise);
 }
 
@@ -228,7 +229,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 2px 10px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
@@ -243,13 +244,13 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  font-size: 15px;
+  font-size: var(--gr-basis);
   font-weight: 600;
   white-space: nowrap;
 }
 
 .vs-zeile__rhythmus {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   font-weight: 400;
   color: var(--text-leise);
 }
@@ -297,7 +298,7 @@
   min-width: 220px;
   background: var(--flaeche-karte);
   border: 1px solid var(--rand);
-  border-radius: 8px;
+  border-radius: var(--radius-knopf);
   box-shadow: var(--schatten-panel);
   padding: 4px;
   display: flex;
@@ -305,13 +306,13 @@
 }
 
 .vs-menue__punkt {
-  font: 500 13px var(--schrift);
+  font: 500 var(--gr-neben) var(--schrift);
   text-align: left;
   border: 0;
   background: none;
   color: var(--text);
   padding: 8px 10px;
-  border-radius: 6px;
+  border-radius: var(--radius-knopf);
   cursor: pointer;
 }
 
@@ -340,12 +341,12 @@
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 .vs-aus__zeile-unter,
 .vs-aus__grund {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
@@ -378,7 +379,7 @@
   gap: 12px;
   padding: 14px 16px;
   border: 1px solid var(--rand);
-  border-radius: 10px;
+  border-radius: var(--radius-knopf);
   background: var(--flaeche-gewaehlt);
 }
 
@@ -402,7 +403,7 @@
 }
 
 .vs-uebersicht__anbieter {
-  font-size: 14px;
+  font-size: var(--gr-text);
   color: var(--text-mittel);
 }
 
@@ -412,7 +413,7 @@
   align-items: center;
   gap: 4px 8px;
   margin-top: 4px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
@@ -426,7 +427,7 @@
 }
 
 .vs-uebersicht__rhythmus {
-  font-size: 13px;
+  font-size: var(--gr-neben);
   font-weight: 500;
   color: var(--text-leise);
 }
@@ -439,21 +440,22 @@
 }
 
 .vs-uebersicht__angaben dt {
-  font-size: 11px;
-  font-weight: 600;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
   text-transform: uppercase;
-  letter-spacing: 0.02em;
+  font-family: var(--schrift-fest);
+  font-weight: 500;
+  letter-spacing: var(--etikett-weite);
 }
 
 .vs-uebersicht__angaben dd {
   margin: 2px 0 0;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   font-weight: 500;
 }
 
 .vs-uebersicht__quelle {
-  font-size: 11px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
@@ -462,7 +464,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 12px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   color: var(--text-leise);
 }
 

@@ -1,4 +1,4 @@
-//! Schritt 10 · R: Budget-Hochrechnung – „Bei diesem Tempo: 520,00 € von 450,00 €“.
+//! Schritt 10 · R: Budget-Hochrechnung – „Bei diesem Tempo: etwa 520 € von 450 €“.
 //!
 //! Für jedes Budget des **laufenden** Monats schätzt das Programm, wo die Ausgaben am Monatsende
 //! stehen. Gerechnet wird nur hier; Monatsblatt und Start zeigen dieselbe Kennzahl
@@ -233,14 +233,14 @@ pub struct Hochrechnung {
     pub posten_id: i64,
     /// Name des Budgets.
     pub name: String,
-    /// „Bei diesem Tempo: 520,00 € von 450,00 €“
+    /// „Bei diesem Tempo: etwa 520 € von 450 €“ (Schätzung: ganze Euro mit „etwa“)
     pub text: String,
     /// Die erwarteten Ausgaben am Monatsende, mit Rechenweg.
     pub kennzahl: Kennzahl,
     pub plan: BetragAnzeige,
     /// Mehr als die Schwelle über dem Budget: als Hinweis zeigen.
     pub ueber_schwelle: bool,
-    /// „voraussichtlich 70,00 € über dem Budget“ – nur über der Schwelle.
+    /// „voraussichtlich etwa 70 € über dem Budget“ – nur über der Schwelle.
     pub hinweis: Option<String>,
     pub verfahren: Verfahren,
 }
@@ -332,21 +332,23 @@ pub fn anzeige(p: &Planposten, plan: Cent, r: &Rechnung, heute: Tag) -> Hochrech
         name: p.name.clone(),
         text: format!(
             "Bei diesem Tempo: {} von {}",
-            r.erwartet.anzeigen(),
-            plan.anzeigen()
+            r.erwartet.anzeigen_etwa(),
+            plan.anzeigen_budget()
         ),
         kennzahl: Kennzahl {
             schluessel: schluessel(monat, p.id),
             titel: format!("{} · Hochrechnung bis Monatsende", p.name),
-            betrag: r.erwartet.into(),
+            // Schritt 10 · B: Eine Hochrechnung ist eine Schätzung – „etwa“ und ganze Euro; der
+            // Rechenweg darunter bleibt centgenau.
+            betrag: BetragAnzeige::etwa(r.erwartet),
             rechenweg: rechenweg(r, heute),
-            untertitel: Some(format!("Budget {}", plan.anzeigen())),
+            untertitel: Some(format!("Budget {}", plan.anzeigen_budget())),
         },
         plan: plan.into(),
         ueber_schwelle: r.ueber_schwelle,
         hinweis: r
             .ueber_schwelle
-            .then(|| format!("voraussichtlich {} über dem Budget", mehr.anzeigen())),
+            .then(|| format!("voraussichtlich {} über dem Budget", mehr.anzeigen_etwa())),
         verfahren: r.verfahren,
     }
 }
@@ -791,7 +793,7 @@ mod tests {
             hr.kennzahl.schluessel,
             format!("plan:2026-12:posten:{budget}:hochrechnung")
         );
-        assert_eq!(hr.text, "Bei diesem Tempo: 155,00 € von 200,00 €");
+        assert_eq!(hr.text, "Bei diesem Tempo: etwa 155 € von 200 €");
         assert!(!hr.ueber_schwelle && hr.hinweis.is_none());
         // Der feste Posten selbst hat nie eine Hochrechnung.
         let f = posten_laden(&h, fest).unwrap();
@@ -805,7 +807,7 @@ mod tests {
         assert!(hr.ueber_schwelle);
         assert_eq!(
             hr.hinweis.as_deref(),
-            Some("voraussichtlich 187,50 € über dem Budget")
+            Some("voraussichtlich etwa 188 € über dem Budget")
         );
         // Schwelle 100 %: 387,50 € sind nicht mehr als 400 €.
         einstellungen::setzen(&h, EINSTELLUNG_SCHWELLE, "100").unwrap();

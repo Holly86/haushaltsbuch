@@ -1,5 +1,6 @@
-// Dunkle Leiste links (Vorlage KITTEN): Menügruppen in Großbuchstaben, auf- und zuklappbar,
-// darin die Unterseiten. Die Gruppe der offenen Seite klappt von selbst auf; die anderen merken
+// Seitenleiste (Schritt 10 · B: neue Formensprache): hell bzw. Tinte wie die Seite, gegliedert über
+// Schrift – Gruppenköpfe in der Titelschrift, auf- und zuklappbar, darin die Unterseiten; die offene
+// Seite trägt ein rotes Quadrat. Die Gruppe der offenen Seite klappt von selbst auf; die anderen merken
 // sich ihren Zustand auf diesem PC. Im schmalen Fenster liegt die Leiste über der Seite und
 // öffnet über ☰ in der Kopfleiste.
 // Schritt 6 (R4): Standard „nur die Gruppe der offenen Seite aufgeklappt“ (Haushaltsmenü ›
@@ -7,10 +8,9 @@
 import { useEffect, useState, type MouseEvent } from 'react';
 import { useAnsicht } from '../ansicht';
 import '../aufgaben/aufgaben.css';
-import { HILFE, HILFE_SYMBOL, MENUE, teilKennung, type Menuegruppe, type Seite, type Unterseite } from '../bereiche';
+import { HILFE, MENUE, teilKennung, type Menuegruppe, type Seite, type Unterseite } from '../bereiche';
 import type { Zustand } from '../vertrag';
 import { useOberflaeche } from './Oberflaeche';
-import { Symbol } from './Symbol';
 
 interface Eigenschaften {
   zustand: Zustand;
@@ -125,14 +125,14 @@ export function Seitenleiste({ zustand, seite, teil, onUnterseite, ueberlagert, 
     }
   };
 
-  const unterKnopf = (ziel: Unterseite, symbol?: string) => {
+  const unterKnopf = (ziel: Unterseite, oben = false) => {
     const zaehler = ziel.seite === 'start' && offen > 0;
     const name = zaehler ? `${ziel.titel} – ${offen} offen` : ziel.titel;
     return (
       <button
         key={`${ziel.seite}:${ziel.teil ?? ''}`}
         type="button"
-        className={`leiste__knopf${symbol ? '' : ' leiste__knopf--unter'}`}
+        className={`leiste__knopf${oben ? '' : ' leiste__knopf--unter'}`}
         aria-label={name}
         aria-current={istAktiv(ziel, seite, teil) ? 'page' : undefined}
         data-unterseite={`${ziel.seite}:${ziel.teil ? teilKennung(ziel.teil) : ''}`}
@@ -141,7 +141,6 @@ export function Seitenleiste({ zustand, seite, teil, onUnterseite, ueberlagert, 
           onUnterseite(ziel);
         }}
       >
-        {symbol && <Symbol weg={symbol} />}
         <span className="leiste__text">{ziel.titel}</span>
         {zaehler && (
           <span
@@ -158,16 +157,10 @@ export function Seitenleiste({ zustand, seite, teil, onUnterseite, ueberlagert, 
 
   const gruppe = (g: Menuegruppe) => {
     if (g.immerOffen) {
-      const symbole: Record<string, string> = {
-        start: g.symbol,
-        eingang: 'M3 13h5l2 3h4l2-3h5M5 5h14l2 8v6H3v-6z',
-        // Schritt 7 · A: Diagramm (Ring mit Segment)
-        auswertungen: 'M12 3a9 9 0 1 0 9 9h-9zM15 3.5A9 9 0 0 1 20.5 9H15z',
-      };
       return (
         <div key={g.kennung} className="leiste__gruppe">
           <div className="leiste__gruppenname">{g.titel}</div>
-          <div className="leiste__liste">{g.unterseiten.map((x) => unterKnopf(x, symbole[x.seite]))}</div>
+          <div className="leiste__liste">{g.unterseiten.map((x) => unterKnopf(x, true))}</div>
         </div>
       );
     }
@@ -187,7 +180,6 @@ export function Seitenleiste({ zustand, seite, teil, onUnterseite, ueberlagert, 
           }}
           data-gruppe={g.kennung}
         >
-          <Symbol weg={g.symbol} />
           <span className="leiste__text">{g.titel}</span>
           <span className="leiste__pfeil" aria-hidden="true">
             ▸
@@ -206,7 +198,7 @@ export function Seitenleiste({ zustand, seite, teil, onUnterseite, ueberlagert, 
       <nav className={`leiste${ueberlagert ? ' leiste--ueberlagert' : ''}`} aria-label="Bereiche">
         {menue.map(gruppe)}
         <div className="leiste__luft" />
-        <div className="leiste__liste">{unterKnopf(HILFE, HILFE_SYMBOL)}</div>
+        <div className="leiste__liste">{unterKnopf(HILFE, true)}</div>
         <div className="leiste__fuss">
           {zustand.nur_lesen ? 'Nur zum Ansehen geöffnet' : 'Geöffnet an diesem PC – für andere gesperrt'}
         </div>

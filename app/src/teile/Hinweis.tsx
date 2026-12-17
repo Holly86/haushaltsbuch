@@ -11,6 +11,7 @@
 //
 // Mehrere Hinweise an einer Stelle gehören in <Hinweise>: Es zeigt den ersten und „n weitere“.
 // Farben und Abstände kommen nur aus Variablen (`stil/bausteine.css`, Abschnitt „Hinweise“).
+import { ausblenden } from './bewegung';
 import { Children, isValidElement, useId, useState, type ReactElement, type ReactNode } from 'react';
 import { useOberflaeche } from './Oberflaeche';
 
@@ -68,7 +69,7 @@ export function Hinweis({ stufe = 'hinweis', kennung, titel, mehr, aktion, rolle
               type="button"
               className="hw__knopf"
               title="Diesen Hinweis nicht mehr zeigen. Wieder einblenden: System › Haushalt."
-              onClick={() => o.verstanden(kennung)}
+              onClick={(ereignis) => ausblenden(ereignis.currentTarget.closest('.hw'), () => o.verstanden(kennung))}
               data-hinweis-verstanden
             >
               Verstanden

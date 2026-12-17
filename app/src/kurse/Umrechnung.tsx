@@ -107,7 +107,7 @@ export function Umrechnung({ konto, ansicht, onGeaendert }: Eigenschaften) {
                     {k.buchung_id !== null && (
                       <button
                         type="button"
-                        className="knopf knopf--klein"
+                        className="knopf knopf--klein knopf--text knopf--weiter"
                         onClick={() => springen({ seite: 'geld', reiter: 'buchungen', id: k.buchung_id })}
                       >
                         Zur Buchung →

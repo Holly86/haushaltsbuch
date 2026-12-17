@@ -39,7 +39,7 @@
 .kurse__erklaerung {
   margin-top: 0;
   margin-bottom: 0;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   color: var(--text-leise);
 }
 
@@ -80,7 +80,7 @@
 }
 
 .kurse__unter {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
@@ -116,7 +116,7 @@
 /* Euro-Gegenwert unter dem Stand in der Kontenliste. */
 .kurse-gegenwert {
   display: block;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   font-weight: 400;
   color: var(--text-leise);
 }
@@ -151,7 +151,7 @@
   flex-direction: row;
   flex-wrap: wrap;
   gap: 8px 24px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 .konto-dialog__angaben > span {

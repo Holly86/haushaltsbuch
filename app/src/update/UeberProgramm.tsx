@@ -28,10 +28,15 @@ export function UeberProgramm() {
           keine Nutzungsdaten. Nach außen spricht es nur mit Diensten, die Sie selbst einschalten (KI, Paperless), und –
           abschaltbar – mit GitHub, um nach Updates zu suchen.
         </p>
+        {/* Schritt 10 · B: Die Schriften liegen dem Programm bei; ihre Lizenz verlangt die Nennung. */}
+        <p data-ueber-schriften>
+          Schriften: Bricolage Grotesque, Instrument Sans und JetBrains Mono – jeweils unter der SIL Open Font License 1.1. Sie liegen dem
+          Programm bei und werden nicht aus dem Internet geladen.
+        </p>
         <div className="up-ueber__knoepfe">
           <button
             type="button"
-            className="knopf knopf--klein"
+            className="knopf knopf--klein knopf--text knopf--weiter"
             onClick={() => springen({ seite: 'einstellungen', reiter: 'daten-und-sicherung', id: null })}
           >
             Version und Updates →

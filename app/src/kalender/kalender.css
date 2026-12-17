@@ -25,7 +25,7 @@
 
 .kx-arten legend {
   padding: 0 6px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   font-weight: 600;
 }
 
@@ -34,7 +34,7 @@
   align-items: center;
   gap: 10px;
   min-height: 34px;
-  font-size: 14px;
+  font-size: var(--gr-text);
   cursor: pointer;
 }
 
@@ -51,7 +51,7 @@
 }
 
 .kx-art__anzahl {
-  font-size: 13px;
+  font-size: var(--gr-neben);
   color: var(--text-leise);
   white-space: nowrap;
 }
@@ -69,7 +69,7 @@
 
 .kx .kx-hinweis {
   margin: -8px 0 0;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   color: var(--text-leise);
 }
 
@@ -80,7 +80,7 @@
 
 .kx-vorschau__titel {
   margin: 0 0 6px;
-  font-size: 14px;
+  font-size: var(--gr-text);
 }
 
 .kx-termine {
@@ -97,7 +97,7 @@
   display: flex;
   gap: 12px;
   padding: 6px 10px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   border-top: 1px solid var(--rand-innen);
 }
 

@@ -59,6 +59,33 @@ impl Cent {
         )
     }
 
+    /// Ganze Euro, kaufmännisch gerundet (ab 50 Cent vom Nullpunkt weg): „1.235 €“, „−12 €“.
+    /// Für Schätzungen und Hochrechnungen – Buchungen und Kontostände zeigen immer die Cent.
+    pub fn anzeigen_euro(self) -> String {
+        let abs = self.0.unsigned_abs();
+        let euro = (abs + 50) / 100;
+        let ganz = Cent((euro * 100) as i64).zahl();
+        let ohne_cent = ganz.strip_suffix(",00").unwrap_or(&ganz);
+        // Aus −0,49 € wird 0 €, nicht „−0 €“.
+        let minus = if self.0 < 0 && euro > 0 { "−" } else { "" };
+        format!("{minus}{ohne_cent} €")
+    }
+
+    /// Schätzung als Text: „etwa 520 €“. Der genaue Betrag bleibt im Rechenweg.
+    pub fn anzeigen_etwa(self) -> String {
+        format!("etwa {}", self.anzeigen_euro())
+    }
+
+    /// Ein Budget, wie es der Mensch festgelegt hat: glatte Beträge ohne Cent („450 €“),
+    /// krumme genau („449,50 €“) – ein Budget wird nie gerundet gezeigt.
+    pub fn anzeigen_budget(self) -> String {
+        if self.0 % 100 == 0 {
+            self.anzeigen_euro()
+        } else {
+            self.anzeigen()
+        }
+    }
+
     /// Teilt den Betrag centgenau im Verhältnis der Anteile auf.
     /// Rest-Cent gehen an die Anteile mit dem größten Rest, bei Gleichstand an den vorderen.
     /// Die Summe der Teile ist immer genau der Ausgangsbetrag.
@@ -199,9 +226,51 @@ impl From<Cent> for BetragAnzeige {
     }
 }
 
+impl BetragAnzeige {
+    /// Schätzung: der Text ist „etwa 520 €“, `cent` bleibt der genau gerechnete Wert.
+    pub fn etwa(c: Cent) -> Self {
+        BetragAnzeige {
+            cent: c.als_cent(),
+            text: c.anzeigen_etwa(),
+            negativ: c.ist_negativ(),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn ganze_euro_runden_kaufmaennisch_in_beide_richtungen() {
+        assert_eq!(Cent(0).anzeigen_euro(), "0 €");
+        assert_eq!(Cent(49).anzeigen_euro(), "0 €");
+        assert_eq!(Cent(50).anzeigen_euro(), "1 €");
+        assert_eq!(Cent(123_449).anzeigen_euro(), "1.234 €");
+        assert_eq!(Cent(123_450).anzeigen_euro(), "1.235 €");
+        assert_eq!(Cent(-1_250).anzeigen_euro(), "−13 €");
+        assert_eq!(Cent(-1_249).anzeigen_euro(), "−12 €");
+        // Kein „−0 €“
+        assert_eq!(Cent(-49).anzeigen_euro(), "0 €");
+        assert_eq!(Cent(99_999_950).anzeigen_euro(), "1.000.000 €");
+    }
+
+    #[test]
+    fn schaetzung_heisst_etwa_und_behaelt_den_genauen_wert() {
+        assert_eq!(Cent(51_980).anzeigen_etwa(), "etwa 520 €");
+        let a = BetragAnzeige::etwa(Cent(51_980));
+        assert_eq!(a.text, "etwa 520 €");
+        assert_eq!(a.cent, 51_980);
+        assert!(!a.negativ);
+        assert!(BetragAnzeige::etwa(Cent(-18_000)).negativ);
+    }
+
+    #[test]
+    fn budget_glatt_ohne_cent_krumm_genau() {
+        assert_eq!(Cent(45_000).anzeigen_budget(), "450 €");
+        assert_eq!(Cent(44_950).anzeigen_budget(), "449,50 €");
+        assert_eq!(Cent(0).anzeigen_budget(), "0 €");
+    }
 
     #[test]
     fn anzeige_deutsch() {

@@ -137,8 +137,8 @@ function balken(e: AuswertungErgebnis, breite: number, huelle: Element): { g: SV
     const b = (Math.abs(w.hoehe) / spanne) * streckeB;
     const x = w.hoehe < 0 ? nullX - b : nullX;
     const farbe = aufloesen(z.farbe, huelle);
-    g.appendChild(element('rect', { x, y: y + 5, width: Math.max(b, 0.5), height: 12, rx: 3, fill: farbe }));
-    if (w.vorlaeufig) g.appendChild(element('rect', { x, y: y + 5, width: Math.max(b, 0.5), height: 12, rx: 3, fill: `url(#${SCHRAFFUR})` }));
+    g.appendChild(element('rect', { x, y: y + 5, width: Math.max(b, 0.5), height: 12, fill: farbe }));
+    if (w.vorlaeufig) g.appendChild(element('rect', { x, y: y + 5, width: Math.max(b, 0.5), height: 12, fill: `url(#${SCHRAFFUR})` }));
     g.appendChild(text(breite, y + 15, z.rechts, 12, schrift, false, 'end'));
   });
   if (min < 0) g.appendChild(element('line', { x1: nullX, x2: nullX, y1: 0, y2: zeilen.length * ZEILE, stroke: linie, 'stroke-width': 1 }));
@@ -168,7 +168,7 @@ export function alsSvg(huelle: HTMLElement, e: AuswertungErgebnis): string | nul
 }
 
 function zusammensetzen(huelle: HTMLElement, karte: HTMLElement, svg: SVGSVGElement | null, alsBalken: boolean, e: AuswertungErgebnis): string {
-  const grund = aufloesen('var(--flaeche-karte)', karte);
+  const grund = aufloesen('var(--flaeche-bild)', karte);
   const schrift = aufloesen('var(--text)', karte);
   const leise = aufloesen('var(--text-leise)', karte);
   const achtung = aufloesen('var(--achtung)', karte);
@@ -205,7 +205,7 @@ function zusammensetzen(huelle: HTMLElement, karte: HTMLElement, svg: SVGSVGElem
     y += 20;
     const zeileY = y;
     fuss.push(() => {
-      aus.appendChild(element('rect', { x: 16, y: zeileY - 10, width: 12, height: 12, rx: 3, fill: aufloesen(l.farbe, karte) }));
+      aus.appendChild(element('rect', { x: 16, y: zeileY - 10, width: 12, height: 12, fill: aufloesen(l.farbe, karte) }));
       aus.appendChild(text(34, zeileY, l.name, 12, schrift));
     });
   });
@@ -214,8 +214,8 @@ function zusammensetzen(huelle: HTMLElement, karte: HTMLElement, svg: SVGSVGElem
     const zeileY = y;
     fuss.push(() => {
       if (zeichen === 'schraffur') {
-        aus.appendChild(element('rect', { x: 16, y: zeileY - 10, width: 12, height: 12, rx: 3, fill: aufloesen('var(--aw-farbe-8)', karte) }));
-        aus.appendChild(element('rect', { x: 16, y: zeileY - 10, width: 12, height: 12, rx: 3, fill: `url(#${SCHRAFFUR})` }));
+        aus.appendChild(element('rect', { x: 16, y: zeileY - 10, width: 12, height: 12, fill: aufloesen('var(--aw-farbe-8)', karte) }));
+        aus.appendChild(element('rect', { x: 16, y: zeileY - 10, width: 12, height: 12, fill: `url(#${SCHRAFFUR})` }));
       } else {
         aus.appendChild(element('circle', { cx: 22, cy: zeileY - 4, r: 4.5, fill: grund, stroke: aufloesen('var(--aw-farbe-8)', karte), 'stroke-width': 2 }));
       }

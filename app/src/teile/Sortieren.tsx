@@ -1,4 +1,4 @@
-// Sortierbare Tabellenköpfe (Vorlage KITTEN). Sortiert wird nur die Reihenfolge der fertigen Zeilen
+// Sortierbare Tabellenköpfe. Sortiert wird nur die Reihenfolge der fertigen Zeilen
 // aus dem Kern – nach Text oder nach dem Cent-Wert, den der Kern mitliefert. Gerechnet wird nichts.
 import { useMemo, useState, type ReactNode } from 'react';
 

@@ -1,4 +1,4 @@
-// Aufklappbarer Abschnitt (Vorlage KITTEN): zu zeigt er eine Kurzzeile „▸ Titel · Status · Kennzahl“,
+// Aufklappbarer Abschnitt: zu zeigt er eine Kurzzeile „▸ Titel · Status · Kennzahl“,
 // auf den Inhalt. Der Zustand wird je Abschnitt auf diesem PC gemerkt (nicht in der Haushaltsdatei).
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { abschnittAusAdresse } from '../springen';

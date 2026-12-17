@@ -1,7 +1,23 @@
 import type { Locator, Page } from '@playwright/test';
 
+/**
+ * Leert den Zwischenspeicher des Test-Browsers. Jede Seite der Vorschau lädt die Beispieldaten
+ * (viele Megabyte) neu; der Speicher eines Test-Fensters ist begrenzt, und nach etwa zehn
+ * Seitenwechseln im selben Test lädt Chrome sonst nichts mehr (ERR_INSUFFICIENT_RESOURCES).
+ */
+async function zwischenspeicherLeeren(page: Page): Promise<void> {
+  try {
+    const sitzung = await page.context().newCDPSession(page);
+    await sitzung.send('Network.clearBrowserCache');
+    await sitzung.detach();
+  } catch {
+    // Anderer Browser als Chromium: dort gibt es die Grenze nicht.
+  }
+}
+
 /** Öffnet die Vorschau mit den gewünschten Angaben und wartet, bis Schrift und Inhalt da sind. */
 export async function oeffne(page: Page, angaben: string): Promise<void> {
+  await zwischenspeicherLeeren(page);
   await page.goto(`/?${angaben}`);
   await page.locator('main').first().waitFor();
   await page.waitForFunction(() => !document.querySelector('main[aria-busy="true"]'));

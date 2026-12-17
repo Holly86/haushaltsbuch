@@ -51,7 +51,7 @@ test('Seitenleiste: „Gruppen offen lassen“ im Dialog Darstellung gilt sofort
   expect(await offeneGruppen(page)).toEqual(['plan']);
 });
 
-test('Seitenleiste: kein Fokusrahmen nach Mausklick, mit der Tastatur schon; Bildlaufbalken schmal und dunkel', async ({ page }) => {
+test('Seitenleiste: kein Fokusrahmen nach Mausklick, mit der Tastatur schon; Bildlaufbalken schmal', async ({ page }) => {
   await oeffneSeite(page, 'plan&reiter=ziele');
   await leiste(page).getByRole('button', { name: 'Rücklagen', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Rücklagen' })).toBeVisible();
@@ -68,9 +68,11 @@ test('Seitenleiste: kein Fokusrahmen nach Mausklick, mit der Tastatur schon; Bil
   expect(await knopf.evaluate((e) => e.matches(':focus-visible'))).toBe(true);
   const stil = await leiste(page).evaluate((e) => {
     const s = getComputedStyle(e);
-    return { breite: s.scrollbarWidth, schema: s.colorScheme };
+    return { breite: s.scrollbarWidth, schema: s.colorScheme, seite: getComputedStyle(document.documentElement).colorScheme };
   });
-  expect(stil).toEqual({ breite: 'thin', schema: 'dark' });
+  // Schritt 10 · B: Die Leiste ist nicht mehr immer dunkel – sie folgt hell/dunkel wie die Seite.
+  expect(stil.breite).toBe('thin');
+  expect(stil.schema).toBe(stil.seite);
 });
 
 /** Öffnet Plan › Ziele mit abgewandelter Notfallreserve aus den Vorschaudaten. */

@@ -1,79 +1,166 @@
-/* Farben, Abstände und Schrift an EINER Stelle.
-   Alle anderen Stil-Regeln benutzen nur diese Namen.
+/* Gestaltungs-Grundlage: Farben, Schriften, Größen, Abstände, Formen, Schatten und Bewegung
+   an EINER Stelle. Alle anderen Stil-Regeln benutzen nur diese Namen.
+
+   Linie (Schritt 10 · B, „Entwurf 2“): warme Tinte auf gebrochenem Weiß, Rot als Marke,
+   Bernstein als einzige Warnfarbe; kantige Formen, Gliederung über Schrift und Linien statt
+   über Kästen. Regeln dazu stehen in AGENTS.md › Gestaltung.
 
    Hell und dunkel: Jede Farbe steht einmal als light-dark(hell, dunkel). Welche gilt, bestimmt
    color-scheme: Standard „wie Windows“ (light dark), die Wahl unter Einstellungen › Darstellung
    hat Vorrang (data-thema am <html>, siehe app/src/einstellungen/darstellung.ts). */
 
+@import './schriften/schriften.css';
+
 :root {
   color-scheme: light dark;
 
-  /* Schrift */
-  --schrift: 'Inter', Arial, sans-serif;
-  --schrift-fest: 'Cascadia Mono', Consolas, 'Courier New', monospace;
-
-  /* Flächen */
-  --flaeche-seite: light-dark(#f5f5f3, #16181c);
-  --flaeche-karte: light-dark(#ffffff, #1f2228);
-  /* Eingabefelder leicht getönt (Vorlage KITTEN): Änderbares fällt sofort auf. */
-  --flaeche-feld: light-dark(#fffbef, #2b2a23);
-  --flaeche-knopf: light-dark(#ffffff, #262a31);
-  --flaeche-leise: light-dark(#f6f6f3, #272b32);
-  --flaeche-gewaehlt: light-dark(#eef0f4, #2b3039);
-  --flaeche-zeile-drueber: light-dark(#f7f7f5, #24282e);
-  --flaeche-tabellenkopf: light-dark(#f1f2f4, #262a31);
-  --dialog-kopf: light-dark(#1d2026, #101215);
-
+  /* ---------- Schriften (mitgeliefert, SIL Open Font License) ---------- */
   /* Text */
-  --text: light-dark(#1d2026, #eceef1);
-  --text-leise: light-dark(#5f6470, #a9afba);
-  --text-mittel: light-dark(#3f4450, #c9ccd3);
+  --schrift: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+  /* Überschriften und große Zahlen */
+  --schrift-titel: 'Bricolage Grotesque', 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+  /* Beträge in Tabellen, Tastenkürzel, Etiketten */
+  --schrift-fest: 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace;
+
+  /* Schriftgrößen. Nichts ist kleiner als --gr-klein (12 px). */
+  --gr-klein: 12px;
+  --gr-neben: 13px;
+  --gr-text: 14px;
+  --gr-basis: 15px;
+  --gr-betont: 16px;
+  --gr-titel-3: 18px;
+  --gr-titel-2: 22px;
+  --gr-titel-1: 30px;
+  --gr-zahl: 30px;
+  --gr-zahl-gross: clamp(44px, 6.4vw, 88px);
+  /* Etikett: Kleinschrift in Großbuchstaben (JetBrains Mono) – nur für echte Beschriftungen. */
+  --etikett-weite: 0.06em;
+  --titel-weite: -0.02em;
+
+  /* ---------- Farben ---------- */
+  /* Flächen */
+  --flaeche-seite: light-dark(#f6f3ee, #121116);
+  --flaeche-karte: light-dark(#fffdf9, #1b1a20);
+  /* Eingabefelder getönt mit Tintenstrich unten: Änderbares fällt sofort auf. */
+  --flaeche-feld: light-dark(#ebe4d8, #2a2830);
+  --flaeche-knopf: transparent;
+  --flaeche-leise: light-dark(#efeae1, #222027);
+  --flaeche-gewaehlt: light-dark(#e6dfd3, #2e2b35);
+  --flaeche-zeile-drueber: light-dark(#f3eee6, #232128);
+  --flaeche-tabellenkopf: transparent;
+  /* Grund exportierter Bilder: immer weiß – für Druck und Weitergabe, auch wenn das Programm dunkel ist. */
+  --flaeche-bild: #ffffff;
+
+  /* Tinte: Text und gefüllte Knöpfe der zweiten Stufe; --auf-tinte ist die Schrift darauf. */
+  --text: light-dark(#17161b, #efeae2);
+  --text-mittel: light-dark(#3a3733, #cfc9c0);
+  --text-leise: light-dark(#5f5a55, #a8a199);
+  --tinte: var(--text);
+  --auf-tinte: var(--flaeche-seite);
+  --dialog-kopf: var(--tinte);
 
   /* Linien */
-  --rand: light-dark(#e3e3df, #33373f);
-  --rand-innen: light-dark(#ecece8, #2c3037);
-  --rand-feld: light-dark(#cfd1cc, #4a4f59);
+  --rand: light-dark(#dcd5ca, #34313a);
+  --rand-innen: light-dark(#e7e1d7, #2b2830);
+  --rand-feld: light-dark(#a39b8f, #5d5863);
+  --linie-stark: 2px solid var(--text);
 
-  /* Knöpfe */
-  /* Zweite Stufe: umrandet und fett statt schwarz gefüllt (Vorlage KITTEN). */
-  --knopf-dunkel: light-dark(#1d2026, #eceef1);
-  --knopf-dunkel-text: light-dark(#1d2026, #eceef1);
-  --rot: #c4122f;
-  --rot-drueber: light-dark(#a80f28, #d81b3a);
+  /* Rot: Marke, der EINE Hauptknopf, „hier geht es weiter“. Nie für Warnungen, nie für „teurer“. */
+  --rot: light-dark(#c4122f, #d4203c);
+  --rot-drueber: light-dark(#a80f28, #e02b48);
   --rot-text: #ffffff;
-  --fokus: light-dark(#1f4aa8, #9db8f5);
+  /* Rot als Schriftfarbe (Sprung-Knöpfe „→“, Fokusrahmen) */
+  --rot-schrift: light-dark(#c4122f, #ff7a88);
+  --fokus: var(--rot-schrift);
+  --knopf-dunkel: var(--tinte);
+  --knopf-dunkel-text: var(--auf-tinte);
 
-  /* Zustandsfarben: Text / Hintergrund */
-  --gut: light-dark(#2f6b45, #9ad6ae);
-  --gut-flaeche: light-dark(#e6f2ea, #1d3326);
-  --achtung: light-dark(#8a4b08, #f2bd7c);
-  --achtung-flaeche: light-dark(#fdf1e2, #3b2a13);
-  --info: light-dark(#1f4aa8, #a9c1f7);
-  --info-flaeche: light-dark(#e8eefb, #1d2b4b);
-  --neutral: light-dark(#3f4450, #c9ccd3);
-  --neutral-flaeche: light-dark(#eeeeeb, #2e323a);
-  --fehler: light-dark(#a80f28, #f5a3b0);
-  --fehler-flaeche: light-dark(#fbe9ec, #3d1a21);
-  --punkt-gut: light-dark(#2f8f55, #4fb878);
-  --punkt-achtung: light-dark(#d97706, #f0a341);
-  --punkt-neutral: #8b909b;
+  /* Bernstein: die einzige Warn- und Achtungsfarbe (auch für Fehler). */
+  --achtung: light-dark(#8a5200, #f0b44c);
+  --achtung-flaeche: light-dark(#f6e7c8, #3a2b10);
+  --fehler: var(--achtung);
+  --fehler-flaeche: var(--achtung-flaeche);
+  /* „Gut“, „Info“ und „neutral“ tragen keine eigene Farbe: Tinte, unterschieden durch die Form
+     des Zeichens (gefülltes oder leeres Quadrat). */
+  --gut: var(--text);
+  --gut-flaeche: var(--flaeche-leise);
+  --info: var(--text-mittel);
+  --info-flaeche: var(--flaeche-leise);
+  --neutral: var(--text-mittel);
+  --neutral-flaeche: var(--flaeche-leise);
+  --punkt-gut: var(--text);
+  --punkt-achtung: light-dark(#b87400, #f0b44c);
+  --punkt-neutral: light-dark(#a39b8f, #6a6570);
 
-  /* Seitenleiste und Entsperren (immer dunkel) */
-  --leiste: light-dark(#1d2026, #101215);
-  --leiste-text: #c9ccd3;
-  --leiste-text-leise: #9aa0ab;
-  --leiste-aktiv: light-dark(#30343e, #262a32);
-  --leiste-rand: light-dark(#343842, #2a2e36);
-  --buehne: light-dark(#1d2026, #0d0f12);
+  /* Seitenleiste: hell bzw. Tinte wie die Seite, gegliedert über Schrift. */
+  --leiste: var(--flaeche-seite);
+  --leiste-text: var(--text-leise);
+  --leiste-text-leise: var(--text-leise);
+  --leiste-aktiv: var(--flaeche-leise);
+  --leiste-rand: var(--rand);
+  --buehne: var(--flaeche-seite);
+  --schleier: light-dark(rgba(23, 22, 27, 0.5), rgba(0, 0, 0, 0.62));
 
-  /* Maße */
-  --radius-karte: 12px;
-  --radius-knopf: 8px;
-  --leiste-breite: 240px;
-  --kopfleiste-hoehe: 56px;
+  /* ---------- Diagramme (Grundstil, siehe stil/diagramm.css) ---------- */
+  --dg-achse: var(--text);
+  --dg-raster: var(--rand);
+  --dg-schrift: var(--text-leise);
+  --dg-balken: var(--text);
+  --dg-balken-aus: var(--rand);
+  /* Hervorhebung beim Überfahren und Vergleichsmarke (z. B. Vorjahr): Rot als Zeiger, nicht als Wertung. */
+  --dg-hervor: var(--rot);
+  --dg-vergleich: var(--rot-schrift);
+  --dg-warnung: var(--punkt-achtung);
+  /* Reihenfarben, wenn mehrere Reihen unterschieden werden müssen. Die erste ist Tinte. */
+  --dg-reihe-0: var(--text);
+  --dg-reihe-1: light-dark(#1f6f78, #5db7c0);
+  --dg-reihe-2: light-dark(#6b4fa0, #a891e0);
+  --dg-reihe-3: light-dark(#66752a, #a9bc5a);
+  --dg-reihe-4: light-dark(#2f5fa8, #7fa8ea);
+  --dg-reihe-5: light-dark(#a8497a, #e08db5);
+  --dg-reihe-6: light-dark(#9a5a32, #d49a6e);
+  --dg-reihe-7: light-dark(#8c857b, #8a847c);
+  --dg-reihe-rest: light-dark(#b9b1a5, #4f4a55);
+
+  /* ---------- Maße ---------- */
+  /* Abstände */
+  --ab-1: 4px;
+  --ab-2: 8px;
+  --ab-3: 12px;
+  --ab-4: 16px;
+  --ab-5: 24px;
+  --ab-6: 36px;
+  --ab-7: 48px;
+  /* Formen: kantig. */
+  --radius-karte: 0px;
+  --radius-knopf: 3px;
+  --radius-klein: 2px;
+  /* Klickziele mindestens 44 px; kleine Knöpfe sehen kleiner aus, ihre Klickfläche reicht darüber hinaus. */
+  --klickziel: 44px;
+  --knopf-hoehe: 40px;
+  --knopf-hoehe-klein: 32px;
+  --feld-hoehe: 40px;
+  --zeile-hoehe: 40px;
+  --leiste-breite: 232px;
+  --kopfleiste-hoehe: 60px;
   --leiste-breite-schmal: 64px;
-  --schatten-panel: 0 10px 40px light-dark(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.5));
-  --schatten-buehne: 0 10px 40px rgba(0, 0, 0, 0.35);
+
+  /* Schatten: hart und versetzt. Beim Überfahren nur an Knöpfen; ruhend nur an Fenstern,
+     die über der Seite liegen (Dialog, Menü, Kalender). */
+  --schatten-knopf: 4px 4px 0 var(--rot);
+  --schatten-knopf-tinte: 4px 4px 0 var(--text);
+  --schatten-panel: 6px 6px 0 var(--rot);
+  --schatten-dialog: 8px 8px 0 var(--rot);
+  --schatten-buehne: 8px 8px 0 var(--rot);
+  --rand-fenster: 2px solid var(--text);
+
+  /* ---------- Bewegung: ruhig, 150–400 ms, läuft aus ---------- */
+  --dauer-kurz: 150ms;
+  --dauer: 250ms;
+  --dauer-lang: 400ms;
+  --kurve: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* Versatz je Element beim gestaffelten Erscheinen */
+  --staffel: 60ms;
 }
 
 /* ---------- Darstellung je PC (Einstellungen › Darstellung) ---------- */

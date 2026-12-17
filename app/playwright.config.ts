@@ -28,6 +28,9 @@ export default defineConfig({
     viewport: { width: 1440, height: 900 },
     locale: 'de-DE',
     timezoneId: 'Europe/Berlin',
+    // Schritt 10 · B: Die Tests laufen ohne Bewegung (wie „weniger Bewegung“ in Windows) – schneller und
+    // immer gleich. Dass es Bewegung gibt und dass sie sich abschalten lässt, prüft gestaltung.spec.ts.
+    contextOptions: { reducedMotion: 'reduce' },
     launchOptions: eigenerChrome ? { executablePath: eigenerChrome } : {},
   },
   webServer: {

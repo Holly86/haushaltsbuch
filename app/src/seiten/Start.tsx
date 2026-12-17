@@ -1,4 +1,4 @@
-// Start (Vorlage KITTEN): oben die Kennzahl-Kacheln aus dem Kern (der Wert öffnet den Rechenweg),
+// Start: oben die Kennzahlen aus dem Kern (die erste sehr groß; der Wert öffnet den Rechenweg),
 // darunter „Was braucht Aufmerksamkeit?“ als kompakte Liste, rechts die Konten knapp.
 // Es stehen nur Kennzahlen da, die der Kern für den Start liefert – keine erfundenen.
 // Schritt 7 · A: Start modular – Kacheln ein-/ausblenden und ordnen (Anordnung aus dem Kern,
@@ -50,7 +50,7 @@ export function Start({ ansicht, onKonto }: Eigenschaften) {
     });
   }, []);
 
-  const kennzahlKachel = (k: StartKachel): ReactNode => {
+  const kennzahlKachel = (k: StartKachel, platz: number): ReactNode => {
     if (k.kennung === 'fristen') {
       return (
         <Kennzahl
@@ -75,6 +75,7 @@ export function Start({ ansicht, onKonto }: Eigenschaften) {
         titel={kennzahl.titel}
         wert={kennzahl.betrag}
         schluessel={kennzahl.schluessel}
+        gross={platz === 0}
         untertitel={
           zweit ? (
             <>

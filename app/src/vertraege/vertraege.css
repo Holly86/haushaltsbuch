@@ -1,13 +1,13 @@
 /* P3 · Verträge und Wächter. Nur Namen aus farben-und-masse.css. */
 
-/* „wichtig“ = Achtung: rot. Die übrigen Töne kommen aus oberflaeche.css (.pille--…). */
+/* „wichtig“ = Achtung: Bernstein. Die übrigen Töne kommen aus oberflaeche.css (.pille--…). */
 .vt-pille--wichtig {
   color: var(--fehler);
   background: var(--fehler-flaeche);
 }
 
 .vt-hilfe {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   font-weight: 400;
   line-height: 1.45;
   color: var(--text-leise);
@@ -29,7 +29,7 @@
 .vt-kopfzeile__text {
   flex: 1;
   min-width: 200px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   color: var(--text-leise);
 }
 
@@ -76,7 +76,7 @@
   justify-content: space-between;
   align-items: baseline;
   padding: 10px 16px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   font-weight: 600;
   color: var(--text-mittel);
   background: var(--flaeche-leise);
@@ -120,19 +120,19 @@
 }
 
 .vt-zeile__name {
-  font-size: 14px;
+  font-size: var(--gr-text);
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 
 .vt-zeile__betrag {
-  font-size: 14px;
+  font-size: var(--gr-text);
   font-weight: 600;
   text-align: right;
 }
 
 .vt-zeile__unter {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
@@ -161,7 +161,7 @@
 }
 
 .vt-kopf__unter {
-  font-size: 13px;
+  font-size: var(--gr-neben);
   color: var(--text-leise);
   margin-top: 3px;
 }
@@ -191,7 +191,7 @@
 
 .vt-kachel__titel,
 .vt-kachel__unter {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
   line-height: 1.4;
 }
@@ -208,7 +208,7 @@
 
 .vt-satz {
   padding: 12px 18px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   line-height: 1.5;
 }
 
@@ -234,7 +234,7 @@
 }
 
 .vt-unter {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
   font-weight: 400;
 }
@@ -243,11 +243,11 @@
 .vt-tabelle {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 .vt-tabelle th {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   font-weight: 600;
   color: var(--text-mittel);
   text-align: left;
@@ -301,7 +301,7 @@
 
 .vt-buchung {
   display: block;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
   margin-top: 2px;
 }
@@ -313,7 +313,7 @@
   align-items: center;
   padding: 12px 18px;
   border-top: 1px solid var(--rand-innen);
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
@@ -334,7 +334,7 @@
 .vt-saetze {
   margin: 0;
   padding: 12px 18px 14px 34px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   line-height: 1.55;
   color: var(--text-leise);
 }
@@ -371,13 +371,13 @@
 }
 
 .vt-eintrag__titel {
-  font-size: 14px;
+  font-size: var(--gr-text);
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 
 .vt-eintrag__text {
-  font-size: 13px;
+  font-size: var(--gr-neben);
   color: var(--text-leise);
   margin-top: 3px;
   line-height: 1.5;
@@ -409,7 +409,7 @@
   list-style: none;
   margin: 0;
   padding: 4px 18px 12px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 .vt-liste-schlicht li {
@@ -444,7 +444,7 @@
   margin: 6px 0 -4px;
   padding-top: 12px;
   border-top: 1px solid var(--rand-innen);
-  font-size: 12px;
+  font-size: var(--gr-klein);
   font-weight: 600;
   color: var(--text-leise);
 }
@@ -465,7 +465,7 @@
   display: flex;
   gap: 8px;
   align-items: center;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   font-weight: 500;
 }
 
@@ -482,7 +482,7 @@
   height: auto;
   min-height: 420px;
   padding: 10px 12px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   line-height: 1.5;
 }
 
@@ -500,7 +500,7 @@
 
 .vt-abschnitt {
   margin: 6px 0 -4px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   font-weight: 600;
   color: var(--text-leise);
 }
@@ -546,7 +546,7 @@
 .vt-vergleich__titel {
   display: block;
   margin-bottom: 6px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   font-weight: 600;
   color: var(--text);
 }
@@ -582,7 +582,7 @@
   gap: 12px;
   align-items: flex-start;
   padding: 10px 18px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   cursor: pointer;
 }
 
@@ -628,7 +628,7 @@
   padding: 0 0 0 18px;
 }
 
-/* ── Oberfläche nach KITTEN (V5): Kopf mit Kennzahlen, Abschnitte, Dialoge ── */
+/* ── Oberfläche (V5): Kopf mit Kennzahlen, Abschnitte, Dialoge ── */
 
 /* Kennzahlen im Kopf eines Vertrags: Kacheln ohne eigenen Rahmen, in einem Raster. */
 .vt-kacheln .kennzahl {
@@ -695,7 +695,7 @@
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   margin: 0;
   padding: 6px 18px 8px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 .vt-angaben__paar {
@@ -841,12 +841,12 @@
   gap: 8px 16px;
   margin: 0;
   padding: 12px 18px 0;
-  font-size: 14px;
+  font-size: var(--gr-text);
 }
 
 .vt-zinsvergleich dt {
   color: var(--text-leise);
-  font-size: 13px;
+  font-size: var(--gr-neben);
   align-self: center;
 }
 

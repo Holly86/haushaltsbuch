@@ -1,4 +1,4 @@
-// V4 · Monat (und Person) der Seite oben in der Kopfleiste (Vorlage KITTEN): Buchungen, Monatsabschluss
+// V4 · Monat (und Person) der Seite oben in der Kopfleiste: Buchungen, Monatsabschluss
 // und Monatsblatt zeigen dort ‹ Monat ›. Im schmalen Fenster ist die Kopfleiste zu knapp – dann steht
 // dieselbe Auswahl über der Seite, damit nichts abgeschnitten wird.
 import { useEffect, useState, type ReactNode } from 'react';

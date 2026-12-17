@@ -206,7 +206,7 @@ export function Buchungsliste({ ansicht, gewaehlt, onWahl, onRechenweg, onSeite,
           <span>{ansicht.seiten_text}</span>
           <button
             type="button"
-            className="knopf knopf--klein"
+            className="knopf knopf--klein knopf--text knopf--weiter"
             disabled={ansicht.seite >= ansicht.seiten}
             onClick={() => onSeite(ansicht.seite + 1)}
           >

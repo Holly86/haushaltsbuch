@@ -1,4 +1,4 @@
-// P3 · Einzelheiten eines Vertrags (Vorlage KITTEN): Kopf mit Kennzahlen, darunter je Teil ein
+// P3 · Einzelheiten eines Vertrags: Kopf mit Kennzahlen, darunter je Teil ein
 // aufklappbarer Abschnitt mit Kurzzeile (Varianten, frei werdende Rate, Zahlungen, Tilgungsplan,
 // Fristen, Angaben). Eingaben (Status, Frist, Varianten, Zuordnen) und der ganze Tilgungsplan öffnen
 // als Dialog. Zeigt nur an, was der Kern liefert.
@@ -596,7 +596,7 @@ export function Einzelheiten({ ansicht, id, onRechenweg, onBearbeiten, onSchreib
                 {f.dokument_id !== null && f.dokument && (
                   <button
                     type="button"
-                    className="knopf knopf--klein"
+                    className="knopf knopf--klein knopf--text knopf--weiter"
                     onClick={() => springen({ seite: 'eingang', reiter: null, id: f.dokument_id })}
                   >
                     {f.dokument} <span aria-hidden="true">→</span>
@@ -666,7 +666,7 @@ export function Einzelheiten({ ansicht, id, onRechenweg, onBearbeiten, onSchreib
                   <span>{dok.name}</span>
                   <button
                     type="button"
-                    className="knopf knopf--klein"
+                    className="knopf knopf--klein knopf--text knopf--weiter"
                     onClick={() => springen({ seite: 'eingang', reiter: null, id: dok.id })}
                   >
                     Im Eingang zeigen <span aria-hidden="true">→</span>

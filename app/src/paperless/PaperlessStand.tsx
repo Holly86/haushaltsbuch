@@ -50,7 +50,7 @@ export function PaperlessStand({ stand }: { stand: Geladen<PaperlessAnsicht> }) 
         <span className={`pille pille--${daten.ton}`}>{daten.zustand}</span>
         <span className="quelle__text">{daten.stand}</span>
         <span className="quelle__knoepfe">
-          <button type="button" className="knopf knopf--klein" onClick={zuDenEinstellungen}>
+          <button type="button" className="knopf knopf--klein knopf--text knopf--weiter" onClick={zuDenEinstellungen}>
             Einrichten →
           </button>
         </span>
@@ -89,7 +89,7 @@ export function PaperlessStand({ stand }: { stand: Geladen<PaperlessAnsicht> }) 
         >
           Jetzt nachsehen
         </button>
-        <button type="button" className="knopf knopf--klein" onClick={zuDenEinstellungen}>
+        <button type="button" className="knopf knopf--klein knopf--text knopf--weiter" onClick={zuDenEinstellungen}>
           Einstellungen →
         </button>
       </span>

@@ -5,8 +5,8 @@
   display: contents;
 }
 
-/* Schmaler Balken am unteren Rand der Kopfleiste (über dem roten Strich), solange der Kern arbeitet.
-   Blau wie „Info“: Rot bleibt „Achtung“ vorbehalten. */
+/* Schmaler Balken am unteren Rand der Kopfleiste (über der Tintenlinie), solange der Kern arbeitet.
+   Rot wie die Marke: „hier tut sich etwas“. */
 .ladebalken {
   position: absolute;
   left: 0;
@@ -23,7 +23,7 @@
   bottom: 0;
   left: 0;
   width: 30%;
-  background: var(--info);
+  background: var(--rot);
   animation: ladebalken-lauf 1.1s ease-in-out infinite;
 }
 
@@ -42,12 +42,10 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
-  padding: 28px 20px;
-  border: 1px dashed var(--rand);
-  border-radius: var(--radius-karte);
-  background: var(--flaeche-karte);
+  padding: 24px 0;
+  border-top: var(--linie-stark);
   color: var(--text-mittel);
-  font-size: 14px;
+  font-size: var(--gr-text);
 }
 
 .seite-laedt__text {
@@ -60,27 +58,26 @@
 
 .seite-laedt__unter {
   color: var(--text-leise);
-  font-size: 13px;
+  font-size: var(--gr-neben);
   line-height: 1.5;
 }
 
 .kreisel {
   flex: none;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: 3px solid var(--info-flaeche);
-  border-top-color: var(--info);
-  animation: kreisel-drehen 0.8s linear infinite;
+  width: 10px;
+  height: 10px;
+  margin: 6px;
+  background: var(--rot);
+  animation: kreisel-drehen 0.7s ease-in-out infinite alternate;
 }
 
 @keyframes kreisel-drehen {
   to {
-    transform: rotate(360deg);
+  opacity: 0.25;
   }
 }
 
-/* Wer Bewegung abgeschaltet hat, sieht einen ruhigen Balken und einen stehenden Kreisel. */
+/* Wer Bewegung abgeschaltet hat, sieht einen ruhigen Balken und ein stehendes Quadrat. */
 @media (prefers-reduced-motion: reduce) {
   .ladebalken__lauf {
     animation: none;
@@ -90,8 +87,6 @@
 
   .kreisel {
     animation: none;
-    border-color: var(--info);
-    border-right-color: var(--info-flaeche);
   }
 }
 

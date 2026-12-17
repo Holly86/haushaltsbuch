@@ -265,7 +265,7 @@ function Pruefliste({
             <span>{p.text}</span>
             <div className="sm-pruef__knoepfe">
               {p.fall_id !== null && (
-                <button type="button" className="knopf knopf--klein" onClick={() => onFall(p.fall_id ?? 0)}>
+                <button type="button" className="knopf knopf--klein knopf--text knopf--weiter" onClick={() => onFall(p.fall_id ?? 0)}>
                   Fall ansehen →
                 </button>
               )}

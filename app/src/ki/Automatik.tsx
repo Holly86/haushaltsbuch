@@ -79,7 +79,7 @@ export function Automatik({ ziel, ...teil }: Eigenschaften) {
         )}
         <button
           type="button"
-          className="knopf knopf--klein"
+          className="knopf knopf--klein knopf--text knopf--weiter"
           onClick={() => springen({ seite: 'ki', reiter: 'anbindungen', id: null })}
         >
           Anbindung der KI →

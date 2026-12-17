@@ -171,7 +171,7 @@ function BelegPanel({ id, onSchliessen }: { id: number; onSchliessen: () => void
           <div className="bz-knoepfe" style={{ paddingTop: 12 }}>
             <button
               type="button"
-              className="knopf knopf--klein"
+              className="knopf knopf--klein knopf--text knopf--weiter"
               onClick={() => void aktion.ausfuehren(() => aufrufen('eingang_original_oeffnen', { dokumentId: id }), false)}
             >
               Original öffnen →
@@ -179,13 +179,13 @@ function BelegPanel({ id, onSchliessen }: { id: number; onSchliessen: () => void
             {daten.gegenstand_id !== null && (
               <button
                 type="button"
-                className="knopf knopf--klein"
+                className="knopf knopf--klein knopf--text knopf--weiter"
                 onClick={() => springen({ seite: 'besitz', reiter: 'gegenstaende', id: daten.gegenstand_id })}
               >
                 Gegenstand ansehen →
               </button>
             )}
-            <button type="button" className="knopf knopf--klein" onClick={() => springen({ seite: 'eingang', reiter: null, id })}>
+            <button type="button" className="knopf knopf--klein knopf--text knopf--weiter" onClick={() => springen({ seite: 'eingang', reiter: null, id })}>
               Im Eingang →
             </button>
           </div>

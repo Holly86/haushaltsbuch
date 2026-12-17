@@ -212,9 +212,9 @@ test('Budgets im Blick: Hochrechnung mit Rechenweg, dieselbe Zahl im Monatsblatt
   await expect(kachel.locator('.bk__unter')).toHaveText('Dezember 2026 · Hochrechnung bis Monatsende');
   const zeile = kachel.locator('.bk__budget', { hasText: /^Lebensmittel(?! bar)/ });
   const hochrechnung = zeile.locator('[data-hochrechnung]');
-  await expect(hochrechnung.locator('.hochrechnung__knopf')).toHaveText(/^Bei diesem Tempo: [\d.]+,\d\d € von 850,00 €$/);
+  await expect(hochrechnung.locator('.hochrechnung__knopf')).toHaveText(/^Bei diesem Tempo: etwa [\d.]+ € von 850 €$/);
   await expect(hochrechnung).toHaveClass(/hochrechnung--ueber/);
-  await expect(hochrechnung.locator('.pille--achtung')).toHaveText(/^voraussichtlich [\d.]+,\d\d € über dem Budget$/);
+  await expect(hochrechnung.locator('.pille--achtung')).toHaveText(/^voraussichtlich etwa [\d.]+ € über dem Budget$/);
   const wert = (await hochrechnung.locator('[data-kennzahl]').textContent()) ?? '';
   const name = (await hochrechnung.locator('[data-kennzahl]').getAttribute('data-kennzahl')) ?? '';
   expect(name).toMatch(/^plan:2026-12:posten:\d+:hochrechnung$/);
@@ -327,7 +327,9 @@ test('Begleittext mit KI: im Hintergrund geschrieben, geprüft; fremde Zahl → 
 
 test('Start anpassen: Kacheln „Monatsbericht“ und „Budgets im Blick“ ausblenden', async ({ page }) => {
   await oeffne(page, `${DEZEMBER}&seite=start`);
-  await expect(page.locator('[data-start-kachel]')).toHaveCount(2);
+  // Beide Kacheln der Berichte stehen da (die Kachel „Aufgefallen“ lädt sich selbst und kommt je nach Zeitpunkt dazu).
+  await expect(page.locator('[data-start-kachel="monatsbericht"]')).toBeVisible();
+  await expect(page.locator('[data-start-kachel="budgets_im_blick"]')).toBeVisible();
   await page.locator('[data-start-anpassen-knopf]').click();
   const dialog = page.locator('[data-start-anpassen]');
   await dialog.locator('[data-kachel="monatsbericht"] input[type="checkbox"]').uncheck();

@@ -64,7 +64,7 @@ function Inhalt({ a, onSchliessen }: { a: HandyBonsAnsicht; onSchliessen: () => 
           <Hinweis
             merkmale={{ 'data-handy-leer': '' }}
             aktion={
-              <button type="button" className="knopf knopf--klein" onClick={() => springen({ seite: 'ki', reiter: 'ordner', id: null })}>
+              <button type="button" className="knopf knopf--klein knopf--text knopf--weiter" onClick={() => springen({ seite: 'ki', reiter: 'ordner', id: null })}>
                 Zu den Ordner-Einstellungen →
               </button>
             }

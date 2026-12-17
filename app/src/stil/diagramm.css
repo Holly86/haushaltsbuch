@@ -1,0 +1,140 @@
+/* Grundstil für Diagramme (Schritt 10 · B). Alle Diagramme der Oberfläche – Auswertungen, Plan,
+   Kurse, Kacheln auf dem Start – nehmen Achsen, Raster, Schrift und Farben von hier.
+   Regeln: Balken und Linien in Tinte; Rot zeigt nur, worauf man gerade zeigt (Hervorhebung) oder
+   womit verglichen wird (Vergleichsmarke) – nie „teurer“ oder „schlecht“. Warnen darf nur Bernstein.
+   Noch nicht abgeschlossene Zeiträume sind schraffiert. Die Farben stehen in farben-und-masse.css
+   (--dg-*). Drill-downs, Ziehen und Kontextmenüs bauen in einem späteren Schritt auf diesen Klassen auf. */
+
+.dg {
+  font-family: var(--schrift);
+  color: var(--text);
+}
+
+/* Achse: kräftige Grundlinie in Tinte; Raster fein. Für SVG (stroke) und HTML (border). */
+.dg-achse {
+  stroke: var(--dg-achse);
+  stroke-width: 2;
+  border-color: var(--dg-achse);
+}
+
+.dg-raster {
+  stroke: var(--dg-raster);
+  stroke-width: 1;
+  border-color: var(--dg-raster);
+}
+
+/* Beschriftung an Achsen und Werten */
+.dg-schrift {
+  font-family: var(--schrift-fest);
+  font-size: var(--gr-klein);
+  fill: var(--dg-schrift);
+  color: var(--dg-schrift);
+}
+
+/* Balken oder Fläche einer Reihe; „aus“ = nicht im gewählten Zeitraum. */
+.dg-balken {
+  fill: var(--dg-balken);
+  background: var(--dg-balken);
+  transition:
+    fill var(--dauer-kurz) var(--kurve),
+    background-color var(--dauer-kurz) var(--kurve);
+}
+
+.dg-balken--aus {
+  fill: var(--dg-balken-aus);
+  background: var(--dg-balken-aus);
+}
+
+/* Hervorhebung: das Element unter dem Zeiger oder mit Tastaturfokus. */
+.dg-balken:hover,
+.dg-balken:focus-visible,
+.dg-balken--hervor {
+  fill: var(--dg-hervor);
+  background: var(--dg-hervor);
+}
+
+/* Läuft noch (z. B. der angefangene Monat): schraffiert statt voll. */
+.dg-balken--offen {
+  fill: url(#dg-schraffur);
+  background: repeating-linear-gradient(135deg, var(--dg-balken) 0 2px, transparent 2px 6px);
+}
+
+/* Vergleichsmarke: dünner Strich quer über den Balken (Vorjahr, Budget, Durchschnitt). */
+.dg-vergleich {
+  stroke: var(--dg-vergleich);
+  stroke-width: 2;
+  border-top: 2px solid var(--dg-vergleich);
+}
+
+/* Warnmarke (Budget überschritten, Reserve unterschritten): Bernstein. */
+.dg-warnung {
+  stroke: var(--dg-warnung);
+  fill: var(--dg-warnung);
+  background: var(--dg-warnung);
+}
+
+/* Linie einer Reihe */
+.dg-linie {
+  fill: none;
+  stroke: var(--dg-balken);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.dg-linie--neben {
+  stroke: var(--text-leise);
+  stroke-dasharray: 4 4;
+}
+
+/* Kleines Schild am Zeiger (Wert unter der Maus) */
+.dg-schild {
+  font-family: var(--schrift-fest);
+  font-size: var(--gr-klein);
+  background: var(--tinte);
+  color: var(--auf-tinte);
+  padding: 2px 6px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Legende: Quadrat statt Kreis */
+.dg-legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: var(--gr-neben);
+  color: var(--text-mittel);
+}
+
+.dg-legende__farbe {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+}
+
+/* Fortschrittsbalken (Budget, Anteil): Schiene fein, Füllung Tinte, Marke für die Grenze. */
+.dg-schiene {
+  position: relative;
+  height: 8px;
+  background: var(--dg-raster);
+}
+
+.dg-schiene__fuellung {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--dg-balken);
+}
+
+.dg-schiene__fuellung--warnung {
+  background: var(--dg-warnung);
+}
+
+.dg-schiene__marke {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  background: var(--dg-vergleich);
+}

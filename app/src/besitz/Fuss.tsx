@@ -1,4 +1,4 @@
-// Fußleiste eines Formular-Dialogs (Vorlage KITTEN): links Nebenaktionen, rechts „Abbrechen“ und
+// Fußleiste eines Formular-Dialogs: links Nebenaktionen, rechts „Abbrechen“ und
 // der eine rote Hauptknopf. Der Hauptknopf gehört über `formId` zum Formular im Dialog.
 import type { ReactNode } from 'react';
 

@@ -24,7 +24,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   font-weight: 500;
 }
 
@@ -33,7 +33,7 @@
   flex-direction: column;
   gap: 2px;
   margin: 0;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   color: var(--text-leise);
 }
 
@@ -49,7 +49,7 @@
 
 .vg-frage__titel {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--gr-betont);
 }
 
 .vg-frage p {
@@ -69,7 +69,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
@@ -77,7 +77,7 @@
   display: inline-block;
   width: 12px;
   height: 12px;
-  border-radius: 3px;
+  border-radius: var(--radius-klein);
 }
 
 .vg-legende__punkt + .vg-legende__punkt,
@@ -122,7 +122,7 @@
 }
 
 .vg-zeile__titel {
-  font-size: 14px;
+  font-size: var(--gr-text);
   overflow-wrap: anywhere;
 }
 
@@ -137,15 +137,15 @@
   display: block;
   height: 8px;
   min-width: 2px;
-  border-radius: 3px;
+  border-radius: var(--radius-klein);
 }
 
 .vg-balken--eigen {
-  background: var(--aw-farbe-0, light-dark(#257de0, #338ced));
+  background: var(--dg-reihe-0);
 }
 
 .vg-balken--schnitt {
-  background: var(--aw-farbe-8, light-dark(#a7abb3, #6b717c));
+  background: var(--dg-reihe-rest);
 }
 
 .vg-zeile__zahlen {
@@ -168,7 +168,7 @@
 /* Spaltenköpfe stehen nur in der ersten Zeile sichtbar; in den übrigen liest sie der Vorleser. */
 .vg-zelle__kopf {
   flex-basis: 100%;
-  font-size: 11px;
+  font-size: var(--gr-klein);
   font-weight: 500;
   color: var(--text-leise);
 }
@@ -200,17 +200,17 @@
 .vg-wert:focus-visible {
   outline: 2px solid var(--fokus);
   outline-offset: 2px;
-  border-radius: 3px;
+  border-radius: var(--radius-klein);
 }
 
 .vg-prozent {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
   min-width: 48px;
 }
 
 .vg-leer {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
@@ -219,7 +219,7 @@
   flex-direction: column;
   gap: 4px;
   margin: 0;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   color: var(--text-leise);
 }
 
@@ -234,7 +234,7 @@
 
 .vg-quelle {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 

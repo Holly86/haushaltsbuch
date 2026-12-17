@@ -98,7 +98,7 @@ function Ansehen({ d, onAendern, onEntfernt }: { d: FallDetails; onAendern: () =
           <div>
             <button
               type="button"
-              className="knopf knopf--klein"
+              className="knopf knopf--klein knopf--text knopf--weiter"
               onClick={() => springen({ seite: 'geld', reiter: 'buchungen', id: d.zahlung.umsatz_id })}
             >
               {d.zahlung.sprung_text} →
@@ -153,7 +153,7 @@ function Ansehen({ d, onAendern, onEntfernt }: { d: FallDetails; onAendern: () =
           <div key={b.dokument_id} className="sm-block__zeile">
             <button
               type="button"
-              className="knopf knopf--klein"
+              className="knopf knopf--klein knopf--text knopf--weiter"
               onClick={() => void aktion.ausfuehren(() => aufrufen('eingang_original_oeffnen', { dokumentId: b.dokument_id }), false)}
             >
               {b.text} →

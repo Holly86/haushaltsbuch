@@ -17,7 +17,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
   min-width: 0;
 }
@@ -40,7 +40,7 @@
   min-height: 34px;
   width: 34px;
   padding: 0;
-  font-size: 16px;
+  font-size: var(--gr-betont);
 }
 
 .bu-filter .auswahl {
@@ -113,7 +113,7 @@
 
 .bu-zweck {
   display: block;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
   white-space: nowrap;
   overflow: hidden;
@@ -167,7 +167,7 @@
   gap: 4px 10px;
   align-items: center;
   padding: 10px 16px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
   border-bottom: 1px solid var(--rand-innen);
 }
@@ -205,7 +205,7 @@
   color: var(--text);
   background: var(--flaeche-knopf);
   border: 1px solid var(--rand-feld);
-  border-radius: 6px;
+  border-radius: var(--radius-knopf);
   padding: 2px 8px;
   cursor: pointer;
 }
@@ -220,7 +220,7 @@
   gap: 8px;
   align-items: center;
   padding: 10px 16px 4px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
@@ -237,7 +237,7 @@
   background: none;
   color: inherit;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   text-align: left;
   cursor: pointer;
 }
@@ -264,7 +264,7 @@
 
 .bu-summen__anzahl {
   display: block;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   font-weight: 400;
   color: var(--text-leise);
 }
@@ -276,13 +276,13 @@
 }
 
 .bu-abschnitt .pfad {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   line-height: 1.5;
 }
 
 .bu-abschnitt__notiz {
   margin-top: 8px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   line-height: 1.5;
   color: var(--text-leise);
 }
@@ -295,7 +295,7 @@
   list-style: none;
   margin: 6px 0 0;
   padding: 0;
-  font-size: 12px;
+  font-size: var(--gr-klein);
 }
 
 .bu-teile li {
@@ -325,7 +325,7 @@
 
 .bu-formular .eingabe {
   height: 36px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 .bu-formular textarea.eingabe {
@@ -339,7 +339,7 @@
   display: flex;
   gap: 8px;
   align-items: flex-start;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   cursor: pointer;
 }
 
@@ -354,13 +354,13 @@
   border: 0;
   margin: 0;
   padding: 0;
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 .bu-art legend {
   padding: 0;
   margin-bottom: 4px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
@@ -386,7 +386,7 @@
   background: var(--flaeche-knopf);
   color: inherit;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   text-align: left;
   cursor: pointer;
 }
@@ -411,7 +411,7 @@
   flex-wrap: wrap;
   gap: 12px;
   align-items: center;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   color: var(--text-leise);
 }
 
@@ -432,7 +432,7 @@
   background: none;
   color: inherit;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   text-align: left;
   cursor: pointer;
 }
@@ -460,7 +460,7 @@
 
 .bu-kat-zeile__unter {
   grid-column: 1 / -1;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
   line-height: 1.5;
 }
@@ -480,7 +480,7 @@
   background: none;
   color: inherit;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   text-align: left;
   cursor: pointer;
 }
@@ -502,7 +502,7 @@
 }
 
 .bu-regel-zeile__dann {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
@@ -530,7 +530,7 @@
   align-items: center;
   padding: 12px 18px;
   border-top: 1px solid var(--rand-innen);
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 .bu-einstellung-zeile:first-of-type {
@@ -544,7 +544,7 @@
 .bu-einstellung-zeile .eingabe {
   width: 72px;
   height: 34px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   text-align: right;
 }
 
@@ -563,8 +563,8 @@
 .bu-herkunft {
   flex: none;
   padding: 0 5px;
-  border-radius: 4px;
-  font-size: 11px;
+  border-radius: var(--radius-klein);
+  font-size: var(--gr-klein);
   font-weight: 600;
   line-height: 17px;
   letter-spacing: 0.02em;
@@ -584,7 +584,7 @@
 .bu-herkunft-hinweis {
   margin: 0;
   padding: 8px 16px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   color: var(--text-mittel);
   background: var(--info-flaeche);
   border-bottom: 1px solid var(--rand);
@@ -609,10 +609,10 @@
   gap: 2px;
   padding: 0 6px;
   border: 1px solid var(--rand-feld);
-  border-radius: 999px;
+  border-radius: var(--radius-knopf);
   background: var(--flaeche-feld);
   color: var(--text);
-  font-size: 11px;
+  font-size: var(--gr-klein);
   line-height: 18px;
   white-space: nowrap;
 }
@@ -623,7 +623,7 @@
 }
 
 .bu-schlagwort--gross {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   line-height: 22px;
 }
 
@@ -631,7 +631,7 @@
   border: 0;
   background: transparent;
   color: var(--text-leise);
-  font-size: 14px;
+  font-size: var(--gr-text);
   line-height: 1;
   padding: 0 2px;
   cursor: pointer;
@@ -647,7 +647,7 @@
 }
 
 .bu-sw-feld__titel {
-  font-size: 13px;
+  font-size: var(--gr-neben);
   font-weight: 600;
 }
 
@@ -693,7 +693,7 @@
   margin: 0 16px 10px;
   padding: 8px 12px;
   border: 1px solid var(--rand-feld);
-  border-radius: 8px;
+  border-radius: var(--radius-knopf);
   background: var(--flaeche-zeile-drueber);
 }
 
@@ -706,7 +706,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 .bu-mehrfach__feld .eingabe {
@@ -735,10 +735,10 @@
   height: 16px;
   margin-right: 4px;
   border: 1px solid var(--rand-feld);
-  border-radius: 3px;
+  border-radius: var(--radius-klein);
   background: var(--flaeche-feld);
   color: var(--text);
-  font-size: 12px;
+  font-size: var(--gr-klein);
   line-height: 14px;
   text-align: center;
   vertical-align: -2px;
@@ -792,8 +792,8 @@
 .bu-erstattet {
   flex: none;
   padding: 0 5px;
-  border-radius: 4px;
-  font-size: 11px;
+  border-radius: var(--radius-klein);
+  font-size: var(--gr-klein);
   font-weight: 600;
   line-height: 17px;
   white-space: nowrap;
@@ -822,13 +822,13 @@
 .bu-erstattung__netto {
   display: block;
   margin-top: 6px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   color: var(--text-mittel);
 }
 
 .bu-erstattung__gruppe {
   margin: 6px 0 0;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   font-weight: 600;
   color: var(--text-leise);
 }

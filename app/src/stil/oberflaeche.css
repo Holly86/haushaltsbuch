@@ -1,4 +1,4 @@
-/* Aussehen aller Teile. Farben und Maße stehen in farben-und-masse.css. */
+/* Aussehen aller Teile. Farben, Schriften und Maße stehen in farben-und-masse.css. */
 
 *,
 *::before,
@@ -19,8 +19,8 @@ html {
 
 body {
   font-family: var(--schrift);
-  font-size: 14px;
-  line-height: 1.4;
+  font-size: var(--gr-basis);
+  line-height: 1.45;
   color: var(--text);
   overflow-x: hidden;
 }
@@ -32,25 +32,71 @@ p {
   margin: 0;
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--schrift-titel);
+  letter-spacing: var(--titel-weite);
+}
+
 button,
 input,
-select {
+select,
+textarea {
   font-family: inherit;
 }
 
 /* Sichtbarer Fokusrahmen für die Tastatur */
 :focus-visible {
   outline: 2px solid var(--fokus);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
+/* Zahlen aus dem Kern: gleich breite Ziffern, nie umbrechen. */
 .zahl {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
+/* Beträge in Tabellen und Listen: rechtsbündig in der Festbreitenschrift */
+.zahl--fest,
+.rechts.zahl,
+tbody td.rechts,
+tfoot td.rechts,
+tfoot th.rechts,
+td.zahl,
+.tabellenzeile .zahl,
+.tabelle__summe .zahl {
+  font-family: var(--schrift-fest);
+  font-size: 0.94em;
+  letter-spacing: -0.01em;
+}
+
 .leise {
   color: var(--text-leise);
+}
+
+/* Etikett: kleine Beschriftung in Großbuchstaben (nur für echte Beschriftungen, nicht für Sätze). */
+.etikett {
+  font-family: var(--schrift-fest);
+  font-size: var(--gr-klein);
+  font-weight: 500;
+  letter-spacing: var(--etikett-weite);
+  text-transform: uppercase;
+  color: var(--text-leise);
+}
+
+/* Tastenkürzel im Knopf oder im Feld */
+.kuerzel,
+kbd {
+  font-family: var(--schrift-fest);
+  font-size: var(--gr-klein);
+  font-weight: 500;
+  line-height: 1.3;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-knopf);
+  padding: 1px 5px;
+  white-space: nowrap;
 }
 
 .nur-vorlesen {
@@ -62,16 +108,21 @@ select {
   white-space: nowrap;
 }
 
-/* ---------- Knöpfe ---------- */
+/* ---------- Knöpfe ----------
+   Vier Stufen: Hauptknopf rot gefüllt (einer je Seite oder Dialog), zweite Stufe mit Tinte gefüllt
+   (.knopf--dunkel), dritte Stufe umrandet (.knopf), Text-Aktion ohne Rahmen (.knopf--text).
+   Beim Überfahren rückt der Knopf nach links oben und wirft einen harten, versetzten Schatten –
+   das gibt es nur bei Knöpfen. */
 
 .knopf {
-  font: 500 13px var(--schrift);
+  position: relative;
+  font: 600 var(--gr-text) var(--schrift);
   background: var(--flaeche-knopf);
   color: var(--text);
-  border: 1px solid var(--rand-feld);
+  border: 1.5px solid var(--text);
   border-radius: var(--radius-knopf);
   padding: 0 14px;
-  min-height: 36px;
+  min-height: var(--knopf-hoehe);
   cursor: pointer;
   white-space: nowrap;
   display: inline-flex;
@@ -80,24 +131,38 @@ select {
   gap: 8px;
 }
 
-.knopf:hover:not(:disabled) {
-  background: var(--flaeche-zeile-drueber);
+/* Klickfläche mindestens 44 px, auch wenn der Knopf kleiner aussieht. */
+.knopf::after {
+  content: '';
+  position: absolute;
+  inset: calc((var(--knopf-hoehe) - var(--klickziel)) / 2) 0;
 }
 
+.knopf:hover:not(:disabled) {
+  background: var(--flaeche-karte);
+  transform: translate(-2px, -2px);
+  box-shadow: var(--schatten-knopf-tinte);
+}
+
+.knopf:active:not(:disabled) {
+  transform: none;
+  box-shadow: none;
+}
+
+/* Zweite Stufe: mit Tinte gefüllt */
 .knopf--dunkel {
-  font-weight: 600;
-  background: var(--flaeche-knopf);
+  background: var(--knopf-dunkel);
   color: var(--knopf-dunkel-text);
   border-color: var(--knopf-dunkel);
 }
 
 .knopf--dunkel:hover:not(:disabled) {
-  background: var(--flaeche-zeile-drueber);
+  background: var(--knopf-dunkel);
+  box-shadow: var(--schatten-knopf);
 }
 
 /* Der EINE Hauptknopf eines Bereichs */
 .knopf--haupt {
-  font-weight: 600;
   background: var(--rot);
   color: var(--rot-text);
   border-color: var(--rot);
@@ -105,74 +170,147 @@ select {
 }
 
 .knopf--haupt:hover:not(:disabled) {
-  background: var(--rot-drueber);
-  border-color: var(--rot-drueber);
+  background: var(--rot);
+  box-shadow: var(--schatten-knopf-tinte);
+}
+
+/* Text-Aktion: kein Rahmen, beim Überfahren wächst ein Strich unter dem Text.
+   --weiter färbt sie rot („hier geht es weiter“, Sprung-Knöpfe mit „→“), --leise grau. */
+.knopf--text {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: linear-gradient(currentColor, currentColor) no-repeat left bottom 8px / 0 2px;
+}
+
+.knopf--text:hover:not(:disabled) {
+  background: linear-gradient(currentColor, currentColor) no-repeat left bottom 8px / 100% 2px;
+  transform: none;
+  box-shadow: none;
+}
+
+.knopf--weiter {
+  color: var(--rot-schrift);
+}
+
+.knopf--leise {
+  color: var(--text-leise);
+  font-weight: 500;
 }
 
 .knopf--klein {
-  font-size: 12px;
-  min-height: 26px;
-  padding: 3px 8px;
-  border-radius: 6px;
+  --knopf-hoehe: var(--knopf-hoehe-klein);
+  font-size: var(--gr-neben);
+  padding: 0 10px;
+}
+
+.knopf--klein.knopf--text {
+  padding: 0;
 }
 
 .knopf--gross {
-  min-height: 42px;
+  --knopf-hoehe: var(--klickziel);
   width: 100%;
 }
 
 .knopf:disabled {
   cursor: not-allowed;
-  opacity: 0.55;
+  opacity: 0.5;
 }
 
 .knopf--symbol {
   background: none;
   border: 0;
-  min-height: 32px;
-  width: 32px;
+  --knopf-hoehe: 36px;
+  width: 36px;
   padding: 0;
   font-size: 20px;
   line-height: 1;
   color: var(--text-leise);
 }
 
-/* ---------- Eingabefelder ---------- */
+.knopf--symbol:hover:not(:disabled) {
+  background: var(--flaeche-leise);
+  color: var(--text);
+  transform: none;
+  box-shadow: none;
+}
+
+/* Geteilter Knopf (teile/Knopf.tsx › GeteilterKnopf): links die Aktion, rechts „▾“ mit Menü. */
+.knopf-geteilt {
+  position: relative;
+  display: inline-flex;
+  gap: 2px;
+}
+
+.knopf-geteilt > .knopf:first-child {
+  border-radius: var(--radius-knopf) 0 0 var(--radius-knopf);
+}
+
+.knopf-geteilt > .knopf-geteilt__pfeil {
+  border-radius: 0 var(--radius-knopf) var(--radius-knopf) 0;
+  padding: 0 10px;
+}
+
+/* ---------- Eingabefelder: getönte Fläche, Tintenstrich unten ---------- */
 
 .feld {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   font-weight: 500;
 }
 
-.eingabe {
-  font: 500 15px var(--schrift);
+.eingabe,
+.auswahl {
+  font: 500 var(--gr-basis) var(--schrift);
   background: var(--flaeche-feld);
   color: var(--text);
-  border: 1px solid var(--rand-feld);
-  border-radius: var(--radius-knopf);
+  border: 0;
+  border-bottom: 2px solid var(--text);
+  border-radius: var(--radius-knopf) var(--radius-knopf) 0 0;
   padding: 0 10px;
-  height: 40px;
+  height: var(--feld-hoehe);
+}
+
+.eingabe {
   width: 100%;
 }
 
 .auswahl {
-  font: 500 13px var(--schrift);
-  background: var(--flaeche-feld);
-  color: var(--text);
-  border: 1px solid var(--rand-feld);
-  border-radius: var(--radius-knopf);
-  padding: 0 10px;
-  height: 34px;
+  font-size: var(--gr-text);
+  height: 36px;
 }
 
-/* ---------- Karten, Pillen, Hinweise ---------- */
+textarea.eingabe {
+  line-height: 1.45;
+}
 
+.eingabe::placeholder {
+  color: var(--text-leise);
+  opacity: 1;
+}
+
+.eingabe:disabled,
+.auswahl:disabled {
+  border-bottom-color: var(--rand-feld);
+  color: var(--text-leise);
+}
+
+input[type='checkbox'],
+input[type='radio'],
+input[type='range'] {
+  accent-color: var(--text);
+}
+
+/* ---------- Abschnitte einer Seite, Zeichen, Hinweise ---------- */
+
+/* „Karte“: kein Kasten mehr, sondern ein Abschnitt mit kräftiger Linie oben auf ruhiger Fläche. */
 .karte {
   background: var(--flaeche-karte);
-  border: 1px solid var(--rand);
+  border: 0;
+  border-top: var(--linie-stark);
   border-radius: var(--radius-karte);
   min-width: 0;
 }
@@ -182,13 +320,16 @@ select {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  padding: 14px 18px;
+  padding: 12px 18px;
   border-bottom: 1px solid var(--rand-innen);
 }
 
 .karte__titel {
-  font-size: 15px;
-  font-weight: 600;
+  font-family: var(--schrift-titel);
+  font-size: var(--gr-titel-3);
+  font-weight: 700;
+  letter-spacing: var(--titel-weite);
+  line-height: 1.25;
   flex: 1;
   min-width: 0;
 }
@@ -199,19 +340,39 @@ select {
 
 .karte__leer {
   padding: 28px 18px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   color: var(--text-leise);
   text-align: center;
 }
 
+/* Zeichen für einen Zustand: Etikett mit kleinem Quadrat. Farbe trägt nur „Achtung“ (Bernstein);
+   „gut“ ist ein gefülltes, „Info“ ein leeres Quadrat. */
 .pille {
-  display: inline-block;
-  font-size: 12px;
-  font-weight: 500;
-  border-radius: 6px;
-  padding: 2px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--gr-klein);
+  font-weight: 600;
+  border-radius: var(--radius-klein);
+  padding: 2px 7px;
   line-height: 1.4;
   white-space: nowrap;
+  font-family: var(--schrift);
+  letter-spacing: 0;
+}
+
+.pille--gut::before,
+.pille--info::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+}
+
+.pille--info::before {
+  background: none;
+  border: 1.5px solid currentColor;
 }
 
 .pille--gut {
@@ -235,9 +396,10 @@ select {
 }
 
 .hinweis {
-  border-radius: 10px;
-  padding: 12px 14px;
-  font-size: 13px;
+  border-radius: var(--radius-klein);
+  border-left: 3px solid currentColor;
+  padding: 10px 14px;
+  font-size: var(--gr-neben);
   line-height: 1.5;
 }
 
@@ -265,9 +427,9 @@ select {
   background: var(--fehler-flaeche);
 }
 
-/* ---------- Programmrahmen (Vorlage KITTEN) ----------
-   Feste Kopfleiste oben über die ganze Breite, darunter links die dunkle Seitenleiste mit
-   Menügruppen, rechts die Seite. */
+/* ---------- Programmrahmen ----------
+   Feste Kopfleiste oben über die ganze Breite, darunter links die Seitenleiste mit Menügruppen,
+   rechts die Seite. */
 
 .rahmen {
   display: grid;
@@ -293,17 +455,17 @@ select {
   height: var(--kopfleiste-hoehe);
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 0 16px 0 8px;
-  background: var(--flaeche-karte);
-  border-bottom: 2px solid var(--rot);
+  gap: 14px;
+  padding: 0 20px 0 8px;
+  background: var(--flaeche-seite);
+  border-bottom: var(--linie-stark);
   min-width: 0;
 }
 
 .kopfleiste__menue {
   flex: none;
-  width: 40px;
-  height: 40px;
+  width: var(--klickziel);
+  height: var(--klickziel);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -315,7 +477,7 @@ select {
 }
 
 .kopfleiste__menue:hover {
-  background: var(--flaeche-zeile-drueber);
+  background: var(--flaeche-leise);
 }
 
 .kopfleiste__marke {
@@ -329,17 +491,22 @@ select {
 .kopfleiste__name {
   display: flex;
   flex-direction: column;
-  line-height: 1.2;
+  line-height: 1.15;
   min-width: 0;
 }
 
 .kopfleiste__name strong {
-  font-size: 15px;
+  font-family: var(--schrift-titel);
+  font-size: 20px;
   font-weight: 700;
+  letter-spacing: var(--titel-weite);
 }
 
 .kopfleiste__name span {
-  font-size: 12px;
+  font-family: var(--schrift-fest);
+  font-size: var(--gr-klein);
+  letter-spacing: var(--etikett-weite);
+  text-transform: uppercase;
   color: var(--text-leise);
   max-width: 180px;
   overflow: hidden;
@@ -352,9 +519,9 @@ select {
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   overflow: hidden;
-  padding-left: 12px;
+  padding-left: 14px;
   border-left: 1px solid var(--rand);
 }
 
@@ -363,31 +530,41 @@ select {
 }
 
 .kopfleiste__filter .auswahl {
-  height: 32px;
+  height: 34px;
 }
 
 .kopfleiste__filter label {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
   white-space: nowrap;
 }
 
 .kopfpille {
   flex: none;
-  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--gr-klein);
   font-weight: 600;
-  border-radius: 16px;
-  padding: 5px 12px;
+  border-radius: var(--radius-klein);
+  padding: 4px 9px;
   white-space: nowrap;
 }
 
+/* Beispielhaushalt: Hinweis in Tinte mit rotem Markenquadrat – keine Warnung. */
 .kopfpille--beispiel {
-  color: var(--fehler);
-  background: var(--fehler-flaeche);
-  border: 1px solid color-mix(in srgb, var(--rot) 35%, transparent);
+  color: var(--text);
+  background: var(--flaeche-leise);
+}
+
+.kopfpille--beispiel::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  background: var(--rot);
 }
 
 .kopfpille--achtung {
@@ -397,42 +574,49 @@ select {
 
 .datenstand {
   flex: none;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
-  background: var(--flaeche-leise);
-  border: 1px solid var(--rand);
-  border-radius: 16px;
-  padding: 5px 12px;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-klein);
+  padding: 4px 2px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 280px;
+  max-width: 300px;
 }
 
 .kopfleiste__rechts {
   flex: none;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
+/* „Suchen oder fragen“: sieht aus wie ein Feld (getönt, Tintenstrich), ist ein Knopf. */
 .kopfleiste__suche {
+  font-weight: 500;
   color: var(--text-leise);
-  min-width: 150px;
+  background: var(--flaeche-feld);
+  border: 0;
+  border-bottom: 2px solid var(--text);
+  border-radius: var(--radius-knopf) var(--radius-knopf) 0 0;
+  min-width: 250px;
   justify-content: flex-start;
+  cursor: text;
+}
+
+.kopfleiste__suche:hover:not(:disabled) {
+  background: var(--flaeche-karte);
+  transform: none;
+  box-shadow: none;
 }
 
 .kopfleiste__suche kbd {
   margin-left: auto;
-  font: 500 11px var(--schrift);
-  border: 1px solid var(--rand);
-  border-radius: 4px;
-  padding: 1px 5px;
-  color: var(--text-leise);
 }
 
 /* Haushaltsmenü oben rechts */
-
 .hmenue {
   position: relative;
 }
@@ -440,24 +624,31 @@ select {
 .hmenue__knopf {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  border: 1px solid var(--rand-feld);
-  border-radius: 20px;
-  background: var(--flaeche-knopf);
+  gap: 6px;
+  min-height: var(--knopf-hoehe);
+  border: 0;
+  border-radius: var(--radius-knopf);
+  background: none;
   color: var(--text-leise);
-  padding: 3px 8px 3px 3px;
+  padding: 0 4px;
   cursor: pointer;
-  font-size: 11px;
+  font-size: var(--gr-klein);
+}
+
+.hmenue__knopf:hover .hmenue__zeichen {
+  transform: translate(-2px, -2px);
+  box-shadow: 3px 3px 0 var(--rot);
 }
 
 .hmenue__zeichen {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--rot);
-  color: #ffffff;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-knopf);
+  background: var(--tinte);
+  color: var(--auf-tinte);
+  font-family: var(--schrift-titel);
   font-weight: 700;
-  font-size: 13px;
+  font-size: var(--gr-betont);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -466,12 +657,11 @@ select {
 .hmenue__liste {
   position: absolute;
   right: 0;
-  top: calc(100% + 6px);
+  top: calc(100% + 8px);
   z-index: 40;
   width: 300px;
   background: var(--flaeche-karte);
-  border: 1px solid var(--rand);
-  border-radius: 10px;
+  border: var(--rand-fenster);
   box-shadow: var(--schatten-panel);
   padding: 6px;
   display: flex;
@@ -485,57 +675,52 @@ select {
   padding: 8px 10px 10px;
   margin-bottom: 4px;
   border-bottom: 1px solid var(--rand-innen);
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
   overflow-wrap: anywhere;
 }
 
 .hmenue__kopf strong {
-  font-size: 14px;
+  font-family: var(--schrift-titel);
+  font-size: var(--gr-betont);
   color: var(--text);
 }
 
 .hmenue__punkt {
-  font: 500 13px var(--schrift);
+  font: 500 var(--gr-text) var(--schrift);
   text-align: left;
   border: 0;
   background: none;
   color: var(--text);
-  padding: 9px 10px;
-  border-radius: 6px;
+  min-height: 40px;
+  padding: 0 10px;
   cursor: pointer;
 }
 
 .hmenue__punkt:hover,
 .hmenue__punkt:focus-visible {
-  background: var(--flaeche-gewaehlt);
+  background: var(--flaeche-leise);
+  padding-left: 16px;
 }
 
-/* Marke: rotes Quadrat mit „H“ (Kopfleiste und Entsperren) */
-
+/* Marke: rotes Quadrat (Kopfleiste und Entsperren) */
 .marke-zeichen {
   flex: none;
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
+  width: 16px;
+  height: 16px;
   background: var(--rot);
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 15px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  color: transparent;
+  font-size: 0;
+  overflow: hidden;
 }
 
 .marke-zeichen--gross {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  font-size: 19px;
+  width: 22px;
+  height: 22px;
 }
 
-/* Seitenleiste mit Menügruppen */
-
+/* Seitenleiste mit Menügruppen: hell bzw. Tinte wie die Seite, gegliedert über Schrift.
+   Gruppenköpfe in der Titelschrift, Unterseiten darunter; die offene Seite trägt ein rotes Quadrat. */
 .leiste {
   position: sticky;
   top: var(--kopfleiste-hoehe);
@@ -543,14 +728,16 @@ select {
   overflow-y: auto;
   background: var(--leiste);
   color: var(--leiste-text);
+  border-right: 1px solid var(--rand);
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 12px 10px 14px;
+  gap: 0;
+  padding: 14px 12px 14px 20px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rand) transparent;
 }
 
 .leiste :focus-visible {
-  outline-color: #ffffff;
   outline-offset: -2px;
 }
 
@@ -559,15 +746,8 @@ select {
   outline: none;
 }
 
-/* Bildlaufbalken: schmal und dunkel wie die Leiste (statt hell und breit unter Windows). */
-.leiste {
-  color-scheme: dark;
-  scrollbar-width: thin;
-  scrollbar-color: var(--leiste-rand) transparent;
-}
-
 .leiste:hover {
-  scrollbar-color: var(--leiste-text-leise) transparent;
+  scrollbar-color: var(--rand-feld) transparent;
 }
 
 /* Ältere WebView2-Fassungen ohne scrollbar-color */
@@ -580,34 +760,37 @@ select {
 }
 
 .leiste::-webkit-scrollbar-thumb {
-  background: var(--leiste-rand);
-  border-radius: 4px;
+  background: var(--rand);
 }
 
 .leiste__gruppe {
   display: flex;
   flex-direction: column;
-  gap: 1px;
-  margin-bottom: 4px;
+}
+
+.leiste__gruppe:first-child {
+  padding-bottom: 8px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--rand);
 }
 
 .leiste__gruppenname {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-family: var(--schrift-fest);
+  font-size: var(--gr-klein);
+  font-weight: 500;
+  letter-spacing: var(--etikett-weite);
   text-transform: uppercase;
   color: var(--leiste-text-leise);
-  padding: 8px 10px 4px;
+  padding: 2px 0 4px;
 }
 
 .leiste__liste {
   display: flex;
   flex-direction: column;
-  gap: 1px;
 }
 
 .leiste__liste--unter {
-  padding: 2px 0 6px;
+  padding: 0 0 8px;
 }
 
 .leiste__liste[hidden] {
@@ -617,58 +800,84 @@ select {
 .leiste__knopf {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 9px;
   width: 100%;
-  padding: 8px 10px;
+  min-height: 36px;
+  padding: 0 6px 0 0;
   border: 0;
-  border-radius: 7px;
   background: none;
   color: var(--leiste-text);
-  font: 500 14px var(--schrift);
+  font: 500 var(--gr-basis) var(--schrift);
   text-align: left;
   cursor: pointer;
 }
 
-.leiste__knopf svg {
-  flex: none;
-}
-
 .leiste__knopf:hover {
-  background: var(--leiste-aktiv);
+  color: var(--text);
 }
 
+/* Gruppenkopf: Titelschrift, kompakt; die Gruppe der offenen Seite steht in Tinte und fett. */
 .leiste__gruppenknopf {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--leiste-text-leise);
+  font-family: var(--schrift-titel);
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: var(--titel-weite);
+  min-height: 40px;
+  background: linear-gradient(var(--rot), var(--rot)) no-repeat left bottom 5px / 0 2px;
+}
+
+.leiste__gruppenknopf:hover {
+  background-size: 28px 2px;
 }
 
 .leiste__gruppe--aktiv > .leiste__gruppenknopf {
-  color: #ffffff;
+  color: var(--text);
+  font-weight: 700;
 }
 
 .leiste__pfeil {
   margin-left: auto;
-  font-size: 11px;
-  transition: transform 0.12s ease;
+  width: 8px;
+  height: 8px;
+  font-size: 0;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  margin-right: 6px;
+  opacity: 0.7;
 }
 
 .leiste__gruppenknopf[aria-expanded='true'] .leiste__pfeil {
-  transform: rotate(90deg);
+  transform: rotate(45deg);
 }
 
 .leiste__knopf--unter {
-  padding: 7px 10px 7px 46px;
-  font-size: 13px;
+  min-height: 34px;
+  padding-left: 2px;
+  font-size: var(--gr-text);
+}
+
+/* Platz für das rote Quadrat der offenen Seite */
+.leiste__knopf:not(.leiste__gruppenknopf)::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: transparent;
+}
+
+.leiste__knopf:not(.leiste__gruppenknopf):hover::before {
+  background: var(--rand-feld);
 }
 
 .leiste__knopf[aria-current='page'] {
-  background: var(--leiste-aktiv);
-  color: #ffffff;
-  font-weight: 600;
-  box-shadow: inset 3px 0 0 var(--rot);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.leiste__knopf[aria-current='page']::before,
+.leiste__knopf[aria-current='page']:hover::before {
+  background: var(--rot);
 }
 
 .leiste__luft {
@@ -679,8 +888,8 @@ select {
 .leiste__fuss {
   margin-top: 8px;
   border-top: 1px solid var(--leiste-rand);
-  padding: 10px 10px 0;
-  font-size: 11px;
+  padding: 10px 0 0;
+  font-size: var(--gr-klein);
   line-height: 1.5;
   color: var(--leiste-text-leise);
 }
@@ -689,7 +898,7 @@ select {
   position: fixed;
   inset: var(--kopfleiste-hoehe) 0 0 0;
   z-index: 24;
-  background: rgba(0, 0, 0, 0.35);
+  background: var(--schleier);
 }
 
 .leiste--ueberlagert {
@@ -698,27 +907,27 @@ select {
   top: var(--kopfleiste-hoehe);
   bottom: 0;
   z-index: 25;
-  width: min(var(--leiste-breite), 86vw);
-  box-shadow: var(--schatten-panel);
+  width: min(264px, 86vw);
+  border-right: var(--rand-fenster);
 }
 
 /* Seite */
 
 .inhalt {
   min-width: 0;
-  padding: 20px 28px 32px;
+  padding: 26px 32px 48px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
 }
 
 .banner {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 10px;
-  border-radius: 10px;
+  border-radius: var(--radius-klein);
   padding: 8px 14px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   line-height: 1.5;
 }
 
@@ -735,85 +944,96 @@ select {
 }
 
 .kopf__gruppe {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-family: var(--schrift-fest);
+  font-size: var(--gr-klein);
+  font-weight: 500;
+  letter-spacing: var(--etikett-weite);
   text-transform: uppercase;
   color: var(--text-leise);
   margin-bottom: 2px;
 }
 
 .kopf__titel h1 {
-  font-size: 22px;
+  font-size: var(--gr-titel-1);
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.1;
 }
 
 .kopf__unter {
-  font-size: 13px;
+  font-size: var(--gr-neben);
   color: var(--text-leise);
-  margin-top: 4px;
+  margin-top: 6px;
 }
 
-/* Reiter: nur noch für kleine Umschalter innerhalb einer Seite (z. B. „nach Art / Liste“). */
-
+/* Reiter: kleiner Umschalter innerhalb einer Seite (z. B. „nach Art / Liste“) –
+   Wörter nebeneinander, der gewählte mit rotem Strich. */
 .reiter {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 9px;
-  background: var(--flaeche-leise);
-  border: 1px solid var(--rand);
+  gap: 0 22px;
   align-self: flex-start;
+  border-bottom: 1px solid var(--rand);
 }
 
 .reiter__knopf {
-  font: 500 13px var(--schrift);
+  font: 500 var(--gr-text) var(--schrift);
   background: none;
   border: 0;
-  border-radius: 6px;
-  padding: 6px 12px;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  min-height: 38px;
+  padding: 0 2px;
   color: var(--text-leise);
   cursor: pointer;
+}
+
+.reiter__knopf:hover {
+  color: var(--text);
 }
 
 .reiter__knopf[aria-selected='true'] {
   font-weight: 600;
   color: var(--text);
-  background: var(--flaeche-karte);
-  box-shadow: 0 1px 2px light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.4));
+  border-bottom-color: var(--rot);
 }
 
 .reiter__knopf[aria-disabled='true'] {
   cursor: not-allowed;
+  opacity: 0.6;
 }
 
 /* ---------- Start ---------- */
 
 .kennzahlen {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px 36px;
 }
 
 .kennzahl {
-  padding: 16px;
+  padding: 0 0 8px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 6px;
+  min-width: 0;
 }
 
 .kennzahl__titel {
-  font-size: 12px;
+  font-family: var(--schrift-fest);
+  font-size: var(--gr-klein);
+  font-weight: 500;
+  letter-spacing: var(--etikett-weite);
+  text-transform: uppercase;
   color: var(--text-leise);
 }
 
 .kennzahl__wert {
-  font-size: 24px;
+  font-family: var(--schrift-titel);
+  font-size: var(--gr-zahl);
   font-weight: 700;
-  line-height: 1.25;
+  letter-spacing: var(--titel-weite);
+  line-height: 1.05;
 }
 
 .kennzahl .knopf {
@@ -848,7 +1068,8 @@ select {
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 10px 18px;
+  min-height: var(--klickziel);
+  padding: 8px 18px;
   border: 0;
   border-bottom: 1px solid var(--rand-innen);
   background: none;
@@ -860,7 +1081,6 @@ select {
 
 .kontozeile:last-child {
   border-bottom: 0;
-  border-radius: 0 0 var(--radius-karte) var(--radius-karte);
 }
 
 .kontozeile:hover,
@@ -880,35 +1100,38 @@ select {
 
 .kontozeile__name {
   display: block;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--gr-text);
+  font-weight: 600;
 }
 
 .kontozeile__unter {
   display: block;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
 .kontozeile__stand {
-  font-size: 13px;
-  font-weight: 600;
+  font-family: var(--schrift-fest);
+  font-size: var(--gr-neben);
+  font-weight: 500;
 }
 
 .punkt {
   flex: none;
   width: 8px;
   height: 8px;
-  border-radius: 50%;
-  background: var(--punkt-neutral);
+  background: none;
+  border: 1.5px solid var(--punkt-neutral);
 }
 
 .punkt--gut {
   background: var(--punkt-gut);
+  border-color: var(--punkt-gut);
 }
 
 .punkt--achtung {
   background: var(--punkt-achtung);
+  border-color: var(--punkt-achtung);
 }
 
 /* ---------- Kontentabelle ---------- */
@@ -937,11 +1160,14 @@ select {
 .tabelle__kopf {
   padding-top: 8px;
   padding-bottom: 8px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-mittel);
+  font-family: var(--schrift-fest);
+  font-size: var(--gr-klein);
+  font-weight: 500;
+  letter-spacing: var(--etikett-weite);
+  text-transform: uppercase;
+  color: var(--text-leise);
   background: var(--flaeche-tabellenkopf);
-  border-bottom: 1px solid var(--rand);
+  border-bottom: var(--linie-stark);
 }
 
 .tabellenzeile {
@@ -951,9 +1177,10 @@ select {
   background: none;
   color: inherit;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   text-align: left;
   cursor: pointer;
+  min-height: var(--zeile-hoehe);
 }
 
 .tabellenzeile[aria-expanded='true'] {
@@ -967,12 +1194,12 @@ select {
 
 .tabellenzeile__unter {
   display: block;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 
 .tabellenzeile__zugang {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-mittel);
 }
 
@@ -985,15 +1212,27 @@ select {
 }
 
 .tabelle__summe {
-  font-size: 14px;
+  font-size: var(--gr-text);
   font-weight: 700;
+  border-top: var(--linie-stark);
 }
 
 .tabelle__fuss {
   padding: 0 18px 14px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   line-height: 1.5;
   color: var(--text-leise);
+}
+
+/* Tabellen überall: Kopf als Etikett mit kräftiger Linie darunter, Zeilen dicht. */
+thead th {
+  font-family: var(--schrift-fest);
+  font-size: var(--gr-klein);
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text-leise);
+  border-bottom: var(--linie-stark);
 }
 
 /* ---------- Seitenpanel ---------- */
@@ -1014,9 +1253,7 @@ select {
   bottom: 0;
   z-index: 20;
   width: min(420px, 100vw);
-  border-radius: 0;
-  border-width: 0 0 0 1px;
-  box-shadow: var(--schatten-panel);
+  border-left: var(--rand-fenster);
   overflow-y: auto;
 }
 
@@ -1031,8 +1268,11 @@ select {
 
 .abschnitt-titel {
   padding: 14px 18px 4px;
-  font-size: 12px;
-  font-weight: 600;
+  font-family: var(--schrift-fest);
+  font-size: var(--gr-klein);
+  font-weight: 500;
+  letter-spacing: var(--etikett-weite);
+  text-transform: uppercase;
   color: var(--text-leise);
 }
 
@@ -1049,7 +1289,8 @@ select {
   align-items: baseline;
   padding: 8px 0;
   border-bottom: 1px solid var(--rand-innen);
-  font-size: 13px;
+  font-size: var(--gr-neben);
+  min-height: 38px;
 }
 
 .rechenweg li:last-child {
@@ -1058,6 +1299,7 @@ select {
 
 .rechenweg__ergebnis {
   font-weight: 700;
+  border-top: var(--linie-stark);
 }
 
 .angabe {
@@ -1074,7 +1316,7 @@ select {
 
 .angabe__name {
   flex: 0 0 108px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
   padding-top: 1px;
 }
@@ -1091,13 +1333,13 @@ select {
 
 .angabe__wert strong {
   display: block;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   font-weight: 600;
 }
 
 .angabe__notiz {
   display: block;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
   margin-top: 2px;
   line-height: 1.45;
@@ -1107,9 +1349,9 @@ select {
 
 .pfad {
   font-family: var(--schrift-fest);
-  font-size: 13px;
+  font-size: var(--gr-neben);
   background: var(--flaeche-leise);
-  border-radius: 8px;
+  border-radius: var(--radius-knopf);
   padding: 10px 12px;
   overflow-wrap: anywhere;
 }
@@ -1136,7 +1378,7 @@ select {
 }
 
 .klein {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   line-height: 1.5;
 }
 
@@ -1146,7 +1388,7 @@ select {
   justify-content: space-between;
   gap: 8px 12px;
   align-items: center;
-  font-size: 13px;
+  font-size: var(--gr-neben);
 }
 
 /* ---------- Platzhalter ---------- */
@@ -1155,7 +1397,7 @@ select {
   padding: 48px 24px;
   text-align: center;
   color: var(--text-leise);
-  font-size: 14px;
+  font-size: var(--gr-text);
 }
 
 /* ---------- Entsperren ---------- */
@@ -1171,9 +1413,9 @@ select {
 
 .tuer {
   width: 100%;
-  max-width: 420px;
+  max-width: 440px;
   padding: 28px;
-  border: 0;
+  border: var(--rand-fenster);
   box-shadow: var(--schatten-buehne);
   display: flex;
   flex-direction: column;
@@ -1193,12 +1435,13 @@ select {
 }
 
 .tuer__kopf h1 {
-  font-size: 18px;
+  font-size: var(--gr-titel-2);
   font-weight: 700;
+  line-height: 1.15;
 }
 
 .tuer__kopf p {
-  font-size: 13px;
+  font-size: var(--gr-neben);
   color: var(--text-leise);
 }
 
@@ -1211,14 +1454,14 @@ select {
 }
 
 .tuer__ort {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   line-height: 1.5;
   color: var(--text-leise);
   overflow-wrap: anywhere;
 }
 
 .tuer__erklaerung {
-  font-size: 12px;
+  font-size: var(--gr-klein);
   line-height: 1.5;
   color: var(--text-leise);
   margin-top: -6px;
@@ -1227,27 +1470,27 @@ select {
 /* ---------- Rückfrage / Hinweis mittig ---------- */
 
 .fenster {
-  border: 1px solid var(--rand);
+  border: var(--rand-fenster);
   border-radius: var(--radius-karte);
   background: var(--flaeche-karte);
   color: var(--text);
   padding: 22px;
-  width: min(380px, calc(100vw - 32px));
-  box-shadow: var(--schatten-panel);
+  width: min(400px, calc(100vw - 32px));
+  box-shadow: var(--schatten-dialog);
 }
 
 .fenster::backdrop {
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--schleier);
 }
 
 .fenster h2 {
-  font-size: 16px;
-  font-weight: 600;
+  font-size: var(--gr-titel-3);
+  font-weight: 700;
 }
 
 .fenster p {
   margin: 8px 0 18px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   color: var(--text-leise);
 }
 
@@ -1287,11 +1530,3 @@ select {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .knopf,
-  .leiste__knopf,
-  .kontozeile,
-  .tabellenzeile {
-    transition: background-color 0.12s ease;
-  }
-}

@@ -90,7 +90,7 @@ export function FotoAblesen({ z, onFotoAnsehen }: { z: ZaehlerKarte; onFotoAnseh
               )}
               <button
                 type="button"
-                className="knopf knopf--klein"
+                className="knopf knopf--klein knopf--text knopf--weiter"
                 onClick={() => springen({ seite: 'eingang', reiter: null, id: ergebnis.dokument_id })}
               >
                 Im Eingang →
@@ -207,12 +207,12 @@ export function FotoBeleg({ dokumentId }: { dokumentId: number }) {
           <div className="bz-knoepfe" style={{ paddingTop: 12 }}>
             <button
               type="button"
-              className="knopf knopf--klein"
+              className="knopf knopf--klein knopf--text knopf--weiter"
               onClick={() => void aktion.ausfuehren(() => aufrufen('eingang_original_oeffnen', { dokumentId }), false)}
             >
               Original öffnen →
             </button>
-            <button type="button" className="knopf knopf--klein" onClick={() => springen({ seite: 'eingang', reiter: null, id: dokumentId })}>
+            <button type="button" className="knopf knopf--klein knopf--text knopf--weiter" onClick={() => springen({ seite: 'eingang', reiter: null, id: dokumentId })}>
               Im Eingang →
             </button>
           </div>

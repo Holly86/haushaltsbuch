@@ -8,7 +8,7 @@ import type { Kennzahl } from '../vertrag';
 import type { BudgetsKachel, Hochrechnung, MonatsberichtKachel } from '../vertrag/berichte';
 
 /**
- * „Bei diesem Tempo: 520,00 € von 450,00 €“ – der Satz kommt aus dem Kern; ein Klick zeigt den
+ * „Bei diesem Tempo: etwa 520 € von 450 €“ – der Satz kommt aus dem Kern; ein Klick zeigt den
  * Rechenweg. Über der Schwelle steht zusätzlich „Achtung“ mit dem voraussichtlichen Mehr.
  */
 export function HochrechnungZeile({ hochrechnung, onRechenweg }: { hochrechnung: Hochrechnung; onRechenweg: (k: Kennzahl) => void }) {
@@ -57,7 +57,7 @@ export function MonatsberichtKachelAnsicht({ kachel, kennzahlen, onRechenweg }: 
         </h2>
         <button
           type="button"
-          className="knopf knopf--klein"
+          className="knopf knopf--klein knopf--text knopf--weiter"
           data-monatsbericht-oeffnen
           onClick={() => springen({ seite: 'auswertungen', reiter: 'monatsbericht', id: kachel.sprung_id })}
         >
@@ -101,7 +101,7 @@ export function BudgetsKachelAnsicht({ kachel, onRechenweg }: BudgetsEigenschaft
         </h2>
         <button
           type="button"
-          className="knopf knopf--klein"
+          className="knopf knopf--klein knopf--text knopf--weiter"
           onClick={() => {
             kontextSetzen('zeitraum', kachel.monat);
             springen({ seite: 'plan', reiter: 'monatsblatt', id: null });

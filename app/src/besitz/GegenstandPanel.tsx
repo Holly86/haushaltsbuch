@@ -125,7 +125,7 @@ function Ansehen({
           <button
             key={b.dokument_id}
             type="button"
-            className="knopf knopf--klein"
+            className="knopf knopf--klein knopf--text knopf--weiter"
             onClick={() => void aktion.ausfuehren(() => aufrufen('eingang_original_oeffnen', { dokumentId: b.dokument_id }), false)}
           >
             {b.text} →
@@ -134,7 +134,7 @@ function Ansehen({
         {d.zahlung.umsatz_id !== null && d.zahlung.sprung_text && (
           <button
             type="button"
-            className="knopf knopf--klein"
+            className="knopf knopf--klein knopf--text knopf--weiter"
             onClick={() => springen({ seite: 'geld', reiter: 'buchungen', id: d.zahlung.umsatz_id })}
           >
             {d.zahlung.sprung_text} →

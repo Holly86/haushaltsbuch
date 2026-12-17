@@ -1,5 +1,5 @@
 /* Schritt 7 · B: Bankzeichen – eigene, ruhige Palette (bewusst nicht die Markenfarben der Banken,
-   kein Rot: Rot bleibt „Achtung“ und dem Hauptknopf vorbehalten). Weiße Schrift auf jeder Farbe hält den Kontrast (mind. 4,5 : 1), hell wie dunkel. */
+   kein Rot: Rot bleibt der Marke und dem Hauptknopf vorbehalten). Weiße Schrift auf jeder Farbe hält den Kontrast (mind. 4,5 : 1), hell wie dunkel. */
 :root {
   --bankzeichen-0: #2f6f73;
   --bankzeichen-1: #5b6b2f;
@@ -30,13 +30,13 @@
 .bankzeichen--klein {
   width: 20px;
   height: 20px;
-  font-size: 9px;
+  font-size: var(--gr-klein);
 }
 
 .bankzeichen--mittel {
   width: 30px;
   height: 30px;
-  font-size: 12px;
+  font-size: var(--gr-klein);
 }
 
 .bankzeichen--gross {
@@ -50,11 +50,11 @@
 }
 
 .bankzeichen--lang.bankzeichen--mittel {
-  font-size: 10px;
+  font-size: var(--gr-klein);
 }
 
 .bankzeichen--lang.bankzeichen--gross {
-  font-size: 14px;
+  font-size: var(--gr-text);
 }
 
 .bankzeichen--leer {

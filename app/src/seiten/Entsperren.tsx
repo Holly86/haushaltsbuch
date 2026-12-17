@@ -111,9 +111,7 @@ export function Entsperren({ zustand, onZustand, schliessgrund = null }: Eigensc
     <main className="buehne">
       <section className="karte tuer" aria-label={anlegen ? 'Neuen Haushalt anlegen' : 'Haushalt öffnen'}>
         <div className="tuer__kopf">
-          <div className="marke-zeichen marke-zeichen--gross" aria-hidden="true">
-            H
-          </div>
+          <div className="marke-zeichen marke-zeichen--gross" aria-hidden="true" />
           <div>
             <h1>Haushaltsbuch</h1>
             <p>{anlegen ? 'Neuen Haushalt anlegen' : (zustand.haushalt ?? 'Gesperrt')}</p>

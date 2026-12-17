@@ -181,7 +181,7 @@ export function Buchungen() {
                 <p>{daten.nicht_im_plan.text}</p>
                 {daten.nicht_im_plan.hinweis && <Hinweis>{daten.nicht_im_plan.hinweis}</Hinweis>}
                 <div className="reihe">
-                  <button type="button" className="knopf knopf--klein" onClick={() => springen({ seite: 'plan', reiter: 'monatsblatt', id: null })}>
+                  <button type="button" className="knopf knopf--klein knopf--text knopf--weiter" onClick={() => springen({ seite: 'plan', reiter: 'monatsblatt', id: null })}>
                     Zum Monatsblatt →
                   </button>
                   <button type="button" className="knopf knopf--klein" onClick={() => filtern({ plan: '' })}>

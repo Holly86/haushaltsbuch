@@ -23,7 +23,7 @@
 
 .up-satz {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   line-height: 1.55;
 }
 
@@ -31,7 +31,7 @@
   display: grid;
   gap: 6px;
   margin: 0;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   line-height: 1.55;
 }
 

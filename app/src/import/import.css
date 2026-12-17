@@ -45,7 +45,7 @@
 
 .import-probe {
   border: 1px solid var(--rand-innen);
-  border-radius: 10px;
+  border-radius: var(--radius-knopf);
   overflow: hidden;
 }
 
@@ -55,13 +55,13 @@
   gap: 12px;
   align-items: baseline;
   padding: 8px 12px;
-  font-size: 13px;
+  font-size: var(--gr-neben);
   border-top: 1px solid var(--rand-innen);
 }
 
 .import-probe__kopf {
   border-top: 0;
-  font-size: 12px;
+  font-size: var(--gr-klein);
   color: var(--text-leise);
 }
 

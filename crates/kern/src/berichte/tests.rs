@@ -445,13 +445,15 @@ fn start_kacheln_und_budget_im_dezember() {
     let hr = lm.hochrechnung.as_ref().unwrap();
     assert!(hr.ueber_schwelle);
     assert_eq!(hr.verfahren, hochrechnung::Verfahren::Verlauf);
-    assert!(hr.text.starts_with("Bei diesem Tempo: "));
-    assert!(hr.text.ends_with(" von 850,00 €"));
+    assert!(hr.text.starts_with("Bei diesem Tempo: etwa "));
+    assert!(hr.text.ends_with(" von 850 €"));
+    // Schätzung: ganze Euro mit „etwa“, der genaue Wert bleibt in der Kennzahl.
+    assert!(hr.kennzahl.betrag.text.starts_with("etwa ") && !hr.kennzahl.betrag.text.contains(','));
     assert!(
         hr.hinweis
             .as_deref()
             .unwrap()
-            .starts_with("voraussichtlich ")
+            .starts_with("voraussichtlich etwa ")
     );
     // Dieselbe Kennzahl steht im Monatsblatt und in den Kennzahlen des Starts.
     let blatt = monatsblatt(&h, m(2026, 12), HEUTE_DEZEMBER).unwrap();
