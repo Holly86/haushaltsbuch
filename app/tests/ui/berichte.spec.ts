@@ -327,7 +327,9 @@ test('Begleittext mit KI: im Hintergrund geschrieben, geprüft; fremde Zahl → 
 
 test('Start anpassen: Kacheln „Monatsbericht“ und „Budgets im Blick“ ausblenden', async ({ page }) => {
   await oeffne(page, `${DEZEMBER}&seite=start`);
-  await expect(page.locator('[data-start-kachel]')).toHaveCount(2);
+  // Beide Kacheln der Berichte stehen da (die Kachel „Aufgefallen“ lädt sich selbst und kommt je nach Zeitpunkt dazu).
+  await expect(page.locator('[data-start-kachel="monatsbericht"]')).toBeVisible();
+  await expect(page.locator('[data-start-kachel="budgets_im_blick"]')).toBeVisible();
   await page.locator('[data-start-anpassen-knopf]').click();
   const dialog = page.locator('[data-start-anpassen]');
   await dialog.locator('[data-kachel="monatsbericht"] input[type="checkbox"]').uncheck();
