@@ -154,6 +154,8 @@ pub struct BudgetZeile {
     /// „achtung“ oder „neutral“.
     pub zustand: String,
     pub hochrechnung: Option<Hochrechnung>,
+    /// Schritt 10 · B2a: Balken (verbraucht, hochgerechnet, Budget) – fertig aus dem Monatsblatt.
+    pub balken: Option<crate::plan::budget::Balken>,
 }
 
 /// Kachel „Budgets im Blick“.
@@ -250,6 +252,7 @@ fn budgets_kachel(
             stand: z.stand.clone(),
             zustand: z.zustand.clone(),
             hochrechnung: z.hochrechnung.clone(),
+            balken: z.balken.clone(),
         })
         .collect();
     for z in &zeilen {

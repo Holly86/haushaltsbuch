@@ -63,6 +63,10 @@ pub struct Blattzeile {
     /// ab dem eingestellten Tag (`plan::hochrechnung`). Sonst `None`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub hochrechnung: Option<super::hochrechnung::Hochrechnung>,
+    /// Schritt 10 · B2a: Balken eines Budgets (verbraucht, hochgerechnet, Budget) als fertige
+    /// Promille-Werte. Nur bei Budgets, die in diesem Monat gelten.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub balken: Option<super::budget::Balken>,
 }
 
 /// Gleiche Zahlung, anderer Posten: gleiche Konten, Richtung und Art (z. B. Haushaltsgeld, das ab
@@ -362,6 +366,21 @@ pub fn monatsblatt(h: &Haushalt, monat: Monat, heute: Tag) -> Ergebnis<Monatsbla
         } else {
             format!("{:02}.", t.datum.day())
         };
+        let hochrechnung = if p.art == Art::Budget && monat == Monat::von(heute) {
+            super::hochrechnung::fuer_posten(h, p, heute)?
+        } else {
+            None
+        };
+        let balken = (p.art == Art::Budget && !t.entfaellt).then(|| {
+            super::budget::Balken::neu(
+                t.betrag,
+                w.ist.ist,
+                hochrechnung
+                    .as_ref()
+                    .map(|x| Cent::new(x.kennzahl.betrag.cent)),
+                None,
+            )
+        });
         let hinweis = tageswechsel(p, &posten, monat);
         let zeile = Blattzeile {
             posten_id: p.id,
@@ -388,11 +407,8 @@ pub fn monatsblatt(h: &Haushalt, monat: Monat, heute: Tag) -> Ergebnis<Monatsbla
             buchungen: w.ist.anzahl,
             schluessel: zeilen_schluessel(monat, p.id),
             hinweis,
-            hochrechnung: if p.art == Art::Budget && monat == Monat::von(heute) {
-                super::hochrechnung::fuer_posten(h, p, heute)?
-            } else {
-                None
-            },
+            hochrechnung,
+            balken,
         };
         inhalt[gruppe].push((t.datum, zeile, t.betrag, w.ist.ist));
     }
