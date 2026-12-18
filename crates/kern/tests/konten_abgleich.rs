@@ -742,27 +742,43 @@ fn aufgabe_stand_abgleichen_nicht_bei_kontoauszug() {
     assert!(offene(h, ART_ABGLEICHEN).is_empty());
 }
 
+/// Entscheidung des Nutzers (Nacharbeiten zu Schritt 10): Die Erinnerung kommt, sobald das Konto
+/// „vorläufig“ wird – eine Frist (`konten.vorlaeufig_nach_tagen`, Standard 20), Stichtag
+/// inklusive: genau 20 Tage nach dem Abgleich noch nicht, am 21. Tag schon.
 #[test]
-fn erinnerung_nach_frist_und_abschaltbar() {
+fn erinnerung_sobald_das_konto_vorlaeufig_wird_tag_19_20_21() {
     let t = haushalt();
     let (h, k) = (&t.h, t.konto);
-    abgleich::abgleichen(
-        h,
-        k,
-        &eingabe("20.10.2026", "500,00"),
-        None,
-        date!(2026 - 10 - 20),
-    )
-    .unwrap();
-    // Standard 30 Tage: am 19.11. (30 Tage) noch nicht, am 20.11. (31 Tage) schon.
-    erfassen::aufgaben_aktualisieren(h, date!(2026 - 11 - 19)).unwrap();
-    assert!(offene(h, ART_ERINNERN).is_empty());
-    erfassen::aufgaben_aktualisieren(h, date!(2026 - 11 - 20)).unwrap();
+    let abgleich_am = date!(2026 - 10 - 20);
+    abgleich::abgleichen(h, k, &eingabe("20.10.2026", "500,00"), None, abgleich_am).unwrap();
+    let ab = kern::rechnen::vorlaeufig_ab_tagen(h).unwrap();
+    assert_eq!(ab, 20);
+    // (Tag, Tage seit dem Abgleich, erinnert?) – der Monatswechsel liegt dazwischen.
+    for (tag, tage, erwartet) in [
+        (date!(2026 - 11 - 08), 19, false),
+        (date!(2026 - 11 - 09), 20, false),
+        (date!(2026 - 11 - 10), 21, true),
+    ] {
+        assert_eq!((tag - abgleich_am).whole_days(), tage);
+        erfassen::aufgaben_aktualisieren(h, tag).unwrap();
+        assert_eq!(
+            !offene(h, ART_ERINNERN).is_empty(),
+            erwartet,
+            "Tag {tage} nach dem Abgleich"
+        );
+        // Dieselbe Regel wie das Zeichen „vorläufig“ am Kontostand.
+        assert_eq!(
+            kern::rechnen::vorlaeufig(Some(abgleich_am), tag, ab),
+            erwartet,
+            "Tag {tage}: Erinnerung und „vorläufig“ gehen zusammen"
+        );
+    }
     let a = offene(h, ART_ERINNERN);
     assert_eq!(a.len(), 1);
     assert_eq!(a[0].titel, "Stand von Girokonto Tom wieder abgleichen");
     assert!(
-        a[0].text.contains("vom 20.10.2026 (31 Tage her)"),
+        a[0].text
+            .contains("vom 20.10.2026 (21 Tage her); der Stand gilt deshalb als vorläufig"),
         "{}",
         a[0].text
     );
@@ -781,12 +797,57 @@ fn erinnerung_nach_frist_und_abschaltbar() {
     .unwrap();
     assert!(offene(h, ART_ERINNERN).is_empty());
 
-    // Nach der Frist kommt sie wieder; 0 = aus.
-    let spaeter = date!(2027 - 01 - 20);
+    // Nach der Frist kommt sie wieder (über den Jahreswechsel); „aus“ schaltet sie ab.
+    erfassen::aufgaben_aktualisieren(h, date!(2027 - 01 - 04)).unwrap();
+    assert!(offene(h, ART_ERINNERN).is_empty(), "20 Tage: noch nicht");
+    let spaeter = date!(2027 - 01 - 05);
     erfassen::aufgaben_aktualisieren(h, spaeter).unwrap();
     assert_eq!(offene(h, ART_ERINNERN).len(), 1);
-    einstellungen::setzen(h, "konten.abgleich_erinnern_tage", "0").unwrap();
+    einstellungen::setzen(h, "konten.abgleich_erinnerung", "aus").unwrap();
     erfassen::aufgaben_aktualisieren(h, spaeter).unwrap();
+    assert!(offene(h, ART_ERINNERN).is_empty());
+}
+
+/// Die Erinnerung hat keine eigene Frist mehr: Wer „vorläufig nach“ ändert, verschiebt beide.
+#[test]
+fn erinnerung_folgt_der_eingestellten_frist_fuer_vorlaeufig() {
+    let t = haushalt();
+    let (h, k) = (&t.h, t.konto);
+    abgleich::abgleichen(
+        h,
+        k,
+        &eingabe("20.10.2026", "500,00"),
+        None,
+        date!(2026 - 10 - 20),
+    )
+    .unwrap();
+    einstellungen::setzen(h, "konten.vorlaeufig_nach_tagen", "35").unwrap();
+    erfassen::aufgaben_aktualisieren(h, date!(2026 - 11 - 24)).unwrap();
+    assert!(offene(h, ART_ERINNERN).is_empty(), "35 Tage: noch nicht");
+    erfassen::aufgaben_aktualisieren(h, date!(2026 - 11 - 25)).unwrap();
+    assert_eq!(offene(h, ART_ERINNERN).len(), 1, "36 Tage");
+    // Kürzere Frist: die Erinnerung bleibt; längere: sie verschwindet wieder von selbst.
+    einstellungen::setzen(h, "konten.vorlaeufig_nach_tagen", "60").unwrap();
+    erfassen::aufgaben_aktualisieren(h, date!(2026 - 11 - 25)).unwrap();
+    assert!(offene(h, ART_ERINNERN).is_empty());
+    // Die frühere Einstellung mit eigener Frist gibt es nicht mehr.
+    assert!(einstellungen::definition("konten.abgleich_erinnern_tage").is_err());
+    assert_eq!(
+        einstellungen::definition("konten.abgleich_erinnerung")
+            .unwrap()
+            .standard,
+        "vorlaeufig"
+    );
+}
+
+/// Ein Kontoauszug als jüngster Nachweis: keine Erinnerung an die Banking-App, auch wenn das
+/// Konto vorläufig ist (dafür gibt es „Kontoauszug fehlt“).
+#[test]
+fn keine_erinnerung_wenn_der_juengste_nachweis_ein_kontoauszug_ist() {
+    let t = haushalt_mit(120_000);
+    let (h, k) = (&t.h, t.konto);
+    kontoauszug(h, k);
+    erfassen::aufgaben_aktualisieren(h, date!(2027 - 01 - 20)).unwrap();
     assert!(offene(h, ART_ERINNERN).is_empty());
 }
 
@@ -1005,7 +1066,6 @@ fn groessere_stapel_nur_fuer_lokale_modelle() {
     let d = |s: &str| einstellungen::definition(s).unwrap().standard;
     assert_eq!(d("ki.stapel_gruppen"), "25");
     assert_eq!(d("ki.stapel_gruppen_lokal"), "40");
-    assert_eq!(d("konten.abgleich_erinnern_tage"), "30");
 
     let t = haushalt();
     let h = &t.h;

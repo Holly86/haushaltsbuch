@@ -172,7 +172,7 @@ pub const UEBLICH: &[&str] = &[
     "betrieb.steuer_vorlauf_tage",
     "aufgaben.auszug_fehlt_nach_tagen",
     "konten.vorlaeufig_nach_tagen",
-    "konten.abgleich_erinnern_tage",
+    "konten.abgleich_erinnerung",
 ];
 
 pub fn ueblich(schluessel: &str) -> bool {

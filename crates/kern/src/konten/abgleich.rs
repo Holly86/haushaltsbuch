@@ -39,8 +39,13 @@ pub const ART_ABGLEICHEN: &str = "konten.abgleichen";
 pub const ART_ERINNERN: &str = "konten.abgleich_erinnern";
 /// Aufgabe „Stand von <Konto> weicht ab“.
 pub const ART_ABWEICHUNG: &str = "konten.abgleich_abweichung";
-/// Einstellung: nach so vielen Tagen an einen neuen Abgleich erinnern (0 = aus).
-pub const EINSTELLUNG_ERINNERN: &str = "konten.abgleich_erinnern_tage";
+/// Einstellung: an einen neuen Abgleich erinnern, sobald das Konto „vorläufig“ wird
+/// (`vorlaeufig`, Standard) oder gar nicht (`aus`). Die Frist selbst ist
+/// [`rechnen::EINSTELLUNG_VORLAEUFIG`] – eine Frist für „vorläufig“ und Erinnerung.
+pub const EINSTELLUNG_ERINNERN: &str = "konten.abgleich_erinnerung";
+/// Bis Version 0.10.0 gab es eine eigene Frist in Tagen (0 = aus). Der Wert bleibt in älteren
+/// Dateien stehen; gelesen wird davon nur noch „0“ als „nicht erinnern“.
+const EINSTELLUNG_ERINNERN_ALT: &str = "konten.abgleich_erinnern_tage";
 /// Ab so vielen Tagen ohne Umsatz nennt die Hilfe eine Strecke als mögliche Lücke.
 pub const LUECKE_AB_TAGEN: i64 = 10;
 
@@ -1241,18 +1246,30 @@ pub fn ansicht(h: &Haushalt, heute: Tag) -> Ergebnis<AbgleichAnsicht> {
 
 // ── Aufgaben in „Zu erledigen“ ──────────────────────────────────────────────
 
-/// Frist der Erinnerung in Tagen; 0 = keine Erinnerung.
-pub fn erinnern_tage(h: &Haushalt) -> Ergebnis<i64> {
-    let standard = einstellungen::definition(EINSTELLUNG_ERINNERN)?
-        .standard
-        .parse::<i64>()
-        .unwrap_or(30);
-    Ok(einstellungen::lesen(h, EINSTELLUNG_ERINNERN)?
-        .trim()
-        .parse::<i64>()
-        .ok()
-        .filter(|t| *t >= 0)
-        .unwrap_or(standard))
+/// Soll „Zu erledigen“ an den nächsten Abgleich erinnern? Ja, solange die Einstellung nicht auf
+/// „aus“ steht. Wer in einer älteren Datei die frühere Frist auf 0 (= aus) gestellt und die neue
+/// Einstellung noch nicht angefasst hat, wird weiter nicht erinnert.
+pub fn erinnern(h: &Haushalt) -> Ergebnis<bool> {
+    if einstellungen::gesetzt(h, EINSTELLUNG_ERINNERN)? {
+        return Ok(einstellungen::lesen(h, EINSTELLUNG_ERINNERN)?.trim() != "aus");
+    }
+    let alt: Option<String> = h
+        .conn
+        .query_row(
+            "SELECT wert FROM einstellung WHERE schluessel = ?1",
+            params![EINSTELLUNG_ERINNERN_ALT],
+            |r| r.get(0),
+        )
+        .optional()?;
+    Ok(alt.is_none_or(|w| w.trim() != "0"))
+}
+
+/// Ist die Erinnerung „wieder abgleichen“ fällig? Genau dann, wenn der jüngste Nachweis aus der
+/// Banking-App stammt und das Konto am Stichtag „vorläufig“ ist ([`rechnen::vorlaeufig`], dieselbe
+/// Regel und dieselbe Frist wie das Zeichen am Kontostand): genau `ab_tagen` Tage nach dem
+/// Abgleich noch nicht, einen Tag später schon.
+pub fn erinnerung_faellig(n: Nachweis, heute: Tag, ab_tagen: i64) -> bool {
+    n.art == NachweisArt::BankingApp && rechnen::vorlaeufig(Some(n.bis), heute, ab_tagen)
 }
 
 /// Hält die Aufgaben dieses Moduls aktuell (aus „Zu erledigen“ gerufen) und zieht vorher die
@@ -1261,11 +1278,13 @@ pub fn erinnern_tage(h: &Haushalt) -> Ergebnis<i64> {
 ///   Kontoauszug noch einen Abgleich. Eine je Konto; verschwindet mit dem ersten Nachweis.
 /// - „Stand von <Konto> weicht ab“: je offener Abweichung; verschwindet, wenn sie geklärt ist.
 /// - „Stand von <Konto> wieder abgleichen“: Der jüngste Nachweis stammt aus der Banking-App und
-///   ist älter als die eingestellte Frist.
+///   das Konto gilt als „vorläufig“ ([`erinnerung_faellig`]) – die Erinnerung kommt am selben Tag
+///   wie das Zeichen am Stand.
 pub fn aufgaben_aktualisieren(h: &Haushalt, heute: Tag) -> Ergebnis<()> {
     h.schreibbar()?;
     let tx = h.schritt()?;
-    let frist = erinnern_tage(h)?;
+    let erinnern = erinnern(h)?;
+    let ab_tagen = rechnen::vorlaeufig_ab_tagen(h)?;
     let mut stmt = h.conn.prepare(
         "SELECT k.id, k.name, k.waehrung,
                 EXISTS (SELECT 1 FROM umsatz u WHERE u.konto_id = k.id AND u.herkunft_id IS NOT NULL)
@@ -1337,10 +1356,9 @@ pub fn aufgaben_aktualisieren(h: &Haushalt, heute: Tag) -> Ergebnis<()> {
             )?;
             aktuell.insert(s);
         }
-        if frist > 0
+        if erinnern
             && let Some(n) = nachweis(h, id)?
-            && n.art == NachweisArt::BankingApp
-            && (heute - n.bis).whole_days() > frist
+            && erinnerung_faellig(n, heute, ab_tagen)
         {
             let tage = (heute - n.bis).whole_days();
             let s = format!("{ART_ERINNERN}:konto:{id}:{}", datum::iso(n.bis));
@@ -1351,7 +1369,7 @@ pub fn aufgaben_aktualisieren(h: &Haushalt, heute: Tag) -> Ergebnis<()> {
                     art: ART_ERINNERN,
                     titel: &format!("Stand von {name} wieder abgleichen"),
                     text: &format!(
-                        "Der letzte Abgleich mit der Banking-App ist vom {} ({tage} Tage her). Ein neuer Abgleich zeigt, ob seitdem alle Umsätze angekommen sind.",
+                        "Der letzte Abgleich mit der Banking-App ist vom {} ({tage} Tage her); der Stand gilt deshalb als vorläufig. Ein neuer Abgleich zeigt, ob seitdem alle Umsätze angekommen sind.",
                         datum::anzeigen(n.bis)
                     ),
                     wichtig: false,
@@ -1376,4 +1394,84 @@ pub fn aufgaben_aktualisieren(h: &Haushalt, heute: Tag) -> Ergebnis<()> {
     }
     tx.commit()?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests_erinnern {
+    use super::*;
+
+    fn alt_speichern(h: &Haushalt, wert: &str) {
+        h.conn
+            .execute(
+                "INSERT INTO einstellung(schluessel, wert, geheim) VALUES (?1, ?2, 0)",
+                params![EINSTELLUNG_ERINNERN_ALT, wert],
+            )
+            .unwrap();
+    }
+
+    /// Ältere Dateien tragen noch die frühere Frist in Tagen. Sie stört nicht: „0“ (= aus) gilt
+    /// weiter als „nicht erinnern“, jede andere Zahl wird nicht mehr gelesen – es gilt die Frist
+    /// für „vorläufig“. Eine bewusste Wahl in der neuen Einstellung geht vor.
+    #[test]
+    fn alter_gespeicherter_wert_macht_nichts_kaputt() {
+        let tmp = tempfile::tempdir().unwrap();
+        let h = Haushalt::anlegen(&tmp.path().join("t.hhb"), "erfunden-123", "Test").unwrap();
+        assert!(erinnern(&h).unwrap(), "Standard: erinnern");
+
+        alt_speichern(&h, "45");
+        assert!(erinnern(&h).unwrap(), "frühere Frist zählt nicht mehr");
+        // Übersicht und Seite der Einstellungen kommen mit dem verwaisten Wert zurecht.
+        let alle = einstellungen::uebersicht(&h).unwrap();
+        assert!(
+            alle.iter()
+                .all(|e| e.schluessel != EINSTELLUNG_ERINNERN_ALT)
+        );
+        assert!(alle.iter().any(|e| e.schluessel == EINSTELLUNG_ERINNERN));
+
+        h.conn
+            .execute(
+                "UPDATE einstellung SET wert = '0' WHERE schluessel = ?1",
+                params![EINSTELLUNG_ERINNERN_ALT],
+            )
+            .unwrap();
+        assert!(
+            !erinnern(&h).unwrap(),
+            "früher abgeschaltet bleibt abgeschaltet"
+        );
+
+        einstellungen::setzen(&h, EINSTELLUNG_ERINNERN, "vorlaeufig").unwrap();
+        assert!(erinnern(&h).unwrap(), "die neue Wahl geht vor");
+        einstellungen::setzen(&h, EINSTELLUNG_ERINNERN, "aus").unwrap();
+        assert!(!erinnern(&h).unwrap());
+    }
+
+    #[test]
+    fn faellig_nur_bei_banking_app_und_erst_nach_der_frist() {
+        use time::macros::date;
+        let n = |art| Nachweis {
+            bis: date!(2026 - 10 - 31),
+            art,
+        };
+        // Monatsletzter als Abgleich, Frist 20: der 20.11. ist noch in Ordnung, der 21.11. nicht.
+        assert!(!erinnerung_faellig(
+            n(NachweisArt::BankingApp),
+            date!(2026 - 11 - 19),
+            20
+        ));
+        assert!(!erinnerung_faellig(
+            n(NachweisArt::BankingApp),
+            date!(2026 - 11 - 20),
+            20
+        ));
+        assert!(erinnerung_faellig(
+            n(NachweisArt::BankingApp),
+            date!(2026 - 11 - 21),
+            20
+        ));
+        assert!(!erinnerung_faellig(
+            n(NachweisArt::Kontoauszug),
+            date!(2026 - 12 - 31),
+            20
+        ));
+    }
 }

@@ -853,12 +853,15 @@ pub const DEFINITIONEN: &[Definition] = &[
     },
     // ── Schritt 10 · C: Stand mit der Banking-App abgleichen, lokale KI ──
     Definition {
-        schluessel: "konten.abgleich_erinnern_tage",
-        titel: "An den Abgleich mit der Banking-App erinnern nach",
-        hinweis: "Für Konten, deren Stand zuletzt mit der Banking-App abgeglichen wurde (statt durch einen Kontoauszug belegt): So viele Tage nach dem letzten Abgleich erinnert „Zu erledigen“ an den nächsten. 0 = nicht erinnern.",
-        standard: "30",
+        schluessel: "konten.abgleich_erinnerung",
+        titel: "An den Abgleich mit der Banking-App erinnern",
+        hinweis: "Für Konten, deren Stand zuletzt mit der Banking-App abgeglichen wurde (statt durch einen Kontoauszug belegt): Sobald der Stand als vorläufig gilt (Frist „Kontostand gilt als vorläufig nach“), erinnert „Zu erledigen“ an den nächsten Abgleich.",
+        standard: "vorlaeufig",
         geheim: false,
-        art: Art::Zahl("Tage"),
+        art: Art::Wahl(&[
+            ("vorlaeufig", "sobald der Stand vorläufig wird"),
+            ("aus", "nicht erinnern"),
+        ]),
     },
     Definition {
         schluessel: "ki.stapel_gruppen_lokal",
