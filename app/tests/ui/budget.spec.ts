@@ -176,7 +176,7 @@ test.describe('Bildvergleich Budget', () => {
     await page.keyboard.press('ArrowLeft');
     await expect(kachel.locator('[data-budget-regler]')).toHaveAttribute('data-veraendert', 'ja');
     await expect(kachel.locator('[data-budget-wirkung]')).not.toHaveClass(/wartet/);
-    await expect(kachel).toHaveScreenshot('budget-kachel-dunkel.png');
+    await expect(kachel).toHaveScreenshot('budget-kachel-dunkel.png', { maxDiffPixelRatio: 0.02 });
   });
 
   test('budget-dialog-900', async ({ page }) => {

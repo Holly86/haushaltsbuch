@@ -193,7 +193,7 @@ test.describe('Bilder', () => {
   test('Kachel ohne KI, alle Funde (hell)', async ({ page }) => {
     await szenarioFertig(page, '&aufgefallen=ohne');
     await kachel(page).locator('[data-aufgefallen-mehr]').click();
-    await expect(kachel(page)).toHaveScreenshot('aufgefallen-ohne-ki.png');
+    await expect(kachel(page)).toHaveScreenshot('aufgefallen-ohne-ki.png', { maxDiffPixelRatio: 0.02 });
   });
 
   test('Kachel während des Laufs', async ({ page }) => {

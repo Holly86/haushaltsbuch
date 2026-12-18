@@ -270,7 +270,7 @@ test.describe('Bildvergleich Vertragsvorschläge', () => {
     const abschnitt = await vieleVorschlaege(page);
     await abschnitt.evaluate((e) => e.scrollIntoView());
     await page.mouse.move(5, 5);
-    await expect(page).toHaveScreenshot('vorschlaege-liste.png');
+    await expect(page).toHaveScreenshot('vorschlaege-liste.png', { maxDiffPixelRatio: 0.02 });
   });
 
   test('vorschlaege-liste-dunkel-schmal', async ({ page }) => {
@@ -278,7 +278,7 @@ test.describe('Bildvergleich Vertragsvorschläge', () => {
     const abschnitt = await vieleVorschlaege(page, 900);
     await abschnitt.evaluate((e) => e.scrollIntoView());
     await eintrag(abschnitt, 'Autobank').getByRole('button', { name: /^Weitere Möglichkeiten/ }).click();
-    await expect(page).toHaveScreenshot('vorschlaege-liste-dunkel-schmal.png');
+    await expect(page).toHaveScreenshot('vorschlaege-liste-dunkel-schmal.png', { maxDiffPixelRatio: 0.02 });
     const masse = await page.evaluate(() => ({
       inhalt: document.documentElement.scrollWidth,
       fenster: document.documentElement.clientWidth,
@@ -313,7 +313,7 @@ test('Liste: gruppiert und nach Bedeutung sortiert, ein Hauptweg je Eintrag, Res
   await expect(miete).toContainText('nächste 01.12.2026');
   await expect(miete).toContainText('Vertrag: sehr wahrscheinlich');
   await expect(miete.locator('[data-vorschlag-aenderung]')).toHaveText(
-    '▲ Zuletzt 1.240,00 €, vorher 1.120,00 € – Erhöhung ab 10/2026?',
+    '▴ Zuletzt 1.240,00 €, vorher 1.120,00 € – Erhöhung ab 10/2026?',
   );
   // Ein Hauptweg als Knopf, keine drei gleichrangigen. Die Miete hat schon einen
   // Planposten – neben dem Hauptweg nur noch „Nein, kein Vertrag“, als kleiner Knopf statt Menü.

@@ -232,7 +232,7 @@ function Zeile({ eintrag: e, gewaehlt, gesperrt, onWahl, onAntwort }: ZeileEigen
         </div>
         {u.aenderung && (
           <p data-hinweis-stufe="achtung" className="hw hw--achtung hw--kasten vs-hinweis--achtung" data-vorschlag-aenderung>
-            <span aria-hidden="true">▲</span> {u.aenderung}
+            <span aria-hidden="true">▴</span> {u.aenderung}
           </p>
         )}
         {u.doppelt && <p className="vs-hinweis">{u.doppelt}</p>}

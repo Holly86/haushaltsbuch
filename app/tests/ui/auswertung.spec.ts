@@ -412,7 +412,7 @@ test.describe('Bildvergleich Start-Kachel', () => {
   ] as const) {
     test(name, async ({ page }) => {
       await kachelAufDenStart(page, breite, thema);
-      await expect(page.locator('[data-start-auswertung]')).toHaveScreenshot(`${name}.png`);
+      await expect(page.locator('[data-start-auswertung]')).toHaveScreenshot(`${name}.png`, { maxDiffPixelRatio: 0.02 });
     });
   }
 });

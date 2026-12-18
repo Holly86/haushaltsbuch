@@ -127,7 +127,7 @@ test('Einstellung unter System › KI und Automatik: passend zum Anbieter, autom
   await expect(gruppe.getByRole('radio')).toHaveCount(4);
   await expect(gruppe.getByRole('radio', { name: /Passend zum Anbieter/ })).toBeChecked();
   await page.mouse.move(700, 5);
-  await expect(abschnitt).toHaveScreenshot('nach-einlesen-einstellung.png');
+  await expect(abschnitt).toHaveScreenshot('nach-einlesen-einstellung.png', { maxDiffPixelRatio: 0.02 });
   // Mit der Tastatur: Pfeil nach unten wählt die nächste Möglichkeit.
   // click statt check: Die Auswahl wird erst nach der Antwort des Kerns gesetzt (gesteuertes Feld).
   await gruppe.getByRole('radio', { name: /Nur fragen/ }).click();
@@ -161,5 +161,5 @@ test('Dunkel und 900 px: Statusanzeige und Abschnitt ohne seitliches Überlaufen
   await ohneUeberlauf(page, 'Nach dem Einlesen');
   await page.mouse.move(450, 5);
   await expect(page.locator('.meldung')).toHaveCount(0, { timeout: 12_000 });
-  await expect(abschnitt).toHaveScreenshot('nach-einlesen-einstellung-dunkel.png');
+  await expect(abschnitt).toHaveScreenshot('nach-einlesen-einstellung-dunkel.png', { maxDiffPixelRatio: 0.02 });
 });

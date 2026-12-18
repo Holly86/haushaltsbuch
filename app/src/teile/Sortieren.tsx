@@ -58,7 +58,7 @@ export function SortKopf({ spalte, sortierung, onWahl, rechts, children }: KopfE
       <button type="button" className={`sortkopf${aktiv ? ' sortkopf--aktiv' : ''}`} onClick={() => onWahl(spalte)}>
         {children}
         <span className="sortkopf__pfeil" aria-hidden="true">
-          {aktiv ? (sortierung.aufsteigend ? '▲' : '▼') : '↕'}
+          {aktiv ? (sortierung.aufsteigend ? '▴' : '▾') : '↕'}
         </span>
       </button>
     </span>

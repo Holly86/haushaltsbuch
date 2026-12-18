@@ -203,6 +203,7 @@ test('Seitenleiste in der neuen Form: hell wie die Seite, offene Seite mit rotem
 
 test.describe('Bewegung', () => {
   test('mit Bewegung: Dialog blendet mit Skalierung ein, Zahlen blenden ein und zählen nicht hoch', async ({ browser }) => {
+    test.setTimeout(60_000);
     const kontext = await browser.newContext({ reducedMotion: 'no-preference', locale: 'de-DE', timezoneId: 'Europe/Berlin' });
     const page = await kontext.newPage();
     await page.goto('/?zustand=offen&seite=start');

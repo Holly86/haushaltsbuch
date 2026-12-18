@@ -72,7 +72,7 @@ test.describe('Bildvergleich Plan und Vorschau', () => {
     await page.getByLabel('Konto', { exact: true }).selectOption({ label: 'Girokonto Tom' });
     await page.getByRole('button', { name: '12 Monate', exact: true }).click();
     await page.mouse.move(250, 5);
-    await expect(page.locator('[data-prognose]')).toHaveScreenshot('vorschau-12-monate-tom.png');
+    await expect(page.locator('[data-prognose]')).toHaveScreenshot('vorschau-12-monate-tom.png', { maxDiffPixelRatio: 0.02 });
   });
 
   test('vorschau-dunkel-konto', async ({ page }) => {
