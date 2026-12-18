@@ -17,9 +17,12 @@
   background: repeating-linear-gradient(135deg, var(--dg-warnung) 0 2px, transparent 2px 6px);
 }
 
-.bud-balken__linie {
+/* Review 6: Die Budgetlinie ist Tinte, nicht Rot – Rot steht nur für Marke, Hauptknopf und „weiter“
+   (Entscheidung des Nutzers); rot ist allein der Griff, solange gezogen wird. */
+.dg-schiene__marke.bud-balken__linie {
   width: 3px;
   margin-left: -1px;
+  background: var(--dg-achse);
 }
 
 .bud {

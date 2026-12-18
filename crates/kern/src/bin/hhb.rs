@@ -89,8 +89,18 @@ fn schreiben(ziel: &str, mut daten: serde_json::Value) -> kern::Ergebnis<()> {
     let objekt = daten.as_object_mut().expect("JSON-Objekt");
     let pfad = std::path::Path::new(ziel);
     let ordner = pfad.with_extension("");
-    let _ = std::fs::remove_dir_all(&ordner);
+    // Den Ordner nicht löschen und neu anlegen (eine laufende Vorschau verliert ihn sonst aus dem
+    // Blick): nur Dateien entfernen, die es nicht mehr geben soll.
     std::fs::create_dir_all(&ordner)?;
+    for eintrag in std::fs::read_dir(&ordner)? {
+        let datei = eintrag?.path();
+        let bleibt = AUSGELAGERT.iter().any(|name| {
+            datei.file_name().and_then(|n| n.to_str()) == Some(&format!("szenario-{name}.json"))
+        });
+        if !bleibt {
+            std::fs::remove_file(&datei)?;
+        }
+    }
     let mut ausgelagert = Vec::new();
     for name in AUSGELAGERT {
         if let Some(wert) = objekt.remove(&format!("szenario_{name}")) {

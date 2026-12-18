@@ -395,21 +395,38 @@ test('Hilfe: Fragen in Abschnitten, keine Zahlen aus dem Haushalt, Sprünge mit 
   await expect(page.getByRole('heading', { level: 1, name: 'Hilfe' })).toBeVisible();
   await expect(page.getByText('Dieser Bereich kommt in einem späteren Schritt.')).toHaveCount(0);
   const themen = page.locator('[data-hilfe-thema]');
-  await expect(themen).toHaveCount(5);
+  await expect(themen).toHaveCount(6);
   await expect(themen.locator('.abschnitt__titel')).toHaveText([
     'Bedienung',
     'Daten und Sicherheit',
+    'Schneller ans Ziel',
     'Auswertungen, KI und Vorschläge',
     'Was heißt „vorläufig“?',
     'Tastatur',
   ]);
   // Keine Kennzahlen, keine Beträge.
   await expect(page.locator('[data-kennzahl]')).toHaveCount(0);
-  for (const thema of ['daten', 'neu', 'vorlaeufig', 'tastatur']) {
+  for (const thema of ['daten', 'wege', 'neu', 'vorlaeufig', 'tastatur']) {
     await page.locator(`[data-hilfe-thema="${thema}"] .abschnitt__knopf`).click();
   }
   expect(await page.locator('main').textContent()).not.toMatch(/\d+,\d\d\s*€/);
-  await expect(page.locator('[data-hilfe-thema="tastatur"]')).toContainText('Suche öffnen');
+  await expect(page.locator('[data-hilfe-thema="tastatur"]')).toContainText('„Suchen oder fragen“ öffnen');
+  await expect(page.locator('[data-hilfe-thema="tastatur"]')).toContainText('„+ Neu“ öffnen');
+  // Schritt 10: die neuen Bedienwege (Befehle, Hineinsehen, Zeitraum, Aktionsmenü, Erklären, Budget, Abgleich).
+  const wege = page.locator('[data-hilfe-thema="wege"]');
+  for (const frage of [
+    'Was kann „Suchen oder fragen“?',
+    'Ändert ein Befehl sofort etwas?',
+    'Wie komme ich von einer Summe zu den Buchungen dahinter?',
+    'Wie lege ich im Diagramm einen Zeitraum fest?',
+    'Was steckt hinter „…“ an einer Zeile?',
+    'Was macht „Erklären lassen“?',
+    'Wie ändere ich ein Budget?',
+    'Ich habe keine Kontoauszüge – wie stimmen meine Kontostände trotzdem?',
+    'Was ist „Aufgefallen“ auf Start?',
+  ]) {
+    await expect(wege.getByText(frage, { exact: true })).toBeVisible();
+  }
   // die neuen Wege dieser Runde, je mit Sprung-Knopf.
   const neu = page.locator('[data-hilfe-thema="neu"]');
   for (const frage of [

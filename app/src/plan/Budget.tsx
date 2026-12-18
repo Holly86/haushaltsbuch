@@ -191,7 +191,7 @@ export function BudgetRegler({ ziel, onFertig, onStand, kompakt = false }: Regle
           <span className="zahl" data-kennzahl={vorschau.verbraucht_schluessel}>
             {vorschau.verbraucht.text}
           </span>{' '}
-          verbraucht · {vorschau.stand}
+          ausgegeben · {vorschau.stand}
         </li>
         {(!kompakt || veraendert) && vorschau.wirkung.map((w) => <li key={w}>{w}</li>)}
       </ul>

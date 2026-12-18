@@ -44,7 +44,7 @@ Steuerung über die Adresse:
 
 Die Passphrase in der Vorschau ist `beispielhaushalt`.
 
-Beispieldaten neu aus dem Kern erzeugen: `npm run vorschau-daten`.
+Beispieldaten neu aus dem Kern erzeugen: `npm run vorschau-daten`. Das schreibt `public/vorschau-daten.json` (je Schlüssel eine Zeile) und die großen Szenarien nach `public/vorschau-daten/szenario-<name>.json`; beides gehört zusammen ins Repository.
 
 ## Bauen
 

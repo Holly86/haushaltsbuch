@@ -5,6 +5,9 @@ import { gruppeOeffnen, oeffne, oeffneSeite, unterseite } from './hilfen';
 
 test('Hinweis: „Verstanden“ blendet aus, System › Haushalt zeigt ihn wieder', async ({ page }) => {
   await oeffneSeite(page, 'auswertungen');
+  // Einstieg ist „Ausgaben durchsehen“; hier geht es um die Ansicht mit Frage, Diagramm und Export.
+  await page.locator('[data-ansicht="ausgaben_kategorie"]').click();
+  await page.locator('[data-haupt-diagramm] > .aw-diagramm').waitFor();
   const hinweis = page.locator('[data-hinweis="auswertung.ohne_ki"]');
   await expect(hinweis).toContainText('Die KI ist aus');
   await expect(hinweis).toHaveAttribute('data-hinweis-stufe', 'hinweis');
@@ -29,6 +32,9 @@ test('Hinweis: „Verstanden“ blendet aus, System › Haushalt zeigt ihn wiede
 
 test('Hinweise: einer steht da, die anderen hinter „n weitere“; Achtung hat kein „Verstanden“', async ({ page }) => {
   await oeffneSeite(page, 'auswertungen');
+  // Einstieg ist „Ausgaben durchsehen“; hier geht es um die Ansicht mit Frage, Diagramm und Export.
+  await page.locator('[data-ansicht="ausgaben_kategorie"]').click();
+  await page.locator('[data-haupt-diagramm] > .aw-diagramm').waitFor();
   const stapel = page.locator('[data-aw-hinweise]');
   await expect(stapel.locator('.hw')).toHaveCount(1);
   await expect(stapel.locator('.hw')).toContainText('ohne Kategorie');
@@ -72,6 +78,9 @@ test('Erklärungen „immer“: alle Hinweise stehen da, ohne „Verstanden“',
 
 test('„vorläufig“ ist ein Zeichen an der Zahl; die Kurzinfo nennt den Grund', async ({ page }) => {
   await oeffneSeite(page, 'auswertungen');
+  // Einstieg ist „Ausgaben durchsehen“; hier geht es um die Ansicht mit Frage, Diagramm und Export.
+  await page.locator('[data-ansicht="ausgaben_kategorie"]').click();
+  await page.locator('[data-haupt-diagramm] > .aw-diagramm').waitFor();
   await expect(page.locator('.hw--achtung')).toHaveCount(0); // kein Kasten mehr
   const zeichen = page.locator('.kennzahl [data-vorlaeufig]').first();
   await expect(zeichen).toHaveText(/vorläufig/);
@@ -223,6 +232,9 @@ test('Berechnung: übliche Einstellungen zuerst, der Rest hinter „Weitere Eins
 
 test('Auswertungen: „Speichern als“ ist ein Menü; gesperrte Punkte nennen den Grund; eine Zeile hat keine Summenzeile', async ({ page }) => {
   await oeffneSeite(page, 'auswertungen');
+  // Einstieg ist „Ausgaben durchsehen“; hier geht es um die Ansicht mit Frage, Diagramm und Export.
+  await page.locator('[data-ansicht="ausgaben_kategorie"]').click();
+  await page.locator('[data-haupt-diagramm] > .aw-diagramm').waitFor();
   await expect(page.locator('[data-export]')).toHaveCount(0);
   await page.locator('[data-export-menue]').click();
   const menue = page.getByRole('menu', { name: 'Speichern als' });
@@ -273,6 +285,9 @@ for (const breite of [1440, 900]) {
 
     test(`Auswertungen mit Hinweisen-${breite}`, async ({ page }) => {
       await oeffneSeite(page, 'auswertungen');
+  // Einstieg ist „Ausgaben durchsehen“; hier geht es um die Ansicht mit Frage, Diagramm und Export.
+  await page.locator('[data-ansicht="ausgaben_kategorie"]').click();
+  await page.locator('[data-haupt-diagramm] > .aw-diagramm').waitFor();
       await page.locator('[data-hinweise-weitere]').click();
       await page.locator('.kennzahl [data-vorlaeufig]').first().click();
       await expect(page.locator('.aw-haupt')).toHaveScreenshot(`aufraeumen-auswertungen-${breite}.png`);
