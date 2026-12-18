@@ -70,6 +70,17 @@ jobs:
       - name: Oberflächentests mit Bildvergleich
         working-directory: app
         run: npm run test:ui
+      # Unterschiedsbilder und Fehlerkontext ins Protokoll, weil der Bericht nicht überall herunterladbar ist.
+      - name: Unterschiede ins Protokoll
+        if: failure()
+        working-directory: app
+        run: |
+          for f in $(find test-results -name '*-diff.png' | sort | head -n 12); do
+            echo "::group::BILD $f"; base64 -w0 "$f"; echo; echo "::endgroup::"
+          done
+          for f in $(find test-results -name 'error-context.md' | sort | head -n 4); do
+            echo "::group::KONTEXT $f"; head -c 6000 "$f"; echo; echo "::endgroup::"
+          done
       - name: Testbericht aufheben
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
