@@ -543,7 +543,7 @@ pub const DEFINITIONEN: &[Definition] = &[
     Definition {
         schluessel: "paperless.adresse",
         titel: "Adresse von Paperless",
-        hinweis: "So, wie sie im Browser steht, z. B. https://paperless.beispiel.example oder http://192.168.178.20:8000 im Heimnetz.",
+        hinweis: "So, wie sie im Browser steht, z. B. https://paperless.beispiel.example oder http://192.168.1.50:8000 im Heimnetz.",
         standard: "",
         geheim: false,
         art: Art::Text,

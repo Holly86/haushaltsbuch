@@ -344,8 +344,8 @@ async function lokalEinschalten(page: Page, tempo: 'schnell' | 'halt' | 'normal'
   await dialog.getByLabel('Art').selectOption('lokal');
   await expect(dialog.getByLabel('Adresse des Anbieters')).toHaveValue('http://localhost:11434/v1');
   await expect(dialog.locator('[data-ki-lokal-hinweis]')).toContainText('OLLAMA_HOST=0.0.0.0');
-  await dialog.getByLabel('Adresse des Anbieters').fill('http://192.168.178.20:11434/v1');
-  await dialog.getByLabel('Modell').fill('deepseek-r1:14b');
+  await dialog.getByLabel('Adresse des Anbieters').fill('http://192.168.1.50:11434/v1');
+  await dialog.getByLabel('Modell').fill('llama3.1:8b');
   await dialog.getByRole('button', { name: 'Speichern' }).click();
   await expect(page.locator('dialog[open]')).toHaveCount(0);
   await page.getByLabel('KI verwenden').selectOption('ja');
@@ -367,7 +367,7 @@ async function zuKategorienVergeben(page: Page) {
 test('K: lokales Modell im Heimnetz – ohne Schlüssel, ohne Kosten', async ({ page }) => {
   await lokalEinschalten(page);
   const ki = page.getByRole('region', { name: 'KI', exact: true });
-  await expect(page.locator('[data-ki-anbieter]')).toContainText('http://192.168.178.20:11434/v1');
+  await expect(page.locator('[data-ki-anbieter]')).toContainText('http://192.168.1.50:11434/v1');
   await expect(page.locator('[data-ki-art]')).toContainText('Lokales Modell');
   await expect(page.locator('[data-ki-schluessel]')).toHaveText('nicht nötig (lokales Modell)');
   // Preis 0: keine Kosten, kein Budget, kein Verbrauch.

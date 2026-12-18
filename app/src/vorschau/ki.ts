@@ -282,7 +282,7 @@ export const antworten: TeilAntworten<KiBefehle> = {
       if (!/^https:\/\/.+/.test(wert.trim()) && !privat.test(wert.trim())) {
         throw fehler(
           'ungueltig',
-          'Die Adresse muss mit https:// beginnen – oder ein Dienst auf diesem PC bzw. im eigenen Netz sein, z. B. http://localhost:11434/v1 oder http://192.168.178.20:11434/v1.',
+          'Die Adresse muss mit https:// beginnen – oder ein Dienst auf diesem PC bzw. im eigenen Netz sein, z. B. http://localhost:11434/v1 oder http://192.168.1.50:11434/v1.',
         );
       }
       a.anbindung.adresse = wert.trim();

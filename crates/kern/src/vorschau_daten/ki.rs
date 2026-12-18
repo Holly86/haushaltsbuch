@@ -203,9 +203,9 @@ fn lauf_nachspielen(heute: Tag) -> Ergebnis<((ki::Schaetzung, ki::Schaetzung), V
         // Ein lokales Modell im eigenen Netz: kein Schlüssel, keine Kosten, kleine Aufträge.
         for (s, w) in [
             ("ki.aktiv", "ja"),
-            ("ki.modell", "deepseek-r1:14b"),
+            ("ki.modell", "llama3.1:8b"),
             ("ki.vorlage", "lokal"),
-            ("ki.adresse", "http://192.168.178.20:11434/v1"),
+            ("ki.adresse", "http://192.168.1.50:11434/v1"),
             ("ki.stapel_gruppen", "3"),
         ] {
             ki::einstellung_setzen(&h, s, w)?;

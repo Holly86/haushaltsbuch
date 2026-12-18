@@ -1,6 +1,6 @@
 //! Schritt 7 · K: Antworten der KI robust lesen.
 //!
-//! Lokale Modelle (z. B. DeepSeek über Ollama oder LM Studio) halten sich selten an „nur JSON“:
+//! Lokale Modelle (etwa über Ollama oder LM Studio) halten sich selten an „nur JSON“:
 //! Sie denken laut (`<think>…</think>`), schreiben einen Satz davor („Hier ist das Ergebnis:“),
 //! setzen das JSON in einen Codeblock oder antworten mit einer bloßen Liste. Hier wird daraus das
 //! eine JSON-Objekt gesucht. Was darin steht, prüft danach jede Aktion selbst – gegen harte Fakten.

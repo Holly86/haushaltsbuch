@@ -891,9 +891,9 @@ fn lokale_adressen_werden_erkannt() {
         "http://10.0.0.5:8080/v1",
         "http://172.16.0.2/v1",
         "http://172.31.255.1/v1",
-        "http://192.168.178.20:11434/v1",
+        "http://192.168.1.50:11434/v1",
         "http://rechner.local:11434/v1",
-        "https://192.168.178.20/v1",
+        "https://192.168.1.50/v1",
         "https://localhost/v1",
     ] {
         assert!(ist_lokal(lokal), "{lokal} ist lokal");
@@ -945,7 +945,7 @@ fn lokales_modell_ist_ohne_kosten_und_ohne_budget() {
 
     // Lokales Modell, sonst nichts geändert: keine Kosten, kein Budget, längere Wartezeit,
     // automatisch nach dem Einlesen.
-    ki(h, "http://192.168.178.20:11434/v1");
+    ki(h, "http://192.168.1.50:11434/v1");
     let a = protokoll::anbindung(h).unwrap();
     assert!(a.lokal() && a.kostenlos());
     assert_eq!((a.preis_ein, a.preis_aus), (0, 0));

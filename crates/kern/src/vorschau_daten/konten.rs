@@ -190,7 +190,7 @@ fn szenario_abgleich(h: &Haushalt, heute: Tag) -> Ergebnis<Value> {
 fn szenario_ki_lokal(h: &Haushalt, heute: Tag) -> Ergebnis<Value> {
     for (s, w) in [
         ("ki.aktiv", "ja"),
-        ("ki.adresse", "http://192.168.178.20:11434/v1"),
+        ("ki.adresse", "http://192.168.1.50:11434/v1"),
         ("ki.modell", "beispielmodell:14b"),
     ] {
         ki::einstellung_setzen(h, s, w)?;

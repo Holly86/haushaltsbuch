@@ -95,13 +95,13 @@ Der Prüfstand schickt die Fälle an ein Modell und zählt je Antwort: *lesbar* 
 ```powershell
 # Anbindung nur über Umgebungsvariablen – nie im Code, nie in einer Datei des Repositorys.
 $env:HHB_KI_ADRESSE = "http://localhost:11434/v1"   # Ollama; LM Studio: http://localhost:1234/v1
-$env:HHB_KI_MODELL  = "deepseek-r1:14b"
+$env:HHB_KI_MODELL  = "llama3.1:8b"
 # $env:HHB_KI_SCHLUESSEL = "…"                      # nur bei einem Anbieter im Internet
 # $env:HHB_KI_ZEITLIMIT  = "600"                    # Sekunden je Auftrag (Standard 300)
 
 cargo run -p kern --bin hhb -- ki-pruefen                                  # alle Prompts, je Fall einmal
 cargo run -p kern --bin hhb -- ki-pruefen --prompt kategorisieren --wiederholen 5
-cargo run -p kern --bin hhb -- ki-pruefen --ausgabe pruefung-deepseek.json  # Einzelheiten als JSON
+cargo run -p kern --bin hhb -- ki-pruefen --ausgabe pruefung-modell.json  # Einzelheiten als JSON
 cargo run -p kern --bin hhb -- ki-pruefen --attrappe                       # ohne Modell: eingebauter Test-Server
 ```
 

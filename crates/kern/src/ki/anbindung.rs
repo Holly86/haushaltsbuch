@@ -193,7 +193,7 @@ pub fn adresse_pruefen(adresse: &str) -> Result<String, String> {
     if a.starts_with("https://") && a.len() > "https://".len() || lokal {
         Ok(a.to_string())
     } else {
-        Err("Die Adresse muss mit https:// beginnen – oder ein Dienst auf diesem PC bzw. im eigenen Netz sein, z. B. http://localhost:11434/v1 oder http://192.168.178.20:11434/v1.".into())
+        Err("Die Adresse muss mit https:// beginnen – oder ein Dienst auf diesem PC bzw. im eigenen Netz sein, z. B. http://localhost:11434/v1 oder http://192.168.1.50:11434/v1.".into())
     }
 }
 
@@ -400,7 +400,7 @@ mod tests {
     fn adresse_im_eigenen_netz_ueber_http() {
         // Schritt 7: lokales Modell auf einem anderen PC im Heimnetz.
         for gut in [
-            "http://192.168.178.20:11434/v1",
+            "http://192.168.1.50:11434/v1",
             "http://10.0.0.5:1234/v1",
             "http://172.16.0.9/v1",
             "http://172.31.255.1:8000/v1",
@@ -419,7 +419,7 @@ mod tests {
             "http://192.169.1.1/v1",
             "http://beispiel.example:11434/v1",
             "http://local.beispiel.example/v1",
-            "http://192.168.178.20@boese.example/v1",
+            "http://192.168.1.50@boese.example/v1",
             "http://[2001:db8::1]/v1",
             "http://1234/v1",
             "ftp://192.168.1.2/v1",

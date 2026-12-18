@@ -238,7 +238,7 @@ mod tests {
         assert!(!gut("http://127.0.0.1:8000").unverschluesselt);
         // Heimnetz: erlaubt, aber mit Hinweis.
         for a in [
-            "http://192.168.178.20:8000",
+            "http://192.168.1.50:8000",
             "http://10.0.0.5",
             "http://172.20.1.1:8000",
             "http://nas:8000",

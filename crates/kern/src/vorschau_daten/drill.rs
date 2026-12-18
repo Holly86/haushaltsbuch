@@ -231,9 +231,9 @@ impl Anbieter for Nachgespielt {
 pub(super) fn ki_texte(h: &Haushalt, heute: Tag) -> Ergebnis<Value> {
     for (s, w) in [
         ("ki.aktiv", "ja"),
-        ("ki.modell", "deepseek-r1:14b"),
+        ("ki.modell", "llama3.1:8b"),
         ("ki.vorlage", "lokal"),
-        ("ki.adresse", "http://192.168.178.20:11434/v1"),
+        ("ki.adresse", "http://192.168.1.50:11434/v1"),
     ] {
         ki::einstellung_setzen(h, s, w)?;
     }

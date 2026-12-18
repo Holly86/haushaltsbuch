@@ -706,7 +706,7 @@ fn ki_lokal(h: &Haushalt) {
         ("ki.aktiv", "ja"),
         ("ki.modell", "testmodell"),
         ("ki.vorlage", "lokal"),
-        ("ki.adresse", "http://192.168.178.20:11434/v1"),
+        ("ki.adresse", "http://192.168.1.50:11434/v1"),
     ] {
         kimod::einstellung_setzen(h, s, w).unwrap();
     }

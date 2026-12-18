@@ -488,7 +488,7 @@ fn adresse_nur_verschluesselt_oder_im_heimnetz_mit_hinweis() {
     let ansicht = paperless::ansicht(&t.h, EIN).unwrap();
     assert_eq!(ansicht.adresse, "https://paperless.beispiel.example");
     assert_eq!(ansicht.hinweis_adresse, None);
-    setzen("http://192.168.178.20:8000").unwrap();
+    setzen("http://192.168.1.50:8000").unwrap();
     let hinweis = paperless::ansicht(&t.h, EIN)
         .unwrap()
         .hinweis_adresse

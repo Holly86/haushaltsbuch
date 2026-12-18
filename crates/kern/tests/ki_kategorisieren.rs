@@ -809,7 +809,7 @@ fn abbrechen_nach_dem_laufenden_auftrag() {
 fn lokales_modell_im_heimnetz_ohne_schluessel_und_ohne_kosten() {
     let (_o, h) = haushalt();
     ki::einstellung_setzen(&h, "ki.aktiv", "ja").unwrap();
-    ki::einstellung_setzen(&h, "ki.modell", "deepseek-r1:14b").unwrap();
+    ki::einstellung_setzen(&h, "ki.modell", "llama3.1:8b").unwrap();
     ki::einstellung_setzen(&h, "ki.vorlage", "lokal").unwrap();
     let a = ki::ansicht(&h, HEUTE).unwrap().anbindung;
     assert_eq!(a.adresse, "http://localhost:11434/v1");
@@ -819,7 +819,7 @@ fn lokales_modell_im_heimnetz_ohne_schluessel_und_ohne_kosten() {
     );
     assert!(a.bereit && a.lokal && a.kostenlos);
     assert_eq!(a.zustand, "bereit");
-    ki::einstellung_setzen(&h, "ki.adresse", "http://192.168.178.20:11434/v1").unwrap();
+    ki::einstellung_setzen(&h, "ki.adresse", "http://192.168.1.50:11434/v1").unwrap();
     assert!(ki::einstellung_setzen(&h, "ki.adresse", "http://fremd.example/v1").is_err());
     ki::einstellung_setzen(&h, "ki.zeitlimit_sekunden", "1200").unwrap();
     // Budget 0 €: Ein lokales Modell kostet nichts – es geht trotzdem.

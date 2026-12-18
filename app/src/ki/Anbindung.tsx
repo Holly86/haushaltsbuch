@@ -228,7 +228,7 @@ function AnbieterDialog({ ansicht, gesperrt, setzen, fehler, onSchliessen }: Dia
           <span className="sy-hinweis" data-ki-lokal-hinweis>
             Ohne Schlüssel und ohne Kosten; gewartet wird bis zu 300 Sekunden. Auf diesem PC: Ollama
             http://localhost:11434/v1, LM Studio http://localhost:1234/v1. Auf einem anderen PC im Heimnetz dessen
-            Adresse, z. B. http://192.168.178.20:11434/v1 – dort muss das Modell Verbindungen von anderen Geräten
+            Adresse, z. B. http://192.168.1.50:11434/v1 – dort muss das Modell Verbindungen von anderen Geräten
             annehmen (Ollama: OLLAMA_HOST=0.0.0.0). Tipp: Bei Ollama die Kontextlänge erhöhen
             (OLLAMA_CONTEXT_LENGTH=8192), damit lange Aufträge nicht abgeschnitten werden.
           </span>
@@ -255,7 +255,7 @@ function AnbieterDialog({ ansicht, gesperrt, setzen, fehler, onSchliessen }: Dia
           className="eingabe"
           value={modell}
           disabled={gesperrt}
-          placeholder={art === 'lokal' ? 'z. B. deepseek-r1:14b' : 'Name des Modells beim Anbieter'}
+          placeholder={art === 'lokal' ? 'z. B. llama3.1:8b' : 'Name des Modells beim Anbieter'}
           onChange={(e) => setModell(e.target.value)}
         />
       </div>

@@ -330,7 +330,7 @@ function AdresseDialog({ a, gesperrt, fehler, setzen, onSchliessen }: DialogEige
         />
         <small className="sy-hinweis">
           Mit https:// – oder mit http://, wenn Paperless im eigenen Heimnetz steht (zum Beispiel
-          http://192.168.178.20:8000).
+          http://192.168.1.50:8000).
         </small>
       </div>
     </FormDialog>
