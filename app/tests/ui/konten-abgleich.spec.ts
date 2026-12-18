@@ -145,6 +145,21 @@ test.describe('Beispielhaushalt: Kontoauszüge und Abgleiche nebeneinander', () 
 });
 
 test.describe('Szenario: Konten nur mit Exporten', () => {
+  // Nacharbeiten zu Schritt 10: Die Erinnerung kommt, sobald das Konto „vorläufig“ wird – nicht erst zehn Tage später.
+  // Das Tagesgeld ist am 31.10. abgeglichen; am 30.11. sind das 30 Tage (Frist 20).
+  test('„Wieder abgleichen“ steht da, sobald der Stand vorläufig ist', async ({ page }) => {
+    await oeffne(page, 'zustand=offen&seite=start&szenario=abgleich');
+    await page.getByRole('button', { name: /^Alle \d+ zeigen/ }).click();
+    const aufgabe = page.locator('.aufgabe', { hasText: 'Stand von Tagesgeld wieder abgleichen' });
+    await expect(aufgabe).toBeVisible();
+    await aufgabe.locator('.aufgabe__zeile').click();
+    await expect(aufgabe).toContainText('vom 31.10.2026 (30 Tage her); der Stand gilt deshalb als vorläufig');
+    await expect(aufgabe.getByRole('button', { name: 'Ist in Ordnung' })).toBeVisible();
+    // Dasselbe Konto trägt in der Kontenliste das Zeichen „vorläufig“ – Zeichen und Erinnerung gehen zusammen.
+    await oeffneKonten(page, '&szenario=abgleich');
+    await expect(page.locator('[data-konto-zeile]', { hasText: 'Tagesgeld' })).toContainText('vorläufig');
+  });
+
   test('Aufgabe „Stand abgleichen“, erster Abgleich rechnet den Anfangsstand zurück', async ({ page }) => {
     await oeffne(page, 'zustand=offen&seite=start&szenario=abgleich');
     const aufgabe = page.locator('.aufgabe', { hasText: 'Stand von Girokonto Tom abgleichen' });
