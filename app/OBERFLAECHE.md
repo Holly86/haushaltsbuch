@@ -63,6 +63,10 @@ Playwright startet die Vorschau selbst. Als Browser dient `/usr/bin/google-chrom
 sich mit der Umgebungsvariable `PW_CHROME` angeben. Gibt es die Datei nicht, nimmt Playwright sein eigenes
 Chromium (`npx playwright install chromium`).
 
+**Die Vergleichsbilder entstehen mit „Chrome for Testing“ 153.0.8010.12.** Andere Chrome-Fassungen zeichnen Schrift
+minimal anders, und Bildvergleiche schlagen dann fehl. Der Prüflauf auf GitHub lädt genau diese Fassung
+(`npx @puppeteer/browsers install chrome@153.0.8010.12`). Wechselt man sie, alle Bilder bewusst neu aufnehmen.
+
 Geprüft wird: Bildvergleich (1440×900), gleiche Kennzahl = gleicher Text, kein seitliches Überlaufen bei
 900 px, nichts Unterstrichenes, höchstens ein Hauptknopf je Seite, Entsperren, Tastaturbedienung,
 automatisches Sperren.

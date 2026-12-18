@@ -67,9 +67,17 @@ jobs:
           cargo run -q -p kern --bin hhb -- vorschau-json app/public/vorschau-daten.json
           git add -N app/public/vorschau-daten
           git diff --exit-code app/public/vorschau-daten.json app/public/vorschau-daten
+      # Die Vergleichsbilder entstehen mit „Chrome for Testing“ 153.0.8010.12. Der vorinstallierte Chrome des
+      # Runners wechselt seine Version von selbst und zeichnet Schrift minimal anders – daher genau diese Fassung.
+      - name: Chrome in der Fassung der Vergleichsbilder
+        run: |
+          npx --yes @puppeteer/browsers@2 install chrome@153.0.8010.12 --path "$RUNNER_TEMP/chrome"
+          echo "PW_CHROME=$(ls -d "$RUNNER_TEMP"/chrome/chrome/linux-*/chrome-linux64)/chrome" >> "$GITHUB_ENV"
       - name: Oberflächentests mit Bildvergleich
         working-directory: app
-        run: npm run test:ui
+        run: |
+          "$PW_CHROME" --version
+          npm run test:ui
       # Unterschiedsbilder und Fehlerkontext ins Protokoll, weil der Bericht nicht überall herunterladbar ist.
       - name: Unterschiede ins Protokoll
         if: failure()
