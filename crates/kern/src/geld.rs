@@ -287,7 +287,7 @@ mod tests {
         assert_eq!(Cent(85_050).anzeigen_budget(), "850,50 €");
         assert_eq!(Cent(85_001).anzeigen_budget(), "850,01 €");
         assert_eq!(Cent(84_999).anzeigen_budget(), "849,99 €");
-        assert_eq!(Cent(123_400_00).anzeigen_budget(), "123.400 €");
+        assert_eq!(Cent(12_340_000).anzeigen_budget(), "123.400 €");
         let glatt = BetragAnzeige::budget(Cent(85_000));
         assert_eq!((glatt.cent, glatt.text.as_str()), (85_000, "850 €"));
         let krumm = BetragAnzeige::budget(Cent(85_050));
