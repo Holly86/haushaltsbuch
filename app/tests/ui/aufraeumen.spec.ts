@@ -285,6 +285,11 @@ for (const breite of [1440, 900]) {
       await liste.locator('[data-buendel="b:erfassen.auszug_fehlt"] .aufgabe__zeile').first().click();
       await page.mouse.move(2, 2);
       await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+      // Die aufgeklappte Liste ist höher als das Fenster: Beim Foto würde gerollt, und die feste
+      // Kopfleiste läge je nach Rollstand über einem anderen Teil der Liste. Hohes Fenster, oben.
+      const groesse = page.viewportSize();
+      if (groesse) await page.setViewportSize({ width: groesse.width, height: 2400 });
+      await page.evaluate(() => window.scrollTo(0, 0));
       await expect(liste).toHaveScreenshot(`aufraeumen-buendel-${breite}.png`);
     });
 
