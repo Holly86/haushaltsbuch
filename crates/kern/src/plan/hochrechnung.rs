@@ -344,7 +344,7 @@ pub fn anzeige(p: &Planposten, plan: Cent, r: &Rechnung, heute: Tag) -> Hochrech
             rechenweg: rechenweg(r, heute),
             untertitel: Some(format!("Budget {}", plan.anzeigen_budget())),
         },
-        plan: plan.into(),
+        plan: BetragAnzeige::budget(plan),
         ueber_schwelle: r.ueber_schwelle,
         hinweis: r
             .ueber_schwelle

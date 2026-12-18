@@ -96,7 +96,7 @@ function budgetAnzeigen(daten: Record<string, unknown>, v: BudgetVorschau): void
   const plan = daten['plan'] as PlanDaten | undefined;
   const zeile = plan?.blaetter[plan.aktuell]?.gruppen.flatMap((g) => g.zeilen).find((z) => z.posten_id === id);
   if (zeile) {
-    zeile.plan = v.betrag_im_blatt;
+    zeile.plan = v.betrag;
     zeile.stand = v.stand;
     zeile.zustand = v.zustand as typeof zeile.zustand;
     zeile.balken = v.balken;
@@ -105,7 +105,7 @@ function budgetAnzeigen(daten: Record<string, unknown>, v: BudgetVorschau): void
   const start = daten['start'] as import('../vertrag').StartAnsicht | undefined;
   const kachel = start?.berichte?.budgets?.zeilen.find((z) => z.posten_id === id);
   if (kachel) {
-    kachel.plan = v.betrag_im_blatt;
+    kachel.plan = v.betrag;
     kachel.stand = v.stand;
     kachel.zustand = v.zustand as typeof kachel.zustand;
     kachel.balken = v.balken;

@@ -77,7 +77,9 @@ impl Cent {
     }
 
     /// Ein Budget, wie es der Mensch festgelegt hat: glatte Beträge ohne Cent („450 €“),
-    /// krumme genau („449,50 €“) – ein Budget wird nie gerundet gezeigt.
+    /// krumme genau („449,50 €“) – ein Budget wird nie gerundet gezeigt. Die eine Regel für
+    /// jede Stelle, die einen Budget-Betrag zeigt (Monatsblatt, Start, Regler, Befehlsleiste,
+    /// Meldungen); siehe [`crate::plan::plan_anzeige`].
     pub fn anzeigen_budget(self) -> String {
         if self.0 % 100 == 0 {
             self.anzeigen_euro()
@@ -227,6 +229,16 @@ impl From<Cent> for BetragAnzeige {
 }
 
 impl BetragAnzeige {
+    /// Ein Budget: der Text ist „850 €“ bei glattem Betrag, „850,50 €“ bei krummem
+    /// ([`Cent::anzeigen_budget`]); `cent` bleibt der genaue Wert.
+    pub fn budget(c: Cent) -> Self {
+        BetragAnzeige {
+            cent: c.als_cent(),
+            text: c.anzeigen_budget(),
+            negativ: c.ist_negativ(),
+        }
+    }
+
     /// Schätzung: der Text ist „etwa 520 €“, `cent` bleibt der genau gerechnete Wert.
     pub fn etwa(c: Cent) -> Self {
         BetragAnzeige {
@@ -270,6 +282,16 @@ mod tests {
         assert_eq!(Cent(45_000).anzeigen_budget(), "450 €");
         assert_eq!(Cent(44_950).anzeigen_budget(), "449,50 €");
         assert_eq!(Cent(0).anzeigen_budget(), "0 €");
+        // Glatt heißt: kein einziger Cent. Schon 1 Cent oder 99 Cent zeigen die Cent.
+        assert_eq!(Cent(85_000).anzeigen_budget(), "850 €");
+        assert_eq!(Cent(85_050).anzeigen_budget(), "850,50 €");
+        assert_eq!(Cent(85_001).anzeigen_budget(), "850,01 €");
+        assert_eq!(Cent(84_999).anzeigen_budget(), "849,99 €");
+        assert_eq!(Cent(123_400_00).anzeigen_budget(), "123.400 €");
+        let glatt = BetragAnzeige::budget(Cent(85_000));
+        assert_eq!((glatt.cent, glatt.text.as_str()), (85_000, "850 €"));
+        let krumm = BetragAnzeige::budget(Cent(85_050));
+        assert_eq!((krumm.cent, krumm.text.as_str()), (85_050, "850,50 €"));
     }
 
     #[test]

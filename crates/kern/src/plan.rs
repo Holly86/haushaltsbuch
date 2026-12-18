@@ -155,6 +155,24 @@ pub enum Art {
     Budget,
 }
 
+/// Der geplante Betrag eines Postens, wie er angezeigt wird – **die eine Stelle** dafür.
+/// Ein Budget hat der Mensch selbst festgelegt: glatt in ganzen Euro („850 €“), ein krummes
+/// genau („850,50 €“, [`Cent::anzeigen_budget`]). Feste Posten sind Zahlungen und stehen immer
+/// mit Cent („39,99 €“). Ist-Beträge, „offen“ und Abweichungen sind Buchungen: immer mit Cent.
+/// Der Kennzahl-Name `plan:<Monat>:posten:<Nr>:plan` trägt damit überall denselben Text
+/// (Monatsblatt, „Budgets im Blick“, Buchungen eines Postens, Budget-Vorschau, Monatsbericht).
+pub fn plan_anzeige(art: Art, betrag: Cent) -> crate::geld::BetragAnzeige {
+    match art {
+        Art::Budget => crate::geld::BetragAnzeige::budget(betrag),
+        Art::Fest => betrag.into(),
+    }
+}
+
+/// [`plan_anzeige`] als Text für Sätze („Lebensmittel von 850 € auf 900 € ändern“).
+pub fn plan_text(art: Art, betrag: Cent) -> String {
+    plan_anzeige(art, betrag).text
+}
+
 impl Art {
     pub fn als_text(self) -> &'static str {
         match self {
@@ -558,7 +576,7 @@ pub fn betrag_aendern_ab(h: &Haushalt, id: i64, ab: Tag, betrag: Cent) -> Ergebn
             "„{}“ ab {} auf {} geändert",
             p.name,
             datum::anzeigen(ab),
-            betrag.anzeigen()
+            plan_text(p.art, betrag)
         ),
     )?;
     nach_aenderung(h)
@@ -665,7 +683,7 @@ pub fn ausnahme_uebernehmen(h: &Haushalt, id: i64, monat: Monat) -> Ergebnis<()>
             "„{}“ ab {} dauerhaft {}",
             p.name,
             monat.titel(),
-            betrag.anzeigen()
+            plan_text(p.art, betrag)
         ),
     )?;
     nach_aenderung(h)

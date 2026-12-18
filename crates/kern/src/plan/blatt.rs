@@ -394,7 +394,7 @@ pub fn monatsblatt(h: &Haushalt, monat: Monat, heute: Tag) -> Ergebnis<Monatsbla
                 konto_text(p, &namen)
             },
             faellig,
-            plan: t.betrag.into(),
+            plan: super::plan_anzeige(p.art, t.betrag),
             plan_eingabe: t.betrag.zahl(),
             ist: (w.ist.anzahl > 0).then(|| w.ist.ist.into()),
             offen: (w.offen != Cent::NULL).then(|| w.offen.into()),
@@ -431,7 +431,13 @@ pub fn monatsblatt(h: &Haushalt, monat: Monat, heute: Tag) -> Ergebnis<Monatsbla
         gruppen.push(Blattgruppe {
             kennung: kennung.into(),
             titel: titel.into(),
-            plan: plan.into(),
+            // Die Summe der Budgets ist selbst ein Budget-Betrag: dieselbe Anzeigeform wie
+            // ihre Zeilen (glatt ohne Cent). Alle anderen Gruppen sind Zahlungen mit Cent.
+            plan: if kennung == "budget" {
+                BetragAnzeige::budget(plan)
+            } else {
+                plan.into()
+            },
             ist: ist.into(),
             schluessel: format!("plan:{}:{kennung}", monat.text()),
             zeilen: zeilen.into_iter().map(|z| z.1).collect(),
@@ -622,7 +628,7 @@ pub fn buchungen(
         posten_id,
         monat: monat.text(),
         titel: format!("{} · {}", p.name, monat.titel()),
-        plan: t.betrag.into(),
+        plan: super::plan_anzeige(p.art, t.betrag),
         ist: w.ist.ist.into(),
         offen: w.offen.into(),
         schluessel: zeilen_schluessel(monat, posten_id),
@@ -673,13 +679,13 @@ pub struct PostenAngaben {
     pub ausnahme_uebernehmbar: bool,
 }
 
-fn ausnahme_text(a: &Ausnahme) -> String {
+fn ausnahme_text(art: Art, a: &Ausnahme) -> String {
     if a.entfaellt {
         return format!("Entfällt im {}.", a.monat.titel());
     }
     let mut teile = Vec::new();
     if let Some(betrag) = a.betrag {
-        teile.push(format!("Betrag {}", betrag.anzeigen()));
+        teile.push(format!("Betrag {}", super::plan_text(art, betrag)));
     }
     if let Some(tag) = a.datum {
         teile.push(format!("verschoben auf {}", datum::anzeigen(tag)));
@@ -712,11 +718,17 @@ pub fn posten_angaben(h: &Haushalt, id: i64, monat: Monat) -> Ergebnis<PostenAng
         aenderungen: p
             .aenderungen
             .iter()
-            .map(|(ab, betrag)| format!("ab {}: {}", datum::anzeigen(*ab), betrag.anzeigen()))
+            .map(|(ab, betrag)| {
+                format!(
+                    "ab {}: {}",
+                    datum::anzeigen(*ab),
+                    super::plan_text(p.art, *betrag)
+                )
+            })
             .collect(),
         monat_titel: monat.titel(),
         termin_im_monat: termine::regulaerer_tag(&p, monat).is_some(),
-        ausnahme: ausnahme.map(ausnahme_text),
+        ausnahme: ausnahme.map(|a| ausnahme_text(p.art, a)),
         ausnahme_uebernehmbar: ausnahme.is_some_and(|a| !a.entfaellt && a.betrag.is_some()),
     })
 }
@@ -813,8 +825,8 @@ pub fn betrag_frage(
         text: format!(
             "{} von {} auf {} ändern:",
             p.name,
-            t.betrag.anzeigen(),
-            neu.anzeigen()
+            super::plan_text(p.art, t.betrag),
+            super::plan_text(p.art, neu)
         ),
         nur_monat: format!("Nur im {}", monat.name()),
         dauerhaft: format!("Ab {} dauerhaft", monat.name()),

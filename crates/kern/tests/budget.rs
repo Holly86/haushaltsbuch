@@ -357,7 +357,7 @@ fn vorschau_zeigt_genau_das_was_nach_dem_setzen_gilt() {
             .flat_map(|g| g.zeilen.iter())
             .find(|x| x.posten_id == g.posten_id)
             .unwrap();
-        assert_eq!(zeile.plan, v.betrag_im_blatt);
+        assert_eq!(zeile.plan, v.betrag);
         assert_eq!(zeile.stand, v.stand);
         assert_eq!(zeile.zustand, v.zustand);
         assert_eq!(zeile.ist.as_ref().map_or(0, |i| i.cent), v.verbraucht.cent);
@@ -431,5 +431,191 @@ fn vorschau_nennt_ein_budget_das_dieselben_ausgaben_schon_zaehlt() {
             .any(|s| s.contains("„Supermarkt“ (300 €)") && s.contains("zählt")),
         "{:?}",
         v.wirkung
+    );
+}
+
+// ── Anzeigeform: Budgets in ganzen Euro, Buchungen mit Cent ─────────────────
+
+fn glatt_ohne_cent(a: &kern::geld::BetragAnzeige) -> bool {
+    !a.text.contains(',') && a.text.ends_with(" €")
+}
+
+/// Entscheidung des Nutzers (Nacharbeiten zu Schritt 10): Ein glattes Budget steht überall ohne
+/// Cent („850 €“) – im Monatsblatt, in „Budgets im Blick“, bei den Buchungen des Budgets, in der
+/// Vorschau des Reglers und im Monatsbericht. Feste Posten und alles Gebuchte (Ist, offen)
+/// behalten die Cent. Jeder Kennzahl-Name trägt an jeder Stelle denselben Text.
+#[test]
+fn glatte_budgets_ohne_cent_feste_posten_und_ist_mit_cent() {
+    let (_o, h) = haushalt();
+    let monat = Monat::von(HEUTE);
+    let b = blatt::monatsblatt(&h, monat, HEUTE).unwrap();
+    let mut gesehen = 0;
+    for g in &b.gruppen {
+        for z in &g.zeilen {
+            if g.kennung == "budget" {
+                gesehen += 1;
+                assert_eq!(
+                    z.plan.cent % 100,
+                    0,
+                    "Beispiel-Budgets sind glatt: {}",
+                    z.name
+                );
+                assert!(glatt_ohne_cent(&z.plan), "{}: {}", z.name, z.plan.text);
+                assert_eq!(z.plan.text, Cent::new(z.plan.cent).anzeigen_budget());
+            } else {
+                // Auch ein glatter fester Posten („1.180,00 €“) ist eine Zahlung: mit Cent.
+                assert_eq!(z.plan.text, Cent::new(z.plan.cent).anzeigen(), "{}", z.name);
+            }
+            for gebucht in z.ist.iter().chain(&z.offen).chain(&z.abweichung) {
+                assert!(gebucht.text.contains(','), "{}: {}", z.name, gebucht.text);
+            }
+        }
+        if g.kennung == "budget" {
+            assert!(
+                glatt_ohne_cent(&g.plan),
+                "Summe der Budgets: {}",
+                g.plan.text
+            );
+        } else {
+            assert_eq!(g.plan.text, Cent::new(g.plan.cent).anzeigen());
+        }
+        assert_eq!(g.ist.text, Cent::new(g.ist.cent).anzeigen());
+    }
+    assert!(gesehen >= 2);
+    // „Übrig laut Plan“ ist kein Budget: mit Cent.
+    assert!(b.plan_kennzahl.betrag.text.contains(','));
+
+    // Derselbe Name, derselbe Text: Start-Kachel, Buchungen des Budgets, Vorschau, Monatsbericht.
+    let z = budget_zeile(&h, monat, HEUTE, "Lebensmittel");
+    assert_eq!(z.plan.text, "850 €");
+    let start = kern::berichte::start(&h, HEUTE, &mut Vec::new()).unwrap();
+    let kachel = start.budgets.expect("Kachel „Budgets im Blick“");
+    for k in &kachel.zeilen {
+        let im_blatt = b
+            .gruppen
+            .iter()
+            .flat_map(|g| &g.zeilen)
+            .find(|x| x.posten_id == k.posten_id)
+            .unwrap();
+        assert_eq!(k.schluessel, im_blatt.schluessel);
+        assert_eq!(k.plan, im_blatt.plan);
+        assert!(glatt_ohne_cent(&k.plan));
+        assert!(k.ist.text.contains(','));
+    }
+    let buchungen = blatt::buchungen(&h, z.posten_id, monat, HEUTE).unwrap();
+    assert_eq!(buchungen.schluessel, z.schluessel);
+    assert_eq!(buchungen.plan, z.plan);
+    assert!(buchungen.ist.text.contains(','));
+    let v = budget::vorschau(&h, HEUTE, &ziel(z.posten_id), None).unwrap();
+    assert_eq!(v.betrag_schluessel, format!("{}:plan", z.schluessel));
+    assert_eq!(v.betrag, z.plan);
+    // Den Monatsbericht gibt es erst, wenn der Monat vorbei ist.
+    let danach = date!(2026 - 12 - 05);
+    let bericht = kern::berichte::monat::bericht(&h, danach, Some(monat)).unwrap();
+    let gruppe = bericht
+        .plan_ist
+        .iter()
+        .find(|g| g.schluessel.ends_with(":budget"))
+        .unwrap();
+    let spaeter = blatt::monatsblatt(&h, monat, danach).unwrap();
+    let im_blatt = spaeter
+        .gruppen
+        .iter()
+        .find(|g| g.kennung == "budget")
+        .unwrap();
+    assert_eq!(gruppe.plan, im_blatt.plan);
+    assert!(glatt_ohne_cent(&gruppe.plan));
+}
+
+/// Die Regel für krumme Budgets: Sobald ein Budget nicht auf ganze Euro lautet, steht es genau
+/// da, mit Cent – nie gerundet. Das gilt je Betrag: Die Summe der Budgets ist glatt, wenn sie
+/// selbst auf ganze Euro lautet, sonst mit Cent.
+#[test]
+fn krummes_budget_zeigt_die_cent_ueberall_gleich() {
+    let (_o, h) = haushalt();
+    let monat = Monat::von(HEUTE);
+    let z = budget_zeile(&h, monat, HEUTE, "Lebensmittel");
+    let v = budget::vorschau(&h, HEUTE, &ziel(z.posten_id), Some(85_050)).unwrap();
+    assert_eq!(v.betrag.text, "850,50 €");
+    assert_eq!(v.bisher.as_ref().unwrap().text, "850 €");
+    let g = budget::setzen(&h, HEUTE, &ziel(z.posten_id), 85_050).unwrap();
+    assert!(g.meldung.contains("850,50 €"), "{}", g.meldung);
+
+    let b = blatt::monatsblatt(&h, monat, HEUTE).unwrap();
+    let gruppe = b.gruppen.iter().find(|g| g.kennung == "budget").unwrap();
+    let zeile = gruppe
+        .zeilen
+        .iter()
+        .find(|x| x.posten_id == z.posten_id)
+        .unwrap();
+    assert_eq!(zeile.plan.text, "850,50 €");
+    assert_eq!(zeile.plan, v.betrag);
+    // Die anderen Budgets bleiben glatt; die Summe ist jetzt krumm und zeigt die Cent.
+    assert!(
+        gruppe
+            .zeilen
+            .iter()
+            .filter(|x| x.posten_id != z.posten_id)
+            .all(|x| glatt_ohne_cent(&x.plan))
+    );
+    assert_eq!(gruppe.plan.cent % 100, 50);
+    assert_eq!(gruppe.plan.text, Cent::new(gruppe.plan.cent).anzeigen());
+    assert_eq!(
+        blatt::buchungen(&h, z.posten_id, monat, HEUTE)
+            .unwrap()
+            .plan,
+        zeile.plan
+    );
+    let start = kern::berichte::start(&h, HEUTE, &mut Vec::new()).unwrap();
+    let kachel = start.budgets.unwrap();
+    let k = kachel
+        .zeilen
+        .iter()
+        .find(|k| k.posten_id == z.posten_id)
+        .unwrap();
+    assert_eq!(k.plan.text, "850,50 €");
+    // Die Frage beim Ändern in der Tabelle nennt beide Beträge in derselben Form.
+    let frage = blatt::betrag_frage(&h, z.posten_id, monat, "900").unwrap();
+    assert!(
+        frage.text.contains("von 850,50 € auf 900 €"),
+        "{}",
+        frage.text
+    );
+
+    // 99 Cent und 1 Cent sind krumm; zurück auf einen glatten Betrag fallen die Cent wieder weg.
+    for (cent, text) in [
+        (84_999, "849,99 €"),
+        (85_001, "850,01 €"),
+        (90_000, "900 €"),
+    ] {
+        budget::setzen(&h, HEUTE, &ziel(z.posten_id), cent).unwrap();
+        assert_eq!(
+            budget_zeile(&h, monat, HEUTE, "Lebensmittel").plan.text,
+            text
+        );
+    }
+}
+
+/// Ein fester Posten bleibt in der Frage beim Ändern mit Cent („von 39,99 € auf 45,00 €“).
+#[test]
+fn fester_posten_bleibt_in_saetzen_mit_cent() {
+    let (_o, h) = haushalt();
+    let monat = Monat::von(HEUTE);
+    let b = blatt::monatsblatt(&h, monat, HEUTE).unwrap();
+    let fest = b
+        .gruppen
+        .iter()
+        .find(|g| g.kennung == "fest")
+        .unwrap()
+        .zeilen
+        .first()
+        .unwrap();
+    let frage = blatt::betrag_frage(&h, fest.posten_id, monat, "45").unwrap();
+    assert!(
+        frage
+            .text
+            .contains(&format!("von {} auf 45,00 €", fest.plan.text)),
+        "{}",
+        frage.text
     );
 }

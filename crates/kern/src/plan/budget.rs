@@ -114,15 +114,14 @@ pub struct BudgetVorschau {
     pub konto: String,
     /// Das gespeicherte Budget (bei `neu`: keines).
     pub bisher: Option<BetragAnzeige>,
-    /// Der Betrag der Vorschau.
+    /// Der Betrag der Vorschau – in derselben Form, in der ihn auch die Spalte „Plan“ des
+    /// Monatsblatts und die Kachel „Budgets im Blick“ zeigen ([`crate::plan::plan_anzeige`]).
     pub betrag: BetragAnzeige,
     /// Kennzahl-Namen von Budget und Verbrauch – wie im Monatsblatt („…:plan“, „…:ist“). Weicht
     /// die Vorschau vom Gespeicherten ab, tragen Budget, „frei“ und „Übrig laut Plan“ den Zusatz
     /// „|vorschau=<Cent>“: Dieselbe Seite zeigt dann zwei verschiedene Zahlen, also zwei Namen.
     pub betrag_schluessel: String,
     pub verbraucht_schluessel: String,
-    /// Der Betrag, wie ihn die Spalte „Plan“ des Monatsblatts schreibt (mit Cent).
-    pub betrag_im_blatt: BetragAnzeige,
     /// Die Vorschau entspricht dem Gespeicherten – es gibt nichts zu übernehmen.
     pub unveraendert: bool,
     pub regler: Regler,
@@ -581,18 +580,9 @@ pub fn vorschau(
         },
         neu: angelegt,
         konto,
-        bisher: bisher.map(|b| BetragAnzeige {
-            cent: b.als_cent(),
-            text: b.anzeigen_budget(),
-            negativ: false,
-        }),
-        betrag: BetragAnzeige {
-            cent: betrag.als_cent(),
-            text: betrag.anzeigen_budget(),
-            negativ: false,
-        },
+        bisher: bisher.map(BetragAnzeige::budget),
+        betrag: BetragAnzeige::budget(betrag),
         betrag_schluessel: format!("{grund}:plan{zusatz}"),
-        betrag_im_blatt: betrag.into(),
         verbraucht_schluessel: format!("{grund}:ist"),
         unveraendert,
         balken: Balken::neu(betrag, ist, hoch, Some(regler.max)),
