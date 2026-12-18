@@ -98,6 +98,8 @@ function deinstallieren(wann) {
   if (!fs.existsSync(deinstaller)) fehler(`uninstall.exe fehlt ${wann}.`);
   // `_?=` lässt den Deinstaller an Ort und Stelle laufen, damit spawnSync auf sein Ende wartet.
   ausfuehren(deinstaller, ['/S', `_?=${programmOrdner}`]);
+  // Windows gibt eine eben noch benutzte .exe manchmal erst Sekunden später frei – bis 30 s warten.
+  for (let i = 0; i < 30 && programm(); i++) spawnSync('powershell', ['-NoProfile', '-Command', 'Start-Sleep -Seconds 1']);
   if (programm()) fehler(`Programm noch vorhanden ${wann}.`);
   fs.rmSync(programmOrdner, { recursive: true, force: true });
   console.log(`  Programm entfernt ${wann}.`);
