@@ -224,6 +224,11 @@ test('Berechnung: übliche Einstellungen zuerst, der Rest hinter „Weitere Eins
   const frist = page.locator('[data-einstellung="konten.vorlaeufig_nach_tagen"]');
   await expect(frist).toContainText('Kontostand gilt als vorläufig nach');
   await expect(frist).toContainText('20 Tage');
+  // Die Erinnerung an den nächsten Abgleich hat keine eigene Frist mehr: Sie folgt „vorläufig“ und lässt sich nur abschalten.
+  const erinnern = page.locator('[data-einstellung="konten.abgleich_erinnerung"]');
+  await expect(erinnern).toContainText('An den Abgleich mit der Banking-App erinnern');
+  await expect(erinnern).toContainText('sobald der Stand vorläufig wird');
+  await expect(page.locator('[data-einstellung="konten.abgleich_erinnern_tage"]')).toHaveCount(0);
   // Die Haushaltsgröße steht nicht mehr hier, sondern unter Haushalt.
   await expect(page.locator('[data-einstellung="vergleich.haushaltsgroesse"]')).toHaveCount(0);
   await unterseite(page, 'Haushalt').click();

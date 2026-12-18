@@ -60,6 +60,33 @@ test('Monatsblatt: Balken je Budget; Ziehen zeigt nur die Wirkung, „Zurückset
   await expect(regler).not.toContainText('Vorschau – noch nicht gespeichert');
 });
 
+// Nacharbeiten zu Schritt 10: Ein glattes Budget steht überall ohne Cent, alles Gebuchte und
+// jeder feste Posten mit Cent. Die Texte kommen fertig aus dem Kern (plan::plan_anzeige).
+test('Budgets ohne Cent: Monatsblatt und „Budgets im Blick“ zeigen „850 €“, feste Posten und Ist bleiben mit Cent', async ({ page }) => {
+  await monatsblatt(page);
+  const budgets = page.locator('[data-kennzahl*=":posten:"][data-kennzahl$=":plan"]');
+  const zeile = page.locator('[data-kennzahl$=":posten:13:plan"]').first();
+  await expect(zeile).toHaveText('850 €');
+  // Summe der Gruppe „Budgets“ in derselben Form, die anderen Gruppen mit Cent.
+  await expect(page.locator('[data-kennzahl$=":budget:plan"]').first()).toHaveText(/^[\d.]+ €$/);
+  await expect(page.locator('[data-kennzahl$=":fest:plan"]').first()).toHaveText(/,\d\d €$/);
+  await expect(page.locator('[data-kennzahl$=":einnahmen:plan"]').first()).toHaveText(/,\d\d €$/);
+  // Unter den Plan-Zahlen der Posten sind genau die drei Budgets glatt; feste Posten tragen Cent, Ist-Beträge immer.
+  expect(await budgets.count()).toBeGreaterThan(5);
+  const texte = await budgets.allInnerTexts();
+  expect(texte.filter((t) => /,\d\d €$/.test(t)).length, 'feste Posten mit Cent').toBeGreaterThan(3);
+  expect(texte.filter((t) => /^[\d.]+ €$/.test(t)).length, 'drei glatte Budgets').toBe(3);
+  for (const ist of await page.locator('[data-kennzahl*=":posten:"][data-kennzahl$=":ist"]').allInnerTexts()) expect(ist).toMatch(/,\d\d €$/);
+  await gleicheZahlGleicherWert(page);
+
+  await oeffne(page, 'zustand=offen&seite=start&szenario=dezember');
+  const kachel = page.locator('[data-start-kachel="budgets_im_blick"]');
+  await expect(kachel.locator('[data-kennzahl$=":posten:13:plan"]')).toHaveText('850 €');
+  for (const plan of await kachel.locator('[data-kennzahl$=":plan"]').allInnerTexts()) expect(plan).toMatch(/^[\d.]+ €$/);
+  for (const ist of await kachel.locator('[data-kennzahl$=":ist"]').allInnerTexts()) expect(ist).toMatch(/,\d\d €$/);
+  await gleicheZahlGleicherWert(page);
+});
+
 test('Monatsblatt mit der Tastatur: Pfeile verschieben, „Übernehmen“ speichert, „Rückgängig“ nimmt zurück', async ({ page }) => {
   await monatsblatt(page);
   const plan = page.locator('[data-kennzahl$=":posten:13:plan"]').first();
