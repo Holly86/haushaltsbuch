@@ -875,9 +875,8 @@ fn budget_setzen_fuer_einen_bereich_ohne_budget_legt_eines_an_und_nimmt_es_zurue
     // Rand: 0 € und unsinnig hohe Beträge führt die Leiste nicht aus.
     for betrag in ["0", "200000"] {
         let w = werte(&[("bereich", "mobilitaet"), ("betrag", betrag)]);
-        match bl::vorschau(&h, heute, BUDGET_SETZEN, &w) {
-            Ok(vs) => assert!(!vs.uebernehmbar, "{betrag}"),
-            Err(_) => {}
+        if let Ok(vs) = bl::vorschau(&h, heute, BUDGET_SETZEN, &w) {
+            assert!(!vs.uebernehmbar, "{betrag}");
         }
         assert!(
             bl::ausfuehren(&h, heute, BUDGET_SETZEN, &w).is_err(),
