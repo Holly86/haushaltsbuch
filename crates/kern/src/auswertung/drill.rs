@@ -818,8 +818,17 @@ pub fn drill(h: &Haushalt, heute: Tag, anfrage: &DrillAnfrage) -> Ergebnis<Drill
         treffer.truncate(BUCHUNGEN_HOECHSTENS);
         buchungen = zeilen_aus(h, &treffer)?;
         buchungen_hinweis = (alle > BUCHUNGEN_HOECHSTENS).then(|| {
-            format!("Gezeigt werden die neuesten {BUCHUNGEN_HOECHSTENS} von {alle} Buchungen; die Summe gilt für alle.")
+            format!("Gezeigt werden die neuesten {BUCHUNGEN_HOECHSTENS} von {alle} Zeilen; die Summe gilt für alle.")
         });
+        // Review 6: Eine aufgeteilte Buchung steht mit jedem Teil in einer eigenen Zeile – dann
+        // gibt es mehr Zeilen als Buchungen in der Überschrift. Das wird gesagt statt verschwiegen.
+        let einzelne: HashSet<i64> = im_teil.iter().map(|e| e.umsatz_id).collect();
+        if buchungen_hinweis.is_none() && einzelne.len() < alle {
+            buchungen_hinweis = Some(format!(
+                "{} in {alle} Zeilen: Eine aufgeteilte Buchung steht mit jedem Teil in einer eigenen Zeile.",
+                rechnen::anzahl_text(einzelne.len())
+            ));
+        }
     } else {
         let gruppen: Gruppen = match ebene {
             Ebene::Bereich => gruppieren(
