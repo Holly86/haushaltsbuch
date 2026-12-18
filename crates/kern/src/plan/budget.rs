@@ -339,6 +339,69 @@ fn dauerhaft_still(h: &Haushalt, posten: i64, monat: Monat, betrag: Cent) -> Erg
     Ok(())
 }
 
+/// Review 6: Ein Budget zählt die Ausgaben seiner Kategorie **und ihrer Unterkategorien**. Gibt es
+/// auf demselben Konto ein Budget für den Bereich und eines für einen seiner Unterbereiche, zählen
+/// beide dieselben Buchungen – im Plan ist das Geld dann zweimal vorgesehen. Verboten ist das
+/// nicht (manche führen es bewusst so); die Vorschau sagt es aber, bevor gespeichert wird.
+fn ueberschneidung(h: &Haushalt, p: &Planposten, monat: Monat) -> Ergebnis<Option<String>> {
+    let Some(kategorie) = p.kategorie_id else {
+        return Ok(None);
+    };
+    let eltern: Option<i64> = h
+        .conn
+        .query_row(
+            "SELECT eltern_id FROM kategorie WHERE id = ?1",
+            params![kategorie],
+            |r| r.get(0),
+        )
+        .optional()?
+        .flatten();
+    let mut oben = Vec::new();
+    let mut unten = Vec::new();
+    for x in super::alle_posten(h)? {
+        if x.id == p.id
+            || x.art != Art::Budget
+            || x.richtung != Richtung::Ausgabe
+            || x.konto_id != p.konto_id
+        {
+            continue;
+        }
+        let Some(t) = termine::termin(&x, monat) else {
+            continue;
+        };
+        let Some(k) = x.kategorie_id else { continue };
+        let text = format!("„{}“ ({})", x.name, t.betrag.anzeigen_budget());
+        if Some(k) == eltern {
+            oben.push(text);
+        } else {
+            let seine_eltern: Option<i64> = h
+                .conn
+                .query_row(
+                    "SELECT eltern_id FROM kategorie WHERE id = ?1",
+                    params![k],
+                    |r| r.get(0),
+                )
+                .optional()?
+                .flatten();
+            if seine_eltern == Some(kategorie) {
+                unten.push(text);
+            }
+        }
+    }
+    Ok(if let Some(o) = oben.first() {
+        Some(format!(
+            "Achtung: Das Budget {o} zählt diese Ausgaben schon mit – mit beiden Budgets sind sie im Plan zweimal vorgesehen."
+        ))
+    } else if !unten.is_empty() {
+        Some(format!(
+            "Achtung: Dieses Budget zählt auch die Ausgaben mit, für die es schon ein eigenes Budget gibt: {} – im Plan sind sie zweimal vorgesehen.",
+            unten.join(", ")
+        ))
+    } else {
+        None
+    })
+}
+
 fn budget_zeile(blatt: &Monatsblatt, posten: i64) -> Option<&Blattzeile> {
     blatt
         .gruppen
@@ -425,10 +488,11 @@ pub fn vorschau(
             params![p.konto_id],
             |r| r.get(0),
         )?;
-        Ok::<_, Fehler>((posten, angelegt, betrag, b, p.name.clone(), konto))
+        let doppelt = ueberschneidung(h, &p, monat)?;
+        Ok::<_, Fehler>((posten, angelegt, betrag, b, p.name.clone(), konto, doppelt))
     })();
     schritt.rollback()?;
-    let (posten, angelegt, betrag, blatt_neu, name, konto) = gelesen?;
+    let (posten, angelegt, betrag, blatt_neu, name, konto, ueberschneidung) = gelesen?;
 
     let zeile = budget_zeile(&blatt_neu, posten).ok_or_else(|| {
         Fehler::Ungueltig(format!("„{name}“ hat im {} keinen Termin.", monat.titel()))
@@ -503,6 +567,7 @@ pub fn vorschau(
             uebrig.betrag.text, uebrig_bisher.text
         )
     });
+    wirkung.extend(ueberschneidung);
     Ok(BudgetVorschau {
         ziel: BudgetZiel {
             posten_id: (!angelegt).then_some(posten),

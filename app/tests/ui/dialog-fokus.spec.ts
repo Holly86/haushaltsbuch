@@ -29,6 +29,8 @@ test('Vertrag anlegen: × gibt den Fokus an den Knopf zurück', async ({ page })
 
 test('Auswertungen: nach dem Wertdialog steht der Fokus wieder auf dem Wert', async ({ page }) => {
   await oeffne(page, 'zustand=offen&seite=auswertungen');
+  // Einstieg der Seite ist „Ausgaben durchsehen“; diese Tests gelten der Ansicht mit Diagramm.
+  await page.locator('[data-ansicht="ausgaben_kategorie"]').click();
   const wert = page.locator('[data-haupt-diagramm] [role="button"]').first();
   await wert.focus();
   await page.keyboard.press('Enter');

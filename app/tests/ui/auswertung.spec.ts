@@ -11,6 +11,8 @@ async function auswertungen(page: Page, breite = 1440, thema: 'light' | 'dark' =
   await page.setViewportSize({ width: breite, height: 1000 });
   await page.emulateMedia({ colorScheme: thema });
   await oeffne(page, 'zustand=offen&seite=auswertungen');
+  // Einstieg der Seite ist „Ausgaben durchsehen“; diese Tests gelten der Ansicht mit Diagramm.
+  await page.locator('[data-ansicht="ausgaben_kategorie"]').click();
   await page.locator(DIAGRAMM).waitFor();
 }
 

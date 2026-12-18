@@ -22,6 +22,8 @@ function zeile(page: Page, name: string) {
 async function auswertungen(page: Page, kennung?: string, breite = 1440): Promise<void> {
   await page.setViewportSize({ width: breite, height: 1000 });
   await oeffne(page, 'zustand=offen&seite=auswertungen');
+  // Einstieg der Seite ist „Ausgaben durchsehen“; diese Tests gelten der Ansicht mit Diagramm.
+  await page.locator('[data-ansicht="ausgaben_kategorie"]').click();
   await page.locator(DIAGRAMM).waitFor();
   if (kennung) {
     await page.locator(`[data-ansicht="${kennung}"]`).click();

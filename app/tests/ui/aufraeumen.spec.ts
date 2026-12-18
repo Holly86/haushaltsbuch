@@ -51,6 +51,8 @@ test('Hinweise: einer steht da, die anderen hinter „n weitere“; Achtung hat 
 
 test('Erklärungen „nie“: ausblendbare Hinweise fehlen, Achtung und „vorläufig“ bleiben', async ({ page }) => {
   await oeffne(page, 'zustand=offen&seite=auswertungen&hinweise=nie');
+  // Einstieg der Seite ist „Ausgaben durchsehen“; diese Tests gelten der Ansicht mit Diagramm.
+  await page.locator('[data-ansicht="ausgaben_kategorie"]').click();
   await page.locator('[data-kennzahl]').first().waitFor();
   await expect(page.locator('[data-hinweis="auswertung.ohne_ki"]')).toHaveCount(0);
   await expect(page.locator('[data-aw-hinweise] .hw')).toHaveCount(1); // der mit dem nächsten Schritt
@@ -61,6 +63,8 @@ test('Erklärungen „nie“: ausblendbare Hinweise fehlen, Achtung und „vorl�
 
 test('Erklärungen „immer“: alle Hinweise stehen da, ohne „Verstanden“', async ({ page }) => {
   await oeffne(page, 'zustand=offen&seite=auswertungen&hinweise=immer');
+  // Einstieg der Seite ist „Ausgaben durchsehen“; diese Tests gelten der Ansicht mit Diagramm.
+  await page.locator('[data-ansicht="ausgaben_kategorie"]').click();
   await page.locator('[data-kennzahl]').first().waitFor();
   await expect(page.locator('[data-aw-hinweise] .hw')).toHaveCount(3);
   await expect(page.getByRole('button', { name: 'Verstanden' })).toHaveCount(0);

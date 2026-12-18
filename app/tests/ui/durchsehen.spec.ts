@@ -506,3 +506,14 @@ test.describe('Bildvergleich Durchsehen', () => {
     await expect(page).toHaveScreenshot('durchsehen-erklaeren-dunkel-900.png');
   });
 });
+
+test('Einstieg der Seite ist „Ausgaben durchsehen“ (erste Ansicht der Liste, gleich gewählt)', async ({ page }) => {
+  await oeffne(page, 'zustand=offen&seite=auswertungen');
+  await page.locator('[data-durchsehen][aria-busy="false"]').waitFor();
+  await expect(page.locator('[data-ansicht]').first()).toHaveAttribute('data-ansicht', 'durchsehen');
+  await expect(page.locator('[data-ansicht="durchsehen"]')).toHaveAttribute('aria-pressed', 'true');
+  // Der gewohnte Ring ist die zweite Ansicht und einen Klick entfernt.
+  await expect(page.locator('[data-ansicht]').nth(1)).toHaveAttribute('data-ansicht', 'ausgaben_kategorie');
+  await page.locator('[data-ansicht="ausgaben_kategorie"]').click();
+  await page.locator('[data-haupt-diagramm] > .aw-diagramm').waitFor();
+});

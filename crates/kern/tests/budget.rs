@@ -379,3 +379,57 @@ fn vorschau_zeigt_genau_das_was_nach_dem_setzen_gilt() {
         );
     }
 }
+
+/// Review 6: Ein Budget für einen Unterbereich, dessen Bereich schon ein Budget hat, zählt
+/// dieselben Buchungen noch einmal – die Vorschau muss das sagen (in beide Richtungen).
+#[test]
+fn vorschau_nennt_ein_budget_das_dieselben_ausgaben_schon_zaehlt() {
+    let (_o, h) = haushalt();
+    let kategorie = |kennung: &str| {
+        kern::kategorien::alle(&h)
+            .unwrap()
+            .into_iter()
+            .find(|k| k.kennung.as_deref() == Some(kennung))
+            .unwrap()
+            .id
+    };
+    let unter = BudgetZiel {
+        posten_id: None,
+        kategorie_id: Some(kategorie("lebensmittel.supermarkt")),
+    };
+    let v = budget::vorschau(&h, HEUTE, &unter, Some(30_000)).unwrap();
+    assert!(v.neu);
+    let satz = v
+        .wirkung
+        .iter()
+        .find(|s| s.contains("zählt diese Ausgaben schon mit"))
+        .unwrap_or_else(|| panic!("Hinweis auf das Budget des Bereichs fehlt: {:?}", v.wirkung));
+    assert!(satz.contains("„Lebensmittel“ (850 €)"), "{satz}");
+
+    // Ein Bereich ohne anderes Budget: kein solcher Satz.
+    let frei = BudgetZiel {
+        posten_id: None,
+        kategorie_id: Some(kategorie("mobilitaet")),
+    };
+    let v = budget::vorschau(&h, HEUTE, &frei, Some(15_000)).unwrap();
+    assert!(
+        !v.wirkung.iter().any(|s| s.contains("schon mit")),
+        "{:?}",
+        v.wirkung
+    );
+
+    // Umgekehrt: Gibt es das Budget des Unterbereichs, nennt es die Vorschau des Bereichs.
+    budget::setzen(&h, HEUTE, &unter, 30_000).unwrap();
+    let oben = BudgetZiel {
+        posten_id: None,
+        kategorie_id: Some(kategorie("lebensmittel")),
+    };
+    let v = budget::vorschau(&h, HEUTE, &oben, Some(90_000)).unwrap();
+    assert!(
+        v.wirkung
+            .iter()
+            .any(|s| s.contains("„Supermarkt“ (300 €)") && s.contains("zählt")),
+        "{:?}",
+        v.wirkung
+    );
+}

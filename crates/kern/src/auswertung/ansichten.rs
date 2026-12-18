@@ -99,14 +99,7 @@ pub fn fertige(h: &Haushalt) -> Ergebnis<Vec<FertigeAnsicht>> {
     let alle = kategorien::alle(h)?;
     let vorhanden = |kennung: &str| alle.iter().any(|k| k.kennung.as_deref() == Some(kennung));
     let mut liste = vec![
-        ansicht(
-            "ausgaben_kategorie",
-            "Ausgaben nach Kategorie",
-            "Wofür das Geld ausgegeben wurde – Kategorien lassen sich in Unterkategorien aufklappen.",
-            Kennzahl::Ausgaben,
-            Gruppe::Kategorie,
-            |_| {},
-        ),
+        // Einstieg der Seite (Entscheidung des Nutzers, 18.12.2026): der Drill-down.
         FertigeAnsicht {
             drill: true,
             ..ansicht(
@@ -118,6 +111,14 @@ pub fn fertige(h: &Haushalt) -> Ergebnis<Vec<FertigeAnsicht>> {
                 |_| {},
             )
         },
+        ansicht(
+            "ausgaben_kategorie",
+            "Ausgaben nach Kategorie",
+            "Wofür das Geld ausgegeben wurde – Kategorien lassen sich in Unterkategorien aufklappen.",
+            Kennzahl::Ausgaben,
+            Gruppe::Kategorie,
+            |_| {},
+        ),
         ansicht(
             "einnahmen_ausgaben",
             "Einnahmen und Ausgaben",
