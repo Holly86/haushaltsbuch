@@ -126,7 +126,7 @@ const THEMEN: Thema[] = [
         ziel: { text: 'Zu den Auswertungen →', sprung: { seite: 'auswertungen', reiter: null, id: null } },
       },
       {
-        frage: 'Wie wähle ich im Diagramm einen Zeitraum?',
+        frage: 'Wie lege ich im Diagramm einen Zeitraum fest?',
         antwort:
           'In „Ausgaben durchsehen“ über die Monatssäulen ziehen: Der Abschnitt gilt dann für alle Zahlen darunter. Ein Klick wählt einen Monat, Umschalt + Klick erweitert, ein Klick auf den einzigen gewählten Monat hebt die Wahl auf. Mit der Tastatur: Pfeiltasten bewegen, Enter wählt, Umschalt + Pfeil erweitert, Esc hebt auf.',
       },
