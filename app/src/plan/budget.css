@@ -109,7 +109,18 @@
   background: var(--rot);
 }
 
+/* Review 6: Der Fokusring liegt am Griff, nicht um das ganze (44 px hohe) Schiebefeld – dessen
+   Rahmen lief sonst durch die Beschriftung der Enden. */
 .bud__schieber:focus-visible {
+  outline: none;
+}
+
+.bud__schieber:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--fokus);
+  outline-offset: 2px;
+}
+
+.bud__schieber:focus-visible::-moz-range-thumb {
   outline: 2px solid var(--fokus);
   outline-offset: 2px;
 }
